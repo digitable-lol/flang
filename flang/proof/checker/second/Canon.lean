@@ -253,7 +253,7 @@ theorem «переписка-формой» (I : «Толкование») (L : 
   split at hq
   · subst hq; simp [«беда-оборвана»] at hok
   split at hq
-  · subst hq; simp [«беда-оборвана»] at hok
+  · subst hq; simp at hok
   cases f with
   | none => subst hq; simp [«беда-оборвана»] at hok
   | some r =>
@@ -291,7 +291,7 @@ theorem «переписка-рефлексивностью» (I : «Толко�
   · subst hq; simp [«отказ-оборван»] at hok
   rename_i hD
   split at hq
-  · subst hq; simp [«беда-оборвана»] at hok
+  · subst hq; simp at hok
   subst hq
   have hB' : («разрезРефлексивности» («т» («уголок» l 1))).«есть» = true ∧
       «ужатьТ» («разрезРефлексивности» («т» («уголок» l 1))).«лево» =
@@ -346,7 +346,7 @@ theorem «переписка-свойством» (I : «Толкование»)
   · subst hq; simp [pure, «беда-оборвана»] at hok
   rename_i hu
   split at hq
-  · subst hq; simp [pure, «беда-оборвана»] at hok
+  · subst hq; simp [pure] at hok
   simp only [pure] at hq
   subst hq
   have hob' : ob = [] := by simpa using hob
@@ -393,7 +393,7 @@ theorem «переписка-постусловием» (I : «Толкован�
   · subst hq; simp [pure, «беда-оборвана»] at hok
   rename_i hu
   split at hq
-  · subst hq; simp [pure, «беда-оборвана»] at hok
+  · subst hq; simp [pure] at hok
   simp only [pure] at hq
   subst hq
   have hob' : ob = [] := by simpa using hob

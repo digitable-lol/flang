@@ -177,7 +177,7 @@ $ echo $?
 ```
 
 The first line: the module has 4 functions, and termination of all four is
-proved. Exit code 2 and the words `НЕ ДО КОНЦА` mean "checked, but not
+proved. Exit code 2 and the words "не до конца", printed in capitals, mean "checked, but not
 completely". The handlers, their types and their unit tests are checked; for
 `процесс` and `надзор` the compiler checks names and message types. Two things
 it does not check, and the second line names them: whether a handler marked

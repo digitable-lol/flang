@@ -24,7 +24,7 @@ before the first «Куча» value exists.
 
 ## What is in the file
 
-One file <!-- СНЯТО 2026-09-08 файлов docs/examples/allocator/*.flang = 1 --> <!-- СНЯТО 2026-10-01 строк docs/examples/allocator/allocator.flang = 429 -->.
+One file.
 It holds 25 functions, 37 examples and 90 postconditions.
 
 Types: «Отрезок» (segment: start, length), «Куча» (heap: free segments, total),

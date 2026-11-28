@@ -248,12 +248,12 @@ theorem «ход-соседи-состоятелен» (I : «Толковани
   by_cases hp : («сверху» t "плюс").length = 2
   · simp only [hp, ↓reduceIte, show ¬ ("плюс" : String) = "" by decide] at hq
     split at hq
-    · subst hq; simp [«Прогон».«беда»] at hok
+    · subst hq; simp at hok
     · exact key "плюс" (Or.inl rfl) hp hq.symm
   · by_cases hm : («сверху» t "умножить на").length = 2
     · simp only [hp, hm, ↓reduceIte, show ¬ ("умножить на" : String) = "" by decide] at hq
       split at hq
-      · subst hq; simp [«Прогон».«беда»] at hok
+      · subst hq; simp at hok
       · exact key "умножить на" (Or.inr rfl) hm hq.symm
     · simp only [hp, hm, ↓reduceIte] at hq
       subst hq; simp [«Прогон».«беда»] at hok
@@ -314,14 +314,14 @@ theorem «ход-замена-состоятелен» (I : «Толковани
   by_cases ho : (l.splitOn " обратно").length > 1
   · simp only [ho, ↓reduceIte] at hq
     split at hq
-    · subst hq; simp [«беда-оборвана»] at hok
+    · subst hq; simp at hok
     split at hq
     · subst hq; simp [«отказ-оборван»] at hok
     rename_i hf
     exact key _ _ (fun hd => I.«здесь-симм» _ _ (hlr hd)) hq.symm (by simpa using hf)
   · simp only [ho, ↓reduceIte] at hq
     split at hq
-    · subst hq; simp [«беда-оборвана»] at hok
+    · subst hq; simp at hok
     split at hq
     · subst hq; simp [«отказ-оборван»] at hok
     rename_i hf
@@ -346,7 +346,7 @@ theorem «ход-выбор-состоятелен» (I : «Толкование
   · subst hq; simp [«беда-оборвана»] at hok
   rename_i hB
   split at hq
-  · subst hq; simp [«беда-оборвана»] at hok
+  · subst hq; simp at hok
   subst hq
   have hA' : (((«разрез» t "то").«есть» = true ∧ («разрез» («разрез» t "то").«право» "иначе").«есть» = true) ∧
       («разрез» t "то").«лево».startsWith "если " = true) := by simpa using hA
@@ -513,7 +513,7 @@ theorem «ход-вычислить-состоятелен» (I : «Толков
   split at hq
   · subst hq; simp [«беда-оборвана»] at hok
   split at hq
-  · subst hq; simp [«беда-оборвана»] at hok
+  · subst hq; simp at hok
   split at hq
   · subst hq
     apply «одна-верна» I p _ h3 _ hv
@@ -555,7 +555,7 @@ theorem «ход-нейтральный-состоятелен» (I : «Толк
   · subst hq; simp [«беда-оборвана»] at hok
   rename_i hD
   split at hq
-  · subst hq; simp [«беда-оборвана»] at hok
+  · subst hq; simp at hok
   split at hq
   · subst hq; simp [«отказ-оборван»] at hok
   rename_i hF

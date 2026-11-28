@@ -101,16 +101,17 @@ flang check change.flang --proof
 модуль «Till»: функций 1, завершение доказано у 1
 постусловие «сдача не отрицательна» функции «Сдача» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
-change.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
+…
+change.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила … из 1 — код возврата 0
 ```
 
 Exit code 0. The second line is the answer about the postcondition: «change is
 not negative» of function «Change» — proved. "Proved" covers every pair of
 arguments that meets the precondition; 100 and 90 from the test are one case.
 The compiler found the proof itself. The third line reads "total: 1
-postcondition — proved 1, tested only 0, not proved 0". The fourth repeats the
-count, adds "false 0" and ends with "the independent check repeated 1 of 1 —
-exit code 0"; the end of this page explains the independent check.
+postcondition — proved 1, tested only 0, not proved 0". The last line repeats
+the count, adds "false 0" and ends with the answer of the independent check;
+the end of this page explains it.
 
 The precondition is also checked at run time:
 
@@ -248,6 +249,7 @@ flang check total.flang --proof
 модуль «Till»: функций 1, завершение доказано у 1
 постусловие «итог не отрицателен» функции «Итог» — доказано индукцией
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+…
 total.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
@@ -302,6 +304,10 @@ line of the `--proof` report, after the words "независимая прове
 1" (1 of 1): `checker` repeated the proof and agreed. For `total.flang` from
 step 4 it says "0 из 1": `checker` does not repeat every proof by induction
 yet. This number does not change the exit code of `flang check`.
+
+The playground in the browser cannot start `checker`. There the count is
+always "0 из …", and the report has two more lines that say so. The reports on
+this page leave out those lines and that count with "…".
 
 With the English keyword spelling step 1 gives a different answer: the compiler
 does not search for a counterexample there and reports the postcondition as

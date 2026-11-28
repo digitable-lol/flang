@@ -131,16 +131,18 @@ flang check hello.flang --proof
 модуль «Hello»: функций 1, завершение доказано у 1
 постусловие «the doubled value is at least the original» функции «Twice» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+…
 hello.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
 Exit code 0. The report names each postcondition and the answer about it. The
 second line reads "postcondition «…» of function «Twice» — proved": it holds
-for all inputs, and the test with 2 is one case. The third and fourth lines
-count the postconditions of the file: proved 1, tested only 0, not proved 0,
+for all inputs, and the test with 2 is one case. The line "итог" and the last
+line count the postconditions of the file: proved 1, tested only 0, not proved 0,
 false 0. "Независимая проверка" is the independent check, a separate program
 that repeats proofs; it did not repeat this one ("0 из 1"), and that does not
-change the exit code.
+change the exit code. The playground in the browser cannot start it and prints
+two more lines about that; the page leaves them out with "…".
 
 What to do when the compiler does not prove a postcondition by itself is shown
 in [Your first proof](first-proof.html).

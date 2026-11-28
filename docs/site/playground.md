@@ -184,15 +184,16 @@ A conclusion is a sentence that starts with «следовательно», «з
 «итак» (therefore, so, hence, thus). Its premises are the sentences starting from the
 previous conclusion.
 
-The "Example…" list above the answer puts one of eight texts into the editor: a correct
+The "Example…" list above the answer puts one of ten texts into the editor: a correct
 chain, a conclusion that does not follow, a contradiction, sentences that are not
 understood and others. The line under the list says what to look at in the chosen example.
 
 Every sentence in the answer gets a coloured mark:
 
 - green "understood" — the sentence takes part in the check;
-- yellow "states nothing" — there is no statement in it, as in «Тёплое летнее утро.» (a
-  warm summer morning);
+- yellow "states nothing" — there is no statement in it: it names a thing, as «Тёплое
+  летнее утро.» (a warm summer morning) does, or asks for something, as «Запомните это
+  правило.» (remember this rule) does; the reason stands next to it;
 - grey "not understood" — the sentence was not read, and the reason stands next to it;
 - grey "too long" — the sentence has more than 30 words and has to be split;
 - grey "skipped: not a sentence" — the line is an entry of a list of references, a heading

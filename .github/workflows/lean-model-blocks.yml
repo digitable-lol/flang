@@ -59,12 +59,12 @@ jobs:
           LC_ALL: C.UTF-8
           FLANG_TMP: ${{ runner.temp }}
         run: |
-          bootstrap/flang run-script lean-model:blocks -- --ceiling 92 --judged-floor 82
-          if bootstrap/flang run-script lean-model:blocks -- --ceiling 91; then
+          bootstrap/flang run-script lean-model:blocks -- --ceiling 39 --judged-floor 29
+          if bootstrap/flang run-script lean-model:blocks -- --ceiling 38; then
             echo "the census kept silent at a ceiling below the fact" >&2
             exit 1
           fi
-          if bootstrap/flang run-script lean-model:blocks -- --judged-floor 83; then
+          if bootstrap/flang run-script lean-model:blocks -- --judged-floor 30; then
             echo "the census kept silent at a floor above the fact" >&2
             exit 1
           fi

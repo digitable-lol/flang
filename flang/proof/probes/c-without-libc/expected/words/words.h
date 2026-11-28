@@ -20,7 +20,7 @@ typedef struct {
   union {
     uint8_t none;
     struct {
-      uint8_t na;
+      int64_t na;
     } sdvinut;
   } as;
 } slova_bez_libc_komanda_t;
@@ -68,10 +68,10 @@ uint8_t slova_bez_libc_isklyuchayuschee_8(uint8_t p0_a, uint8_t p1_b);
 uint8_t slova_bez_libc_ne_8(uint8_t p0_a);
 
 /* Функция flang «Влево 8». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vlevo_8(uint8_t p0_a, uint8_t p1_n, uint8_t *out);
+fl_fs_status slova_bez_libc_vlevo_8(uint8_t p0_a, int64_t p1_n, uint8_t *out);
 
 /* Функция flang «Вправо 8». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vpravo_8(uint8_t p0_a, uint8_t p1_n, uint8_t *out);
+fl_fs_status slova_bez_libc_vpravo_8(uint8_t p0_a, int64_t p1_n, uint8_t *out);
 
 /* Функция flang «Повернуть влево 8». Ошибки быть не может: ответ возвращается прямо. */
 uint8_t slova_bez_libc_povernut_vlevo_8(uint8_t p0_a, uint8_t p1_n);
@@ -161,10 +161,10 @@ uint16_t slova_bez_libc_isklyuchayuschee_16(uint16_t p0_a, uint16_t p1_b);
 uint16_t slova_bez_libc_ne_16(uint16_t p0_a);
 
 /* Функция flang «Влево 16». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vlevo_16(uint16_t p0_a, uint8_t p1_n, uint16_t *out);
+fl_fs_status slova_bez_libc_vlevo_16(uint16_t p0_a, int64_t p1_n, uint16_t *out);
 
 /* Функция flang «Вправо 16». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vpravo_16(uint16_t p0_a, uint8_t p1_n, uint16_t *out);
+fl_fs_status slova_bez_libc_vpravo_16(uint16_t p0_a, int64_t p1_n, uint16_t *out);
 
 /* Функция flang «Повернуть влево 16». Ошибки быть не может: ответ возвращается прямо. */
 uint16_t slova_bez_libc_povernut_vlevo_16(uint16_t p0_a, uint8_t p1_n);
@@ -207,9 +207,6 @@ int64_t slova_bez_libc_chislom_16(uint16_t p0_a);
 
 /* Функция flang «Из числа 16». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
 fl_fs_status slova_bez_libc_iz_chisla_16(int64_t p0_ch, uint16_t *out);
-
-/* Функция flang «Из 16 в 8». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_iz_16_v_8(uint16_t p0_a, uint8_t *out);
 
 /* Функция flang «Из 16 в 32». Ошибки быть не может: ответ возвращается прямо. */
 uint32_t slova_bez_libc_iz_16_v_32(uint16_t p0_a);
@@ -254,10 +251,10 @@ uint32_t slova_bez_libc_isklyuchayuschee_32(uint32_t p0_a, uint32_t p1_b);
 uint32_t slova_bez_libc_ne_32(uint32_t p0_a);
 
 /* Функция flang «Влево 32». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vlevo_32(uint32_t p0_a, uint8_t p1_n, uint32_t *out);
+fl_fs_status slova_bez_libc_vlevo_32(uint32_t p0_a, int64_t p1_n, uint32_t *out);
 
 /* Функция flang «Вправо 32». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vpravo_32(uint32_t p0_a, uint8_t p1_n, uint32_t *out);
+fl_fs_status slova_bez_libc_vpravo_32(uint32_t p0_a, int64_t p1_n, uint32_t *out);
 
 /* Функция flang «Повернуть влево 32». Ошибки быть не может: ответ возвращается прямо. */
 uint32_t slova_bez_libc_povernut_vlevo_32(uint32_t p0_a, uint8_t p1_n);
@@ -301,12 +298,6 @@ int64_t slova_bez_libc_chislom_32(uint32_t p0_a);
 /* Функция flang «Из числа 32». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
 fl_fs_status slova_bez_libc_iz_chisla_32(int64_t p0_ch, uint32_t *out);
 
-/* Функция flang «Из 32 в 8». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_iz_32_v_8(uint32_t p0_a, uint8_t *out);
-
-/* Функция flang «Из 32 в 16». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_iz_32_v_16(uint32_t p0_a, uint16_t *out);
-
 /* Функция flang «Из 32 в 64». Ошибки быть не может: ответ возвращается прямо. */
 uint64_t slova_bez_libc_iz_32_v_64(uint32_t p0_a);
 
@@ -347,10 +338,10 @@ uint64_t slova_bez_libc_isklyuchayuschee_64(uint64_t p0_a, uint64_t p1_b);
 uint64_t slova_bez_libc_ne_64(uint64_t p0_a);
 
 /* Функция flang «Влево 64». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vlevo_64(uint64_t p0_a, uint8_t p1_n, uint64_t *out);
+fl_fs_status slova_bez_libc_vlevo_64(uint64_t p0_a, int64_t p1_n, uint64_t *out);
 
 /* Функция flang «Вправо 64». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_vpravo_64(uint64_t p0_a, uint8_t p1_n, uint64_t *out);
+fl_fs_status slova_bez_libc_vpravo_64(uint64_t p0_a, int64_t p1_n, uint64_t *out);
 
 /* Функция flang «Повернуть влево 64». Ошибки быть не может: ответ возвращается прямо. */
 uint64_t slova_bez_libc_povernut_vlevo_64(uint64_t p0_a, uint8_t p1_n);
@@ -388,23 +379,11 @@ fl_fs_status slova_bez_libc_raznost_64(uint64_t p0_a, uint64_t p1_b, uint64_t *o
 /* Функция flang «Смесь 64». Ошибки быть не может: ответ возвращается прямо. */
 uint64_t slova_bez_libc_smes_64(uint64_t p0_a, uint64_t p1_b);
 
-/* Функция flang «Числом 64». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_chislom_64(uint64_t p0_a, int64_t *out);
-
 /* Функция flang «Из числа 64». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
 fl_fs_status slova_bez_libc_iz_chisla_64(int64_t p0_ch, uint64_t *out);
 
-/* Функция flang «Из 64 в 8». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_iz_64_v_8(uint64_t p0_a, uint8_t *out);
-
-/* Функция flang «Из 64 в 16». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_iz_64_v_16(uint64_t p0_a, uint16_t *out);
-
-/* Функция flang «Из 64 в 32». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_iz_64_v_32(uint64_t p0_a, uint32_t *out);
-
-/* Функция flang «Команда по коду». Ошибки быть не может: ответ возвращается прямо. */
-slova_bez_libc_komanda_t slova_bez_libc_komanda_po_kodu(uint8_t p0_kod);
+/* Функция flang «Команда по коду». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
+fl_fs_status slova_bez_libc_komanda_po_kodu(int64_t p0_kod, slova_bez_libc_komanda_t *out);
 
 /* Функция flang «Исполнить». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
 fl_fs_status slova_bez_libc_ispolnit(slova_bez_libc_komanda_t p0_k, slova_bez_libc_registr_t p1_r, slova_bez_libc_registr_t *out);
@@ -419,9 +398,9 @@ fl_fs_status slova_bez_libc_po_modulyu_kolca(int64_t p0_indeks, int64_t *out);
 fl_fs_status slova_bez_libc_schyot(int64_t p0_a, int64_t p1_b, int64_t *out);
 
 /* Функция flang «Шаг». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_shag(uint8_t p0_kod, uint32_t p1_z, uint8_t p2_f, slova_bez_libc_registr_t *out);
+fl_fs_status slova_bez_libc_shag(int64_t p0_kod, uint32_t p1_z, uint8_t p2_f, slova_bez_libc_registr_t *out);
 
 /* Функция flang «Значение шага». Возвращает код: FL_FS_OK — ответ лежит в out, иначе причина ошибки. */
-fl_fs_status slova_bez_libc_znachenie_shaga(uint8_t p0_kod, uint32_t p1_z, uint8_t p2_f, uint32_t *out);
+fl_fs_status slova_bez_libc_znachenie_shaga(int64_t p0_kod, uint32_t p1_z, uint8_t p2_f, uint32_t *out);
 
 #endif

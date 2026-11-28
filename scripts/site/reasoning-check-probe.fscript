@@ -69,7 +69,7 @@ bootstrap/flang run-script playground:build."
     дано row равно ["a"]
     дано position равно 2
     ожидается ""
-  если (position не меньше 1) и притом (position не больше (длина row))
+  если (position не меньше 1) и притом (position не больше (длина row)) и притом ((position остаток от 1) равен 0)
     то элемент position в row
     иначе ""
 

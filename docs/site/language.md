@@ -583,11 +583,11 @@ total function «Header length in words»
 
 total function «Total packet length»
   accepts word: u32
-  returns u16
+  returns u32
   example «twenty bytes, mask 0xFFFF»
     given word equals u32 1157627924
-    expected u16 20
-  u16 (word bitwise and 65535)
+    expected u32 20
+  word bitwise and 65535
 
 total function «Build the first word»
   accepts version: u32, header: u32, total: u32
@@ -660,7 +660,7 @@ needed).
 
 | Form | What it does |
 | --- | --- |
-| `u16 (word bitwise and 65535)` | a word of another width with the same value |
+| `u32 b` with `b: u8` | a word of another width with the same value |
 | `u8 n` with `n: nat` | number → word |
 | `to number word` | word → number; a `u64` value above 2⁵³−1 gives `FLANG_OVERFLOW` |
 | `to text word` | the decimal form with a sign |
@@ -677,10 +677,6 @@ $ flang check docs/examples/reference/en/machine-words.flang
 FLANG_NOT_TOTAL в файле docs/examples/reference/en/machine-words.flang, строка 28, столбец 3: функция «Total packet length» объявлена тотальной, а встроенная операция «перевод в слово» может отказать при работе: число может не поместиться в слово; добавьте «требует» с условием на аргументы или проверку перед вызовом; пока это предупреждение, станет ошибкой в 0.9.0
 docs/examples/reference/en/machine-words.flang: проверено — доказано 1, проверено только на тестах 1, не доказано 0 (постусловий и утверждений 2); замечаний нет
 ```
-
-The `FLANG_NOT_TOTAL` line is a warning: the conversion `u16 (…)` can stop at
-run time if the number does not fit. It does not change the exit code; with
-`--proof --strict` it is an error.
 
 ```text insert output: check docs/examples/reference/en/machine-words.flang --proof
 $ flang check docs/examples/reference/en/machine-words.flang --proof
@@ -704,13 +700,41 @@ About a word the kernel proves only the range of its type, and only for unsigned
 arguments of a function. A postcondition about the result of a mask, a shift or
 an addition is checked on the examples.
 
-**The word `total` is about termination, not about the absence of errors.** A
-run-time error counts as termination too:
+**Division in a total function.** The keyword `total` promises that the
+computation ends and that no builtin in the body stops with an error. A quotient
+of words with a divisor nothing is known about can fail, and `flang check` does
+not accept such a function. File
+`docs/examples/reference/en/word-division-total.flang`:
+
+```flang refused insert docs/examples/reference/en/word-division-total.flang
+module «Word division total»
+
+total function «Packets in the buffer»
+  accepts buffer: u64, packet: u64
+  returns u64
+  example «two packets of 1500 fit in 4096 bytes»
+    given buffer equals u64 4096
+    given packet equals u64 1500
+    expected u64 2
+  buffer divided by packet
+```
+
+```text insert output: check docs/examples/reference/en/word-division-total.flang
+$ flang check docs/examples/reference/en/word-division-total.flang
+модуль «Word division total»: функций 1, из них с доказанным завершением 1; типов 0
+FLANG_NOT_TOTAL в файле docs/examples/reference/en/word-division-total.flang, строка 10, столбец 10: функция «Packets in the buffer» объявлена тотальной, а встроенная операция «делить на» может отказать при работе: делитель может оказаться нулём; добавьте «требует» с условием на аргументы, проверку перед вызовом или снимите пометку «тотальная»
+docs/examples/reference/en/word-division-total.flang: не проверено — замечаний 1
+$ echo $?
+1
+```
+
+Without the `total` mark a function may fail: the check accepts it, and the
+error happens at run time. File `docs/examples/reference/en/word-division.flang`:
 
 ```flang insert docs/examples/reference/en/word-division.flang
 module «Word division»
 
-total function «Packets in the buffer»
+function «Packets in the buffer»
   accepts buffer: u64, packet: u64
   returns u64
   example «two packets of 1500 fit in 4096 bytes»
@@ -733,14 +757,12 @@ total function «Packets in the buffer or zero»
 
 ```text insert output: check docs/examples/reference/en/word-division.flang
 $ flang check docs/examples/reference/en/word-division.flang
-модуль «Word division»: функций 2, из них с доказанным завершением 2; типов 0
-предупреждений 1: встроенная операция в тотальной функции может отказать при работе; код возврата они не меняют, с «--proof --strict» это ошибки
-FLANG_NOT_TOTAL в файле docs/examples/reference/en/word-division.flang, строка 10, столбец 10: функция «Packets in the buffer» объявлена тотальной, а встроенная операция «делить на» может отказать при работе: делитель может оказаться нулём; добавьте «требует» с условием на аргументы или проверку перед вызовом; пока это предупреждение, станет ошибкой в 0.9.0
+модуль «Word division»: функций 2, из них с доказанным завершением 1; типов 0
+без доказанного завершения: «Packets in the buffer»
 docs/examples/reference/en/word-division.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-The warning names the first function: its divisor can be zero. A call with the
-divisor 0 stops:
+A run of the first function with a divisor of 0 stops with an error:
 
 ```text insert output: run docs/examples/reference/en/word-division.flang --function "Packets in the buffer" --args '{"buffer":4096,"packet":0}'
 $ flang run docs/examples/reference/en/word-division.flang --function "Packets in the buffer" --args '{"buffer":4096,"packet":0}'
@@ -750,9 +772,13 @@ $ echo $?
 1
 ```
 
-`div` in the message is the internal name of `divided by`. The guard is an `if`
-branch, as in the second function, or the precondition
-`requires «the packet is not empty» packet is greater than 0`.
+The line «доказано: утверждений 0» says that the file has no unproved
+postconditions. The next one is the division error: `div` is the internal name
+of `divided by`. Exit code 1. The second function is total: the division stands
+in an `if` branch after the divisor is checked. The other way is a precondition
+`requires «the packet is not empty» packet is greater than 0`. An addition of words
+that does not fit the type is not caught by the check in a total function: it
+stops at run time with the same error `FLANG_OVERFLOW`.
 
 **What machine words do not have.**
 
@@ -1042,7 +1068,11 @@ total function «Second word»
   example «two words»
     given text equals "one twice"
     expected "twice"
-  item 2 in (split text by " ")
+  example «one word — no second one»
+    given text equals "one"
+    expected ""
+  let words equals split text by " "
+  if (length words) is at least 2 then item 2 in words else ""
 
 total function «First three»
   accepts text: string
@@ -1050,7 +1080,10 @@ total function «First three»
   example «cut from the head»
     given text equals "abcdef"
     expected "abc"
-  substring text from 1 to 3
+  example «short text as a whole»
+    given text equals "ab"
+    expected "ab"
+  if (length text) is at least 3 then substring text from 1 to 3 else text
 
 total function «Glued»
   accepts parts: list string
@@ -1066,7 +1099,10 @@ total function «Initial»
   example «first letter»
     given text equals "abc"
     expected "a"
-  char 1 in text
+  example «an empty string has no letter»
+    given text equals ""
+    expected ""
+  if (length text) is at least 1 then char 1 in text else ""
 ```
 
 ```flang insert docs/examples/reference/en/character-by-character.flang
@@ -1078,7 +1114,20 @@ total function «Shift a letter»
   example «a becomes b»
     given letter equals "a"
     expected "b"
-  character by code ((character code letter) plus 1)
+  example «an empty string stays empty»
+    given letter equals ""
+    expected ""
+  if (length letter) is at least 1 then «Character with code» of ((character code letter) plus 1) else ""
+
+total function «Character with code»
+  accepts point: nat
+  returns string
+  example «a code past the end of Unicode is no character»
+    given point equals 1114112
+    expected ""
+  if point is at most 55295
+    then character by code point
+    else (if (point is at least 57344) and also (point is at most 1114111) then character by code point else "")
 
 total function «Fingerprint»
   accepts text: string

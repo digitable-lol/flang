@@ -81,7 +81,7 @@ flang/proof/probes/syllogism/sentences/reasoning-check.flang прямо пере
     дано sought равно ","
     дано instead равно " "
     ожидается "а б в"
-  соединить (разделить text по sought) по instead
+  если пусто sought то text иначе соединить (разделить text по sought) по instead
 
 тотальная функция «Flattened»
   принимает text: строка
@@ -139,7 +139,7 @@ flang/proof/probes/syllogism/sentences/reasoning-check.flang прямо пере
       то хвост
 
 тотальная функция «Piece at»
-  принимает pieces: список строки, place: число
+  принимает pieces: список строки, place: неотрицательное
   возвращает строка
   пример «второй кусок из двух»
     дано pieces равно ["раз", "два"]
@@ -166,10 +166,20 @@ flang/proof/probes/syllogism/sentences/reasoning-check.flang прямо пере
     дано opener равно "\"result\":\""
     дано closer равно "\",\"orders\""
     ожидается ""
-  пусть rested равно («Piece at» от (разделить text по opener) и 2)
+  если пусто opener
+    то ""
+    иначе «Between marks» от («Piece at» от (разделить text по opener) и 2) и closer
+
+тотальная функция «Between marks»
+  принимает rested: строка, closer: строка
+  возвращает строка
+  пример «берётся то, что стоит до закрывающей метки»
+    дано rested равно "ладно\",\"orders\":3}"
+    дано closer равно "\",\"orders\""
+    ожидается "ладно"
   если пусто rested
     то ""
-    иначе («Piece at» от (разделить rested по closer) и 1)
+    иначе (если пусто closer то "" иначе («Piece at» от (разделить rested по closer) и 1))
 
 тотальная функция «Unescaped»
   принимает text: строка

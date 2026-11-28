@@ -86,7 +86,7 @@
     дано arguments равно ["--limit", "4"]
     ожидается 4
   пусть written равно («Option» от arguments и ["--limit", "--предел"])
-  если «Digits» от written то к числу written иначе («Default limit»)
+  если «Digits» от written то «Digits as number» от written иначе («Default limit»)
 
 тотальная функция «Absolute»
   принимает directory: строка, path: строка
@@ -242,7 +242,7 @@
       и вывод равным "/srv/дерево\n" и ошибки равным "")])
     ожидается "«Ф»"
   пусть words равно («Positionals» от («Arguments of» от answers))
-  если (position меньше 1) или (position больше (длина words)) то "" иначе (элемент position в words)
+  «Item or fallback» от words и position и ""
 
 тотальная функция «Against»
   принимает answers: список «Answer»
@@ -1192,8 +1192,8 @@
       и «outcomes» равным (пустой список) и «problem» равным "функции «Ф» в файле нет")
       и «flipped» равным (пустой список) и «appeared» равным (пустой список) и «vanished» равным (пустой список)
       и «same» равным 0)
-  «Compare» от («Version table» от (элемент 1 в (job.«versions»))
-    и answers) и («Version table» от (элемент 2 в (job.«versions»)) и answers)
+  пусть tables равно (отобразить (job.«versions») как version → «Version table» от version и answers)
+  «Compare» от («Table at» от tables и 1) и («Table at» от tables и 2)
 
 тотальная функция «Flipped»
   принимает change: «Change»
@@ -1322,7 +1322,7 @@
     дано words равно ["FLANG_BEHAVIOR_FLIPPED", "дифф"]
     ожидается вариант «Провал» с код равным "FLANG_BEHAVIOR_FLIPPED" и сообщение равным "дифф"
   пусть code равно (если пусто words то "" иначе (элемент 1 в words))
-  пусть text равно (соединить (хвост words) по "\n")
+  пусть text равно (соединить («Items after the first» от words) по "\n")
   если пусто code
     то вариант «Конец работы» с значение равным text
     иначе вариант «Провал» с код равным code и сообщение равным text
@@ -1353,7 +1353,7 @@
       и «reply» равным (вариант Доводы с доводы равным ["", "таблица"]))])
   пусть kept равно (добавить (запись «Answer» с «name» равным "verdict"
     и «reply» равным (вариант «Доводы» с доводы равным words)) к answers)
-  пусть text равно (соединить [(соединить (хвост words) по "\n"), "\n"] по "")
+  пусть text равно (соединить [(соединить («Items after the first» от words) по "\n"), "\n"] по "")
   «Ask» от («Write» от "print" и («Print path» от answers) и text) и (пустой список) и stages и kept
 
 тотальная функция «Proceed»

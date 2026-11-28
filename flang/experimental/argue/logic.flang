@@ -26,6 +26,58 @@
   «body»: «Formula»
   «fault»: строка
 
+тотальная функция «Item or» от «А»
+  принимает items: список «А», place: число, fallback: «А»
+  возвращает «А»
+  пример «An item inside the list is taken by its place»
+    дано items равно ["а", "б"]
+    дано place равно 2
+    дано fallback равно ""
+    ожидается "б"
+  пример «A place past the end gives the fallback»
+    дано items равно ["а"]
+    дано place равно 2
+    дано fallback равно ""
+    ожидается ""
+  пример «A place between two items gives the fallback»
+    дано items равно ["а", "б"]
+    дано place равно 1.5
+    дано fallback равно ""
+    ожидается ""
+  если ((place остаток от 1) равен 0) и притом ((place не меньше 1) и притом (place не больше (длина items)))
+    то элемент place в items
+    иначе fallback
+
+тотальная функция «Text from»
+  принимает text: строка, start: число
+  возвращает строка
+  пример «The text from the third letter to the end»
+    дано text равно "имя кит"
+    дано start равно 5
+    ожидается "кит"
+  пример «A start past the end gives nothing»
+    дано text равно "кит"
+    дано start равно 5
+    ожидается ""
+  если (start не меньше 1) и притом ((start не больше (длина text)) и притом ((start остаток от 1) равен 0))
+    то подстрока text с start по (длина text)
+    иначе ""
+
+тотальная функция «Text up to»
+  принимает text: строка, stop: число
+  возвращает строка
+  пример «The text up to the third letter»
+    дано text равно "кит и"
+    дано stop равно 3
+    ожидается "кит"
+  пример «A stop past the end gives the whole text»
+    дано text равно "кит"
+    дано stop равно 5
+    ожидается "кит"
+  если (stop не меньше 0) и притом ((stop не больше (длина text)) и притом ((stop остаток от 1) равен 0))
+    то подстрока text с 1 по stop
+    иначе text
+
 тотальная функция «Replaced in»
   принимает text: строка, sought: строка, replacement: строка
   возвращает строка
@@ -34,7 +86,12 @@
     дано sought равно ","
     дано replacement равно " , "
     ожидается "а , б"
-  соединить (разделить text по sought) по replacement
+  пример «Nothing is sought in an empty word»
+    дано text равно "а,б"
+    дано sought равно ""
+    дано replacement равно " , "
+    ожидается "а,б"
+  если пусто sought то text иначе соединить (разделить text по sought) по replacement
 
 тотальная функция «Pieces of»
   принимает text: строка
@@ -65,7 +122,9 @@
     дано text равно ""
     дано spot равно 1
     ожидается нет
-  если ((длина text) меньше 1) или (spot меньше 1) то нет иначе («Is digit» от (символ spot в text))
+  если (spot не меньше 1) и притом ((spot не больше (длина text)) и притом ((spot остаток от 1) равен 0))
+    то «Is digit» от (символ spot в text)
+    иначе нет
 
 тотальная функция «Decimal commas»
   принимает text: строка
@@ -215,8 +274,22 @@
   пример «A bracket has no priority»
     дано operator равно "("
     ожидается 0
-  (свёртка [["не", "4"], ["и", "3"], ["или", "2"], ["то", "1"]] начиная с 0 как found и row →
-      если (элемент 1 в row) равен operator то (к числу (элемент 2 в row)) иначе found)
+  если operator равен "не"
+    то 4
+    иначе (если operator равен "и" то 3 иначе «Приоритет слабых связок» от operator)
+
+тотальная функция «Приоритет слабых связок»
+  принимает operator: строка
+  возвращает число
+  пример «Дизъюнкция слабее конъюнкции»
+    дано operator равно "или"
+    ожидается 2
+  пример «Скобка приоритета не имеет»
+    дано operator равно "("
+    ожидается 0
+  если operator равен "или"
+    то 2
+    иначе (если operator равен "то" то 1 иначе 0)
 
 тотальная функция «Rest of»
   принимает items: список «Formula»
@@ -263,11 +336,35 @@
     то (запись «Stack» с «out» равным out и «fault» равным (если пусто (stack.«fault»)
         то (соединить ["у связки «", operator, "» не хватает части слева или справа"] по "")
         иначе (stack.«fault»)))
-    иначе (если operator равен "не"
-        то (запись «Stack» с «out» равным (приписать (вариант «Not» с inner равным (элемент 1 в out))
-            к («Rest of» от out)) и «fault» равным "")
-        иначе (запись «Stack» с «out» равным (приписать («Joined pair» от operator и (элемент 2 в out)
-            и (элемент 1 в out)) к («Rest of» от («Rest of» от out))) и «fault» равным ""))
+    иначе («Applied on top» от operator и out)
+
+тотальная функция «Applied on top»
+  принимает operator: строка, out: список «Formula»
+  возвращает «Stack»
+  пример «Negation wraps the top formula»
+    дано operator равно "не"
+    дано out равно [вариант «Truth» с holds равным да]
+    ожидается (запись «Stack» с «out» равным [вариант «Not» с inner равным (вариант «Truth» с holds равным да)]
+        и «fault» равным "")
+  пусть shortage равно (запись «Stack» с «out» равным out
+      и «fault» равным (соединить ["у связки «", operator, "» не хватает части слева или справа"] по ""))
+  разбор out
+    случай пусто
+      то shortage
+    случай голова first и хвост rest
+      то если operator равен "не"
+        то (запись «Stack» с «out» равным (приписать (вариант «Not» с inner равным first) к rest) и «fault» равным "")
+        иначе («Joined on top» от operator и first и rest и shortage)
+
+тотальная функция «Joined on top»
+  принимает operator: строка, right: «Formula», rest: список «Formula», shortage: «Stack»
+  возвращает «Stack»
+  разбор rest
+    случай пусто
+      то shortage
+    случай голова left и хвост below
+      то запись «Stack» с «out» равным (приписать («Joined pair» от operator и left
+          и right) к below) и «fault» равным ""
 
 объект «Reduction»
   «ops»: список строки
@@ -363,8 +460,7 @@
 тотальная функция «Operator step»
   принимает held: «Parse», token: строка
   возвращает «Parse»
-  пусть floor равно (свёртка [["не", "5"], ["то", "2"]] начиная с («Priority» от token) как found и row →
-      если (элемент 1 в row) равен token то (к числу (элемент 2 в row)) иначе found)
+  пусть floor равно (если token равен "не" то 5 иначе (если token равен "то" то 2 иначе («Priority» от token)))
   пусть reduction равно («Reduced» от (held.«ops») и (held.«stack») и floor)
   «Parse of» от (reduction.«stack») и (приписать token к (reduction.«ops»)) и "" и пустой список и нет
 
@@ -532,6 +628,23 @@
     ожидается ""
   «First word» от («Words after first» от (разделить quantifier по "/"))
 
+тотальная функция «Number or»
+  принимает text: строка, fallback: число
+  возвращает число
+  пример «Digits are read as a number»
+    дано text равно "12"
+    дано fallback равно 0
+    ожидается 12
+  пример «Not a number gives the fallback»
+    дано text равно "двенадцать"
+    дано fallback равно 0
+    ожидается 0
+  разбор (к числу или беда text)
+    случай вариант «Разобрано» с значение как n
+      то n
+    случай любое
+      то fallback
+
 тотальная функция «Outer count»
   принимает form: «Quantified»
   возвращает число
@@ -540,7 +653,8 @@
         и «body» равным (вариант «Truth» с holds равным да) и «fault» равным "")
     ожидается 1
   пусть parts равно (разделить (form.«quantifier») по "/")
-  если (длина parts) меньше 3 то (длина (form.«variables»)) иначе (к числу (элемент 3 в parts))
+  если (длина parts) меньше 3 то (длина (form.«variables»)) иначе («Number or» от (элемент 3 в parts)
+      и (длина (form.«variables»)))
 
 тотальная функция «First words»
   принимает words: список строки, count: число
@@ -684,8 +798,7 @@
         и «fault» равным "«все» и «есть» сменяются больше одного раза: такая форма не судится, оставьте одну смену")
   пусть pieces равно (разделить text по ":")
   пусть parsed равно («Parsed formula» от (элемент (длина pieces) в pieces))
-  пусть body равно (если пусто (parsed.«out») то (вариант «Truth» с holds равным да)
-      иначе (элемент 1 в (parsed.«out»)))
+  пусть body равно («Item or» от (parsed.«out») и 1 и (вариант «Truth» с holds равным да))
   пусть bare равно (запись «Quantified» с «quantifier» равным "" и «variables» равным пустой список и «body» равным body
       и «fault» равным (parsed.«fault»))
   (свёртка («Without the last» от pieces) начиная с bare как form и piece → «With prefix» от form и piece)
@@ -820,7 +933,7 @@
         и right равным (вариант «Atom» с name равным "кит" и terms равным ["а"]))
     ожидается ["кит(а)"]
   («Each once» от (отобразить («Mentions of» от formula) как mention →
-      «Atom text» от (элемент 1 в mention) и («Numbered words» от mention)))
+      «Atom text» от («First word» от mention) и («Numbered words» от mention)))
 
 тотальная функция «Constants of»
   принимает form: «Quantified»
@@ -850,7 +963,7 @@
     дано bindings равно [["x", "Моби"]]
     ожидается "Иван"
   (свёртка bindings начиная с term как found и pair →
-      если (элемент 1 в pair) равен term то (элемент 2 в pair) иначе found)
+      если («First word» от pair) равен term то («Item or» от pair и 2 и found) иначе found)
 
 тотальная функция «Substituted»
   принимает formula: «Formula», bindings: список (список строки)

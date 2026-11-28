@@ -35,6 +35,15 @@
   возвращает строка
   соединить [(«Escape»), "["] по ""
 
+тотальная функция «Sequence pieces»
+  принимает text: строка
+  возвращает список строки
+  пример «A text without sequences stays whole»
+    дано text равно "one\ntwo"
+    ожидается ["one\ntwo"]
+  пусть mark равно («Sequence start»)
+  если пусто mark то [text] иначе разделить text по mark
+
 тотальная функция «Sequence»
   принимает «tail»: строка
   возвращает строка
@@ -86,7 +95,7 @@
     дано text равно "9f36:1"
     дано signs равно ["9", "f", ":"]
     ожидается "361"
-  свёртка signs начиная с text как kept и sign → соединить (разделить kept по sign) по ""
+  свёртка signs начиная с text как kept и sign → если пусто sign то kept иначе соединить (разделить kept по sign) по ""
 
 тотальная функция «Only digits»
   принимает text: строка
@@ -125,7 +134,7 @@
     дано mark равно ":"
     дано text равно "9f361fce"
     ожидается "9f361fce"
-  разбор (разделить text по mark)
+  разбор (если пусто mark то [text] иначе (разделить text по mark))
     случай пусто
       то ""
     случай голова и хвост
@@ -138,7 +147,7 @@
     дано mark равно "|"
     дано text равно "one|two|three"
     ожидается "three"
-  свёртка (разделить text по mark) начиная с "" как last и part → part
+  свёртка (если пусто mark то [text] иначе (разделить text по mark)) начиная с "" как last и part → part
 
 тотальная функция «Count of»
   принимает mark: строка, text: строка
@@ -151,7 +160,7 @@
     дано mark равно "K"
     дано text равно "abc"
     ожидается 0
-  (длина (разделить text по mark)) минус 1
+  если пусто mark то 0 иначе (длина (разделить text по mark)) минус 1
 
 тотальная функция «Past the final sign»
   принимает signs: список строки
@@ -166,9 +175,25 @@
     случай пусто
       то пустой список
     случай голова и хвост
-      то если ((код символа голова) не меньше 64) и притом ((код символа голова) не больше 126)
+      то если «Final letter» от голова
         то хвост
         иначе «Past the final sign» от хвост
+
+тотальная функция «Final letter»
+  принимает sign: строка
+  возвращает признак
+  пример «A letter ends a sequence»
+    дано sign равно "m"
+    ожидается да
+  пример «A digit does not»
+    дано sign равно "3"
+    ожидается нет
+  пример «An empty sign does not»
+    дано sign равно ""
+    ожидается нет
+  если пусто sign
+    то нет
+    иначе ((код символа sign) не меньше 64) и притом ((код символа sign) не больше 126)
 
 тотальная функция «Without sequence head»
   принимает piece: строка
@@ -184,7 +209,7 @@
   пример «A text without sequences only loses carriage returns before line ends»
     дано raw равно "one\r\ntwo"
     ожидается "one\ntwo"
-  разбор (разделить (соединить (разделить raw по "\r\n") по "\n") по («Sequence start»))
+  разбор («Sequence pieces» от (соединить (разделить raw по "\r\n") по "\n"))
     случай пусто
       то ""
     случай голова и хвост
@@ -260,7 +285,7 @@
   пример «A plain text has no colour»
     дано raw равно "2\r\n"
     ожидается нет
-  разбор (разделить raw по («Sequence start»))
+  разбор («Sequence pieces» от raw)
     случай пусто
       то нет
     случай голова и хвост
@@ -479,10 +504,8 @@
 тотальная функция «Work stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
-  если (stages меньше 1) или (stages больше 5)
-    то пустой список
-    иначе элемент (6 минус stages) в [(«Presence» от answers), («Working place» от answers),
-      («Fingerprinting» от answers), («Piping» от answers), («Typing» от answers)]
+  «Item or fallback» от [(«Presence» от answers), («Working place» от answers),
+    («Fingerprinting» от answers), («Piping» от answers), («Typing» от answers)] и (6 минус stages) и (пустой список)
 
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»

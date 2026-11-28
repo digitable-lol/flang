@@ -36,6 +36,39 @@
   ["UnicodeData.txt", "DerivedNormalizationProps.txt", "CaseFolding.txt", "GraphemeBreakProperty.txt", "emoji-data.txt",
    "DerivedCoreProperties.txt", "index-windows-1251.txt", "index-koi8-r.txt"]
 
+тотальная функция «Number at»
+  принимает numbers: список числа, place: число
+  возвращает число
+  пример «The second number»
+    дано numbers равно [4, 7]
+    дано place равно 2
+    ожидается 7
+  пример «Past the end is zero»
+    дано numbers равно [4]
+    дано place равно 2
+    ожидается 0
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина numbers))
+    то элемент place в numbers
+    иначе 0
+
+тотальная функция «Slice or empty»
+  принимает text: строка, first: число, last: число
+  возвращает строка
+  пример «The middle»
+    дано text равно "abcd"
+    дано first равно 2
+    дано last равно 3
+    ожидается "bc"
+  пример «Nothing between»
+    дано text равно "ab"
+    дано first равно 2
+    дано last равно 1
+    ожидается ""
+  если ((first не меньше 1) и притом ((first остаток от 1) равен 0) и притом (first не больше (длина text)) и притом
+      ((last остаток от 1) равен 0) и притом (last не больше (длина text)) и притом (last не меньше first))
+    то подстрока text с first по last
+    иначе ""
+
 тотальная функция «Hex digit text»
   принимает digit: число
   возвращает строка
@@ -45,7 +78,11 @@
   пример «Zero»
     дано digit равно 0
     ожидается "0"
-  символ (digit плюс 1) в "0123456789ABCDEF"
+  пусть digits равно "0123456789ABCDEF"
+  пусть place равно digit плюс 1
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина digits))
+    то символ place в digits
+    иначе ""
 
 тотальная функция «Hex text»
   принимает value: число, width: число
@@ -131,9 +168,9 @@
     дано fields равно ["a"]
     дано position равно 3
     ожидается ""
-  если position больше (длина fields)
-    то ""
-    иначе элемент position в fields
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина fields))
+    то элемент position в fields
+    иначе ""
 
 тотальная функция «Span of range»
   принимает range: строка, value: число
@@ -164,7 +201,7 @@
     ожидается -1
   пусть found равно (свёртка names начиная с [(0 минус 1), 0] как tally и candidate → «Value code step» от tally и
       candidate и name)
-  элемент 1 в found
+  «Number at» от found и 1
 
 тотальная функция «Value code step»
   принимает tally: список числа, candidate: строка, name: строка
@@ -179,10 +216,10 @@
     дано candidate равно "CR"
     дано name равно "Other"
     ожидается [-1, 1]
-  пусть seen равно элемент 2 в tally
-  если ((элемент 1 в tally) меньше 0) и притом (candidate равен name)
+  пусть seen равно «Number at» от tally и 2
+  если ((«Number at» от tally и 1) меньше 0) и притом (candidate равен name)
     то [seen, seen плюс 1]
-    иначе [элемент 1 в tally, seen плюс 1]
+    иначе [«Number at» от tally и 1, seen плюс 1]
 
 тотальная функция «Spans»
   принимает text: строка, prop: строка, names: список строки
@@ -243,6 +280,21 @@
   ((не (пусто («Field» от row и 1))) и притом ((пусто prop) или ((«Field» от row и 2) равен prop)) и притом
       ((«Row value» от row и prop и names) больше 0))
 
+тотальная функция «Number of field»
+  принимает field: строка
+  возвращает число
+  пример «A class»
+    дано field равно "230"
+    ожидается 230
+  пример «Not a number is zero»
+    дано field равно ""
+    ожидается 0
+  разбор (к числу или беда field)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то 0
+
 тотальная функция «Code entry of line»
   принимает line: строка
   возвращает «Code entry»
@@ -262,8 +314,8 @@
   пусть compat равно decomposition начинается с "<"
   пусть mapping равно (если compat то «Hex list» от («Field» от (разделить decomposition по ">") и 2) иначе «Hex list»
       от decomposition)
-  (запись «Code entry» с «code» равным («Шестнадцатеричное число» от («Field» от fields и 1)) и «ccc» равным (к числу
-      («Field» от fields и 4)) и «compat» равным compat и «mapping» равным mapping)
+  (запись «Code entry» с «code» равным («Шестнадцатеричное число» от («Field» от fields и 1)) и «ccc» равным
+      («Number of field» от («Field» от fields и 4)) и «compat» равным compat и «mapping» равным mapping)
 
 тотальная функция «Line has normalization data»
   принимает line: строка
@@ -305,7 +357,8 @@
     дано step равно 1
     ожидается 1
   пусть ahead равно found плюс step
-  если (ahead не больше (длина entries)) и притом ((элемент ahead в entries).«code» не больше code)
+  если ((ahead не меньше 1) и притом ((ahead остаток от 1) равен 0) и притом
+      (ahead не больше (длина entries)) и притом ((элемент ahead в entries).«code» не больше code))
     то ahead
     иначе found
 
@@ -325,7 +378,8 @@
     ожидается 0
   пусть found равно (свёртка [8192, 4096, 2048, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1] начиная с 0 как found и
       step → «Entry search step» от entries и code и found и step)
-  если (found больше 0) и притом ((элемент found в entries).«code» равен code)
+  если ((found не меньше 1) и притом ((found остаток от 1) равен 0) и притом
+      (found не больше (длина entries)) и притом ((элемент found в entries).«code» равен code))
     то found
     иначе 0
 
@@ -345,9 +399,9 @@
     дано compat равно нет
     ожидается пустой список
   пусть place равно «Entry of» от entries и code
-  если place равен 0
-    то пустой список
-    иначе «Allowed mapping» от (элемент place в entries) и compat
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина entries))
+    то «Allowed mapping» от (элемент place в entries) и compat
+    иначе пустой список
 
 тотальная функция «Allowed mapping»
   принимает entry: «Code entry», compat: признак
@@ -430,8 +484,8 @@
     дано entry равно (запись «Code entry» с «code» равным 192 и «ccc» равным 0 и «compat» равным нет и «mapping» равным
         [65, 768])
     ожидается запись «Pair entry» с «key» равным 1090519808 и «composite» равным 192
-  (запись «Pair entry» с «key» равным (((элемент 1 в entry.«mapping») умножить на 16777216) плюс (элемент 2 в
-      entry.«mapping»)) и «composite» равным entry.«code»)
+  (запись «Pair entry» с «key» равным (((«Number at» от entry.«mapping» и 1) умножить на 16777216) плюс («Number at»
+      от entry.«mapping» и 2)) и «composite» равным entry.«code»)
 
 тотальная функция «Is primary pair»
   принимает entry: «Code entry», excluded: список «Span»
@@ -575,8 +629,8 @@
     дано items равно [1, 2, 3]
     дано count равно 2
     ожидается [3]
-  (отобразить (отфильтровать («Numbered» от items) где pair → (элемент 1 в pair) больше count) как pair → элемент 2 в
-      pair)
+  (отобразить (отфильтровать («Numbered» от items) где pair → («Number at» от pair и 1) больше count) как pair →
+      «Number at» от pair и 2)
 
 тотальная функция «Numbered»
   принимает items: список числа
@@ -642,7 +696,8 @@
     дано step равно 1
     ожидается 1
   пусть ahead равно found плюс step
-  если (ahead не больше (длина spans)) и притом ((элемент ahead в spans).«first» не больше code)
+  если ((ahead не меньше 1) и притом ((ahead остаток от 1) равен 0) и притом
+      (ahead не больше (длина spans)) и притом ((элемент ahead в spans).«first» не больше code))
     то ahead
     иначе found
 
@@ -659,7 +714,8 @@
     ожидается 0
   пусть found равно (свёртка [8192, 4096, 2048, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1] начиная с 0 как found и
       step → «Span search step» от spans и code и found и step)
-  если (found больше 0) и притом (code не больше (элемент found в spans).«last»)
+  если ((found не меньше 1) и притом ((found остаток от 1) равен 0) и притом
+      (found не больше (длина spans)) и притом (code не больше (элемент found в spans).«last»))
     то (элемент found в spans).«value»
     иначе 0
 
@@ -687,8 +743,9 @@
       и («Join numbers» от («Span edges» от pictographs) и («Span edges» от conjuncts)))) и 64))
   пусть lines равно (отобразить (отфильтровать edges где edge → edge не больше 1114111) как edge → «Grapheme line» от
       edge и breaks и pictographs и conjuncts)
-  (свёртка lines начиная с пустой список как kept и line → (если (не (пусто kept)) и притом ((подстрока (элемент (длина
-      kept) в kept) с 8 по 12) равен (подстрока line с 8 по 12)) то kept иначе добавить line к kept))
+  (свёртка lines начиная с пустой список как kept и line → (если (не (пусто kept)) и притом (((«Slice or empty» от
+      (элемент (длина kept) в kept) и 8 и 12)) равен («Slice or empty» от line и 8 и 12)) то kept иначе
+      добавить line к kept))
 
 тотальная функция «Break names»
   возвращает список строки
@@ -714,9 +771,7 @@
     дано points равно [5]
     дано position равно 2
     ожидается 0
-  если position больше (длина points)
-    то 0
-    иначе элемент position в points
+  «Number at» от points и position
 
 тотальная функция «Case lines»
   принимает text: строка
@@ -961,6 +1016,17 @@
     иначе (соединить ["\n", («Chunked functions» от (соединить [title, ": страницы"] по "") и (соединить [stem,
         " страниц"] по "") и pages и 800)] по "")
 
+тотальная функция «Name at»
+  принимает names: список строки, place: число
+  возвращает строка
+  пример «The second name»
+    дано names равно ["К 1", "К 2"]
+    дано place равно 2
+    ожидается "К 2"
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина names))
+    то элемент place в names
+    иначе ""
+
 тотальная функция «Chunked functions»
   принимает listName: строка, stem: строка, lines: список строки, size: число
   возвращает строка
@@ -990,7 +1056,7 @@
       (к строке (длина groups)), "\n  [\n", (соединить (отобразить names как name → соединить ["    «", name, "»"] по
       "") по ",\n"), "\n  ]\n"] по "")
   (соединить [listing, (соединить (отобразить («Numbered groups» от groups) как group → соединить ["\n",
-      («Chunk function» от (элемент group.«position» в names) и group.«lines»)] по "") по "")] по "")
+      («Chunk function» от («Name at» от names и group.«position») и group.«lines»)] по "") по "")] по "")
 
 тотальная функция «Count below search step»
   принимает keys: список числа, bound: число, found: число, step: число
@@ -1002,7 +1068,8 @@
     дано step равно 2
     ожидается 2
   пусть ahead равно found плюс step
-  если (ahead не больше (длина keys)) и притом ((элемент ahead в keys) меньше bound)
+  если ((ahead не меньше 1) и притом ((ahead остаток от 1) равен 0) и притом
+      (ahead не больше (длина keys)) и притом ((элемент ahead в keys) меньше bound))
     то ahead
     иначе found
 
@@ -1029,8 +1096,8 @@
     дано keyed равно 6
     дано page равно 0
     ожидается пустой список
-  пусть keys равно отобразить lines как line → «Шестнадцатеричное число» от (подстрока line с 1 по keyed)
-  пусть blocks равно (если page больше 0 то («Quotient» от (элемент (длина keys) в keys) и page) плюс 2 иначе 0)
+  пусть keys равно отобразить lines как line → «Шестнадцатеричное число» от («Slice or empty» от line и 1 и keyed)
+  пусть blocks равно (если page больше 0 то («Quotient» от («Number at» от keys и (длина keys)) и page) плюс 2 иначе 0)
   (отобразить («Positions» от blocks) как block → «Hex text» от («Count below» от keys и ((block минус 1) умножить на
       page)) и 4)
 
@@ -1180,6 +1247,18 @@
       то (вариант «Сделать» с поручение равным (вариант «Записать файл» с путь равным file.«path» и содержимое равным
           file.«text») и потом равным (вариант «Writing» с files равным rest и written равным (written плюс 1)))
 
+тотальная функция «Names after first»
+  принимает names: список строки
+  возвращает список строки
+  пример «The rest of the queue»
+    дано names равно ["a", "b"]
+    ожидается ["b"]
+  разбор names
+    случай пусто
+      то пустой список
+    случай голова first и хвост rest
+      то rest
+
 тотальная функция «After reading»
   принимает folder: строка, target: строка, names: список строки, texts: список строки, reply: «Отклик»
   возвращает «Продолжение»
@@ -1192,7 +1271,7 @@
     ожидается вариант «Провал» с код равным "FLANG_IO_READ" и сообщение равным "no file"
   разбор reply
     случай вариант «Прочитано» с содержимое как text
-      то «Read next» от folder и target и (хвост names) и (добавить text к texts)
+      то «Read next» от folder и target и («Names after first» от names) и (добавить text к texts)
     случай вариант «Сбой» с код как code и сообщение как message
       то вариант «Провал» с код равным code и сообщение равным message
     случай любое
@@ -1263,9 +1342,9 @@
     дано text равно "   "
     ожидается ""
   пусть marks равно свёртка (разложить text на символы) начиная с [0, 0, 0] как seen и sign → «Trim step» от seen и sign
-  если (элемент 2 в marks) равен 0
+  если («Number at» от marks и 2) равен 0
     то ""
-    иначе подстрока text с (элемент 2 в marks) по (элемент 3 в marks)
+    иначе «Slice or empty» от text и («Number at» от marks и 2) и («Number at» от marks и 3)
 
 тотальная функция «Trim step»
   принимает seen: список числа, sign: строка
@@ -1278,10 +1357,10 @@
     дано seen равно [2, 2, 2]
     дано sign равно " "
     ожидается [3, 2, 2]
-  пусть position равно (элемент 1 в seen) плюс 1
+  пусть position равно («Number at» от seen и 1) плюс 1
   если (sign равен " ") или (sign равен "\t")
-    то [position, элемент 2 в seen, элемент 3 в seen]
-    иначе [position, (если (элемент 2 в seen) равен 0 то position иначе элемент 2 в seen), position]
+    то [position, «Number at» от seen и 2, «Number at» от seen и 3]
+    иначе [position, (если («Number at» от seen и 2) равен 0 то position иначе «Number at» от seen и 2), position]
 
 тотальная функция «Quotient»
   принимает value: число, divisor: число

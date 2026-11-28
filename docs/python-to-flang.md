@@ -201,15 +201,22 @@ is refused with `FLANG_PYTHON_MUTATION строка 4: метод «append» м�
 * **Division.** `//` rounds down and `%` takes the sign of the divisor, as in Python: the
   translation calls `«Python floor division»` and `«Python remainder»`, because the
   remainder of flang takes the sign of the dividend. Division by zero is a condition the
-  kernel has to check (below); where the translator cannot state it, the computation stops
-  with a refusal, as Python raises `ZeroDivisionError`.
+  kernel has to check (below); where the translator cannot state it, the function loses the
+  word `тотальная` and stops with a refusal on zero, as Python raises `ZeroDivisionError`.
 * **Minus zero.** In flang `-0` is not equal to `0`. A product of two values that may
   have different signs gets `плюс 0` at the end, which turns `-0` into `0`, so an
   equality after it means what it means in Python.
 * **Text of numbers.** `str(…)` is translated only for an integer: Python writes `3.0`
   and `True`, flang writes `3` and `да`.
 * **Errors.** Where Python raises (an index outside the list, division by zero), the
-  translation refuses too. The comparison counts this as agreement: both stopped.
+  translation refuses too. The comparison counts this as agreement: both stopped. A
+  function where such a refusal can happen is written without `тотальная`, and its remark
+  names the reason. This covers reading by a number: `xs[0]` of a list not checked to be
+  non-empty, and `xs[i]` or `text[i]` with a computed number (the helpers `«Python item»` and
+  `«Python character»`). The functions that call them lose `тотальная` too. The translator
+  does not check that a number is within bounds, so `trace`, `position_of_largest` and
+  `is_palindrome` of `reverse` in the corpus have no `тотальная`, although their number
+  comes from `range(len(…))`.
 
 ## When the translation says `тотальная`
 
@@ -262,8 +269,8 @@ gives the loop
   убывает «x»
   если «x» больше «rev»
     то
-      пусть «rev 9» равно («rev» умножить на 10) плюс («Python remainder» от «x» и 10)
-      пусть «x 10» равно «Python floor division» от «x» и 10
+      пусть «rev 9» равно («rev» умножить на 10) плюс («Python remainder by nonzero» от «x» и 10)
+      пусть «x 10» равно «Python floor division by nonzero» от «x» и 10
       «is_palindrome loop 8» от «rev 9» и «x 10»
     иначе запись «is_palindrome loop 8 state» с «rev» равным «rev» и «x» равным «x»
 ```
@@ -276,8 +283,11 @@ is refused with `FLANG_PYTHON_LOOP` and a hint how to rewrite it.
 
 ## Division by zero
 
-A division `a // b`, `a % b` or `a / b` whose divisor is not a nonzero number written in the
-code becomes an obligation of the function, as in the [C translator](guide/c-into-flang.md):
+A division by a nonzero number written in the code (`n % 10`, `n // 10`, `x / 2`) cannot
+fail: the translation calls `«Python remainder by nonzero»` and
+`«Python floor division by nonzero»` without a zero check. A division `a // b`, `a % b` or
+`a / b` whose divisor is not such a number becomes an obligation of the function, as in the
+[C translator](guide/c-into-flang.md):
 
 ```flang
   обеспечивает «обязательство 1 · строка 2: делитель в a // b не ноль» если («b») больше 0 то да иначе ((«b») меньше 0)
@@ -287,8 +297,11 @@ The kernel looks for an input that breaks it and finds `a = 0, b = 0`. A divisio
 `if`, `and`, `or` or `… if … else …` gets the condition of its branch in front:
 `если не («b» равен 0) то (…) иначе да`. The translator states the obligation when the divisor
 and the conditions use only parameters the function has not changed and the division is not
-inside a loop; elsewhere the helper function stops with a refusal on zero, as Python raises
-`ZeroDivisionError`. The plan `foreign-python:demo` accepts a broken obligation only when
+inside a loop. Elsewhere the translation calls `«Python floor division»`,
+`«Python remainder»` or `«Python division»`: they stop with a refusal on zero, as Python
+raises `ZeroDivisionError`, so they lack the word `тотальная`. So does the function that
+calls them, and every function that calls it; the remark names the reason. In the corpus
+`mean` divides by the count of turns and `is_prime` takes a remainder by a loop variable. The plan `foreign-python:demo` accepts a broken obligation only when
 Python itself raises `ZeroDivisionError` on an input of `corpus/inputs.tsv` for that function.
 
 ## How the translator is checked
@@ -311,8 +324,9 @@ from `corpus/expected.tsv`.
 Last run: 25 programs of the corpus, all 25 translated and passed `flang check` (in
 `division` the kernel found a zero divisor for all three functions, and Python raises
 `ZeroDivisionError` on those inputs too); 153 calls, the answers agreed with Python on all
-153; 46 functions are `тотальная`, 4 are not (binary search and its caller, Collatz steps,
-the countdown) and each says why; 61 lying translations, all 61 caught; 10 refused
+153; 39 functions are `тотальная`, 11 are not (binary search and its caller, Collatz steps,
+the countdown, `mean`, `is_prime` and its caller, `largest`, `position_of_largest`, `trace`,
+`is_palindrome` of `reverse`) and each says why; 61 lying translations, all 61 caught; 10 refused
 programs, all 10 with the expected code. The answers of a translation are taken with
 `flang run --trust`, because the end of a loop by a declared measure is not derived by the
 kernel; the measure guard and the obligations are still computed while it runs. The run

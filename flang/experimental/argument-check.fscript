@@ -83,10 +83,10 @@
     дано sentence равно "Стало быть"
     дано size равно 10
     ожидается ""
-  пусть rest равно (если (длина sentence) больше size то («Trimmed» от (подстрока sentence с (size плюс 1)
-      по (длина sentence))) иначе "")
+  пусть rest равно (если (длина sentence) больше size то («Trimmed» от («Text from» от sentence и (size плюс 1)))
+      иначе "")
   если (rest начинается с ",") или (rest начинается с ":")
-    то «Trimmed» от («Words after the cut» от rest и (подстрока rest с 1 по 1))
+    то «Trimmed» от («Words after the cut» от rest и («Text up to» от rest и 1))
     иначе rest
 
 тотальная функция «Plain marker»
@@ -306,14 +306,15 @@
   пример «An empty text stays empty»
     дано text равно ""
     ожидается ""
-  пусть code равно (если пусто text то 0 иначе (код символа (подстрока text с 1 по 1)))
+  пусть first равно («Text up to» от text и 1)
+  пусть code равно (если (длина first) равен 1 то (код символа first) иначе 0)
   пусть shift равно (свёртка [[1072, 1103, 32], [97, 122, 32], [1105, 1105, 80]] начиная с 0 как found и row →
       если (code не меньше (элемент 1 в row)) и притом (code не больше (элемент 2 в row))
       то (элемент 3 в row) иначе found)
-  если shift равен 0
-    то text
-    иначе (соединить [(символ по коду (code минус shift)), («Words after the cut» от text
-        и (подстрока text с 1 по 1))] по "")
+  пусть big равно (code минус shift)
+  если (shift больше 0) и притом ((big не меньше 0) и притом ((big меньше 55296) и притом ((big остаток от 1) равен 0)))
+    то соединить [(символ по коду big), («Words after the cut» от text и first)] по ""
+    иначе text
 
 тотальная функция «With the subject»
   принимает part: строка, lead: строка
@@ -377,10 +378,10 @@
     ожидается ""
   пусть small равно («In small letters» от sentence)
   пусть denied равно (если small начинается с "неверно, что "
-      то («Part formula» от declared и («Words after the cut» от sentence и (подстрока sentence с 1 по 13))) иначе "")
+      то («Part formula» от declared и («Words after the cut» от sentence и («Text up to» от sentence и 13))) иначе "")
   пусть conditional равно (если small начинается с "если "
       то («Pair formula» от declared и («Cut at» от («Words after the cut» от sentence
-      и (подстрока sentence с 1 по 5)) и ", то ") и "если") иначе "")
+      и («Text up to» от sentence и 5)) и ", то ") и "если") иначе "")
   пусть either равно («Pair formula» от declared и («First cut» от sentence и [", или ", " или ", ", либо "])
       и "или")
   пусть both равно («Pair formula» от declared и («First cut» от sentence и [", и ", " и ", ", а "]) и "и")
@@ -449,7 +450,7 @@
     дано sentence равно "Проводимость растёт"
     ожидается ""
   пусть parts равно (если («In small letters» от sentence) начинается с "если "
-      то («Cut at» от («Words after the cut» от sentence и (подстрока sentence с 1 по 5)) и ", то ")
+      то («Cut at» от («Words after the cut» от sentence и («Text up to» от sentence и 5)) и ", то ")
       иначе пустой список)
   пусть named равно (если (длина parts) равен 2 то [(элемент 1 в parts),
       («With the subject» от (элемент 2 в parts) и (элемент 1 в parts))] иначе parts)
@@ -761,8 +762,8 @@
   пусть chosen равно (свёртка rows
       начиная с ["", "undecided", "", "ядро не решило: проверка этого шага ядром не принята"] как found и row →
       если proven и притом ((элемент 1 в row) равен (argument.«kind»)) то row иначе found)
-  (запись «Verdict line» с «number» равным (argument.«number») и «verdict» равным (элемент 2 в chosen)
-      и «kind» равным (элемент 3 в chosen) и «line» равным (элемент 4 в chosen))
+  (запись «Verdict line» с «number» равным (argument.«number») и «verdict» равным («Item or» от chosen и 2 и "")
+      и «kind» равным («Item or» от chosen и 3 и "") и «line» равным («Item or» от chosen и 4 и ""))
 
 тотальная функция «Verdict words»
   принимает argument: «Argument», output: строка

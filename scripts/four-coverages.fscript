@@ -88,9 +88,9 @@
     дано position равно 3
     дано cells равно ["Т1", "тождество"]
     ожидается ""
-  если (position меньше 1) или (position больше (длина cells))
-    то ""
-    иначе элемент position в cells
+  если (position не меньше 1) и притом (position не больше (длина cells)) и притом ((position остаток от 1) равен 0)
+    то элемент position в cells
+    иначе ""
 
 тотальная функция «Rules»
   принимает answers: список «Answer»

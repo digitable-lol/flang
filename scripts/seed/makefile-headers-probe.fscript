@@ -44,7 +44,8 @@
   принимает line: строка
   возвращает «Inclusion»
   пусть fields равно (разделить line по "\t")
-  запись «Inclusion» с «file» равным (элемент 1 в fields) и «included» равным (элемент 2 в fields)
+  пусть included равно (если (длина fields) не меньше 2 то элемент 2 в fields иначе "")
+  запись «Inclusion» с «file» равным (элемент 1 в fields) и «included» равным included
 
 тотальная функция «Inclusions»
   принимает text: строка
@@ -187,7 +188,8 @@
 тотальная функция «Rebuilt in»
   принимает line: строка
   возвращает строка
-  «Word» от 1 и (элемент 2 в (разделить line по " -c -o "))
+  пусть parts равно разделить line по " -c -o "
+  если (длина parts) не меньше 2 то «Word» от 1 и (элемент 2 в parts) иначе ""
 
 тотальная функция «Rebuilt objects»
   принимает output: строка
@@ -400,12 +402,23 @@
   возвращает список «Question»
   «Gathered» от (отобразить («Variants of» от answers) как copy → «Variant questions» от copy и answers)
 
+тотальная функция «Stage at»
+  принимает place: число, stages: список список «Question»
+  возвращает список «Question»
+  пример «A place past the stages asks nothing»
+    дано place равно 2
+    дано stages равно [пустой список]
+    ожидается пустой список
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина stages))
+    то элемент place в stages
+    иначе пустой список
+
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
   если (stages меньше 0) или (stages больше 3)
     то пустой список
-    иначе элемент (4 минус stages) в [
+    иначе «Stage at» от (4 минус stages) и [
       [(«Arguments» от "arguments"), («Environment» от "temporary" и "FLANG_TMP")],
       («Survey» от answers),
       («Questions of variants» от answers),

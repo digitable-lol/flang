@@ -87,9 +87,12 @@
     ожидается "docs.v2/статья"
   пусть pieces равно (разделить path по ".")
   пусть last равно (свёртка pieces начиная с "" как found и piece → piece)
+  пусть stop равно ((длина path) минус ((длина last) плюс 1))
   если ((длина pieces) меньше 2) или (last содержит "/") или ((длина last) больше 5)
     то path
-    иначе (подстрока path с 1 по ((длина path) минус ((длина last) плюс 1)))
+    иначе (если (stop не меньше 0) и притом ((stop не больше (длина path)) и притом ((stop остаток от 1) равен 0))
+        то (подстрока path с 1 по stop)
+        иначе path)
 
 тотальная функция «With value»
   принимает held: «Call», key: строка, word: строка
@@ -174,8 +177,8 @@
     дано words равно ["a.txt"]
     дано key равно "--skip"
     ожидается ""
-  элемент 2 в (свёртка words начиная с ["", ""] как held и word →
-      [word, (если (элемент 1 в held) равен key то word иначе (элемент 2 в held))])
+  «Item or» от (свёртка words начиная с ["", ""] как held и word →
+      [word, (если («Item or» от held и 1 и "") равен key то word иначе («Item or» от held и 2 и ""))]) и 2 и ""
 
 тотальная функция «Guard of»
   принимает words: список строки
@@ -194,9 +197,11 @@
   пример «Keys of the wrapping script and their values are not the user's»
     дано words равно ["a.txt", "--skip", "step:7", "--json"]
     ожидается ["a.txt", "--json"]
-  элемент 2 в (свёртка words начиная с [[""], (пустой список)] как held и word →
-      [[word], (если ((«Guard keys») содержит word) или ((«Guard keys») содержит (элемент 1 в (элемент 1 в held)))
-      то (элемент 2 в held) иначе (добавить word к (элемент 2 в held)))])
+  («Item or» от (свёртка words начиная с [[""], (пустой список)] как held и word →
+      [[word], (если ((«Guard keys») содержит word)
+        или ((«Guard keys») содержит («Item or» от («Item or» от held и 1 и пустой список) и 1 и ""))
+      то («Item or» от held и 2 и пустой список) иначе (добавить word к («Item or» от held и 2 и пустой список)))]) и 2
+      и пустой список)
 
 тотальная функция «Call of»
   принимает words: список строки
@@ -377,7 +382,8 @@
     ожидается (запись «Source» с «mode» равным "" и «text» равным "" и «claims» равным ""
         и «command» равным "" и «path» равным "" и «tables» равным ""
         и «guard» равным (запись «Guard» с «progress» равным "" и «skip» равным пустой список и «started» равным ""))
-  пусть pieces равно (разделить output по («Cut»))
+  пусть mark равно («Cut»)
+  пусть pieces равно (если пусто mark то [output] иначе (разделить output по mark))
   если (длина pieces) равен 6
     то (запись «Source» с «mode» равным (элемент 1 в pieces) и «text» равным (элемент 2 в pieces)
         и «claims» равным (элемент 3 в pieces) и «command» равным (элемент 4 в pieces)
@@ -511,12 +517,12 @@
 тотальная функция «Marked part»
   принимает call: «Call», source: «Source», waiting: список строки, done: список строки, said: список строки
   возвращает «Продолжение»
-  пусть code равно («Count of» от (элемент 1 в said) и 0)
-  пусть out равно (элемент 2 в said)
+  пусть code равно («Count of» от («Item or» от said и 1 и "") и 0)
+  пусть out равно («Item or» от said и 2 и "")
   если (code равен 0) и притом (не (пусто («Flat» от out)))
     то («Next part» от call и source и («Lines after» от waiting и 1) и (добавить («Clean markup» от out) к done))
     иначе («Refusal» от "FLANG_ARGUE_MARKUP_CMD"
-        и («Silence words» от (элемент 4 в said) и code и (элемент 3 в said)))
+        и («Silence words» от («Item or» от said и 4 и "") и code и («Item or» от said и 3 и "")))
 
 тотальная функция «After marking»
   принимает call: «Call», source: «Source», waiting: список строки, done: список строки, reply: «Отклик»

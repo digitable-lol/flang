@@ -718,7 +718,24 @@
   пример «a trailing slash does not count»
     дано path равно "/a/b/"
     ожидается ["/a/b", "/a", "/"]
-  свёртка (отфильтровать (разделить path по "/") где piece → не (piece равен "")) начиная с ["/"] как found и piece → (приписать («Inside» от (голова found) и piece) к found)
+  свёртка (отфильтровать (разделить path по "/") где piece → не (piece равен "")) начиная с ["/"] как found и piece → «Next ancestor» от found и piece
+
+тотальная функция «Next ancestor»
+  принимает found: список строки, piece: строка
+  возвращает список строки
+  пример «the next directory goes in front of the ones found»
+    дано found равно ["/a", "/"]
+    дано piece равно "b"
+    ожидается ["/a/b", "/a", "/"]
+  пример «with nothing found the directory is under the root»
+    дано found равно пустой список
+    дано piece равно "a"
+    ожидается ["/a"]
+  разбор found
+    случай пусто
+      то [(«Inside» от "/" и piece)]
+    случай голова и хвост
+      то приписать («Inside» от голова и piece) к found
 
 тотальная функция «From working directory»
   принимает path: строка, working: строка

@@ -44,12 +44,23 @@ page.flang: пометка грамматики не зависит от тог�
     ожидается ["повеление", "отсылка к другому слову"]
   ["повеление", "отсылка к другому слову"]
 
+тотальная функция «First parse roles»
+  принимает parses: список «Разбор»
+  возвращает список строки
+  пример «No parse has no roles»
+    дано parses равно пустой список
+    ожидается пустой список
+  разбор parses
+    случай пусто
+      то пустой список
+    случай голова first и хвост rest
+      то «Roles of parses» от (свёртка first.приставные начиная с first.роли как found и link →
+        добавить link.роль к found)
+
 тотальная функция «Grammar of reading»
   принимает reading: «Чтения предложения»
   возвращает «Page grammar»
-  пусть roles равно (если пусто reading.разборы то пустой список
-    иначе «Roles of parses» от (свёртка (элемент 1 в reading.разборы).приставные
-    начиная с (элемент 1 в reading.разборы).роли как found и link → добавить link.роль к found))
+  пусть roles равно («First parse roles» от reading.разборы)
   пусть status равно (если пусто reading.разборы то "unparsed" иначе (если reading.вид равен "предложение"
     то "parsed" иначе "nominal"))
   пусть reason равно (если («Kinds that assert nothing by a reason») содержит reading.вид то reading.вид

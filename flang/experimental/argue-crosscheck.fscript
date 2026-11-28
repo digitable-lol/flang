@@ -53,13 +53,13 @@
   вариант «Провал» с код равным code и сообщение равным words
 
 тотальная функция «Argument at»
-  принимает said: список строки, place: число
+  принимает said: список строки, place: неотрицательное
   возвращает строка
   пример «An argument that was not given is empty»
     дано said равно ["a.claims"]
     дано place равно 2
     ожидается ""
-  если place больше (длина said) то "" иначе (элемент place в said)
+  если (place не меньше 1) и притом (place не больше (длина said)) то (элемент place в said) иначе ""
 
 тотальная функция «After arguments»
   принимает reply: «Отклик»

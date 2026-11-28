@@ -45,7 +45,24 @@
     дано pieces равно ["a", "b"]
     дано place равно 2
     ожидается "b"
-  если place больше (длина pieces) то "" иначе (элемент place в pieces)
+  если ((place остаток от 1) равен 0) и притом (place не меньше 1) и притом (place не больше (длина pieces))
+    то элемент place в pieces
+    иначе ""
+
+тотальная функция «Cut»
+  принимает text: строка, sign: строка
+  возвращает список строки
+  пример «a text is cut at the sign»
+    дано text равно "a/b"
+    дано sign равно "/"
+    ожидается ["a", "b"]
+  пример «an empty sign leaves the text whole»
+    дано text равно "a/b"
+    дано sign равно ""
+    ожидается ["a/b"]
+  если пусто sign
+    то [text]
+    иначе разделить text по sign
 
 тотальная функция «Last piece»
   принимает text: строка, sign: строка
@@ -54,7 +71,7 @@
     дано text равно "flang/stdlib/tls.flang"
     дано sign равно "/"
     ожидается "tls.flang"
-  свёртка (разделить text по sign) начиная с "" как kept и piece → piece
+  свёртка («Cut» от text и sign) начиная с "" как kept и piece → piece
 
 тотальная функция «Between»
   принимает text: строка, left: строка, right: строка
@@ -69,7 +86,7 @@
     дано left равно " из \""
     дано right равно "\""
     ожидается ""
-  «Piece» от (разделить («Piece» от (разделить text по left) и 2) по right) и 1
+  «Piece» от («Cut» от («Piece» от («Cut» от text и left) и 2) и right) и 1
 
 тотальная функция «File of line»
   принимает line: строка

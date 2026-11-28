@@ -321,8 +321,8 @@
   разбор queue
     случай пусто
       то «Phase done» от write и pages и taken и leg
-    случай голова и хвост
-      то «Ask» от write и pages и queue и taken и leg
+    случай голова first и хвост rest
+      то «Ask» от write и pages и first и rest и taken и leg
 
 тотальная функция «Phase done»
   принимает write: признак, pages: список строки, taken: список «Taken», leg: строка
@@ -354,9 +354,14 @@
   пусть pieces равно (свёртка pages начиная с пустой список как acc и path
     → «Joined pieces» от acc и («Pieces» от («Output of» от taken и («File command» от path))))
   пусть sources равно (если leg равен "pages" то («Commands of pieces» от pieces) иначе («Library reads» от taken))
-  если (не (leg равен "more")) и притом (не (пусто sources))
-    то «Ask» от write и pages и sources и taken и (если leg равен "pages" то "sources" иначе "more")
-    иначе «Judge pages» от write и pages и taken и pieces
+  пусть following равно (если leg равен "pages" то "sources" иначе "more")
+  если leg равен "more"
+    то «Judge pages» от write и pages и taken и pieces
+    иначе разбор sources
+      случай пусто
+        то «Judge pages» от write и pages и taken и pieces
+      случай голова first и хвост rest
+        то «Ask» от write и pages и first и rest и taken и following
 
 тотальная функция «Judge pages»
   принимает write: признак, pages: список строки, taken: список «Taken», pieces: список «Piece»
@@ -374,20 +379,21 @@
   «Judged» от write и results и (длина («Inserts» от pieces))
 
 тотальная функция «Ask»
-  принимает write: признак, pages: список строки, queue: список строки, taken: список «Taken», leg: строка
+  принимает write: признак, pages: список строки, first: строка, rest: список строки, taken: список «Taken», leg: строка
   возвращает «Продолжение»
   пример «the first command of the queue runs»
     дано write равно нет
     дано pages равно ["a.md"]
-    дано queue равно ["run --version"]
+    дано first равно "run --version"
+    дано rest равно пустой список
     дано taken равно пустой список
     дано leg равно "sources"
     ожидается (вариант «Сделать» с поручение равным (вариант «Запустить процесс» с программа равным "sh"
       и аргументы равным ["-c", соединить ["cd ../.. && ", («Run line» от "--version")] по ""])
       и потом равным (вариант «Run» с write равным нет и pages равным ["a.md"] и queue равным ["run --version"]
       и taken равным пустой список и leg равным "sources"))
-  (вариант «Сделать» с поручение равным («Order of key» от (голова queue))
-    и потом равным (вариант «Run» с write равным write и pages равным pages и queue равным queue
+  (вариант «Сделать» с поручение равным («Order of key» от first)
+    и потом равным (вариант «Run» с write равным write и pages равным pages и queue равным (приписать first к rest)
     и taken равным taken и leg равным leg))
 
 тотальная функция «Joined pieces»
@@ -514,7 +520,7 @@
     дано rules равно [["file ", "file"], ["run ", "run"]]
     дано command равно "run --version"
     ожидается "run"
-  свёртка rules начиная с "" как found и pair → (если (found равен "") и притом
+  свёртка rules начиная с "" как found и pair → (если ((длина pair) не меньше 2) и притом (found равен "") и притом
     (command начинается с (элемент 1 в pair)) то (элемент 2 в pair) иначе found)
 
 тотальная функция «Page sources»
@@ -631,7 +637,9 @@
     дано parts равно ["a"]
     дано place равно 2
     ожидается ""
-  если place больше (длина parts) то "" иначе (элемент place в parts)
+  если (place не меньше 1) и притом (place не больше (длина parts)) и притом ((place остаток от 1) равен 0)
+    то (элемент place в parts)
+    иначе ""
 
 тотальная функция «Begin changed»
   возвращает «Продолжение»
@@ -669,8 +677,11 @@
     случай вариант «Listing changed»
       то «After changed listing» от answer
     случай вариант «Run» с write как write и pages как pages и queue как queue и taken как taken и leg как leg
-      то «Run next» от write и pages и (хвост queue) и (добавить («Taken of answer» от (голова queue)
-        и answer) к taken) и leg
+      то разбор queue
+        случай пусто
+          то «Run next» от write и pages и queue и taken и leg
+        случай голова first и хвост rest
+          то «Run next» от write и pages и rest и (добавить («Taken of answer» от first и answer) к taken) и leg
     случай вариант «Writing» с queue как queue и written как written
       то «Write next» от queue и (written плюс 1)
 

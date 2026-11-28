@@ -147,7 +147,10 @@
   пример «Leading spaces only»
     дано line равно "  то 1"
     ожидается "  "
-  подстрока line с 1 по («Indent» от line)
+  пусть width равно «Indent» от line
+  если ((width остаток от 1) равен 0) и притом ((width не меньше 0) и притом (width не больше (длина line)))
+    то подстрока line с 1 по width
+    иначе line
 
 тотальная функция «Without indent»
   принимает line: строка
@@ -158,7 +161,10 @@
   пример «Blank becomes empty»
     дано line равно "   "
     ожидается ""
-  подстрока line с ((«Indent» от line) плюс 1) по (длина line)
+  пусть origin равно («Indent» от line) плюс 1
+  если ((origin остаток от 1) равен 0) и притом ((origin не меньше 1) и притом (origin не больше (длина line)))
+    то подстрока line с origin по (длина line)
+    иначе ""
 
 тотальная функция «Text from»
   принимает textPart: строка, origin: число
@@ -171,8 +177,9 @@
     дано textPart равно ""
     дано origin равно 6
     ожидается ""
-  пусть outside равно (origin меньше 1) или (origin больше ((длина textPart) плюс 1))
-  если outside то "" иначе подстрока textPart с origin по (длина textPart)
+  если ((origin остаток от 1) равен 0) и притом ((origin не меньше 1) и притом (origin не больше (длина textPart)))
+    то подстрока textPart с origin по (длина textPart)
+    иначе ""
 
 тотальная функция «Blank»
   принимает line: строка
@@ -210,7 +217,7 @@
     дано textPart равно "а"
     дано separator равно ": "
     ожидается запись «Sugar cut» с «found» равным нет и «before» равным "а" и «after» равным ""
-  пусть parts равно разделить textPart по separator
+  пусть parts равно если пусто separator то [textPart] иначе разделить textPart по separator
   если (длина parts) меньше 2
     то запись «Sugar cut» с «found» равным нет и «before» равным textPart и «after» равным ""
     иначе (запись «Sugar cut» с «found» равным да и «before» равным (элемент 1 в parts) и
@@ -223,7 +230,7 @@
     дано textPart равно "«а» и «б»"
     дано sign равно "«"
     ожидается 2
-  (длина (разделить textPart по sign)) минус 1
+  если пусто sign то 0 иначе (длина (разделить textPart по sign)) минус 1
 
 тотальная функция «Balanced»
   принимает textPart: строка
@@ -272,7 +279,7 @@
     дано textPart равно "тотальная функция «Ф»"
     дано separator равно " принимает "
     ожидается запись «Sugar cut» с «found» равным нет и «before» равным "тотальная функция «Ф»" и «after» равным ""
-  пусть parts равно разделить textPart по separator
+  пусть parts равно если пусто separator то [textPart] иначе разделить textPart по separator
   пусть start равно запись «Outer cutting» с «found» равным нет и «before» равным (голова parts) и «rest» равным []
   пусть cutting равно свёртка (хвост parts) начиная с start как acc и part → «Outer step» от acc и part и separator
   если cutting.«found»
@@ -870,8 +877,11 @@
     дано line равно (запись «Source line» с «text» равным "  цикл «А»" и «line» равным 2 и «shift» равным 0 и
         «raw» равным нет)
     ожидается [2, 2]
-  пусть seen равно (элемент 1 в acc) плюс 1
-  [seen, если «Is loop header» от line то seen иначе элемент 2 в acc]
+  если (длина acc) меньше 2
+    то acc
+    иначе
+      пусть seen равно (элемент 1 в acc) плюс 1
+      [seen, если «Is loop header» от line то seen иначе элемент 2 в acc]
 
 тотальная функция «Place loop»
   принимает lines: список «Source line»
@@ -884,7 +894,7 @@
         (запись «Source line» с «text» равным "" и «line» равным 0 и «shift» равным 0 и «raw» равным нет) и «inside»
         равным [] и «after» равным [])
   пусть counted равно свёртка lines начиная с [0, 0] как acc и line → «Count header line» от acc и line
-  пусть final равно элемент 2 в counted
+  пусть final равно если (длина counted) меньше 2 то 0 иначе элемент 2 в counted
   свёртка lines начиная с («Placing start») как acc и line → «Place step» от acc и line и final
 
 тотальная функция «Clause rules»
@@ -1105,7 +1115,9 @@
         и «line» равным 0 и «shift» равным 0 и «raw» равным нет) и «clauses» равным [] и «body» равным [])
     дано part равно "запас"
     ожидается "«Сужение — запас»"
-  соединить [подстрока loop.«name» с 1 по ((длина loop.«name») минус 1), " — ", part, "»"] по ""
+  пусть name равно loop.«name»
+  пусть stem равно если (длина name) меньше 1 то name иначе подстрока name с 1 по ((длина name) минус 1)
+  соединить [stem, " — ", part, "»"] по ""
 
 тотальная функция «Continue call»
   принимает loop: «Loop», captured: список строки, afterPart: строка
@@ -1512,8 +1524,8 @@
       то []
     случай голова и хвост
       пусть value равно если пусто values то голова.«name» иначе голова values
-      (приписать (соединить [«In guillemets» от голова.«name», " равным ", value] по "") к («Pairs» от хвост и
-          (хвост values)))
+      пусть later равно если пусто values то [] иначе хвост values
+      приписать (соединить [«In guillemets» от голова.«name», " равным ", value] по "") к («Pairs» от хвост и later)
 
 тотальная функция «State record»
   принимает loop: «Loop», values: список строки
@@ -1534,8 +1546,11 @@
     дано acc равно [2, 1]
     дано line равно запись «Source line» с «text» равным "  а" и «line» равным 3 и «shift» равным 0 и «raw» равным нет
     ожидается [3, 3]
-  пусть seen равно (элемент 1 в acc) плюс 1
-  [seen, если «Blank» от line.«text» то элемент 2 в acc иначе seen]
+  если (длина acc) меньше 2
+    то acc
+    иначе
+      пусть seen равно (элемент 1 в acc) плюс 1
+      [seen, если «Blank» от line.«text» то элемент 2 в acc иначе seen]
 
 тотальная функция «Without last line»
   принимает lines: список «Source line»
@@ -1545,10 +1560,14 @@
         нет), (запись «Source line» с «text» равным "    б" и «line» равным 2 и «shift» равным 0 и «raw» равным нет)]
     ожидается [(запись «Source line» с «text» равным "    а" и «line» равным 1 и «shift» равным 0 и «raw» равным нет)]
   пусть counted равно свёртка lines начиная с [0, 0] как acc и line → «Count text line» от acc и line
-  пусть final равно элемент 2 в counted
-  пусть numbered равно свёртка lines начиная с [] как acc и line → добавить (длина acc) к acc
-  пусть kept равно отфильтровать numbered где «number» → («number» плюс 1) меньше final
-  отобразить kept как «number» → элемент («number» плюс 1) в lines
+  пусть final равно если (длина counted) меньше 2 то 0 иначе элемент 2 в counted
+  пусть numbered равно свёртка lines начиная с [0] как acc и line → добавить (длина acc) к acc
+  свёртка numbered начиная с [] как acc и «number»
+    если ((«number» остаток от 1) равен 0) и притом («number» не больше (длина lines))
+      то (если («number» не меньше 1) и притом («number» меньше final)
+        то добавить (элемент «number» в lines) к acc
+        иначе acc)
+      иначе acc
 
 тотальная функция «Fold expansion»
   принимает loop: «Loop», place: «Placing», rewriting: «Rewriting»
@@ -1825,9 +1844,13 @@
     ожидается []
   пусть words равно «Words» от textPart
   пусть pairs равно «Joined» от [""] и words
-  пусть numbered равно свёртка words начиная с [] как acc и word → добавить (длина acc) к acc
-  пусть bound равно отфильтровать numbered где «number» → «Binds name» от pairs и words и names и «number»
-  отобразить bound как «number» → элемент («number» плюс 1) в words
+  пусть numbered равно свёртка words начиная с [0] как acc и word → добавить (длина acc) к acc
+  свёртка numbered начиная с [] как acc и «number»
+    если ((«number» остаток от 1) равен 0) и притом («number» не больше (длина words))
+      то (если («number» не меньше 1) и притом («Binds name» от pairs и words и names и («number» минус 1))
+        то добавить (элемент «number» в words) к acc
+        иначе acc)
+      иначе acc
 
 тотальная функция «Starts declaration»
   принимает lines: список «Source line», word: строка
@@ -1873,11 +1896,11 @@
   пусть opens равно ((не line.«raw») и притом (не («Blank» от line.«text»)) и притом ((«Indent» от line.«text»)
       не больше level))
   пусть fresh равно запись «Item» с «first» равным line и «lines» равным [line]
-  разбор acc
-    случай пусто
-      то [fresh]
-    случай голова и хвост
-      пусть last равно элемент (длина acc) в acc
+  пусть size равно длина acc
+  если size меньше 1
+    то [fresh]
+    иначе
+      пусть last равно элемент size в acc
       пусть grown равно запись «Item» с «first» равным last.«first» и «lines» равным (добавить line к last.«lines»)
       если opens то добавить fresh к acc иначе добавить grown к («Without last» от acc)
 
@@ -1887,9 +1910,11 @@
   пример «The last one goes»
     дано entries равно ["а", "б"]
     ожидается ["а"]
-  пусть numbered равно свёртка entries начиная с [] как acc и entry → добавить (длина acc) к acc
-  (отобразить (отфильтровать numbered где «number» → («number» плюс 1) меньше (длина entries)) как «number» → элемент
-      («number» плюс 1) в entries)
+  пусть numbered равно свёртка entries начиная с [0] как acc и entry → добавить (длина acc) к acc
+  свёртка numbered начиная с [] как acc и «number»
+    если ((«number» остаток от 1) равен 0) и притом («number» меньше (длина entries))
+      то (если «number» не меньше 1 то добавить (элемент «number» в entries) к acc иначе acc)
+      иначе acc
 
 тотальная функция «Item lines»
   принимает items: список «Item»
@@ -1954,8 +1979,14 @@
     дано names равно ["остаток"]
     дано «number» равно 1
     ожидается да
-  пусть binder равно ["пусть", "как", "дано"] содержит (элемент («number» плюс 1) в before)
-  binder и притом (names содержит (элемент («number» плюс 1) в words))
+  пусть place равно «number» плюс 1
+  пусть binder равно (если ((place остаток от 1) равен 0) и притом (place не больше (длина before))
+      то (place не меньше 1) и притом (["пусть", "как", "дано"] содержит (элемент place в before))
+      иначе нет)
+  пусть named равно (если ((place остаток от 1) равен 0) и притом (place не больше (длина words))
+      то (place не меньше 1) и притом (names содержит (элемент place в words))
+      иначе нет)
+  binder и притом named
 
 тотальная функция «No method»
   возвращает «Method»
@@ -2152,9 +2183,9 @@
     ожидается (запись «Class model» с «name» равным "«Круг»" и «face» равным "«Фигура»" и «head» равным (запись
         «Source line» с «text» равным "класс «Круг» есть «Фигура»" и «line» равным 1 и «shift» равным 0 и «raw» равным
         нет) и «fields» равным [] и «rules» равным [] и «methods» равным [] и «stray» равным [])
-  пусть headLine равно голова lines
+  пусть headLine равно если пусто lines то «No line» иначе голова lines
   пусть named равно «Outer cut» от («Text from» от headLine.«text» и 7) и " есть "
-  пусть reading равно «Read members» от (хвост lines)
+  пусть reading равно «Read members» от (если пусто lines то [] иначе хвост lines)
   (запись «Class model» с «name» равным («Without indent» от named.«before») и «face» равным named.«after» и
       «head» равным headLine и
     «fields» равным reading.«fields» и «rules» равным reading.«rules» и «methods» равным reading.«methods» и
@@ -2191,8 +2222,9 @@
     ожидается "Счёт"
   пусть opened равно name начинается с "«"
   пусть closed равно «Ends with» от name и "»"
-  пусть inner равно подстрока name с 2 по ((длина name) минус 1)
-  если opened и притом closed то inner иначе name
+  если (opened и притом closed) и притом ((длина name) не меньше 2)
+    то подстрока name с 2 по ((длина name) минус 1)
+    иначе name
 
 тотальная функция «Member name»
   принимает holder: строка, name: строка
@@ -2309,8 +2341,12 @@
     дано «number» равно 1
     ожидается "    б равным 2)"
   пусть front равно если «number» равен 0 то соединить ["  (запись ", name, " с "] по "" иначе "    "
-  пусть back равно если («number» плюс 1) равен (длина entries) то ")" иначе " и"
-  соединить [front, элемент («number» плюс 1) в entries, back] по ""
+  пусть place равно «number» плюс 1
+  пусть back равно если place равен (длина entries) то ")" иначе " и"
+  пусть entry равно (если ((place остаток от 1) равен 0) и притом (place не больше (длина entries))
+      то (если place не меньше 1 то элемент place в entries иначе "")
+      иначе "")
+  соединить [front, entry, back] по ""
 
 тотальная функция «Parameter names»
   принимает taking: строка
@@ -2468,8 +2504,8 @@
     ожидается (запись «Face model» с «name» равным "«Фигура»" и «head» равным (запись «Source line» с «text» равным
         "интерфейс «Фигура»" и «line» равным 1 и «shift» равным 0 и «raw» равным нет) и «methods» равным [] и «stray»
         равным [])
-  пусть headLine равно голова lines
-  пусть reading равно «Read members» от (хвост lines)
+  пусть headLine равно если пусто lines то «No line» иначе голова lines
+  пусть reading равно «Read members» от (если пусто lines то [] иначе хвост lines)
   (запись «Face model» с «name» равным («Without indent» от («Text from» от headLine.«text» и 11)) и
       «head» равным headLine и
     «methods» равным reading.«methods» и
@@ -2759,7 +2795,14 @@
   пусть arguments равно приписать "«значение»" к («Parameter names» от method.«signature».«taking»)
   пусть call равно соединить "      то " с («Call text» от («Member name» от model.«name» и method.«name») и arguments)
   пусть made равно «Made lines» от method.«head» и [opening, call]
-  если hasIt то made иначе приписать (голова made) к («Default lines» от method)
+  если hasIt
+    то made
+    иначе
+      разбор made
+        случай пусто
+          то «Default lines» от method
+        случай first и rest
+          то приписать first к («Default lines» от method)
 
 тотальная функция «Dispatcher»
   принимает face: «Face model», classes: список «Class model», method: «Method»

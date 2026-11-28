@@ -78,8 +78,12 @@ every call. A precondition is proved on the caller's side during the check; in t
 only the by-name entry, through which outside values arrive, checks it.
 
 **4. Indexing from the other end.** In Python `a[mid]` counts from zero; in flang
-`элемент N в список` counts from one. It became `элемент (середина плюс 1) в элементы`. If
-you miss it, the translation diverges from the source with no error message.
+`элемент N в список` counts from one. It became `пусть номер равно середина плюс 1` and
+`элемент номер в элементы`. This is a place where the foreign code and the translation
+silently diverge if you miss it. One more thing: past the end of the list `a[mid]` raises
+`IndexError` in Python, while a total function cannot look past the end at all, so the
+index is first compared with the length of the list and checked to be whole, and only
+then is the item taken.
 
 **5. There is no integer division.** `(lo + hi) // 2` does not translate into a single
 operator; it became `(сумма минус (сумма остаток от 2)) делить на 2`. The integer overflow

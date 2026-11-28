@@ -78,12 +78,23 @@
       "tail -n +\"$0\" \"$1\" | diff - \"$2\"", («Header end» от name и answers), («Seed path» от name),
       («Source path» от name)]
 
+тотальная функция «Stage at»
+  принимает place: число, stages: список список «Question»
+  возвращает список «Question»
+  пример «A place past the stages asks nothing»
+    дано place равно 2
+    дано stages равно [пустой список]
+    ожидается пустой список
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина stages))
+    то элемент place в stages
+    иначе пустой список
+
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
   если (stages меньше 0) или (stages больше 2)
     то пустой список
-    иначе элемент (3 минус stages) в [(«Openings»), («Positions» от answers), («Differences» от answers)]
+    иначе «Stage at» от (3 минус stages) и [(«Openings»), («Positions» от answers), («Differences» от answers)]
 
 тотальная функция «Is a change»
   принимает line: строка
@@ -117,6 +128,17 @@
   возвращает число
   длина (отфильтровать («Changes» от name и answers) где line → «Is a version change» от line)
 
+тотальная функция «Padded prefix»
+  принимает padded: строка, width: число
+  возвращает строка
+  пример «The first characters»
+    дано padded равно "abc  "
+    дано width равно 4
+    ожидается "abc "
+  если (width не меньше 0) и притом ((width остаток от 1) равен 0) и притом (width не больше (длина padded))
+    то подстрока padded с 1 по width
+    иначе padded
+
 тотальная функция «Padded»
   принимает text: строка, width: число
   возвращает строка
@@ -130,7 +152,7 @@
     ожидается "flang_runtime_long.c"
   если (длина text) не меньше width
     то text
-    иначе подстрока (соединить [text, "                  "] по "") с 1 по width
+    иначе «Padded prefix» от (соединить [text, "                  "] по "") и width
 
 тотальная функция «Aligned»
   принимает count: число

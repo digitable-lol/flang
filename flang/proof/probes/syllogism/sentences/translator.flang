@@ -52,7 +52,7 @@
     дано sought равно ","
     дано replacement равно " "
     ожидается "а б в"
-  соединить (разделить text по sought) по replacement
+  если пусто sought то text иначе соединить (разделить text по sought) по replacement
 
 тотальная функция «Sentences of»
   принимает text: строка
@@ -134,8 +134,27 @@
     дано forms равно ["Сократ"]
     дано position равно 2
     ожидается ""
-  если (position не меньше 1) и притом (position не больше (длина forms))
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина forms))
     то элемент position в forms
+    иначе ""
+
+тотальная функция «Text from the sign»
+  принимает text: строка, start: число
+  возвращает строка
+  пример «The text from its fourth sign»
+    дано text равно "он вечен"
+    дано start равно 4
+    ожидается "вечен"
+  пример «A start just past the end gives nothing»
+    дано text равно "он"
+    дано start равно 3
+    ожидается ""
+  пример «A start further past the end gives nothing»
+    дано text равно "он"
+    дано start равно 5
+    ожидается ""
+  если (start не меньше 1) и притом ((start остаток от 1) равен 0) и притом (start не больше (длина text))
+    то подстрока text с start по (длина text)
     иначе ""
 
 тотальная функция «Agreed form»
@@ -149,7 +168,7 @@
     дано agreements равно ["она смертна"]
     дано pronoun равно "оно"
     ожидается ""
-  свёртка agreements начиная с "" как found и clause → если clause начинается с (соединить [pronoun, " "] по "") то (подстрока clause с ((длина pronoun) плюс 2) по (длина clause)) иначе found
+  свёртка agreements начиная с "" как found и clause → если clause начинается с (соединить [pronoun, " "] по "") то («Text from the sign» от clause и ((длина pronoun) плюс 2)) иначе found
 
 тотальная функция «Declared gender»
   принимает agreements: список строки
@@ -1323,9 +1342,11 @@
     дано output равно "ничего"
     дано mark равно "ДОКАЗАНО — "
     ожидается ""
-  если output содержит mark
-    то соединить [mark, («First of» от (разделить («Form at» от (разделить output по mark) и 2) по "\n"))] по ""
-    иначе ""
+  если пусто mark
+    то ""
+    иначе если output содержит mark
+      то соединить [mark, («First of» от (разделить («Form at» от (разделить output по mark) и 2) по "\n"))] по ""
+      иначе ""
 
 тип «Verdict»
   вариант «Follows» содержит report: строка

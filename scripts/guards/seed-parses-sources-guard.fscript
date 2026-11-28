@@ -43,9 +43,10 @@
     дано text равно "repl"
     дано ending равно ".flang"
     ожидается нет
-  если (длина text) меньше (длина ending)
-    то нет
-    иначе (подстрока text с (((длина text) минус (длина ending)) плюс 1) по (длина text)) равен ending
+  пусть start равно ((длина text) минус (длина ending)) плюс 1
+  если ((start остаток от 1) равен 0) и притом (start не меньше 1) и притом (start не больше (длина text))
+    то (подстрока text с start по (длина text)) равен ending
+    иначе (длина ending) равен 0
 
 тотальная функция «Sources folder»
   возвращает строка
@@ -59,7 +60,9 @@
   пример «A trouble names the path from the root of the tree»
     дано path равно "../../flang/self/types.flang"
     ожидается "flang/self/types.flang"
-  подстрока path с 7 по (длина path)
+  если (длина path) меньше 6
+    то path
+    иначе подстрока path с 7 по (длина path)
 
 тотальная функция «Sources of»
   принимает folder: строка, names: список строки

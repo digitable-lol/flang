@@ -194,8 +194,21 @@
   пример «the heading of a function without its body»
     дано block равно ["тотальная функция «А»", "  возвращает число", "  пример «один»", "    ожидается 1", "  1"]
     ожидается ["тотальная функция «А»", "  возвращает число", "  пример «один»", "    ожидается 1"]
-  пусть start равно (запись «Header reading» с «keep» равным да и «examples» равным 0 и «lines» равным [голова block])
-  пусть read равно (свёртка (хвост block) начиная с start как acc и line → «Header step» от acc и line)
+  разбор block
+    случай пусто
+      то пустой список
+    случай голова first и хвост rest
+      то «Header from» от first и rest
+
+тотальная функция «Header from»
+  принимает first: строка, rest: список строки
+  возвращает список строки
+  пример «the heading line and the lines under it»
+    дано first равно "тотальная функция «А»"
+    дано rest равно ["  возвращает число", "  1"]
+    ожидается ["тотальная функция «А»", "  возвращает число"]
+  пусть start равно (запись «Header reading» с «keep» равным да и «examples» равным 0 и «lines» равным [first])
+  пусть read равно (свёртка rest начиная с start как acc и line → «Header step» от acc и line)
   read.«lines»
 
 тотальная функция «Is function»
@@ -229,7 +242,19 @@
   пример «the module line is not part of the interface»
     дано block равно ["модуль «М»", ""]
     ожидается пустой список
-  пусть title равно (голова block)
+  разбор block
+    случай пусто
+      то пустой список
+    случай голова title и хвост rest
+      то «Interface of titled» от title и block
+
+тотальная функция «Interface of titled»
+  принимает title: строка, block: список строки
+  возвращает список строки
+  пример «the module line is not part of the interface»
+    дано title равно "модуль «М»"
+    дано block равно ["модуль «М»", ""]
+    ожидается пустой список
   если «Is function» от title
     то добавить "" к («Header of» от block)
     иначе (если «Is shape» от title то добавить "" к («Trimmed block» от block) иначе пустой список)
@@ -703,10 +728,35 @@
     дано failure равно "ведомость не снялась: код 124"
     дано language равно "ru"
     ожидается "ведомость не снялась: код 124"
-  пусть words равно (отфильтровать («Record sayings» от language) где pair → (голова pair) равен standing)
+  пусть words равно (отфильтровать («Record sayings» от language) где pair → «Says standing» от pair и standing)
   если не (failure равен "")
     то failure
-    иначе элемент 2 в (голова words)
+    иначе «Saying of» от words
+
+тотальная функция «Says standing»
+  принимает pair: список строки, standing: строка
+  возвращает признак
+  пример «the pair of the state»
+    дано pair равно ["current", "снята"]
+    дано standing равно "current"
+    ожидается да
+  разбор pair
+    случай пусто
+      то нет
+    случай голова first и хвост rest
+      то first равен standing
+
+тотальная функция «Saying of»
+  принимает words: список список строки
+  возвращает строка
+  пример «the words of the first pair»
+    дано words равно [["current", "снята"]]
+    ожидается "снята"
+  разбор words
+    случай пусто
+      то ""
+    случай голова pair и хвост others
+      то «First row» от («Rows after first» от pair)
 
 тотальная функция «Record sayings»
   принимает language: строка

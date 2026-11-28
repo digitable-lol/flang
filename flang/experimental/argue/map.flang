@@ -51,7 +51,9 @@
     дано text равно "Идёт дождь"
     дано limit равно 40
     ожидается "Идёт дождь"
-  если (длина text) не больше limit то text иначе (соединить [(подстрока text с 1 по limit), "…"] по "")
+  если (limit не меньше 0) и притом ((limit меньше (длина text)) и притом ((limit остаток от 1) равен 0))
+    то соединить [(подстрока text с 1 по limit), "…"] по ""
+    иначе text
 
 тотальная функция «Thesis words»
   принимает markup: «Markup», label: строка
@@ -281,7 +283,7 @@
     дано key равно "7"
     ожидается ""
   (свёртка rows начиная с "" как found и row →
-      если (пусто found) и притом ((элемент 1 в row) равен key) то (элемент 2 в row) иначе found)
+      если (пусто found) и притом ((«Item or» от row и 1 и "") равен key) то («Item or» от row и 2 и "") иначе found)
 
 тотальная функция «Main root»
   принимает arcs: список «Arc»
@@ -506,17 +508,19 @@
   возвращает список строки
   пусть nodes равно («Node rows» от arcs)
   пусть conclusions равно («Conclusions of» от arcs)
-  пусть leaves равно (отфильтровать (отобразить nodes как row → элемент 1 в row)
+  пусть leaves равно (отфильтровать (отобразить nodes как row → («Item or» от row и 1 и ""))
       где label → не (conclusions содержит label))
   («Соединить списки» от («Соединить списки» от («Соединить списки» от ["```mermaid", "flowchart BT"]
-      и (отобразить nodes как row → соединить ["  ", (элемент 2 в row), "[\"[", (элемент 1 в row), "] ",
-      («Diagram words» от («Short» от («Thesis words» от markup и (элемент 1 в row)) и 60)), "\"]"] по ""))
+      и (отобразить nodes как row → соединить ["  ", («Item or» от row и 2 и ""), "[\"[",
+      («Item or» от row и 1 и ""), "] ",
+      («Diagram words» от («Short» от («Thesis words» от markup и («Item or» от row и 1 и "")) и 60)), "\"]"] по ""))
       и (свёртка arcs начиная с (пустой список) как lines и arc →
       «Соединить списки» от lines и («Edge lines» от nodes и arc)))
       и («Соединить списки» от («Соединить списки» от
       ["  classDef weak stroke:#c0392b,stroke-width:2px,stroke-dasharray:6 3",
       "  classDef assumed stroke:#7f8c8d,stroke-dasharray:2 2"]
-      и («Соединить списки» от («Class line» от nodes и (отобразить weak как row → элемент 1 в row) и "weak")
+      и («Соединить списки» от («Class line» от nodes и
+      (отобразить weak как row → («Item or» от row и 1 и "")) и "weak")
       и («Class line» от nodes и leaves и "assumed"))) и ["```"]))
 
 тотальная функция «Map lines»

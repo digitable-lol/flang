@@ -25,6 +25,7 @@ fl_fs_status zavorot_summa_s_otkazom(uint8_t p0_a, uint8_t p1_b, uint8_t *out) {
 fl_fs_status zavorot_chastnoe(uint64_t p0_a, uint64_t p1_b, uint64_t *out) {
   (void)p0_a;
   (void)p1_b;
+  if (!((fl_fs_w(p1_b) != fl_fs_w(((uint64_t)UINT64_C(0)))))) return FL_FS_PRECONDITION;
   uint64_t t0;
   FL_FS_TRY(fl_fs_u64_div(p0_a, p1_b, &t0));
   *out = t0;

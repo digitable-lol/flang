@@ -50,7 +50,8 @@
         node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log("[json read]")' \\
         "$o/report" 2> /dev/null; rm -rf "$o"; (exit $c); } 2>&1; echo "[code=$?]"
       """
-  пусть stem равно (подстрока программа с 1 по ((длина программа) минус 4))
+  пусть stem равно (если (длина программа) не меньше 4 то (подстрока программа с 1 по ((длина программа) минус 4))
+      иначе программа)
   пусть call равно (соединить ["\\\n  o=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX\"); ",
       "p=flang/proof/probes/argue-article; \\\n  export FLANG_ARGUE_CROSSCHECK=none; ",
       "set -- --claims \"$p/claims/", stem, ".claims\"; ",

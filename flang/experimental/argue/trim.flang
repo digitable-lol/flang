@@ -70,9 +70,10 @@
     дано lines равно ["Идёт дождь.", "Дует ветер."]
     ожидается 0
   пусть found равно (свёртка lines начиная с [0, 0] как held и line →
-      [((элемент 1 в held) плюс 1), (если «Is references heading» от line то ((элемент 1 в held) плюс 1)
-      иначе (элемент 2 в held))])
-  если ((элемент 2 в found) умножить на 2) больше (длина lines) то (элемент 2 в found) иначе 0
+      [((«Item or» от held и 1 и 0) плюс 1),
+      (если «Is references heading» от line то ((«Item or» от held и 1 и 0) плюс 1)
+      иначе («Item or» от held и 2 и 0))])
+  если ((«Item or» от found и 2 и 0) умножить на 2) больше (длина lines) то («Item or» от found и 2 и 0) иначе 0
 
 тотальная функция «Lines before»
   принимает lines: список строки, place: число
@@ -133,7 +134,7 @@
 тотальная функция «Cut count»
   принимает trimmed: «Trimmed», kind: строка
   возвращает число
-  длина (отфильтровать (trimmed.«cut») где row → (элемент 1 в row) равен kind)
+  длина (отфильтровать (trimmed.«cut») где row → («Item or» от row и 1 и "") равен kind)
 
 тотальная функция «Cut lines»
   принимает trimmed: «Trimmed»
@@ -152,10 +153,11 @@
         (к строке («Cut count» от trimmed и (элемент 1 в row)))] по ""))
         и («Соединить списки» от ["", "<details><summary>Что отложено, кроме списка литературы</summary>", ""]
         и (добавить "</details>" к (добавить "" к (отобразить (отфильтровать (trimmed.«cut»)
-        где row → не ((элемент 1 в row) равен "sources")) как row → соединить ["- ",
-        («Looked kind» от words и (элемент 1 в row)), ": «", (элемент 2 в row), "»"] по "")))))
+        где row → не ((«Item or» от row и 1 и "") равен "sources")) как row → соединить ["- ",
+        («Looked kind» от words и («Item or» от row и 1 и "")), ": «", («Item or» от row и 2 и ""), "»"] по "")))))
 
 тотальная функция «Looked kind»
   принимает words: список (список строки), kind: строка
   возвращает строка
-  (свёртка words начиная с kind как found и row → если (элемент 1 в row) равен kind то (элемент 2 в row) иначе found)
+  (свёртка words начиная с kind как found и row →
+      если («Item or» от row и 1 и "") равен kind то («Item or» от row и 2 и "") иначе found)

@@ -10,15 +10,15 @@ factorial	factorial_loop	total
 fibonacci	fib	total	постоянный шаг
 fibonacci	fib_loop	total	
 average	total	total	
-average	mean	total	
+average	mean	partial	ZeroDivisionError
 average	positive_share	total	
-maximum	largest	total	
-maximum	position_of_largest	total	
+maximum	largest	partial	IndexError
+maximum	position_of_largest	partial	IndexError
 comprehensions	squares	total	
 comprehensions	evens	total	
 comprehensions	count_between	total	
 reverse	reverse	total	
-reverse	is_palindrome	total	
+reverse	is_palindrome	partial	IndexError
 insertion_sort	insert	total	хвосту списка
 insertion_sort	sort	total	
 quicksort	quicksort	total	часть хвоста
@@ -30,8 +30,8 @@ countdown	countdown_safe	total	постоянный шаг
 strings	repeat	total	
 strings	count_letter	total	
 strings	shout	total	
-primes	is_prime	total	
-primes	primes_below	total	
+primes	is_prime	partial	ZeroDivisionError
+primes	primes_below	partial	вызывает «is_prime»
 power	power	total	постоянный шаг
 power	cube	total	
 power	powers_of_two	total	
@@ -39,7 +39,7 @@ grades	grade	total
 grades	report	total	
 grades	passed	total	
 matrix	row_sums	total	
-matrix	trace	total	
+matrix	trace	partial	IndexError
 division	floor_div	total	
 division	remainder	total	
 division	ratio	total	

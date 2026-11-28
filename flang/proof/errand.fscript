@@ -27,9 +27,9 @@
     дано answers равно [запись «Answer» с «name» равным "arguments" и «reply» равным (вариант «Доводы» с доводы равным ["a.flang", "a.record"])]
     ожидается ""
   пусть passed равно («Given of» от "arguments" и answers)
-  если (position меньше 1) или (position больше (длина passed))
-    то ""
-    иначе «Absolute» от («Setting of» от "directory" и "." и answers) и (элемент position в passed)
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина passed))
+    то «Absolute» от («Setting of» от "directory" и "." и answers) и (элемент position в passed)
+    иначе ""
 
 тотальная функция «Carried»
   принимает errand: «Errand», answers: список «Answer»
@@ -143,9 +143,12 @@
     дано stages равно 9
     дано answers равно пустой список
     ожидается пустой список
-  если (stages меньше 0) или (stages больше 5)
-    то пустой список
-    иначе элемент (6 минус stages) в [(«Setup»), («Presence» от errand и answers), («Making» от errand и answers), («Filling» от errand и answers), («Running» от errand и answers), («Cleaning» от errand и answers)]
+  пусть steps равно [(«Setup»), («Presence» от errand и answers), («Making» от errand и answers),
+    («Filling» от errand и answers), («Running» от errand и answers), («Cleaning» от errand и answers)]
+  пусть place равно (6 минус stages)
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина steps))
+    то элемент place в steps
+    иначе пустой список
 
 тотальная функция «Said back»
   принимает answers: список «Answer»
@@ -157,7 +160,8 @@
     дано answers равно [запись «Answer» с «name» равным "run" и «reply» равным (вариант «Процесс завершён» с код равным 1 и вывод равным "" и ошибки равным "{\"error\":\"шаг не тот\",\"diagnostics\":[]}\n")]
     ожидается "шаг не тот"
   пусть line равно («First line» от («Output of» от "result" и answers))
-  если ((«Exit code of» от "run" и answers) равен 0) и притом (line начинается с "\"result\":\"")
+  если (((«Exit code of» от "run" и answers) равен 0)
+      и притом ((line начинается с "\"result\":\"") и притом ((длина line) не меньше 11)))
     то «Unescaped» от (подстрока line с 11 по ((длина line) минус 1))
     иначе «Plan said by» от "run" и answers
 

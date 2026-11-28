@@ -133,6 +133,41 @@
     случай голова и хвост
       то голова.«shape»
 
+тотальная функция «First number»
+  принимает pair: список числа
+  возвращает число
+  пример «the first of two»
+    дано pair равно [2, 5]
+    ожидается 2
+  разбор pair
+    случай пусто
+      то 0
+    случай голова first и хвост rest
+      то first
+
+тотальная функция «Second number»
+  принимает pair: список числа
+  возвращает число
+  пример «the second of two»
+    дано pair равно [2, 5]
+    ожидается 5
+  разбор pair
+    случай пусто
+      то 0
+    случай голова first и хвост rest
+      то «First number» от rest
+
+тотальная функция «Code or zero»
+  принимает sign: строка
+  возвращает число
+  пример «the code of a letter»
+    дано sign равно "A"
+    ожидается 65
+  пример «an empty text has no code»
+    дано sign равно ""
+    ожидается 0
+  если пусто sign то 0 иначе код символа sign
+
 тотальная функция «After»
   принимает text: строка, mark: строка
   возвращает строка
@@ -144,7 +179,7 @@
     дано text равно "abc"
     дано mark равно ":"
     ожидается ""
-  соединить (хвост (разделить text по mark)) по mark
+  если пусто mark то "" иначе соединить (хвост (разделить text по mark)) по mark
 
 тотальная функция «Without end»
   принимает text: строка, count: число
@@ -157,9 +192,11 @@
     дано text равно "ab"
     дано count равно 5
     ожидается ""
+  пусть end равно (длина text) минус count
   если (длина text) не больше count
     то ""
-    иначе подстрока text с 1 по ((длина text) минус count)
+    иначе (если (end не меньше 0) и притом ((end остаток от 1) равен 0) и притом (end не больше (длина text))
+      то подстрока text с 1 по end иначе text)
 
 тотальная функция «Kind of fence rest»
   принимает rest: строка
@@ -445,7 +482,19 @@
     ожидается "git ls-files -- ':(glob)flang/stdlib/*.flang'"
   пусть rest равно («After» от key и " ")
   свёртка («Shell rules» от rest) начиная с "" как found и pair
-    если (found равен "") и притом (key начинается с (голова pair)) то элемент 2 в pair иначе found
+    «Shell step» от found и key и pair
+
+тотальная функция «Shell step»
+  принимает found: строка, key: строка, pair: список строки
+  возвращает строка
+  пример «the first rule that fits»
+    дано found равно ""
+    дано key равно "file a"
+    дано pair равно ["file", "cat"]
+    ожидается "cat"
+  пусть prefix равно «First row» от pair
+  пусть command равно «First row» от («Rows after first» от pair)
+  если (found равен "") и притом (key начинается с prefix) то command иначе found
 
 тотальная функция «Run line»
   принимает arguments: строка
@@ -741,6 +790,19 @@
   свёртка items начиная с пустой список как acc и one → (если (пусто acc) и притом
     (one равен "") то acc иначе добавить one к acc)
 
+тотальная функция «Block declares»
+  принимает block: список строки, name: строка
+  возвращает признак
+  пример «the block of the type»
+    дано block равно ["тип «Т»", "  вариант Б"]
+    дано name равно "Т"
+    ожидается да
+  разбор block
+    случай пусто
+      то нет
+    случай голова first и хвост rest
+      то («Declared name» от first) равен name
+
 тотальная функция «Declaration lines»
   принимает lines: список строки, name: строка
   возвращает список строки
@@ -752,7 +814,7 @@
     дано lines равно ["модуль «А»"]
     дано name равно "Т"
     ожидается пустой список
-  пусть named равно (отфильтровать («Blocks» от lines) где block → («Declared name» от (голова block)) равен name)
+  пусть named равно (отфильтровать («Blocks» от lines) где block → «Block declares» от block и name)
   разбор named
     случай пусто
       то пустой список
@@ -881,9 +943,24 @@
     дано text равно "FLANG_IO"
     дано ending равно "_"
     ожидается нет
+  пусть start равно (длина text) минус (длина ending) плюс 1
   если (длина ending) больше (длина text)
     то нет
-    иначе (подстрока text с ((длина text) минус (длина ending) плюс 1) по (длина text)) равен ending
+    иначе если пусто ending
+      то да
+      иначе «Tail from» от text и start и ending
+
+тотальная функция «Tail from»
+  принимает text: строка, start: число, ending: строка
+  возвращает признак
+  пример «the tail from the third character»
+    дано text равно "abc"
+    дано start равно 3
+    дано ending равно "c"
+    ожидается да
+  если (start не меньше 1) и притом ((start остаток от 1) равен 0) и притом (start не больше (длина text))
+    то (подстрока text с start по (длина text)) равен ending
+    иначе нет
 
 тотальная функция «Example prefixes»
   возвращает список строки
@@ -912,7 +989,23 @@
   пусть parts равно (разделить found по ":")
   пусть folders равно (разделить (голова parts) по "/")
   (запись «Code line» с «file» равным (элемент (длина folders) в folders)
-    и «content» равным (соединить (хвост (хвост parts)) по ":"))
+    и «content» равным («Content after two» от parts))
+
+тотальная функция «Content after two»
+  принимает parts: список строки
+  возвращает строка
+  пример «the line without its file and number»
+    дано parts равно ["a.flang", "12", "  x", "y"]
+    ожидается "  x:y"
+  разбор parts
+    случай пусто
+      то ""
+    случай голова first и хвост rest
+      то разбор rest
+        случай пусто
+          то ""
+        случай голова second и хвост others
+          то соединить others по ":"
 
 тотальная функция «Files raising»
   принимает lines: список «Code line», name: строка
@@ -968,7 +1061,9 @@
     дано cells равно ["а"]
     дано place равно 3
     ожидается ""
-  если (place не меньше 1) и притом (place не больше (длина cells)) то элемент place в cells иначе ""
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина cells))
+    то элемент place в cells
+    иначе ""
 
 тотальная функция «Templates of»
   принимает rows: список список строки, name: строка, language: строка
@@ -1005,7 +1100,9 @@
     ожидается нет
   пусть signs равно (разложить front на символы)
   пусть compared равно (свёртка signs начиная с [0, 0] как acc и sign → «Compare step» от acc и sign и back)
-  если (элемент 1 в compared) равен 0 то (длина front) меньше (длина back) иначе (элемент 1 в compared) равен 1
+  если («First number» от compared) равен 0
+    то (длина front) меньше (длина back)
+    иначе («First number» от compared) равен 1
 
 тотальная функция «Compare step»
   принимает acc: список числа, sign: строка, back: строка
@@ -1020,9 +1117,10 @@
     дано sign равно "A"
     дано back равно "BB"
     ожидается [2, 2]
-  пусть place равно ((элемент 2 в acc) плюс 1)
-  пусть other равно (если place больше (длина back) то "" иначе (подстрока back с place по place))
-  [(«Order of signs» от (элемент 1 в acc) и sign и other), place]
+  пусть place равно ((«Second number» от acc) плюс 1)
+  пусть other равно (если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше
+    (длина back)) то (подстрока back с place по place) иначе "")
+  [(«Order of signs» от («First number» от acc) и sign и other), place]
 
 тотальная функция «Order of signs»
   принимает decided: число, sign: строка, other: строка
@@ -1052,7 +1150,7 @@
     дано sign равно "A"
     дано other равно ""
     ожидается 2
-  если other равен "" то 2 иначе «Order of numbers» от (код символа sign) и (код символа other)
+  если other равен "" то 2 иначе «Order of numbers» от («Code or zero» от sign) и («Code or zero» от other)
 
 тотальная функция «Order of numbers»
   принимает front: число, back: число
@@ -1232,7 +1330,7 @@
     дано name равно "family"
     ожидается 0
   пусть counted равно (свёртка titles начиная с [0, 0] как acc и title → «Count step» от acc и (title равен name))
-  элемент 2 в counted
+  «Second number» от counted
 
 тотальная функция «Count step»
   принимает acc: список числа, hit: признак
@@ -1241,8 +1339,8 @@
     дано acc равно [1, 0]
     дано hit равно да
     ожидается [2, 2]
-  пусть place равно ((элемент 1 в acc) плюс 1)
-  [place, (если hit и притом ((элемент 2 в acc) равен 0) то place иначе (элемент 2 в acc))]
+  пусть place равно ((«First number» от acc) плюс 1)
+  [place, (если hit и притом ((«Second number» от acc) равен 0) то place иначе («Second number» от acc))]
 
 тотальная функция «Tsv filled»
   принимает taken: список «Taken», arguments: строка
@@ -1267,6 +1365,30 @@
       то «Trouble» от ["в таблице ", path, " нет строк"]
       иначе «Tsv rows filled» от rows и (соединить (хвост words) по " ")
 
+тотальная функция «First row»
+  принимает rows: список строки
+  возвращает строка
+  пример «the title row»
+    дано rows равно ["n\tf", "1\t2"]
+    ожидается "n\tf"
+  разбор rows
+    случай пусто
+      то ""
+    случай голова first и хвост rest
+      то first
+
+тотальная функция «Rows after first»
+  принимает rows: список строки
+  возвращает список строки
+  пример «the rows under the titles»
+    дано rows равно ["n\tf", "1\t2"]
+    ожидается ["1\t2"]
+  разбор rows
+    случай пусто
+      то пустой список
+    случай голова first и хвост rest
+      то rest
+
 тотальная функция «Tsv rows filled»
   принимает rows: список строки, selection: строка
   возвращает «Filled»
@@ -1274,10 +1396,10 @@
     дано rows равно ["n\tf"]
     дано selection равно "x=1"
     ожидается запись «Filled» с «lines» равным пустой список и «trouble» равным "в таблице нет столбца x"
-  пусть titles равно (разделить (голова rows) по "\t")
+  пусть titles равно (разделить («First row» от rows) по "\t")
   пусть column равно (голова (разделить selection по "="))
   пусть place равно («Column number» от titles и column)
-  пусть kept равно («Selected rows» от (хвост rows) и place и («After» от selection и "="))
+  пусть kept равно («Selected rows» от («Rows after first» от rows) и place и («After» от selection и "="))
   если (не (selection равен "")) и притом (place равен 0)
     то «Trouble» от ["в таблице нет столбца ", column]
     иначе «Filled with» от («Table of» от titles и kept)

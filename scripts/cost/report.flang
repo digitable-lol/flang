@@ -41,7 +41,7 @@
     дано glue равно ","
     ожидается [запись «Setting» с key равным "n" и value равным "10",
       запись «Setting» с key равным "m" и value равным "2"]
-  пусть lines равно (разделить text по glue)
+  пусть lines равно (если пусто glue то [text] иначе разделить text по glue)
   свёртка lines начиная с пустой список как found и line → «Joined settings» от found и («Setting of line» от line)
 
 тотальная функция «Number in»
@@ -127,7 +127,9 @@
     дано texts равно ["a", "b"]
     дано place равно 1
     ожидается "a"
-  если (длина texts) не меньше place то элемент place в texts иначе ""
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом ((длина texts) не меньше place)
+    то элемент place в texts
+    иначе ""
 
 тотальная функция «Repeated»
   принимает name: строка, count: число
@@ -216,7 +218,8 @@
       запись «Term» с coef равным 2 и vars равным []]]
     дано kind равно "effect:Запустить процесс"
     ожидается "    «Запустить процесс» ≤ 2"
-  соединить ["    «", (подстрока kind с 8 по (длина kind)), "» ≤ ", («Text» от («Meter of» от facts и kind))] по ""
+  соединить ["    «", (если (длина kind) не меньше 7 то подстрока kind с 8 по (длина kind) иначе ""),
+    "» ≤ ", («Text» от («Meter of» от facts и kind))] по ""
 
 тотальная функция «Variable line»
   принимает param: «Parameter»

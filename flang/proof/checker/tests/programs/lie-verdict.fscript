@@ -67,9 +67,11 @@
     дано stages равно 7
     дано answers равно пустой список
     ожидается пустой список
-  если (stages меньше 0) или (stages больше 2)
-    то пустой список
-    иначе элемент (3 минус stages) в [(«Setup»), («Presence» от answers), («Checks» от answers)]
+  пусть steps равно [(«Setup»), («Presence» от answers), («Checks» от answers)]
+  пусть place равно (3 минус stages)
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина steps))
+    то элемент place в steps
+    иначе пустой список
 
 тотальная функция «Short»
   принимает text: строка

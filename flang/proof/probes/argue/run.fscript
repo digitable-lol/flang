@@ -22,7 +22,8 @@
         "$p/programs/textbook.txt" --claims "$p/claims/textbook.claims" --out "$o" > /dev/null; c=$?; \\
         cat "$o"; rm -f "$o"; (exit $c); } 2>&1; echo "[code=$?]"
       """
-  пусть stem равно (подстрока программа с 1 по ((длина программа) минус 4))
+  пусть stem равно (если (длина программа) не меньше 4
+      то (подстрока программа с 1 по ((длина программа) минус 4)) иначе программа)
   пусть call равно (соединить ["\\\n  o=$(mktemp \"${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX\"); ",
       "p=flang/proof/probes/argue; \\\n  $flang io flang/experimental/argue.fscript --plan Argue ",
       "--max-steps 1000000000000 --timeout 600000 -- \\\n  \"$p/programs/", программа, "\" --claims \"$p/claims/",

@@ -349,10 +349,12 @@
 тотальная функция «Work stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
-  если (stages меньше 1) или (stages больше 6)
-    то пустой список
-    иначе элемент (7 минус stages) в [(«Presence» от answers), («Working place» от answers), («Printing» от answers),
+  пусть steps равно [(«Presence» от answers), («Working place» от answers), («Printing» от answers),
       («Listing» от answers), («Comparing» от answers), («Writing» от answers)]
+  пусть place равно (7 минус stages)
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина steps))
+    то элемент place в steps
+    иначе пустой список
 
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»

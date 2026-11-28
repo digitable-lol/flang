@@ -84,7 +84,7 @@ total function «Position of substring»
   returns number
   ensures «a position is non-negative» result is at least 0
   ensures «no substring means no position» if not (text contains part) then (result equals 0) else true
-  ensures «otherwise the position is the length of the left piece plus one» if text contains part then (result equals ((length (head (split text by part))) plus 1)) else true
+  ensures «otherwise the position is the length of the left piece plus one» if (not (empty part)) and also (text contains part) then (result equals ((length (head (split text by part))) plus 1)) else true
   example «In the middle»
     given text equals "abcd"
     given part equals "c"
@@ -93,9 +93,9 @@ total function «Position of substring»
     given text equals "abc"
     given part equals "z"
     expected 0
-  if text contains part
-    then (length (head (split text by part))) plus 1
-    else 0
+  if empty part
+    then 0
+    else (if text contains part then (length (head (split text by part))) plus 1 else 0)
 
 total function «Lowercase letter»
   accepts letter: string

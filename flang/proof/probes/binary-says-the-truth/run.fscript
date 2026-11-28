@@ -70,7 +70,7 @@
     дано mark равно "%p"
     дано value равно "x"
     ожидается "false"
-  соединить (разделить pattern по mark) по value
+  если пусто mark то pattern иначе (соединить (разделить pattern по mark) по value)
 
 тотальная функция «Call»
   принимает parts: список строки

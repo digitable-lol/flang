@@ -74,10 +74,8 @@
     дано text равно "роль"
     дано mark равно ": "
     ожидается ""
-  пусть parts равно (разделить text по mark)
-  если (position меньше 1) или (position больше (длина parts))
-    то ""
-    иначе элемент position в parts
+  пусть parts равно (если пусто mark то [text] иначе (разделить text по mark))
+  «Item or fallback» от parts и position и ""
 
 тотальная функция «Rest after»
   принимает text: строка, mark: строка
@@ -90,7 +88,7 @@
     дано text равно "abc"
     дано mark равно ": "
     ожидается ""
-  соединить (хвост (разделить text по mark)) по mark
+  если пусто mark то "" иначе соединить (хвост (разделить text по mark)) по mark
 
 тотальная функция «Marks»
   принимает text: строка, mark: строка
@@ -99,7 +97,7 @@
     дано text равно "(а (б))"
     дано mark равно "("
     ожидается 2
-  (длина (разделить text по mark)) минус 1
+  если пусто mark то 0 иначе (длина (разделить text по mark)) минус 1
 
 тотальная функция «Balanced»
   принимает text: строка
@@ -123,7 +121,7 @@
     дано name равно "роль"
     ожидается "роль"
   если (name начинается с "«") и притом («Ends with» от name и "»")
-    то подстрока name с 2 по ((длина name) минус 1)
+    то «Bounded piece» от name и 2 и ((длина name) минус 1)
     иначе name
 
 тотальная функция «In guillemets»
@@ -147,7 +145,7 @@
     дано written равно "список «Роль»"
     ожидается "список «Роль»"
   если (written начинается с "(") и притом («Ends with» от written и ")")
-    то подстрока written с 2 по ((длина written) минус 1)
+    то «Bounded piece» от written и 2 и ((длина written) минус 1)
     иначе written
 
 тотальная функция «Opens block»
@@ -454,6 +452,46 @@
     ожидается "(вариант Лист)"
   если value содержит " " то («Wrapped» от value) иначе value
 
+тотальная функция «Domains after»
+  принимает fields: список список «Domain», count: число
+  возвращает список «Domain»
+  пример «The domains of the next field»
+    дано fields равно [пустой список,
+      [запись «Domain» с «values» равным ["да"] и «complete» равным да и «cut» равным нет]]
+    дано count равно 1
+    ожидается [запись «Domain» с «values» равным ["да"] и «complete» равным да и «cut» равным нет]
+  пример «No field after the last»
+    дано fields равно [пустой список]
+    дано count равно 1
+    ожидается пустой список
+  «Item or fallback» от fields и (count плюс 1) и (пустой список)
+
+тотальная функция «Parameter after»
+  принимает parameters: список «Parameter», count: число
+  возвращает «Parameter»
+  пример «The parameter after the counted ones»
+    дано parameters равно [запись «Parameter» с «name» равным "а" и «type» равным "число"]
+    дано count равно 0
+    ожидается запись «Parameter» с «name» равным "а" и «type» равным "число"
+  пример «No parameter after the last is a blank one»
+    дано parameters равно пустой список
+    дано count равно 0
+    ожидается запись «Parameter» с «name» равным "" и «type» равным ""
+  «Item or fallback» от parameters и (count плюс 1) и (запись «Parameter» с «name» равным "" и «type» равным "")
+
+тотальная функция «Word after»
+  принимает words: список строки, count: число
+  возвращает строка
+  пример «The word after the counted ones»
+    дано words равно ["да", "нет"]
+    дано count равно 1
+    ожидается "нет"
+  пример «No word after the last is empty»
+    дано words равно ["да"]
+    дано count равно 1
+    ожидается ""
+  «Item or fallback» от words и (count плюс 1) и ""
+
 тотальная функция «Built value»
   принимает declaration: «Declaration», alternative: «Case», values: список строки
   возвращает строка
@@ -479,7 +517,7 @@
     ожидается "запись «Точка» с «x» равным 0"
   пусть pairs равно (свёртка (alternative.«fields») начиная с (пустой список) как made
     и member → добавить (соединить [(member.«name»), " равным ",
-    («Wrapped if needed» от (элемент ((длина made) плюс 1) в values))] по "") к made)
+    («Wrapped if needed» от («Word after» от values и (длина made)))] по "") к made)
   пусть «head» равно (если (declaration.«kind») равен "record" то (соединить ["запись ",
     (declaration.«name»)] по "") иначе (соединить ["вариант ", (alternative.«name»)] по ""))
   если пусто pairs
@@ -498,12 +536,12 @@
     ожидается запись «Domain» с «values» равным ["вариант А", "вариант Б"] и «complete» равным да и «cut» равным нет
   пусть numbered равно (свёртка (declaration.«cases») начиная с (пустой список) как made
     и alternative → добавить (запись «Domain» с «values» равным (отобразить
-      («Product» от (отобразить (элемент ((длина made) плюс 1) в fields) как domain → domain.«values»)
+      («Product» от (отобразить («Domains after» от fields и (длина made)) как domain → domain.«values»)
       и cap) как row → «Built value» от declaration и alternative и row) и «complete» равным (пусто (отфильтровать
-      (элемент ((длина made) плюс 1) в fields) где domain → не (domain.«complete»)))
-      и «cut» равным (((«Product size» от (отобразить (элемент ((длина made) плюс 1) в fields)
+      («Domains after» от fields и (длина made)) где domain → не (domain.«complete»)))
+      и «cut» равным (((«Product size» от (отобразить («Domains after» от fields и (длина made))
       как domain → domain.«values»)) больше cap)
-      или (не (пусто (отфильтровать (элемент ((длина made) плюс 1) в fields) где domain → domain.«cut»))))) к made)
+      или (не (пусто (отфильтровать («Domains after» от fields и (длина made)) где domain → domain.«cut»))))) к made)
   (запись «Domain» с «values» равным («At most» от («Gathered words» от
     (отобразить numbered как domain → domain.«values»)) и cap)
     и «complete» равным ((не ((declaration.«kind») равен "")) и притом (пусто (отфильтровать numbered где domain
@@ -608,8 +646,8 @@
   пусть mine равно (own.«parameters»)
   («Соединить списки» от (own.«given») и («Gathered givens» от (свёртка mine начиная с (пустой список) как made
     и parameter → добавить (если ((длина made) меньше (длина theirs))
-    и притом (((элемент ((длина made) плюс 1) в theirs).«type») равен
-      (parameter.«type»)) то (отобразить («Samples of» от ((элемент ((длина made) плюс 1) в theirs).«name»)
+    и притом (((«Parameter after» от theirs и (длина made)).«type») равен
+      (parameter.«type»)) то (отобразить («Samples of» от ((«Parameter after» от theirs и (длина made)).«name»)
       и (other.«given»)) как value → запись «Parameter» с «name» равным (parameter.«name»)
       и «type» равным value) иначе (пустой список)) к made)))
 
@@ -640,9 +678,9 @@
   пусть lists равно (отобразить domains как domain → domain.«values»)
   пусть size равно («Product size» от lists)
   пусть labelled равно (свёртка domains начиная с (пустой список) как made
-    и domain → добавить (запись «Parameter» с «name» равным ((элемент
-      ((длина made) плюс 1) в (shape.«parameters»)).«name») и «type» равным (если пусто (domain.«values») то
-      ((элемент ((длина made) плюс 1) в (shape.«parameters»)).«type») иначе "")) к made)
+    и domain → добавить (запись «Parameter» с «name» равным ((«Parameter after» от (shape.«parameters»)
+      и (длина made)).«name») и «type» равным (если пусто (domain.«values») то
+      ((«Parameter after» от (shape.«parameters») и (длина made)).«type») иначе "")) к made)
   пусть «empty» равно (отфильтровать labelled где x → не (пусто (x.«type»)))
   пусть missing равно (свёртка «empty» начиная с (запись «Parameter» с «name» равным ""
     и «type» равным "") как earliest и one →
@@ -819,7 +857,7 @@
     то outcomes
     иначе (свёртка outcomes начиная с (пустой список) как made
       и outcome → добавить
-        (если (элемент ((длина made) плюс 1) в gates) равен "true" то outcome иначе "вне требования") к made)
+        (если («Word after» от gates и (длина made)) равен "true" то outcome иначе "вне требования") к made)
 
 тотальная функция «Table of»
   принимает file: строка, shape: «Shape», inputs: «Inputs», outcomes: список строки, failure: строка
@@ -860,7 +898,7 @@
     и «complete» равным нет
     и «size» равным 0 и «rows» равным (пустой список) и «outcomes» равным (пустой список)
       и «problem» равным "таблицы нет")
-  если (position меньше 1) или (position больше (длина tables)) то blank иначе (элемент position в tables)
+  «Item or fallback» от tables и position и blank
 
 тотальная функция «Shown»
   принимает value: строка
@@ -872,7 +910,22 @@
     дано value равно "вариант Обычная с сумма равным -1"
     ожидается "Обычная с сумма = -1"
   «Bare type» от (свёртка [["вариант ", ""], ["запись ", ""], [" равным ", " = "]] начиная с value как shown и pair →
-    соединить (разделить shown по (элемент 1 в pair)) по (элемент 2 в pair))
+    «Replaced all» от shown и («Item or fallback» от pair и 1 и "") и («Item or fallback» от pair и 2 и ""))
+
+тотальная функция «Replaced all»
+  принимает text: строка, old: строка, new: строка
+  возвращает строка
+  пример «Every match is replaced»
+    дано text равно "а равным б"
+    дано old равно " равным "
+    дано new равно " = "
+    ожидается "а = б"
+  пример «Nothing to look for leaves the text»
+    дано text равно "а"
+    дано old равно ""
+    дано new равно "б"
+    ожидается "а"
+  если пусто old то text иначе соединить (разделить text по old) по new
 
 тотальная функция «Input words»
   принимает names: список строки, row: список строки
@@ -888,8 +941,8 @@
   если пусто row
     то "без входов"
     иначе соединить (свёртка row начиная с (пустой список) как made и value →
-      добавить (соединить [(если (длина made) меньше (длина names) то (элемент
-        ((длина made) плюс 1) в names) иначе "?"), " = ", («Shown» от value)] по "") к made) по ", "
+      добавить (соединить [(если (длина made) меньше (длина names) то («Word after» от names и (длина made))
+        иначе "?"), " = ", («Shown» от value)] по "") к made) по ", "
 
 тотальная функция «Padded»
   принимает text: строка, width: число
@@ -903,7 +956,7 @@
   пусть missing равно (width минус (длина text))
   если missing меньше 1
     то text
-    иначе соединить [text, (подстрока spaces с 1 по (если missing больше 80 то 80 иначе missing))] по ""
+    иначе соединить [text, («Bounded piece» от spaces и 1 и (если missing больше 80 то 80 иначе missing))] по ""
 
 тотальная функция «Width»
   принимает texts: список строки
@@ -941,7 +994,7 @@
     то «Соединить списки» от [heading, («Kind words» от table)] и (свёртка inputs начиная с (пустой список) как made
       и input →
       добавить (соединить ["  ", («Padded» от input и width), "  →  ",
-        (элемент ((длина made) плюс 1) в (table.«outcomes»))] по "") к made)
+        («Word after» от (table.«outcomes») и (длина made))] по "") к made)
     иначе [heading, (соединить ["таблица не построена: ", (table.«problem»)] по "")]
 
 тотальная функция «Key»
@@ -962,7 +1015,7 @@
     дано key равно "нет"
     ожидается ["нет"]
   пусть found равно (свёртка (table.«rows») начиная с (пустой список) как made и row →
-    добавить (если («Key» от row) равен key то [(элемент ((длина made) плюс 1) в (table.«outcomes»))] иначе
+    добавить (если («Key» от row) равен key то [(«Word after» от (table.«outcomes») и (длина made))] иначе
       (пустой список)) к made)
   (свёртка found начиная с (пустой список) как all и part → свёртка part начиная с all как grown
     и one → добавить one к grown)
@@ -988,7 +1041,7 @@
   пусть flips равно (свёртка (later.«rows») начиная с (пустой список) как made и row →
     добавить (запись «Flip» с «input» равным («Input words» от (later.«names») и row)
       и «before» равным (соединить («Outcome at» от earlier и («Key» от row)) по "")
-      и «after» равным (элемент ((длина made) плюс 1) в (later.«outcomes»))) к made)
+      и «after» равным («Word after» от (later.«outcomes») и (длина made))) к made)
   пусть known равно (отобразить (later.«rows») как row → «Key» от row)
   пусть gone равно (отфильтровать (earlier.«rows») где row → пусто (отфильтровать known
     где key → key равен («Key» от row)))
@@ -1089,7 +1142,7 @@
       "\"table\":[", "{\"input\":\"а = да\",\"outcome\":\"нет\"}", "]}"]
   пусть rows равно (свёртка (table.«rows») начиная с (пустой список) как made и row →
     добавить (соединить ["{\"input\":", («Json text» от («Input words» от (table.«names») и row)), ",\"outcome\":",
-      («Json text» от (элемент ((длина made) плюс 1) в (table.«outcomes»))), "}"] по "") к made)
+      («Json text» от («Word after» от (table.«outcomes») и (длина made))), "}"] по "") к made)
   «Gathered words» от [[(соединить ["{\"function\":", («Json text» от (table.«function»)), ",\"file\":",
     («Json text» от (table.«file»)),
     ","] по ""), (соединить ["\"complete\":", («Json flag» от (table.«complete»)), ","] по ""),

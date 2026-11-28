@@ -25,7 +25,7 @@
   пример «первый вектор — тайный ключ клиента из раздела 3»
     дано номер равно 1
     ожидается "49af42ba7f7994852d713ef2784bcbcaa7911de26adc5642cb634540e7ea5005"
-  элемент номер в [
+  пусть векторы равно [
       "49af42ba7f7994852d713ef2784bcbcaa7911de26adc5642cb634540e7ea5005",
       "99381de560e4bd43d23d8e435a7dbafeb3c06e51c13cae4d5413691e529aaf2c",
       соединить [
@@ -226,6 +226,9 @@
       "1703030013c9872760655666b74d7ff1153efd6db6d0b0e3",
       "0100",
       "1703030013b58fd67166ebf599d24720cfbe7efa7a8864a9"]
+  если (номер не меньше 1) и притом (номер не больше (длина векторы)) и притом ((номер остаток от 1) равен 0)
+    то элемент номер в векторы
+    иначе ""
 
 тотальная функция «Имя вектора RFC 8448»
   принимает номер: число
@@ -233,7 +236,7 @@
   пример «первый вектор назван шагом и полем»
     дано номер равно 1
     ожидается "client: create an ephemeral x25519 key pair: / private key"
-  элемент номер в ["client: create an ephemeral x25519 key pair: / private key",
+  пусть имена равно ["client: create an ephemeral x25519 key pair: / private key",
         "client: create an ephemeral x25519 key pair: / public key",
         "client: construct a ClientHello handshake message: / ClientHello", "client: send handshake record: / payload",
         "client: send handshake record: / complete record", "server: extract secret 'early': / IKM",
@@ -313,6 +316,9 @@
         "server: send application_data record: / payload", "server: send application_data record: / complete record",
         "client: send alert record: / payload", "client: send alert record: / complete record",
         "server: send alert record: / payload", "server: send alert record: / complete record"]
+  если (номер не меньше 1) и притом (номер не больше (длина имена)) и притом ((номер остаток от 1) равен 0)
+    то элемент номер в имена
+    иначе ""
 
 тотальная функция «Вход RFC 8448»
   принимает номер: число

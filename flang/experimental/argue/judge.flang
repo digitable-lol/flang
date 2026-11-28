@@ -84,7 +84,7 @@
     дано tag равно "из_1"
     ожидается пустой список
   если (form.«quantifier») равен quantifier
-    то (отобразить («Named after» от (form.«variables») и tag) как pair → элемент 2 в pair)
+    то (отобразить («Named after» от (form.«variables») и tag) как pair → («Item or» от pair и 2 и ""))
     иначе пустой список
 
 тотальная функция «Instances of»
@@ -206,8 +206,8 @@
   принимает title: строка, instances: список «Formula», goal: «Formula», models: список (список (список строки))
   возвращает «Trial»
   пусть formula равно (вариант «Implies» с left равным («All of» от instances) и right равным goal)
-  пусть core равно (элемент 1 в models)
-  пусть rest равно (элемент 2 в models)
+  пусть core равно («Item or» от models и 1 и пустой список)
+  пусть rest равно («Item or» от models и 2 и пустой список)
   разбор core
     случай пусто
       то (если (длина («Atoms of» от formula)) больше («Atom limit»)
@@ -278,10 +278,10 @@
   пусть sides равно («Numbered words» от mention)
   пусть named равно (свёртка sides начиная с (пустой список) как found и side →
       «Words joined» от found и (отобразить ((«Sum parts of» от side).«parts») как part → part.«name»))
-  если («Comparison signs») содержит (элемент 1 в mention)
+  если («Comparison signs») содержит («Item or» от mention и 1 и "")
     то (отобразить (отфильтровать («Each once» от named) где name → не (пусто name))
         как name → соединить [name, "/q"] по "")
-    иначе [(соединить [(элемент 1 в mention), "/", (к строке ((длина mention) минус 1))] по "")]
+    иначе [(соединить [(«Item or» от mention и 1 и ""), "/", (к строке ((длина mention) минус 1))] по "")]
 
 тотальная функция «Bridge text»
   принимает source: строка, target: строка
@@ -300,11 +300,12 @@
     ожидается ""
   пусть left равно (разделить source по "/")
   пусть right равно (разделить target по "/")
-  пусть places равно (к числу (элемент 2 в left))
+  пусть places равно («Number or» от («Item or» от left и 2 и "") и 0)
   пусть variables равно («Taken» от ["x", "y", "z", "u", "v", "w"] и places)
   пусть terms равно (если places равен 0 то "" иначе (соединить ["(", (соединить variables по ", "), ")"] по ""))
   пусть opening равно (если places равен 0 то "" иначе (соединить ["все ", (соединить variables по ", "), ": "] по ""))
-  если ((элемент 2 в left) равен (элемент 2 в right)) и притом (не (source равен target)) и притом (places не больше 6)
+  если (((«Item or» от left и 2 и "") равен («Item or» от right и 2 и "")) и притом (не (source равен target))
+      и притом (places не больше 6))
     то (соединить [opening, "если ", (элемент 1 в left), terms, ", то ", (элемент 1 в right), terms] по "")
     иначе ""
 
@@ -537,7 +538,7 @@
     дано tag равно "из_1"
     ожидается ["x_из_1"]
   если («Outer kind» от (form.«quantifier»)) равен kind
-    то (отобразить («Named after» от («Outer variables» от form) и tag) как pair → элемент 2 в pair)
+    то (отобразить («Named after» от («Outer variables» от form) и tag) как pair → («Item or» от pair и 2 и ""))
     иначе пустой список
 
 тотальная функция «Fresh bindings»
@@ -550,7 +551,8 @@
     дано binding равно [["x", "Пётр"]]
     ожидается [["x", "Пётр"], ["y", "y_из_1(Пётр)"]]
   («Соединить списки» от binding и (отобразить («Inner variables» от form) как variable → [variable,
-      (соединить [variable, "_", tag, "(", (соединить (отобразить binding как pair → элемент 2 в pair) по ", "), ")"]
+      (соединить [variable, "_", tag, "(", (соединить (отобразить binding как pair → («Item or» от pair и 2
+          и "")) по ", "), ")"]
       по "")]))
 
 тотальная функция «Fresh things»
@@ -567,7 +569,7 @@
       свёртка («Bindings over» от («Outer variables» от («Form of» от (entry.«formula»))) и base) начиная с found
       как grown и binding → «Words joined» от grown и (отобразить («Pairs past» от («Fresh bindings»
       от («Form of» от (entry.«formula»)) и («Tag of» от entry и premise) и binding) и (длина binding))
-      как pair → элемент 2 в pair))
+      как pair → («Item or» от pair и 2 и "")))
 
 тотальная функция «Pairs past»
   принимает pairs: список (список строки), count: число

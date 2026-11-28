@@ -43,7 +43,11 @@
   пример «The literal after the table end wraps around»
     дано k равно 17
     ожидается "0.2"
-  элемент ((k остаток от 16) плюс 1) в («Literals»)
+  пусть literals равно («Literals»)
+  пусть position равно ((k остаток от 16) плюс 1)
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина literals))
+    то элемент position в literals
+    иначе ""
 
 тотальная функция «Operation at»
   принимает k: число
@@ -51,7 +55,11 @@
   пример «The operation after the table end wraps around»
     дано k равно 6
     ожидается "минус"
-  элемент ((k остаток от 5) плюс 1) в («Operations»)
+  пусть table равно («Operations»)
+  пусть position равно ((k остаток от 5) плюс 1)
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина table))
+    то элемент position в table
+    иначе ""
 
 тотальная функция «Expression»
   принимает i: число, j: число

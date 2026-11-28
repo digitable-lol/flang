@@ -437,7 +437,9 @@
   пример «The text without its last line end»
     дано text равно "a\nb\n"
     ожидается "a\nb"
-  если («Ends with» от text и "\n") то (подстрока text с 1 по ((длина text) минус 1)) иначе text
+  если («Ends with» от text и "\n") и притом ((длина text) больше 0)
+    то (подстрока text с 1 по ((длина text) минус 1))
+    иначе text
 
 функция «File files»
   принимает source: «Source», prepared: список «Prepared»
@@ -850,7 +852,9 @@
       ""] и «numbers» равным [1, 3]
     ожидается 3
   пусть numbers равно (judgement.«numbers»)
-  если (position меньше 1) или (position больше (длина numbers)) то 0 иначе (элемент position в numbers)
+  если ((position остаток от 1) равен 0) и притом ((position не меньше 1) и притом (position не больше (длина numbers)))
+    то (элемент position в numbers)
+    иначе 0
 
 тотальная функция «Counter text»
   принимает parameters: список строки, outcomes: список «Outcome»
@@ -1781,7 +1785,9 @@
       0] и «failures» равным [] и «spec» равным [] и «lines» равным []
     ожидается 2
   пусть counts равно (judged.«counts»)
-  если (position меньше 1) или (position больше (длина counts)) то 0 иначе (элемент position в counts)
+  если ((position остаток от 1) равен 0) и притом ((position не меньше 1) и притом (position не больше (длина counts)))
+    то (элемент position в counts)
+    иначе 0
 
 
 тотальная функция «Forgery failed»

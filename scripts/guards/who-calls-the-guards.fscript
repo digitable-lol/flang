@@ -94,7 +94,26 @@
     ожидается нет
   если (длина text) меньше (длина ending)
     то нет
-    иначе (подстрока text с (((длина text) минус (длина ending)) плюс 1) по (длина text)) равен ending
+    иначе («Piece of» от text и (((длина text) минус (длина ending)) плюс 1) и (длина text)) равен ending
+
+тотальная функция «Piece of»
+  принимает text: строка, first: число, last: число
+  возвращает строка
+  пример «The middle of a text»
+    дано text равно "abcd"
+    дано first равно 2
+    дано last равно 3
+    ожидается "bc"
+  пример «Bounds past the text give nothing»
+    дано text равно "ab"
+    дано first равно 0
+    дано last равно 5
+    ожидается ""
+  если (((first остаток от 1) равен 0) и притом ((last остаток от 1) равен 0) и притом (first не меньше 1)
+    и притом (first не больше last) и притом (last не больше (длина text))
+    и притом (first не больше (длина text)))
+    то подстрока text с first по last
+    иначе ""
 
 тотальная функция «Without leading blanks»
   принимает text: строка
@@ -301,7 +320,7 @@
   пример «The padding is as wide as the floor of a block»
     дано width равно 4
     ожидается "    "
-  подстрока "                                                                " с 1 по width
+  «Piece of» от "                                                                " и 1 и width
 
 тотальная функция «Belongs to block»
   принимает floor: число, line: строка
@@ -506,7 +525,22 @@
   пример «Quotes and stars part a command as blanks do»
     дано command равно "sh one.sh 'two.sh' flang/test/*.test.mjs"
     ожидается ["sh", "one.sh", "two.sh", "flang/test/", ".test.mjs"]
-  «Words» от (свёртка («Parting signs») начиная с command как parted и sign → соединить (разделить parted по sign) по " ")
+  «Words» от (свёртка («Parting signs») начиная с command как parted и sign → «Split by sign» от parted и sign)
+
+тотальная функция «Split by sign»
+  принимает text: строка, sign: строка
+  возвращает строка
+  пример «The sign gives way to a blank»
+    дано text равно "a'b"
+    дано sign равно "'"
+    ожидается "a b"
+  пример «An empty sign changes nothing»
+    дано text равно "a'b"
+    дано sign равно ""
+    ожидается "a'b"
+  если пусто sign
+    то text
+    иначе соединить (разделить text по sign) по " "
 
 тотальная функция «Search step»
   принимает search: «Search», piece: строка
@@ -617,9 +651,13 @@
     дано left равно "а"
     дано right равно ""
     ожидается нет
-  если right равен ""
+  пример «an empty text goes before a sign»
+    дано left равно ""
+    дано right равно "а"
+    ожидается да
+  если пусто right
     то нет
-    иначе (код символа left) меньше (код символа right)
+    иначе (если пусто left то да иначе (код символа left) меньше (код символа right))
 
 тотальная функция «Goes before»
   принимает left: строка, right: строка
@@ -641,7 +679,7 @@
       то не (right равен "")
     случай голова и хвост
       то если right начинается с голова
-        то «Goes before» от хвост и (подстрока right с 2 по (длина right))
+        то «Goes before» от хвост и («Piece of» от right и 2 и (длина right))
         иначе «Heads in order» от left и right
 
 тотальная функция «Placed»
@@ -830,7 +868,7 @@
     дано name равно "very:long:name:of:a:guard:check"
     ожидается "very:long:name:of:a:guard:check"
   если (длина name) меньше 28
-    то соединить [name, (подстрока "                            " с 1 по (28 минус (длина name)))] по ""
+    то соединить [name, («Piece of» от "                            " и 1 и (28 минус (длина name)))] по ""
     иначе name
 
 тотальная функция «Shortened»
@@ -882,7 +920,7 @@
   пример «An equals sign inside the command stays in the command»
     дано line равно "script.a:check = sh a.sh --x=1 = 2"
     ожидается (запись «Command» с «name» равным "a:check" и «line» равным "sh a.sh --x=1 = 2")
-  разбор (разделить (подстрока line с 8 по (длина line)) по " = ")
+  разбор (разделить («Piece of» от line и 8 и (длина line)) по " = ")
     случай пусто
       то запись «Command» с «name» равным "" и «line» равным ""
     случай голова и хвост

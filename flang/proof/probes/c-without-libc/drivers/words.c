@@ -10,6 +10,11 @@
  *
  * Входы одни и те же при каждом запуске: сначала сетка границ (0, 1, ширина−1,
  * ширина, 2^w−1, 2^w−2, половина), потом псевдослучайные.
+ *
+ * Деление, остаток, сдвиг и перевод числа в слово стоят под «требует»; вход за
+ * требованием получает ответ FLANG_PRECONDITION, а не ловушку операции. Сужения
+ * слова и «к числу» от u64 тотальными быть не могут и лежат в
+ * programs/refused/narrowing.flang.
  */
 #include <inttypes.h>
 #include <stdio.h>
@@ -93,11 +98,12 @@ static uint64_t word(int width, int index, int slot) {
   return fit(width, roll() >> (roll() % 64));
 }
 
-static uint8_t amount(int index) {
+/* Величина сдвига: у сдвига она неотрицательное (int64_t), у поворота — u8. */
+static int64_t amount(int index) {
   if ((size_t)index < EDGE_COUNT * SHIFT_COUNT) {
-    return (uint8_t)SHIFTS[(size_t)index / EDGE_COUNT];
+    return (int64_t)SHIFTS[(size_t)index / EDGE_COUNT];
   }
-  return (uint8_t)(roll() % 72);
+  return (int64_t)(roll() % 72);
 }
 
 static int64_t number(int index) {
@@ -188,11 +194,11 @@ static void say_refusal(fl_fs_status status) {
 #define SHIFT_CHECKED(RU, C, W) \
   EACH { \
     uint##W##_t a = (uint##W##_t)word(W, i, 0), out = 0; \
-    uint8_t n = amount(i); \
+    int64_t n = amount(i); \
     fl_fs_status status = slova_bez_libc_##C##_##W(a, n, &out); \
     ask(RU " " #W); \
     ask_word(W, a, 0); \
-    ask_word(8, n, 1); \
+    ask_number(n, 1); \
     if (status != FL_FS_OK) say_refusal(status); \
     else say_word(W, out); \
   }
@@ -200,7 +206,7 @@ static void say_refusal(fl_fs_status status) {
 #define SHIFT_DIRECT(RU, C, W) \
   EACH { \
     uint##W##_t a = (uint##W##_t)word(W, i, 0); \
-    uint8_t n = amount(i); \
+    uint8_t n = (uint8_t)amount(i); \
     ask(RU " " #W); \
     ask_word(W, a, 0); \
     ask_word(8, n, 1); \
@@ -224,17 +230,6 @@ static void say_refusal(fl_fs_status status) {
     ask("Из " #FROM " в " #TO); \
     ask_word(FROM, a, 1); \
     say_word(TO, slova_bez_libc_iz_##FROM##_v_##TO(a)); \
-  }
-
-#define NARROWER(FROM, TO) \
-  EACH { \
-    uint##FROM##_t a = (uint##FROM##_t)word(FROM, i, 0); \
-    uint##TO##_t out = 0; \
-    fl_fs_status status = slova_bez_libc_iz_##FROM##_v_##TO(a, &out); \
-    ask("Из " #FROM " в " #TO); \
-    ask_word(FROM, a, 1); \
-    if (status != FL_FS_OK) say_refusal(status); \
-    else say_word(TO, out); \
   }
 
 #define WIDTH(W) \
@@ -285,27 +280,18 @@ static void numbers_of_words(void) {
     ask_word(32, a, 1);
     say_number(slova_bez_libc_chislom_32(a));
   }
-  EACH {
-    uint64_t a = word(64, i, 0);
-    int64_t out = 0;
-    fl_fs_status status = slova_bez_libc_chislom_64(a, &out);
-    ask("Числом 64");
-    ask_word(64, a, 1);
-    if (status != FL_FS_OK) say_refusal(status);
-    else say_number(out);
-  }
 }
 
 static void records_and_cases(void) {
   EACH {
-    uint8_t code = (uint8_t)(i < 96 ? (uint64_t)(i % 48) : roll() % 256);
+    int64_t code = (int64_t)(i < 96 ? (uint64_t)(i % 48) : roll() % 256);
     uint32_t value = (uint32_t)word(32, i, 0);
     uint8_t flags = (uint8_t)word(8, i, 1);
     slova_bez_libc_registr_t out;
     uint32_t alone = 0;
     fl_fs_status status = slova_bez_libc_shag(code, value, flags, &out);
     ask("Шаг");
-    ask_word(8, code, 0);
+    ask_number(code, 0);
     ask_word(32, value, 0);
     ask_word(8, flags, 1);
     if (status != FL_FS_OK) {
@@ -318,7 +304,7 @@ static void records_and_cases(void) {
     }
     status = slova_bez_libc_znachenie_shaga(code, value, flags, &alone);
     ask("Значение шага");
-    ask_word(8, code, 0);
+    ask_number(code, 0);
     ask_word(32, value, 0);
     ask_word(8, flags, 1);
     if (status != FL_FS_OK) say_refusal(status);
@@ -375,12 +361,6 @@ int main(int argc, char **argv) {
   WIDER(16, 32)
   WIDER(16, 64)
   WIDER(32, 64)
-  NARROWER(16, 8)
-  NARROWER(32, 8)
-  NARROWER(32, 16)
-  NARROWER(64, 8)
-  NARROWER(64, 16)
-  NARROWER(64, 32)
   numbers_of_words();
   records_and_cases();
   plain_numbers();

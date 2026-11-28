@@ -232,7 +232,9 @@
     дано cells равно ["go"]
     дано position равно 3
     ожидается ""
-  если (длина cells) не меньше position то элемент position в cells иначе ""
+  если (position не меньше 1) и притом (position не больше (длина cells)) и притом ((position остаток от 1) равен 0)
+    то элемент position в cells
+    иначе ""
 
 тотальная функция «Ledger tally»
   принимает line: строка

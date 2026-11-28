@@ -6,7 +6,20 @@ total function «Shift a letter»
   example «a becomes b»
     given letter equals "a"
     expected "b"
-  character by code ((character code letter) plus 1)
+  example «an empty string stays empty»
+    given letter equals ""
+    expected ""
+  if (length letter) is at least 1 then «Character with code» of ((character code letter) plus 1) else ""
+
+total function «Character with code»
+  accepts point: nat
+  returns string
+  example «a code past the end of Unicode is no character»
+    given point equals 1114112
+    expected ""
+  if point is at most 55295
+    then character by code point
+    else (if (point is at least 57344) and also (point is at most 1114111) then character by code point else "")
 
 total function «Fingerprint»
   accepts text: string

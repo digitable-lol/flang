@@ -73,7 +73,7 @@
     случай пусто
       то word
     случай голова и хвост
-      то элемент 1 в (разделить (элемент 2 в (разделить голова по "=")) по ",")
+      то элемент 1 в (разделить («Item or» от (разделить голова по "=") и 2 и "") по ",")
 
 тотальная функция «Lemma name»
   принимает rows: список строки, name: строка
@@ -94,7 +94,7 @@
   пример «Another sign stays»
     дано sign равно "x"
     ожидается "x"
-  пусть code равно (код символа sign)
+  пусть code равно (если (длина sign) равен 1 то (код символа sign) иначе 0)
   если (code не меньше 1072) и притом (code не больше 1103)
     то символ по коду (code минус 32)
     иначе (если code равен 1105 то "Ё" иначе sign)
@@ -173,7 +173,7 @@
     дано formula равно (вариант «And» с left равным (вариант «Atom» с name равным "кит" и terms равным ["x"])
       и right равным (вариант «Atom» с name равным "кит" и terms равным ["y"]))
     ожидается ["кит"]
-  «Each once» от (отобразить («Mentions of» от formula) как mention → элемент 1 в mention)
+  «Each once» от (отобразить («Mentions of» от formula) как mention → («Item or» от mention и 1 и ""))
 
 тотальная функция «Definitions for»
   принимает rows: список строки, notions: список «Notion», model: «Formula», grammar: «Formula»
@@ -190,7 +190,7 @@
     дано terms равно ["Моби", "Ахав"]
     ожидается [["икс", "Моби"], ["игрек", "Ахав"]]
   (свёртка terms начиная с (пустой список) как pairs и term → если (длина pairs) меньше 3
-    то (добавить [(элемент ((длина pairs) плюс 1) в («Placeholders»)), term] к pairs)
+    то (добавить [(«Item or» от («Placeholders») и ((длина pairs) плюс 1) и ""), term] к pairs)
     иначе pairs)
 
 тотальная функция «Unfolded atom»
@@ -292,7 +292,8 @@
   пример «A matched thing says what was taken for what»
     дано pairs равно [["Архив", "архив"]]
     ожидается ["Архив = архив (по лемме)"]
-  отобразить pairs как pair → соединить [(элемент 1 в pair), " = ", (элемент 2 в pair), " (по лемме)"] по ""
+  отобразить pairs как pair → соединить [
+    («Item or» от pair и 1 и ""), " = ", («Item or» от pair и 2 и ""), " (по лемме)"] по ""
 
 тотальная функция «Reading of form»
   принимает label: строка, rows: список строки, notions: список «Notion», model: «Quantified», grammar: строка
@@ -342,11 +343,11 @@
 тотальная функция «Place of the same»
   принимает readings: список «Reading»
   возвращает число
-  пусть count равно (свёртка readings начиная с [0, 0] как pair и reading → [((элемент 1 в pair) плюс 1),
-    (если ((элемент 2 в pair) равен 0) и притом ((reading.«kind») равен "same")
-      то ((элемент 1 в pair) плюс 1)
-      иначе (элемент 2 в pair))])
-  элемент 2 в count
+  пусть count равно (свёртка readings начиная с [0, 0] как pair и reading → [((«Item or» от pair и 1 и 0) плюс 1),
+    (если ((«Item or» от pair и 2 и 0) равен 0) и притом ((reading.«kind») равен "same")
+      то ((«Item or» от pair и 1 и 0) плюс 1)
+      иначе («Item or» от pair и 2 и 0))])
+  («Item or» от count и 2 и 0)
 
 тотальная функция «Status without the same»
   принимает cut: признак, all_other: признак
@@ -377,6 +378,8 @@
   пусть other равно (отфильтровать readings где reading → (reading.«kind») равен "other")
   пусть forms равно (отобразить readings как reading → reading.«form»)
   пусть lead равно (если пусто same то (если пусто other то readings иначе other) иначе same)
+  пусть first равно («Item or» от lead и 1 и (запись «Reading» с «form» равным "" и «kind» равным ""
+    и «matched» равным пустой список и «unmatched» равным пустой список и «jobs» равным пустой список))
   пусть all_other равно ((длина other) равен (длина readings))
   пусть plain равно (отфильтровать readings где reading → пусто (reading.«unmatched»))
   пусть early равно («Status of readings» от (не (пусто same)) и cut и all_other)
@@ -388,9 +391,9 @@
     ["unread", "слишком много чтений, среди первых равносильной нет"], ["undecided", "формы велики для ядра"]]
     начиная с "" как found и row → если (элемент 1 в row) равен status то (элемент 2 в row) иначе found)
   (запись «Crosscheck» с «label» равным label и «status» равным status и «model» равным model
-    и «grammar» равным (если status равен "confirmed" то [((голова lead).«form»)] иначе forms)
-    и «reason» равным reason и «matched» равным ((голова lead).«matched»)
-    и «jobs» равным (если status равен "unread" то (пустой список) иначе ((голова lead).«jobs»)))
+    и «grammar» равным (если status равен "confirmed" то [(first.«form»)] иначе forms)
+    и «reason» равным reason и «matched» равным (first.«matched»)
+    и «jobs» равным (если status равен "unread" то (пустой список) иначе (first.«jobs»)))
 
 тотальная функция «Unread»
   принимает label: строка, model: строка, reason: строка
@@ -554,7 +557,7 @@
 тотальная функция «Origin at»
   принимает origins: список строки, place: число
   возвращает строка
-  если place больше (длина origins) то "" иначе (элемент place в origins)
+  если place больше (длина origins) то "" иначе («Item or» от origins и place и "")
 
 тотальная функция «Crosschecks with origins»
   принимает markup: «Markup», origins: список строки, rows: список строки
@@ -567,7 +570,7 @@
 тотальная функция «Quote before»
   принимает entries: список «Thesis», place: число
   возвращает строка
-  если place меньше 1 то "" иначе ((элемент place в entries).«quote»)
+  «Item or» от (отобразить entries как entry → entry.«quote») и place и ""
 
 тотальная функция «Crosscheck jobs»
   принимает checks: список «Crosscheck»

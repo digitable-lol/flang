@@ -37,9 +37,9 @@
     дано columns равно ["0041"]
     дано position равно 3
     ожидается ""
-  если position больше (длина columns)
-    то ""
-    иначе «Текст из точек» от («Hex points» от (элемент position в columns))
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина columns))
+    то «Текст из точек» от («Hex points» от (элемент position в columns))
+    иначе ""
 
 тотальная функция «Count check»
   принимает tally: «Tally», good: признак, row: строка
@@ -164,7 +164,8 @@
     дано step равно 2
     ожидается 2
   пусть ahead равно found плюс step
-  если (ahead не больше (длина listed)) и притом ((элемент ahead в listed) не больше point)
+  если ((ahead не меньше 1) и притом ((ahead остаток от 1) равен 0) и притом
+      (ahead не больше (длина listed)) и притом ((элемент ahead в listed) не больше point))
     то ahead
     иначе found
 
@@ -181,7 +182,23 @@
     ожидается нет
   пусть found равно (свёртка [65536, 32768, 16384, 8192, 4096, 2048, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1]
       начиная с 0 как found и step → «Listed step» от listed и point и found и step)
-  (found больше 0) и притом ((элемент found в listed) равен point)
+  ((found не меньше 1) и притом ((found остаток от 1) равен 0) и притом (found не больше (длина listed)) и притом
+    ((элемент found в listed) равен point))
+
+тотальная функция «Char of point»
+  принимает point: число
+  возвращает строка
+  пример «Latin letter»
+    дано point равно 65
+    ожидается "A"
+  пример «A surrogate half is no character»
+    дано point равно 55296
+    ожидается ""
+  если ((point остаток от 1) равен 0) и притом (point не меньше 0) и притом (point не больше 55295)
+    то символ по коду point
+    иначе если ((point остаток от 1) равен 0) и притом (point не меньше 57344) и притом (point не больше 1114111)
+      то символ по коду point
+      иначе ""
 
 тотальная функция «Point is stable»
   принимает point: число
@@ -189,7 +206,7 @@
   пример «Latin letter»
     дано point равно 65
     ожидается да
-  пусть source равно символ по коду point
+  пусть source равно «Char of point» от point
   ((source равен («NFC» от source)) и притом (source равен («NFD» от source)) и притом (source равен («NFKC» от source))
       и притом (source равен («NFKD» от source)))
 
@@ -269,7 +286,7 @@
       то progress
     случай любое
       то (запись «Cluster state» с «done» равным progress.«done» и «current» равным (соединить progress.«current» с
-          (символ по коду («Шестнадцатеричное число» от token))))
+          («Char of point» от («Шестнадцатеричное число» от token))))
 
 тотальная функция «Expected clusters»
   принимает row: строка
@@ -403,15 +420,27 @@
   разбор («Первое годное значение» от [(«Правило числа при» от (point меньше 65536) и 3), («Правило числа при» от (point
       меньше 1048576) и 2)] и 1)
     случай 3
-      то подстрока full с 3 по 6
+      то (если (длина full) равен 6 то подстрока full с 3 по 6 иначе full)
     случай 2
-      то подстрока full с 2 по 6
+      то (если (длина full) равен 6 то подстрока full с 2 по 6 иначе full)
     случай любое
       то full
 
 объект «Hex digits»
   «rest»: число
   «text»: строка
+
+тотальная функция «Hex digit of»
+  принимает digit: число
+  возвращает строка
+  пример «Fifteen is F»
+    дано digit равно 15
+    ожидается "F"
+  пусть digits равно "0123456789ABCDEF"
+  пусть place равно digit плюс 1
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина digits))
+    то символ place в digits
+    иначе ""
 
 тотальная функция «Hex digit step»
   принимает progress: «Hex digits»
@@ -420,8 +449,8 @@
     дано progress равно запись «Hex digits» с «rest» равным 31 и «text» равным ""
     ожидается запись «Hex digits» с «rest» равным 1 и «text» равным "F"
   пусть digit равно progress.«rest» остаток от 16
-  (запись «Hex digits» с «rest» равным ((progress.«rest» минус digit) делить на 16) и «text» равным (соединить (символ
-      (digit плюс 1) в "0123456789ABCDEF") с progress.«text»))
+  (запись «Hex digits» с «rest» равным ((progress.«rest» минус digit) делить на 16) и «text» равным (соединить
+      («Hex digit of» от digit) с progress.«text»))
 
 тотальная функция «Hex line»
   принимает source: строка
@@ -451,6 +480,32 @@
   (соединить (отобразить (отфильтровать (разделить source по "\n") где row → не (пусто row)) как row → соединить
       [(«Reference line» от row), "\n"] по "") по "")
 
+тотальная функция «Octet value»
+  принимает token: строка
+  возвращает число
+  пример «A number»
+    дано token равно "208"
+    ожидается 208
+  пример «Not a number»
+    дано token равно "x"
+    ожидается -1
+  разбор (к числу или беда token)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то -1
+
+тотальная функция «Decoded octets»
+  принимает scheme: строка, octets: список числа
+  возвращает строка
+  пример «A token that is not a number fails the line»
+    дано scheme равно "UTF-8"
+    дано octets равно [-1]
+    ожидается "fail"
+  если (длина (отфильтровать octets где octet → octet меньше 0)) больше 0
+    то "fail"
+    иначе «Decoded text» от («Раскодировать из» от scheme и octets)
+
 тотальная функция «Decoded line»
   принимает row: строка
   возвращает строка
@@ -465,7 +520,7 @@
     случай пусто
       то "fail"
     случай голова scheme и хвост octets
-      то «Decoded text» от («Раскодировать из» от scheme и (отобразить octets как token → к числу token))
+      то «Decoded octets» от scheme и (отобразить octets как token → «Octet value» от token)
 
 тотальная функция «Decoded text»
   принимает verdict: «Итог раскодирования»

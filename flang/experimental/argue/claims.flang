@@ -56,11 +56,15 @@
   пример «A small letter stays»
     дано sign равно "я"
     ожидается "я"
-  пусть code равно (код символа sign)
+  пусть code равно (если (длина sign) равен 1 то (код символа sign) иначе 0)
   пусть shift равно (свёртка [[1040, 1071, 32], [65, 90, 32], [1025, 1025, 80]] начиная с 0 как found и row →
       если (code не меньше (элемент 1 в row)) и притом (code не больше (элемент 2 в row))
       то (элемент 3 в row) иначе found)
-  если shift равен 0 то sign иначе (символ по коду (code плюс shift))
+  пусть small равно (code плюс shift)
+  если (shift больше 0) и притом ((small не меньше 0) и притом ((small меньше 55296)
+      и притом ((small остаток от 1) равен 0)))
+    то символ по коду small
+    иначе sign
 
 тотальная функция «In small letters»
   принимает text: строка
@@ -90,9 +94,9 @@
     дано text равно "имя"
     дано prefix равно "имя"
     ожидается ""
-  если (длина text) не больше (длина prefix)
-    то ""
-    иначе («Flat» от (подстрока text с ((длина prefix) плюс 1) по (длина text)))
+  если (длина text) больше (длина prefix)
+    то «Flat» от («Text from» от text и ((длина prefix) плюс 1))
+    иначе ""
 
 тотальная функция «After the colon»
   принимает text: строка
@@ -284,8 +288,8 @@
         и «terms» равным [["вариант", "идёт(дождь)", "4", "помета"], ["источник", "грамматика", "5", "помета"]])
     дано word равно "вариант"
     ожидается ["идёт(дождь)"]
-  (отобразить (отфильтровать (entry.«terms») где term → ((элемент 4 в term) равен "помета")
-      и притом ((элемент 1 в term) равен word)) как term → элемент 2 в term)
+  (отобразить (отфильтровать (entry.«terms») где term → ((«Item or» от term и 4 и "") равен "помета")
+      и притом ((«Item or» от term и 1 и "") равен word)) как term → («Item or» от term и 2 и ""))
 
 тотальная функция «Own terms»
   принимает entry: «Thesis»
@@ -295,7 +299,7 @@
         и «quote» равным "Идёт дождь" и «quote line» равным 3
         и «terms» равным [["вариант", "идёт(дождь)", "4", "помета"]])
     ожидается пустой список
-  отфильтровать (entry.«terms») где term → не ((элемент 4 в term) равен "помета")
+  отфильтровать (entry.«terms») где term → не ((«Item or» от term и 4 и "") равен "помета")
 
 тотальная функция «Markup with»
   принимает held: «Markup», entries: список «Thesis», faults: список строки, open: список «Thesis»
@@ -544,7 +548,7 @@
     дано mention равно ["<", "спрос", "2 * запас"]
     ожидается (["величина «спрос» не объявлена: впишите строку «величина спрос»",
         "величина «запас» не объявлена: впишите строку «величина запас»"])
-  если («Comparison signs») содержит (элемент 1 в mention)
+  если («Comparison signs») содержит («Item or» от mention и 1 и "")
     то «Comparison faults» от markup и («Numbered words» от mention)
     иначе («Notion faults» от markup и variables и mention)
 
@@ -573,7 +577,7 @@
 тотальная функция «Notion faults»
   принимает markup: «Markup», variables: список строки, mention: список строки
   возвращает список строки
-  пусть name равно (элемент 1 в mention)
+  пусть name равно («Item or» от mention и 1 и "")
   пусть terms равно («Numbered words» от mention)
   пусть known равно (отфильтровать (markup.«notions») где notion → (notion.«name») равен name)
   пусть places равно (отфильтровать known где notion → (notion.«arity») равен (длина terms))
@@ -606,11 +610,11 @@
     дано quote равно "идёт дождь"
     дано «number» равно "1"
     ожидается ["строка 4 разметки: после слова ждали «= понятие»"]
-  пусть spot равно (к числу (элемент 3 в term))
-  пусть missing равно (если quote содержит («In small letters» от (элемент 1 в term)) то пустой список
-      иначе [(«Line fault» от spot и (соединить ["слова «", (элемент 1 в term), "» нет в цитате суждения [",
+  пусть spot равно («Number or» от («Item or» от term и 3 и "") и 0)
+  пусть missing равно (если quote содержит («In small letters» от («Item or» от term и 1 и "")) то пустой список
+      иначе [(«Line fault» от spot и (соединить ["слова «", («Item or» от term и 1 и ""), "» нет в цитате суждения [",
       «number», "]"] по ""))])
-  если пусто (элемент 2 в term)
+  если пусто («Item or» от term и 2 и "")
     то [(«Line fault» от spot и "после слова ждали «= понятие»")]
     иначе missing
 
@@ -843,10 +847,9 @@
   пример «A very short word stays»
     дано word равно "вид"
     ожидается "вид"
-  пусть size равно (длина word)
-  если size больше 6
+  если (длина word) больше 6
     то подстрока word с 1 по 6
-    иначе (если size больше 3 то (подстрока word с 1 по (size минус 1)) иначе word)
+    иначе (если (длина word) больше 3 то (подстрока word с 1 по ((длина word) минус 1)) иначе word)
 
 тотальная функция «Word key»
   принимает words: строка
@@ -866,8 +869,9 @@
     ожидается пустой список
   (свёртка (markup.«entries») начиная с (пустой список) как rows и entry →
       «Соединить списки» от rows и (отобразить («Own terms» от entry) как term →
-      [(«Word key» от (элемент 1 в term)), (элемент 2 в term), (entry.«number»), (элемент 4 в term),
-      (элемент 1 в term)]))
+      [(«Word key» от («Item or» от term и 1 и "")), («Item or» от term и 2 и ""), (entry.«number»),
+      («Item or» от term и 4 и ""),
+      («Item or» от term и 1 и "")]))
 
 тотальная функция «Shifts of»
   принимает markup: «Markup»
@@ -878,12 +882,12 @@
         и «open» равным пустой список)
     ожидается пустой список
   пусть rows равно («Term rows» от markup)
-  пусть words равно («Each once» от (отобразить rows как row → элемент 1 в row))
+  пусть words равно («Each once» от (отобразить rows как row → («Item or» от row и 1 и "")))
   (отфильтровать (отобразить words как word → запись «Shift»
       с «word» равным (свёртка rows начиная с "" как found и row →
-      если (пусто found) и притом ((элемент 1 в row) равен word) то (элемент 5 в row) иначе found)
-      и «rows» равным (отфильтровать rows где row → (элемент 1 в row) равен word))
-      где shift → (длина («Each once» от (отобразить (shift.«rows») как row → элемент 2 в row))) больше 1)
+      если (пусто found) и притом ((«Item or» от row и 1 и "") равен word) то («Item or» от row и 5 и "") иначе found)
+      и «rows» равным (отфильтровать rows где row → («Item or» от row и 1 и "") равен word))
+      где shift → (длина («Each once» от (отобразить (shift.«rows») как row → («Item or» от row и 2 и "")))) больше 1)
 
 тотальная функция «Grown reach»
   принимает steps: список «Inference», reached: список строки
@@ -969,8 +973,8 @@
   (свёртка (отобразить (markup.«entries») как entry → [(entry.«number»),
       («Form text» от («Form of» от (entry.«formula»)))]) начиная с (пустой список) как rows и pair →
       добавить [(элемент 1 в pair), (свёртка rows начиная с (элемент 1 в pair) как found и row →
-      если (found равен (элемент 1 в pair)) и притом ((элемент 3 в row) равен (элемент 2 в pair))
-      то (элемент 2 в row) иначе found), (элемент 2 в pair)] к rows)
+      если (found равен (элемент 1 в pair)) и притом ((«Item or» от row и 3 и "") равен (элемент 2 в pair))
+      то («Item or» от row и 2 и "") иначе found), (элемент 2 в pair)] к rows)
 
 тотальная функция «Tabled label»
   принимает table: список (список строки), label: строка
@@ -980,7 +984,8 @@
     дано label равно "7"
     ожидается "7"
   (свёртка table начиная с label как found и row →
-      если (found равен label) и притом ((элемент 1 в row) равен label) то (элемент 2 в row) иначе found)
+      если (found равен label) и притом ((«Item or» от row и 1 и "") равен label)
+      то («Item or» от row и 2 и "") иначе found)
 
 тотальная функция «Tabled step»
   принимает table: список (список строки), step: «Inference»

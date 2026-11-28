@@ -119,7 +119,8 @@
     ожидается "/"
   пусть parts равно (разделить path по "/")
   пусть cut равно (((длина path) минус (длина («Last of» от parts))) минус 1)
-  пусть above равно (если cut меньше 1 то "" иначе (подстрока path с 1 по cut))
+  пусть above равно (если cut меньше 1 то "" иначе (если ((cut остаток от 1) равен 0) и притом
+    (cut не больше (длина path)) то подстрока path с 1 по cut иначе ""))
   «Chosen» от [(«When» от ((длина parts) равен 1) и "."),
     («When» от (пусто above) и "/")] и above
 
@@ -143,7 +144,8 @@
     дано mark равно "код="
     дано line равно "КОНЕЦ"
     ожидается пустой список
-  разбор (разделить line по mark)
+  пусть parts равно (если пусто mark то [line] иначе разделить line по mark)
+  разбор parts
     случай пусто
       то пустой список
     случай голова и хвост
@@ -393,7 +395,8 @@
   пример «A fingerprint without a body names nothing»
     дано fingerprint равно "11  flang/self/lexer.flang\n"
     ожидается пустой список
-  пусть parts равно (разделить fingerprint по («Body mark»))
+  пусть mark равно «Body mark»
+  пусть parts равно (если пусто mark то [fingerprint] иначе разделить fingerprint по mark)
   отфильтровать (отобразить («Lines» от (свёртка («Without first part» от parts) начиная с "" как body и
       part → part)) как line → «Printed name» от line) где name → не (пусто name)
 
@@ -490,12 +493,23 @@
     то пустой список
     иначе [(«Run» от "cleanup" и "rm" и ["-rf", («Work» от answers)])]
 
+тотальная функция «Stage at»
+  принимает place: число, stages: список список «Question»
+  возвращает список «Question»
+  пример «A place past the stages asks nothing»
+    дано place равно 2
+    дано stages равно [пустой список]
+    ожидается пустой список
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина stages))
+    то элемент place в stages
+    иначе пустой список
+
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
   если (stages меньше 0) или (stages больше 9)
     то пустой список
-    иначе элемент (10 минус stages) в [(«Setup»), («Directories» от answers), («Lookups» от answers),
+    иначе «Stage at» от (10 минус stages) и [(«Setup»), («Directories» от answers), («Lookups» от answers),
       («Regular tests» от answers), («Places» от answers), («Marks» от answers), («Listings» от answers),
       («Presence» от answers), («Comparisons» от answers), («Cleanup» от answers)]
 

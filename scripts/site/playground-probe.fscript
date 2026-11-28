@@ -218,7 +218,8 @@
     дано probe равно (запись «Probe case» с «name» равным "print go" и «text file» равным "" и «text» равным ""
       и «code» равным 0 и «present» равным пустой список и «absent» равным пустой список)
     ожидается "go"
-  подстрока (probe.«name») с 7 по (длина (probe.«name»))
+  пусть name равно probe.«name»
+  если (длина name) не меньше 6 то подстрока name с 7 по (длина name) иначе ""
 
 тотальная функция «Through native print»
   возвращает строка

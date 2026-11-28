@@ -91,7 +91,21 @@
     дано name равно "version"
     дано answers равно ["licenses 0"]
     ожидается ""
-  свёртка answers начиная с "" как found и answer → (если (answer начинается с (соединить [name, " "] по "")) то (элемент 2 в (разделить answer по " ")) иначе found)
+  свёртка answers начиная с "" как found и answer → (если (answer начинается с (соединить [name, " "] по "")) то («Code of answer» от answer) иначе found)
+
+тотальная функция «Code of answer»
+  принимает answer: строка
+  возвращает строка
+  пример «the code is the second word»
+    дано answer равно "version 1"
+    ожидается "1"
+  пример «an answer without a code has none»
+    дано answer равно "version"
+    ожидается ""
+  пусть words равно (разделить answer по " ")
+  если (длина words) не меньше 2
+    то элемент 2 в words
+    иначе ""
 
 тотальная функция «Red checks»
   принимает checks: список «Check», answers: список строки

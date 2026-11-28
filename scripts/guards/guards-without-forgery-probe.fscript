@@ -288,7 +288,22 @@
   пример «A call in brackets stands on its own»
     дано line равно "if (sh one.sh); then"
     ожидается "if  sh one.sh   then"
-  свёртка («Parting marks») начиная с line как text и sign → соединить (разделить text по sign) по " "
+  свёртка («Parting marks») начиная с line как text и sign → «Spaced out» от text и sign
+
+тотальная функция «Spaced out»
+  принимает text: строка, sign: строка
+  возвращает строка
+  пример «The sign gives way to a space»
+    дано text равно "a;b"
+    дано sign равно ";"
+    ожидается "a b"
+  пример «An empty sign changes nothing»
+    дано text равно "a;b"
+    дано sign равно ""
+    ожидается "a;b"
+  если пусто sign
+    то text
+    иначе соединить (разделить text по sign) по " "
 
 тотальная функция «Spot of body»
   принимает file: строка, body: строка
@@ -511,7 +526,7 @@
     дано text равно "дорог, и очень"
     дано width равно 5
     ожидается "дорог"
-  если (длина text) больше width
+  если ((длина text) больше width) и притом ((width остаток от 1) равен 0) и притом (width не меньше 0)
     то подстрока text с 1 по width
     иначе text
 

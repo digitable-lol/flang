@@ -22,6 +22,18 @@
   вариант «Reading tokens» содержит job: «Translation», source: строка, words: строка
   вариант «Writing» содержит untranslated: число
 
+тотальная функция «Items after first»
+  принимает items: список строки
+  возвращает список строки
+  пример «The words after the kind»
+    дано items равно ["слово", "if"]
+    ожидается ["if"]
+  разбор items
+    случай пусто
+      то пустой список
+    случай голова first и хвост rest
+      то rest
+
 тотальная функция «Token fields»
   принимает row: строка
   возвращает список строки
@@ -34,8 +46,8 @@
   пусть halves равно разделить row по "\t"
   пусть place равно разделить («Item or empty» от halves и 1) по ":"
   пусть kind равно разделить («Item or empty» от halves и 2) по " "
-  [(«Item or empty» от place и 1), («Item or empty» от place и 2), («Item or empty» от kind и 1), (соединить (хвост
-      («Or empty list» от kind)) по " ")]
+  [(«Item or empty» от place и 1), («Item or empty» от place и 2), («Item or empty» от kind и 1), (соединить
+      («Items after first» от kind) по " ")]
 
 тотальная функция «Or empty list»
   принимает items: список строки
@@ -54,9 +66,9 @@
     дано items равно ["a"]
     дано position равно 2
     ожидается ""
-  если position больше (длина items)
-    то ""
-    иначе элемент position в items
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина items))
+    то элемент position в items
+    иначе ""
 
 тотальная функция «Spots»
   принимает tokens: строка
@@ -75,6 +87,50 @@
   «spots»: список «Spot»
   «open»: список «Spot»
 
+тотальная функция «Number or zero»
+  принимает text: строка
+  возвращает число
+  пример «A number»
+    дано text равно "41"
+    ожидается 41
+  пример «Not a number is zero»
+    дано text равно ""
+    ожидается 0
+  разбор (к числу или беда text)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то 0
+
+тотальная функция «Number at»
+  принимает numbers: список числа, place: число
+  возвращает число
+  пример «The second number»
+    дано numbers равно [4, 7]
+    дано place равно 2
+    ожидается 7
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина numbers))
+    то элемент place в numbers
+    иначе 0
+
+тотальная функция «Slice or empty»
+  принимает text: строка, first: число, last: число
+  возвращает строка
+  пример «The middle»
+    дано text равно "abcd"
+    дано first равно 2
+    дано last равно 3
+    ожидается "bc"
+  пример «Nothing between»
+    дано text равно "ab"
+    дано first равно 2
+    дано last равно 1
+    ожидается ""
+  если ((first не меньше 1) и притом ((first остаток от 1) равен 0) и притом (first не больше (длина text)) и притом
+      ((last остаток от 1) равен 0) и притом (last не больше (длина text)) и притом (last не меньше first))
+    то подстрока text с first по last
+    иначе ""
+
 тотальная функция «Pair step»
   принимает pairing: «Pairing», fields: список строки
   возвращает «Pairing»
@@ -83,8 +139,8 @@
     дано fields равно ["9", "3", "слово", "if"]
     ожидается (запись «Pairing» с «spots» равным пустой список и «open» равным [(запись «Spot» с «row» равным 9 и
         «column» равным 3 и «concept» равным "if" и «until» равным 0)])
-  пусть row равно к числу («Item or empty» от fields и 1)
-  пусть column равно к числу («Item or empty» от fields и 2)
+  пусть row равно «Number or zero» от («Item or empty» от fields и 1)
+  пусть column равно «Number or zero» от («Item or empty» от fields и 2)
   пусть closed равно (свёртка pairing.«open» начиная с pairing.«spots» как done и spot → добавить (запись «Spot» с «row»
       равным spot.«row» и «column» равным spot.«column» и «concept» равным spot.«concept» и «until» равным (если
       spot.«row» равен row то column иначе 0)) к done)
@@ -99,11 +155,11 @@
   пример «Spaces off»
     дано body равно "если  "
     ожидается "если"
-  пусть last равно (свёртка (разложить body на символы) начиная с [0, 0] как seen и sign → [((элемент 1 в seen) плюс 1),
-      (если sign равен " " то элемент 2 в seen иначе (элемент 1 в seen) плюс 1)])
-  если (элемент 2 в last) равен 0
+  пусть last равно (свёртка (разложить body на символы) начиная с [0, 0] как seen и sign → [((«Number at» от seen и 1)
+      плюс 1), (если sign равен " " то «Number at» от seen и 2 иначе («Number at» от seen и 1) плюс 1)])
+  если («Number at» от last и 2) равен 0
     то ""
-    иначе подстрока body с 1 по (элемент 2 в last)
+    иначе «Slice or empty» от body и 1 и («Number at» от last и 2)
 
 тотальная функция «Replace spot»
   принимает row_text: строка, spot: «Spot», target: «Surface»
@@ -121,11 +177,12 @@
         "|if@en:if|then@en:then|else@eo:alie|if@zh:如果|total@en:total|function@en:function|")
     ожидается "  alie"
   пусть last_column равно (если spot.«until» больше 0 то spot.«until» минус 1 иначе длина row_text)
-  пусть word равно «Trim right» от (подстрока row_text с spot.«column» по last_column)
+  пусть word равно «Trim right» от («Slice or empty» от row_text и spot.«column» и last_column)
   пусть replacement равно «Surface word» от target и spot.«concept»
-  пусть head_part равно (если spot.«column» больше 1 то подстрока row_text с 1 по (spot.«column» минус 1) иначе "")
-  пусть tail_part равно (если (spot.«column» плюс (длина word)) больше (длина row_text) то "" иначе подстрока row_text с
-      (spot.«column» плюс (длина word)) по (длина row_text))
+  пусть head_part равно (если spot.«column» больше 1 то «Slice or empty» от row_text и 1 и (spot.«column» минус 1) иначе
+      "")
+  пусть tail_part равно (если (spot.«column» плюс (длина word)) больше (длина row_text) то "" иначе «Slice or empty» от
+      row_text и (spot.«column» плюс (длина word)) и (длина row_text))
   если пусто replacement
     то row_text
     иначе соединить [head_part, replacement, tail_part] по ""
@@ -348,7 +405,7 @@
     дано concept равно "module"
     ожидается ""
   пусть key равно соединить ["|", concept, "@", target.«name», ":"] по ""
-  пусть parts равно разделить target.«words» по key
+  пусть parts равно (если пусто key то [target.«words»] иначе разделить target.«words» по key)
   если (длина parts) больше 1
     то «Item or empty» от (разделить (элемент 2 в parts) по "|") и 1
     иначе ""

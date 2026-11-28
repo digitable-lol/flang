@@ -168,7 +168,8 @@
         «message» равным "")
     ожидается "«a» плюс 1"
   пусть text равно (made.«text»)
-  если made.«wrapped» то подстрока text с 2 по ((длина text) минус 1) иначе text
+  если made.«wrapped» то (если (длина text) не меньше 2 то (подстрока text с 2 по ((длина text) минус 1))
+      иначе "") иначе text
 
 тотальная функция «Numeric»
   принимает kind: строка
@@ -186,7 +187,9 @@
   пример «The element of a list of lists»
     дано kind равно "list list int"
     ожидается "list int"
-  если «List kind» от kind то подстрока kind с 6 по (длина kind) иначе (если kind равен "str" то "str" иначе "")
+  если («List kind» от kind) и притом ((длина kind) не меньше 6)
+    то подстрока kind с 6 по (длина kind)
+    иначе (если kind равен "str" то "str" иначе "")
 
 функция «Common kind»
   принимает left: строка, right: строка
@@ -483,7 +486,9 @@
     дано word равно "tail"
     ожидается ""
   пусть lead равно (соединить word с " ")
-  если shape начинается с lead то подстрока shape с ((длина lead) плюс 1) по (длина shape) иначе ""
+  пусть from равно ((длина lead) плюс 1)
+  если (shape начинается с lead) и притом (((from остаток от 1) равен 0) и притом ((from не меньше 1) и притом
+      (from не больше (длина shape)))) то подстрока shape с from по (длина shape) иначе ""
 
 функция «Binary expr»
   принимает op: строка, left: «Node», right: «Node», env: список «Binding», ctx: «Context», line: число
@@ -603,8 +608,8 @@
     случай "-" то «Minus made» от l и r и right и line
     случай "*" то «Times made» от l и r и left и right и line
     случай "/" то «Division made» от l и r и right и line
-    случай "//" то «Helper call» от "Python floor division" и [l, r] и («Whole kind» от l и r) и line
-    случай "%" то «Remainder made» от l и r и line
+    случай "//" то «Helper call» от («Dividing helper» от "//" и right) и [l, r] и («Whole kind» от l и r) и line
+    случай "%" то «Remainder made» от l и r и right и line
     случай "**" то «Power made» от l и r и right и line
     случай "==" то «Equality made» от "равен" и l и r и line
     случай "!=" то «Equality made» от "не равен" и l и r и line
@@ -661,7 +666,7 @@
         «message» равным "")
     ожидается "«x»"
   пусть text равно (made.«text»)
-  пусть inner равно (подстрока text с 2 по ((длина text) минус 1))
+  пусть inner равно (если (длина text) не меньше 2 то (подстрока text с 2 по ((длина text) минус 1)) иначе "")
   если (inner начинается с "(") или (не (inner содержит " ")) то inner иначе «Joined» от ["(", inner, ")"]
 
 функция «Minus made»
@@ -704,11 +709,26 @@
     случай "plain" то «Composite» от [l, r] и text и "float"
     случай любое то «Helper call» от "Python division" и [l, r] и "float" и line
 
+функция «Dividing helper»
+  принимает op: строка, right: «Node»
+  возвращает строка
+  пример «A nonzero literal divisor needs no zero check»
+    дано op равно "%"
+    дано right равно вариант «Tree» с kind равным "number" и words равным ["10"] и line равным 1 и kids равным []
+    ожидается "Python remainder by nonzero"
+  пример «A divisor written as a name may be zero»
+    дано op равно "//"
+    дано right равно вариант «Tree» с kind равным "name" и words равным ["n"] и line равным 1 и kids равным []
+    ожидается "Python floor division"
+  если «Nonzero literal» от right
+    то «Unchecked helper» от op
+    иначе (если op равен "%" то "Python remainder" иначе "Python floor division")
+
 функция «Remainder made»
-  принимает l: «Piece», r: «Piece», line: число
+  принимает l: «Piece», r: «Piece», right: «Node», line: число
   возвращает «Piece»
   пусть param равно («Param of shape» от (r.«shape») и "param")
-  пусть made равно («Helper call» от "Python remainder" и [l, r] и («Whole kind» от l и r) и line)
+  пусть made равно («Helper call» от («Dividing helper» от "%" и right) и [l, r] и («Whole kind» от l и r) и line)
   «Shaped» от made и (если param равен "" то "" иначе соединить "remainder " с param)
 
 функция «Power made»
@@ -953,10 +973,11 @@
     случай "bad" то элемент 1 в («Faults» от [t, i])
     случай "index" то «Fault» от "FLANG_PYTHON_TYPE" и "номер элемента — целое число" и line
     случай "head" то «Composite» от [t] и (соединить "голова " с (t.«text»)) и («Element kind» от (t.«kind»))
-    случай "item" то («Composite» от [t] и («Joined» от ["элемент ", place, " в ", t.«text»]) и («Element kind» от
-      (t.«kind»)))
+    случай "item" то «Needing» от («Composite» от [t] и («Joined» от ["элемент ", place, " в ", t.«text»]) и
+      («Element kind» от (t.«kind»))) и "Python index"
     случай "items" то «Helper call» от "Python item" и [t, i] и («Element kind» от (t.«kind»)) и line
-    случай "char" то «Composite» от [t] и («Joined» от ["символ ", place, " в ", t.«text»]) и "str"
+    случай "char" то «Needing» от («Composite» от [t] и («Joined» от ["символ ", place, " в ", t.«text»]) и
+      "str") и "Python index"
     случай "chars" то «Helper call» от "Python character" и [t, i] и "str" и line
     случай любое то «Fault» от "FLANG_PYTHON_TYPE" и "по номеру читаются только списки и строки" и line
 
@@ -1765,14 +1786,14 @@
 тотальная функция «Floor division lines»
   возвращает список строки
   ["примечание \"a // b: деление с округлением вниз, как у Python; на ноль — отказ, как ZeroDivisionError\"",
-    "тотальная функция «Python floor division»", "  принимает «a»: число, «b»: число", "  возвращает число",
+    "функция «Python floor division»", "  принимает «a»: число, «b»: число", "  возвращает число",
     "  если «b» равен 0", «Zero refusal» от "integer division or modulo by zero",
     "    иначе ((«a» минус («Python remainder» от «a» и «b»)) делить на «b») плюс 0"]
 
 тотальная функция «Remainder lines»
   возвращает список строки
   ["примечание \"a % b: остаток со знаком делителя, как у Python (у flang остаток со знаком делимого)\"",
-    "тотальная функция «Python remainder»", "  принимает «a»: число, «b»: число", "  возвращает число",
+    "функция «Python remainder»", "  принимает «a»: число, «b»: число", "  возвращает число",
       "  если «b» равен 0",
     «Zero refusal» от "integer division or modulo by zero", "    иначе",
       "      пусть «r» равно ((«a» остаток от «b») плюс 0)",
@@ -1781,7 +1802,7 @@
 
 тотальная функция «Remainder by nonzero lines»
   возвращает список строки
-  ["примечание \"a % b при b не ноль: делитель проверяет обязательство функции, которая делит\"",
+  ["примечание \"a % b при b не ноль: делитель не ноль по записи или по обязательству функции, которая делит\"",
     "тотальная функция «Python remainder by nonzero»", "  принимает «a»: число, «b»: число", "  возвращает число",
     "  пусть «r» равно ((«a» остаток от «b») плюс 0)",
     "  если ((«r» меньше 0) и притом («b» больше 0)) или ((«r» больше 0) и притом («b» меньше 0))",
@@ -1789,19 +1810,20 @@
 
 тотальная функция «Floor division by nonzero lines»
   возвращает список строки
-  ["примечание \"a // b при b не ноль: делитель проверяет обязательство функции, которая делит\"",
+  ["примечание \"a // b при b не ноль: делитель не ноль по записи или по обязательству функции, которая делит\"",
     "тотальная функция «Python floor division by nonzero»", "  принимает «a»: число, «b»: число", "  возвращает число",
     "  ((«a» минус («Python remainder by nonzero» от «a» и «b»)) делить на «b») плюс 0"]
 
 тотальная функция «Division by nonzero lines»
   возвращает список строки
-  ["примечание \"a / b при b не ноль: делитель проверяет обязательство функции, которая делит\"",
+  ["примечание \"a / b при b не ноль: делитель не ноль по записи или по обязательству функции, которая делит\"",
     "тотальная функция «Python division by nonzero»", "  принимает «a»: число, «b»: число", "  возвращает число",
     "  («a» делить на «b») плюс 0"]
 
 тотальная функция «Division lines»
   возвращает список строки
-  ["тотальная функция «Python division»", "  принимает «a»: число, «b»: число", "  возвращает число",
+  ["примечание \"a / b: на ноль — отказ, как ZeroDivisionError\"",
+    "функция «Python division»", "  принимает «a»: число, «b»: число", "  возвращает число",
     "  если «b» равен 0",
     «Zero refusal» от "division by zero", "    иначе («a» делить на «b») плюс 0"]
 
@@ -1828,14 +1850,16 @@
 
 тотальная функция «Smallest lines»
   возвращает список строки
-  ["тотальная функция «Python smallest»", "  принимает «items»: список число", "  возвращает число",
+  ["примечание \"min() от пустого списка — отказ, как ValueError\"", "функция «Python smallest»",
+    "  принимает «items»: список число", "  возвращает число",
     "  если пусто «items»",
     "    то к числу \"ValueError: min() arg is an empty sequence\"",
     "    иначе свёртка «items» начиная с (голова «items») как «m» и «x» → «Python min» от «m» и «x»"]
 
 тотальная функция «Largest lines»
   возвращает список строки
-  ["тотальная функция «Python largest»", "  принимает «items»: список число", "  возвращает число",
+  ["примечание \"max() от пустого списка — отказ, как ValueError\"", "функция «Python largest»",
+    "  принимает «items»: список число", "  возвращает число",
     "  если пусто «items»",
     "    то к числу \"ValueError: max() arg is an empty sequence\"",
     "    иначе свёртка «items» начиная с (голова «items») как «m» и «x» → «Python max» от «m» и «x»"]
@@ -1857,13 +1881,14 @@
 тотальная функция «Item lines»
   возвращает список строки
   ["примечание \"xs[i]: отрицательный номер считается с конца, как у Python; вне списка — отказ, как IndexError\"",
-    "тотальная функция «Python item» от «А»", "  принимает «items»: список «А», «index»: число", "  возвращает «А»",
+    "функция «Python item» от «А»", "  принимает «items»: список «А», «index»: число", "  возвращает «А»",
     "  если «index» меньше 0", "    то элемент ((длина «items») плюс «index» плюс 1) в «items»",
     "    иначе элемент («index» плюс 1) в «items»"]
 
 тотальная функция «Character lines»
   возвращает список строки
-  ["тотальная функция «Python character»", "  принимает «text»: строка, «index»: число", "  возвращает строка",
+  ["примечание \"text[i]: отрицательный номер считается с конца, как у Python; вне строки — отказ, как IndexError\"",
+    "функция «Python character»", "  принимает «text»: строка, «index»: число", "  возвращает строка",
     "  если «index» меньше 0", "    то символ ((длина «text») плюс «index» плюс 1) в «text»",
     "    иначе символ («index» плюс 1) в «text»"]
 
@@ -2156,27 +2181,82 @@
   пусть mutual равно (отобразить (отфильтровать functions где f → («Reach» от functions и (f.«name»)) содержит
     (f.«name»)) как f →
     f.«name»)
-  пусть base равно («Unique» от («Соединить» от own и mutual))
+  пусть refusing равно (отобразить (отфильтровать functions где f → («Refusing helper of» от f) не равен "") как f →
+    f.«name»)
+  пусть base равно («Unique» от («Соединить» от own и («Соединить» от mutual и refusing)))
   пусть callers равно (отобразить (отфильтровать functions где f → не (пусто (отфильтровать («Reach» от functions и
     (f.«name»)) где g →
     base содержит g))) как f → f.«name»)
   «Unique» от («Соединить» от base и callers)
+
+тотальная функция «Refusing helpers»
+  возвращает список строки
+  пример «Helpers that fail where Python raises»
+    ожидается ["Python remainder", "Python floor division", "Python division", "Python smallest", "Python largest",
+      "Python item", "Python character", "Python index"]
+  ["Python remainder", "Python floor division", "Python division", "Python smallest", "Python largest", "Python item",
+    "Python character", "Python index"]
+
+функция «Refusing helper of»
+  принимает f: «Function made»
+  возвращает строка
+  пусть used равно (отфильтровать («Refusing helpers») где h → (f.«needs») содержит h)
+  если пусто used то "" иначе элемент 1 в used
+
+тотальная функция «Refusal reason»
+  принимает helper: строка
+  возвращает строка
+  пример «The maximum of a list that may be empty»
+    дано helper равно "Python largest"
+    ожидается "зовёт «Python largest», которая может отказать: список может быть пуст; Python здесь бросает ValueError"
+  пример «An element by a number written in the code»
+    дано helper равно "Python index"
+    ожидается "берёт элемент по номеру, а номер может быть за краем; Python здесь бросает IndexError"
+  пусть what равно («Refusal cause» от helper)
+  если helper равен "Python index"
+    то соединить "берёт элемент по номеру, а " с what
+    иначе «Joined» от ["зовёт «", helper, "», которая может отказать: ", what]
+
+тотальная функция «Refusal cause»
+  принимает helper: строка
+  возвращает строка
+  пример «A remainder by a divisor that may be zero»
+    дано helper равно "Python remainder"
+    ожидается "делитель может быть нулём; Python здесь бросает ZeroDivisionError"
+  разбор helper
+    случай "Python smallest" то "список может быть пуст; Python здесь бросает ValueError"
+    случай "Python largest" то "список может быть пуст; Python здесь бросает ValueError"
+    случай "Python item" то "номер может быть за краем; Python здесь бросает IndexError"
+    случай "Python character" то "номер может быть за краем; Python здесь бросает IndexError"
+    случай "Python index" то "номер может быть за краем; Python здесь бросает IndexError"
+    случай любое то "делитель может быть нулём; Python здесь бросает ZeroDivisionError"
+
+функция «Blame of»
+  принимает functions: список «Function made», name: строка
+  возвращает строка
+  пусть found равно (отфильтровать functions где g → (g.«name») равен name)
+  пусть refusing равно (не (пусто found)) и притом (((элемент 1 в found).«own») и притом
+    ((«Refusing helper of» от (элемент 1 в found)) не равен ""))
+  пусть what равно (если refusing то "», которая может отказать" иначе "», у которой завершение не доказано")
+  «Joined» от ["вызывает «", name, what,
+    ", а тотальная функция может звать только тотальные"]
 
 функция «Final reason»
   принимает f: «Function made», functions: список «Function made», unproved: список строки
   возвращает строка
   пусть reach равно («Reach» от functions и (f.«name»))
   пусть blamed равно (отфильтровать reach где g → (unproved содержит g) и притом (g не равен (f.«name»)))
-  пусть said равно (если пусто blamed то "" иначе «Joined» от ["вызывает «", элемент 1 в blamed,
-    "», у которой завершение не доказано, а тотальная функция может звать только тотальные"])
+  пусть said равно (если пусто blamed то "" иначе «Blame of» от functions и (элемент 1 в blamed))
+  пусть helper равно («Refusing helper of» от f)
   пусть mutual равно («Joined» от ["взаимная рекурсия через «", (если пусто reach то "" иначе элемент 1 в reach),
     "»: общей меры переводчик не выводит"])
   пусть what равно («Chosen» от [(«Option of» от (не (f.«own»)) и "own"), («Option of» от (reach содержит
     (f.«name»)) и "mutual"),
-    («Option of» от (не (пусто blamed)) и "blamed")] и "total")
+    («Option of» от (helper не равен "") и "refuses"), («Option of» от (не (пусто blamed)) и "blamed")] и "total")
   разбор what
     случай "own" то f.«reason»
     случай "mutual" то mutual
+    случай "refuses" то «Refusal reason» от helper
     случай "blamed" то said
     случай любое то f.«reason»
 
@@ -2250,8 +2330,9 @@
   пусть helpers равно (отобразить needs как n → соединить («Helper lines» от n) по "\n")
   пусть texts равно (отобразить part как f → «Function text» от f и whole и pend)
   пусть «head» равно («Joined» от ["модуль «", name, " from Python»\n\nпримечание ",
-    «String literal» от («Joined» от [said, " Переводчик не доверенный: этот текст судит flang check, ",
-    "а с самим Python его сравнивает сверка ответов на наборе входов."])])
+    «String literal» от said, "\nпримечание ",
+    «String literal» от "Переводчик не доверенный: этот текст судит flang check,", "\nпримечание ",
+    «String literal» от "а с самим Python его сравнивает сверка ответов на наборе входов."])
   «Joined» от [соединить (приписать «head» к («Соединить» от helpers и texts)) по "\n\n", "\n"]
 
 объект «Function unit»

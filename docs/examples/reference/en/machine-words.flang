@@ -21,11 +21,11 @@ total function «Header length in words»
 
 total function «Total packet length»
   accepts word: u32
-  returns u16
+  returns u32
   example «twenty bytes, mask 0xFFFF»
     given word equals u32 1157627924
-    expected u16 20
-  u16 (word bitwise and 65535)
+    expected u32 20
+  word bitwise and 65535
 
 total function «Build the first word»
   accepts version: u32, header: u32, total: u32

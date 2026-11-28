@@ -216,6 +216,36 @@
     ожидается ["1", "2", "3", "4", "5", "6", "7", "8"]
   если (длина cells) меньше 8 то (добавить blank к cells) иначе cells
 
+тотальная функция «Cell»
+  принимает cells: список строки, place: неотрицательное
+  возвращает строка
+  пример «the third cell of a row»
+    дано cells равно ["length", "a.flang", "7"]
+    дано place равно 3
+    ожидается "7"
+  пример «a cell past the row is empty»
+    дано cells равно ["length"]
+    дано place равно 4
+    ожидается ""
+  если (place не меньше 1) и притом (place не больше (длина cells))
+    то элемент place в cells
+    иначе ""
+
+тотальная функция «Span edge»
+  принимает span: список число, place: неотрицательное
+  возвращает число
+  пример «the end of a span»
+    дано span равно [5, 20]
+    дано place равно 2
+    ожидается 20
+  пример «an edge past the span is zero»
+    дано span равно [5]
+    дано place равно 2
+    ожидается 0
+  если (place не меньше 1) и притом (place не больше (длина span))
+    то элемент place в span
+    иначе 0
+
 тотальная функция «Is measured»
   принимает cells: список строки
   возвращает признак
@@ -225,7 +255,7 @@
   пример «an unparsed file is not a finding»
     дано cells равно ["unparsed", "b.flang", "", "", "", "", "", ""]
     ожидается нет
-  ["length", "depth"] содержит (голова cells)
+  ["length", "depth"] содержит («First of» от cells)
 
 тотальная функция «Lines of finding»
   принимает cells: список строки
@@ -236,9 +266,9 @@
   пример «a deep function spans its declaration»
     дано cells равно ["depth", "a.flang", "12", "3", "2", "Шаг", "5", "20"]
     ожидается [5, 20]
-  пусть line равно («Number» от (элемент 3 в cells))
-  если (голова cells) равен "depth"
-    то [(«Number» от (элемент 7 в cells)), («Number» от (элемент 8 в cells))]
+  пусть line равно («Number» от («Cell» от cells и 3))
+  если («First of» от cells) равен "depth"
+    то [(«Number» от («Cell» от cells и 7)), («Number» от («Cell» от cells и 8))]
     иначе [line, line]
 
 тотальная функция «Touches»
@@ -252,8 +282,8 @@
     дано span равно [5, 20]
     дано hunk равно запись «Hunk» с «path» равным "a.flang" и «first» равным 1 и «count» равным 4 и «was» равным ""
     ожидается нет
-  пусть starts равно (hunk.«first») не больше (элемент 2 в span)
-  пусть ends равно (голова span) меньше ((hunk.«first») плюс (hunk.«count»))
+  пусть starts равно (hunk.«first») не больше («Span edge» от span и 2)
+  пусть ends равно («Span edge» от span и 1) меньше ((hunk.«first») плюс (hunk.«count»))
   starts и притом ends
 
 тотальная функция «Said»
@@ -265,12 +295,12 @@
   пример «a deep function is named with its depth»
     дано cells равно ["depth", "a.flang", "12", "3", "2", "Шаг", "5", "20"]
     ожидается "a.flang:12: «Шаг» nests conditionals 3 deep, the limit is 2"
-  пусть place равно (соединить [(элемент 2 в cells), ":", (элемент 3 в cells), ": "] по "")
-  пусть value равно (элемент 4 в cells)
-  пусть limit равно (элемент 5 в cells)
-  если (голова cells) равен "length"
+  пусть place равно (соединить [(«Cell» от cells и 2), ":", («Cell» от cells и 3), ": "] по "")
+  пусть value равно («Cell» от cells и 4)
+  пусть limit равно («Cell» от cells и 5)
+  если («First of» от cells) равен "length"
     то соединить [place, "an added line is ", value, " characters long, the limit is ", limit] по ""
-    иначе соединить [place, "«", (элемент 6 в cells), "» nests conditionals ", value,
+    иначе соединить [place, "«", («Cell» от cells и 6), "» nests conditionals ", value,
       " deep, the limit is ", limit] по ""
 
 тотальная функция «Is new»
@@ -324,7 +354,7 @@
     дано rows равно [["", "", "", "", "", "", "", ""]]
     дано kind равно "length"
     ожидается пустой список
-  отфильтровать rows где cells → (голова cells) равен kind
+  отфильтровать rows где cells → («First of» от cells) равен kind
 
 тотальная функция «Larger»
   принимает most: число, cells: список строки
@@ -337,7 +367,7 @@
     дано most равно 7
     дано cells равно ["depth", "a.flang", "40", "5", "2", "g", "38", "44"]
     ожидается 7
-  пусть value равно («Number» от (элемент 4 в cells))
+  пусть value равно («Number» от («Cell» от cells и 4))
   если value больше most
     то value
     иначе most
@@ -441,7 +471,7 @@
   пример «a bare line stays itself»
     дано line равно "a.flang:7: too long"
     ожидается "a.flang:7: too long"
-  если «Is debt» от line
+  если («Is debt» от line) и притом ((длина line) не меньше 1)
     то подстрока line с 2 по (длина line)
     иначе line
 

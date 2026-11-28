@@ -5,7 +5,11 @@
 #   make symbols      expected/*/*.c: -ffreestanding -nostdlib -Wall -Wextra -Werror, `nm -u` пуст
 #   make link         чужая программа на C без libc зовёт функции через заголовок; на x86_64 ещё и запуск
 #   make forgery      подделка с вызовом memcpy обязана покраснеть на `nm -u`
-#   make differential 1000 входов на функцию: обычный сгенерированный C против кода без libc
+#   make differential 1000 входов на функцию: обычный сгенерированный C против кода без libc;
+#                     заодно ловушки по месту: под доказанным «требует» (деление, остаток,
+#                     сдвиг, перевод числа в слово) ответ за требованием — FLANG_PRECONDITION
+#                     и ни одного FLANG_OVERFLOW или FLANG_BUILTIN_ARGS, а где ловушка
+#                     осталась (сложение, вычитание, умножение слов) — FLANG_OVERFLOW есть
 #   make fresh        генерация установленным компилятором сверяется с expected/ и с отказами
 #   make from-source  то же, но генератор берётся из исходника flang/self (до пересборки компилятора)
 #
@@ -27,7 +31,9 @@ BARE := -std=c99 -Wall -Wextra -Werror -ffreestanding -nostdlib
 PROGRAMS := header index wrap words
 # У этих программ нет постусловий, и их вывод не зависит от того, что доказало ядро.
 EXACT := wrap words
-REFUSED := exact fraction list not-total recursion signed string
+# division-without-requirement — отрицательный контроль: частное слов без «требует».
+# narrowing — сужение слова, которое проверка не снимает ничем.
+REFUSED := exact division-without-requirement fraction list narrowing not-total recursion signed string
 
 .PHONY: check symbols link forgery differential fresh from-source
 
@@ -96,7 +102,46 @@ differential:
 	asked=$$(wc -l < "$$d/requests"); answered=$$(wc -l < "$$d/want"); \
 	[ "$$asked" = "$$answered" ] || { echo "запросов $$asked, ответов обычного C $$answered"; exit 1; }; \
 	cmp "$$d/want" "$$d/got" || { diff "$$d/want" "$$d/got" | head -20; echo "ответы разошлись"; exit 1; }; \
-	echo "differential: входов $$asked, из них ошибок $$(grep -c '"ok":false' "$$d/got"), расхождений 0"
+	set -- $$(paste "$$d/requests" "$$d/got" | awk -F '\t' "$$TRAPS_BY_ANSWER"); \
+	[ "$$#" = 5 ] || { echo "счёт ловушек по ответам не сложился: $$*"; exit 1; }; \
+	guarded=$$1 precondition=$$2 leaked=$$3 trapped=$$4 overflow=$$5; \
+	[ "$$guarded" -gt 0 ] && [ "$$leaked" = 0 ] && [ "$$precondition" -gt 0 ] \
+	  || { echo "под «требует»: входов $$guarded, FLANG_PRECONDITION $$precondition, ловушек $$leaked — ждали ловушек 0 и отказы требования"; exit 1; }; \
+	[ "$$trapped" -gt 0 ] && [ "$$overflow" -gt 0 ] \
+	  || { echo "без «требует»: входов $$trapped, FLANG_OVERFLOW $$overflow — ловушка обязана остаться"; exit 1; }; \
+	set -- $$(awk "$$TRAPS_BY_TEXT" expected/words/words.c); \
+	[ "$$1" = 20 ] && [ "$$2" = 20 ] && [ "$$4" = 12 ] && [ "$$5" = 12 ] \
+	  || { echo "expected/words/words.c: функций под «требует» $$1, с проверкой требования $$2 (ждали 20 и 20); функций с ловушкой $$4, с вызовом ловушки $$5 (ждали 12 и 12)"; exit 1; }; \
+	echo "differential: входов $$asked, из них ошибок $$(grep -c '"ok":false' "$$d/got"), расхождений 0"; \
+	echo "differential: под «требует» входов $$guarded, из них FLANG_PRECONDITION $$precondition, FLANG_OVERFLOW и FLANG_BUILTIN_ARGS 0; без «требует» входов $$trapped, из них FLANG_OVERFLOW $$overflow"; \
+	echo "differential: в тексте C функций под «требует» $$1, проверка требования в каждой, вызовов ловушки за проверкой $$3; функций с ловушкой $$4, вызов ловушки в каждой"
+
+# Счёт ловушек по ответам differential, строки «запрос<TAB>ответ». Пять чисел:
+# входов под «требует», из них FLANG_PRECONDITION, из них FLANG_OVERFLOW или
+# FLANG_BUILTIN_ARGS; входов сложения, вычитания и умножения слов без «требует»,
+# из них FLANG_OVERFLOW.
+export TRAPS_BY_ANSWER := { fn = $$1; sub(/^[{]"fn":"/, "", fn); sub(/".*$$/, "", fn); \
+  if (fn ~ /^(Поделить|Остаток|Влево|Вправо|Из числа) [0-9]+$$/) { \
+    guarded++; if ($$2 ~ /FLANG_PRECONDITION/) precondition++; \
+    if ($$2 ~ /FLANG_OVERFLOW|FLANG_BUILTIN_ARGS/) leaked++; } \
+  else if (fn ~ /^(Сложить|Вычесть|Умножить) [0-9]+$$/) { \
+    trapped++; if ($$2 ~ /FLANG_OVERFLOW/) overflow++; } } \
+  END { print guarded + 0, precondition + 0, leaked + 0, trapped + 0, overflow + 0 }
+
+# Счёт по тексту expected/words/words.c. Пять чисел: функций под «требует», из
+# них с проверкой требования, из них с вызовом ловушки за проверкой (генератор
+# 0.8.0 его печатает, хотя дойти до него нельзя); функций сложения, вычитания и
+# умножения слов, из них с вызовом ловушки.
+export TRAPS_BY_TEXT := /^fl_fs_status slova_bez_libc_/ { name = $$2; sub(/^slova_bez_libc_/, "", name); \
+    sub(/[(].*/, "", name); body = "" } \
+  { body = body $$0 "\n" } \
+  /^}/ { if (name ~ /^(podelit|ostatok|vlevo|vpravo|iz_chisla)_[0-9]+$$/) { \
+      guarded++; if (body ~ /return FL_FS_PRECONDITION;/) checked++; \
+      if (body ~ /fl_fs_u[0-9]+_(div|mod|shl|shr|from_num)[(]/) left++; } \
+    else if (name ~ /^(slozhit|vychest|umnozhit)_[0-9]+$$/) { \
+      trapped++; if (body ~ /fl_fs_u[0-9]+_(add|sub|mul)[(]/) kept++; } \
+    name = "" } \
+  END { print guarded + 0, checked + 0, left + 0, trapped + 0, kept + 0 }
 
 # Сверить каталог $$d/out с expected/ и с ожидаемыми отказами.
 define COMPARE

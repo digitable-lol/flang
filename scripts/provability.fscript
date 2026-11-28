@@ -145,13 +145,11 @@
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
-  если (stages меньше 0) или (stages больше 5)
-    то пустой список
-    иначе элемент (6 минус stages) в [(«Setup»), («Tables» от answers), («Sources» от answers), («Replays» от answers),
-      («Suites» от answers),
-      («Соединить списки» от («Lean question» от answers) и [
-      («Remove» от "report removed" и («Report file» от answers)),
-      («Remove» от "report dir removed" и («Made of» от "report dir" и answers))])]
+  «Item or fallback» от [(«Setup»), («Tables» от answers), («Sources» от answers), («Replays» от answers),
+    («Suites» от answers),
+    («Соединить списки» от («Lean question» от answers) и [
+    («Remove» от "report removed" и («Report file» от answers)),
+    («Remove» от "report dir removed" и («Made of» от "report dir" и answers))])] и (6 минус stages) и (пустой список)
 
 тотальная функция «Said»
   принимает kind: «Kind», answers: список «Answer»
@@ -448,9 +446,10 @@
   если share равен ""
     то запись «Check» с «passed» равным нет и «words» равным (соединить ["доля не измерена: ",
       («Share trouble» от answers)] по "")
-    иначе запись «Check» с «passed» равным ((к числу share) не меньше («Threshold»)) и «words» равным (соединить [
+    иначе (запись «Check» с «passed» равным ((«Digits as number» от share) не меньше («Threshold»))
+      и «words» равным (соединить [
       share, " %: ", («Word» от 3 и line), " из ", («Word» от 5 и line), "; недостижимых мест вынесено ",
-      (к строке («Count» от («Unreachable» от answers)))] по "")
+      (к строке («Count» от («Unreachable» от answers)))] по ""))
 
 тотальная функция «Probes check»
   принимает answers: список «Answer»

@@ -139,9 +139,24 @@
   пусть lines равно (разделить block по "\n")
   если (длина lines) меньше 3
     то -1
-    иначе если ((элемент 2 в lines) начинается с "Mem:") и притом ((элемент 3 в lines) начинается с "Swap:") и притом ("0123456789" содержит (подстрока («Last word» от (элемент 2 в lines)) с 1 по 1)) и притом (не (пусто («Last word» от (элемент 2 в lines))))
-      то к числу («Last word» от (элемент 2 в lines))
+    иначе если ((элемент 2 в lines) начинается с "Mem:") и притом ((элемент 3 в lines) начинается с "Swap:") и притом ("0123456789" содержит («Bounded piece» от («Last word» от (элемент 2 в lines)) и 1 и 1)) и притом (не (пусто («Last word» от (элемент 2 в lines))))
+      то «Sample number» от («Last word» от (элемент 2 в lines))
       иначе -1
+
+тотальная функция «Sample number»
+  принимает word: строка
+  возвращает число
+  пример «Digits are the number of bytes»
+    дано word равно "9000000"
+    ожидается 9000000
+  пример «A word that is not a number is not a sample»
+    дано word равно "9x"
+    ожидается -1
+  разбор (к числу или беда word)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то -1
 
 тотальная функция «Total in»
   принимает text: строка
@@ -236,7 +251,7 @@
     дано text равно "много"
     ожидается 0
   пусть digits равно («Leading digits» от text)
-  пусть letter равно (подстрока text с ((длина digits) плюс 1) по (длина text))
+  пусть letter равно («Bounded piece» от text и ((длина digits) плюс 1) и (длина text))
   «Chosen» от [(«When» от (пусто digits) и 0),
     («When» от (пусто letter) и («Count» от digits)),
     («When» от ((letter равен "G") или (letter равен "g")) и ((«Count» от digits) умножить на 1073741824)),

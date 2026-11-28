@@ -60,6 +60,21 @@
     ожидается "../../docs/tasks/0001-ci.md"
   соединить [(«Folder path» от (task.«folder»)), "/", (task.«name»)] по ""
 
+тотальная функция «Rest from»
+  принимает text: строка, start: число
+  возвращает строка
+  пример «The text from the second sign»
+    дано text равно "abc"
+    дано start равно 2
+    ожидается "bc"
+  пример «A start just past the end leaves nothing»
+    дано text равно "abc"
+    дано start равно 4
+    ожидается ""
+  если ((start остаток от 1) равен 0) и притом (start не меньше 1) и притом (start не больше (длина text))
+    то подстрока text с start по (длина text)
+    иначе ""
+
 тотальная функция «Shown path»
   принимает task: «Task»
   возвращает строка
@@ -71,7 +86,7 @@
     ожидается "docs/tasks/used-numbers.tsv: 0001"
   если (task.«folder») равен («Closed folder»)
     то соединить ["docs/tasks/used-numbers.tsv: ", («Number of» от task)] по ""
-    иначе подстрока («File path» от task) с 7 по (длина («File path» от task))
+    иначе «Rest from» от («File path» от task) и 7
 
 тотальная функция «Joined» от «Kind»
   принимает front: список «Kind», back: список «Kind»
@@ -109,7 +124,7 @@
     ожидается нет
   если (длина text) меньше (длина ending)
     то нет
-    иначе (подстрока text с (((длина text) минус (длина ending)) плюс 1) по (длина text)) равен ending
+    иначе («Rest from» от text и (((длина text) минус (длина ending)) плюс 1)) равен ending
 
 тотальная функция «Is task name»
   принимает name: строка
@@ -136,7 +151,10 @@
   пример «The number is the first four signs of the name»
     дано task равно (запись «Task» с «folder» равным "" и «name» равным "0028-typed.md")
     ожидается "0028"
-  подстрока (task.«name») с 1 по 4
+  пусть name равно (task.«name»)
+  если (длина name) не меньше 4
+    то подстрока name с 1 по 4
+    иначе name
 
 тотальная функция «Tasks of»
   принимает folder: строка, names: список строки
@@ -177,7 +195,10 @@
     дано marks равно "<0001><0001><0002>"
     дано serial равно "0002"
     ожидается нет
-  (длина (разделить marks по (соединить ["<", serial, ">"] по ""))) больше 2
+  пусть mark равно (соединить ["<", serial, ">"] по "")
+  если пусто mark
+    то нет
+    иначе (длина (разделить marks по mark)) больше 2
 
 тотальная функция «Value of»
   принимает task: «Task»
@@ -185,7 +206,11 @@
   пример «Leading zeros do not change the value»
     дано task равно (запись «Task» с «folder» равным "" и «name» равным "0028-typed.md")
     ожидается 28
-  к числу («Number of» от task)
+  разбор (к числу или беда («Number of» от task))
+    случай вариант «Разобрано» с значение как значение
+      то значение
+    случай вариант «Не разобрано» с код как код и сообщение как весть
+      то 0
 
 тотальная функция «Inserted by number»
   принимает task: «Task», sorted: список «Task»
@@ -288,7 +313,7 @@
     дано text равно "\n---\nномер: 0028\n"
     дано key равно "\nстатус:"
     ожидается ""
-  пусть parts равно (разделить text по key)
+  пусть parts равно (если пусто key то [text] иначе разделить text по key)
   если (длина parts) меньше 2
     то ""
     иначе «Without leading blanks» от («First line» от (элемент 2 в parts))
@@ -345,7 +370,7 @@
   пример «A task file below the task folder is a trouble»
     дано found равно "../../docs/tasks/0002-a.md:номер: 0002\n../../docs/tasks/drafts/0009-c.md:номер: 0009\n"
     ожидается ["docs/tasks/drafts/0009-c.md: задача лежит в подкаталоге — закрытую задачу удаляют, а номер вписывают в docs/tasks/used-numbers.tsv"]
-  пусть paths равно (отобразить (отфильтровать (разделить found по "\n") где line → line начинается с "../../docs/tasks/") как line → голова (разделить (подстрока line с 7 по (длина line)) по ":"))
+  пусть paths равно (отобразить (отфильтровать (разделить found по "\n") где line → line начинается с "../../docs/tasks/") как line → голова (разделить («Rest from» от line и 7) по ":"))
   пусть nested равно (отфильтровать paths где path → (длина (разделить path по "/")) больше 3)
   отобразить nested как path → соединить [path,
     ": задача лежит в подкаталоге — закрытую задачу удаляют, а номер вписывают в docs/tasks/used-numbers.tsv"] по ""

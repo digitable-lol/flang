@@ -59,7 +59,7 @@
   принимает line: строка, kept: строка
   возвращает строка
   пусть fields равно (разделить line по "\t")
-  если «Is landed print» от fields
+  если («Is landed print» от fields) и притом ((длина fields) не меньше 4)
     то элемент 4 в fields
     иначе kept
 
@@ -74,13 +74,28 @@
     ожидается ""
   свёртка («Lines» от ledger) начиная с "" как kept и line → «Landed seconds» от line и kept
 
+тотальная функция «Number or zero»
+  принимает text: строка
+  возвращает число
+  пример «A number»
+    дано text равно "20566"
+    ожидается 20566
+  пример «Not a number is zero»
+    дано text равно ""
+    ожидается 0
+  разбор (к числу или беда text)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то 0
+
 тотальная функция «Wanted cost»
   принимает ledger: строка
   возвращает строка
   пример «The ledger names the cost»
     дано ledger равно "2026-10-14\tпечать\tдошла\t20566\n"
     ожидается "Цена последнего дошедшего захода — 5 ч 43 мин"
-  соединить [(«Cost line»), («Duration» от (к числу («Last landed» от ledger)))] по ""
+  соединить [(«Cost line»), («Duration» от («Number or zero» от («Last landed» от ledger)))] по ""
 
 тотальная функция «Tree script»
   возвращает строка
@@ -149,12 +164,23 @@
   возвращает строка
   соединить [(«Setting of» от "temporary" и "/srv/tmp" и answers), "/reprint-refusal."] по ""
 
+тотальная функция «Stage at»
+  принимает place: число, stages: список список «Question»
+  возвращает список «Question»
+  пример «A place past the stages asks nothing»
+    дано place равно 2
+    дано stages равно [пустой список]
+    ожидается пустой список
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина stages))
+    то элемент place в stages
+    иначе пустой список
+
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
   если (stages меньше 0) или (stages больше 3)
     то пустой список
-    иначе элемент (4 минус stages) в [
+    иначе «Stage at» от (4 минус stages) и [
       [(«Environment» от "temporary" и "FLANG_TMP"), («Read from» от "ledger" и («Root») и "docs/reprint-ledger.tsv")],
       [(«Temporary directory» от "work" и («Work pattern» от answers))],
       («Work questions» от answers),

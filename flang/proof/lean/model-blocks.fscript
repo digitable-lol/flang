@@ -232,7 +232,10 @@
     дано place равно 2
     дано kind равно запись «Kind» с «name» равным "а" и «counts» равным [3, 2, 1, 0, 0]
     ожидается 2
-  если (place меньше 1) или (place больше (длина (kind.«counts»))) то 0 иначе элемент place в (kind.«counts»)
+  пусть counts равно (kind.«counts»)
+  если (place не меньше 1) и притом (place не больше (длина counts)) и притом ((place остаток от 1) равен 0)
+    то элемент place в counts
+    иначе 0
 
 тотальная функция «Kind of»
   принимает rows: список список строки, name: строка
@@ -403,8 +406,13 @@
     дано text равно "abcde"
     дано width равно 4
     ожидается "abcde"
-  если (длина text) не меньше width то text иначе (соединить [text,
-      (подстрока («Blanks») с 1 по (width минус (длина text)))] по "")
+  пусть blanks равно («Blanks»)
+  пусть gap равно (width минус (длина text))
+  если (длина text) не меньше width
+    то text
+    иначе (если (gap не меньше 0) и притом ((gap остаток от 1) равен 0) и притом (gap не больше (длина blanks))
+      то соединить [text, (подстрока blanks с 1 по gap)] по ""
+      иначе text)
 
 тотальная функция «Left padded»
   принимает text: строка, width: число
@@ -413,8 +421,13 @@
     дано text равно "7"
     дано width равно 3
     ожидается "  7"
-  если (длина text) не меньше width то text иначе (соединить [
-      (подстрока («Blanks») с 1 по (width минус (длина text))), text] по "")
+  пусть blanks равно («Blanks»)
+  пусть gap равно (width минус (длина text))
+  если (длина text) не меньше width
+    то text
+    иначе (если (gap не меньше 0) и притом ((gap остаток от 1) равен 0) и притом (gap не больше (длина blanks))
+      то соединить [(подстрока blanks с 1 по gap), text] по ""
+      иначе text)
 
 тотальная функция «Verdict words»
   принимает kind: «Kind»
@@ -453,6 +466,21 @@
     ожидается ["1", "Р5"]
   [(к строке (длина (отфильтровать outside где row → («Cell» от 6 и row) равен name))), name]
 
+тотальная функция «Count in cell»
+  принимает row: список строки
+  возвращает число
+  пример «The count in the first cell»
+    дано row равно ["3", "Р5"]
+    ожидается 3
+  пример «A first cell that is not a number counts as nothing»
+    дано row равно ["три", "Р5"]
+    ожидается 0
+  разбор (к числу или беда («Cell» от 1 и row))
+    случай вариант «Разобрано» с значение как count
+      то count
+    случай любое
+      то 0
+
 тотальная функция «Inserted»
   принимает pair: список строки, sorted: список список строки
   возвращает список список строки
@@ -460,9 +488,9 @@
     дано pair равно ["3", "Р5"]
     дано sorted равно [["5", "М2"], ["1", "Разв1"]]
     ожидается [["5", "М2"], ["3", "Р5"], ["1", "Разв1"]]
-  пусть mine равно (к числу («Cell» от 1 и pair))
-  пусть bigger равно (отфильтровать sorted где other → (к числу («Cell» от 1 и other)) не меньше mine)
-  пусть smaller равно (отфильтровать sorted где other → (к числу («Cell» от 1 и other)) меньше mine)
+  пусть mine равно («Count in cell» от pair)
+  пусть bigger равно (отфильтровать sorted где other → («Count in cell» от other) не меньше mine)
+  пусть smaller равно (отфильтровать sorted где other → («Count in cell» от other) меньше mine)
   «Соединить списки» от bigger и (приписать pair к smaller)
 
 тотальная функция «Rule counts»
@@ -591,8 +619,27 @@
   пример «No digits is zero»
     дано text равно "x"
     ожидается 0
-  пусть digits равно («Leading digits» от text)
-  если пусто digits то 0 иначе (к числу digits)
+  «Number or zero» от («Leading digits» от text)
+
+тотальная функция «Number or zero»
+  принимает text: строка
+  возвращает число
+  пример «A number is itself»
+    дано text равно "12"
+    ожидается 12
+  пример «Nothing is zero»
+    дано text равно ""
+    ожидается 0
+  пример «What is not a number counts as zero»
+    дано text равно "двенадцать"
+    ожидается 0
+  если пусто text
+    то 0
+    иначе разбор (к числу или беда text)
+      случай вариант «Разобрано» с значение как number
+        то number
+      случай любое
+        то 0
 
 тотальная функция «Labelled»
   принимает row: список строки, label: строка
@@ -737,8 +784,8 @@
   пусть theorems равно [(соединить ["из них судится путём с теоремой: ", (к строке judged), " из ",
     (к строке («total» минус read)), " вне модели (", («Percent» от judged и («total» минус read)), " %): ",
     («Judged kinds» от kinds и debt)] по "")]
-  пусть exceeded равно ((«total» минус read) больше (к числу (если пусто ceiling то "0" иначе ceiling)))
-  пусть below равно (judged меньше (к числу (если пусто floor то "0" иначе floor)))
+  пусть exceeded равно ((«total» минус read) больше («Number or zero» от ceiling))
+  пусть below равно (judged меньше («Number or zero» от floor))
   пусть ceilings равно (если пусто ceiling то (пустой список) иначе [(соединить ["потолок вне модели ", ceiling, ": ",
     (если exceeded то "ПРЕВЫШЕН" иначе "не превышен")] по "")])
   пусть floors равно (если пусто floor то (пустой список) иначе [(соединить ["пол судимых путём с теоремой ", floor,
@@ -771,9 +818,10 @@
   пусть lines равно («Report lines» от rows и [ceiling, floor] и («Verbose» от answers)
     и («Output of» от "errors" и answers) и debt)
   пусть troubles равно («Form troubles» от rows)
-  пусть exceeded равно (не (пусто ceiling)) и притом (((длина proofs) минус (длина read)) больше (к числу ceiling))
+  пусть exceeded равно ((не (пусто ceiling))
+    и притом (((длина proofs) минус (длина read)) больше («Number or zero» от ceiling)))
   пусть kinds равно (отобразить («Kind names» от blocks) как name → «Kind of» от blocks и name)
-  пусть below равно (не (пусто floor)) и притом ((«Judged blocks» от kinds и debt) меньше (к числу floor))
+  пусть below равно (не (пусто floor)) и притом ((«Judged blocks» от kinds и debt) меньше («Number or zero» от floor))
   если (пусто troubles) и притом ((не exceeded) и притом (не below))
     то вариант «Конец работы» с значение равным (соединить lines по "\n")
     иначе вариант «Провал» с код равным "FLANG_LEAN_MODEL_BLOCKS" и сообщение равным (соединить lines по "\n")

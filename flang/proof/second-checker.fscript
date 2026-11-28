@@ -84,9 +84,9 @@
     дано position равно 4
     дано counts равно [5, 6, 7]
     ожидается 0
-  если (position меньше 1) или (position больше (длина counts))
-    то 0
-    иначе элемент position в counts
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина counts))
+    то элемент position в counts
+    иначе 0
 
 тотальная функция «One if»
   принимает condition: признак

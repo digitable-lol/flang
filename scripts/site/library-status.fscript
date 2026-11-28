@@ -47,6 +47,17 @@
   [(«File command» от path), («File command» от (соединить [base, ".code"] по "")),
    («File command» от (соединить [base, ".out"] по ""))]
 
+тотальная функция «Read at»
+  принимает reads: список строки, place: число
+  возвращает строка
+  пример «the second read»
+    дано reads равно ["file a", "file b"]
+    дано place равно 2
+    ожидается "file b"
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина reads))
+    то элемент place в reads
+    иначе ""
+
 тотальная функция «Row of path»
   принимает directory: строка, taken: список «Taken», path: строка
   возвращает список «Status row»
@@ -61,9 +72,9 @@
       и «digest» равным "ebe2a020760c0e23be3a3d83f821dcb7fa76d4b02c55bb8af0cb887647658388" и «function» равным ""
       и «claim» равным "" и «status» равным "ведомость не снялась: код 124")]
   пусть reads равно («Reads of path» от directory и path)
-  пусть digest равно (хеш256 («Output of» от taken и (элемент 1 в reads)))
-  пусть code равно («Code of ledger» от («Output of» от taken и (элемент 2 в reads)))
-  «Ledger rows» от path и digest и code и («Output of» от taken и (элемент 3 в reads))
+  пусть digest равно (хеш256 («Output of» от taken и («Read at» от reads и 1)))
+  пусть code равно («Code of ledger» от («Output of» от taken и («Read at» от reads и 2)))
+  «Ledger rows» от path и digest и code и («Output of» от taken и («Read at» от reads и 3))
 
 тотальная функция «Lost of path»
   принимает directory: строка, taken: список «Taken», path: строка
@@ -227,6 +238,15 @@
     то вариант «Провал» с код равным "LIBRARY_STATUS_DIRECTORY" и сообщение равным "временный каталог не заведён"
     иначе «Shell of» от («Ledgers command» от directory) и (вариант «Measuring» с directory равным directory)
 
+тотальная функция «Read taken»
+  принимает directory: строка, paths: список строки, queue: список строки, taken: список «Taken», answer: «Отклик»
+  возвращает «Продолжение»
+  разбор queue
+    случай пусто
+      то «Read next» от directory и paths и пустой список и taken
+    случай голова command и хвост rest
+      то «Read next» от directory и paths и rest и (добавить («Taken of answer» от command и answer) к taken)
+
 тотальная функция «Next»
   принимает stage: «Stage», answer: «Отклик»
   возвращает «Продолжение»
@@ -248,8 +268,7 @@
     случай вариант «Listing» с directory как directory
       то «Start reading» от directory и («Lines of» от («Output of answer» от answer))
     случай вариант «Reading» с directory как directory и paths как paths и queue как queue и taken как taken
-      то «Read next» от directory и paths и (хвост queue) и (добавить («Taken of answer» от (голова queue)
-        и answer) к taken)
+      то «Read taken» от directory и paths и queue и taken и answer
     случай вариант «Writing» с directory как directory и count как count
       то «Shell of» от (соединить ["rm -rf '", directory, "'"] по "") и (вариант «Removing» с count равным count)
     случай вариант «Removing» с count как count

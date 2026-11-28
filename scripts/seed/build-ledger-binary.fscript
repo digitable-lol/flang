@@ -248,9 +248,11 @@
     дано name равно "flang_runtime_header.h"
     дано width равно 18
     ожидается "flang_runtime_header.h"
-  если (длина name) не меньше width
-    то name
-    иначе соединить [name, (подстрока "                  " с 1 по (width минус (длина name)))] по ""
+  пусть blanks равно "                  "
+  пусть gap равно (width минус (длина name))
+  если (gap не меньше 1) и притом (gap не больше (длина blanks)) и притом ((gap остаток от 1) равен 0)
+    то соединить [name, (подстрока blanks с 1 по gap)] по ""
+    иначе name
 
 тотальная функция «Ahead»
   принимает file: строка, answers: список «Answer»

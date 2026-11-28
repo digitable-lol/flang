@@ -324,6 +324,36 @@
   пусть codes равно (отобразить (разложить text на символы) как sign → код символа sign)
   запись «Signature» с «lines» равным (длина (разделить text по "\n")) и «points» равным (длина codes) и «first» равным (свёртка codes начиная с 7 как h и code → ((h умножить на 131) плюс code) остаток от 1000000007) и «second» равным (свёртка codes начиная с 7 как h и code → ((h умножить на 137) плюс code) остаток от 998244353)
 
+тотальная функция «After the first sign»
+  принимает text: строка
+  возвращает строка
+  пример «The name after the at sign»
+    дано text равно "@честная"
+    ожидается "честная"
+  пример «An empty text stays empty»
+    дано text равно ""
+    ожидается ""
+  если пусто text то "" иначе (подстрока text с 2 по (длина text))
+
+тотальная функция «Rest from»
+  принимает text: строка, start: число
+  возвращает строка
+  пример «The text from its third sign»
+    дано text равно "ab\ncd"
+    дано start равно 3
+    ожидается "\ncd"
+  пример «A start just past the end gives nothing»
+    дано text равно "ab"
+    дано start равно 3
+    ожидается ""
+  пример «A start further past the end gives nothing»
+    дано text равно "ab"
+    дано start равно 4
+    ожидается ""
+  если (start не меньше 1) и притом ((start остаток от 1) равен 0) и притом (start не больше (длина text))
+    то подстрока text с start по (длина text)
+    иначе ""
+
 тотальная функция «Is a digit line»
   принимает line: строка
   возвращает признак
@@ -333,7 +363,7 @@
   пример «The sha256 line is another line»
     дано line равно "отпечаток256 05c7"
     ожидается нет
-  (line начинается с "отпечаток ") и притом ("0123456789" содержит (подстрока line с 11 по 11))
+  (line начинается с "отпечаток ") и притом ((длина line) не меньше 11) и притом ("0123456789" содержит (подстрока line с 11 по 11))
 
 тотальная функция «Empty tally»
   возвращает «Tally»
@@ -401,7 +431,13 @@
   пусть mark равно («Mark of» от gauge)
   пусть line равно («Holding» от mark и («Lines» от said))
   пусть found равно («Number at» от mark и (если gauge равен "steps" то (свёртка (разделить line по "посылок и утверждений ") начиная с "" как last и part → part) иначе line))
-  если «Digits» от found то (к числу found) иначе (0 минус 1)
+  если не («Digits» от found)
+    то 0 минус 1
+    иначе разбор (к числу или беда found)
+      случай вариант «Разобрано» с значение как value
+        то value плюс 0
+      случай вариант «Не разобрано» с код как code и сообщение как words
+        то 0 минус 1
 
 тотальная функция «Number at»
   принимает mark: строка, line: строка
@@ -414,10 +450,11 @@
     дано mark равно ", шагов "
     дано line равно "ПРОВЕРЕНО"
     ожидается ""
-  пусть parts равно (разделить line по mark)
+  пусть parts равно (если пусто mark то пустой список иначе разделить line по mark)
+  пусть rest равно («Cell» от 2 и parts)
   если (длина parts) меньше 2
     то ""
-    иначе «Leading digits» от (если (длина («Cell» от 2 и parts)) больше 24 то (подстрока («Cell» от 2 и parts) с 1 по 24) иначе («Cell» от 2 и parts))
+    иначе «Leading digits» от (если (длина rest) больше 24 то (подстрока rest с 1 по 24) иначе rest)
 
 тотальная функция «Mark of»
   принимает gauge: строка
@@ -459,7 +496,8 @@
   пример «The gauge and the value around the operator»
     дано spec равно "word>=@честная"
     ожидается ["word", "@честная"]
-  разделить spec по («Operator» от spec)
+  пусть operator равно («Operator» от spec)
+  если пусто operator то [spec] иначе (разделить spec по operator)
 
 тотальная функция «Shown»
   принимает measured: число
@@ -678,7 +716,7 @@
   пример «Names after the at sign in the measures»
     дано probes равно [запись «Probe» с «index» равным 1 и «kind» равным "C" и «name» равным "б" и «source» равным "a.flang" и «record» равным "a.record" и «source edit» равным "-" и «record edit» равным "-" и «leading» равным пустой список и «trailing» равным "-" и «code» равным "3" и «reason» равным "-" и «absent» равным "-" и «measure» равным "word=@а ⋯ facts=2" и «forged» равным ""]
     ожидается ["а"]
-  «Gathered words» от (отобразить probes как probe → отобразить (отфильтровать (разделить (probe.«measure») по " ⋯ ") где spec → («Cell» от 2 и («Halves» от spec)) начинается с "@") как spec → подстрока («Cell» от 2 и («Halves» от spec)) с 2 по (длина («Cell» от 2 и («Halves» от spec))))
+  «Gathered words» от (отобразить probes как probe → отобразить (отфильтровать (разделить (probe.«measure») по " ⋯ ") где spec → («Cell» от 2 и («Halves» от spec)) начинается с "@") как spec → «After the first sign» от («Cell» от 2 и («Halves» от spec)))
 
 тотальная функция «Re-sign expressions»
   принимает signature: «Signature», sum: строка
@@ -867,7 +905,7 @@
   пусть halves равно (разделить piece по "\n\u001e code ")
   пусть body равно («Cell» от 1 и halves)
   пусть key равно («First line» от body)
-  запись «Chunk» с «key» равным key и «code» равным («Count» от («Without blanks» от («Cell» от 2 и halves))) и «said» равным (подстрока body с ((длина key) плюс 2) по (длина body))
+  запись «Chunk» с «key» равным key и «code» равным («Count» от («Without blanks» от («Cell» от 2 и halves))) и «said» равным («Rest from» от body и ((длина key) плюс 2))
 
 тотальная функция «Chunks»
   принимает output: строка
@@ -1162,7 +1200,7 @@
     (если ((probe.«kind») равен "P") и притом (((probe.«code») равен "1") и притом ((длина parts) больше 0)) то [(соединить [(«Command» от ["grep", "-o", "-F", "-e", "не узнана"]), " ", output, " | head -n 1"] по "")] иначе пустой список),
     (если (probe.«absent») равен "-" то (пустой список) иначе [(соединить [(«Command» от ["grep", "-o", "-F", "-e", (probe.«absent»)]), " ", output, " | head -n 1"] по "")]),
     (отобразить («Gauges» от probe и ground) как gauge → соединить [(«Command» от ["grep", "-o", "-e", («Pattern of» от gauge)]), " ", output, " | tail -n 1"] по ""),
-    (отобразить (отфильтровать (разделить (probe.«measure») по " ⋯ ") где spec → («Cell» от 1 и («Halves» от spec)) равен "output") как spec → соединить [(«Command» от ["cmp", "-s", («Output file» от («Same key» от (подстрока («Cell» от 2 и («Halves» от spec)) с 2 по (длина («Cell» от 2 и («Halves» от spec)))) и ground) и (ground.«work»)), («Output file» от («Key» от probe) и (ground.«work»))]), "; ", («Marker» от "same" и "\"$?\"")] по "")]
+    (отобразить (отфильтровать (разделить (probe.«measure») по " ⋯ ") где spec → («Cell» от 1 и («Halves» от spec)) равен "output") как spec → соединить [(«Command» от ["cmp", "-s", («Output file» от («Same key» от («After the first sign» от («Cell» от 2 и («Halves» от spec))) и ground) и (ground.«work»)), («Output file» от («Key» от probe) и (ground.«work»))]), "; ", («Marker» от "same" и "\"$?\"")] по "")]
 
 тотальная функция «Same key»
   принимает name: строка, ground: «Ground»
@@ -1338,7 +1376,7 @@
     дано value равно "@б"
     дано memos равно пустой список
     ожидается -1
-  «Chosen» от [(«When» от (value начинается с "@") и («Number in» от gauge и («Memo of» от (подстрока value с 2 по (длина value)) и memos))),
+  «Chosen» от [(«When» от (value начинается с "@") и («Number in» от gauge и («Memo of» от («After the first sign» от value) и memos))),
     («When» от («Digits» от value) и («Count» от value))] и (0 минус 1)
 
 тотальная функция «Measure failures»
@@ -1365,7 +1403,7 @@
   пусть halves равно («Halves» от spec)
   пусть gauge равно («Cell» от 1 и halves)
   пусть value равно («Cell» от 2 и halves)
-  «Chosen» от [(«When» от (gauge равен "output") и (если («Fact» от "same" и said) равен "0" то (пустой список) иначе [(соединить ["ПРОВАЛ ", (probe.«name»), " — ответ сверщика не тот же, что у ", (подстрока value с 2 по (длина value))] по "")])),
+  «Chosen» от [(«When» от (gauge равен "output") и (если («Fact» от "same" и said) равен "0" то (пустой список) иначе [(соединить ["ПРОВАЛ ", (probe.«name»), " — ответ сверщика не тот же, что у ", («After the first sign» от value)] по "")])),
     («When» от («Holds» от («Operator» от spec) и («Number in» от gauge и said) и («Awaited number» от gauge и value и memos)) и (пустой список))] и ([(соединить ["ПРОВАЛ ", (probe.«name»), " — ждали ", gauge, " ", («Operator» от spec), " ", («Shown» от («Awaited number» от gauge и value и memos)), ", вышло ", («Shown» от («Number in» от gauge и said))] по "")])
 
 тотальная функция «Measures»

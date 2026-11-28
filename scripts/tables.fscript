@@ -38,6 +38,6 @@
     дано position равно 0
     дано row равно ["honest.flang", "0"]
     ожидается ""
-  если (position меньше 1) или (position больше (длина row))
-    то ""
-    иначе элемент position в row
+  если ((position остаток от 1) равен 0) и притом (position не меньше 1) и притом (position не больше (длина row))
+    то элемент position в row
+    иначе ""

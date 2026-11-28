@@ -40,7 +40,8 @@
     дано rows равно [["steps", "3"], ["text", "\"а\""]]
     ожидается "{\"steps\": 3, \"text\": \"а\"}"
   (соединить ["{", (соединить (отобразить rows как row →
-      соединить [(«Json string» от (элемент 1 в row)), ": ", (элемент 2 в row)] по "") по ", "), "}"] по "")
+      соединить [(«Json string» от («Item or» от row и 1 и "")), ": ", («Item or» от row и 2 и "")] по "") по ", "),
+      "}"] по "")
 
 тотальная функция «Json flag»
   принимает «flag»: признак
@@ -70,8 +71,9 @@
       ["premises_clash", (к строке («Counted» от verdicts и outcomes и "clash"))],
       ["no_premises", (к строке («Counted» от verdicts и outcomes и "none"))],
       ["undecided", (к строке («Counted» от verdicts и outcomes и "undecided"))],
-      ["failures", (к строке (элемент 1 в counts))], ["implied_premises", (к строке (элемент 2 в counts))],
-      ["steps_without_force", (к строке (элемент 3 в counts))],
+      ["failures", (к строке («Item or» от counts и 1 и 0))],
+      ["implied_premises", (к строке («Item or» от counts и 2 и 0))],
+      ["steps_without_force", (к строке («Item or» от counts и 3 и 0))],
       ["skipped", (к строке (длина (article.«skipped»)))], ["seconds", (к строке (article.«seconds»))],
       ["dropped", (к строке (длина (article.«dropped»)))],
       ["main_conclusion", («Json string» от main)],
@@ -101,10 +103,11 @@
       ["theses", («Json strings» от («Labels with» от used и (notion.«name»)))]]))],
       ["names", («Json strings» от (markup.«names»))],
       ["terms", («Json list» от (отобразить rows как row → «Json object» от
-      [["word", («Json string» от (элемент 5 в row))], ["meaning", («Json string» от (элемент 2 в row))],
-      ["thesis", («Json string» от (элемент 3 в row))],
-      ["defines", («Json flag» от ((элемент 4 в row) равен "да"))],
-      ["meaning_changed", («Json flag» от (shifted содержит (элемент 1 в row)))]]))]])
+      [["word", («Json string» от («Item or» от row и 5 и ""))],
+      ["meaning", («Json string» от («Item or» от row и 2 и ""))],
+      ["thesis", («Json string» от («Item or» от row и 3 и ""))],
+      ["defines", («Json flag» от ((«Item or» от row и 4 и "") равен "да"))],
+      ["meaning_changed", («Json flag» от (shifted содержит («Item or» от row и 1 и "")))]]))]])
 
 тотальная функция «Json report of»
   принимает article: «Article»
@@ -142,9 +145,11 @@
       ["glossary", («Glossary json» от markup)],
       ["readers", («Json object» от [["grammar_crosscheck", («Json string» от (article.«grammar»))],
       ["theses", («Json list» от (отобразить (article.«rows») как row → «Json object» от
-      [["label", («Json string» от (элемент 1 в row))], ["answer", («Json string» от (элемент 2 в row))],
-      ["reason", («Json string» от (элемент 3 в row))], ["markup_form", («Json string» от (элемент 4 в row))],
-      ["grammar_form", («Json string» от (элемент 5 в row))]]))],
+      [["label", («Json string» от («Item or» от row и 1 и ""))],
+      ["answer", («Json string» от («Item or» от row и 2 и ""))],
+      ["reason", («Json string» от («Item or» от row и 3 и ""))],
+      ["markup_form", («Json string» от («Item or» от row и 4 и ""))],
+      ["grammar_form", («Json string» от («Item or» от row и 5 и ""))]]))],
       ["sentences", («Json list» от (отобразить («Readings of» от markup и (article.«rows») и sentences)
       как reading → «Json object» от [["number", (к строке (reading.«number»))],
       ["read_by", («Json string» от (reading.«by»))], ["origins", («Json strings» от (reading.«origins»))],
@@ -153,6 +158,7 @@
       ["dropped", («Json strings» от (article.«dropped»))],
       ["skipped", («Json strings» от (article.«skipped»))], ["tables", («Json string» от (article.«tables»))],
       ["outside_article_text", («Json list» от (отобразить (trimmed.«cut») как row → «Json object» от
-      [["kind", («Json string» от (элемент 1 в row))], ["sentence", («Json string» от (элемент 2 в row))]]))],
+      [["kind", («Json string» от («Item or» от row и 1 и ""))],
+      ["sentence", («Json string» от («Item or» от row и 2 и ""))]]))],
       ["uncovered_markers", («Json strings» от («Uncovered markers» от markup и sentences))],
       ["boundary", («Json string» от («Article boundary»))]]), "\n"] по "")

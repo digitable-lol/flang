@@ -101,12 +101,12 @@
   пример «Anything else is a construction the grammar does not know»
     дано reason равно "неизвестная конструкция: типы слов не сводятся к s"
     ожидается "конструкция не разобрана"
-  пусть found равно (отфильтровать («Reason kinds») где pair → reason содержит (элемент 1 в pair))
+  пусть found равно (отфильтровать («Reason kinds») где pair → reason содержит («Item or» от pair и 1 и ""))
   разбор found
     случай пусто
       то "конструкция не разобрана"
     случай голова и хвост
-      то элемент 2 в голова
+      то («Item or» от голова и 2 и "")
 
 тотальная функция «Part reasons»
   принимает part: «Page part»
@@ -128,7 +128,7 @@
       и «reasons» равным пустой список)
     ожидается ["[3] p(x)"]
   если (длина (part.«forms»)) равен 1
-    то [(соединить ["[", (к строке (part.«number»)), "] ", (элемент 1 в (part.«forms»))] по "")]
+    то [(соединить ["[", (к строке (part.«number»)), "] ", («Item or» от (part.«forms») и 1 и "")] по "")]
     иначе пустой список
 
 тотальная функция «Status of parts»
@@ -227,7 +227,7 @@
 тотальная функция «Part of judgment»
   принимает judgment: «Суждение текста»
   возвращает «Page part»
-  пусть main равно (если пусто judgment.формы то пустой список иначе [(элемент 1 в judgment.формы)])
+  пусть main равно (если пусто judgment.формы то пустой список иначе [(«Item or» от judgment.формы и 1 и "")])
   (запись «Page part» с «number» равным judgment.номер и «quote» равным judgment.цитата
     и «forms» равным main и «reasons» равным judgment.причины)
 
@@ -284,7 +284,7 @@
     дано line равно "follows\tшаг 3"
     ожидается (запись «Kernel answer» с «id» равным "шаг 3" и «role» равным "follows" и «proven» равным да)
   пусть role равно (элемент 1 в (разделить line по "\t"))
-  (запись «Kernel answer» с «id» равным (подстрока line с ((длина role) плюс 2) по (длина line))
+  (запись «Kernel answer» с «id» равным («Text from» от line и ((длина role) плюс 2))
     и «role» равным role и «proven» равным да)
 
 тотальная функция «Proven by kernel»

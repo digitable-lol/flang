@@ -61,9 +61,10 @@
     дано left равно 0
     дано right равно 7
     ожидается 7
-  (элемент 1 в (свёртка («Copies» от "" и 50) начиная с [(«Size» от left), («Size» от right)] как pair и round →
-      если (элемент 2 в pair) равен 0 то pair
-      иначе [(элемент 2 в pair), ((элемент 1 в pair) остаток от (элемент 2 в pair))]))
+  («Item or» от (свёртка («Copies» от "" и 50) начиная с [(«Size» от left), («Size» от right)] как pair и round →
+      если («Item or» от pair и 2 и 0) равен 0 то pair
+      иначе [(«Item or» от pair и 2 и 0),
+      ((«Item or» от pair и 1 и 0) остаток от («Item or» от pair и 2 и 0))]) и 1 и 0)
 
 тотальная функция «Common multiple»
   принимает left: число, right: число
@@ -85,7 +86,7 @@
     ожидается [12, 1]
   пусть pieces равно (разделить token по ".")
   пусть «tail» равно (если (длина pieces) меньше 2 то "" иначе (элемент 2 в pieces))
-  [(к числу (соединить [(элемент 1 в pieces), «tail»] по "")),
+  [(«Number or» от (соединить [(элемент 1 в pieces), «tail»] по "") и 0),
     (свёртка (разложить «tail» на символы) начиная с 1 как power и mark → power умножить на 10)]
 
 тотальная функция «Read with»
@@ -108,8 +109,10 @@
   возвращает «Sums»
   пусть pair равно («Number parts» от token)
   пусть divides равно ((held.«turn») равен "/")
-  пусть top равно ((held.«top») умножить на (если divides то (элемент 2 в pair) иначе (элемент 1 в pair)))
-  пусть bottom равно ((held.«bottom») умножить на (если divides то (элемент 1 в pair) иначе (элемент 2 в pair)))
+  пусть top равно ((held.«top») умножить на (если divides то («Item or» от pair и 2 и 0)
+      иначе («Item or» от pair и 1 и 0)))
+  пусть bottom равно ((held.«bottom») умножить на (если divides то («Item or» от pair и 1 и 0)
+      иначе («Item or» от pair и 2 и 0)))
   («Read with» от held и (held.«parts») и (held.«name») и top и bottom и ""
       и (если bottom равен 0 то "деление на ноль" иначе ""))
 
@@ -168,8 +171,9 @@
     ожидается [5, 6]
   (свёртка (отфильтровать parts где part → (part.«name») равен name) начиная с [0, 1] как sum и part →
       «Reduced pair»
-      от (((элемент 1 в sum) умножить на (part.«bottom»)) плюс ((part.«top») умножить на (элемент 2 в sum)))
-      и ((элемент 2 в sum) умножить на (part.«bottom»)))
+      от (((«Item or» от sum и 1 и 0) умножить на (part.«bottom»))
+      плюс ((part.«top») умножить на («Item or» от sum и 2 и 0)))
+      и ((«Item or» от sum и 2 и 0) умножить на (part.«bottom»)))
 
 тотальная функция «Reduced pair»
   принимает top: число, bottom: число
@@ -219,11 +223,12 @@
   пусть latter равно («Sum parts of» от right)
   пусть parts равно («Joined parts» от (former.«parts») и («Negative parts» от (latter.«parts»)))
   пусть names равно (отфильтровать («Each once» от (отобразить parts как part → part.«name»))
-      где name → (не (пусто name)) и притом (не ((элемент 1 в («Total of» от parts и name)) равен 0)))
+      где name → (не (пусто name)) и притом (не ((«Item or» от («Total of» от parts и name) и 1 и 0) равен 0)))
   пусть totals равно (отобразить (добавить "" к names) как name → «Total of» от parts и name)
-  пусть scale равно (свёртка totals начиная с 1 как found и pair → «Common multiple» от found и (элемент 2 в pair))
+  пусть scale равно (свёртка totals начиная с 1 как found и pair →
+      «Common multiple» от found и («Item or» от pair и 2 и 0))
   пусть whole равно (отобразить totals как pair →
-      (элемент 1 в pair) умножить на («Whole part» от scale и (элемент 2 в pair)))
+      («Item or» от pair и 1 и 0) умножить на («Whole part» от scale и («Item or» от pair и 2 и 0)))
   пусть divisor равно (свёртка whole начиная с 0 как found и value → «Common divisor» от found и value)
   пусть lead равно (свёртка whole начиная с 0 как found и value → если found равен 0 то value иначе found)
   пусть mark равно (если lead меньше 0 то -1 иначе 1)
@@ -327,7 +332,8 @@
   (свёртка items начиная с "" как text и «item» →
       если пусто text
       то (если «item» начинается с "+" то (подстрока «item» с 2 по (длина «item»)) иначе «item»)
-      иначе (соединить [text, " ", (символ 1 в «item»), " ", (подстрока «item» с 2 по (длина «item»))] по ""))
+      иначе (если пусто «item» то text
+          иначе (соединить [text, " ", (символ 1 в «item»), " ", (подстрока «item» с 2 по (длина «item»))] по "")))
 
 тотальная функция «Turned sign»
   принимает mark: строка, turned: признак
@@ -365,7 +371,7 @@
     дано word равно "б"
     ожидается 2
   (свёртка words начиная с 0 как place и other →
-      если (place больше 0) и притом ((элемент place в words) равен word) то place иначе (place плюс 1))
+      если (place больше 0) и притом ((«Item or» от words и place и "") равен word) то place иначе (place плюс 1))
 
 тотальная функция «Sign formulas»
   принимает key: строка
@@ -397,7 +403,8 @@
   если не (пусто (linear.«fault»))
     то вариант «Atom» с name равным name и terms равным terms
     иначе (если пусто (linear.«names») то (вариант «Truth» с holds равным («Sign holds» от mark и (linear.«free»)))
-        иначе (элемент place в («Sign formulas» от («Linear text» от linear))))
+        иначе («Item or» от («Sign formulas» от («Linear text» от linear)) и place
+            и (вариант «Atom» с name равным name и terms равным terms)))
 
 тотальная функция «Normal formula»
   принимает formula: «Formula»
@@ -679,8 +686,9 @@
     случай пусто
       то пустой список
     случай голова и хвост
-      то (приписать (элемент («Key place of» от ["<", "≤", "=", "≠", ">"] и («First word» от marks))
-          в («Sign formulas» от голова)) к («Vector literals» от хвост и («Words after first» от marks)))
+      то (приписать («Item or» от («Sign formulas» от голова) и («Key place of» от ["<", "≤", "=", "≠", ">"]
+          и («First word» от marks)) и (вариант «Truth» с holds равным да))
+          к («Vector literals» от хвост и («Words after first» от marks)))
 
 тотальная функция «Sign clause of»
   принимает keys: список строки, signs: строка
@@ -881,9 +889,9 @@
     дано unit равно 2
     ожидается "2"
   пусть pair равно («Reduced pair» от value и unit)
-  если (элемент 2 в pair) равен 1
-    то к строке (элемент 1 в pair)
-    иначе (соединить [(к строке (элемент 1 в pair)), "/", (к строке (элемент 2 в pair))] по "")
+  если («Item or» от pair и 2 и 0) равен 1
+    то к строке («Item or» от pair и 1 и 0)
+    иначе (соединить [(к строке («Item or» от pair и 1 и 0)), "/", (к строке («Item or» от pair и 2 и 0))] по "")
 
 тотальная функция «Value lines»
   принимает names: список строки, point: список числа, unit: число
@@ -905,10 +913,12 @@
     ожидается "((286 умножить на 1) больше (50 умножить на 5))"
   пусть former равно («Total of» от ((«Sum parts of» от («First word» от terms)).«parts») и "")
   пусть latter равно («Total of» от ((«Sum parts of» от («First word» от («Words after first» от terms))).«parts») и "")
-  пусть left равно («Соединить списки» от («Closed product» от (элемент 1 в former) и (элемент 2 в latter) и да)
-      и («Closed product» от (0 минус (элемент 1 в latter)) и (элемент 2 в former) и да))
-  пусть right равно («Соединить списки» от («Closed product» от (элемент 1 в latter) и (элемент 2 в former) и да)
-      и («Closed product» от (0 минус (элемент 1 в former)) и (элемент 2 в latter) и да))
+  пусть left равно («Соединить списки» от («Closed product» от («Item or» от former и 1 и 0)
+      и («Item or» от latter и 2 и 0) и да)
+      и («Closed product» от (0 минус («Item or» от latter и 1 и 0)) и («Item or» от former и 2 и 0) и да))
+  пусть right равно («Соединить списки» от («Closed product» от («Item or» от latter и 1 и 0)
+      и («Item or» от former и 2 и 0) и да)
+      и («Closed product» от (0 минус («Item or» от former и 1 и 0)) и («Item or» от latter и 2 и 0) и да))
   пусть word равно (свёртка [["<", "меньше"], ["≤", "не больше"], ["≠", "равен"], [">", "больше"], ["≥", "не меньше"]]
       начиная с "равен" как found и row → если (элемент 1 в row) равен name то (элемент 2 в row) иначе found)
   пусть plain равно (соединить ["(", (если пусто left то "0" иначе (соединить left по " плюс ")), " ", word, " ",

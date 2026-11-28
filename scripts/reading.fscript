@@ -38,8 +38,63 @@
     дано line равно "вход flang/self"
     ожидается ""
   если line начинается с prefix
-    то подстрока line с ((длина prefix) плюс 1) по (длина line)
+    то «Bounded piece» от line и ((длина prefix) плюс 1) и (длина line)
     иначе ""
+
+тотальная функция «Bounded piece»
+  принимает text: строка, start: число, end: число
+  возвращает строка
+  пример «The letters from the start to the end»
+    дано text равно "коммит 970deed9"
+    дано start равно 8
+    дано end равно 15
+    ожидается "970deed9"
+  пример «Bounds outside the text give nothing»
+    дано text равно "ab"
+    дано start равно 2
+    дано end равно 5
+    ожидается ""
+  пример «A start right after the end gives nothing»
+    дано text равно "ab"
+    дано start равно 3
+    дано end равно 2
+    ожидается ""
+  если (((start остаток от 1) равен 0) и притом ((end остаток от 1) равен 0) и притом (start не меньше 1) и притом
+      (start не больше end) и притом (end не больше (длина text)) и притом (start не больше (длина text)))
+    то подстрока text с start по end
+    иначе ""
+
+тотальная функция «Items after the first» от «А»
+  принимает items: список «А»
+  возвращает список «А»
+  пример «All but the first»
+    дано items равно ["a", "b", "c"]
+    ожидается ["b", "c"]
+  пример «Nothing follows in an empty list»
+    дано items равно пустой список
+    ожидается пустой список
+  разбор items
+    случай пусто
+      то пустой список
+    случай голова first и хвост rest
+      то rest
+
+тотальная функция «Item or fallback» от «А»
+  принимает items: список «А», position: число, fallback: «А»
+  возвращает «А»
+  пример «The second of three»
+    дано items равно ["a", "b", "c"]
+    дано position равно 2
+    дано fallback равно ""
+    ожидается "b"
+  пример «A position past the end gives the fallback»
+    дано items равно ["a"]
+    дано position равно 2
+    дано fallback равно "?"
+    ожидается "?"
+  если ((position остаток от 1) равен 0) и притом (position не меньше 1) и притом (position не больше (длина items))
+    то элемент position в items
+    иначе fallback
 
 тотальная функция «Value after»
   принимает prefix: строка, text: строка
@@ -78,9 +133,7 @@
     дано position равно 0
     дано line равно "one two three"
     ожидается ""
-  если (position меньше 1) или (position больше (длина («Words» от line)))
-    то ""
-    иначе элемент position в («Words» от line)
+  «Item or fallback» от («Words» от line) и position и ""
 
 тотальная функция «Without blanks»
   принимает text: строка
@@ -103,7 +156,7 @@
     ожидается нет
   если (длина ending) больше (длина text)
     то нет
-    иначе (подстрока text с (((длина text) минус (длина ending)) плюс 1) по (длина text)) равен ending
+    иначе («Bounded piece» от text и (((длина text) минус (длина ending)) плюс 1) и (длина text)) равен ending
 
 тотальная функция «Leading digits»
   принимает text: строка
@@ -144,7 +197,8 @@
     дано line равно "честных 250"
     ожидается ""
   если line содержит mark
-    то «Leading digits» от (свёртка (разделить line по mark) начиная с "" как last и part → part)
+    то (если пусто mark то «Leading digits» от line
+      иначе «Leading digits» от (свёртка (разделить line по mark) начиная с "" как last и part → part))
     иначе ""
 
 тотальная функция «Beginning with»
@@ -178,7 +232,22 @@
   пример «Anything else counts as nothing»
     дано text равно "?"
     ожидается 0
-  если «Digits» от text то к числу text иначе 0
+  если «Digits» от text то «Digits as number» от text иначе 0
+
+тотальная функция «Digits as number»
+  принимает text: строка
+  возвращает число
+  пример «Digits are read as a number»
+    дано text равно "543"
+    ожидается 543
+  пример «A text that is not a number counts as nothing»
+    дано text равно "?"
+    ожидается 0
+  разбор (к числу или беда text)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то 0
 
 тотальная функция «Or unknown»
   принимает text: строка

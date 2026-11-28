@@ -13,7 +13,22 @@
   пример «Anything else counts as zero»
     дано sign равно "z"
     ожидается 0
-  свёртка ["1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"] начиная с 0 как found и digit → если (found равен 0) и притом (sign равен digit) то (если ("123456789" содержит digit) то (к числу digit) иначе ((код символа digit) минус 87)) иначе found
+  свёртка ["1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"] начиная с 0 как found и digit → если (found равен 0) и притом (sign равен digit) то «Digit value» от digit иначе found
+
+тотальная функция «Digit value»
+  принимает digit: строка
+  возвращает число
+  пример «A decimal digit is itself»
+    дано digit равно "7"
+    ожидается 7
+  пример «A letter counts from ten»
+    дано digit равно "b"
+    ожидается 11
+  разбор (к числу или беда digit)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то (если пусто digit то 0 иначе (код символа digit) минус 87)
 
 тотальная функция «Control sign»
   принимает «tail»: строка
@@ -26,7 +41,25 @@
     ожидается "4"
   если (длина «tail») меньше 2
     то «tail»
-    иначе соединить [(символ по коду (((«Hexadecimal digit» от (подстрока «tail» с 1 по 1)) умножить на 16) плюс («Hexadecimal digit» от (подстрока «tail» с 2 по 2)))), (подстрока «tail» с 3 по (длина «tail»))] по ""
+    иначе «Control code» от «tail» и (((«Hexadecimal digit» от (подстрока «tail» с 1 по 1)) умножить на 16) плюс
+      («Hexadecimal digit» от (подстрока «tail» с 2 по 2))) и (подстрока «tail» с 3 по (длина «tail»))
+
+тотальная функция «Control code»
+  принимает «tail»: строка, code: число, rest: строка
+  возвращает строка
+  пример «The code becomes its sign before the rest»
+    дано «tail» равно "41 text"
+    дано code равно 65
+    дано rest равно " text"
+    ожидается "A text"
+  пример «A code past one octet leaves the tail as it is»
+    дано «tail» равно "41 text"
+    дано code равно 300
+    дано rest равно " text"
+    ожидается "41 text"
+  если ((code остаток от 1) равен 0) и притом (code не меньше 0) и притом (code не больше 255)
+    то соединить [(символ по коду code), rest] по ""
+    иначе «tail»
 
 тотальная функция «Control signs»
   принимает text: строка
@@ -90,11 +123,24 @@
     дано closing равно "\",\"orders\":"
     дано text равно "{\"error\":\"bad\"}"
     ожидается ""
-  разбор (разделить text по opening)
+  разбор («Cut by» от text и opening)
     случай пусто
       то ""
     случай голова и хвост
-      то «First of» от (разделить (соединить хвост по opening) по closing)
+      то «First of» от («Cut by» от (соединить хвост по opening) и closing)
+
+тотальная функция «Cut by»
+  принимает text: строка, mark: строка
+  возвращает список строки
+  пример «The pieces around the mark»
+    дано text равно "a,b"
+    дано mark равно ","
+    ожидается ["a", "b"]
+  пример «An empty mark leaves the text whole»
+    дано text равно "a,b"
+    дано mark равно ""
+    ожидается ["a,b"]
+  если пусто mark то [text] иначе разделить text по mark
 
 тотальная функция «Result»
   принимает output: строка

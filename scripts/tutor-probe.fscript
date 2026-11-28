@@ -250,7 +250,7 @@
     дано text равно "  ["
     ожидается "  ["
   если text начинается с prefix
-    то подстрока text с ((длина prefix) плюс 1) по (длина text)
+    то «Bounded piece» от text и ((длина prefix) плюс 1) и (длина text)
     иначе text
 
 тотальная функция «Without suffix»
@@ -265,7 +265,7 @@
     дано text равно "модуль:module|\""
     ожидается "модуль:module|\""
   если «Ends with» от text и suffix
-    то подстрока text с 1 по ((длина text) минус (длина suffix))
+    то «Bounded piece» от text и 1 и ((длина text) минус (длина suffix))
     иначе text
 
 тотальная функция «Phrase»
@@ -475,10 +475,8 @@
 тотальная функция «Work stage»
   принимает stages: число, answers: список «Answer»
   возвращает список «Question»
-  если (stages меньше 1) или (stages больше 6)
-    то пустой список
-    иначе элемент (7 минус stages) в [(«Presence» от answers), («Studying» от answers), («Working place» от answers),
-      («Writing» от answers), («Running» от answers), («Following» от answers)]
+  «Item or fallback» от [(«Presence» от answers), («Studying» от answers), («Working place» от answers),
+    («Writing» от answers), («Running» от answers), («Following» от answers)] и (7 минус stages) и (пустой список)
 
 тотальная функция «Stage»
   принимает stages: число, answers: список «Answer»

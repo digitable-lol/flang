@@ -6,7 +6,11 @@ total function «Second word»
   example «two words»
     given text equals "one twice"
     expected "twice"
-  item 2 in (split text by " ")
+  example «one word — no second one»
+    given text equals "one"
+    expected ""
+  let words equals split text by " "
+  if (length words) is at least 2 then item 2 in words else ""
 
 total function «First three»
   accepts text: string
@@ -14,7 +18,10 @@ total function «First three»
   example «cut from the head»
     given text equals "abcdef"
     expected "abc"
-  substring text from 1 to 3
+  example «short text as a whole»
+    given text equals "ab"
+    expected "ab"
+  if (length text) is at least 3 then substring text from 1 to 3 else text
 
 total function «Glued»
   accepts parts: list string
@@ -30,4 +37,7 @@ total function «Initial»
   example «first letter»
     given text equals "abc"
     expected "a"
-  char 1 in text
+  example «an empty string has no letter»
+    given text equals ""
+    expected ""
+  if (length text) is at least 1 then char 1 in text else ""

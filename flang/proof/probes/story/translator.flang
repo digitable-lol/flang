@@ -34,7 +34,7 @@
     дано sought равно ","
     дано replacement равно " "
     ожидается "а б в"
-  соединить (разделить text по sought) по replacement
+  если пусто sought то text иначе (соединить (разделить text по sought) по replacement)
 
 тотальная функция «Flattened»
   принимает text: строка
@@ -95,7 +95,7 @@
     дано pieces равно ["скидке 40"]
     дано position равно 2
     ожидается ""
-  если (position не меньше 1) и притом (position не больше (длина pieces))
+  если (position не меньше 1) и притом ((position остаток от 1) равен 0) и притом (position не больше (длина pieces))
     то элемент position в pieces
     иначе ""
 
@@ -223,7 +223,13 @@
   пример «What is not a number is read as zero»
     дано said равно "многого"
     ожидается 0
-  если «Is a number» от said то (к числу said) иначе 0
+  если не («Is a number» от said)
+    то 0
+    иначе разбор (к числу или беда said)
+      случай вариант «Разобрано» с значение как number
+        то number
+      случай любое
+        то 0
 
 тотальная функция «No quantity»
   возвращает «Quantity»
@@ -308,7 +314,7 @@
   пусть mark равно (соединить [" ", («Comparison of» от said), " "] по "")
   если пусто («Comparison of» от said)
     то ""
-    иначе «Trimmed» от («First of» от (разделить said по mark))
+    иначе (если пусто mark то "" иначе («Trimmed» от («First of» от (разделить said по mark))))
 
 тотальная функция «Bound in»
   принимает said: строка
@@ -322,7 +328,7 @@
   пусть mark равно (соединить [" ", («Comparison of» от said), " "] по "")
   если пусто («Comparison of» от said)
     то ""
-    иначе «Trimmed» от (соединить («Rest of» от (разделить said по mark)) по " ")
+    иначе (если пусто mark то "" иначе («Trimmed» от (соединить («Rest of» от (разделить said по mark)) по " ")))
 
 тотальная функция «Shown of»
   принимает text: строка
@@ -873,8 +879,8 @@
     дано output равно "ничего"
     дано mark равно "ДОКАЗАНО — "
     ожидается ""
-  пусть tailpart равно («Piece at» от (разделить output по mark) и 2)
-  если output содержит mark
+  пусть tailpart равно (если пусто mark то "" иначе («Piece at» от (разделить output по mark) и 2))
+  если (output содержит mark) и притом (не (пусто mark))
     то соединить [mark, («First of» от (разделить tailpart по "\n"))] по ""
     иначе ""
 

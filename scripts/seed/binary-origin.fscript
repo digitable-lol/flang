@@ -53,11 +53,14 @@
   пример «A list without a body names nothing»
     дано fingerprint равно "11  flang/self/lexer.flang\n"
     ожидается пустой список
-  разбор (разделить fingerprint по («Body mark»))
-    случай пусто
-      то пустой список
-    случай голова и хвост
-      то «Listed sources» от (соединить хвост по («Body mark»))
+  пусть mark равно «Body mark»
+  если пусто mark
+    то пустой список
+    иначе разбор (разделить fingerprint по mark)
+      случай пусто
+        то пустой список
+      случай голова и хвост
+        то «Listed sources» от (соединить хвост по mark)
 
 тотальная функция «Listed sources»
   принимает body: строка
@@ -445,9 +448,10 @@
     дано mode равно "check"
     ожидается ""
   пусть steps равно («Steps» от mode)
-  если (stages меньше 0) или (stages не меньше (длина steps))
-    то ""
-    иначе элемент ((длина steps) минус stages) в steps
+  пусть place равно (длина steps) минус stages
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина steps))
+    то элемент place в steps
+    иначе ""
 
 тотальная функция «Setup outcomes»
   принимает answers: список «Answer»

@@ -65,7 +65,7 @@ def «нн» (P : «Программа») (S : List String) :
   | d, K, F, Q, .«разбор» _ cs => «ннСлучаи» P S d K F Q cs
   | d, K, F, Q, .«свёртка» _ n a x s =>
     «нн» P S d K F Q n && «нн» P S d (a :: «без» K [a, x]) («без» F [a, x]) («без» Q [a, x]) s
-  | _, _, _, _, .«форма» n _ => n.startsWith "#отказ "
+  | _, _, _, _, .«форма» n _ => n.startsWith "#отказ " || n == "длина"
   | _, _, _, _, _ => false
 termination_by d _ _ _ e => (d, sizeOf e)
 def «ннИмена» (P : «Программа») (S : List String) :
@@ -565,10 +565,26 @@ theorem «нн-верно» (P : «Программа») (S : List String) :
     | «форма» nm args =>
       simp only [«шаг»] at hv'
       obtain ⟨vs, hvs, hv'⟩ := «ок-связь» hv'
-      simp only [«нн»] at he
-      unfold «форма» at hv'
-      rw [ite_eq_left_of_eq_true _ _ (by simp [he])] at hv'
-      cases hv'
+      simp only [«нн», Bool.or_eq_true, beq_iff_eq] at he
+      rcases he with he | he
+      · unfold «форма» at hv'
+        rw [ite_eq_left_of_eq_true _ _ (by simp [he])] at hv'
+        cases hv'
+      · subst he
+        have hk : ∀ k : Nat, «неБольше64» (.«кон» false 0) («изЦелого» k) = true := fun k =>
+          «нн-изЗнач» (Int.mul_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _)) false
+        match vs, hv' with
+        | [], hv' => simp [«форма», «беда»] at hv'
+        | [w], hv' =>
+          cases w with
+          | «строка» t =>
+            simp [«форма»] at hv'
+            exact ⟨_, hv'.symm, hk _⟩
+          | «список» l =>
+            simp [«форма»] at hv'
+            exact ⟨_, hv'.symm, hk _⟩
+          | _ => simp [«форма», «беда»] at hv'
+        | _ :: _ :: _, hv' => simp [«форма», «беда»] at hv'
     | «отобразить» _ _ _ => simp [«нн»] at he
     | «отфильтровать» _ _ _ => simp [«нн»] at he
     | «список» _ => simp [«нн»] at he
@@ -665,6 +681,12 @@ def «больше одного» : «Выр» := .«двучлен» "gt" (.«�
 #guard !«постНН?» { «пост» with «выражение» := .«двучлен» "gt" (.«имя» "результат") «ноль» }
 #guard !«постНН?» { «пост» with «связка» := "р" }
 #guard «нн» [«сумма» "add"] ["Сумма до"] 2 ["н"] [] [] («сумма» "add").«тело»
+#guard «нн» [] [] 2 [] [] [] (.«форма» "длина" [.«имя» "элементы"])
+#guard «нн» [] [] 2 [] [] [] (.«двучлен» "add" (.«форма» "длина" [.«имя» "элементы"]) «один»)
+#guard !«нн» [] [] 2 [] [] [] (.«двучлен» "sub" «ноль» (.«форма» "длина" [.«имя» "элементы"]))
+#guard !«нн» [] [] 2 [] [] [] (.«двучлен» "sub" (.«форма» "длина" [.«имя» "элементы"]) «один»)
+#guard !«нн» [] [] 2 [] [] [] (.«форма» "голова" [.«имя» "элементы"])
+#guard !«нн» [] [] 2 [] [] [] (.«форма» "к числу" [.«имя» "текст"])
 #guard !«нн» [«сумма» "add"] ["Сумма до"] 2 [] [] [] («сумма» "add").«тело»
 #guard !«нн» [«сумма» "add"] [] 2 ["н"] [] [] («сумма» "add").«тело»
 #guard !«нн» [«сумма» "sub"] ["Сумма до"] 2 ["н"] [] [] («сумма» "sub").«тело»

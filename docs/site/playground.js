@@ -408,6 +408,23 @@
     cSubset: 'What the translator understands: int, struct of int fields, bool as the result of a function (with #include <stdbool.h>), true and false, if/else, while, for, return, + − * / %, comparisons, && and ||. There are no pointers, arrays, strings, fractions or library functions; #include of stdbool.h, stdint.h, limits.h and stddef.h is skipped. An int overflow and a division by zero become conditions that have to be proved.',
     foreignLabel: 'source in C', fallacy: 'Fallacy: ', card: 'fallacy card', hints: 'Possible fallacies (check them yourself): ', boundary: 'What the form does not decide: ', unparsedSentence: 'Not read: sentence ',
     editor: 'flang source, reasoning or formula',
+    vim: {
+      section: 'Editor', toggle: 'Vim', toggleHint: 'Modal editing in the manner of vim; :set novim turns it off', line: 'editor line',
+      modes: { normal: 'normal', insert: 'insert', visual: 'visual', vline: 'visual line', cmdline: 'command' },
+      oldest: 'already at the oldest change', newest: 'already at the newest change', noPattern: 'no previous search pattern',
+      notFound: function (p) { return 'pattern not found: ' + p; }, wrapped: 'search hit the end and continued from the other side',
+      noCommand: function (c) { return 'not an editor command: ' + c; }, noOption: function (o) { return 'unknown option: ' + o; },
+      badFlag: function (f) { return 'the flag is not supported: ' + f + ' (g and i are)'; },
+      quit: 'nothing to close: the editor is part of the page', emptyReg: 'the register is empty',
+      noClipboard: 'the browser did not give access to the clipboard',
+      subs: function (n, lines) { return n + (n === 1 ? ' substitution on ' : ' substitutions on ') + lines + (lines === 1 ? ' line' : ' lines'); },
+      yanked: function (n) { return n + ' lines yanked'; }, noDiag: 'no errors in the text', noDef: 'the declaration is not found in the text',
+      noDoc: 'no description: the name is not declared in this text', noCompl: 'nothing to complete with',
+      on: 'vim mode is on: Esc — normal mode, i — insert, :help — the list of commands', off: 'vim mode is off',
+      notHere: function (c) { return ':' + c + ' does not work in this setup'; }, noSuch: function (w) { return 'there is no such name: ' + w; },
+      need: function (c, list) { return ':' + c + ' needs a name: ' + list; }, oneBuffer: 'there is one text in the editor; gt and :tab switch the tabs on the right',
+      quickfix: 'Errors in the text', quickfixHint: 'Enter — go to the line, Esc — back to the editor'
+    },
     press: function (word) { return 'Press «' + word + '» or Ctrl+Enter.'; },
     proved: 'Proved for all values', examples: 'Checked on tests only', counter: 'Does not hold: here is a counterexample',
     unproved: 'Not proved', error: 'Error', errorAt: 'Error on line ', errors: function (n) { return 'Errors: ' + n; }, clean: 'No errors', partial: 'Not everything was checked',
@@ -492,6 +509,23 @@
     cSubset: 'Что понимает переводчик: int, struct из полей int, bool как результат функции (с #include <stdbool.h>), true и false, if/else, while, for, return, + − * / %, сравнения, && и ||. Указателей, массивов, строк, дробных чисел и библиотечных функций нет; строки #include для stdbool.h, stdint.h, limits.h и stddef.h пропускаются. Переполнение int и деление на ноль становятся условиями, которые надо доказать.',
     foreignLabel: 'исходник на C', fallacy: 'Ошибка: ', card: 'карточка ошибки', hints: 'Возможные ошибки (проверьте сами): ', boundary: 'Чего форма не решает: ', unparsedSentence: 'Не прочитано предложение ',
     editor: 'исходник на flang, рассуждение или формула',
+    vim: {
+      section: 'Редактор', toggle: 'Vim', toggleHint: 'Режимы и команды в манере vim; выключает :set novim', line: 'строка редактора',
+      modes: { normal: 'обычный', insert: 'вставка', visual: 'выделение', vline: 'выделение строк', cmdline: 'команда' },
+      oldest: 'отменять больше нечего', newest: 'возвращать больше нечего', noPattern: 'поиска ещё не было',
+      notFound: function (p) { return 'не найдено: ' + p; }, wrapped: 'поиск дошёл до края и продолжен с другой стороны',
+      noCommand: function (c) { return 'нет такой команды: ' + c; }, noOption: function (o) { return 'нет такой настройки: ' + o; },
+      badFlag: function (f) { return 'флаг не поддержан: ' + f + ' (есть g и i)'; },
+      quit: 'закрывать нечего: редактор — часть страницы', emptyReg: 'регистр пуст',
+      noClipboard: 'браузер не дал доступа к буферу обмена',
+      subs: function (n, lines) { return 'замен: ' + n + ', строк: ' + lines; },
+      yanked: function (n) { return 'скопировано строк: ' + n; }, noDiag: 'ошибок в тексте нет', noDef: 'объявление в тексте не найдено',
+      noDoc: 'описания нет: имя не объявлено в этом тексте', noCompl: 'дополнять нечем',
+      on: 'режим vim включён: Esc — обычный режим, i — вставка, :help — список команд', off: 'режим vim выключен',
+      notHere: function (c) { return ':' + c + ' в этом сетапе не работает'; }, noSuch: function (w) { return 'нет такого имени: ' + w; },
+      need: function (c, list) { return ':' + c + ' ждёт имя: ' + list; }, oneBuffer: 'в редакторе один текст; вкладки справа листают gt и :tab',
+      quickfix: 'Ошибки в тексте', quickfixHint: 'Enter — перейти к строке, Esc — вернуться в редактор'
+    },
     press: function (word) { return 'Нажмите «' + word + '» или Ctrl+Enter.'; },
     proved: 'Доказано для всех значений', examples: 'Проверено только на тестах', counter: 'Не выполняется: вот контрпример',
     unproved: 'Не доказано', error: 'Ошибка', errorAt: 'Ошибка в строке ', errors: function (n) { return 'Ошибок: ' + n; }, clean: 'Ошибок нет', partial: 'Проверено не всё',
@@ -700,7 +734,7 @@
     return out;
   }
   function problemMarks(list) {
-    return list.filter(function (p) { return p.line; }).map(function (p) { return { line: p.line, column: p.column, length: p.length || 0, kind: 'error' }; });
+    return list.filter(function (p) { return p.line; }).map(function (p) { return { line: p.line, column: p.column, length: p.length || 0, kind: 'error', text: p.text || '' }; });
   }
   /* Ненайденный модуль компилятор относит к первой строке файла. Место
      переносится на саму строку «использует «…»» с этим именем. */
@@ -1095,11 +1129,1148 @@
     return v;
   }
 
+  /* ── Модальный слой редактора (в манере vim) ────────────────────────────
+     Автомат с пятью режимами: обычный, вставка, выделение (знаки и строки),
+     командная строка. Он не знает ни документа, ни поля ввода: текст и курсор
+     читает и меняет через `host` (`text`, `cursor`, `select`, `replace`), а
+     всё, что умеет страница (проверка, запуск, сетапы, список ошибок),
+     получает таблицей `env`. Поэтому тот же автомат исполняет Node: рецепт
+     `playground:editor` гонит через него таблицу случаев
+     `scripts/site/playground-editor-cases.json`.
+
+     Клавиши обычного режима считаются по месту на клавиатуре: в русской
+     раскладке «в» — это `d`, «ш» — это `i`. Таблицы `VIM_US` и `VIM_RU` —
+     две раскладки одного и того же ряда кодов клавиш. Во вставке, в поиске,
+     после `f`, `t`, `r` знак берётся как набран.
+
+     Команды лежат в таблицах: движения — `M`, операторы — `OPS`, действия —
+     `A`, клавиши выделения — `V`, команды строки `:` — `EX`. Отмена своя:
+     снимок текста на каждую команду; каждая правка при этом идёт в поле ввода
+     одной вставкой, так что история браузера остаётся связной. */
+  var VIM_CODES = ('Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal ' +
+    'KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash ' +
+    'KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash').split(' ');
+  var VIM_US = ['`1234567890-=qwertyuiop[]\\asdfghjkl;\'zxcvbnm,./', '~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?'];
+  var VIM_RU = ['ё1234567890-=йцукенгшщзхъ\\фывапролджэячсмитьбю.', 'Ё!"№;%:?*()_+ЙЦУКЕНГШЩЗХЪ/ФЫВАПРОЛДЖЭЯЧСМИТЬБЮ,'];
+  var VIM_NAMED = { Escape: '<Esc>', Enter: '<CR>', Backspace: '<BS>', Tab: '<Tab>', Delete: '<Del>', ArrowLeft: '<Left>',
+    ArrowRight: '<Right>', ArrowUp: '<Up>', ArrowDown: '<Down>', Home: '<Home>', End: '<End>', PageUp: '<PageUp>',
+    PageDown: '<PageDown>', ' ': '<Space>' };
+  /* Событие клавиши → имя клавиши для таблиц (`k`) и знак как набран (`lit`). */
+  function vimKey(ev) {
+    var key = ev.key || '', lit = key.length === 1 ? key : null, k = VIM_NAMED[key] || null;
+    var i = VIM_CODES.indexOf(ev.code || ''), s, j;
+    /* AltGr и Option набирают знаки («, {, [): такая клавиша — знак, а не сочетание. */
+    var graph = !!(ev.getModifierState && ev.getModifierState('AltGraph')) || (!!ev.altKey && !ev.ctrlKey && lit !== null && !/[A-Za-z0-9 ]/.test(lit));
+    if (!k && lit === null) {
+      if (i < 0 || (key !== 'Process' && key !== 'Unidentified' && key !== 'Dead')) return null;
+      k = VIM_US[ev.shiftKey ? 1 : 0][i];
+    } else if (!k) {
+      k = lit;
+      if (graph) k = lit;
+      else if (i >= 0) { for (s = 0; s < 2; s++) if (lit === VIM_RU[s][i] && lit !== VIM_US[s][i]) k = VIM_US[s][i]; }
+      else if (/[а-яё]/i.test(lit)) { for (s = 0; s < 2; s++) { j = VIM_RU[s].indexOf(lit); if (j >= 0) k = VIM_US[s][j]; } }
+    }
+    if (k === '<Tab>' && ev.shiftKey) k = '<S-Tab>';
+    if (ev.ctrlKey && !graph) { k = '<C-' + (k.length === 1 ? k.toLowerCase() : k.slice(1, -1)) + '>'; lit = null; }
+    return { k: k, lit: lit, ctrl: !!ev.ctrlKey && !graph, shift: !!ev.shiftKey, plain: !ev.metaKey && (!ev.altKey || graph) };
+  }
+  /* Запись клавиш для таблицы случаев: `dw`, `<Esc>`, `<C-d>`; `<lt>` — знак «<».
+     С `ru` каждая клавиша приходит такой, какой её отдаёт русская раскладка. */
+  function vimKeys(spec, ru) {
+    var names = { Esc: 'Escape', CR: 'Enter', BS: 'Backspace', Tab: 'Tab', Del: 'Delete', Up: 'ArrowUp', Down: 'ArrowDown',
+      Left: 'ArrowLeft', Right: 'ArrowRight', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', Space: ' ', lt: '<' };
+    var re = /<(Esc|CR|BS|Tab|S-Tab|Del|Up|Down|Left|Right|Home|End|PageUp|PageDown|Space|lt|C-.)>|[\s\S]/gu, out = [], m;
+    while ((m = re.exec(spec))) {
+      var ev = { key: m[0], code: '', ctrlKey: false, shiftKey: false };
+      if (m[1] && m[1].slice(0, 2) === 'C-') { ev.key = m[1][2]; ev.ctrlKey = true; }
+      else if (m[1] === 'S-Tab') { ev.key = 'Tab'; ev.shiftKey = true; }
+      else if (m[1]) ev.key = names[m[1]];
+      if (ev.key.length === 1 && ev.key !== ' ') {
+        var found = false;
+        for (var s = 0; s < 2 && !found; s++) {
+          var i = VIM_US[s].indexOf(ev.key);
+          if (i >= 0) { found = true; ev.code = VIM_CODES[i]; ev.shiftKey = s === 1; if (ru) ev.key = VIM_RU[s][i]; }
+        }
+        for (s = 0; s < 2 && !found && ru; s++) {
+          i = VIM_RU[s].indexOf(ev.key);
+          if (i >= 0) { found = true; ev.code = VIM_CODES[i]; ev.shiftKey = s === 1; }
+        }
+      }
+      out.push(ev);
+    }
+    return out;
+  }
+
+  /* Имя под курсором: в ёлочках — имя целиком, иначе слово. */
+  var VIM_WORD = /[\p{L}\p{N}_]/u;
+  function nameAt(text, pos) {
+    var a = pos <= 0 ? 0 : text.lastIndexOf('\n', pos - 1) + 1, e = text.indexOf('\n', pos); if (e < 0) e = text.length;
+    var open = text.lastIndexOf('«', pos), close = text.indexOf('»', pos);
+    if (open >= a && close >= 0 && close < e && text.slice(open + 1, pos).indexOf('»') < 0) {
+      return { name: text.slice(open + 1, close), quoted: true, a: open, b: close + 1 };
+    }
+    var p = pos;
+    while (p < e && !VIM_WORD.test(text[p])) p++;
+    if (p >= e) return null;
+    var s = p; while (s > a && VIM_WORD.test(text[s - 1])) s--;
+    var t = p; while (t < e && VIM_WORD.test(text[t])) t++;
+    return { name: text.slice(s, t), quoted: false, a: s, b: t };
+  }
+  function reEscape(s) { return String(s).replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&'); }
+  /* Где имя объявлено. Языкового сервера в песочнице нет: объявление ищется в
+     самом тексте — по слову объявления перед именем в ёлочках, а для простого
+     слова по записи параметра (`имя:`), `пусть имя`, `для каждого имя`, `как имя`. */
+  var VIM_DECL = 'функция|тип|вариант|класс|интерфейс|метод|теорема|утверждение|монада|моноид|объект|категория|модуль|цикл|' +
+    'возврат|соединение|функтор|function|type|variant|class|interface|method|theorem|claim|monad|monoid|object|category|module|loop';
+  function definitionOf(text, pos) {
+    var w = nameAt(text, pos), m, re;
+    if (!w) return null;
+    if (w.quoted) {
+      re = new RegExp('(?:^|[\\s(])(?:' + VIM_DECL + ')\\s+«' + reEscape(w.name) + '»', 'u');
+      m = re.exec(text);
+      var at = m ? m.index + m[0].length - w.name.length - 2 : text.indexOf('«' + w.name + '»');
+      return at < 0 ? null : { pos: at, name: w.name, declared: !!m };
+    }
+    var n = reEscape(w.name), edge = '(?<![\\p{L}\\p{N}_])', best = null;
+    re = new RegExp('(?:' + edge + n + '(?=\\s*:(?!:))|(?:пусть|let|для каждого|for each|как|as)\\s+' + n + '(?![\\p{L}\\p{N}_]))', 'gu');
+    while ((m = re.exec(text))) {
+      var p = m.index + m[0].length - w.name.length;
+      if (best === null || p <= pos) best = p;
+      if (p > pos) break;
+    }
+    if (best === null) {
+      m = new RegExp(edge + n + '(?![\\p{L}\\p{N}_])', 'u').exec(text);
+      return m ? { pos: m.index, name: w.name, declared: false } : null;
+    }
+    return { pos: best, name: w.name, declared: true };
+  }
+  /* Короткое описание имени: строка объявления и её строки «принимает»,
+     «возвращает», «требует», «обеспечивает». */
+  function describeOf(text, pos) {
+    var d = definitionOf(text, pos);
+    if (!d || !d.declared) return '';
+    var lines = text.slice(d.pos <= 0 ? 0 : text.lastIndexOf('\n', d.pos - 1) + 1).split('\n'), out = [lines[0].trim()];
+    for (var j = 1; j < lines.length && out.length < 5; j++) {
+      if (!/^\s*(?:принимает|возвращает|требует|обеспечивает|accepts|returns|requires|ensures)(?=\s|$)/u.test(lines[j])) break;
+      out.push(lines[j].trim());
+    }
+    return out.join('; ');
+  }
+
+  function makeVim(host, env) {
+    env = env || {};
+    var regs = env.regs || {}, opt = env.opt || {}, W = (T && T.vim) || WORDS.ru.vim;
+    var S = { mode: 'normal', cur: 0, vs: 0, want: null, keep: false, pend: null, undo: [], redo: [], known: null, txn: null,
+      at: null, last: null, rec: null, find: null, search: null, hl: false, msg: '', cmd: null, hist: { ':': [], '/': [] },
+      ins: null, insWait: false, compl: null, replaying: false, lastVisual: null, sel: [0, 0] };
+    function text() { return host.text(); }
+    function kind(ch, big) { return ch === undefined || /\s/.test(ch) ? 0 : big || VIM_WORD.test(ch) ? 1 : 2; }
+    function bol(t, p) { return p <= 0 ? 0 : t.lastIndexOf('\n', p - 1) + 1; }
+    function eol(t, p) { var i = t.indexOf('\n', p); return i < 0 ? t.length : i; }
+    function lastCol(t, p) { return Math.max(bol(t, p), eol(t, p) - 1); }
+    function fnb(t, p) { var a = bol(t, p), e = eol(t, p); while (a < e && (t[a] === ' ' || t[a] === '\t')) a++; return a; }
+    function lineOf(t, p) { var n = 0; for (var i = t.indexOf('\n'); i >= 0 && i < p; i = t.indexOf('\n', i + 1)) n++; return n; }
+    function lineCount(t) { return lineOf(t, t.length + 1) + 1; }
+    function startOf(t, line) {
+      var p = 0;
+      for (var j = 0; j < line; j++) { var i = t.indexOf('\n', p); if (i < 0) break; p = i + 1; }
+      return p;
+    }
+    function clampN(t, p) { p = Math.max(0, Math.min(p, t.length)); return Math.min(p, lastCol(t, p)); }
+    function repeat(s, n) { var out = ''; while (n-- > 0) out += s; return out; }
+    function edit(from, to, s) {
+      if (from === to && s === '') return;
+      if (S.at === null || from < S.at) S.at = from;
+      host.replace(from, to, s);
+    }
+    /* Заменить текст целиком одной правкой: меняется только отличающаяся середина. */
+    function setText(target) {
+      var t = text(), pre = 0, m = Math.min(t.length, target.length), suf = 0;
+      while (pre < m && t[pre] === target[pre]) pre++;
+      while (suf < m - pre && t[t.length - 1 - suf] === target[target.length - 1 - suf]) suf++;
+      host.replace(pre, t.length - suf, target.slice(pre, target.length - suf));
+      return pre;
+    }
+
+    /* ── отмена ── */
+    function begin() { if (!S.txn) { S.txn = { text: text(), cur: S.cur }; S.at = null; } }
+    function commit() {
+      var x = S.txn; S.txn = null;
+      if (!x || text() === x.text) return;
+      S.undo.push({ text: x.text, cur: x.cur, at: S.at });
+      if (S.undo.length > 300) S.undo.shift();
+      S.redo = [];
+    }
+    function restore(from, to, n, none) {
+      while (n-- > 0) {
+        var e = from.pop();
+        if (!e) { S.msg = none; return; }
+        to.push({ text: text(), cur: S.cur, at: e.at });
+        var pre = setText(e.text);
+        S.cur = clampN(e.text, e.at === null || e.at === undefined ? pre : e.at);
+      }
+    }
+
+    /* ── движения ── */
+    function wordFwd(t, p, big) {
+      var n = t.length, k = kind(t[p], big);
+      if (p >= n) return n;
+      if (k !== 0) while (p < n && kind(t[p], big) === k) p++;
+      while (p < n && kind(t[p], big) === 0) {
+        if (t[p] === '\n' && t[p + 1] === '\n') return p + 1;
+        p++;
+      }
+      return p;
+    }
+    function wordBack(t, p, big) {
+      if (p <= 0) return 0;
+      p--;
+      while (p > 0 && kind(t[p], big) === 0) {
+        if (t[p] === '\n' && t[p - 1] === '\n') return p;
+        p--;
+      }
+      var k = kind(t[p], big);
+      while (p > 0 && kind(t[p - 1], big) === k) p--;
+      return p;
+    }
+    function wordEnd(t, p, big) {
+      var n = t.length;
+      p++;
+      while (p < n && kind(t[p], big) === 0) p++;
+      if (p >= n) return Math.max(0, n - 1);
+      var k = kind(t[p], big);
+      while (p + 1 < n && kind(t[p + 1], big) === k) p++;
+      return p;
+    }
+    function times(c, step) { var p = c.p; for (var j = 0; j < c.n; j++) p = step(c.t, p); return p === c.p ? null : p; }
+    function vert(c, d, soft) {
+      var line = lineOf(c.t, c.p), target = Math.max(0, Math.min(lineCount(c.t) - 1, line + d));
+      if (S.want === null) S.want = c.p - bol(c.t, c.p);
+      S.keep = true;
+      if (target === line) return soft ? c.p : null;
+      var a = startOf(c.t, target), e = eol(c.t, a);
+      return Math.min(a + Math.min(S.want, e - a), c.op ? e : Math.max(a, e - 1));
+    }
+    function lineFnb(c, d) {
+      var line = lineOf(c.t, c.p), target = line + d;
+      if (target < 0 || target > lineCount(c.t) - 1) return null;
+      return fnb(c.t, startOf(c.t, target));
+    }
+    function findCh(c, f) {
+      var a = bol(c.t, c.p), e = eol(c.t, c.p), i = c.p;
+      if (f.again && f.till) i += f.fwd ? 1 : -1;
+      for (var j = 0; j < c.n; j++) {
+        i = f.fwd ? c.t.indexOf(f.ch, i + 1) : (i < 1 ? -1 : c.t.lastIndexOf(f.ch, i - 1));
+        if (i < 0 || i >= e || i < a) return null;
+      }
+      return f.till ? i + (f.fwd ? -1 : 1) : i;
+    }
+    function findKey(fwd, till) {
+      return { arg: true, i: fwd, f: function (c) { S.find = { ch: c.ch, fwd: fwd, till: till }; return findCh(c, S.find); } };
+    }
+    function findAgain(same) {
+      return { dyn: true, f: function (c) {
+        if (!S.find) return null;
+        var f = { ch: S.find.ch, fwd: same ? S.find.fwd : !S.find.fwd, till: S.find.till, again: true };
+        c.incl = f.fwd;
+        return findCh(c, f);
+      } };
+    }
+    var PAIRS = '()[]{}«»';
+    function matchPair(t, p) {
+      var e = eol(t, p), i = p;
+      while (i < e && PAIRS.indexOf(t[i]) < 0) i++;
+      if (i >= e) return null;
+      var k = PAIRS.indexOf(t[i]), open = PAIRS[k & ~1], close = PAIRS[k | 1], fwd = !(k & 1), depth = 0;
+      for (var j = i; j >= 0 && j < t.length; j += fwd ? 1 : -1) {
+        if (t[j] === (fwd ? open : close)) depth++;
+        else if (t[j] === (fwd ? close : open) && --depth === 0) return j;
+      }
+      return null;
+    }
+    function paragraph(c, d) {
+      var lines = c.t.split('\n'), last = lines.length - 1, j = lineOf(c.t, c.p);
+      for (var k = 0; k < c.n; k++) {
+        while ((d > 0 ? j < last : j > 0) && lines[j] === '') j += d;
+        while ((d > 0 ? j < last : j > 0) && lines[j] !== '') j += d;
+      }
+      var a = startOf(c.t, j);
+      return d > 0 && j === last && lines[j] !== '' ? (c.op ? c.t.length : Math.max(a, c.t.length - 1)) : a;
+    }
+    function regexOf(pat) {
+      var flags = 'gmu' + (opt.ic ? 'i' : ''), edge = '[\\p{L}\\p{N}_]';
+      var js = pat.replace(/\\<|\\>/g, function (x) { return x === '\\<' ? '(?<!' + edge + ')' : '(?!' + edge + ')'; });
+      try { return new RegExp(js, flags); } catch (e) { return new RegExp(reEscape(pat), flags); }
+    }
+    function matchesOf(t, pat, cap) {
+      var re = regexOf(pat), out = [], m;
+      while (out.length < cap && (m = re.exec(t))) {
+        if (m[0] === '') { re.lastIndex++; continue; }
+        out.push([m.index, m.index + m[0].length]);
+      }
+      return out;
+    }
+    function searchFrom(t, p, dir, n) {
+      if (!S.search) { S.msg = W.noPattern; return null; }
+      var list = matchesOf(t, S.search.pat, 20000), j;
+      if (!list.length) { S.msg = W.notFound(S.search.pat); return null; }
+      while (n-- > 0) {
+        if (dir > 0) { for (j = 0; j < list.length && list[j][0] <= p; j++); if (j === list.length) { j = 0; S.msg = W.wrapped; } }
+        else { for (j = list.length - 1; j >= 0 && list[j][0] >= p; j--); if (j < 0) { j = list.length - 1; S.msg = W.wrapped; } }
+        p = list[j][0];
+      }
+      S.hl = true;
+      return p;
+    }
+    function searchWord(c, dir) {
+      var w = nameAt(c.t, c.p);
+      if (!w) return null;
+      if (w.quoted && !VIM_WORD.test(c.t[c.p] || '')) w = { name: w.name, a: w.a + 1 };
+      else if (w.quoted) w = (function () {
+        var s = c.p, e = c.p;
+        while (VIM_WORD.test(c.t[s - 1] || '')) s--;
+        while (VIM_WORD.test(c.t[e] || '')) e++;
+        return { name: c.t.slice(s, e), a: s };
+      })();
+      S.search = { pat: '\\<' + reEscape(w.name) + '\\>', dir: dir };
+      return searchFrom(c.t, w.a, dir, c.n);
+    }
+    function diagMove(c, dir) {
+      var list = ((env.diags && env.diags()) || []).map(function (d) {
+        var a = startOf(c.t, d.line - 1);
+        return { pos: Math.min(a + Math.max(0, (d.column || 1) - 1), eol(c.t, a)), text: d.text || '' };
+      }).sort(function (x, y) { return x.pos - y.pos; });
+      if (!list.length) { S.msg = W.noDiag; return null; }
+      var p = c.p, j = 0;
+      for (var k = 0; k < c.n; k++) {
+        if (dir > 0) { for (j = 0; j < list.length && list[j].pos <= p; j++); if (j === list.length) j = 0; }
+        else { for (j = list.length - 1; j >= 0 && list[j].pos >= p; j--); if (j < 0) j = list.length - 1; }
+        p = list[j].pos;
+      }
+      S.msg = (lineOf(c.t, p) + 1) + ': ' + list[j].text;
+      return p;
+    }
+    /* Движение: `f(c)` → новое место или null (движение не удалось). `i` — включает
+       знак под концом, `ln` — берёт строки целиком, `arg` — ждёт ещё один знак. */
+    var M = {
+      'h': { f: function (c) { var a = bol(c.t, c.p); return c.p === a ? null : Math.max(a, c.p - c.n); } },
+      'l': { f: function (c) { var lim = c.op ? eol(c.t, c.p) : lastCol(c.t, c.p); return c.p >= lim ? null : Math.min(lim, c.p + c.n); } },
+      'j': { ln: true, f: function (c) { return vert(c, c.n); } },
+      'k': { ln: true, f: function (c) { return vert(c, -c.n); } },
+      '0': { f: function (c) { return bol(c.t, c.p); } },
+      '^': { f: function (c) { return fnb(c.t, c.p); } },
+      '$': { i: true, f: function (c) {
+        var a = startOf(c.t, Math.min(lineCount(c.t) - 1, lineOf(c.t, c.p) + c.n - 1)), e = eol(c.t, a);
+        S.want = Infinity; S.keep = true;
+        return Math.max(a, e - 1);
+      } },
+      '|': { f: function (c) { var a = bol(c.t, c.p); return Math.min(a + c.n - 1, lastCol(c.t, c.p)); } },
+      '_': { ln: true, f: function (c) { return lineFnb(c, c.n - 1); } },
+      '+': { ln: true, f: function (c) { return lineFnb(c, c.n); } },
+      '-': { ln: true, f: function (c) { return lineFnb(c, -c.n); } },
+      'gg': { ln: true, f: function (c) { return fnb(c.t, startOf(c.t, c.has ? c.n - 1 : 0)); } },
+      'G': { ln: true, f: function (c) { return fnb(c.t, startOf(c.t, c.has ? c.n - 1 : lineCount(c.t) - 1)); } },
+      'w': { f: function (c) { return times(c, function (t, p) { return wordFwd(t, p, false); }); } },
+      'W': { f: function (c) { return times(c, function (t, p) { return wordFwd(t, p, true); }); } },
+      'b': { f: function (c) { return times(c, function (t, p) { return wordBack(t, p, false); }); } },
+      'B': { f: function (c) { return times(c, function (t, p) { return wordBack(t, p, true); }); } },
+      'e': { i: true, f: function (c) { return times(c, function (t, p) { return wordEnd(t, p, false); }); } },
+      'E': { i: true, f: function (c) { return times(c, function (t, p) { return wordEnd(t, p, true); }); } },
+      'f': findKey(true, false), 't': findKey(true, true), 'F': findKey(false, false), 'T': findKey(false, true),
+      ';': findAgain(true), ',': findAgain(false),
+      '%': { i: true, f: function (c) { return c.has ? null : matchPair(c.t, c.p); } },
+      '}': { f: function (c) { return paragraph(c, 1); } },
+      '{': { f: function (c) { return paragraph(c, -1); } },
+      '<C-d>': { ln: true, f: function (c) { return vert(c, c.has ? c.n : (env.page ? env.page() : 10), true); } },
+      '<C-u>': { ln: true, f: function (c) { return vert(c, -(c.has ? c.n : (env.page ? env.page() : 10)), true); } },
+      '<PageDown>': { ln: true, f: function (c) { return vert(c, 2 * c.n * (env.page ? env.page() : 10), true); } },
+      '<PageUp>': { ln: true, f: function (c) { return vert(c, -2 * c.n * (env.page ? env.page() : 10), true); } },
+      'n': { f: function (c) { return searchFrom(c.t, c.p, S.search ? S.search.dir : 1, c.n); } },
+      'N': { f: function (c) { return searchFrom(c.t, c.p, S.search ? -S.search.dir : -1, c.n); } },
+      '*': { f: function (c) { return searchWord(c, 1); } },
+      '#': { f: function (c) { return searchWord(c, -1); } },
+      ']d': { f: function (c) { return diagMove(c, 1); } },
+      '[d': { f: function (c) { return diagMove(c, -1); } },
+      'gd': { f: function (c) {
+        var d = null;
+        /* Старый браузер без просмотра назад в выражениях: объявление не найдено, а не сбой. */
+        try { d = env.define ? env.define(c.t, c.p) : definitionOf(c.t, c.p); } catch (e) { d = null; }
+        if (!d) { S.msg = W.noDef; return null; }
+        return d.pos;
+      } }
+    };
+    M['<Left>'] = M['<BS>'] = M.h; M['<Right>'] = M['<Space>'] = M.l; M['<Up>'] = M.k; M['<Down>'] = M.j;
+    M['<Home>'] = M['0']; M['<End>'] = M.$; M['<CR>'] = M['+'];
+
+    /* ── регистры ── */
+    function setReg(name, s, line, yank) {
+      if (name === '_') return;
+      var v = { text: s, line: !!line };
+      regs['"'] = v;
+      if (yank && !name) regs['0'] = v;
+      if (name === '+' || name === '*') { regs['+'] = v; if (host.clipWrite) host.clipWrite(s); }
+      else if (name && name !== '"') regs[name.toLowerCase()] = v;
+    }
+    function getReg(name) { return regs[name === '*' ? '+' : name || '"'] || null; }
+
+    /* ── операторы ── отрезок `r`: `a`…`b` (b не входит); у строчного отрезка
+       `a` — начало первой строки, `b` — конец последней. */
+    function mapCase(s, how) {
+      if (how === 'gu') return s.toLowerCase();
+      if (how === 'gU') return s.toUpperCase();
+      return Array.from(s).map(function (ch) { var up = ch.toUpperCase(); return ch === up ? ch.toLowerCase() : up; }).join('');
+    }
+    function operate(op, r, reg) {
+      var t = text(), a = r.a, b = r.b, body = t.slice(a, b), kept = r.line ? body + '\n' : body;
+      if (op === 'y') {
+        setReg(reg, kept, r.line, true);
+        if (!r.line) S.cur = a;
+        else if (lineOf(t, S.cur) !== lineOf(t, a)) S.cur = Math.min(a + (S.cur - bol(t, S.cur)), eol(t, a));
+        var count = body.split('\n').length;
+        if (r.line && count > 2) S.msg = W.yanked(count);
+      } else if (op === 'd') {
+        setReg(reg, kept, r.line, false);
+        if (!r.line) { edit(a, b, ''); S.cur = a; }
+        else {
+          if (b < t.length) edit(a, b + 1, ''); else edit(a > 0 ? a - 1 : a, b, '');
+          var t2 = text(); S.cur = fnb(t2, Math.min(a, t2.length));
+        }
+      } else if (op === 'c') {
+        setReg(reg, kept, r.line, false);
+        var ind = r.line ? /^[ \t]*/.exec(body)[0].length : 0;
+        edit(a + ind, b, ''); startInsert(a + ind, 1);
+      } else if (op === '>' || op === '<') {
+        var shifted = body.split('\n').map(function (l) { return op === '<' ? l.replace(/^(?: {1,2}|\t)/, '') : (l ? '  ' + l : l); }).join('\n');
+        if (shifted !== body) edit(a, b, shifted);
+        S.cur = fnb(text(), a);
+      } else {
+        var mapped = mapCase(body, op);
+        if (mapped !== body) edit(a, b, mapped);
+        S.cur = a;
+      }
+    }
+    var OPS = { 'd': 1, 'c': 1, 'y': 1, '>': 1, '<': 1, 'g~': 1, 'gu': 1, 'gU': 1 };
+    function rangeOf(m, key, p, q, t, incl) {
+      var a = Math.min(p, q), b = Math.max(p, q);
+      if (m.ln) return { a: bol(t, a), b: eol(t, b), line: true };
+      if (incl) { if (b < t.length && t[b] !== '\n') b++; return { a: a, b: b }; }
+      if (key === 'w' || key === 'W') {
+        /* Последнее слово строки: правка кончается на конце строки, а не на
+           первом слове следующей. */
+        var j = b; while (j > a && /\s/.test(t[j - 1])) j--;
+        var nl = t.indexOf('\n', j);
+        if (nl >= 0 && nl < b) b = nl;
+      } else if (b > a && b === bol(t, b) && b > 0 && t.slice(a, b).indexOf('\n') >= 0) {
+        b--;
+        if (a <= fnb(t, a)) return { a: bol(t, a), b: b, line: true };
+      }
+      return { a: a, b: b };
+    }
+    function linesRange(t, p, n) {
+      var last = startOf(t, Math.min(lineCount(t) - 1, lineOf(t, p) + n - 1));
+      return { a: bol(t, p), b: eol(t, last), line: true };
+    }
+
+    /* ── текстовые объекты ── */
+    var BRACKETS = { '(': '()', ')': '()', 'b': '()', '[': '[]', ']': '[]', '{': '{}', '}': '{}', 'B': '{}', '<': '<>', '>': '<>', '«': '«»', '»': '«»' };
+    function textObject(t, p, around, ch) {
+      var ls = bol(t, p), le = eol(t, p), a, b, j;
+      if (ch === 'w' || ch === 'W') {
+        var big = ch === 'W';
+        if (p >= le) return null;
+        var k = kind(t[p], big);
+        a = p; b = p + 1;
+        while (a > ls && kind(t[a - 1], big) === k) a--;
+        while (b < le && kind(t[b], big) === k) b++;
+        if (around && k === 0) { var k2 = kind(t[b], big); while (b < le && kind(t[b], big) === k2) b++; }
+        else if (around) {
+          var b2 = b; while (b2 < le && kind(t[b2], big) === 0) b2++;
+          if (b2 > b) b = b2; else while (a > ls && kind(t[a - 1], big) === 0) a--;
+        }
+        return { a: a, b: b };
+      }
+      if (ch === '"' || ch === '\'' || ch === '`') {
+        var marks = [];
+        for (j = ls; j < le; j++) { if (t[j] === '\\') j++; else if (t[j] === ch) marks.push(j); }
+        for (j = 0; j + 1 < marks.length; j += 2) {
+          if (marks[j + 1] < p) continue;
+          if (!around) return { a: marks[j] + 1, b: marks[j + 1] };
+          a = marks[j]; b = marks[j + 1] + 1;
+          if (t[b] === ' ') while (t[b] === ' ') b++; else while (a > ls && t[a - 1] === ' ') a--;
+          return { a: a, b: b };
+        }
+        return null;
+      }
+      if (BRACKETS[ch]) {
+        var open = BRACKETS[ch][0], close = BRACKETS[ch][1], depth = 0;
+        for (a = p; a >= 0; a--) {
+          if (t[a] === close && a !== p) depth++;
+          else if (t[a] === open) { if (depth === 0) break; depth--; }
+        }
+        if (a < 0) return null;
+        for (b = a + 1, depth = 0; b < t.length; b++) {
+          if (t[b] === open) depth++;
+          else if (t[b] === close) { if (depth === 0) break; depth--; }
+        }
+        if (b >= t.length) return null;
+        return around ? { a: a, b: b + 1 } : { a: a + 1, b: b };
+      }
+      if (ch === 'p') {
+        var lines = t.split('\n'), cur = lineOf(t, p), blank = lines[cur] === '', first = cur, last = cur;
+        while (first > 0 && (lines[first - 1] === '') === blank) first--;
+        while (last < lines.length - 1 && (lines[last + 1] === '') === blank) last++;
+        if (around) while (last < lines.length - 1 && (lines[last + 1] === '') !== blank) last++;
+        return { a: startOf(t, first), b: eol(t, startOf(t, last)), line: true };
+      }
+      return null;
+    }
+
+    /* ── вставка ── */
+    function startInsert(pos, count) {
+      S.cur = pos; S.mode = 'insert'; S.compl = null;
+      if (S.at === null || pos < S.at) S.at = pos;
+      S.ins = { at: pos, t0: text(), n: count || 1 };
+      if (S.replaying) {
+        var s = (S.last && S.last.insert) || '';
+        if (s) edit(pos, pos, s);
+        S.cur = pos + s.length;
+        endInsert();
+      }
+    }
+    function typedOf() {
+      var I = S.ins, t = text(), c = S.cur;
+      if (c >= I.at && t.length - I.t0.length === c - I.at && t.slice(0, I.at) === I.t0.slice(0, I.at) && t.slice(c) === I.t0.slice(I.at)) return t.slice(I.at, c);
+      var pre = 0, m = Math.min(t.length, I.t0.length), suf = 0;
+      while (pre < m && t[pre] === I.t0[pre]) pre++;
+      while (suf < m - pre && t[t.length - 1 - suf] === I.t0[I.t0.length - 1 - suf]) suf++;
+      return t.slice(pre, t.length - suf);
+    }
+    function endInsert() {
+      var I = S.ins, typed = typedOf();
+      if (I.n > 1 && typed) { var more = repeat(typed, I.n - 1); edit(S.cur, S.cur, more); S.cur += more.length; }
+      if (S.rec && !S.replaying) S.rec.insert = typed;
+      S.rec = null; S.ins = null; S.compl = null; S.insWait = false; S.mode = 'normal';
+      var t = text();
+      S.cur = Math.max(bol(t, S.cur), S.cur - 1);
+      commit();
+    }
+    /* Дополнение во вставке: внутри ёлочек — имена из текста, иначе слова текста
+       и слова языка. Повторное нажатие листает список по кругу. */
+    function complete(dir) {
+      var t = text(), c = S.compl, cur = S.cur;
+      if (!c || c.end !== cur || t.slice(c.start, c.end) !== c.list[c.i]) {
+        var a = bol(t, cur), head = t.slice(a, cur), q = head.lastIndexOf('«'), base, start, seen = {}, list = [], m, re;
+        function add(w) { if (w !== base && w.slice(0, base.length) === base && !seen[w]) { seen[w] = true; list.push(w); } }
+        if (q > head.lastIndexOf('»')) {
+          base = head.slice(q + 1); start = a + q + 1; re = /«([^»\n]+)»/gu;
+          while ((m = re.exec(t))) if (m.index + 1 !== start) add(m[1]);
+        } else {
+          m = /[\p{L}\p{N}_]+$/u.exec(head);
+          if (!m) { S.msg = W.noCompl; return; }
+          base = m[0]; start = cur - base.length; re = /[\p{L}\p{N}_]+/gu;
+          while ((m = re.exec(t))) if (m.index !== start) add(m[0]);
+          ((env.words && env.words()) || []).forEach(add);
+        }
+        if (!list.length) { S.msg = W.noCompl; return; }
+        c = S.compl = { start: start, end: cur, list: [base].concat(list), i: 0 };
+      }
+      c.i = (c.i + dir + c.list.length) % c.list.length;
+      edit(c.start, c.end, c.list[c.i]);
+      c.end = c.start + c.list[c.i].length; S.cur = c.end;
+      S.msg = c.list.slice(1).map(function (w, j) { return j + 1 === c.i ? '[' + w + ']' : w; }).join('  ');
+    }
+
+    /* ── выделение ── */
+    function isVisual() { return S.mode === 'visual' || S.mode === 'vline'; }
+    function vrange(forceLine) {
+      var t = text(), a = Math.min(S.vs, S.cur), b = Math.max(S.vs, S.cur);
+      if (S.mode === 'vline' || forceLine) return { a: bol(t, a), b: eol(t, b), line: true };
+      return { a: a, b: Math.min(t.length, b + 1) };
+    }
+    function leaveVisual() { if (isVisual()) { S.lastVisual = { mode: S.mode, vs: S.vs, cur: S.cur }; S.mode = 'normal'; } }
+
+    /* ── команда целиком: снимок для отмены и запись для повтора `.` ── */
+    function newPend() { return { reg: '', n1: '', n2: '', op: '', pre: '', wait: null, keys: [], count: '', visual: null }; }
+    function run(P, fn, norepeat) {
+      var rec = { keys: P.keys.slice(), count: P.count, reg: P.reg, visual: P.visual, insert: '' };
+      S.pend = null;
+      begin();
+      var t0 = S.txn.text;
+      fn();
+      if (!norepeat && !S.replaying && (text() !== t0 || S.mode === 'insert')) { S.last = rec; S.rec = S.mode === 'insert' ? rec : null; }
+      if (S.mode !== 'insert') commit();
+    }
+    function repeatLast(P) {
+      var L = S.last, t = text();
+      if (!L) return;
+      S.replaying = true;
+      try {
+        if (L.visual) {
+          S.mode = L.visual.mode; S.vs = S.cur;
+          if (L.visual.lines > 1 || L.visual.mode === 'vline') {
+            var a = startOf(t, Math.min(lineCount(t) - 1, lineOf(t, S.cur) + L.visual.lines - 1));
+            S.cur = Math.min(a + L.visual.col, Math.max(a, eol(t, a) - 1));
+          } else S.cur = Math.min(S.cur + L.visual.len - 1, lastCol(t, S.cur));
+        }
+        S.pend = newPend(); S.pend.n1 = P.count || L.count; S.pend.reg = L.reg;
+        L.keys.forEach(function (kk) { normalKey(kk[0], kk[1]); });
+      } finally { S.replaying = false; S.pend = null; if (isVisual()) S.mode = 'normal'; }
+    }
+
+    /* ── действия обычного режима ── */
+    function alias(op, key) { return function (P, n, has) { P.op = op; motionKey(P, key, n, has); }; }
+    function insertAt(where) { return function (P, n) { run(P, function () { var t = text(); startInsert(where(t, S.cur), n); }); }; }
+    function join(count) {
+      for (var j = 0; j < count; j++) {
+        var t = text(), e = eol(t, S.cur), q = e + 1;
+        if (e >= t.length) return;
+        while (t[q] === ' ' || t[q] === '\t') q++;
+        var bare = e === bol(t, e) || /\s/.test(t[e - 1]) || q >= t.length || t[q] === '\n' || t[q] === ')';
+        edit(e, q, bare ? '' : ' ');
+        S.cur = e;
+      }
+    }
+    function put(r, n, before) {
+      if (!r || !r.text) { S.msg = W.emptyReg; return; }
+      var t = text(), s = repeat(r.text, n), at;
+      if (r.line && before) { at = bol(t, S.cur); edit(at, at, s); S.cur = fnb(text(), at); }
+      else if (r.line) { at = eol(t, S.cur); edit(at, at, '\n' + s.replace(/\n$/, '')); S.cur = fnb(text(), at + 1); }
+      else {
+        at = before || eol(t, S.cur) === bol(t, S.cur) ? S.cur : S.cur + 1;
+        edit(at, at, s);
+        S.cur = s.indexOf('\n') >= 0 ? at : at + s.length - 1;
+      }
+    }
+    /* Регистр «+» — буфер обмена системы; браузер отдаёт его не сразу и не всегда. */
+    function withReg(name, then) {
+      if ((name === '+' || name === '*') && host.clipRead) {
+        var got = host.clipRead();
+        if (got && typeof got.then === 'function') {
+          got.then(function (s) {
+            regs['+'] = { text: String(s || ''), line: /\n$/.test(String(s || '')) };
+            then(regs['+']); flush();
+          }, function () { S.msg = W.noClipboard; flush(); });
+          return;
+        }
+        regs['+'] = { text: String(got || ''), line: /\n$/.test(String(got || '')) };
+      }
+      then(getReg(name));
+    }
+    function paste(before) {
+      return function (P, n) { S.pend = null; withReg(P.reg, function (r) { S.pend = null; run(P, function () { put(r, n, before); }); }); };
+    }
+    function openCmd(type, init) {
+      var ret = type === ':' ? 'normal' : S.mode;
+      if (type === ':') leaveVisual();
+      S.pend = null;
+      S.cmd = { type: type, text: init || '', h: -1, tab: null, ret: ret };
+      S.mode = 'cmdline';
+    }
+    var A = {
+      'x': alias('d', 'l'), '<Del>': alias('d', 'l'), 'X': alias('d', 'h'), 'D': alias('d', '$'), 'C': alias('c', '$'),
+      's': function (P, n, has) {
+        var t = text();
+        if (eol(t, S.cur) === bol(t, S.cur)) run(P, function () { startInsert(S.cur, 1); }); else alias('c', 'l')(P, n, has);
+      },
+      'S': function (P, n) { run(P, function () { operate('c', linesRange(text(), S.cur, n), P.reg); }); },
+      'Y': function (P, n) { run(P, function () { operate('y', linesRange(text(), S.cur, n), P.reg); }); },
+      'i': insertAt(function (t, p) { return p; }),
+      'a': insertAt(function (t, p) { return p < eol(t, p) ? p + 1 : p; }),
+      'I': insertAt(function (t, p) { return fnb(t, p); }),
+      'A': insertAt(function (t, p) { return eol(t, p); }),
+      'o': function (P) {
+        run(P, function () {
+          var t = text(), a = bol(t, S.cur), e = eol(t, S.cur), line = t.slice(a, e);
+          var ind = env.indent ? env.indent(line) : /^[ \t]*/.exec(line)[0];
+          edit(e, e, '\n' + ind); startInsert(e + 1 + ind.length, 1);
+        });
+      },
+      'O': function (P) {
+        run(P, function () {
+          var t = text(), a = bol(t, S.cur), ind = /^[ \t]*/.exec(t.slice(a, eol(t, a)))[0];
+          edit(a, a, ind + '\n'); startInsert(a + ind.length, 1);
+        });
+      },
+      'p': paste(false), 'P': paste(true),
+      'r': function (P, n) {
+        P.wait = function (k, lit) {
+          if (lit === null) { S.pend = null; return; }
+          run(P, function () {
+            var t = text(), e = eol(t, S.cur);
+            if (S.cur + n > e) return;
+            edit(S.cur, S.cur + n, lit === '\n' ? '\n' : repeat(lit, n));
+            S.cur += lit === '\n' ? 1 : n - 1;
+          });
+        };
+      },
+      'J': function (P, n) { run(P, function () { join(Math.max(n, 2) - 1); }); },
+      '~': function (P, n) {
+        run(P, function () {
+          var t = text(), e = eol(t, S.cur), b = Math.min(e, S.cur + n);
+          if (b > S.cur) edit(S.cur, b, mapCase(t.slice(S.cur, b), 'g~'));
+          S.cur = b;
+        });
+      },
+      'u': function (P, n) { S.pend = null; restore(S.undo, S.redo, n, W.oldest); },
+      '<C-z>': function (P, n) { S.pend = null; restore(S.undo, S.redo, n, W.oldest); },
+      '<C-r>': function (P, n) { S.pend = null; restore(S.redo, S.undo, n, W.newest); },
+      '<C-y>': function (P, n) { S.pend = null; restore(S.redo, S.undo, n, W.newest); },
+      '.': function (P) { S.pend = null; repeatLast(P); },
+      'v': function () { S.pend = null; S.mode = 'visual'; S.vs = S.cur; },
+      'V': function () { S.pend = null; S.mode = 'vline'; S.vs = S.cur; },
+      'gv': function () {
+        var L = S.lastVisual, t = text(); S.pend = null;
+        if (L) { S.mode = L.mode; S.vs = Math.min(L.vs, t.length); S.cur = Math.min(L.cur, t.length); }
+      },
+      ':': function (P, n, has) { openCmd(':', has ? (n === 1 ? '.' : '.,.+' + (n - 1)) : ''); },
+      '/': function () { openCmd('/'); },
+      '?': function () { openCmd('?'); },
+      'K': function () {
+        S.pend = null;
+        try { S.msg = (env.describe ? env.describe(text(), S.cur) : describeOf(text(), S.cur)) || W.noDoc; } catch (e) { S.msg = W.noDoc; }
+      },
+      'gt': function () { S.pend = null; if (env.tab) env.tab(1); },
+      'gT': function () { S.pend = null; if (env.tab) env.tab(-1); },
+      'zz': function () { S.pend = null; if (env.scroll) env.scroll('center'); },
+      'zt': function () { S.pend = null; if (env.scroll) env.scroll('top'); },
+      'zb': function () { S.pend = null; if (env.scroll) env.scroll('bottom'); }
+    };
+
+    /* ── клавиши выделения ── оператор берёт выделенное; заглавные — строки целиком. */
+    var V = { 'd': 'd', 'x': 'd', '<Del>': 'd', 'y': 'y', 'c': 'c', 's': 'c', '>': '>', '<': '<', '~': 'g~', 'u': 'gu', 'U': 'gU',
+      'g~': 'g~', 'gu': 'gu', 'gU': 'gU', 'D': 'd', 'X': 'd', 'Y': 'y', 'C': 'c', 'S': 'c', 'R': 'c' };
+    function visualInfo(r) {
+      var t = text(), last = Math.max(r.a, r.b - 1);
+      return { mode: r.line ? 'vline' : 'visual', lines: lineOf(t, r.line ? r.b : last) - lineOf(t, r.a) + 1, len: r.b - r.a, col: last - bol(t, last) };
+    }
+    function visualKey(P, key, n, has) {
+      var r, t = text();
+      if (V[key]) {
+        r = vrange('DXYCSR'.indexOf(key) >= 0);
+        P.visual = visualInfo(r); leaveVisual(); S.cur = r.a;
+        run(P, function () { operate(V[key], r, P.reg); if (V[key] === 'y') S.cur = r.a; });
+      } else if (key === 'J') {
+        r = vrange(true); P.visual = visualInfo(r); leaveVisual(); S.cur = r.a;
+        run(P, function () { join(Math.max(P.visual.lines, 2) - 1); });
+      } else if (key === 'p' || key === 'P') {
+        r = vrange(false); P.visual = visualInfo(r); leaveVisual(); S.pend = null;
+        withReg(P.reg, function (g) {
+          if (!g || !g.text) { S.msg = W.emptyReg; return; }
+          run(P, function () {
+            var old = text().slice(r.a, r.b), body = g.text.replace(/\n$/, '');
+            edit(r.a, r.b, !g.line || r.line ? (g.line ? body : g.text) : '\n' + body + '\n');
+            regs['"'] = { text: r.line ? old + '\n' : old, line: !!r.line };
+            S.cur = g.line ? (r.line ? r.a : r.a + 1) : r.a + (body.indexOf('\n') < 0 ? Math.max(0, body.length - 1) : 0);
+          });
+        });
+      } else if (key === 'r') {
+        P.wait = function (k, lit) {
+          if (lit === null) { S.pend = null; return; }
+          r = vrange(false); P.visual = visualInfo(r); leaveVisual(); S.cur = r.a;
+          run(P, function () { edit(r.a, r.b, text().slice(r.a, r.b).replace(/[^\n]/gu, lit)); S.cur = r.a; });
+        };
+      } else if (key === 'o') { var x = S.vs; S.vs = S.cur; S.cur = x; S.pend = null; }
+      else if (key === 'v' || key === 'V') {
+        var want = key === 'v' ? 'visual' : 'vline';
+        if (S.mode === want) leaveVisual(); else S.mode = want;
+        S.pend = null;
+      } else if (key === ':') openCmd(':', '\'<,\'>');
+      else if (key === '/' || key === '?') openCmd(key);
+      else if (M[key]) motionKey(P, key, n, has);
+      else S.pend = null;
+      return t;
+    }
+
+    function motionKey(P, key, n, has) {
+      var m = M[key];
+      function go(ch) {
+        var t = text(), p = S.cur, c = { t: t, p: p, n: n, has: has, ch: ch, op: P.op, incl: !!m.i };
+        S.keep = false;
+        var q = m.f(c);
+        if (q === null || q === undefined) { S.pend = null; return; }
+        if (!S.keep) S.want = null;
+        if (!P.op) { S.cur = isVisual() ? Math.max(0, Math.min(q, t.length)) : q; S.pend = null; return; }
+        var incl = c.incl, mk = m;
+        if (P.op === 'c' && (key === 'w' || key === 'W') && kind(t[p], key === 'W') !== 0) {
+          /* `cw` на слове меняет до конца слова, пробел после него остаётся. */
+          var big = key === 'W', e = p;
+          for (var j = 0; j < n; j++) {
+            if (j > 0) e = wordEnd(t, e, big);
+            else while (e + 1 < t.length && kind(t[e + 1], big) === kind(t[e], big)) e++;
+          }
+          q = e; incl = true; mk = { };
+        }
+        run(P, function () { operate(P.op, rangeOf(mk, mk === m ? key : '', p, q, t, incl), P.reg); });
+      }
+      if (!m.arg) { go(null); return; }
+      P.wait = function (k, lit) { if (lit === null) { S.pend = null; return; } go(lit); };
+    }
+    function objectKey(P, around, ch) {
+      var t = text(), r = textObject(t, S.cur, around, ch);
+      if (!r) { S.pend = null; return; }
+      if (P.op) { run(P, function () { operate(P.op, r, P.reg); }); return; }
+      if (r.b > r.a || r.line) {
+        S.mode = r.line ? 'vline' : 'visual'; S.vs = r.a; S.cur = r.line ? bol(t, r.b) : r.b - 1;
+      }
+      S.pend = null;
+    }
+    function normalKey(k, lit) {
+      var P = S.pend || (S.pend = newPend()), vis = isVisual();
+      if (P.wait) {
+        var w = P.wait; P.wait = null;
+        if (k === '<Esc>') { S.pend = null; return; }
+        if (!w.quiet) P.keys.push([k, lit]);
+        w(k, lit === null && k === '<CR>' ? '\n' : lit);
+        return;
+      }
+      if (k === '<Esc>') { S.pend = null; if (vis) leaveVisual(); return; }
+      if (!P.pre && k === '"') {
+        P.wait = function (kk) { if (kk.length === 1) P.reg = kk; else S.pend = null; };
+        P.wait.quiet = true;
+        return;
+      }
+      var slot = P.op ? 'n2' : 'n1';
+      if (!P.pre && (/^[1-9]$/.test(k) || (k === '0' && P[slot] !== ''))) { P[slot] += k; return; }
+      P.keys.push([k, lit]);
+      if (!P.pre && (k === 'g' || k === 'z' || k === ']' || k === '[')) { P.pre = k; return; }
+      var full = P.pre + k, n = Math.min(100000, (P.n1 ? +P.n1 : 1) * (P.n2 ? +P.n2 : 1)), has = !!(P.n1 || P.n2);
+      P.pre = ''; P.count = has ? String(n) : '';
+      if ((P.op || vis) && (full === 'i' || full === 'a')) {
+        P.wait = function (kk) { objectKey(P, full === 'a', kk); };
+        return;
+      }
+      if (P.op) {
+        if (full === P.op || (P.op.length === 2 && full === P.op[1])) run(P, function () { operate(P.op, linesRange(text(), S.cur, n), P.reg); });
+        else if (M[full]) motionKey(P, full, n, has);
+        else S.pend = null;
+      } else if (vis) visualKey(P, full, n, has);
+      else if (OPS[full]) P.op = full;
+      else if (M[full]) motionKey(P, full, n, has);
+      else if (A[full]) A[full](P, n, has);
+      else S.pend = null;
+    }
+
+    /* ── командная строка ── */
+    var RU_TO_US = {};
+    Array.from(VIM_RU[0] + VIM_RU[1]).forEach(function (ch, j) { if (/[а-яё]/i.test(ch)) RU_TO_US[ch] = (VIM_US[0] + VIM_US[1])[j]; });
+    function latin(s) { return Array.from(s).map(function (ch) { return RU_TO_US[ch] || ch; }).join(''); }
+    function lineAddress(s, t) {
+      /* адрес строки: число, `.`, `$`, `'<`, `'>`, со сдвигом `+N` или `-N` */
+      var m = /^(\d+|\.|\$|'<|'>)?([+-]\d*)?/.exec(s), base;
+      if (!m[0]) return null;
+      var L = S.lastVisual;
+      if (m[1] === undefined || m[1] === '.') base = lineOf(t, S.cur);
+      else if (m[1] === '$') base = lineCount(t) - 1;
+      else if (m[1] === '\'<') base = L ? lineOf(t, Math.min(L.vs, L.cur)) : lineOf(t, S.cur);
+      else if (m[1] === '\'>') base = L ? lineOf(t, Math.max(L.vs, L.cur)) : lineOf(t, S.cur);
+      else base = Number(m[1]) - 1;
+      if (m[2]) base += m[2].length === 1 ? (m[2] === '+' ? 1 : -1) : Number(m[2]);
+      return { line: Math.max(0, Math.min(lineCount(t) - 1, base)), rest: s.slice(m[0].length) };
+    }
+    function parseRange(s, t) {
+      if (s[0] === '%') return { a: 0, b: lineCount(t) - 1, rest: s.slice(1), given: true };
+      var first = lineAddress(s, t), cur = lineOf(t, S.cur);
+      if (!first) return { a: cur, b: cur, rest: s, given: false };
+      if (first.rest[0] !== ',') return { a: first.line, b: first.line, rest: first.rest, given: true };
+      var second = lineAddress(first.rest.slice(1), t) || { line: cur, rest: first.rest.slice(1) };
+      return { a: Math.min(first.line, second.line), b: Math.max(first.line, second.line), rest: second.rest, given: true };
+    }
+    function rangeLines(R) { var t = text(); return { a: startOf(t, R.a), b: eol(t, startOf(t, R.b)), line: true }; }
+    function substitute(R, spec) {
+      var d = spec[0], parts = [''], j;
+      for (j = 1; j < spec.length; j++) {
+        if (spec[j] === '\\' && j + 1 < spec.length) { parts[parts.length - 1] += spec[j + 1] === d ? d : '\\' + spec[j + 1]; j++; }
+        else if (spec[j] === d && parts.length < 3) parts.push('');
+        else parts[parts.length - 1] += spec[j];
+      }
+      var pat = parts[0] || (S.search && S.search.pat), flags = latin(parts[2] || '');
+      if (!pat) { S.msg = W.noPattern; return; }
+      if (/[^gi]/.test(flags)) { S.msg = W.badFlag(flags.replace(/[gi]/g, '')); return; }
+      /* Замена в записи vim: `&` — найденное целиком, `\1` — группа, `\n` — новая строка. */
+      var expand = function (groups) {
+        return (parts[1] || '').replace(/\\([\s\S])|&/g, function (x, e) {
+          if (x === '&') return groups[0];
+          return /[0-9]/.test(e) ? groups[Number(e)] || '' : e === 'n' || e === 'r' ? '\n' : e === 't' ? '\t' : e;
+        });
+      };
+      var keepIc = opt.ic; if (flags.indexOf('i') >= 0) opt.ic = true;
+      var re = regexOf(pat); opt.ic = keepIc;
+      var all = flags.indexOf('g') >= 0, t = text(), r = rangeLines(R), count = 0, hit = 0, lastAt = -1, at = r.a;
+      var out = t.slice(r.a, r.b).split('\n').map(function (line) {
+        var before = count, used = false;
+        var res = line.replace(re, function (m0) {
+          var groups = Array.prototype.slice.call(arguments), n = 0;
+          if (m0 === '' || (used && !all)) return m0;
+          while (typeof groups[n] !== 'number') n++;
+          used = true; count++;
+          return expand(groups.slice(0, n));
+        });
+        if (count > before) { hit++; lastAt = at; }
+        at += res.length + 1;
+        return res;
+      }).join('\n');
+      S.search = { pat: pat, dir: 1 }; S.hl = true;
+      if (!count) { S.msg = W.notFound(pat); return; }
+      edit(r.a, r.b, out);
+      S.cur = fnb(text(), lastAt);
+      S.msg = W.subs(count, hit);
+    }
+    var OPTIONS = { vim: 'vim', nu: 'nu', number: 'nu', rnu: 'rnu', relativenumber: 'rnu', ic: 'ic', ignorecase: 'ic', hls: 'hls', hlsearch: 'hls' };
+    function setOptions(args) {
+      if (!args.trim()) { S.msg = ['vim', 'nu', 'rnu', 'ic'].map(function (o) { return (opt[o] ? '' : 'no') + o; }).join('  '); return; }
+      args.trim().split(/\s+/).forEach(function (word) {
+        if (!OPTIONS[word.replace(/^no/, '')]) word = latin(word);
+        var off = /^no/.test(word) && !OPTIONS[word], name = OPTIONS[off ? word.slice(2) : word];
+        if (!name) { S.msg = W.noOption(word); return; }
+        if (name === 'hls') { S.hl = !off; return; }
+        opt[name] = !off;
+        if (env.option) env.option(name, !off);
+      });
+    }
+    /* Команды строки `:`. `names` — имя и принятые сокращения; `range` — команда
+       берёт строки; `edit` — меняет текст (нужен снимок для отмены). Команды
+       страницы (`:w`, `:check`, `:setup` …) приходят в `env.ex` той же записью. */
+    var EX = [
+      { names: ['set', 'se'], run: setOptions, complete: function (p) {
+        return ['vim', 'novim', 'nu', 'nonu', 'rnu', 'nornu', 'ic', 'noic', 'hls', 'nohls'].filter(function (o) { return o.indexOf(p) === 0; });
+      } },
+      { names: ['nohlsearch', 'noh'], run: function () { S.hl = false; } },
+      { names: ['quit', 'q', 'qa', 'q!', 'qa!', 'close', 'clo'], run: function () { S.msg = W.quit; } },
+      { names: ['delete', 'd'], range: true, edit: true, run: function (a, R) { operate('d', rangeLines(R), ''); } },
+      { names: ['yank', 'y'], range: true, run: function (a, R) { var at = S.cur; operate('y', rangeLines(R), ''); S.cur = at; } },
+      { names: ['>'], range: true, edit: true, run: function (a, R) { operate('>', rangeLines(R), ''); } },
+      { names: ['<'], range: true, edit: true, run: function (a, R) { operate('<', rangeLines(R), ''); } },
+      { names: ['undo', 'u'], run: function () { restore(S.undo, S.redo, 1, W.oldest); } },
+      { names: ['redo', 'red'], run: function () { restore(S.redo, S.undo, 1, W.newest); } },
+      { names: ['registers', 'reg', 'display', 'di'], run: function () {
+        S.msg = Object.keys(regs).sort().map(function (k) { return '"' + k + ' ' + regs[k].text.replace(/\n/g, '⏎').slice(0, 30); }).join('   ') || W.emptyReg;
+      } },
+      { names: ['cnext', 'cn'], run: function () { exMotion(']d'); } },
+      { names: ['cprevious', 'cp', 'cN', 'cNext'], run: function () { exMotion('[d'); } },
+      { names: ['copen', 'cope', 'cwindow', 'cw', 'clist', 'cl'], run: function () { if (env.quickfix) env.quickfix(true); } },
+      { names: ['cclose', 'ccl'], run: function () { if (env.quickfix) env.quickfix(false); } }
+    ];
+    Object.keys(env.ex || {}).forEach(function (name) {
+      var c = env.ex[name];
+      EX.push({ names: [name].concat(c.names || []), run: c.run, complete: c.complete, page: true });
+    });
+    function exMotion(key) { var P = newPend(); S.pend = P; motionKey(P, key, 1, false); S.pend = null; }
+    function exCommand(name) {
+      var j, k, hits = [];
+      for (j = 0; j < EX.length; j++) if (EX[j].names.indexOf(name) >= 0) return EX[j];
+      for (j = 0; j < EX.length; j++) if (EX[j].names[0].indexOf(name) === 0) hits.push(EX[j]);
+      if (hits.length === 1) return hits[0];
+      k = latin(name);
+      return k !== name ? exCommand(k) : null;
+    }
+    function ex(line) {
+      var t = text(), s = line.trim().replace(/^:+/, '');
+      if (!s) return;
+      var R = parseRange(s, t), rest = R.rest.trim(), m;
+      if (!rest) { if (R.given) { S.cur = fnb(t, startOf(t, R.b)); } return; }
+      if ((m = /^(?:s|ы)(?![\p{L}\p{N}\s])([\s\S]+)$/u.exec(rest))) { begin(); substitute(R, m[1]); commit(); return; }
+      m = /^([\p{L}]+!?|[<>&])\s*([\s\S]*)$/u.exec(rest);
+      var c = m && exCommand(m[1]);
+      if (!c) { S.msg = W.noCommand(rest); return; }
+      if (c.edit) begin();
+      var said = c.run(m[2].trim(), R);
+      if (c.edit) commit();
+      if (typeof said === 'string' && said) S.msg = said;
+    }
+    function tabComplete(dir) {
+      var C = S.cmd;
+      if (!C.tab) {
+        var sp = /^(\s*\S+\s+)([\s\S]*)$/.exec(C.text), list, head;
+        if (sp) {
+          var c = exCommand(sp[1].trim()), words = /^([\s\S]*\s)?(\S*)$/.exec(sp[2]);
+          head = sp[1] + (words[1] || '');
+          list = c && c.complete ? c.complete(words[2]) : [];
+        } else {
+          head = '';
+          list = EX.map(function (e) { return e.names[0]; }).filter(function (n) { return n.indexOf(C.text.trim()) === 0 && /^\p{L}/u.test(n); }).sort();
+        }
+        C.tab = { head: head, list: list, i: -1 };
+      }
+      if (!C.tab.list.length) { S.msg = W.noCompl; return; }
+      var tab = C.tab;
+      tab.i = (tab.i + dir + (tab.i < 0 && dir < 0 ? 1 : 0) + tab.list.length) % tab.list.length;
+      C.text = tab.head + tab.list[tab.i];
+      S.msg = tab.list.map(function (w, j) { return j === tab.i ? '[' + w + ']' : w; }).join('  ');
+    }
+    function closeCmd() { var C = S.cmd; S.cmd = null; S.mode = C.ret === 'cmdline' ? 'normal' : C.ret; return C; }
+    function cmdKey(k, lit) {
+      var C = S.cmd, H = S.hist[C.type === ':' ? ':' : '/'];
+      if (S.insWait) {
+        S.insWait = false;
+        var g = k.length === 1 ? getReg(k) : null;
+        if (g) C.text += g.text.replace(/\n[\s\S]*$/, '');
+        return true;
+      }
+      if (k === '<Esc>' || k === '<C-c>' || k === '<C-[>') { closeCmd(); return true; }
+      if (k === '<CR>') {
+        closeCmd();
+        if (C.text && H[H.length - 1] !== C.text) H.push(C.text);
+        if (C.type === ':') ex(C.text);
+        else {
+          if (C.text) S.search = { pat: C.text, dir: C.type === '/' ? 1 : -1 };
+          else if (S.search) S.search.dir = C.type === '/' ? 1 : -1;
+          var p = searchFrom(text(), S.cur, C.type === '/' ? 1 : -1, 1);
+          if (p !== null) S.cur = p;
+        }
+        return true;
+      }
+      if (k === '<BS>') { if (!C.text) closeCmd(); else C.text = Array.from(C.text).slice(0, -1).join(''); C.tab = null; return true; }
+      if (k === '<Tab>' || k === '<S-Tab>') { if (C.type === ':') tabComplete(k === '<Tab>' ? 1 : -1); return true; }
+      if (k === '<Up>' || k === '<Down>') {
+        C.h = Math.max(-1, Math.min(H.length - 1, C.h + (k === '<Up>' ? 1 : -1)));
+        C.text = C.h < 0 ? '' : H[H.length - 1 - C.h]; C.tab = null;
+        return true;
+      }
+      if (k === '<C-u>') { C.text = ''; C.tab = null; return true; }
+      if (k === '<C-r>') { S.insWait = true; return true; }
+      if (lit !== null) { C.text += lit; C.tab = null; return true; }
+      return k.slice(0, 3) !== '<C-';
+    }
+
+    /* ── вход: одна клавиша ── возвращает true (клавиша взята), false (пусть её
+       обработает поле ввода) или 'skip' (взята, но действие браузера остаётся). */
+    var CTRL = { '<C-d>': 1, '<C-u>': 1, '<C-r>': 1, '<C-z>': 1, '<C-y>': 1 };
+    function flush() {
+      var t = text();
+      if (S.mode === 'normal') { S.cur = clampN(t, S.cur); S.sel = [S.cur, S.cur]; host.select(S.cur, S.cur, false); }
+      else if (isVisual()) {
+        S.cur = Math.max(0, Math.min(S.cur, t.length)); S.vs = Math.max(0, Math.min(S.vs, t.length));
+        var r = vrange(false);
+        S.sel = [r.a, r.line ? Math.min(t.length, r.b + 1) : r.b];
+        host.select(S.sel[0], S.sel[1], S.cur < S.vs);
+      } else if (S.mode === 'insert') { S.sel = [S.cur, S.cur]; host.select(S.cur, S.cur, false); }
+      S.known = t;
+      if (env.changed) env.changed();
+    }
+    function key(ev) {
+      var K = vimKey(ev);
+      if (S.mode === 'insert') {
+        if (ev.isComposing || ev.keyCode === 229 || !K) return false;
+        if (S.insWait) {
+          S.insWait = false; S.cur = host.cursor();
+          var g = K.k.length === 1 ? getReg(K.k) : null;
+          if (g) { edit(S.cur, S.cur, g.text); S.cur += g.text.length; }
+          flush(); return true;
+        }
+        if (!K.plain) return false;
+        if (K.k === '<Esc>' || K.k === '<C-[>') { S.msg = ''; S.cur = host.cursor(); endInsert(); flush(); return true; }
+        if (K.k === '<C-n>' || K.k === '<C-p>' || K.k === '<C-Space>') { S.msg = ''; S.cur = host.cursor(); complete(K.k === '<C-p>' ? -1 : 1); flush(); return true; }
+        if (K.k === '<C-r>') { S.insWait = true; return true; }
+        S.compl = null;
+        return false;
+      }
+      if (!K || !K.plain) return false;
+      if (K.k === '<C-[>') K = { k: '<Esc>', lit: null, ctrl: false };
+      if (S.mode === 'cmdline') {
+        S.msg = '';
+        if (!cmdKey(K.k, K.lit)) return false;
+        flush(); return true;
+      }
+      var waiting = S.pend && (S.pend.wait || S.pend.op || S.pend.pre || S.pend.n1 || S.pend.reg);
+      if (K.ctrl && !CTRL[K.k] && !waiting) return false;
+      if ((K.k === '<Tab>' || K.k === '<S-Tab>') && !waiting) return 'skip';
+      var t = text();
+      if (S.known !== null && t !== S.known && !S.txn) { S.undo.push({ text: S.known, cur: S.cur, at: null }); S.redo = []; }
+      if (S.mode === 'normal') S.cur = clampN(t, host.cursor());
+      S.msg = '';
+      if (K.shift && (K.k === '<C-z>')) K.k = '<C-y>';
+      normalKey(K.k, K.lit);
+      flush();
+      return true;
+    }
+    function pending() {
+      var P = S.pend;
+      return P ? (P.reg ? '"' + P.reg : '') + P.n1 + P.op + P.n2 + P.pre : '';
+    }
+    return {
+      key: key,
+      mode: function () { return S.mode; },
+      status: function () { return { mode: S.mode, pending: pending(), cmd: S.cmd ? S.cmd.type + S.cmd.text : null, msg: S.msg }; },
+      /* Что дорисовать поверх текста: курсор-блок, найденное поиском, строка курсора. */
+      overlay: function () {
+        var t = text(), pat = S.cmd && S.cmd.type !== ':' ? S.cmd.text : S.hl && S.search ? S.search.pat : '';
+        var cur = S.mode === 'insert' ? host.cursor() : S.mode === 'normal' && !S.txn ? clampN(t, host.cursor()) : Math.min(S.cur, t.length);
+        return { mode: S.mode, cursor: S.mode === 'insert' ? null : cur, line: lineOf(t, cur) + 1, column: cur - bol(t, cur) + 1,
+          hits: pat ? matchesOf(t, pat, 2000) : [] };
+      },
+      expected: function () { return S.sel; },
+      reg: function (name) { return getReg(name); },
+      /* Текст заменён страницей (другой сетап, пример): история и режим начинаются заново. */
+      reset: function () {
+        S.undo = []; S.redo = []; S.known = null; S.txn = null; S.pend = null; S.cmd = null; S.ins = null; S.rec = null;
+        S.compl = null; S.insWait = false; S.mode = 'normal'; S.msg = ''; S.cur = clampN(text(), host.cursor());
+      },
+      /* Мышь выделила текст или поставила курсор: режим следует за ней. */
+      select: function (a, b, back) {
+        if (S.mode === 'insert' || S.mode === 'cmdline') return;
+        S.pend = null;
+        if (a === b) { leaveVisual(); S.cur = a; S.sel = [a, b]; }
+        else { S.mode = 'visual'; S.vs = back ? b - 1 : a; S.cur = back ? a : b - 1; S.sel = [a, b]; }
+      },
+      insert: function () { if (S.mode === 'normal') { S.pend = newPend(); A.i(S.pend, 1); flush(); } },
+      escape: function () {
+        if (S.mode === 'insert') { S.cur = host.cursor(); endInsert(); }
+        else if (S.mode === 'cmdline') closeCmd();
+        else { S.pend = null; leaveVisual(); }
+        flush();
+      },
+      /* Чужая правка, которую режим не разрешал (набор через IME в обычном режиме): вернуть текст. */
+      revert: function () { if (S.known !== null && S.mode !== 'insert' && text() !== S.known) { setText(S.known); flush(); } },
+      typed: function (s) { if (S.cmd) { S.cmd.text += String(s).replace(/\n[\s\S]*$/, ''); S.cmd.tab = null; } },
+      ex: function (line) { S.msg = ''; if (S.mode === 'normal') S.cur = clampN(text(), host.cursor()); ex(line); flush(); }
+    };
+  }
+
+  /* Стенд для таблицы случаев: поле ввода заменено записью `{ t, s, e }`,
+     команды страницы — списком `calls`. Клавишу, которую автомат не взял во
+     вставке, стенд набирает сам, как это сделал бы браузер. */
+  function vimRun(c) {
+    var st = { t: c.text, s: c.cursor, e: c.cursor, back: false }, calls = [], clip = { text: c.clip || '' };
+    var host = {
+      text: function () { return st.t; },
+      cursor: function () { return st.back ? st.s : st.e; },
+      select: function (a, b, back) { st.s = a; st.e = b; st.back = !!back; },
+      replace: function (from, to, s) { st.t = st.t.slice(0, from) + s + st.t.slice(to); st.s = st.e = from + s.length; st.back = false; },
+      clipWrite: function (s) { clip.text = s; },
+      clipRead: function () { return clip.text; }
+    };
+    var ex = {};
+    ['w', 'check', 'proof', 'run', 'emit', 'test', 'setup', 'example', 'tab', 'help'].forEach(function (name) {
+      ex[name] = { names: name === 'w' ? ['write', 'wq'] : [], run: function (a) { calls.push(name + (a ? ' ' + a : '')); return name === 'w' ? 'saved' : ''; },
+        complete: function (p) { return (c.names || ['first', 'proof', 'tests']).filter(function (n) { return n.indexOf(p) === 0; }); } };
+    });
+    var opt = { vim: true, nu: true, rnu: false, ic: false };
+    Object.keys(c.opt || {}).forEach(function (k) { opt[k] = c.opt[k]; });
+    var vim = makeVim(host, { ex: ex, opt: opt, regs: {}, diags: function () { return c.diags || []; }, page: function () { return 2; },
+      words: function () { return ['функция', 'возвращает', 'принимает']; },
+      option: function (k, v) { calls.push('set ' + k + '=' + v); }, quickfix: function (on) { calls.push('quickfix ' + on); },
+      tab: function (d) { calls.push('tab ' + d); }, scroll: function (k) { calls.push('scroll ' + k); } });
+    (c.events || vimKeys(c.keys, !!c.ru)).forEach(function (ev) {
+      if (ev.altGraph) ev.getModifierState = function (name) { return name === 'AltGraph'; };
+      if (vim.key(ev) !== false || vim.mode() !== 'insert' || ev.ctrlKey) return;
+      var a = Math.min(st.s, st.e), b = Math.max(st.s, st.e), ins = ev.key.length === 1 ? ev.key : ev.key === 'Enter' ? '\n' : null;
+      if (ins === null && ev.key === 'Backspace') { if (a === b && a > 0) a--; ins = ''; }
+      if (ins === null && ev.key === 'ArrowLeft') { st.s = st.e = Math.max(0, a - 1); return; }
+      if (ins === null && ev.key === 'ArrowRight') { st.s = st.e = Math.min(st.t.length, b + 1); return; }
+      if (ins !== null) host.replace(a, b, ins);
+    });
+    var status = vim.status(), o = vim.overlay();
+    return { text: st.t, cursor: o.cursor === null ? host.cursor() : o.cursor, selection: [st.s, st.e], mode: status.mode, msg: status.msg,
+      cmd: status.cmd, pending: status.pending, calls: calls, clip: clip.text, hits: o.hits.length,
+      reg: function (name) { var r = vim.reg(name); return r ? r.text : ''; } };
+  }
+
   var PAGE = {
     starters: STARTERS, setups: SETUPS, setupOf: setupOf, setupText: setupText, starterOf: starterOf, words: WORDS, useWords: useWords,
     addressFields: addressFields, guessKind: guessKind, planOf: planOf, present: present, summarize: summarize, proofRows: proofRows,
     testRows: testRows, problemsOf: problemsOf, callOf: callOf, wordAt: wordAt, libraryHint: libraryHint, usesLibrary: usesLibrary,
-    firstFunction: firstFunction, argueView: argueView, mdBlocks: mdBlocks, proseExample: PROSE_EXAMPLE, proseExamples: PROSE_EXAMPLES
+    firstFunction: firstFunction, argueView: argueView, mdBlocks: mdBlocks, proseExample: PROSE_EXAMPLE, proseExamples: PROSE_EXAMPLES,
+    vim: { make: makeVim, key: vimKey, keys: vimKeys, run: vimRun, definitionOf: definitionOf, describeOf: describeOf, nameAt: nameAt }
   };
   if (typeof globalThis !== 'undefined') { globalThis.флангЗаготовки = STARTERS; globalThis.флангСтраница = PAGE; }
   if (typeof document === 'undefined') return;
@@ -1302,20 +2473,23 @@
     return out;
   }
   /* Раскрашенные строки. `deco.bad` — номера строк, отмеченных целиком;
-     `deco.ranges` — по номеру строки отрезок столбцов, подчёркнутый волной. */
+     `deco.ranges` — по номеру строки отрезок столбцов, подчёркнутый волной;
+     `deco.over` — по номеру строки список `[от, до, класс]` (найденное поиском,
+     курсор-блок); `deco.eol` — класс курсора, стоящего за концом строки. */
   function linesHtml(segs, deco) {
-    var bad = deco && deco.bad, ranges = (deco && deco.ranges) || {};
+    var bad = deco && deco.bad, ranges = (deco && deco.ranges) || {}, over = (deco && deco.over) || {}, eolCursor = (deco && deco.eol) || {};
     var lines = [[]], cols = [0];
     function put(text, cls) {
-      var j = lines.length - 1, start = cols[j], r = ranges[j + 1], pieces = [[text, false]];
-      var a = r ? Math.max(r[0], start) : 0, b = r ? Math.min(r[1], start + text.length) : 0;
-      if (r && a < b) pieces = [[text.slice(0, a - start), false], [text.slice(a - start, b - start), true], [text.slice(b - start), false]];
-      pieces.forEach(function (p) {
-        if (!p[0]) return;
-        var c = (cls ? cls : '') + (p[1] ? (cls ? ' ' : '') + 'pg-squiggle' : '');
-        lines[j].push(c ? '<span class="' + c + '">' + esc(p[0]) + '</span>' : esc(p[0]));
-      });
-      cols[j] = start + text.length;
+      var j = lines.length - 1, start = cols[j], end = start + text.length, list = (over[j + 1] || []).slice(), cuts = [start, end];
+      if (ranges[j + 1]) list.push([ranges[j + 1][0], ranges[j + 1][1], 'pg-squiggle']);
+      list.forEach(function (r) { [r[0], r[1]].forEach(function (x) { if (x > start && x < end && cuts.indexOf(x) < 0) cuts.push(x); }); });
+      cuts.sort(function (x, y) { return x - y; });
+      for (var k = 0; k + 1 < cuts.length; k++) {
+        var a = cuts[k], b = cuts[k + 1], c = cls || '';
+        list.forEach(function (r) { if (r[0] <= a && b <= r[1] && r[0] < r[1]) c += (c ? ' ' : '') + r[2]; });
+        lines[j].push(c ? '<span class="' + c + '">' + esc(text.slice(a - start, b - start)) + '</span>' : esc(text.slice(a - start, b - start)));
+      }
+      cols[j] = end;
     }
     segs.forEach(function (s) {
       s[0].split('\n').forEach(function (part, j) {
@@ -1324,7 +2498,8 @@
       });
     });
     return lines.map(function (parts, j) {
-      return '<span class="pg-line' + (bad && bad.has(j + 1) ? ' pg-line-bad' : '') + '">' + (parts.join('') || ' ') + '</span>';
+      var tail = eolCursor[j + 1] ? '<span class="' + eolCursor[j + 1] + '"> </span>' : '';
+      return '<span class="pg-line' + (bad && bad.has(j + 1) ? ' pg-line-bad' : '') + '">' + (parts.join('') + tail || ' ') + '</span>';
     }).join('');
   }
   /* Подсветка рассуждения и формулы. Какой текст в редакторе, решает не эта
@@ -1559,7 +2734,12 @@
      Шов для настоящего редактора: остальной код знает редактор только по
      этому набору — `root`, `input.value`, `set`, `mark`, `goTo`, `onEdit`,
      `lang`, `repaint`. Замена поля ввода на CodeMirror — новая `makeEditor`
-     с теми же шестью именами. */
+     с теми же именами.
+
+     Модальный слой (`attachVim` ниже) садится на четыре необязательных крюка:
+     `keys(ev)` — клавиша раньше самого редактора; `overlay()` — что дорисовать
+     поверх текста; `numberOf(j)` — подпись строки в столбце номеров;
+     `edit(text, from, to)` — правка без умных замен. Без них редактор тот же. */
   var OPENER = /^\s*(?:(?:тотальная\s+)?функция|пример|разбор|случай|цикл|класс|интерфейс|тип|метод|утверждение|теорема|монада|моноид|объект|категория\s+«)/u;
   function makeEditor(lang, label, onRun, smart) {
     var box = el('div', 'pg-editor');
@@ -1571,20 +2751,38 @@
     box.appendChild(gutter); box.appendChild(paintLayer); box.appendChild(area);
     var ed = { root: box, input: area, marks: [], lang: lang };
     function deco() {
-      var bad = new Set(), ranges = {}, lines = null;
+      var bad = new Set(), ranges = {}, lines = null, over = {}, eol = {};
       ed.marks.forEach(function (m) {
         if (!m.line) return;
         if (!m.column) { bad.add(m.line); return; }
         lines = lines || area.value.split('\n');
         if (!ranges[m.line]) ranges[m.line] = m.length ? [m.column - 1, m.column - 1 + m.length] : wordAt(lines[m.line - 1], m.column);
       });
-      return { bad: bad, ranges: ranges };
+      var o = ed.overlay ? ed.overlay() : null;
+      if (o && (o.hits.length || o.cursor !== null)) {
+        /* Места в тексте → номер строки и столбцы: найденное поиском и курсор-блок. */
+        var starts = [0], v = area.value, j, n = 0;
+        for (j = v.indexOf('\n'); j >= 0; j = v.indexOf('\n', j + 1)) starts.push(j + 1);
+        var place = function (a, b, cls) {
+          while (n + 1 < starts.length && starts[n + 1] <= a) n++;
+          for (var k = n; k < starts.length && starts[k] < b; k++) {
+            var end = k + 1 < starts.length ? starts[k + 1] - 1 : v.length;
+            (over[k + 1] = over[k + 1] || []).push([Math.max(a, starts[k]) - starts[k], Math.min(b, end) - starts[k], cls]);
+          }
+        };
+        o.hits.forEach(function (h) { place(h[0], h[1], 'pg-hit'); });
+        if (o.cursor !== null) {
+          n = 0;
+          if (o.cursor >= v.length || v[o.cursor] === '\n') eol[o.line] = 'pg-cursor'; else place(o.cursor, o.cursor + 1, 'pg-cursor');
+        }
+      }
+      return { bad: bad, ranges: ranges, over: over, eol: eol };
     }
     ed.repaint = function () {
       var marked = new Set(ed.marks.map(function (m) { return m.line; }));
       paintLayer.innerHTML = codeHtml(area.value, ed.lang, deco()) + '<span class="pg-line"> </span>';
       var count = area.value.split('\n').length, html = '';
-      for (var j = 1; j <= count; j++) html += '<span class="pg-num' + (marked.has(j) ? ' pg-num-bad' : '') + '">' + j + '</span>';
+      for (var j = 1; j <= count; j++) html += '<span class="pg-num' + (marked.has(j) ? ' pg-num-bad' : '') + '">' + (ed.numberOf ? ed.numberOf(j) : j) + '</span>';
       gutter.innerHTML = html + '<span class="pg-num"> </span>';
       ed.sync();
     };
@@ -1612,6 +2810,14 @@
       if (caret !== undefined) area.setSelectionRange(caret, caret);
     }
     ed.insert = insert;
+    /* Правка от модального слоя: та же вставка с историей, но без умных замен
+       (`<<` → «») — текст ложится как дан. */
+    ed.edit = function (text, from, to) {
+      if (from === to && text === '') return;
+      fixing = true;
+      try { insert(text, from, to); } finally { fixing = false; }
+      ed.marks = []; if (ed.onEdit) ed.onEdit();
+    };
     function lineStart(pos) { return area.value.lastIndexOf('\n', pos - 1) + 1; }
     function indentBlock(s, e, out) {
       var from = lineStart(s), to = area.value.indexOf('\n', Math.max(e - 1, s)); if (to < 0) to = area.value.length;
@@ -1642,6 +2848,7 @@
     area.addEventListener('keydown', function (ev) {
       var s = area.selectionStart, e = area.selectionEnd, v = area.value;
       if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); onRun(); return; }
+      if (ed.keys && ed.keys(ev)) return;
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
       if (ev.key === 'Tab') {
         ev.preventDefault();
@@ -1748,6 +2955,293 @@
     }
   }
   [fnInput, argsInput].forEach(function (field) { field.addEventListener('input', saveDraft); });
+
+  /* ── модальный слой на странице ─────────────────────────────────────────
+     `attachVim` сажает автомат `makeVim` на редактор через его крюки (`keys`,
+     `overlay`, `numberOf`, `edit`). Под редактором — строка редактора: режим,
+     командная строка или сообщение, набранные клавиши, место курсора и
+     выключатель. Настройки (`vim`, `nu`, `rnu`, `ic`) лежат в хранилище
+     браузера под ключом `flang-playground-editor`; по умолчанию режим выключен. */
+  var EDITOR = 'flang-playground-editor';
+  var editorOpt = { vim: false, nu: true, rnu: false, ic: false };
+  try {
+    var keptOpt = JSON.parse(store.get(EDITOR) || '{}') || {};
+    Object.keys(editorOpt).forEach(function (k) { if (typeof keptOpt[k] === 'boolean') editorOpt[k] = keptOpt[k]; });
+  } catch (e) { /* настройки по умолчанию */ }
+  /* Где нет ни мыши, ни тачпада, нет обычно и клавиатуры: выключатель спрятан. */
+  var touchOnly = !!(window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches);
+  if (touchOnly) editorOpt.vim = false;
+  var vimRegs = {}, vimEditors = [];
+  var modeLine = el('div', 'pg-modeline');
+  var modeBadge = el('span', 'pg-mode'); modeBadge.setAttribute('aria-live', 'polite');
+  var cmdLine = el('span', 'pg-cmdline'); cmdLine.setAttribute('role', 'status'); cmdLine.setAttribute('aria-label', T.vim.line);
+  var keysNote = el('span', 'pg-keys'); keysNote.setAttribute('aria-hidden', 'true');
+  var posNote = el('span', 'pg-pos');
+  var vimToggle = el('button', 'pg-tool pg-vim-toggle', T.vim.toggle); vimToggle.type = 'button'; vimToggle.title = T.vim.toggleHint;
+  vimToggle.hidden = touchOnly;
+  [modeBadge, cmdLine, keysNote, posNote, vimToggle].forEach(function (n) { modeLine.appendChild(n); });
+  var quickfix = el('div', 'pg-quickfix'); quickfix.hidden = true;
+  quickfix.setAttribute('role', 'region'); quickfix.setAttribute('aria-label', T.vim.quickfix);
+  left.insertBefore(quickfix, statusBar); left.insertBefore(modeLine, statusBar);
+
+  function diagsOf(ed) {
+    return ed.marks.filter(function (m) { return m.line; })
+      .map(function (m) { return { line: m.line, column: m.column || 1, text: m.text || '' }; })
+      .sort(function (a, b) { return a.line - b.line || a.column - b.column; });
+  }
+  /* Список ошибок под редактором: Enter на строке списка ставит курсор на место ошибки. */
+  function fillQuickfix() {
+    var ed = editorOf(current), list = diagsOf(ed), ul = el('ul', 'pg-quickfix-list');
+    quickfix.textContent = '';
+    quickfix.appendChild(el('p', 'pg-quickfix-head', T.vim.quickfix + ' · ' + (list.length ? T.vim.quickfixHint : T.vim.noDiag)));
+    list.forEach(function (d) {
+      var li = el('li'), bt = el('button', 'pg-quickfix-item'); bt.type = 'button';
+      bt.appendChild(el('span', 'pg-quickfix-place', d.line + ':' + d.column));
+      bt.appendChild(el('span', null, d.text));
+      bt.addEventListener('click', function () { ed.goTo(d.line, d.column); });
+      li.appendChild(bt); ul.appendChild(li);
+    });
+    quickfix.appendChild(ul);
+    return ul.querySelector('button');
+  }
+  function showQuickfix(on) {
+    quickfix.hidden = !on;
+    var first = on ? fillQuickfix() : null;
+    if (first) first.focus(); else editorOf(current).input.focus();
+  }
+  quickfix.addEventListener('keydown', function (ev) {
+    var items = Array.prototype.slice.call(quickfix.querySelectorAll('button')), now = items.indexOf(document.activeElement);
+    var step = ev.key === 'ArrowDown' || ev.key === 'j' || ev.key === 'о' ? 1 : ev.key === 'ArrowUp' || ev.key === 'k' || ev.key === 'л' ? -1 : 0;
+    if (ev.key === 'Escape') { ev.preventDefault(); showQuickfix(false); }
+    else if (step && items.length) { ev.preventDefault(); items[Math.max(0, Math.min(items.length - 1, now + step))].focus(); }
+  });
+
+  function shownTabs() { return VIEWS.filter(function (k) { return !tabButtons[k].hidden; }); }
+  function nextTab(dir) {
+    var keys = shownTabs(), now = keys.indexOf(root.getAttribute('data-tab'));
+    if (keys.length) showTab(keys[(now + dir + keys.length) % keys.length]);
+  }
+  function starting(list) { return function (p) { return list().filter(function (w) { return w.indexOf(p) === 0; }); }; }
+  function exampleKeys() {
+    var keys = examples.filter(function (ex) { return ex.starter; }).map(function (ex) { return ex.starter; });
+    return current.key === 'prose' ? PROSE_EXAMPLES.map(function (ex) { return ex.key; }) : keys;
+  }
+  function focusEditor() { editorOf(current).input.focus(); }
+  /* Команды строки `:`, которые делают то же, что кнопки страницы. */
+  var pageEx = {
+    w: { names: ['write', 'wa', 'wq', 'x', 'update', 'up'], run: function () { saveDraft(); return draftNote.textContent; } },
+    check: { run: function () { doAction(current.lang || current.enter === 'argue' ? current.enter : 'check', false); return ''; } },
+    proof: { run: function () {
+      if (current.lang || current.enter === 'argue') return T.vim.notHere('proof');
+      doCheck(false).then(function () { showTab('result'); });
+      return '';
+    } },
+    test: { run: function () { if (current.lang) return T.vim.notHere('test'); doTest(false); return ''; } },
+    run: { run: function (a) {
+      if (current.lang) return T.vim.notHere('run');
+      var cut = a.indexOf('{'), name = (cut < 0 ? a : a.slice(0, cut)).trim().replace(/^«|»$/g, '');
+      if (name) { fnInput.value = name; fnInput.removeAttribute('data-auto'); }
+      if (cut >= 0) { argsInput.value = a.slice(cut).trim(); argsInput.removeAttribute('data-auto'); }
+      if (a) saveDraft();
+      doRun(false, false);
+      return '';
+    }, complete: starting(function () { return ownNames(input.value); }) },
+    emit: { run: function (a) {
+      if (current.lang) return T.vim.notHere('emit');
+      if (a && !TARGETS.some(function (t) { return t.target === a; })) return T.vim.noSuch(a);
+      if (a) emitState.target = a;
+      doAction('emit', false); showTab('emit');
+      return '';
+    }, complete: starting(function () { return TARGETS.map(function (t) { return t.target; }); }) },
+    setup: { run: function (a) {
+      if (!a) return T.vim.need('setup', SETUPS.map(function (s) { return s.key; }).join(' '));
+      if (!setupOf(a)) return T.vim.noSuch(a);
+      openSetup(a, {}); focusEditor();
+      return '';
+    }, complete: starting(function () { return SETUPS.map(function (s) { return s.key; }); }) },
+    example: { run: function (a) {
+      var keys = exampleKeys(), j;
+      if (!a) return T.vim.need('example', keys.join(' '));
+      if (keys.indexOf(a) < 0) return T.vim.noSuch(a);
+      if (current.key === 'prose') {
+        setText(PROSE_EXAMPLES.filter(function (ex) { return ex.key === a; })[0].text); saveDraft(); argueState.reset();
+      } else {
+        for (j = 0; j < examples.length && examples[j].starter !== a; j++);
+        chooseExample(j);
+      }
+      focusEditor();
+      return '';
+    }, complete: starting(exampleKeys) },
+    tab: { run: function (a) {
+      if (!a) return T.vim.need('tab', shownTabs().join(' '));
+      if (shownTabs().indexOf(a) < 0) return T.vim.noSuch(a);
+      showTab(a);
+      return '';
+    }, complete: starting(shownTabs) },
+    help: { names: ['h'], run: function () {
+      var h = Array.prototype.filter.call(document.querySelectorAll('main h2'), function (x) { return x.textContent.trim() === T.vim.section; })[0];
+      if (h) { h.tabIndex = -1; h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); }
+      return '';
+    } },
+    edit: { names: ['e', 'buffer', 'b', 'buffers', 'ls', 'bnext', 'bn', 'bprevious', 'bp'], run: function () { return T.vim.oneBuffer; } }
+  };
+  function applyOptions(announce) {
+    root.setAttribute('data-vim', editorOpt.vim ? 'on' : 'off');
+    vimToggle.setAttribute('aria-pressed', editorOpt.vim ? 'true' : 'false');
+    vimEditors.forEach(function (x) {
+      x.ed.root.setAttribute('data-nu', editorOpt.nu || editorOpt.rnu ? 'on' : 'off');
+      if (announce) x.vim.reset();
+      x.refresh();
+    });
+    if (announce) cmdLine.textContent = editorOpt.vim ? T.vim.on : T.vim.off;
+  }
+  function setOption(name, value) {
+    if (name === 'vim' && touchOnly) value = false;
+    editorOpt[name] = !!value;
+    store.set(EDITOR, JSON.stringify(editorOpt));
+    applyOptions(name === 'vim');
+  }
+  vimToggle.addEventListener('click', function () { setOption('vim', !editorOpt.vim); focusEditor(); });
+
+  function attachVim(ed) {
+    var area = ed.input, box = ed.root, busy = false, charWidth = 0, frame = 0, cursorLine = 1;
+    var host = {
+      text: function () { return area.value; },
+      cursor: function () { return area.selectionDirection === 'backward' ? area.selectionStart : area.selectionEnd; },
+      select: function (a, b, back) { area.setSelectionRange(a, b, back ? 'backward' : 'forward'); },
+      replace: function (from, to, s) { busy = true; try { ed.edit(s, from, to); } finally { busy = false; } },
+      clipWrite: function (s) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).catch(function () {}); },
+      clipRead: function () {
+        return navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : Promise.reject(new Error('clipboard'));
+      }
+    };
+    function metrics() {
+      var cs = getComputedStyle(area);
+      return { line: parseFloat(cs.lineHeight) || 18, top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0,
+        left: parseFloat(cs.paddingLeft) || 0, right: parseFloat(cs.paddingRight) || 0 };
+    }
+    function place() {
+      var v = area.value, p = Math.min(host.cursor(), v.length), a = p <= 0 ? 0 : v.lastIndexOf('\n', p - 1) + 1;
+      return { line: v.slice(0, a).split('\n').length - 1, column: p - a };
+    }
+    /* Курсор всегда на виду: поле ввода само прокручивается только при наборе. */
+    function reveal() {
+      var at = place(), m = metrics(), top = m.top + at.line * m.line, room = area.clientHeight;
+      if (top - m.line < area.scrollTop) area.scrollTop = Math.max(0, top - m.line - m.top);
+      else if (top + 2 * m.line > area.scrollTop + room) area.scrollTop = top + 2 * m.line - room;
+      if (!charWidth) {
+        var probe = el('span', null, 'xxxxxxxxxxxxxxxxxxxx'); probe.style.cssText = 'position:absolute;visibility:hidden';
+        box.querySelector('.pg-paint').appendChild(probe);
+        charWidth = probe.getBoundingClientRect().width / 20 || 8;
+        probe.remove();
+      }
+      var x = at.column * charWidth, wide = area.clientWidth - m.left - m.right;
+      if (x < area.scrollLeft) area.scrollLeft = Math.max(0, x - 4 * charWidth);
+      else if (x + 2 * charWidth > area.scrollLeft + wide) area.scrollLeft = x + 6 * charWidth - wide;
+      ed.sync();
+    }
+    function scrollTo(where) {
+      var m = metrics(), top = m.top + place().line * m.line, room = area.clientHeight;
+      area.scrollTop = Math.max(0, where === 'top' ? top - m.top : where === 'bottom' ? top + m.line + m.bottom - room : top + m.line / 2 - room / 2);
+      ed.sync();
+    }
+    var vim = makeVim(host, { regs: vimRegs, opt: editorOpt, ex: pageEx, diags: function () { return diagsOf(ed); },
+      indent: function (line) { var pad = /^[ \t]*/.exec(line)[0]; return ed === main && ed.lang === 'flang' && OPENER.test(line) ? pad + '  ' : pad; },
+      words: function () { return ed.lang === 'flang' ? LEXICON : []; },
+      page: function () { return Math.max(1, Math.floor(area.clientHeight / metrics().line / 2)); },
+      option: setOption, quickfix: showQuickfix, tab: nextTab, scroll: scrollTo, changed: null });
+    function status() {
+      if (editorOf(current) !== ed) return;
+      var on = editorOpt.vim, st = vim.status(), at = place(), mode = on ? T.vim.modes[st.mode] : '';
+      var under = diagsOf(ed).filter(function (d) { return d.line === at.line + 1 && d.text; })[0];
+      var say = on && st.cmd !== null ? st.cmd + (st.msg ? '    ' + st.msg : '') : (on && st.msg) || (under ? under.line + ': ' + under.text : '');
+      box.setAttribute('data-mode', on ? st.mode : 'off');
+      if (modeBadge.textContent !== mode) modeBadge.textContent = mode;
+      modeBadge.hidden = !on;
+      modeBadge.setAttribute('data-mode', st.mode);
+      keysNote.textContent = on ? st.pending : '';
+      posNote.textContent = (at.line + 1) + ':' + (at.column + 1);
+      if (cmdLine.textContent !== say) cmdLine.textContent = say;
+      cmdLine.classList.toggle('pg-cmdline-typing', on && st.cmd !== null);
+    }
+    function refresh() { ed.repaint(); status(); }
+    function after() { refresh(); if (vim.mode() !== 'cmdline') reveal(); }
+    ed.vim = vim;
+    ed.overlay = function () {
+      cursorLine = place().line + 1;
+      if (!editorOpt.vim) return null;
+      var o = vim.overlay();
+      if (document.activeElement !== area) o.cursor = null;
+      return o;
+    };
+    ed.numberOf = function (j) {
+      if (!editorOpt.rnu) return editorOpt.nu ? j : '';
+      return j === cursorLine ? (editorOpt.nu ? j : 0) : Math.abs(j - cursorLine);
+    };
+    ed.keys = function (ev) {
+      if (!editorOpt.vim) return false;
+      var taken = vim.key(ev);
+      if (taken === true) ev.preventDefault();
+      if (taken !== false) after();
+      return taken !== false;
+    };
+    var set0 = ed.set, goTo0 = ed.goTo, mark0 = ed.mark;
+    ed.set = function (text) {
+      set0(text);
+      if (editorOpt.vim) area.setSelectionRange(0, 0);
+      vim.reset(); refresh();
+    };
+    ed.goTo = function (line, column) {
+      goTo0(line, column);
+      if (editorOpt.vim) { vim.select(area.selectionStart, area.selectionStart, false); refresh(); }
+    };
+    ed.mark = function (list) {
+      mark0(list); status();
+      if (!quickfix.hidden && editorOf(current) === ed) fillQuickfix();
+    };
+    /* В обычном режиме и в выделении набор текста закрыт: клавиши идут командам.
+       Текст, пришедший без клавиши (экранная клавиатура, IME), в командной строке
+       дописывается к команде. Отмена из меню браузера исполняется своей историей. */
+    area.addEventListener('beforeinput', function (ev) {
+      if (!editorOpt.vim || busy || vim.mode() === 'insert') return;
+      if (ev.inputType === 'historyUndo' || ev.inputType === 'historyRedo') {
+        ev.preventDefault(); vim.ex(ev.inputType === 'historyUndo' ? 'undo' : 'redo'); after();
+      } else if (/^(?:insertText|insertLineBreak|insertParagraph|deleteContent)/.test(ev.inputType)) {
+        ev.preventDefault();
+        if (vim.mode() === 'cmdline' && ev.inputType === 'insertText' && ev.data) { vim.typed(ev.data); status(); ed.repaint(); }
+      }
+    });
+    area.addEventListener('compositionend', function (ev) {
+      if (!editorOpt.vim || vim.mode() === 'insert') return;
+      vim.revert();
+      if (vim.mode() === 'cmdline' && ev.data) vim.typed(ev.data);
+      after();
+    });
+    area.addEventListener('paste', function (ev) {
+      if (!editorOpt.vim || vim.mode() !== 'cmdline') return;
+      ev.preventDefault(); vim.typed((ev.clipboardData && ev.clipboardData.getData('text')) || ''); status();
+    });
+    /* Мышь и стрелки двигают курсор мимо автомата: режим и строка редактора следуют за ними. */
+    function onSelection() {
+      if (document.activeElement !== area) return;
+      var mode = vim.mode(), want = vim.expected(), s = area.selectionStart, e = area.selectionEnd;
+      if (editorOpt.vim && !busy && mode !== 'insert' && mode !== 'cmdline' && (s !== want[0] || e !== want[1])) {
+        vim.select(s, e, area.selectionDirection === 'backward'); refresh();
+        return;
+      }
+      if (editorOpt.rnu && place().line + 1 !== cursorLine) ed.repaint();
+      status();
+    }
+    function selectionSoon() { cancelAnimationFrame(frame); frame = requestAnimationFrame(onSelection); }
+    document.addEventListener('selectionchange', selectionSoon);
+    ['mouseup', 'keyup'].forEach(function (name) { area.addEventListener(name, selectionSoon); });
+    ['focus', 'blur'].forEach(function (name) { area.addEventListener(name, function () { if (editorOpt.vim) refresh(); else status(); }); });
+    vimEditors.push({ ed: ed, vim: vim, refresh: refresh });
+    box.setAttribute('data-nu', editorOpt.nu || editorOpt.rnu ? 'on' : 'off');
+    return vim;
+  }
+  attachVim(main);
+  applyOptions(false);
 
   /* ── редактор ───────────────────────────────────────────────────────────── */
   function repaint() { main.repaint(); }
@@ -2342,6 +3836,7 @@
     ed.onEdit = function () { saveDraft(); };
     editors.appendChild(ed.root);
     foreignState.editor = ed;
+    attachVim(ed); applyOptions(false);
     var note = el('p', 'pg-hint');
     var out = el('div', 'pg-foreign-out');
     FOREIGN.forEach(function (f) {
@@ -3044,6 +4539,7 @@
   }
   function fromHash() {
     var f = addressFields(location.hash);
+    if (f.vim !== undefined) setOption('vim', !/^(?:0|off|no)$/.test(f.vim));
     return textFromFields(f).then(function (t) {
       var plan = planOf(f, t);
       if (!plan) return false;

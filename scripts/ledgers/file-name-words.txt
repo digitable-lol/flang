@@ -332,7 +332,9 @@ conduct
 config
 conflict
 conflicts
+conjunct
 conjunction
+conjuncts
 connect
 connection
 consistency
@@ -455,6 +457,7 @@ died
 dies
 diff
 difference
+differences
 different
 differently
 digest
@@ -551,6 +554,7 @@ equals
 errand
 escapes
 estimate
+evaluate
 evaluator
 even
 event
@@ -634,6 +638,7 @@ filter
 finalizer
 find
 finds
+fine
 fingerprint
 finite2
 fires
@@ -796,6 +801,7 @@ hypothesis
 idempotency
 identical
 identically
+identities
 identity
 ieee
 if
@@ -829,6 +835,7 @@ inside
 install
 installed
 installs
+instances
 instantiated
 instead
 instrument
@@ -1372,6 +1379,7 @@ questions
 quiescence
 quote
 quotes
+quotient
 r2
 r6
 raises
@@ -1706,6 +1714,7 @@ stub
 stubs
 studies
 style
+sub
 subdirectory
 subgoal
 subgraph
@@ -1792,6 +1801,7 @@ that
 the
 their
 them
+then
 theorem
 theorems
 theory

@@ -2475,9 +2475,9 @@ bd078128fae3ea5d62303059552df59a|1|×|×|×|0|flang/proof/checker/tests/families
 1abc2995696335c499713375b925493a|1|×|×|×|0|flang/proof/checker/tests/families/call-leaf-tail/quotient-under-the-ceiling.flang
 c90b9e909ba47d2ce45f3a8d175af7f3|1|×|×|×|0|flang/proof/checker/tests/families/call-leaf-tail/remainder-leaf.flang
 71405e3b1dc63156e6c6e6147b44e608|1|×|×|×|0|flang/proof/checker/tests/families/call-leaf-tail/whole-call.flang
-1535ef3b0876fbfd8e93c104cbb6169c|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/conjunct-after-or.flang
+d43873d4d3d369fcd8042c898712187f|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/conjunct-after-or.flang
 5b8bc2db6663ae104502a1220b335d8d|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/conjunct-before-or.flang
-ecd8fb63ffb455d347afe633c07de59b|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/conjunct-between-ors.flang
+77ae34a4397a93e94cabb30670f28f03|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/conjunct-in-the-middle.flang
 e28d8822d672bfb4342f342331b5eaa4|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/conjunct-under-not.flang
 ff250243265d8fea1ac93f0bf89b8385|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/conjunct-with-bracketed-or.flang
 9c2f7a231743a55dfdce96acac862c99|1|×|×|×|0|flang/proof/checker/tests/families/conjunct-under-or/two-conjuncts.flang
@@ -2530,7 +2530,7 @@ e34e711c4b28a468c8699fdc6ba96524|1|×|×|×|0|flang/proof/checker/tests/families
 9a6193da16d868e850d9c6eba66603b4|1|×|×|×|0|flang/proof/checker/tests/families/unfold-whole-body/case-line-after-let.flang
 d270372aaef61ca4f0a69455ec0218a7|1|×|×|×|0|flang/proof/checker/tests/families/unfold-whole-body/inner-choice.flang
 85331c7b0c6c858cd2cdf103c86ffce1|1|×|×|×|0|flang/proof/checker/tests/families/unfold-whole-body/line-after-let.flang
-9b94d23a1620dea13c324a4e2f908f07|1|×|×|×|0|flang/proof/checker/tests/families/unfold-whole-body/line-after-two-lets.flang
+9b94d23a1620dea13c324a4e2f908f07|1|×|×|×|0|flang/proof/checker/tests/families/unfold-whole-body/line-after-two-bindings.flang
 174a51c3a8336644222fcd8648be77a5|1|×|×|×|0|flang/proof/checker/tests/families/unfold-whole-body/single-line-body.flang
 243a5af6d9ef73f11f1ea44c2693c846|1|×|×|×|0|flang/proof/checker/tests/families/unfold-whole-body/whole-choice.flang
 e853856fba42de49018b60643ea2e9ad|2|×|×|×|0|flang/proof/checker/tests/families/fact-call-types/call-in-the-goal.flang

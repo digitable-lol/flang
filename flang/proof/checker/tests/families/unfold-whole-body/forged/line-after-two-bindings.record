@@ -1,5 +1,5 @@
 запись доказательства 1
-исходник flang/proof/checker/tests/families/unfold-whole-body/line-after-two-lets.flang
+исходник flang/proof/checker/tests/families/unfold-whole-body/line-after-two-bindings.flang
 строк 13
 знаков 247
 отпечаток 197113404 354192559

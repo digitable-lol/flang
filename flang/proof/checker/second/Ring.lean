@@ -69,7 +69,7 @@ def «печатьМногочлена» (p : «Многочлен») : String :
     определению, а не новое правило. -/
 def «развернутьЛистКольца» (s : «Исх») (t : String) : Option String :=
   let f := «ёлочка» t 1
-  if f = "" || !t.startsWith s!"«{f}» от " then none else
+  if f = "" || !t.startsWith s!"«{f}» от " || !«вызовЦеликом» t then none else
   match s.«блокС» f with
   | none => none
   | some (a, b) =>
@@ -127,9 +127,6 @@ partial def «многочленКольца» (s : «Исх») («свои» : 
   | none => throw s!"лист «{t}» ничем не объявлен"
   | some "точное целое" => return [[t]]
   | some w => throw s!"лист «{t}» объявлен «{w}», а законы кольца ядро выводит только над «точное целое»"
-
-def «названоНатуральным» (t : String) : Bool :=
-  ["неотрицательное", "нат", "натуральное", "nat", "naturo", "自然数"].contains («обрезать» t)
 
 structure «СчётОтрезка» where
   «годно» : Bool

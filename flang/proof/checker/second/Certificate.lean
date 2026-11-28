@@ -486,23 +486,23 @@ theorem «лаНужно-верно» {s : «Исх»} (I : «Толковани
     exact I.«единица-читается» w k z op l r f sub hs hm hcmp hx (by omega)
   · simp at h
 
-/-- **Место, принятое приёмом «строгий порядок произведения», верно.** -/
-theorem «лаПроизведение-состоятельно» {s : «Исх»} (I : «ТолкованиеЛинейной» s) (k0 : «ЛК») (hs : k0.«исх» = s)
-    («свои» «допущения» : List String) (g e : String)
-    (h : «лаПроизведение» k0 «свои» «допущения» g = .ok (true, e)) :
-    ∀ w, (∀ d ∈ «допущения», I.«верно» w d) → I.«верно» w g := by
+/-- Множители, принятые приёмом «строгий порядок произведения» в режиме носителя: первый
+    читается точно и доказан «не меньше единицы», второй доказан так же либо положителен по
+    допущению. -/
+theorem «лаПроизведениеВРежиме-состоятельно» {s : «Исх»} (I : «ТолкованиеЛинейной» s) (k0 : «ЛК») (hs : k0.«исх» = s)
+    («свои» «допущения» : List String) (r x y e : String) (hm : r ≠ "" → r = "exact" ∨ r = "nat")
+    (h : «лаПроизведениеВРежиме» k0 «свои» «допущения» r x y = .ok (true, e)) :
+    ∀ w, (∀ d ∈ «допущения», I.«верно» w d) →
+      ∃ k : «ЛК», k.«исх» = s ∧ (k.«режим» = "exact" ∨ k.«режим» = "nat") ∧ «стороныТочны» k x true = true ∧
+        I.«верно» w («лаЕдиница» x) ∧
+        (I.«верно» w («лаЕдиница» y) ∨ ∃ d, I.«верно» w d ∧ «лаКтоПоложителен» («т» d) = «т» y) := by
   intro w hd
-  unfold «лаПроизведение» at h
+  unfold «лаПроизведениеВРежиме» at h
   dsimp only at h
-  generalize hp : «ужатьТ» («уголок» ((«свои».find? (·.startsWith "ход 2 произведение ⟨")).getD "") 1) = p at h
-  split at h
-  · simp [pure, Except.pure] at h
-  rename_i hshape
-  simp only [Bool.or_eq_true, decide_eq_true_eq, not_or, Decidable.not_not, ne_eq] at hshape
   split at h
   · simp [pure, Except.pure] at h
   rename_i hmode
-  have hm := «режимЦели-носитель» k0 _ hmode
+  have hm := hm hmode
   split at h
   · simp [throw, throwThe, MonadExceptOf.throw] at h
   split at h
@@ -516,17 +516,17 @@ theorem «лаПроизведение-состоятельно» {s : «Исх�
   rename_i hneed
   split at h
   · rename_i hsecond
-    let k : «ЛК» := { k0 with «режим» := «режимЦели» k0 («лаЕдиница» («ужатьТ» ((«сверху» p "умножить на").headD ""))) }
+    let k : «ЛК» := { k0 with «режим» := r }
     have hk : k.«исх» = s := hs
     have hmk : k.«режим» = "exact" ∨ k.«режим» = "nat" := hm
     have hproved := «лаБлоки-верны» (I.«моном» w) k «свои» «допущения»
       (fun g0 x kind text f hkind hform =>
         «форма-хода-неотрицательна» I w k hk hmk «допущения» hd g0 x kind text f hkind hform)
       proved pos hblocks
-    have hxe : «стороныТочны» k («ужатьТ» ((«сверху» p "умножить на").headD "")) true = true := by
+    have hxe : «стороныТочны» k x true = true := by
       simpa [k] using hexact
     have hx := «лаНужно-верно» I w k hk hmk proved hproved _ (Or.inr hxe) (by simpa [k] using hneed)
-    apply I.«произведение-положительно» w k g p hk hmk hshape.1 hshape.2 hxe hx
+    refine ⟨k, hk, hmk, hxe, hx, ?_⟩
     simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hsecond
     rcases hsecond with hfact | ⟨hy, hneedy⟩
     · right
@@ -539,6 +539,30 @@ theorem «лаПроизведение-состоятельно» {s : «Исх�
     · left
       exact «лаНужно-верно» I w k hk hmk proved hproved _ hy hneedy
   · simp [pure, Except.pure] at h
+
+/-- Место, принятое приёмом «строгий порядок произведения» над произведением `p`, верно. -/
+theorem «лаПроизведениеНад-состоятельно» {s : «Исх»} (I : «ТолкованиеЛинейной» s) (k0 : «ЛК») (hs : k0.«исх» = s)
+    («свои» «допущения» : List String) (g p e : String)
+    (h : «лаПроизведениеНад» k0 «свои» «допущения» g p = .ok (true, e)) :
+    ∀ w, (∀ d ∈ «допущения», I.«верно» w d) → I.«верно» w g := by
+  intro w hd
+  unfold «лаПроизведениеНад» at h
+  dsimp only at h
+  split at h
+  · simp [pure, Except.pure] at h
+  rename_i hshape
+  simp only [Bool.or_eq_true, decide_eq_true_eq, not_or, Decidable.not_not, ne_eq] at hshape
+  unfold «лаПроизведениеМножителей» at h
+  obtain ⟨k, hk, hmk, hxe, hx, hy⟩ := «лаПроизведениеВРежиме-состоятельно» I k0 hs «свои» «допущения» _ _ _ e
+    («режимЦели-носитель» k0 _) h w hd
+  exact I.«произведение-положительно» w k g p hk hmk hshape.1 hshape.2 hxe hx hy
+
+/-- **Место, принятое приёмом «строгий порядок произведения», верно.** -/
+theorem «лаПроизведение-состоятельно» {s : «Исх»} (I : «ТолкованиеЛинейной» s) (k0 : «ЛК») (hs : k0.«исх» = s)
+    («свои» «допущения» : List String) (g e : String)
+    (h : «лаПроизведение» k0 «свои» «допущения» g = .ok (true, e)) :
+    ∀ w, (∀ d ∈ «допущения», I.«верно» w d) → I.«верно» w g :=
+  «лаПроизведениеНад-состоятельно» I k0 hs «свои» «допущения» g _ e h
 
 /-- **Путь «линейная арифметика» состоятелен.** Если `«линейнаяАрифметика»` приняла место —
     сертификатом Фаркаша либо приёмом «строгий порядок произведения», — то его цель верна

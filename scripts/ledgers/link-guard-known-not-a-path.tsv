@@ -14,10 +14,6 @@ docs/guide/project-layout.ru.md	X.ru.md	обозначение расширен�
 docs/guide/project-layout.ru.md	credit-limit.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/guide/project-layout.ru.md	isbn-module.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/guide/project-layout.ru.md	late-fee.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/guide/totality.md	nt1.flang	шаблон нумерованного упражнения, не файл
-docs/guide/totality.md	nt2.flang	шаблон нумерованного упражнения, не файл
-docs/guide/totality.ru.md	nt1.flang	шаблон нумерованного упражнения, не файл
-docs/guide/totality.ru.md	nt2.flang	шаблон нумерованного упражнения, не файл
 docs/site/changelog.md	flang/test/changelog-page.test.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
 docs/site/changelog.md	compat.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
 docs/site/changelog.md	obligations.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
@@ -33,7 +29,6 @@ docs/site/embedding.md	Factorial.java	пример на чужом языке (e
 docs/site/embedding.md	cli/main.go	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.md	factorial.c	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.md	factorial.ex	пример на чужом языке (embedding/rosetta), не файл проекта
-docs/site/embedding.md	factorial.py	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.md	flang/factorial.go	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.md	src/cli.rs	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.md	src/factorial.rs	пример на чужом языке (embedding/rosetta), не файл проекта
@@ -45,23 +40,16 @@ docs/site/embedding.ru.md	Factorial.java	пример на чужом языке
 docs/site/embedding.ru.md	cli/main.go	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	factorial.c	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	factorial.ex	пример на чужом языке (embedding/rosetta), не файл проекта
-docs/site/embedding.ru.md	factorial.py	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	flang/factorial.go	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	src/cli.rs	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	src/factorial.rs	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	src/lib.rs	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	src/main.rs	пример на чужом языке (embedding/rosetta), не файл проекта
 docs/site/embedding.ru.md	src/runtime.rs	пример на чужом языке (embedding/rosetta), не файл проекта
-docs/guide/surface-sugar.md	stock.flang	иллюстративное имя файла в примере страницы, не файл дерева
-docs/guide/surface-sugar.ru.md	stock.flang	иллюстративное имя файла в примере страницы, не файл дерева
 docs/guide/how-to-write-flang.md	tax.flang	иллюстративное имя файла в примере страницы, не файл дерева
 docs/guide/how-to-write-flang.md	nalog.flang	иллюстративное имя файла в примере страницы, не файл дерева
 docs/guide/how-to-write-flang.ru.md	tax.flang	иллюстративное имя файла в примере страницы, не файл дерева
 docs/guide/how-to-write-flang.ru.md	nalog.flang	иллюстративное имя файла в примере страницы, не файл дерева
-docs/site/getting-started.md	hello.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/site/getting-started.ru.md	hello.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/site/install.md	hello.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/site/install.ru.md	privet.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/site/troubleshooting.md	./bootstrap/flang	собранный двоичный, а не файл дерева: bootstrap/flang не отслеживается
 docs/site/troubleshooting.ru.md	./bootstrap/flang	собранный двоичный, а не файл дерева: bootstrap/flang не отслеживается
 docs/editors/vscode/README.md	.vscode/tasks.json	локальный: редакторский файл, не в дереве
@@ -74,18 +62,15 @@ docs/flang/core/SPEC.md	src/parser.ts	внешний: файл вынесенн�
 docs/flang/core/SPEC.md	src/utility.ts	внешний: файл вынесенного проекта FTS, не файл этого дерева
 docs/guide/single-source.md	вывод/fine.py	имя файла, напечатанного flang emit в примере страницы, не файл дерева
 docs/guide/single-source.ru.md	вывод/fine.py	имя файла, напечатанного flang emit в примере страницы, не файл дерева
-docs/site/cli.md	privet.c	имя файла, напечатанного flang emit в примере страницы, не файл дерева
 docs/site/embedding.md	factorial.ts	имя файла, напечатанного flang emit в примере страницы, не файл дерева
 docs/site/embedding.ru.md	factorial.ts	имя файла, напечатанного flang emit в примере страницы, не файл дерева
 docs/site/changelog.md	distributed.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
 docs/examples/frameworks/react-ts-pure/README.md	.d.ts	обозначение расширения/суффикса-конвенции, не имя файла
 docs/tasks/1419-cyrillic-file-names-outside-proof-become-english.md	walk.sh	иллюстративное имя в разборе задачи/заметки, не файл (предлагаемое английское имя в примере)
 docs/tasks/1941-five-heavy-proof-checks-have-no-measured-run.md	ярлыки.flang	история: таблица коротких команд снята 30 сентября 2026 (задача 1416, ADR-0049), команды записаны в .flangrc; задача называет дерево своего дня
-docs/README.ru.md	.ru.md	обозначение расширения/суффикса-конвенции, не имя файла
 docs/adr/0051-the-proof-kernel-remembers-pure-calls-within-one-run.md	flang_memo.c	гипотетический файл в разборе решения: рядом сказано, что он «попал бы в сборку семени только печатью» — файла в дереве нет и не было
 docs/site/cli.md	план.flang	учебное имя в примере плана, не файл
 docs/site/cli.ru.md	план.flang	учебное имя в примере плана, не файл
-docs/site/cli.ru.md	privet.c	учебное имя напечатанного файла в выводе примера, не файл
 docs/site/diagnostics.md	rec.flang	учебное имя в примере отказа, не файл
 docs/site/diagnostics.ru.md	rec.flang	учебное имя в примере отказа, не файл
 docs/site/releases.md	zapis.flang	история: запись о переименовании называет прежнее имя по праву (zapis.flang -> proof-record.flang)
@@ -94,10 +79,6 @@ docs/site/releases.md	scripts/raskrutka.sh	история: таблица «бы
 docs/site/releases.ru.md	zapis.flang	история: запись о переименовании называет прежнее имя по праву (zapis.flang -> proof-record.flang)
 docs/site/releases.ru.md	scripts/target-census.sh	история: запись о снятии приборов на оболочке называет прежнее имя по праву
 docs/site/releases.ru.md	scripts/raskrutka.sh	история: таблица «было -> стало» называет прежнее имя по праву
-docs/site/stdlib.md	imp1.flang	учебное имя в примере отказа, не файл
-docs/site/stdlib.md	заголовок.flang	учебное имя в примере плана, не файл
-docs/site/stdlib.ru.md	imp1.flang	учебное имя в примере отказа, не файл
-docs/site/stdlib.ru.md	заголовок.flang	учебное имя в примере плана, не файл
 docs/tasks/1419-cyrillic-file-names-outside-proof-become-english.md	builtin-forms.flang	иллюстративное имя в разборе задачи: правая колонка таблицы переименований, имя ещё не выдано
 docs/tasks/1419-cyrillic-file-names-outside-proof-become-english.md	walk-examples.sh	иллюстративное имя в разборе задачи: правая колонка таблицы переименований, имя ещё не выдано
 docs/tasks/1419-cyrillic-file-names-outside-proof-become-english.md	walk-self.sh	иллюстративное имя в разборе задачи: правая колонка таблицы переименований, имя ещё не выдано
@@ -125,7 +106,46 @@ docs/tasks/6690-the-check-doubles-every-week.md	docs/check-cost-ledger.tsv	пу�
 docs/tasks/6690-the-check-doubles-every-week.md	scripts/check-cost.fscript	путь, который задача просит создать: по построению его в дереве ещё нет
 docs/tasks/6704-the-reprint-ledger-misses-a-landed-run.md	scripts/guards/reprint-ledger-guard.fscript	путь, который задача просит создать: по построению его в дереве ещё нет
 docs/tasks/7050-the-missing-language-features-list-has-no-guard.md	scripts/guards/missing-features-guard.fscript	путь, который задача просит создать: по построению его в дереве ещё нет
-docs/tasks/7182-the-generated-makefile-does-not-know-about-headers.md	scripts/seed/makefile-headers-probe.fscript	путь, который задача просит создать: по построению его в дереве ещё нет
 docs/tasks/7307-the-guard-census-counts-only-guards-named-in-the-settings.md	-guard.fscript	шаблон имени `*-guard.fscript`, не файл
 docs/tasks/7660-eight-sitemap-pages-have-no-english-edition.md	SPEC.ru.md	путь, который задача просит создать: по построению его в дереве ещё нет
 docs/tasks/8356-the-ci-inventory-describes-a-tree-that-is-gone.md	ярлыки.flang	мёртвое имя — сам предмет задачи: в той же строке сказано, что пути в дереве больше нет
+docs/adr/0024-the-settings-file-and-the-language-of-output.md	scripts/guards/seed-parses-sources-guard.sh	история: решение называет сторож прежним именем; ныне scripts/guards/seed-parses-sources-guard.fscript
+docs/adr/0024-the-settings-file-and-the-language-of-output.md	flang/scripts/proof-ledger.mjs	история: решение называет свод прежним именем; ныне flang/scripts/proof-ledger.fscript
+docs/adr/0024-the-settings-file-and-the-language-of-output.md	ярлыки.flang	история: иллюстративное имя программы в тексте решения, не файл дерева
+docs/adr/0154-unicode-text-is-written-in-flang-from-the-character-database.md	print-batch-next.md	история: решение называет рабочую записку партии печати, которой в дереве нет
+docs/adr/0188-one-down-and-one-up-is-the-same-natural-and-the-floor-holds-two-zeros.md	zeros.flang	история: иллюстративное имя программы в тексте решения, не файл дерева
+docs/adr/0190-the-kernel-unfolds-calls-on-built-records-and-branch-free-compositions.md	ветвь-то.flang	история: иллюстративное имя программы в тексте решения, не файл дерева
+docs/adr/0214-a-package-is-a-link-with-a-hash-and-there-is-no-registry.md	util.flang	история: иллюстративное имя программы в тексте решения, не файл дерева
+docs/adr/0214-a-package-is-a-link-with-a-hash-and-there-is-no-registry.md	scripts/package-install.fscript	история: решение называет движок установки, которого в дереве нет
+docs/adr/README.md	scripts/tables-guard.sh	история: таблица «было -> стало» называет прежнее имя сторожа; ныне flang/proof/tables-guard.fscript
+docs/guide/totality.md	read.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.md	step.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.md	two.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.md	closing.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.md	up.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.ru.md	read.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.ru.md	step.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.ru.md	two.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.ru.md	closing.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/guide/totality.ru.md	up.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/tasks/1464-page-numbers-check-stays-silent-past-the-host-timeout.md	docs/course/13-where-next.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
+docs/tasks/2557-a-parse-error-yields-false-unknown-names-in-imported-modules.md	б.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/2680-the-declared-measure-is-watched-at-run-time-and-never-proved.md	docs/course/03-totality.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
+docs/tasks/3377-induction-over-a-natural-misses-zero-and-the-exact-step.md	zeros.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/3662-the-tree-does-not-mark-a-call-guarded-by-an-undeclared-measure.md	implicit-measure.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/4024-a-forall-precondition-does-not-pass-to-the-tail.md	tail.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/4028-the-then-branch-condition-is-no-fact-on-exact-types.md	ветвь-то.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/4028-the-then-branch-condition-is-no-fact-on-exact-types.md	запись-чтение.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/4246-project-key-signs-release-archives.md	flang/stdlib/ed25519.flang	модуля в дереве нет: задача называет его уже лежащим в библиотеке, и это неверно
+docs/tasks/4246-project-key-signs-release-archives.md	minisign.flang	модуля в дереве нет: задача называет его уже лежащим в библиотеке, и это неверно
+docs/tasks/5204-the-guards-start-check-looks-at-every-guard.md	flang/scripts/guards-start.fscript	мёртвое имя — сам предмет задачи: сценарий снят 10 ноября 2026 (79f40e718)
+docs/tasks/5512-emit-transcripts-after-the-entry-boundary.md	docs/course/09-eight-targets.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
+docs/tasks/5512-emit-transcripts-after-the-entry-boundary.md	docs/course/11-boundaries.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
+docs/tasks/6094-the-course-joins-the-site-build.md	02-first-program.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
+docs/tasks/6284-the-reference-checks-a-postcondition-inside-its-own-check-and-the-runtime-does-not.md	self.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/6786-the-checker-still-takes-most-kernel-word-places-on-trust.md	большее.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/6786-the-checker-still-takes-most-kernel-word-places-on-trust.md	запись-чтение.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/7203-guards-anchor-on-the-russian-prose-of-the-output.md	docs/course/01-install.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
+docs/tasks/7665-list-inclusion-has-no-kernel-rules.md	inclusion-forgery.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/tasks/8534-the-tutor-screen-is-its-own-and-hard-to-follow.md	docs/site/tutorial.ru.md	страница снята 17 ноября 2026 (dae7a3325): задача называет прежний учебник
+docs/tasks/9448-a-module-name-starting-with-a-digit-prints-c-that-does-not-compile.md	seven.flang	иллюстративное имя в разборе задачи/заметки, не файл

@@ -458,3 +458,18 @@ number	state	title
 6184	done	Checker fact substitutes a term outside the declared type
 6187	done	Checker unfolds a body line past a let or a branch
 6794	done	Checker moves replace a subterm without precedence
+2545	done	A statement is applied to a term of a wider type
+4330	done	Segment induction with the base equal zero skips negative zero
+4932	done	A call inside a promise skips the requirement of the callee
+5527	done	Linear equality proves doubling at negative zero
+5885	done	A computed digit makes an exact integer outside its canon
+6892	done	Negated length equality with negative zero gives a nonempty list
+7322	done	Linear interval bound rounds at the exact ceiling
+9108	done	Segment sum takes a negative zero literal for zero
+9511	done	Two promises under one name share a verdict
+2241	done	The kernel normalizes a field value twice under the callee names
+5508	done	A field of a built record with a free field is not reduced
+7419	done	The kernel name check misses functions whose signature wraps
+7548	done	A proved condition is not discharged as a precondition
+8336	done	A free statement over a list gets no induction
+9949	done	A proved equality does not rewrite the goal under a call

@@ -451,3 +451,4 @@ number	state	title
 5958	done	A mutual recursion loop needs size change termination
 3403	dropped	Package installer manifest network lock
 3404	dropped	The binary has no install command the installer lives only in the tree
+6418	done	Checker unfolds a case of a match over another value

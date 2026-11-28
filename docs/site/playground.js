@@ -261,7 +261,7 @@
        lang     язык редактора слева, если это не flang
        views    что справа, вкладками; первая открыта сразу
        enter    что делает Ctrl+Enter и главная кнопка:
-                run | check | test | emit | translate
+                run | check | test | emit | translate | argue
        buttons  какие кнопки видны, главная первой
        call     показать поля «функция» и «аргументы»
        passes   как узнать, что стартовая программа прошла главную кнопку
@@ -269,11 +269,54 @@
 
      Новый сетап — новая строка этой таблицы: плитка, адрес, проверка страницы
      и черновик появляются сами. */
-  /* Пример для сетапа «Свой текст»: короткий текст с двумя ошибками. Пробы
-     (`playground:page`) сверяют, что из него прочитано и что найдено. */
+  /* Примеры сетапа «Свой текст». Каждый показывает одно: `look` говорит, на что
+     смотреть в ответе. Первый стоит в редакторе при первом открытии сетапа.
+     Что из каждого обязано выйти, сверяют `playground:page` (первый) и
+     `playground:probe` (все, по ключу `key`). */
   var PROSE_EXAMPLE = ['Все киты — млекопитающие. Все млекопитающие дышат. Следовательно, все киты дышат.',
     'Дельфин — млекопитающее. Следовательно, дельфин — кит.', 'Некоторые киты не дышат.',
     'Об этом писали ещё в прошлом веке.', ''].join('\n');
+  var PROSE_EXAMPLES = [
+    { key: 'mistakes', text: PROSE_EXAMPLE,
+      name: { ru: 'Две ошибки в одном тексте', en: 'Two mistakes in one text' },
+      look: { ru: 'Дельфина назвали китом только потому, что он млекопитающее. А «Некоторые киты не дышат» противоречит выводу «все киты дышат».',
+        en: 'The dolphin is called a whale only because it is a mammal. And «Некоторые киты не дышат» (some whales do not breathe) contradicts the conclusion that all whales breathe.' } },
+    { key: 'chain',
+      text: 'Все птицы — животные. Все воробьи — птицы. Следовательно, все воробьи — животные. Все животные дышат. Следовательно, все воробьи дышат.\n',
+      name: { ru: 'Верная цепочка', en: 'A correct chain' },
+      look: { ru: 'Два вывода подряд, и оба следуют: все предложения зелёные, ошибок нет.',
+        en: 'Two conclusions in a row, and both follow: every sentence is green, no mistakes.' } },
+    { key: 'fallacy',
+      text: 'Все врачи носят белый халат. Анна носит белый халат. Значит, Анна — врач.\n',
+      name: { ru: 'Вывод не следует', en: 'A conclusion that does not follow' },
+      look: { ru: 'Анна носит халат, как врачи, но из этого не следует, что она врач. Ошибка названа в разделе «Что найдено».',
+        en: 'Anna wears a white coat, as doctors do, but that does not make her a doctor. The mistake is named under «What is found».' } },
+    { key: 'contradiction',
+      text: 'Все металлы проводят ток. Медь — металл. Следовательно, медь проводит ток. Некоторые металлы не проводят ток.\n',
+      name: { ru: 'Противоречие', en: 'A contradiction' },
+      look: { ru: 'Вывод о меди следует. Но первое и последнее предложения не могут быть верны вместе.',
+        en: 'The conclusion about copper follows. But the first and the last sentence cannot both be true.' } },
+    { key: 'unread',
+      text: 'Все студенты сдают экзамены. Почему экзамены такие трудные? Олег — студент. Не спорьте с этим. Следовательно, Олег сдаёт экзамены.\n',
+      name: { ru: 'Непонятые предложения', en: 'Sentences that are not understood' },
+      look: { ru: 'Вопрос и просьбу песочница не поняла; рядом с каждым сказано почему. Вывод проверен по остальным предложениям и следует.',
+        en: 'The question and the request are not understood; the reason stands next to each. The conclusion is checked from the other sentences and follows.' } },
+    { key: 'long',
+      text: 'Все автобусы ходят по расписанию. Раннее утро. Экспресс — автобус. Вчера экспресс пришёл позже обычного, и пассажиры на остановке долго обсуждали работу городского транспорта, плохие дороги, новые тарифы, старые машины, холодную погоду, дорогие билеты, длинные очереди и свои планы на ближайшие выходные дни. Следовательно, экспресс ходит по расписанию.\n',
+      name: { ru: 'Назывное и слишком длинное', en: 'A nominal and an over-long sentence' },
+      look: { ru: '«Раннее утро.» ничего не утверждает, а в четвёртом предложении больше 30 слов. Остальные три проверены, вывод следует.',
+        en: '«Раннее утро.» (early morning) states nothing, and the fourth sentence has more than 30 words. The other three are checked, and the conclusion follows.' } },
+    { key: 'definition',
+      text: 'Хищник — это животное, которое питается другими животными. К хищникам относятся волк, лиса и рысь. Волк — хищник. Все хищники охотятся. Следовательно, волк охотится.\n',
+      name: { ru: 'Определение из учебника', en: 'A textbook definition' },
+      look: { ru: 'Определение «X — это Y» и перечисление «К X относятся…» поняты; под каждым показано, как записан смысл. Вывод следует.',
+        en: 'The definition «X — это Y» and the list «К X относятся…» are understood; the recorded meaning is shown under each. The conclusion follows.' } },
+    { key: 'everyday',
+      text: 'Если идёт дождь, то дорога мокрая. Если дорога мокрая, то машины едут медленно. Идёт дождь. Следовательно, машины едут медленно.\n',
+      name: { ru: 'Бытовое рассуждение', en: 'An everyday argument' },
+      look: { ru: 'Два «если…, то…» и один факт: вывод о машинах следует.',
+        en: 'Two «если…, то…» (if… then…) and one fact: the conclusion about the cars follows.' } }
+  ];
   var SETUPS = [
     { key: 'first', starter: 'hello', views: ['run', 'result', 'terminal'], enter: 'run', buttons: ['run', 'check'], call: true,
       name: { ru: 'Первая программа', en: 'First program' },
@@ -336,26 +379,26 @@
     version: function (v) { return 'flang ' + v + ', runs in this tab'; }, versionUnknown: 'the compiler is not loaded yet',
     done: 'Done', notDone: 'Not done', exitCode: 'exit code ', starters: 'Starters', pageExamples: 'Examples on this page',
     limitTitle: 'Stopped: the step limit', timeoutTitle: 'Stopped: took too long',
-    timeoutLead: function (sec) { return 'The run took more than ' + sec + ' seconds, so the playground stopped it to keep the tab alive. The compiler will load again on the next run. Check that your functions terminate, or run this program in a terminal.'; },
+    timeoutLead: function (sec) { return 'The run took more than ' + sec + ' seconds and was stopped. Check that your functions terminate, or run the program in a terminal.'; },
     unprovenLead: '«flang run» does not run a program that is not fully proved. Fix the proof, or run it without one.', trustGo: 'Run without the proof (--trust)',
     noFunction: 'There is no function in the text to run.', badArgs: 'The arguments are not a JSON object, for example {"н": 21}.',
     needProgram: 'This button works with a flang program: the first line is «модуль …».',
     workerDown: 'The compiler did not load. Check the connection and reload the page; without WebAssembly the playground does not work.',
     starterNames: { hello: 'First program', proof: 'Proof by induction', monad: 'Monad: three laws proved', loop: 'Loop with kept values', klass: 'Class and interface', emitC: 'Code generation: C',
       dslDiscount: 'Your own language: discount rules', dslCalculator: 'Your own language: a calculator', dslOrder: 'Your own language: an order automaton' },
-    linkCopied: 'link copied: the text is in the address, nothing is sent to a server', ms: 'ms',
+    linkCopied: 'link copied; the text is inside the link', ms: 'ms',
     tabs: { run: 'Result', result: 'Check', tests: 'Tests', formula: 'Formulas', emit: 'Code', foreign: 'Translation', picture: 'Pictures', terminal: 'Terminal' },
     loading: function (pct) { return 'downloading the compiler: ' + pct + ' %'; }, ready: 'compiler loaded', preparing: 'preparing the compiler…',
     loadNote: 'The first run downloads the compiler, about 10 MB. After that it stays in the browser cache.',
-    emitLead: 'The same program in another language, generated by «flang emit». The compiler runs in this tab.',
+    emitLead: 'The same program in another language, generated by «flang emit».',
     emitting: 'generating…', emitFailed: 'No code generated', emitRefusedLead: '«flang emit» generates code only for a program that passes the check.', runtimeNote: 'Runtime library files are copied as they are and are not shown here: ',
     emitFrom: { 'формула': 'The formula was first translated to flang; the code is generated from that program.', 'рассуждение': 'The reasoning was first turned into a flang program; the code is generated from it.' },
     emitStale: 'The text has changed.', print: 'Generate', emitGo: 'Generate', emitDone: 'Code generated',
     foreignLead: 'Write a function in C. A translator turns it into a flang program, and flang checks the result right away.',
-    foreignWhy: 'Two directions: flang writes its own programs out in 10 languages, that is the «Code generation» tile. Translating the other way, from another language into flang, exists so far for C and Python.',
+    foreignWhy: 'The other direction, from flang into 10 languages, is the «Code generation» tile.',
     boolNote: 'The function returns bool, so in flang it returns «признак»: true becomes «да», false becomes «нет».',
-    loopsUnproved: function (loops) { return 'Not proved that the loop ends (line ' + loops.map(function (l) { return l.строка; }).join(', ') + '). The translator wrote down what should shrink on every turn (' + loops.map(function (l) { return l.мера; }).join('; ') + '), but flang did not check that it really does. This is not an error in the code: what is proved below is proved on the condition that the loop ends.'; },
-    translateGo: 'Translate and check', translating: 'translating…', soon: 'soon', soonNote: 'The Python translator is not in this build yet.',
+    loopsUnproved: function (loops) { return 'Not proved that the loop ends (line ' + loops.map(function (l) { return l.строка; }).join(', ') + '). What is proved below holds on the condition that the loop ends. It ends if this shrinks on every turn: ' + loops.map(function (l) { return l.мера; }).join('; ') + '.'; },
+    translateGo: 'Translate and check', translating: 'translating…', soon: 'soon',
     readFailed: 'The text was not read', notTranslated: 'Not translated', fnProved: 'Translated and proved', fnUnproved: 'Translated, not everything is proved',
     fnFailed: 'Translated, the check failed', fnRefuted: 'Translated: a counterexample is found',
     refutedLead: function (c) { return 'The postcondition «' + c.обещание + '» is broken on ' + inputs(c.входы) + '. flang computed this at the bounds of int.'; },
@@ -375,7 +418,7 @@
     cleanLead: 'Syntax, types and termination are fine. The program states nothing to prove.',
     partialLead: 'Some declarations are accepted but their structure is not checked by the compiler.',
     terminal: 'Compiler output, as in a terminal', program: 'The program the reasoning became', noTerminal: 'The compiler output appears here after the first run.',
-    independent: { ok: 'Independent check: a separate program replayed the proof record and it matched.', bad: 'The independent check did not confirm the proof record.', partial: 'The independent check went through only a part of the proof record: it has no method for the rest, so that part stands unconfirmed.', imports: 'The independent check is not available for programs with «использует».', none: '' },
+    independent: { ok: 'Independent check: a separate program replayed the proof record and it matched.', bad: 'The independent check did not confirm the proof record.', partial: 'The independent check confirmed only a part of the proof record; it cannot check the rest.', imports: 'The independent check is not available for programs with «использует».', none: '' },
     kinds: { 'утверждение': 'statement', 'постусловие': 'postcondition', 'закон': 'law', 'statement': 'statement', 'postcondition': 'postcondition' },
     of: ' of ', premises: 'premises', from: ' is derived from ', notFrom: ' is not derived from ', counterexample: 'Counterexample: ',
     line: 'line ', goLine: function (n) { return 'line ' + n; }, about: 'about this error',
@@ -420,26 +463,26 @@
     version: function (v) { return 'flang ' + v + ', работает в этой вкладке'; }, versionUnknown: 'компилятор ещё не загружен',
     done: 'Выполнено', notDone: 'Не выполнено', exitCode: 'код возврата ', starters: 'Стартовые программы', pageExamples: 'Примеры этой страницы',
     limitTitle: 'Остановлено: предел шагов', timeoutTitle: 'Остановлено: слишком долго',
-    timeoutLead: function (sec) { return 'Запуск шёл дольше ' + sec + ' секунд, и песочница остановила его, чтобы вкладка не зависла. Компилятор загрузится заново при следующем запуске. Проверьте, что функции завершаются, или запустите программу в терминале.'; },
+    timeoutLead: function (sec) { return 'Запуск шёл дольше ' + sec + ' секунд и остановлен. Проверьте, что функции завершаются, или запустите программу в терминале.'; },
     unprovenLead: '«flang run» не запускает программу, в которой доказано не всё. Исправьте доказательство или запустите без него.', trustGo: 'Запустить без доказательства (--trust)',
     noFunction: 'В тексте нет функции, которую можно запустить.', badArgs: 'Аргументы — не объект JSON; пример: {"н": 21}.',
     needProgram: 'Эта кнопка работает с программой на flang: первая строка — «модуль …».',
     workerDown: 'Компилятор не загрузился. Проверьте связь и обновите страницу; без WebAssembly песочница не работает.',
     starterNames: { hello: 'Первая программа', proof: 'Доказательство индукцией', monad: 'Монада: три закона доказаны', loop: 'Цикл с хранимыми значениями', klass: 'Класс и интерфейс', emitC: 'Генерация кода на C',
       dslDiscount: 'Свой язык: правила скидок', dslCalculator: 'Свой язык: калькулятор', dslOrder: 'Свой язык: автомат заказа' },
-    linkCopied: 'ссылка скопирована: текст в адресе, на сервер не уходит ничего', ms: 'мс',
+    linkCopied: 'ссылка скопирована; текст записан в ней самой', ms: 'мс',
     tabs: { run: 'Результат', result: 'Проверка', tests: 'Тесты', formula: 'Формулы', emit: 'Код', foreign: 'Перевод', picture: 'Рисунки', terminal: 'Терминал' },
     loading: function (pct) { return 'загружаю компилятор: ' + pct + ' %'; }, ready: 'компилятор загружен', preparing: 'готовлю компилятор…',
     loadNote: 'Первый запуск скачивает компилятор, около 10 МБ. Дальше он берётся из кеша браузера.',
-    emitLead: 'Та же программа на другом языке: её генерирует команда «flang emit». Компилятор работает в этой вкладке.',
+    emitLead: 'Та же программа на другом языке: её генерирует команда «flang emit».',
     emitting: 'генерирую…', emitFailed: 'Код не сгенерирован', emitRefusedLead: '«flang emit» генерирует код только для программы, которая проходит проверку.', runtimeNote: 'Файлы библиотеки времени выполнения копируются как есть и здесь не показаны: ',
     emitFrom: { 'формула': 'Формулу сначала перевели на flang; код сгенерирован из этой программы.', 'рассуждение': 'Рассуждение сначала превратили в программу на flang; код сгенерирован из неё.' },
     emitStale: 'Текст изменился.', print: 'Сгенерировать', emitGo: 'Сгенерировать', emitDone: 'Код сгенерирован',
     foreignLead: 'Напишите функцию на C. Переводчик сделает из неё программу на flang, и flang сразу её проверит.',
-    foreignWhy: 'Перевод в обе стороны: свои программы flang сам переводит на 10 языков — это плитка «Генерация кода». А обратный перевод, с чужого языка во flang, пока есть для C и Python.',
+    foreignWhy: 'Обратное направление, с flang на 10 языков, — плитка «Генерация кода».',
     boolNote: 'Функция возвращает bool, поэтому во flang она возвращает признак: true становится «да», false — «нет».',
-    loopsUnproved: function (loops) { return 'Не доказано, что цикл заканчивается (строка ' + loops.map(function (l) { return l.строка; }).join(', ') + '). Переводчик записал, что должно уменьшаться на каждом витке (' + loops.map(function (l) { return l.мера; }).join('; ') + '), но flang не проверил, что оно и правда уменьшается. Это не ошибка в коде: что доказано ниже, доказано при условии, что цикл закончился.'; },
-    translateGo: 'Перевести и проверить', translating: 'перевожу…', soon: 'скоро', soonNote: 'Переводчика с Python в этой сборке ещё нет.',
+    loopsUnproved: function (loops) { return 'Не доказано, что цикл заканчивается (строка ' + loops.map(function (l) { return l.строка; }).join(', ') + '). Доказанное ниже верно при условии, что цикл закончился. Он закончится, если на каждом витке уменьшается: ' + loops.map(function (l) { return l.мера; }).join('; ') + '.'; },
+    translateGo: 'Перевести и проверить', translating: 'перевожу…', soon: 'скоро',
     readFailed: 'Текст не прочитан', notTranslated: 'Не переведена', fnProved: 'Переведена и доказана', fnUnproved: 'Переведена, доказано не всё',
     fnFailed: 'Переведена, проверка не прошла', fnRefuted: 'Переведена: найден контрпример',
     refutedLead: function (c) { return 'Постусловие «' + c.обещание + '» нарушено на входе ' + inputs(c.входы) + '. Это посчитал flang на границах int.'; },
@@ -459,7 +502,7 @@
     cleanLead: 'Разбор, типы и завершение в порядке. Доказывать в программе нечего.',
     partialLead: 'Часть объявлений принята, но их устройство компилятор не проверяет.',
     terminal: 'Вывод компилятора, как в терминале', program: 'Программа, в которую превратилось рассуждение', noTerminal: 'Здесь появится вывод компилятора после первого запуска.',
-    independent: { ok: 'Независимая проверка: отдельная программа заново прошла запись доказательства, и она сошлась.', bad: 'Независимая проверка не подтвердила запись доказательства.', partial: 'Независимая проверка прошла только часть записи доказательства: для остального у неё нет способа, и эта часть осталась без перепроверки.', imports: 'Независимая проверка программ с «использует» здесь недоступна.', none: '' },
+    independent: { ok: 'Независимая проверка: отдельная программа заново прошла запись доказательства, и она сошлась.', bad: 'Независимая проверка не подтвердила запись доказательства.', partial: 'Независимая проверка подтвердила только часть записи доказательства; остальное она проверять не умеет.', imports: 'Независимая проверка программ с «использует» здесь недоступна.', none: '' },
     kinds: { 'утверждение': 'утверждение', 'постусловие': 'постусловие', 'закон': 'закон', 'statement': 'утверждение', 'postcondition': 'постусловие' },
     of: ' функции ', premises: 'посылок', from: ' выводится из ', notFrom: ' не выводится из ', counterexample: 'Контрпример: ',
     line: 'строка ', goLine: function (n) { return 'строка ' + n; }, about: 'справка по этой ошибке',
@@ -502,22 +545,21 @@
   WORDS.en.tabs.argue = 'Reasoning';
   WORDS.ru.tabs.argue = 'Рассуждение';
   WORDS.en.prose = {
-    go: 'Check the reasoning', checking: 'reading the text…', example: 'Example', exampleTitle: 'Put the example text into the editor',
-    lead: 'Paste a text in Russian here: a paragraph from an article, an argument from a discussion, a few sentences with «therefore». The playground reads every sentence and checks two things: does each conclusion really follow from what was said before it, and do any two statements contradict each other. No neural network is involved: the text is read with a dictionary and the rules of Russian grammar, so some sentences may stay not understood, and the page says why.',
-    exampleNote: 'The example hides two mistakes: the dolphin is called a whale only because it is a mammal, and the sentence «Некоторые киты не дышат» (some whales do not breathe) contradicts the conclusion that all whales breathe. Press «Check the reasoning» to see them found.',
+    go: 'Check the reasoning', checking: 'reading the text…', example: 'Example', exampleTitle: 'Example texts',
+    lead: 'Paste a text in Russian. The playground checks whether each conclusion follows from what was said before it and whether any statements contradict each other. The text is read with a dictionary and grammar rules, so some sentences may stay not understood.',
+    exampleNote: 'Pick an example from the list or paste your own text, then press «Check the reasoning».',
     legendTitle: 'What the colours mean',
     legend: [
-      ['proved', 'understood', 'the sentence is understood and takes part in the check.'],
-      ['examples', 'states nothing', 'the sentence is understood, but it claims nothing («A warm summer morning.»), so there is nothing to check in it.'],
-      ['unproved', 'not understood', 'the playground could not read the sentence; the rest of the text is checked without it.'],
-      ['unknown', 'too long', 'the sentence is longer than the playground takes; split it into two or three short ones.']
+      ['proved', 'understood', 'the sentence takes part in the check.'],
+      ['examples', 'states nothing', 'there is no statement in it, as in «Тёплое летнее утро.» (a warm summer morning).'],
+      ['unproved', 'not understood', 'the sentence was not read; the reason stands next to it.'],
+      ['unknown', 'too long', 'more than 30 words; split it into two or three short ones.']
     ],
-    cardNote: 'The frame of the answer: green, no mistakes found in what was understood; red, mistakes are found and listed under «What is found»; grey, not a single sentence was understood.',
-    unreadHelp: 'If a sentence is not understood, write it more simply: one statement per sentence, plain word order («All whales are mammals.»), full nouns instead of «it», «this» and abbreviations, and no asides like «as is well known». A sentence that stays not understood does not break the check: the rest of the text is checked without it.',
-    more: 'How the check works', moreCommand: 'A long article is checked on your own computer, in a copy of the flang repository, by the command flang run-script argue:article.',
-    source: 'The dictionary of Russian words is OpenCorpora, under CC BY-SA 3.0; the dictionary data on this site is under that license. The flang code is under its own license (BSD-2-Clause).',
+    cardNote: 'The frame of the answer: green, no mistakes found; red, the mistakes are listed under «What is found»; grey, not a single sentence was understood.',
+    unreadHelp: 'Write a sentence that is not understood more simply: one statement, plain word order, full nouns instead of «он» (it) and «это» (this). The rest of the text is checked without it.',
+    more: 'How the check works', moreCommand: 'A longer text is checked by the command flang run-script argue:article in a copy of the flang repository.',
+    source: 'The dictionary of Russian words is OpenCorpora, under CC BY-SA 3.0. The flang code is under BSD-2-Clause.',
     count: function (n, max) { return n + ' of ' + max + ' characters'; },
-    tooLong: function (max) { return 'The playground takes up to ' + max + ' characters.'; },
     refused: 'The text was not checked',
     state: { parsed: 'understood', nominal: 'states nothing', unparsed: 'not understood', long: 'too long', skipped: 'skipped: not a sentence', error: 'not understood' },
     grammarWhy: function (g) { return 'why: ' + g.причина + (g.слово ? ': «' + g.слово + '»' : ''); },
@@ -526,28 +568,27 @@
     coverage: function (c) { return 'Sentences understood: ' + (c.разобрано + c.назывных) + ' of ' + c.всего + (c.назывных ? ' (of them state nothing: ' + c.назывных + ')' : '') + (c.длинных ? '; too long: ' + c.длинных : '') + '. Sentences that take part in the check: ' + (c.прочитано + c.частично) + '.'; },
     findings: function (n) { return 'Mistakes found: ' + n; }, noFindings: 'No mistakes found in the sentences that were understood', nothingRead: 'Not a single sentence was understood',
     steps: function (a) { return 'Steps of reasoning checked: ' + a.шагов + '. The conclusion follows: ' + a.следует + '; does not follow: ' + a.неСледует + '; could not be decided: ' + a.неРешено + '.'; },
-    cut: function (n) { return ' ' + n + ' more steps were not checked: the playground checks a limited number at a time.'; },
-    sentences: 'The sentences, in order', form: 'how the meaning is written down', why: 'why', report: 'What is found', draft: 'For the curious: how the playground wrote down every sentence',
+    cut: function (n) { return ' Tasks not checked: ' + n + '. The playground gives the kernel up to 200 tasks and 90 seconds for all of them.'; },
+    sentences: 'The sentences, in order', form: 'how the meaning is written down', why: 'why', report: 'What is found', draft: 'How every sentence is written down',
     progress: { словарь: 'loading the dictionary…', разбор: 'reading the sentences…', ядро: function (k, n) { return 'checking step ' + k + ' of ' + n; } },
     dictionary: function (d) { return d.файлов ? 'dictionary files read: ' + d.файлов : 'the dictionary did not load: only the built-in words and guesses by word endings are used'; }
   };
   WORDS.ru.prose = {
-    go: 'Проверить рассуждение', checking: 'читаю текст…', example: 'Пример', exampleTitle: 'Поставить в редактор текст-пример',
-    lead: 'Вставьте сюда текст на русском: абзац из статьи, аргумент из спора, несколько фраз со словом «следовательно». Песочница прочтёт каждое предложение и проверит две вещи: вытекает ли вывод из того, что сказано до него, и не спорят ли утверждения друг с другом. Нейросети здесь нет: текст читают словарь и правила русской грамматики, поэтому часть предложений может остаться непонятой, и рядом будет сказано почему.',
-    exampleNote: 'В примере спрятаны две ошибки: дельфина назвали китом только потому, что он млекопитающее, а предложение «Некоторые киты не дышат» спорит с выводом «все киты дышат». Нажмите «Проверить рассуждение» и посмотрите, как они найдутся.',
+    go: 'Проверить рассуждение', checking: 'читаю текст…', example: 'Пример', exampleTitle: 'Примеры текстов',
+    lead: 'Вставьте текст на русском. Песочница проверит, следует ли каждый вывод из сказанного до него и нет ли в тексте противоречий. Текст читают словарь и правила грамматики, поэтому часть предложений может остаться непонятой.',
+    exampleNote: 'Выберите пример из списка или вставьте свой текст, затем нажмите «Проверить рассуждение».',
     legendTitle: 'Что значат цвета',
     legend: [
-      ['proved', 'понято', 'предложение понято и участвует в проверке.'],
-      ['examples', 'ничего не утверждает', 'предложение понято, но в нём нет утверждения («Тёплое летнее утро.»), проверять нечего.'],
-      ['unproved', 'не понято', 'песочница не смогла прочесть предложение; остальной текст проверен без него.'],
-      ['unknown', 'слишком длинное', 'предложение длиннее, чем берёт песочница; разбейте его на два-три коротких.']
+      ['proved', 'понято', 'предложение участвует в проверке.'],
+      ['examples', 'ничего не утверждает', 'утверждения в нём нет, например «Тёплое летнее утро.».'],
+      ['unproved', 'не понято', 'предложение не прочитано; рядом сказано почему.'],
+      ['unknown', 'слишком длинное', 'больше 30 слов; разбейте на два-три коротких.']
     ],
-    cardNote: 'Рамка ответа: зелёная — в понятом ошибок не найдено; красная — ошибки найдены, они перечислены ниже в разделе «Что найдено»; серая — не понято ни одно предложение.',
-    unreadHelp: 'Если предложение не понято, напишите его проще: одно утверждение в предложении, прямой порядок слов («Все киты — млекопитающие.»), полные слова вместо «он», «это» и сокращений, без оговорок вроде «как известно». Непонятое предложение проверку не ломает: остальной текст проверен без него.',
-    more: 'Как устроена проверка', moreCommand: 'Длинную статью проверяют на своём компьютере, в копии репозитория flang, командой flang run-script argue:article.',
-    source: 'Словарь русских слов — OpenCorpora, лицензия CC BY-SA 3.0; данные словаря на этом сайте — под этой лицензией. Код flang — под своей лицензией (BSD-2-Clause).',
+    cardNote: 'Рамка ответа: зелёная — ошибок не найдено; красная — ошибки перечислены в разделе «Что найдено»; серая — не понято ни одно предложение.',
+    unreadHelp: 'Непонятое предложение напишите проще: одно утверждение, прямой порядок слов, полные слова вместо «он» и «это». Остальной текст проверен и без него.',
+    more: 'Как устроена проверка', moreCommand: 'Текст длиннее проверяет команда flang run-script argue:article в копии репозитория flang.',
+    source: 'Словарь русских слов — OpenCorpora, лицензия CC BY-SA 3.0. Код flang — под лицензией BSD-2-Clause.',
     count: function (n, max) { return n + ' из ' + max + ' знаков'; },
-    tooLong: function (max) { return 'Песочница берёт до ' + max + ' знаков.'; },
     refused: 'Текст не проверен',
     state: { parsed: 'понято', nominal: 'ничего не утверждает', unparsed: 'не понято', long: 'слишком длинное', skipped: 'пропущено: не предложение', error: 'не понято' },
     grammarWhy: function (g) { return 'почему: ' + g.причина + (g.слово ? ': «' + g.слово + '»' : ''); },
@@ -556,8 +597,8 @@
     coverage: function (c) { return 'Понято предложений: ' + (c.разобрано + c.назывных) + ' из ' + c.всего + (c.назывных ? ' (из них ничего не утверждают: ' + c.назывных + ')' : '') + (c.длинных ? '; слишком длинных: ' + c.длинных : '') + '. В проверку вошли предложений: ' + (c.прочитано + c.частично) + '.'; },
     findings: function (n) { return 'Найдено ошибок: ' + n; }, noFindings: 'В понятых предложениях ошибок не найдено', nothingRead: 'Не понято ни одно предложение',
     steps: function (a) { return 'Проверено шагов рассуждения: ' + a.шагов + '. Вывод следует: ' + a.следует + '; не следует: ' + a.неСледует + '; решить не удалось: ' + a.неРешено + '.'; },
-    cut: function (n) { return ' Ещё ' + n + ' шагов не проверено: за один раз песочница проверяет ограниченное число шагов.'; },
-    sentences: 'Предложения по порядку', form: 'как записан смысл', why: 'почему', report: 'Что найдено', draft: 'Для любопытных: как песочница записала каждое предложение',
+    cut: function (n) { return ' Не проверено заданий: ' + n + '. Песочница даёт ядру до 200 заданий и 90 секунд на все.'; },
+    sentences: 'Предложения по порядку', form: 'как записан смысл', why: 'почему', report: 'Что найдено', draft: 'Как записано каждое предложение',
     progress: { словарь: 'загружаю словарь…', разбор: 'читаю предложения…', ядро: function (k, n) { return 'проверяю шаг ' + k + ' из ' + n; } },
     dictionary: function (d) { return d.файлов ? 'прочитано файлов словаря: ' + d.файлов : 'словарь не загрузился: работают встроенные слова и догадка по окончанию'; }
   };
@@ -1058,7 +1099,7 @@
     starters: STARTERS, setups: SETUPS, setupOf: setupOf, setupText: setupText, starterOf: starterOf, words: WORDS, useWords: useWords,
     addressFields: addressFields, guessKind: guessKind, planOf: planOf, present: present, summarize: summarize, proofRows: proofRows,
     testRows: testRows, problemsOf: problemsOf, callOf: callOf, wordAt: wordAt, libraryHint: libraryHint, usesLibrary: usesLibrary,
-    firstFunction: firstFunction, argueView: argueView, mdBlocks: mdBlocks, proseExample: PROSE_EXAMPLE
+    firstFunction: firstFunction, argueView: argueView, mdBlocks: mdBlocks, proseExample: PROSE_EXAMPLE, proseExamples: PROSE_EXAMPLES
   };
   if (typeof globalThis !== 'undefined') { globalThis.флангЗаготовки = STARTERS; globalThis.флангСтраница = PAGE; }
   if (typeof document === 'undefined') return;
@@ -2128,16 +2169,33 @@
   (function buildArgue() {
     var P = T.prose, p = panels.argue;
     var tools = el('div', 'pg-prose-tools');
-    var exampleButton = el('button', 'pg-tool', P.example); exampleButton.type = 'button'; exampleButton.title = P.exampleTitle;
-    exampleButton.addEventListener('click', function () { setText(PROSE_EXAMPLE); saveDraft(); updateCount(); });
+    /* Список примеров; строка под ним говорит, на что смотреть в выбранном.
+       Стоит тексту в редакторе разойтись с примером — строка возвращается к подсказке. */
+    var exampleSelect = el('select', 'pg-tool pg-prose-examples'); exampleSelect.setAttribute('aria-label', P.exampleTitle);
+    var exampleHead = el('option', null, P.example + '…'); exampleHead.value = ''; exampleHead.disabled = true;
+    exampleSelect.appendChild(exampleHead);
+    PROSE_EXAMPLES.forEach(function (ex, j) { var o = el('option', null, ex.name[LANG]); o.value = String(j); exampleSelect.appendChild(o); });
+    exampleSelect.value = '';
+    var exampleNote = el('p', 'pg-hint pg-prose-look');
+    function updateNote() {
+      var ex = PROSE_EXAMPLES.filter(function (e) { return e.text === input.value; })[0];
+      exampleNote.textContent = ex ? ex.name[LANG] + '. ' + ex.look[LANG] : P.exampleNote;
+      if (ex) exampleNote.setAttribute('data-example', ex.key); else exampleNote.removeAttribute('data-example');
+    }
+    exampleSelect.addEventListener('change', function () {
+      var ex = PROSE_EXAMPLES[Number(exampleSelect.value)];
+      exampleSelect.value = '';
+      if (!ex) return;
+      setText(ex.text); saveDraft(); argueState.reset();
+    });
     var count = el('span', 'pg-hint pg-prose-count');
     var more = el('a', null, P.more); more.href = ROOT + (EN ? 'en/' : '') + 'argue.html';
-    tools.appendChild(exampleButton); tools.appendChild(count); tools.appendChild(more);
+    tools.appendChild(exampleSelect); tools.appendChild(count); tools.appendChild(more);
     var out = el('div', 'pg-prose-out');
     p.appendChild(tools);
     p.appendChild(el('p', 'pg-hint', P.lead));
-    p.appendChild(el('p', 'pg-hint', P.exampleNote));
-    var legend = el('details', 'pg-details pg-prose-legend'); legend.open = true;
+    p.appendChild(exampleNote);
+    var legend = el('details', 'pg-details pg-prose-legend');
     legend.appendChild(el('summary', null, P.legendTitle));
     var legendList = el('ul', 'pg-prose-list');
     P.legend.forEach(function (row) {
@@ -2148,7 +2206,6 @@
     });
     legend.appendChild(legendList);
     legend.appendChild(el('p', 'pg-hint', P.cardNote));
-    legend.appendChild(el('p', 'pg-hint', P.unreadHelp));
     p.appendChild(legend);
     p.appendChild(out);
     var foot = el('div', 'pg-prose-foot');
@@ -2159,6 +2216,7 @@
       var n = input.value.length;
       count.textContent = P.count(n, PROSE_LIMIT);
       count.classList.toggle('pg-error', n > PROSE_LIMIT);
+      updateNote();
     }
     input.addEventListener('input', function () { if (current.enter === 'argue') updateCount(); });
     function inline(text) {

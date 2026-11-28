@@ -51,6 +51,71 @@ Library modules have English names: `использует «Lists»`. If there i
 playground suggests similar names. A program with `использует` is checked only by the
 button: with a library the check takes about ten seconds.
 
+## Editor
+
+The editor can work in the manner of vim: with modes and keyboard commands. By default
+vim mode is off, and the editor behaves as a plain text field.
+
+The "Vim" button in the line under the editor turns the mode on, and so does the address
+`#vim=on`. The same button or the command `:set novim` turns it off. The choice is saved
+in the browser. A phone without a keyboard does not show the button.
+
+The line under the editor shows the mode, the typed part of a command, a message and the
+place of the cursor: line and column. If the cursor line has a compiler error, its text
+is shown there too.
+
+| Mode | How to enter | What the keys do |
+|---|---|---|
+| normal | Esc | commands: moving, editing, searching |
+| insert | `i` `a` `I` `A` `o` `O` | type text |
+| visual | `v`, by lines — `V` | motions stretch the selection |
+| command | `:` | type a command; Enter runs it, Esc cancels |
+
+Normal mode reads a key by its place on the keyboard, not by its letter. In the Russian
+layout `в` works as `d`, `ш` as `i`, `Ж` as `:`. In insert mode, in a search and after
+`f`, `t`, `r` the character is taken as typed.
+
+| What is supported | Keys |
+|---|---|
+| Moving | `h` `j` `k` `l` and the arrows; `w` `b` `e` `W` `B` `E`; `0` `^` `$`; `gg` `G`; `f` `t` `F` `T` and `;` `,`; `%` on brackets and guillemets; `{` `}` by empty lines; Ctrl+D, Ctrl+U |
+| A number before a command | `3w`, `2dd`, `5j`, `10G` |
+| Operators | `d` `c` `y` `>` `<` `gu` `gU` `g~` with any motion; `dd` `cc` `yy` `>>` `<<`; `D` `C` `x` `X` `s` `S` `Y` |
+| Editing | `p` `P`, `r`, `J`, `~`; `.` repeats the last edit |
+| Undo | `u` undoes an edit, Ctrl+R brings it back |
+| Text objects | `iw` `aw`, `i"` `a"`, `i(` `a(`, `i[` `i{`, `i«` `a«`, `ip` `ap` — after an operator and in a selection |
+| Registers | `"a`…`"z`; `"0` — the last yank; `"+` — the system clipboard; `"_` — nowhere |
+| Search and replace | `/` `?` `n` `N`; `*` `#` search for the word under the cursor; `:s/what/with/g`, `:%s/what/with/g`; `:noh` removes the highlight |
+| Compiler errors | `]d` `[d` — the next and the previous one; `:copen` — the list, Enter in it puts the cursor on the error |
+| Names | `gd` — to the declaration of a name; `K` — the header of the function under the cursor |
+| Completion in insert mode | Ctrl+P and Ctrl+Space cycle through the words of the language and the names in the text; Ctrl+N where the browser passes it on |
+| Tabs on the right | `gt` `gT`, `:tab` with the name of a tab |
+
+Commands after `:` do what the buttons of the page do. Tab completes a command and its
+names.
+
+| Command | What it does |
+|---|---|
+| `:w` | saves the draft in the browser |
+| `:check`, `:proof` | checks the text; `:proof` opens the "Check" tab |
+| `:test` | runs the tests |
+| `:run`, `:run Удвоить {"н": 2}` | computes a function; the name and the arguments may follow |
+| `:emit go` | generates code in the named language |
+| `:setup proof`, `:example hello` | opens a setup or a starter program |
+| `:set nu`, `:set nonu`, `:set rnu` | line numbers: plain, none, counted from the cursor line |
+| `:set ic`, `:set noic` | a search that ignores letter case, and one that does not |
+| `:help` | opens this section |
+| `:q` | closes nothing and says so |
+
+Ctrl+Enter presses the main button in every mode. Tab in normal mode moves the focus out
+of the editor; in insert mode it indents.
+
+A search pattern is a JavaScript regular expression; `\<` and `\>` mean word edges. `gd`
+and `K` look for the declaration in the text of the editor. They do not find library names.
+
+What is missing: macros (`q`), marks (`m`), folding, replace mode (`R`), block selection
+(Ctrl+V), several windows, plugins and a settings file. The editor holds one text: the
+commands `:e` and `:b` say so.
+
 ## First program
 
 "Run" computes a function and runs the tests. The function name and the arguments are in

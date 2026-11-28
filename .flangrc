@@ -291,6 +291,7 @@ script.playground:starters = node flang/src/emit/js/flang_host_browser.js docs/s
 script.playground:page = node flang/src/emit/js/flang_host_browser.js docs/site/out/playground --страница docs/site/playground.js
 script.playground:site = bootstrap/flang io scripts/site/playground-site.fscript --plan Check --timeout 3600000 --max-orders 100000 --max-steps 40000000000
 script.playground:reasoning-probe = bootstrap/flang io scripts/site/reasoning-check-probe.fscript --plan Probe
+script.playground:editor = bootstrap/flang io scripts/site/playground-editor.fscript --plan Probe
 script.dictionary:build = bootstrap/flang io scripts/site/emit-dictionary.fscript --plan 'Напечатать словарь' --на-веру --max-steps 100000000
 script.dictionary:check = bootstrap/flang io scripts/site/emit-dictionary.fscript --plan 'Словарь сходится' --на-веру --max-steps 100000000
 script.description:check = bootstrap/flang io scripts/guards/description-census-guard.fscript --plan Check --на-веру

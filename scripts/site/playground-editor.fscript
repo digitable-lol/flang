@@ -1,0 +1,103 @@
+модуль «Editor of the playground»
+  использует «Rules» из "../rules.fscript"
+  использует «Inquiry» из "../inquiry.fscript"
+
+примечание "Проба модального слоя редактора песочницы. Автомат режимов живёт в чистой
+части docs/site/playground.js, поэтому Node исполняет его без браузера: каждая
+строка таблицы scripts/site/playground-editor-cases.json — начальный текст с
+курсором (знак | в поле t), клавиши (k) или готовые события (events), ожидаемый
+текст с курсором (x) и режим (m, по умолчанию normal). Необязательные поля:
+msg, calls, cmd, hits, clip, pending, sel, reg; ru — клавиши приходят такими,
+какими их отдаёт русская раскладка. Сборка песочницы не нужна."
+
+тотальная функция «Root»
+  возвращает строка
+  пример «The root of the tree seen from this plan»
+    ожидается "../.."
+  "../.."
+
+тотальная функция «Node script»
+  возвращает строка
+  (соединить ["const [page, table] = process.argv.slice(1); const { readFileSync } = await import('node:fs'); ",
+      "const { pathToFileURL } = await import('node:url'); await import(pathToFileURL(page).href); ",
+      "const V = globalThis.флангСтраница.vim; const cases = JSON.parse(readFileSync(table, 'utf8')); ",
+      "const mark = (t, c) => t.slice(0, c) + '|' + t.slice(c); const say = (v) => JSON.stringify(v); ",
+      "const fields = ['x', 'm', 'msg', 'calls', 'cmd', 'hits', 'clip', 'pending', 'sel']; let bad = 0; ",
+      "for (const c of cases) { const r = V.run({ ...c, text: c.t.replace('|', ''), ",
+      "cursor: Math.max(0, c.t.indexOf('|')), keys: c.k || '' }); ",
+      "const got = { x: mark(r.text, r.cursor), m: r.mode, msg: r.msg, calls: r.calls, cmd: r.cmd, ",
+      "hits: r.hits, clip: r.clip, pending: r.pending, sel: r.selection }; const want = { m: 'normal', ...c }; ",
+      "const diff = fields.filter((f) => want[f] !== undefined && say(got[f]) !== say(want[f]))",
+      ".map((f) => f + ': ждали ' + say(want[f]) + ', вышло ' + say(got[f])); ",
+      "for (const name of Object.keys(c.reg || {})) if (r.reg(name) !== c.reg[name]) ",
+      "diff.push('регистр ' + name + ': ждали ' + say(c.reg[name]) + ', вышло ' + say(r.reg(name))); ",
+      "if (diff.length) { bad += 1; console.log(c.n + ' [' + say(c.k || c.events) + '] — ' + diff.join('; ')); } } ",
+      "console.log('редактор песочницы: случаев ' + cases.length + ', разошлось ' + bad); ",
+      "process.exit(bad || cases.length < 150 ? 1 : 0);"] по "")
+
+тотальная функция «Last line»
+  принимает printed: строка
+  возвращает строка
+  пример «The summary is the last line that is not empty»
+    дано printed равно "a\nредактор песочницы: случаев 2, разошлось 0\n"
+    ожидается "редактор песочницы: случаев 2, разошлось 0"
+  (свёртка (разделить printed по "\n") начиная с "" как found и line → если пусто line то found иначе line)
+
+тотальная функция «Stage»
+  принимает stages: число
+  возвращает список «Question»
+  пример «Nothing is left to ask after the table is run»
+    дано stages равно 1
+    ожидается пустой список
+  («Chosen» от [(«When» от (stages равен 0) и [(«Run from» от "editor" и («Root») и "node"
+      и ["--input-type=module", "-e", («Node script»), "docs/site/playground.js",
+      "scripts/site/playground-editor-cases.json"])])] и (пустой список))
+
+тотальная функция «Judged»
+  принимает answers: список «Answer»
+  возвращает «Продолжение»
+  пример «Without an answer of node the editor cannot be looked at»
+    дано answers равно пустой список
+    ожидается (вариант «Не проверено» с код равным "FLANG_PROBE_PLAYGROUND_EDITOR_CANNOT_LOOK"
+        и сообщение равным "редактор песочницы: node не ответил — нужен Node и файл docs/site/playground.js")
+  пусть printed равно («Output of» от "editor" и answers)
+  («Chosen» от [(«When» от (пусто printed)
+      и (вариант «Не проверено» с код равным "FLANG_PROBE_PLAYGROUND_EDITOR_CANNOT_LOOK"
+      и сообщение равным "редактор песочницы: node не ответил — нужен Node и файл docs/site/playground.js")),
+      («When» от ((«Exit code of» от "editor" и answers) равен 0)
+      и (вариант «Конец работы» с значение равным («Last line» от printed)))]
+      и (вариант «Провал» с код равным "FLANG_PROBE_PLAYGROUND_EDITOR" и сообщение равным printed))
+
+тотальная функция «Proceed»
+  принимает queue: список «Question», stages: число, answers: список «Answer»
+  возвращает «Продолжение»
+  пример «With nothing left to ask the answers are judged»
+    дано queue равно пустой список
+    дано stages равно 0
+    дано answers равно пустой список
+    ожидается (вариант «Не проверено» с код равным "FLANG_PROBE_PLAYGROUND_EDITOR_CANNOT_LOOK"
+        и сообщение равным "редактор песочницы: node не ответил — нужен Node и файл docs/site/playground.js")
+  разбор queue
+    случай голова и хвост
+      то «Ask» от (голова) и (хвост) и stages и answers
+    случай пусто
+      то если stages не больше 0
+        то «Judged» от answers
+        иначе «Proceed» от («Stage» от (stages минус 1)) и (stages минус 1) и answers
+
+тотальная функция «Begin»
+  возвращает «Inquiry»
+  пример «One stage: the table of cases»
+    ожидается (запись «Inquiry» с «asked» равным "" и «queue» равным пустой список и «stages» равным 1
+        и «answers» равным пустой список)
+  «Begin with» от 1
+
+тотальная функция «Next»
+  принимает inquiry: «Inquiry», reply: «Отклик»
+  возвращает «Продолжение»
+  «Proceed» от (inquiry.«queue») и (inquiry.«stages») и («Heard» от inquiry и reply)
+
+план «Probe»
+  состояние «Inquiry»
+  начинает с «Begin»
+  обрабатывает «Next»

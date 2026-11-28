@@ -762,6 +762,11 @@ body {
 }
 .content .pg-editor pre ~ .playground-input:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
 .content .pg-editor pre ~ .playground-input::selection { background: var(--flang-kod-ramka); color: transparent; }
+/* Поле ввода лежит поверх раскрашенного текста: сплошная подложка выделения
+   закрывала бы буквы. Где браузер умеет смешивать цвета, она полупрозрачна. */
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  .content .pg-editor pre ~ .playground-input::selection { background: color-mix(in srgb, var(--flang-kod-ramka) 45%, transparent); }
+}
 .content .pg-editor pre .pg-line, .content pre code .pg-line { display: block; min-height: 1.45em; }
 .content .pg-editor pre .pg-line-bad { background: var(--flang-kod-ramka); box-shadow: inset 4px 0 0 var(--digitable-red); }
 /* Слово, на которое указал компилятор: волна под ним и лёгкая подложка. */
@@ -796,6 +801,51 @@ body {
   border: 1px solid var(--rule); border-radius: 3px; background: var(--ground); color: var(--accent);
 }
 .content .pg-mark-line:hover { border-color: var(--accent); }
+
+/* Модальный слой редактора. Курсор-блок и найденное поиском рисуются в той же
+   раскрашенной копии текста, что и подсветка; родной курсор поля в обычном
+   режиме спрятан. Правила стоят после цветов токенов: блок перекрашивает знак. */
+.content .pg-editor pre .pg-hit { background: var(--flang-kod-ramka); outline: 1px solid var(--flang-syn-chislo); border-radius: 2px; }
+.content .pg-editor pre .pg-cursor { background: var(--flang-kod-tekst); color: var(--flang-kod-fon); border-radius: 1px; }
+.content .pg-editor[data-mode="normal"] pre ~ .playground-input,
+.content .pg-editor[data-mode="visual"] pre ~ .playground-input,
+.content .pg-editor[data-mode="vline"] pre ~ .playground-input,
+.content .pg-editor[data-mode="cmdline"] pre ~ .playground-input { caret-color: transparent; }
+.content .pg-editor[data-nu="off"] pre.pg-gutter { display: none; }
+.content .pg-editor[data-nu="off"] pre, .content .pg-editor[data-nu="off"] pre ~ .playground-input { padding-left: 1rem; }
+/* Строка редактора: режим, командная строка или сообщение, набранные клавиши,
+   место курсора, выключатель режима vim. */
+.content .pg-modeline {
+  display: flex; gap: .2rem .8rem; align-items: center; flex: none; min-height: 1.9rem; padding: .2rem .75rem;
+  font-family: var(--mono); font-size: .78rem; color: var(--muted); background: var(--surface); border-top: 1px solid var(--rule);
+}
+.content .pg-mode {
+  flex: none; padding: .05rem .45rem; border: 1px solid var(--ink); border-radius: 3px; white-space: nowrap;
+  font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--ink); color: var(--ground);
+}
+.content .pg-mode[data-mode="insert"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.content .pg-mode[data-mode="visual"], .content .pg-mode[data-mode="vline"] { background: var(--ground); color: var(--ink); }
+.content .pg-cmdline { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: pre; text-overflow: ellipsis; color: var(--ink); }
+.content .pg-cmdline-typing::after {
+  content: ""; display: inline-block; width: .55em; height: 1.05em; margin-left: 1px; vertical-align: text-bottom; background: var(--ink);
+}
+.content .pg-keys { flex: none; min-width: 2ch; color: var(--accent); }
+.content .pg-pos { flex: none; white-space: nowrap; }
+.content .pg-vim-toggle { flex: none; padding: 0 .5rem; font-size: .74rem; }
+.content .pg-vim-toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* Список ошибок под редактором (`:copen`). */
+.content .pg-quickfix {
+  flex: none; max-height: 9rem; overflow: auto; padding: .3rem .75rem; font-size: .8rem;
+  background: var(--surface); border-top: 1px solid var(--rule);
+}
+.content .pg-quickfix-head { margin: 0 0 .2rem; font-size: .74rem; color: var(--muted); }
+.content .pg-quickfix-list { list-style: none; margin: 0; padding: 0; }
+.content .pg-quickfix-item {
+  display: flex; gap: .6rem; width: 100%; padding: .15rem .3rem; border: 0; border-radius: 3px;
+  font: inherit; text-align: left; background: none; color: var(--ink); cursor: pointer;
+}
+.content .pg-quickfix-item:hover, .content .pg-quickfix-item:focus-visible { background: var(--accent-bg); }
+.content .pg-quickfix-place { flex: none; font-family: var(--mono); color: var(--accent); }
 
 /* Вкладки справа: у каждого сетапа свой набор. */
 .content .pg-tabs { display: flex; gap: .15rem; flex: none; padding: .45rem .75rem 0; border-bottom: 1px solid var(--rule); overflow-x: auto; scrollbar-width: none; }

@@ -297,10 +297,20 @@
       look: { ru: 'Вывод о меди следует. Но первое и последнее предложения не могут быть верны вместе.',
         en: 'The conclusion about copper follows. But the first and the last sentence cannot both be true.' } },
     { key: 'unread',
-      text: 'Все студенты сдают экзамены. Почему экзамены такие трудные? Олег — студент. Не спорьте с этим. Следовательно, Олег сдаёт экзамены.\n',
+      text: 'Все студенты сдают экзамены. Почему экзамены такие трудные? Олег — студент. Как же хочется на каникулы! Следовательно, Олег сдаёт экзамены.\n',
       name: { ru: 'Непонятые предложения', en: 'Sentences that are not understood' },
-      look: { ru: 'Вопрос и просьбу песочница не поняла; рядом с каждым сказано почему. Вывод проверен по остальным предложениям и следует.',
-        en: 'The question and the request are not understood; the reason stands next to each. The conclusion is checked from the other sentences and follows.' } },
+      look: { ru: 'Вопрос и восклицание песочница не поняла; рядом с каждым сказано почему. Вывод проверен по остальным предложениям и следует.',
+        en: 'The question and the exclamation are not understood; the reason stands next to each. The conclusion is checked from the other sentences and follows.' } },
+    { key: 'imperative',
+      text: 'Все рыбы дышат жабрами. Запомните это правило. Карп — рыба. Следовательно, карп дышит жабрами.\n',
+      name: { ru: 'Просьба среди утверждений', en: 'A request among statements' },
+      look: { ru: '«Запомните это правило.» понято, но это просьба: она ничего не утверждает и в проверку не входит. Вывод о карпе следует из двух других предложений.',
+        en: '«Запомните это правило.» (remember this rule) is understood, but it is a request: it states nothing and takes no part in the check. The conclusion about the carp follows from the other two sentences.' } },
+    { key: 'references',
+      text: 'Все киты — млекопитающие. Кашалот — кит. Следовательно, кашалот — млекопитающее. Литература: Иванов И. И. Жизнь китов. Москва, 1998.\n',
+      name: { ru: 'Текст со списком литературы', en: 'A text with a list of references' },
+      look: { ru: 'Две последние строки — запись списка литературы: они пропущены, причина названа рядом. Вывод о кашалоте следует.',
+        en: 'The last two lines are an entry of a list of references: they are skipped, and the reason stands next to them. The conclusion about the sperm whale follows.' } },
     { key: 'long',
       text: 'Все автобусы ходят по расписанию. Раннее утро. Экспресс — автобус. Вчера экспресс пришёл позже обычного, и пассажиры на остановке долго обсуждали работу городского транспорта, плохие дороги, новые тарифы, старые машины, холодную погоду, дорогие билеты, длинные очереди и свои планы на ближайшие выходные дни. Следовательно, экспресс ходит по расписанию.\n',
       name: { ru: 'Назывное и слишком длинное', en: 'A nominal and an over-long sentence' },
@@ -585,9 +595,10 @@
     legendTitle: 'What the colours mean',
     legend: [
       ['proved', 'understood', 'the sentence takes part in the check.'],
-      ['examples', 'states nothing', 'there is no statement in it, as in «Тёплое летнее утро.» (a warm summer morning).'],
+      ['examples', 'states nothing', 'there is no statement in it: it names a thing, as «Тёплое летнее утро.» (a warm summer morning) does, or asks for something; the reason stands next to it.'],
       ['unproved', 'not understood', 'the sentence was not read; the reason stands next to it.'],
-      ['unknown', 'too long', 'more than 30 words; split it into two or three short ones.']
+      ['unknown', 'too long', 'more than 30 words; split it into two or three short ones.'],
+      ['unknown', 'skipped: not a sentence', 'an entry of a list of references, a heading in capitals or a note in brackets; the reason stands next to it.']
     ],
     cardNote: 'The frame of the answer: green, no mistakes found; red, the mistakes are listed under «What is found»; grey, not a single sentence was understood.',
     unreadHelp: 'Write a sentence that is not understood more simply: one statement, plain word order, full nouns instead of «он» (it) and «это» (this). The rest of the text is checked without it.',
@@ -597,9 +608,13 @@
     refused: 'The text was not checked',
     state: { parsed: 'understood', nominal: 'states nothing', unparsed: 'not understood', long: 'too long', skipped: 'skipped: not a sentence', error: 'not understood' },
     grammarWhy: function (g) { return 'why: ' + g.причина + (g.слово ? ': «' + g.слово + '»' : ''); },
+    nominalWhy: { '': 'why: it names a thing and has no predicate', 'повеление': 'why: it is a request or an instruction, not a statement',
+      'отсылка к другому слову': 'why: it only points to another word and states nothing by itself' },
+    skippedWhy: { 'запись списка литературы': 'why: an entry of a list of references', 'заголовок прописными буквами': 'why: a heading in capitals',
+      'пояснение в скобках с иноязычным словом': 'why: a note in brackets with a foreign word', 'имя автора в скобках': 'why: the name of an author in brackets' },
     parses: function (n) { return n === 1 ? 'read one way' : 'can be read ' + n + ' ways'; }, roles: 'parts of the sentence: ',
     noForm: 'not part of the check: ',
-    coverage: function (c) { return 'Sentences understood: ' + (c.разобрано + c.назывных) + ' of ' + c.всего + (c.назывных ? ' (of them state nothing: ' + c.назывных + ')' : '') + (c.длинных ? '; too long: ' + c.длинных : '') + '. Sentences that take part in the check: ' + (c.прочитано + c.частично) + '.'; },
+    coverage: function (c) { return 'Sentences understood: ' + (c.разобрано + c.назывных) + ' of ' + c.всего + (c.назывных ? ' (of them state nothing: ' + c.назывных + ')' : '') + (c.длинных ? '; too long: ' + c.длинных : '') + (c.пропущено ? '; skipped as not sentences: ' + c.пропущено : '') + '. Sentences that take part in the check: ' + (c.прочитано + c.частично) + '.'; },
     findings: function (n) { return 'Mistakes found: ' + n; }, noFindings: 'No mistakes found in the sentences that were understood', nothingRead: 'Not a single sentence was understood',
     steps: function (a) { return 'Steps of reasoning checked: ' + a.шагов + '. The conclusion follows: ' + a.следует + '; does not follow: ' + a.неСледует + '; could not be decided: ' + a.неРешено + '.'; },
     cut: function (n) { return ' Tasks not checked: ' + n + '. The playground gives the kernel up to 200 tasks and 90 seconds for all of them.'; },
@@ -614,9 +629,10 @@
     legendTitle: 'Что значат цвета',
     legend: [
       ['proved', 'понято', 'предложение участвует в проверке.'],
-      ['examples', 'ничего не утверждает', 'утверждения в нём нет, например «Тёплое летнее утро.».'],
+      ['examples', 'ничего не утверждает', 'утверждения в нём нет: оно называет предмет, как «Тёплое летнее утро.», или о чём-то просит; рядом сказано почему.'],
       ['unproved', 'не понято', 'предложение не прочитано; рядом сказано почему.'],
-      ['unknown', 'слишком длинное', 'больше 30 слов; разбейте на два-три коротких.']
+      ['unknown', 'слишком длинное', 'больше 30 слов; разбейте на два-три коротких.'],
+      ['unknown', 'пропущено: не предложение', 'запись списка литературы, заголовок прописными буквами или помета в скобках; рядом сказано почему.']
     ],
     cardNote: 'Рамка ответа: зелёная — ошибок не найдено; красная — ошибки перечислены в разделе «Что найдено»; серая — не понято ни одно предложение.',
     unreadHelp: 'Непонятое предложение напишите проще: одно утверждение, прямой порядок слов, полные слова вместо «он» и «это». Остальной текст проверен и без него.',
@@ -626,9 +642,12 @@
     refused: 'Текст не проверен',
     state: { parsed: 'понято', nominal: 'ничего не утверждает', unparsed: 'не понято', long: 'слишком длинное', skipped: 'пропущено: не предложение', error: 'не понято' },
     grammarWhy: function (g) { return 'почему: ' + g.причина + (g.слово ? ': «' + g.слово + '»' : ''); },
+    nominalWhy: { '': 'почему: предложение называет предмет, сказуемого в нём нет', 'повеление': 'почему: это просьба или указание, а не утверждение',
+      'отсылка к другому слову': 'почему: это отсылка к другому слову, сама она ничего не утверждает' },
+    skippedWhy: {},
     parses: function (n) { return n === 1 ? 'прочтение одно' : 'можно прочесть ' + n + ' способами'; }, roles: 'части предложения: ',
     noForm: 'в проверку не вошло: ',
-    coverage: function (c) { return 'Понято предложений: ' + (c.разобрано + c.назывных) + ' из ' + c.всего + (c.назывных ? ' (из них ничего не утверждают: ' + c.назывных + ')' : '') + (c.длинных ? '; слишком длинных: ' + c.длинных : '') + '. В проверку вошли предложений: ' + (c.прочитано + c.частично) + '.'; },
+    coverage: function (c) { return 'Понято предложений: ' + (c.разобрано + c.назывных) + ' из ' + c.всего + (c.назывных ? ' (из них ничего не утверждают: ' + c.назывных + ')' : '') + (c.длинных ? '; слишком длинных: ' + c.длинных : '') + (c.пропущено ? '; пропущено как не предложения: ' + c.пропущено : '') + '. В проверку вошли предложений: ' + (c.прочитано + c.частично) + '.'; },
     findings: function (n) { return 'Найдено ошибок: ' + n; }, noFindings: 'В понятых предложениях ошибок не найдено', nothingRead: 'Не понято ни одно предложение',
     steps: function (a) { return 'Проверено шагов рассуждения: ' + a.шагов + '. Вывод следует: ' + a.следует + '; не следует: ' + a.неСледует + '; решить не удалось: ' + a.неРешено + '.'; },
     cut: function (n) { return ' Не проверено заданий: ' + n + '. Песочница даёт ядру до 200 заданий и 90 секунд на все.'; },
@@ -1113,7 +1132,9 @@
     v.rows = (a.предложения || []).map(function (p, j) {
       var g = p.грамматика || { состояние: 'error', разборов: 0, причина: '', слово: '', роли: [] };
       var notes = g.состояние === 'parsed' ? [P.parses(g.разборов) + ((g.роли || []).length ? '; ' + P.roles + g.роли.join(', ') : '')]
-        : g.состояние === 'unparsed' || g.состояние === 'error' || g.состояние === 'skipped' ? [P.grammarWhy(g)] : [];
+        : g.состояние === 'nominal' ? [P.nominalWhy[g.причина] || (g.причина ? P.grammarWhy(g) : P.nominalWhy[''])]
+        : g.состояние === 'skipped' ? [P.skippedWhy[g.причина] || P.grammarWhy(g)]
+        : g.состояние === 'unparsed' || g.состояние === 'error' ? [P.grammarWhy(g)] : [];
       return { n: j + 1, text: p.текст, state: g.состояние, label: P.state[g.состояние] || g.состояние, notes: notes,
         form: p.состояние, forms: p.формы || [], reasons: p.состояние === 'read' ? [] : p.причины || [], kinds: p.виды || [] };
     });

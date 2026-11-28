@@ -333,9 +333,10 @@
 
 тотальная функция «Status rules»
   возвращает список «Status rule»
-  обеспечивает «eight answers of the kernel are told apart» (длина результат) равен 8
+  обеспечивает «nine answers of the kernel are told apart» (длина результат) равен 9
   пример «the words the ledger starts an answer with»
-    ожидается [запись «Status rule» с «prefix» равным "доказано" и «class» равным "доказано",
+    ожидается [запись «Status rule» с «prefix» равным "доказано ПРИ УСЛОВИИ" и «class» равным "условно",
+      запись «Status rule» с «prefix» равным "доказано" и «class» равным "доказано",
       запись «Status rule» с «prefix» равным "сетка" и «class» равным "сетка",
       запись «Status rule» с «prefix» равным "объявлено, не доказано" и «class» равным "объявлено, не доказано",
       запись «Status rule» с «prefix» равным "условно" и «class» равным "условно",
@@ -343,7 +344,8 @@
       запись «Status rule» с «prefix» равным "нарушено" и «class» равным "нарушено",
       запись «Status rule» с «prefix» равным "НАРУШЕНО" и «class» равным "нарушено",
       запись «Status rule» с «prefix» равным "отвергнуто" и «class» равным "отвергнуто"]
-  [запись «Status rule» с «prefix» равным "доказано" и «class» равным "доказано",
+  [запись «Status rule» с «prefix» равным "доказано ПРИ УСЛОВИИ" и «class» равным "условно",
+   запись «Status rule» с «prefix» равным "доказано" и «class» равным "доказано",
    запись «Status rule» с «prefix» равным "сетка" и «class» равным "сетка",
    запись «Status rule» с «prefix» равным "объявлено, не доказано" и «class» равным "объявлено, не доказано",
    запись «Status rule» с «prefix» равным "условно" и «class» равным "условно",
@@ -361,6 +363,9 @@
   пример «declared and not proved»
     дано said равно "объявлено, не доказано — ядру не хватило правил"
     ожидается "объявлено, не доказано"
+  пример «proved under a condition is not proved»
+    дано said равно "доказано ПРИ УСЛОВИИ: завершение функции принято на веру"
+    ожидается "условно"
   пример «an answer the rules do not know keeps its first word»
     дано said равно "непонятно что"
     ожидается "непонятно"
@@ -403,10 +408,16 @@
     ожидается (запись «Status row» с «path» равным "a.flang" и «digest» равным "ff"
       и «function» равным "Соединить списки"
       и «claim» равным "длина — сумма" и «status» равным "сетка")
+  пример «a statement that belongs to no function»
+    дано path равно "a.flang"
+    дано digest равно "ff"
+    дано line равно "  утверждение «длина любого списка неотрицательна» — доказано сведением цели"
+    ожидается (запись «Status row» с «path» равным "a.flang" и «digest» равным "ff" и «function» равным ""
+      и «claim» равным "длина любого списка неотрицательна" и «status» равным "доказано")
   пусть owner равно («After» от line и " функции «")
   пусть asserted равно (голова (разделить («After» от line и "«") по "»"))
   пусть name равно (голова (разделить owner по "»"))
-  пусть said равно («After» от owner и "» — ")
+  пусть said равно («After» от (если owner равен "" то line иначе owner) и "» — ")
   (запись «Status row» с «path» равным path и «digest» равным digest и «function» равным name
     и «claim» равным asserted и «status» равным («Status class» от said))
 
@@ -430,10 +441,88 @@
   пример «a claim»
     дано line равно "  постусловие «а» функции «Б» — доказано"
     ожидается да
+  пример «a statement that belongs to no function»
+    дано line равно "  утверждение «а» — доказано"
+    ожидается да
+  пример «termination taken on trust is not a claim»
+    дано line равно "  завершение функции «Б» — без доказательства: спуск по мере проверяется при работе"
+    ожидается нет
   пример «prose of the ledger»
     дано line равно "  «доказано» — утверждение обо ВСЕХ входах"
     ожидается нет
-  (line начинается с "  ") и притом (line содержит " функции «") и притом (line содержит "» — ")
+  пусть owned равно ((line содержит " функции «") или (line начинается с "  утверждение «"))
+  пусть shaped равно ((line начинается с "  ") и притом (не (line начинается с "  завершение ")))
+  shaped и притом owned и притом (line содержит "» — ")
+
+тотальная функция «Number or minus one»
+  принимает text: строка
+  возвращает число
+  пример «a number»
+    дано text равно "66"
+    ожидается 66
+  пример «not a number»
+    дано text равно "много"
+    ожидается -1
+  разбор (к числу или беда text)
+    случай вариант «Разобрано» с значение как значение
+      то значение
+    случай любое
+      то -1
+
+тотальная функция «Declared claims»
+  принимает ledger: строка
+  возвращает число
+  пример «the total line of the full report»
+    дано ledger равно "итог:\n  функций 2: тотальных 2\na.flang: НЕ ПРОВЕРЕНО — утверждений 20: доказано 17\n"
+    ожидается 20
+  пример «the total line of the short report»
+    дано ledger равно "итог: постусловий и утверждений 66 — доказано 42, проверено только на тестах 24\n"
+    ожидается 66
+  пример «a report without a total line names no number»
+    дано ledger равно "модуль «А»: функций 1\n"
+    ожидается -1
+  пусть full равно (отфильтровать («Lines of» от ledger) где line → line содержит " — утверждений ")
+  пусть short равно (отфильтровать («Lines of» от ledger) где line
+    → line начинается с "итог: постусловий и утверждений ")
+  разбор («Joined lists» от full и short)
+    случай пусто
+      то -1
+    случай голова и хвост
+      то «Number or minus one» от (голова (разделить (голова (разделить
+        («After» от голова и "утверждений ") по ":")) по " "))
+
+тотальная функция «Lost claims»
+  принимает path: строка, code: число, ledger: строка
+  возвращает строка
+  пример «every claim the ledger counts is read»
+    дано path равно "a.flang"
+    дано code равно 0
+    дано ledger равно "  постусловие «а» функции «Б» — доказано\na.flang: ПРОВЕРЕНО — утверждений 1: доказано 1\n"
+    ожидается ""
+  пример «a ledger that counts claims and shows none of them»
+    дано path равно "a.flang"
+    дано code равно 3
+    дано ledger равно "итог: постусловий и утверждений 66 — доказано 42, проверено только на тестах 24\n"
+    ожидается "a.flang: ведомость называет утверждений 66, а разобрано 0"
+  пример «a ledger without a total line»
+    дано path равно "a.flang"
+    дано code равно 0
+    дано ledger равно "модуль «А»: функций 1\n"
+    ожидается "a.flang: в ведомости нет строки итога «утверждений N»"
+  пример «a ledger that was not printed has its own row»
+    дано path равно "a.flang"
+    дано code равно 124
+    дано ledger равно ""
+    ожидается ""
+  пусть declared равно («Declared claims» от ledger)
+  пусть read равно (длина (отфильтровать («Lines of» от ledger) где line → «Is claim line» от line))
+  пусть printed равно ((code равен 0) или (code равен 3))
+  пусть counted равно (соединить [path, ": ведомость называет утверждений ", (к строке declared),
+    ", а разобрано ", (к строке read)] по "")
+  если (не printed) или (declared равен read)
+    то ""
+    иначе (если declared равен -1 то соединить [path, ": в ведомости нет строки итога «утверждений N»"] по ""
+      иначе counted)
 
 тотальная функция «Ledger rows»
   принимает path: строка, digest: строка, code: число, ledger: строка

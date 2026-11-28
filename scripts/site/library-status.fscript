@@ -19,12 +19,12 @@
     ожидается "git ls-files -z -- ':(glob)flang/stdlib/*.flang' |
     xargs -0 -P 8 -I{} sh -c '
     b=$(basename \"$1\")
-    timeout 900 bootstrap/flang check --proof \"$1\" > \"$0/$b.out\" 2>&1
+    timeout 900 bootstrap/flang check --proof --explain \"$1\" > \"$0/$b.out\" 2>&1
     echo $? > \"$0/$b.code\"' '/t/d' {}"
   соединить ["git ls-files -z -- ':(glob)flang/stdlib/*.flang' |
     xargs -0 -P 8 -I{} sh -c '
     b=$(basename \"$1\")
-    timeout 900 bootstrap/flang check --proof \"$1\" > \"$0/$b.out\" 2>&1
+    timeout 900 bootstrap/flang check --proof --explain \"$1\" > \"$0/$b.out\" 2>&1
     echo $? > \"$0/$b.code\"' '", directory, "' {}"] по ""
 
 тотальная функция «Base name»
@@ -64,6 +64,38 @@
   пусть digest равно (хеш256 («Output of» от taken и (элемент 1 в reads)))
   пусть code равно («Code of ledger» от («Output of» от taken и (элемент 2 в reads)))
   «Ledger rows» от path и digest и code и («Output of» от taken и (элемент 3 в reads))
+
+тотальная функция «Lost of path»
+  принимает directory: строка, taken: список «Taken», path: строка
+  возвращает строка
+  пример «a short report counts claims the reading does not find»
+    дано directory равно "/t/d"
+    дано taken равно [(запись «Taken» с «command» равным "file /t/d/a.flang.code" и «code» равным 0
+      и «output» равным "3\n"), (запись «Taken» с «command» равным "file /t/d/a.flang.out" и «code» равным 0
+      и «output» равным "итог: постусловий и утверждений 66 — доказано 42, проверено только на тестах 24\n")]
+    дано path равно "a.flang"
+    ожидается "a.flang: ведомость называет утверждений 66, а разобрано 0"
+  пусть reads равно («Reads of path» от directory и path)
+  пусть code равно («Code of ledger» от («Output of» от taken и (элемент 2 в reads)))
+  «Lost claims» от path и code и («Output of» от taken и (элемент 3 в reads))
+
+тотальная функция «Finish reading»
+  принимает directory: строка, paths: список строки, taken: список «Taken»
+  возвращает «Продолжение»
+  пример «a ledger whose claims were not read stops the measure»
+    дано directory равно "/t/d"
+    дано paths равно ["a.flang"]
+    дано taken равно [(запись «Taken» с «command» равным "file /t/d/a.flang.code" и «code» равным 0
+      и «output» равным "3\n"), (запись «Taken» с «command» равным "file /t/d/a.flang.out" и «code» равным 0
+      и «output» равным "итог: постусловий и утверждений 66 — доказано 42, проверено только на тестах 24\n")]
+    ожидается (вариант «Провал» с код равным "LIBRARY_STATUS_CLAIMS_LOST"
+      и сообщение равным "a.flang: ведомость называет утверждений 66, а разобрано 0")
+  пусть lost равно (отфильтровать (отобразить paths как path → «Lost of path» от directory и taken и path)
+    где trouble → не (trouble равен ""))
+  если пусто lost
+    то «Write record» от directory и (свёртка paths начиная с пустой список как acc и path
+      → «Joined rows» от acc и («Row of path» от directory и taken и path))
+    иначе (вариант «Провал» с код равным "LIBRARY_STATUS_CLAIMS_LOST" и сообщение равным (соединить lost по "\n"))
 
 тотальная функция «Process of line»
   принимает line: строка
@@ -134,8 +166,7 @@
       и сообщение равным "ни одна ведомость библиотеки не прочитана")
   разбор queue
     случай пусто
-      то «Write record» от directory и (свёртка paths начиная с пустой список как acc и path
-        → «Joined rows» от acc и («Row of path» от directory и taken и path))
+      то «Finish reading» от directory и paths и taken
     случай голова и хвост
       то (вариант «Сделать» с поручение равным («Order of key» от голова) и потом равным (вариант «Reading»
         с directory равным directory и paths равным paths и queue равным queue и taken равным taken))

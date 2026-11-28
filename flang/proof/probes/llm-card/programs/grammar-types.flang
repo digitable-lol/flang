@@ -1,0 +1,42 @@
+module «Types»
+
+object «Point»
+  x: number
+  y: number
+
+object «Box»
+  corner: «Point»
+  tags: list string
+
+type «Maybe» of «A»
+  variant «Some» contains value: «A»
+  variant «None»
+
+type «Shape»
+  variant «Circle» contains centre: «Point», radius: number
+  variant «Dot»
+
+total function «Corner of»
+  accepts box: «Box»
+  returns number
+  example «nested field»
+    given box equals record «Box» with corner equals (record «Point» with x equals 1 and y equals 2) and tags equals []
+    expected 1
+  box.corner.x
+
+total function «Radius»
+  accepts shape: «Shape»
+  returns «Maybe» of number
+  example «a dot has none»
+    given shape equals variant «Dot»
+    expected variant «None»
+  match shape
+    case variant «Circle» with radius as r
+      then variant «Some» with value equals r
+    case «Dot»
+      then variant «None»
+
+total function «Count» of «A»
+  accepts items: list «A»
+  returns nat
+  length items

@@ -53,6 +53,7 @@ among
 an
 analysis
 and
+anonymous
 another
 answer
 answered
@@ -193,6 +194,7 @@ building
 builds
 built
 builtin
+builtins
 bump
 burned
 but
@@ -223,6 +225,7 @@ canonical
 canons
 cap
 captures
+card
 carried
 carrier
 carries
@@ -420,6 +423,7 @@ decoder
 decomposition
 decoy
 decrease
+decreases
 decreasing
 default
 deferred
@@ -968,6 +972,8 @@ literals
 live
 liveness
 lives
+llm
+llms
 load
 loan
 local
@@ -1170,6 +1176,7 @@ open
 opened
 opens
 operations
+operators
 ophelpers
 optional
 or
@@ -1333,6 +1340,7 @@ processes
 produces
 product
 program
+programs
 progress
 prohibition
 project
@@ -1498,6 +1506,7 @@ result
 results
 retakes
 retry
+return
 returns
 reveals
 reversal
@@ -1756,6 +1765,7 @@ switching
 syllogism
 symbol
 symbolic
+symbols
 symmetric
 sync
 syntactic
@@ -1955,6 +1965,7 @@ version
 via
 video
 vim
+violated
 violations
 visibility
 vs

@@ -1,0 +1,10 @@
+module «Trap»
+
+total function «Apply»
+  accepts f: number → number, x: number
+  returns number
+  f of x
+
+total function «Trial»
+  returns number
+  «Apply» of (x → x times 2) and 5

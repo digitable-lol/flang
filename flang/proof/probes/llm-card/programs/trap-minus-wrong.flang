@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Opposite»
+  accepts x: number
+  returns number
+  -x

@@ -1,0 +1,53 @@
+module «Match»
+
+type «Tree»
+  variant «Leaf»
+  variant «Node» contains value: number, left: «Tree», right: «Tree»
+
+total function «Size»
+  accepts tree: «Tree»
+  returns number
+  example «one node»
+    given tree equals (variant «Node» with value equals 5 and left equals (variant «Leaf»)
+      and right equals (variant «Leaf»))
+    expected 1
+  match tree
+    case «Leaf»
+      then 0
+    case variant «Node» with left as l and right as r
+      then 1 plus («Size» of l) plus («Size» of r)
+
+total function «Word»
+  accepts n: number
+  returns string
+  example «two»
+    given n equals 2
+    expected "two"
+  match n
+    case 1
+      then "one"
+    case 2
+      then "two"
+    case any
+      then "many"
+
+total function «Is yes»
+  accepts answer: string
+  returns boolean
+  match answer
+    case "yes"
+      then true
+    case any
+      then false
+
+total function «Last»
+  accepts items: list number
+  returns number
+  example «of three»
+    given items equals [1, 2, 3]
+    expected 3
+  match items
+    case empty
+      then 0
+    case head and tail
+      then if (length tail) equals 0 then head else «Last» of tail

@@ -1,0 +1,7 @@
+module «Trap»
+
+total function «Grows»
+  returns boolean
+  example «past two to the fifty-third»
+    expected true
+  ((exact signed integer 9007199254740991) plus 2) is greater than ((exact signed integer 9007199254740991) plus 1)

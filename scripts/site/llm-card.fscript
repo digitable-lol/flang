@@ -1,0 +1,630 @@
+модуль «LLM card»
+  использует «Печать словаря» из "emit-dictionary.fscript"
+
+объект «Row»
+  «program»: строка
+  «surface»: строка
+  «code»: строка
+  «word»: строка
+  «shows»: строка
+  «covers»: строка
+
+объект «Scan»
+  «inside»: признак
+  «taken»: список строки
+
+объект «Work»
+  «mode»: строка
+  «card»: строка
+  «codes»: строка
+  «table»: строка
+
+тип «Step»
+  вариант «Start» содержит mode: строка
+  вариант «Card wanted» содержит mode: строка
+  вариант «Codes wanted» содержит mode: строка, card: строка
+  вариант «Table wanted» содержит mode: строка, card: строка, codes: строка
+  вариант «Program wanted» содержит work: «Work», queue: список «Row», found: список строки
+  вариант «Written»
+
+тотальная функция «Card path»
+  возвращает строка
+  пример «карточка лежит на сайте, путь считается от каталога скрипта»
+    ожидается "../../docs/site/llms-full.txt"
+  "../../docs/site/llms-full.txt"
+
+тотальная функция «Codes path»
+  возвращает строка
+  "../../flang/proof/tables/diagnostic-codes.tsv"
+
+тотальная функция «Probes directory»
+  возвращает строка
+  "../../flang/proof/probes/llm-card"
+
+тотальная функция «Keyword heading»
+  возвращает строка
+  "## 3. Keywords"
+
+тотальная функция «Diagnostic heading»
+  возвращает строка
+  "### Diagnostics"
+
+тотальная функция «Groups»
+  возвращает список строки
+  ["File|module exports uses from only note",
+    "Declarations|object type variant contains total function accepts returns requires ensures decreases",
+    "Tests|example given expected",
+    "Body|let if then else match case any empty headTail with as and of record result",
+    "Lists|list emptyList map filter fold startingWith where length head tail item add prepend to",
+    "Text|join split by substring char decompose intoCharacters beginsWith toText toNumberOrFail charCode",
+    "Text|charFromCode",
+    "Operators|opAdd opSub opMul opDiv opMod opPercent cmpEq cmpNeq cmpGt cmpLt cmpGte cmpLte",
+    "Operators|andAlso or not litTrue litFalse",
+    "Types|tNumber tString tFlag tSigned",
+    "Proofs|proposition forall suchThat claim theorem induction byHypothesis byExample byProperty qed"]
+
+тотальная функция «Diagnostics»
+  возвращает список строки
+  ["FLANG_LEX|a character or an indentation the language does not have",
+    "FLANG_PARSE|the text is not a construct of the grammar; see the traps",
+    "FLANG_FILE_LANGUAGE|keywords of two languages in one file",
+    "FLANG_UNKNOWN_NAME|a name, type or variant that is not declared; a misspelled keyword is read as a name",
+    "FLANG_TYPE|a value of another type than declared; a missing record field; an example without a `given`",
+    "FLANG_MATCH_NOT_EXHAUSTIVE|a `match` without a `case` for the named variant",
+    "FLANG_EXAMPLE|an `example` gave another value than `expected`, or failed while running",
+    "FLANG_BUILTIN_ARGS|a built-in form got an argument it cannot take, such as an index outside the list",
+    "FLANG_NOT_TOTAL|a `total` function whose recursion is not seen to end; as a warning, a form that can fail",
+    "FLANG_PRECONDITION_CALL|a call that does not meet the `requires` of the called function",
+    "FLANG_PROPERTY|an `ensures` or `requires` was false on a computed value",
+    "FLANG_BOUND_ON_NAN|an `ensures` about order over `number` is false for NaN; use `nat` or `integer`",
+    "FLANG_PROOF_STEP|a step of a `theorem` does not follow",
+    "FLANG_OVERFLOW|a literal or a result does not fit its exact type"]
+
+тотальная функция «Before bar»
+  принимает text: строка
+  возвращает строка
+  пример «заголовок группы стоит до черты»
+    дано text равно "File|module uses"
+    ожидается "File"
+  голова (разделить text по "|")
+
+тотальная функция «After bar»
+  принимает text: строка
+  возвращает строка
+  пример «понятия группы стоят после черты»
+    дано text равно "File|module uses"
+    ожидается "module uses"
+  соединить (хвост (разделить text по "|")) по "|"
+
+тотальная функция «Merge»
+  принимает left: список строки, right: список строки
+  возвращает список строки
+  пример «порядок строк сохраняется»
+    дано left равно ["a"]
+    дано right равно ["b", "c"]
+    ожидается ["a", "b", "c"]
+  свёртка right начиная с left как merged и line → добавить line к merged
+
+тотальная функция «Group titles»
+  возвращает список строки
+  свёртка («Groups») начиная с (пустой список) как titles и group
+    если titles содержит («Before bar» от group) то titles иначе (добавить («Before bar» от group) к titles)
+
+тотальная функция «Concepts of group»
+  принимает title: строка
+  возвращает список строки
+  свёртка («Groups») начиная с (пустой список) как concepts и group
+    если («Before bar» от group) равен title
+      то «Merge» от concepts и (разделить («After bar» от group) по " ")
+      иначе concepts
+
+тотальная функция «Covered concepts»
+  возвращает список строки
+  свёртка («Group titles») начиная с (пустой список) как concepts и title
+    «Merge» от concepts и («Concepts of group» от title)
+
+тотальная функция «Spellings»
+  принимает dictionary: список «Слово», concept: строка, surface: строка
+  возвращает список строки
+  отобразить (отфильтровать («Фразы понятия» от dictionary и concept) где phrase →
+    («Метка фразы» от phrase) равен surface) как phrase → «Без метки» от phrase
+
+тотальная функция «First or nothing»
+  принимает items: список строки
+  возвращает строка
+  пример «первое из нескольких»
+    дано items равно ["equals", "equal to"]
+    ожидается "equals"
+  пример «пустой список даёт пустую строку»
+    дано items равно пустой список
+    ожидается ""
+  разбор items
+    случай пусто
+      то ""
+    случай голова и хвост
+      то голова
+
+тотальная функция «Pair»
+  принимает dictionary: список «Слово», concept: строка
+  возвращает строка
+  пусть english равно («First or nothing» от («Spellings» от dictionary и concept и "en"))
+  пусть russian равно («First or nothing» от («Spellings» от dictionary и concept и "ru"))
+  если russian равен ""
+    то english
+    иначе соединить [english, " = ", russian] по ""
+
+тотальная функция «Group line»
+  принимает dictionary: список «Слово», title: строка
+  возвращает строка
+  соединить [title, ": ", (соединить (отобразить («Concepts of group» от title) как concept →
+    «Pair» от dictionary и concept) по ", ")] по ""
+
+тотальная функция «Extra spellings»
+  принимает dictionary: список «Слово», concept: строка
+  возвращает строка
+  пусть english равно («Spellings» от dictionary и concept и "en")
+  если (длина english) больше 1
+    то соединить [(соединить (хвост english) по ", "), " → ", (голова english)] по ""
+    иначе ""
+
+тотальная функция «Also accepted»
+  принимает dictionary: список «Слово»
+  возвращает строка
+  соединить (отфильтровать (отобразить dictionary как word → «Extra spellings» от dictionary и (word.«понятие»))
+    где line → не (line равен "")) по "; "
+
+тотальная функция «Reserved»
+  принимает dictionary: список «Слово»
+  возвращает строка
+  пусть covered равно («Covered concepts»)
+  соединить (отфильтровать (отобразить (отфильтровать dictionary где word → не (covered содержит (word.«понятие»)))
+    как word → «First or nothing» от («Spellings» от dictionary и (word.«понятие») и "en")) где spelling →
+    не (spelling равен "")) по ", "
+
+тотальная функция «Russian only»
+  принимает dictionary: список «Слово»
+  возвращает строка
+  соединить (отобразить (отфильтровать dictionary где word →
+    ((длина («Spellings» от dictionary и (word.«понятие») и "en")) равен 0)
+    и притом ((длина («Spellings» от dictionary и (word.«понятие») и "ru")) больше 0))
+    как word → «First or nothing» от («Spellings» от dictionary и (word.«понятие») и "ru")) по ", "
+
+тотальная функция «Keyword lines»
+  принимает dictionary: список «Слово»
+  возвращает список строки
+  «Merge» от («Merge» от ["",
+    (соединить ["One spelling for each concept, written `English = Russian`. ",
+      "This table and the list of diagnostics are printed from the compiler's own tables."] по ""),
+    ""] и (отобразить («Group titles») как title → «Group line» от dictionary и title)) и ["",
+    (соединить ["Also accepted, do not write: ", («Also accepted» от dictionary), "."] по ""),
+    "The exception: the concept `to` is written `in` in `item … in …` and `char … in …`.",
+    "",
+    (соединить ["Reserved for constructs this card does not cover (categories, processes, plans, monads, ",
+      "fixed-width words); never use one as a name: ", («Reserved» от dictionary), "."] по ""),
+    "",
+    (соединить ["Without an English spelling: ", («Russian only» от dictionary), "."] по ""),
+    ""]
+
+тотальная функция «Known codes»
+  принимает codes: строка
+  возвращает список строки
+  отобразить (разделить codes по "\n") как line → голова (разделить line по "\t")
+
+тотальная функция «Diagnostic line»
+  принимает entry: строка
+  возвращает строка
+  пример «код в обратных кавычках, за ним объяснение»
+    дано entry равно "FLANG_LEX|a character"
+    ожидается "- `FLANG_LEX`: a character"
+  соединить ["- `", («Before bar» от entry), "`: ", («After bar» от entry)] по ""
+
+тотальная функция «Count of codes»
+  принимает codes: строка
+  возвращает число
+  длина (отфильтровать («Known codes» от codes) где code → code начинается с "FLANG_")
+
+тотальная функция «Diagnostic lines»
+  принимает codes: строка
+  возвращает список строки
+  «Merge» от («Merge» от [""] и (отобразить («Diagnostics») как entry → «Diagnostic line» от entry)) и ["",
+    (соединить ["The compiler's table has ", (к строке («Count of codes» от codes)), " codes; these ",
+      (к строке (длина («Diagnostics»))), " are the ones an ordinary program meets."] по ""),
+    ""]
+
+тотальная функция «Scan step»
+  принимает scan: «Scan», line: строка, heading: строка, closing: строка
+  возвращает «Scan»
+  если line равен heading
+    то запись «Scan» с «inside» равным да и «taken» равным (scan.«taken»)
+    иначе если (scan.«inside») и притом (line начинается с closing)
+      то запись «Scan» с «inside» равным нет и «taken» равным (scan.«taken»)
+      иначе «Take inside» от scan и line
+
+тотальная функция «Take inside»
+  принимает scan: «Scan», line: строка
+  возвращает «Scan»
+  если scan.«inside»
+    то запись «Scan» с «inside» равным да и «taken» равным (добавить line к (scan.«taken»))
+    иначе scan
+
+тотальная функция «Section»
+  принимает card: строка, heading: строка, closing: строка
+  возвращает список строки
+  пример «берутся строки от заголовка до следующего заголовка»
+    дано card равно "a\n## K\nx\ny\n## L\nz"
+    дано heading равно "## K"
+    дано closing равно "#"
+    ожидается ["x", "y"]
+  (свёртка (разделить card по "\n") начиная с (запись «Scan» с «inside» равным нет и «taken» равным пустой список)
+    как scan и line → «Scan step» от scan и line и heading и closing).«taken»
+
+тотальная функция «Replace step»
+  принимает scan: «Scan», line: строка, heading: строка, body: список строки
+  возвращает «Scan»
+  если line равен heading
+    то запись «Scan» с «inside» равным да и «taken» равным («Merge» от (добавить line к (scan.«taken»)) и body)
+    иначе «Keep outside» от scan и line
+
+тотальная функция «Keep outside»
+  принимает scan: «Scan», line: строка
+  возвращает «Scan»
+  если (scan.«inside») и притом (не (line начинается с "#"))
+    то scan
+    иначе запись «Scan» с «inside» равным нет и «taken» равным (добавить line к (scan.«taken»))
+
+тотальная функция «Replaced»
+  принимает card: строка, heading: строка, body: список строки
+  возвращает строка
+  пример «тело раздела заменяется, соседние разделы остаются»
+    дано card равно "a\n## K\nold\n## L\nz"
+    дано heading равно "## K"
+    дано body равно ["new"]
+    ожидается "a\n## K\nnew\n## L\nz"
+  соединить ((свёртка (разделить card по "\n") начиная с (запись «Scan» с «inside» равным нет
+    и «taken» равным пустой список) как scan и line → «Replace step» от scan и line и heading и body).«taken») по "\n"
+
+тотальная функция «Printed card»
+  принимает card: строка, codes: строка, dictionary: список «Слово»
+  возвращает строка
+  («Replaced» от («Replaced» от card и («Keyword heading») и («Keyword lines» от dictionary))
+    и («Diagnostic heading») и («Diagnostic lines» от codes))
+
+тотальная функция «Cell»
+  принимает cells: список строки, number: число
+  возвращает строка
+  пример «ячейка по номеру, счёт с единицы»
+    дано cells равно ["a", "b"]
+    дано number равно 2
+    ожидается "b"
+  пример «ячейки нет — пустая строка»
+    дано cells равно ["a"]
+    дано number равно 2
+    ожидается ""
+  разбор cells
+    случай пусто
+      то ""
+    случай голова и хвост
+      то если number не больше 1 то голова иначе «Cell» от хвост и (number минус 1)
+
+тотальная функция «Row of»
+  принимает line: строка
+  возвращает «Row»
+  пусть cells равно (разделить line по "\t")
+  (запись «Row» с «program» равным («Cell» от cells и 1) и «surface» равным («Cell» от cells и 2)
+    и «code» равным («Cell» от cells и 3) и «word» равным («Cell» от cells и 4)
+    и «shows» равным («Cell» от cells и 5) и «covers» равным («Cell» от cells и 6))
+
+тотальная функция «Rows»
+  принимает table: строка
+  возвращает список «Row»
+  отобразить (отфильтровать (разделить table по "\n") где line →
+    (не (line равен "")) и притом (не (line начинается с "program\t"))) как line → «Row of» от line
+
+тотальная функция «Is fragment»
+  принимает row: «Row»
+  возвращает признак
+  (row.«shows») начинается с "~ "
+
+тотальная функция «Shown text»
+  принимает row: «Row»
+  возвращает строка
+  пример «отрывок записан после тильды»
+    дано row равно (запись «Row» с «program» равным "a.flang" и «surface» равным "check" и «code» равным "0"
+      и «word» равным "w" и «shows» равным "~ char 1 in text" и «covers» равным "-")
+    ожидается "char 1 in text"
+  если «Is fragment» от row
+    то подстрока (row.«shows») с 3 по (длина (row.«shows»))
+    иначе row.«shows»
+
+тотальная функция «Shows a line»
+  принимает row: «Row»
+  возвращает признак
+  (не ((row.«shows») равен "-")) и притом (не ((row.«shows») равен "*")) и притом (не («Is fragment» от row))
+
+тотальная функция «Fragment complaints»
+  принимает card: строка, rows: список «Row»
+  возвращает список строки
+  (отобразить (отфильтровать rows где row → («Is fragment» от row) и притом (не (card содержит («Shown text» от row))))
+    как row → соединить ["отрывка «", («Shown text» от row), "» в карточке нет, а проба ", (row.«program»),
+    " его показывает"] по "")
+
+тотальная функция «Marked line»
+  принимает row: «Row»
+  возвращает строка
+  пример «отвергнутая строка помечена крестом»
+    дано row равно (запись «Row» с «program» равным "a.flang" и «surface» равным "check" и «code» равным "1"
+      и «word» равным "w" и «shows» равным "n * 2" и «covers» равным "-")
+    ожидается "✗ n * 2"
+  пример «принятая строка помечена галочкой»
+    дано row равно (запись «Row» с «program» равным "a.flang" и «surface» равным "check" и «code» равным "0"
+      и «word» равным "w" и «shows» равным "n times 2" и «covers» равным "-")
+    ожидается "✓ n times 2"
+  если (row.«code») равен "0"
+    то соединить ["✓ ", (row.«shows»)] по ""
+    иначе соединить ["✗ ", (row.«shows»)] по ""
+
+тотальная функция «Row complaints»
+  принимает card: строка, lines: список строки, row: «Row»
+  возвращает список строки
+  пусть marked равно («Marked line» от row)
+  пусть absent равно (если lines содержит marked то пустой список иначе [(соединить ["строки «", marked,
+    "» в карточке нет, а проба ", (row.«program»), " её показывает"] по "")])
+  если ((row.«code») равен "0") или (card содержит (row.«word»))
+    то absent
+    иначе (добавить (соединить ["сообщения «", (row.«word»), "» пробы ", (row.«program»), " в карточке нет"] по "")
+      к absent)
+
+тотальная функция «Is marked»
+  принимает line: строка
+  возвращает признак
+  пример «строка с крестом»
+    дано line равно "✗ n * 2"
+    ожидается да
+  пример «обычная строка»
+    дано line равно "  текст"
+    ожидается нет
+  (line начинается с "✗ ") или (line начинается с "✓ ")
+
+тотальная функция «Unbacked lines»
+  принимает lines: список строки, rows: список «Row»
+  возвращает список строки
+  пусть backed равно (отобразить (отфильтровать rows где row → «Shows a line» от row) как row → «Marked line» от row)
+  (отобразить (отфильтровать lines где line → («Is marked» от line) и притом (не (backed содержит line)))
+    как line → соединить ["у строки карточки «", line, "» нет пробы в expected.tsv"] по "")
+
+тотальная функция «Productions»
+  принимает card: строка
+  возвращает список строки
+  пример «имя правила стоит до знака равенства, продолжения строк не считаются»
+    дано card равно "```ebnf\nfile = a\n   | b\nbody = c\n```"
+    ожидается ["file", "body"]
+  отобразить (отфильтровать («Section» от card и "```ebnf" и "```") где line →
+    (не (line начинается с " ")) и притом (line содержит " = ")) как line → голова (разделить line по " ")
+
+тотальная функция «Covered productions»
+  принимает rows: список «Row»
+  возвращает список строки
+  свёртка (отфильтровать rows где row → (row.«code») равен "0") начиная с (пустой список) как covered и row
+    «Merge» от covered и (разделить (row.«covers») по " ")
+
+тотальная функция «Grammar complaints»
+  принимает card: строка, rows: список «Row»
+  возвращает список строки
+  пусть written равно («Productions» от card)
+  пусть covered равно («Covered productions» от rows)
+  («Merge» от (отобразить (отфильтровать written где name → не (covered содержит name)) как name →
+    соединить ["у правила грамматики «", name, "» нет принятой пробы"] по "")
+    и (отобразить (отфильтровать covered где name → (не (name равен "-")) и притом (не (written содержит name)))
+    как name → соединить ["проба называет правило «", name, "», а в грамматике карточки его нет"] по ""))
+
+тотальная функция «Table complaints»
+  принимает dictionary: список «Слово», codes: строка
+  возвращает список строки
+  пусть concepts равно (отобразить dictionary как word → word.«понятие»)
+  пусть known равно («Known codes» от codes)
+  («Merge» от (отобразить (отфильтровать («Covered concepts») где concept → не (concepts содержит concept))
+    как concept → соединить ["понятия «", concept, "» в таблице ключевых слов языка нет"] по "")
+    и (отобразить (отфильтровать («Diagnostics») где entry → не (known содержит («Before bar» от entry)))
+    как entry → соединить ["кода «", («Before bar» от entry), "» в таблице диагностик нет"] по ""))
+
+тотальная функция «Stale complaint»
+  принимает card: строка, heading: строка, body: список строки
+  возвращает список строки
+  если («Section» от card и heading и "#") равен body
+    то пустой список
+    иначе [(соединить ["раздел «", heading, "» карточки разошёлся с таблицами компилятора; ",
+      "пересоберите: bootstrap/flang run-script llm-card:build"] по "")]
+
+тотальная функция «Card complaints»
+  принимает card: строка, codes: строка, table: строка, dictionary: список «Слово»
+  возвращает список строки
+  пусть rows равно («Rows» от table)
+  пусть lines равно (разделить card по "\n")
+  пусть stale равно («Merge» от («Stale complaint» от card и («Keyword heading») и («Keyword lines» от dictionary))
+    и («Stale complaint» от card и («Diagnostic heading») и («Diagnostic lines» от codes)))
+  пусть shown равно (свёртка (отфильтровать rows где row → «Shows a line» от row) начиная с stale
+    как complaints и row → «Merge» от complaints и («Row complaints» от card и lines и row))
+  («Merge» от («Merge» от («Merge» от («Merge» от shown и («Unbacked lines» от lines и rows))
+    и («Grammar complaints» от card и rows)) и («Table complaints» от dictionary и codes))
+    и («Fragment complaints» от card и rows))
+
+тотальная функция «Program complaints»
+  принимает card: строка, row: «Row», text: строка
+  возвращает список строки
+  пример «строка, которой в программе нет, названа»
+    дано card равно "✗ n * 2"
+    дано row равно (запись «Row» с «program» равным "a.flang" и «surface» равным "check" и «code» равным "1"
+      и «word» равным "w" и «shows» равным "n * 2" и «covers» равным "-")
+    дано text равно "module «A»\n"
+    ожидается ["в программе a.flang нет строки «n * 2», которую показывает карточка"]
+  пример «программа, показанная целиком, обязана стоять в карточке»
+    дано card равно "```flang\nmodule «A»\n```"
+    дано row равно (запись «Row» с «program» равным "a.flang" и «surface» равным "check" и «code» равным "0"
+      и «word» равным "w" и «shows» равным "*" и «covers» равным "-")
+    дано text равно "module «A»\n"
+    ожидается пустой список
+  если (row.«shows») равен "*"
+    то (если card содержит text то пустой список иначе [(соединить ["программа ", (row.«program»),
+      " показана в карточке целиком, а текст в карточке другой"] по "")])
+    иначе (если text содержит («Shown text» от row) то пустой список иначе [(соединить ["в программе ",
+      (row.«program»), " нет строки «", («Shown text» от row), "», которую показывает карточка"] по "")])
+
+тотальная функция «Damaged cards»
+  принимает card: строка
+  возвращает список строки
+  [(соединить (разделить card по "module = модуль") по "module = modul"),
+    (соединить (разделить card по "\n✓ ") по "\n✓ x "),
+    (соединить (разделить card по "\ntheorem     = ") по "\nlemma       = "),
+    (соединить (разделить card по "- `FLANG_PARSE`") по "- `FLANG_PARS`"),
+    (соединить (разделить card по "char 1 in text") по "char 0 in text")]
+
+тотальная функция «Forgery verdict»
+  принимает card: строка, codes: строка, table: строка, dictionary: список «Слово»
+  возвращает «Продолжение»
+  пусть honest равно («Card complaints» от card и codes и table и dictionary)
+  пусть unnoticed равно (отфильтровать («Damaged cards» от card) где damaged →
+    (damaged равен card)
+    или ((длина («Card complaints» от damaged и codes и table и dictionary)) не больше (длина honest)))
+  если (длина unnoticed) равен 0
+    то вариант «Конец работы» с значение равным (соединить ["карточка для моделей: проверка отвергла каждую из ",
+      (к строке (длина («Damaged cards» от card))), " порч карточки"] по "")
+    иначе вариант «Провал» с код равным "FLANG_LLM_CARD_FORGERY_UNNOTICED" и сообщение равным (соединить [
+      "проверка карточки не заметила порч: ", (к строке (длина unnoticed))] по "")
+
+тотальная функция «Verdict»
+  принимает work: «Work», found: список строки
+  возвращает «Продолжение»
+  пусть dictionary равно («Словарь таблицы»)
+  пусть complaints равно («Merge» от («Card complaints» от (work.«card») и (work.«codes») и (work.«table»)
+    и dictionary) и found)
+  если (длина complaints) равен 0
+    то вариант «Конец работы» с значение равным (соединить ["карточка для моделей сходится: правил грамматики ",
+      (к строке (длина («Productions» от (work.«card»)))), ", проб ",
+      (к строке (длина («Rows» от (work.«table»)))), ", понятий в таблице ", (к строке (длина dictionary))] по "")
+    иначе вариант «Провал» с код равным "FLANG_LLM_CARD_STALE" и сообщение равным (соединить (приписать
+      (соединить ["карточка для моделей расходится, замечаний ", (к строке (длина complaints)), ":"] по "")
+      к complaints) по "\n  · ")
+
+тотальная функция «Read»
+  принимает path: строка, then: «Step»
+  возвращает «Продолжение»
+  вариант «Сделать» с поручение равным (вариант «Прочитать файл» с путь равным path) и потом равным then
+
+тотальная функция «Unread»
+  принимает path: строка, answer: «Отклик»
+  возвращает «Продолжение»
+  разбор answer
+    случай вариант «Сбой» с код как code и сообщение как message
+      то вариант «Провал» с код равным "FLANG_LLM_CARD_UNREAD" и сообщение равным (соединить [path,
+        " не прочитан (", code, "): ", message] по "")
+    случай любое
+      то вариант «Провал» с код равным "FLANG_LLM_CARD_UNREAD" и сообщение равным (соединить [path,
+        ": ждали текст файла"] по "")
+
+тотальная функция «Program path»
+  принимает row: «Row»
+  возвращает строка
+  соединить [(«Probes directory»), "/programs/", (row.«program»)] по ""
+
+тотальная функция «Go through programs»
+  принимает work: «Work», queue: список «Row», found: список строки
+  возвращает «Продолжение»
+  разбор queue
+    случай пусто
+      то «Verdict» от work и found
+    случай голова и хвост
+      то «Read» от («Program path» от голова) и (вариант «Program wanted» с work равным work и queue равным queue
+        и found равным found)
+
+тотальная функция «After table»
+  принимает work: «Work»
+  возвращает «Продолжение»
+  если (work.«mode») равен "forgery"
+    то «Forgery verdict» от (work.«card») и (work.«codes») и (work.«table») и («Словарь таблицы»)
+    иначе «Go through programs» от work и (отфильтровать («Rows» от (work.«table»)) где row →
+      не ((row.«shows») равен "-")) и пустой список
+
+тотальная функция «After codes»
+  принимает mode: строка, card: строка, codes: строка
+  возвращает «Продолжение»
+  если mode равен "print"
+    то вариант «Сделать» с поручение равным (вариант «Записать файл» с путь равным («Card path»)
+      и содержимое равным («Printed card» от card и codes и («Словарь таблицы»))) и потом равным (вариант «Written»)
+    иначе «Read» от (соединить [(«Probes directory»), "/expected.tsv"] по "") и (вариант «Table wanted»
+      с mode равным mode и card равным card и codes равным codes)
+
+тотальная функция «After program»
+  принимает work: «Work», queue: список «Row», found: список строки, answer: «Отклик»
+  возвращает «Продолжение»
+  разбор queue
+    случай пусто
+      то «Verdict» от work и found
+    случай голова и хвост
+      то разбор answer
+        случай вариант «Прочитано» с содержимое как text
+          то «Go through programs» от work и хвост и («Merge» от found
+            и («Program complaints» от (work.«card») и голова и text))
+        случай любое
+          то «Unread» от («Program path» от голова) и answer
+
+тотальная функция «Text of»
+  принимает answer: «Отклик»
+  возвращает строка
+  разбор answer
+    случай вариант «Прочитано» с содержимое как text
+      то text
+    случай любое
+      то ""
+
+тотальная функция «After reading»
+  принимает path: строка, answer: «Отклик», next: «Продолжение»
+  возвращает «Продолжение»
+  если («Text of» от answer) равен ""
+    то «Unread» от path и answer
+    иначе next
+
+тотальная функция «Begin printing»
+  возвращает «Step»
+  вариант «Start» с mode равным "print"
+
+тотальная функция «Begin checking»
+  возвращает «Step»
+  вариант «Start» с mode равным "check"
+
+тотальная функция «Begin forgery»
+  возвращает «Step»
+  вариант «Start» с mode равным "forgery"
+
+тотальная функция «Next»
+  принимает step: «Step», answer: «Отклик»
+  возвращает «Продолжение»
+  разбор step
+    случай вариант «Start» с mode как mode
+      то «Read» от («Card path») и (вариант «Card wanted» с mode равным mode)
+    случай вариант «Card wanted» с mode как mode
+      то «After reading» от («Card path») и answer и («Read» от («Codes path») и (вариант «Codes wanted»
+        с mode равным mode и card равным («Text of» от answer)))
+    случай вариант «Codes wanted» с mode как mode и card как card
+      то «After reading» от («Codes path») и answer и («After codes» от mode и card и («Text of» от answer))
+    случай вариант «Table wanted» с mode как mode и card как card и codes как codes
+      то «After reading» от "expected.tsv" и answer и («After table» от (запись «Work» с «mode» равным mode
+        и «card» равным card и «codes» равным codes и «table» равным («Text of» от answer)))
+    случай вариант «Program wanted» с work как work и queue как queue и found как found
+      то «After program» от work и queue и found и answer
+    случай вариант «Written»
+      то вариант «Конец работы» с значение равным "карточка для моделей напечатана: docs/site/llms-full.txt"
+
+план «Print»
+  состояние «Step»
+  начинает с «Begin printing»
+  обрабатывает «Next»
+
+план «Check»
+  состояние «Step»
+  начинает с «Begin checking»
+  обрабатывает «Next»
+
+план «Forgery»
+  состояние «Step»
+  начинает с «Begin forgery»
+  обрабатывает «Next»

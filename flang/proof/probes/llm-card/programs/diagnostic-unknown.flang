@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Double»
+  accepts n: number
+  returns number
+  m times 2

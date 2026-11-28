@@ -1,0 +1,7 @@
+module «Trap»
+
+total function «Thirty cents»
+  returns boolean
+  example «ten and twenty»
+    expected true
+  (0.1 plus 0.2) equals 0.3

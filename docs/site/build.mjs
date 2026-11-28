@@ -254,6 +254,14 @@ for (const с of БИБЛИОТЕКА.страницы) {
 const МЕТКА_БИБЛИОТЕКИ = /^@@библиотека:([а-яё]+)@@[ \t]*$/gmu;
 
 const адресаСтраниц = new Set(страницы.map((с) => с.адрес));
+// Тексты для языковых моделей: указатель и карточка языка. Сборка отказывает, если файла нет.
+const ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ = ['llms.txt', 'llms-full.txt'];
+for (const имя of ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ) {
+  if (!existsSync(join(КОРЕНЬ, 'docs', 'site', имя))) {
+    console.error(`нет файла docs/site/${имя}: сайт без него не собирается`);
+    process.exit(1);
+  }
+}
 
 // ── Живой код на главной ────────────────────────────────────────────────────
 /**
@@ -729,7 +737,10 @@ for (const с of страницы) {
     const вДереве = найден.split('/').filter((к) => к !== '.').join('/');
     const адресЦели = адресПоИсточнику.get(вДереве);
     let новый = null;
-    if (адресЦели) {
+    if (ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ.some((имя) => вДереве === `docs/site/${имя}`)) {
+      // Файл лежит в корне сайта как есть: ссылка ведёт на него, а не на GitHub.
+      новый = relative(dirname(с.адрес), basename(вДереве));
+    } else if (адресЦели) {
       новый = relative(dirname(с.адрес), адресЦели) || basename(адресЦели);
     } else if (ПАКЕТ.исходники) {
       const каталог = statSync(join(КОРЕНЬ, найден)).isDirectory();
@@ -806,7 +817,9 @@ const вРазметку = (значение) => JSON.stringify(значение
 // Сторож не по исходнику, а по тому, что увидит читатель: каждый href и src
 // на странице либо внешний, либо ведёт на страницу или файл сборки. Считается
 // от каталога страницы, как считает браузер.
-const файлыСборки = new Set([...адресаСтраниц, ...адресаПереездов, 'style.css', 'search.js', 'playground.js']);
+const файлыСборки = new Set([
+  ...адресаСтраниц, ...адресаПереездов, 'style.css', 'search.js', 'playground.js', ...ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ,
+]);
 for (const с of страницы) {
   for (const м of с.html.matchAll(/\b(?:href|src)="([^"]*)"/gu)) {
     const адрес = м[1];
@@ -1253,6 +1266,8 @@ for (const с of страницы) {
 copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'style.css'), join(ВЫХОД, 'style.css'));
 copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'search.js'), join(ВЫХОД, 'search.js'));
 copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'playground.js'), join(ВЫХОД, 'playground.js'));
+// llms.txt и llms-full.txt — тексты для языковых моделей; в корень сайта они едут без изменений.
+for (const имя of ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ) copyFileSync(join(КОРЕНЬ, 'docs', 'site', имя), join(ВЫХОД, имя));
 // KaTeX для формул песочницы — из дерева, не со стороннего адреса.
 cpSync(join(КОРЕНЬ, 'docs', 'site', 'vendor'), join(ВЫХОД, 'vendor'), { recursive: true });
 

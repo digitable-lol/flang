@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Opening»
+  accepts items: list number
+  returns number
+  head items

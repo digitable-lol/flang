@@ -1,0 +1,11 @@
+module «Trap»
+
+total function «Add»
+  accepts a: number, b: number
+  returns number
+  a plus b
+
+total function «Next»
+  accepts n: number
+  returns number
+  «Add»(n, 1)

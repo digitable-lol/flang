@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Sum of two»
+  accepts a: nat, b: nat
+  returns nat
+  a plus b

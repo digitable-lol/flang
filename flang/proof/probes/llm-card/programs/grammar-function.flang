@@ -1,0 +1,27 @@
+module «Function»
+
+total function «Share»
+  accepts part: nat, whole: nat
+  returns number
+  requires «the divisor is positive» whole is greater than 0
+  example «a half»
+    given part equals 1
+    given whole equals 2
+    expected 0.5
+  part divided by whole
+
+total function «Sum up to»
+  accepts n: nat
+  returns number
+  ensures «never negative» result is at least 0
+  example «up to three»
+    given n equals 3
+    expected 6
+  if n is at most 0
+    then 0
+    else n plus («Sum up to» of (n minus 1))
+
+function «Half»
+  accepts n: number
+  returns number
+  n divided by 2

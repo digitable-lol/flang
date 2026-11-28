@@ -1,0 +1,14 @@
+module «Measure»
+
+total function «Greatest common divisor»
+  accepts a: number, b: number
+  returns number
+  ensures «the answer is a number» result equals result
+  decreases b
+  example «twelve and eighteen»
+    given a equals 12
+    given b equals 18
+    expected 6
+  if b equals 0
+    then a
+    else «Greatest common divisor» of b and (a modulo b)

@@ -1,0 +1,12 @@
+module «Trap»
+
+type «Switch»
+  variant «On»
+  variant «Off»
+
+total function «Is on»
+  accepts switch: «Switch»
+  returns boolean
+  match switch
+    case «On»
+      then true

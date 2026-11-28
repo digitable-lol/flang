@@ -1,0 +1,27 @@
+module «Lists of numbers»
+
+total function «Product»
+  accepts items: list number
+  returns number
+  example «three factors»
+    given items equals [2, 3, 4]
+    expected 24
+  fold items starting with 1 as product and x → product times x
+
+total function «Doubled»
+  accepts items: list number
+  returns list number
+  ensures «the length is kept» (length result) equals (length items)
+  example «two»
+    given items equals [1, 2]
+    expected [2, 4]
+  map items as x → x times 2
+
+total function «Positive»
+  accepts items: list number
+  returns list number
+  ensures «all are positive» for all p from result: p is greater than 0
+  example «a mix»
+    given items equals [3, 0, 5]
+    expected [3, 5]
+  filter items where x → x is greater than 0

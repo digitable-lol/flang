@@ -1,0 +1,22 @@
+# flang
+
+> flang is a pure functional language in which a program, its tests and its proofs are written in one file. The compiler checks types, termination and tests, proves postconditions for all inputs where it can, and says for each one whether it is proved, only tested or not proved. Keywords exist in English, Russian, Esperanto and Chinese.
+
+To write flang, read the reference card first: it is one file with a complete program, the grammar, the keyword table, the common mistakes with the compiler's messages, and the way to read the compiler's answer.
+
+## For models
+
+- [Reference card](https://digitable-lol.github.io/flang/llms-full.txt): the whole of what is needed to write a correct program, for flang 0.8.0
+- [The flang service for an AI assistant](https://digitable-lol.github.io/flang/en/ai-assistant.html): the MCP tools `flang_check` and `flang_prove` and their answers
+
+## Language
+
+- [Which construct to use when](https://digitable-lol.github.io/flang/en/which-construct.html): common tasks, each with a complete file and the compiler's output
+- [Language reference](https://digitable-lol.github.io/flang/en/language.html): every construct with its meaning
+- [Standard library reference](https://digitable-lol.github.io/flang/en/stdlib.html)
+
+## Tools
+
+- [Command reference](https://digitable-lol.github.io/flang/en/cli.html): `check`, `test`, `run`, `emit` and their exit codes
+- [Error codes](https://digitable-lol.github.io/flang/en/diagnostics.html): every `FLANG_…` code
+- [What is proved and what is not](https://digitable-lol.github.io/flang/en/what-is-proved.html)

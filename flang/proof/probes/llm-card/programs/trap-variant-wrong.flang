@@ -1,0 +1,14 @@
+module «Trap»
+
+type «Switch»
+  variant «On»
+  variant «Off»
+
+total function «Flip»
+  accepts switch: «Switch»
+  returns «Switch»
+  match switch
+    case «On»
+      then «Off»
+    case «Off»
+      then «On»

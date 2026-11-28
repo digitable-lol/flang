@@ -211,6 +211,7 @@ generates code for `c`, `cpp`, `go`, `rust`, `java`, `js`, `ts`, `elixir`, `pyth
 - Language: [Map of the language constructs](https://digitable-lol.github.io/flang/en/language-map.html), [Language reference](https://digitable-lol.github.io/flang/en/language.html), [Standard library reference](https://digitable-lol.github.io/flang/en/stdlib.html), [`docs/flang/SPEC.md`](docs/flang/SPEC.md)
 - Tools: [Command reference](https://digitable-lol.github.io/flang/en/cli.html), [Error codes](https://digitable-lol.github.io/flang/en/diagnostics.html), [Releases](https://digitable-lol.github.io/flang/en/releases.html)
 - Proofs and programs: [Proofs: why and how](https://digitable-lol.github.io/flang/en/proofs.html), [`docs/examples/`](docs/examples)
+- For language models and AI assistants: [reference card](docs/site/llms-full.txt) (one file: a complete program, the grammar, the keywords, the common mistakes), [index](docs/site/llms.txt), [the MCP service](https://digitable-lol.github.io/flang/en/ai-assistant.html)
 
 ## Contributing
 

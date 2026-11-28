@@ -1,0 +1,13 @@
+module «Report»
+  exports «Sum of all»
+  uses «Lists» only «Сумма»
+
+note "kept in the source, not compiled"
+
+total function «Sum of all»
+  accepts items: list number
+  returns number
+  example «two items»
+    given items equals [3, 1]
+    expected 4
+  «Сумма» of items

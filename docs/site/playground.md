@@ -5,187 +5,237 @@ The playground needs JavaScript and a browser with WebAssembly. Without them the
 compiler in a terminal does the same checks: flang check file.flang --proof.
 ```
 
-Write flang here and see the result at once: the editor is on the left, the compiler's
-answer on the right. Nothing to install. The compiler is built to WebAssembly and runs
-in this tab; the text is not sent to a server.
+The playground runs flang in this tab: the editor is on the left, the compiler's answer
+on the right. Nothing to install. The text in the editor is not sent to a server.
 
-## Where to start
+The tiles above the editor are setups. A setup is a workplace for one activity: a starter
+text, a main button and the tabs on the right. Each setup has its own section below.
 
-Tiles above the editor are setups. A setup is a ready layout for one activity: a starter
-program, what is shown on the right, and the main button. Ctrl+Enter presses the main
-button too.
-
-| Setup | On the right | Address |
+| Setup | What it does | Address |
 |---|---|---|
-| First program | the value of a function and a table of tests | `#setup=first` |
-| Proofs | every postcondition and statement with its status | `#setup=proof` |
-| Tests | a table: test, input, expected, actual | `#setup=tests` |
-| Code generation | the same program in C, Go, Rust and seven more languages | `#setup=emit` |
-| Reasoning in Russian | whether the conclusion follows from the premises | `#setup=reasoning` |
-| Formula | a formula with ∀ and ∃, its flang translation and the check | `#setup=formula` |
-| Your own text | what flang read in a text and where the reasoning goes wrong | `#setup=prose` |
-| Your own language (DSL) | discount rules, a calculator and an order automaton from the page [Your own language in 30 minutes](dsl.html) | `#setup=dsl` |
-| C → flang | a C function translated and the result checked | `#setup=c` |
-| Python → flang | a Python function translated and the result checked | `#setup=python` |
+| First program | computes a function and runs its tests | `#setup=first` |
+| Proofs | shows which postconditions and statements are proved | `#setup=proof` |
+| Tests | shows a table of tests: input, expected, actual | `#setup=tests` |
+| Code generation | translates the program to C, Go, Rust and seven more languages | `#setup=emit` |
+| Reasoning in Russian | checks whether the conclusion follows from the premises | `#setup=reasoning` |
+| Formula | translates a formula with ∀ and ∃ to flang and checks it | `#setup=formula` |
+| Your own text | reads a Russian text and looks for mistakes in its reasoning | `#setup=prose` |
+| Your own language (DSL) | opens three languages from the page [Your own language in 30 minutes](dsl.html) | `#setup=dsl` |
+| C → flang | translates a C function and checks the translation | `#setup=c` |
+| Python → flang | translates a Python function and checks the translation | `#setup=python` |
 
-Append a setup address to the page address and send it as a link. The "Share" button
-also puts the editor text into the link — after the `#` sign, which a browser does not
-send to the server.
+The address is appended to the page address: `playground.html#setup=prose` opens "Your own
+text".
 
-## The editor
+## Common to all setups
 
-While you type, the playground checks the text by itself: half a second after an edit
-the main button of the setup fires. A program with `использует` is not checked this way:
-with a library the check takes about ten seconds, so a button starts it.
+- Ctrl+Enter presses the main button of the setup.
+- Half a second after an edit the playground checks the text by itself. In the setups
+  "Your own text", "C → flang" and "Python → flang" only the button starts the check.
+- The "Example…" list opens the starter programs and the examples of this page.
+- "Share" copies a link that holds the setup and the text from the editor.
+- "Reset" restores the starter text of the setup.
+- The text of every setup is saved in the browser and comes back after a page reload.
+- The "Terminal" tab shows the compiler output as in a terminal. The setups that
+  translate from C and Python do not have it.
 
-An error is shown as one message on the right. The editor underlines the word the
-compiler pointed at, and the error code (`FLANG_…`) leads to its row in the
-[code reference](diagnostics.html). The "line N" button puts the cursor on the error.
+An error is shown on the right as one message. The word with the error is underlined in
+the editor, and the "line N" button puts the cursor on it. The error code (`FLANG_…`)
+leads to the [code reference](diagnostics.html).
 
-Keys:
+Editor keys: Tab inserts two spaces or shifts the selected lines, Shift+Tab removes the
+indent. Enter keeps the indent and deepens it after a line that opens a block. `<<`
+becomes `«»`, `>>` becomes `»`.
 
-- Tab inserts two spaces, and with a selection shifts the selected lines; Shift+Tab removes
-  the indent;
-- Enter keeps the indent and adds one after a line that opens a block (`функция`,
-  `пример`, `разбор`, `случай`);
-- `<<` becomes `«»` with the cursor inside, `>>` becomes `»`.
+Library modules have English names: `использует «Lists»`. If there is no such module, the
+playground suggests similar names. A program with `использует` is checked only by the
+button: with a library the check takes about ten seconds.
 
-The text of every setup is saved in the browser on each edit and comes back after a page
-reload. The "Reset" button restores the starter program. A text from a link wins over
-the draft: a link opens what is written in it.
+## First program
 
-## What is shown on the right
-
-**Result** (the "First program" setup). The "Run" button computes a function and runs
-the tests. The function name and the arguments are in the fields above the editor. If
+"Run" computes a function and runs the tests. The function name and the arguments are in
+the fields above the editor; the arguments are a JSON object, for example `{"н": 21}`. If
 the fields are empty, the first function of the text and the arguments of its first test
 are used.
 
-**Proofs.** One row for every postcondition (`обеспечивает`) and statement. A click on a
-row leads to its place in the source. The statuses:
+`flang run` does not run a program that is not fully proved. The button "Run without the
+proof (--trust)" appears then.
 
-- "proved" — true for every input, not only for the tests written;
-- "tests only" — no violation was found, but that is not a proof;
-- "not proved" — there is neither a proof nor tests, or the kernel could not derive the
-  goal;
+## Proofs
+
+"Check" shows one row for every postcondition (`обеспечивает`) and statement. A click on
+a row leads to its place in the text. The statuses:
+
+- "proved" — true for every input;
+- "tests only" — no violation was found, but there is no proof;
+- "not proved" — there is neither a proof nor tests, or the proof kernel did not derive
+  the goal;
 - "refuted" — an input where the statement is false is shown.
 
-Next to it are the "Formulas" tab (statements written with ∀ and ∃) and the "Pictures"
-tab (a proof tree, arrows of a category, monoid laws, circles for sets).
+A separate program, `checker`, goes through what is proved once more: the independent
+check. Its answer is shown with the verdict. For programs with `использует` the playground
+has no independent check.
 
-**Tests.** A test in flang is an `пример` inside a function. The table shows the input,
-the expected and the actual value of every test. A failed test marks its line in the
-editor.
+The "Formulas" tab shows the statements written with ∀ and ∃. The "Pictures" tab draws a
+proof tree, the arrows of a category, monoid laws and circles for sets.
 
-**Code** (the "Code generation" setup). The program in the chosen language, generated by
-`flang emit`. Buttons above the code choose the language and the file. Runtime library
-files are copied into the result as they are, so only their names are listed.
+## Tests
 
-**Verdict** (the "Reasoning in Russian" setup). A dictionary (`Понятие:`, `Свойство:`,
-`Имя:`), premises, and a conclusion after the word «Следовательно». The answer is
-"follows" or "does not follow" with a counterexample.
+A test in flang is an `пример` inside a function: `дано` names the arguments, `ожидается`
+the result. The table shows the input, the expected and the actual value of every test. A
+failed test marks its line in the editor.
 
-**Your own language** (the "Your own language (DSL)" setup). Three small languages from
-the page [Your own language in 30 minutes](dsl.html): discount rules, an expression
-calculator and an order automaton. The discount rules open first; the calculator and the
-order automaton are in the list of examples. "Check" shows what is proved about the rules,
-"Run" computes a discount, "Tests" runs the examples.
+## Code generation
 
-**Translation** (the "C → flang" setup). A C function becomes a flang program, and flang
-checks it right away. `int` overflow and division by zero turn into conditions that have
-to be proved. The translator understands `int`, `struct` of `int` fields, `bool` as the
-result of a function (with `#include <stdbool.h>`; `true` becomes `да`, `false` becomes
-`нет`), `if`/`else`, `while`, `for` and `return`. `#include` lines for `stdbool.h`,
-`stdint.h`, `limits.h` and `stddef.h` are skipped; other headers, pointers, arrays and
-fractions are not taken, and the message says what to write instead. When flang cannot
-prove by itself that a loop ends, the answer says so: the function is translated, and what is
-proved is proved on the condition that the loop ends.
+"Generate" shows the same program in another language; the command `flang emit` generates
+it. There are ten languages: C, C++, Go, Rust, Java, JavaScript, TypeScript, Elixir,
+Python and C#. Buttons above the code choose the language and the file.
 
-Both directions. flang writes its own programs out in 10 languages by itself, that is
-the "Code generation" setup. Translating the other way, from another language into flang,
-so far exists for C and Python.
+Code is generated only for a program that passes the check. Runtime library files are not
+shown; only their names are listed.
 
-**Reasoning** (the "Your own text" setup). Paste your own text in Russian here: a
-paragraph from an article, an argument from a discussion, a few sentences with
-"следовательно" (therefore), up to 6000 characters and 40 sentences. The "Check the
-reasoning" button reads every sentence and checks two things: does each conclusion follow
-from what was said before it, and do any two statements contradict each other. The
-"Example" button puts a short text with two such mistakes into the editor.
+## Reasoning in Russian
+
+The text consists of a dictionary (`Понятие:`, `Свойство:`, `Имя:`), premises and a
+conclusion after the word «Следовательно». The answer is "Follows" or "does not follow"
+with a counterexample. A text without a dictionary is checked by the "Your own text"
+setup.
+
+## Formula
+
+The first line starts with `∀`, `∃`, `\forall`, `\exists`, `forall` or `exists`. A
+translator turns the formula into a flang statement, and the kernel checks it. If the
+formula cannot be read, the reason is named, for example "there is no ℝ in flang".
+
+## Your own text
+
+Paste a text in Russian: up to 6000 characters and up to 40 sentences. "Check the
+reasoning" reads every sentence and checks two things:
+
+- whether a conclusion follows from what was said before it;
+- whether any statements contradict each other.
+
+A conclusion is a sentence that starts with «следовательно», «значит», «поэтому» or
+«итак» (therefore, so, hence, thus). Its premises are the sentences starting from the
+previous conclusion.
+
+The "Example…" list above the answer puts one of eight texts into the editor: a correct
+chain, a conclusion that does not follow, a contradiction, sentences that are not
+understood and others. The line under the list says what to look at in the chosen example.
 
 Every sentence in the answer gets a coloured mark:
 
-- green "understood": the sentence is understood and takes part in the check;
-- yellow "states nothing": the sentence is understood but claims nothing, for example
-  "Тёплое летнее утро." (a warm summer morning);
-- grey "not understood": the playground could not read the sentence, and the reason is
-  next to it;
-- grey "too long": the sentence has more than 30 words and should be split;
-- grey "skipped: not a sentence": the line is an entry of a list of references, a heading in
-  capitals or a note in brackets; the playground does not read it, and the reason is next to it.
+- green "understood" — the sentence takes part in the check;
+- yellow "states nothing" — there is no statement in it, as in «Тёплое летнее утро.» (a
+  warm summer morning);
+- grey "not understood" — the sentence was not read, and the reason stands next to it;
+- grey "too long" — the sentence has more than 30 words and has to be split;
+- grey "skipped: not a sentence" — the line is an entry of a list of references, a heading
+  in capitals or a note in brackets; it is not read, and the reason stands next to it.
 
-Under the mark you see how the playground wrote down the meaning of the sentence, or why
-it did not take part in the check: an unknown word, too many ways to read the sentence, a
-word like "он" or "это" (he, this) that points to another sentence, or a construction the
-grammar does not know. If a sentence is not understood, write it more simply: one
-statement per sentence, plain word order, full nouns instead of "he" and "this", no
-asides like "as is well known". A sentence that is not understood does not break the
-check: the rest of the text is checked without it.
+Under the mark you see how the meaning of the sentence is written down, or why it did not
+take part in the check. The reasons are: an unknown word; too many ways to read the
+sentence; a word like «он» or «это» (he, this) that points to another sentence; a
+construction the grammar does not know.
 
-The frame of the answer is green when no mistakes are found in what was understood, red
-when mistakes are found, and grey when not a single sentence was understood. Below, under
-"What is found", the mistakes themselves are listed: a conclusion that does not follow, a
-contradiction, circular reasoning, a word that changes its meaning on the way, a
-conclusion without premises.
+Write a sentence that is not understood more simply: one statement, plain word order,
+full nouns instead of «он» and «это». The rest of the text is checked without it.
 
-No neural network is involved: the text is read with a dictionary and the rules of
-Russian grammar. That is why on ordinary text usually only some of the sentences are
-understood. A long article is checked on your own computer by the command
-`flang run-script argue` in a copy of the repository; the page
-[Check the reasoning in a text](argue.html) explains how the check works.
+The frame of the answer is green when no mistakes are found and red when there are some.
+A grey frame means that not a single sentence was understood. The mistakes are listed
+under "What is found": a conclusion that does not follow, a contradiction, circular
+reasoning, a term that changes its meaning, a conclusion without premises.
 
-The dictionary of Russian words is OpenCorpora. Its data sits on the site next to the
-playground and is distributed under CC BY-SA 3.0; the flang code is under its own
-license. The playground downloads only the dictionary files that the words of the text
-need. The text itself is not sent anywhere.
+The text is read with a dictionary and the rules of Russian grammar, so in an ordinary
+text only some of the sentences are understood. The dictionary is OpenCorpora, under
+CC BY-SA 3.0; the playground downloads only the dictionary files that the words of the
+text need. A longer text is checked by the command `flang run-script argue:article`; see
+the page [Check the reasoning in a text](argue.html).
 
-The "Terminal" tab of every setup holds the compiler output as the command prints it in
-a terminal.
+## Your own language (DSL)
 
-## How the playground reads a text
+Three small languages from the page [Your own language in 30 minutes](dsl.html): discount
+rules, an expression calculator and an order automaton. The discount rules open first; the
+other two are in the "Example…" list. "Check" shows what is proved, "Run" computes a
+function, "Tests" runs the tests.
 
-The playground decides what the text is by its first significant line; blank lines and
-`//` comments do not count.
+## C → flang
 
-- The line starts with `модуль`, `module`, `категория` or `category` — it is a flang
-  program. `flang check --proof` checks it.
-- The line starts with `∀`, `∃`, `\forall`, `\exists`, `forall` or `exists` — it is a
-  formula. A translator turns it into a flang statement, and the proof kernel checks it.
-  If the formula cannot be read, the reason is named: "a chain of comparisons without
-  parentheses is ambiguous", "there is no ℝ in flang".
-- Any other text is reasoning in Russian. A translator builds a program from it, and the
-  kernel decides whether the conclusion follows from the premises.
+"Translate and check" turns a C function into a flang program and checks it right away.
+An `int` overflow and a division by zero become conditions that have to be proved.
 
-After the kernel a separate program, `checker`, also built to WebAssembly, goes through
-the proof record again. This is the independent check: what is proved is confirmed twice.
+The translator understands `int`, `struct` of `int` fields, `bool` as the result of a
+function, `if`/`else`, `while`, `for`, `return`, arithmetic, comparisons, `&&` and `||`.
+It skips `#include` lines for `stdbool.h`, `stdint.h`, `limits.h` and `stddef.h`. There are
+no pointers, arrays, strings, fractions or library functions: the translator names the
+line it did not take.
 
-Library modules have English names: `использует «Lists»`, not `использует «Списки»`. If
-a module is named differently, the playground suggests similar names.
+If flang did not prove that a loop ends, the answer says so. What is proved then holds on
+the condition that the loop ends.
+
+## Python → flang
+
+The translator understands functions with `int` and `bool`, `if`/`elif`/`else`, `while`,
+`for` over `range(…)` or over a list, `return`, assignments, arithmetic, comparisons,
+`and`, `or`, `not` and calls of your own functions. A parameter without a type is read as
+`int`. Whole numbers in Python have no limit, so the translation adds no bounds. A
+division by zero becomes a condition that the kernel checks.
 
 ## Examples
 
-Barbara syllogism: the conclusion follows from the premises.
+Every block below is in the "Example…" list, in the group "Examples on this page".
 
-```text playground Barbara syllogism — follows
-Понятие: человек, люди.
-Понятие: грек, греки.
-Свойство: смертен, смертны.
+### Programs and proofs
 
-Все люди смертны. Все греки — люди. Следовательно, все греки смертны.
+A function with a postcondition: the condition after `обеспечивает` is proved for every
+input.
+
+```flang playground Function with a postcondition
+модуль «Привет»
+
+тотальная функция «Удвоить»
+  принимает н: неотрицательное
+  возвращает число
+  обеспечивает «удвоенное не меньше исходного» результат не меньше н
+  пример «дважды два»
+    дано н равно 2
+    ожидается 4
+  н плюс н
 ```
 
-A theorem about lists: the sum of the empty list is zero, a list's length is not
-negative, and an element put in front makes the list one longer. All of it is proved for
-every list.
+A false statement: for `н = 0` the doubled value is not greater than the original. The
+answer is "refuted on the input н = 0".
+
+```flang playground False statement — refuted
+модуль «Ложное»
+
+утверждение «удвоение всегда больше»
+  для всех н: неотрицательное
+  утверждаем (н плюс н) больше н
+```
+
+A failed test: the mean of 1 and 2 is 1.5, and the test expects 2. Open the example in
+the "Tests" setup.
+
+```flang refused
+модуль «Среднее»
+
+тотальная функция «Среднее двух»
+  принимает а: число, б: число
+  возвращает число
+  пример «два и четыре»
+    дано а равно 2
+    дано б равно 4
+    ожидается 3
+  пример «один и два»
+    дано а равно 1
+    дано б равно 2
+    ожидается 2
+  (а плюс б) делить на 2
+```
+
+A theorem about lists: three statements about the sum and the length, proved for every
+list.
 
 ```flang playground A theorem about lists
 модуль «Списки»
@@ -212,9 +262,40 @@ every list.
   утверждаем (длина (приписать э к л)) равна ((длина л) плюс 1)
 ```
 
-A monoid with laws: string concatenation is associative, and the empty string is its
-unit. The compiler checks the monoid laws on the values from the operation's examples;
-the picture shows the associativity square and the unit triangles.
+Induction on your own type. The "Pictures" tab shows the proof tree: the base and the
+step.
+
+```flang playground Statement with a theorem — induction on a type
+модуль «Своё натуральное»
+
+тип «Нат»
+  вариант «Ноль»
+  вариант «Следующий» содержит пред: «Нат»
+
+тотальная функция «К числу»
+  принимает н: «Нат»
+  возвращает число
+  разбор н
+    случай вариант «Ноль»
+      то 0
+    случай вариант «Следующий» с пред как п
+      то («К числу» от п) плюс 1
+
+утверждение «шаг растит счёт на один»
+  для всех н: «Нат»
+  утверждаем («К числу» от (вариант «Следующий» с пред равным н)) равно ((«К числу» от н) плюс 1)
+
+теорема «шаг растит счёт на один»
+  дано н: «Нат»
+  утверждаем («К числу» от (вариант «Следующий» с пред равным н)) равно ((«К числу» от н) плюс 1)
+  индукция по н
+    случай вариант «Следующий» с пред как п
+      то по предположению
+  следовательно доказано
+```
+
+A monoid: joining strings, with the empty string as the unit. The laws are checked on the
+values from the tests; the picture shows the associativity square and the unit triangles.
 
 ```flang playground A monoid with laws
 модуль «Склейка строк»
@@ -238,8 +319,8 @@ the picture shows the associativity square and the unit triangles.
   единица ""
 ```
 
-A category with a square: a functor turns roubles into kopecks, and the square "issue
-the bill, then convert" = "convert, then issue the bill" has to commute.
+A category and a functor: roubles are turned into kopecks. The square "issue the invoice,
+then convert" and "convert, then issue" has to commute.
 
 ```flang playground A category with a square
 модуль «Заказы и счета»
@@ -335,8 +416,8 @@ the bill, then convert" = "convert, then issue the bill" has to commute.
   морфизм «выставить» отображается в морфизм «выставить в копейках»
 ```
 
-Sets: the letters of words as sets of strings, their intersection and inclusion. The
-picture shows Euler–Venn circles with the letters in their regions.
+Sets: the letters of words, their intersection and inclusion. The picture shows circles
+with the letters.
 
 ```flang playground Sets — inclusion and intersection
 модуль «Буквы»
@@ -370,49 +451,54 @@ picture shows Euler–Venn circles with the letters in their regions.
   утверждаем («Пересечение» от («Буквы слова мир») и («Буквы слова ум»)) равно ["м"]
 ```
 
-A formula with quantifiers in LaTeX: addition of integers is commutative. Open it in the
-"Formula" setup.
+### Reasoning in Russian
+
+The conclusion follows from the premises.
+
+```text playground Barbara syllogism — follows
+Понятие: человек, люди.
+Понятие: грек, греки.
+Свойство: смертен, смертны.
+
+Все люди смертны. Все греки — люди. Следовательно, все греки смертны.
+```
+
+From "all people are mortal" and "Socrates is mortal" it does not follow that Socrates is
+a person. The answer shows a counterexample.
+
+```text playground Affirming the consequent — does not follow
+Понятие: человек, люди.
+Свойство: смертен, смертны.
+Имя: Сократ.
+
+Все люди смертны. Сократ смертен. Следовательно, Сократ — человек.
+```
+
+### Formula
+
+Addition of integers commutes, in LaTeX notation.
 
 ```text playground Formula with ∀ in LaTeX
 \forall x \in \mathbb{Z},\ \forall y \in \mathbb{Z},\ x + y = y + x
 ```
 
-Affirming the consequent: from "all men are mortal" and "Socrates is mortal" it does not
-follow that Socrates is a man. The playground shows a counterexample.
-
-A formula with quantifiers in Unicode: multiplication of integers commutes.
+Multiplication of integers commutes, in Unicode notation.
 
 ```text playground Formula with ∀ — multiplication commutes
 ∀ x ∈ ℤ, ∀ y ∈ ℤ, x * y = y * x
 ```
 
-A C function with `bool`: does a number read the same from left to right and from right
-to left. `bool` becomes a flang truth value, `false` becomes `нет`. The translation writes
-down the conditions: a divisor is not zero, multiplication and addition stay within
-`int`. About the `while` loop the answer says plainly that flang did not prove by itself
-that it ends, so what is proved is proved on the condition that the loop ends; some of
-the `int` bounds stay unproved.
+A false formula: the square of an integer is not always greater than the number. The
+kernel finds an input where it is false: `x = 0`.
 
-```c playground A palindrome in C — bool and a loop
-#include <stdbool.h>
-
-bool isPalindrome(int x) {
-    if (x < 0 || (x % 10 == 0 && x != 0)) {
-        return false;
-    }
-    int reversed = 0;
-    while (x > reversed) {
-        reversed = reversed * 10 + x % 10;
-        x /= 10;
-    }
-    return x == reversed || x == reversed / 10;
-}
+```text playground A false formula — refuted
+∀ x ∈ ℤ, x * x > x
 ```
 
-A C function translated to flang. `clamp` is proved in full. For `midpoint` the kernel
-does not prove the condition "`lo + hi` is at most INT_MAX", so the playground computes the
-function at the `int` bounds: with `lo = hi = 2147483647` the condition is broken. This is
-a real C bug, and the translation does not hide it.
+### C → flang
+
+The function `clamp` is proved completely. In `midpoint` the sum `lo + hi` goes past the
+bound of `int` for `lo = 1`, `hi = 2147483647`: the answer shows this input.
 
 ```c playground A C function — translated to flang
 int clamp(int x, int lo, int hi)
@@ -430,8 +516,28 @@ int midpoint(int lo, int hi)
 }
 ```
 
-Python functions translated to flang. Whole numbers in Python have no upper limit, so the
-translation adds no limits. The larger of two numbers is proved in full:
+A palindrome number with `bool` and a `while` loop. flang did not prove that the loop
+ends, and the answer says so.
+
+```c playground A palindrome in C — bool and a loop
+#include <stdbool.h>
+
+bool isPalindrome(int x) {
+    if (x < 0 || (x % 10 == 0 && x != 0)) {
+        return false;
+    }
+    int reversed = 0;
+    while (x > reversed) {
+        reversed = reversed * 10 + x % 10;
+        x /= 10;
+    }
+    return x == reversed || x == reversed / 10;
+}
+```
+
+### Python → flang
+
+The larger of two numbers is proved completely.
 
 ```python playground Python — the larger of two numbers
 def max_of_two(a: int, b: int) -> int:
@@ -440,9 +546,8 @@ def max_of_two(a: int, b: int) -> int:
     return b
 ```
 
-A palindrome number: the `while` loop ends because `x` gets smaller with every `x //= 10`.
-The kernel does not derive this itself, so the end of the loop stays without a proof and is
-checked while the program runs; the page says "not everything is proved".
+A palindrome number: the end of the `while` loop is not proved, and the answer is "not
+everything is proved".
 
 ```python playground Python — a palindrome number
 def is_palindrome(x: int) -> bool:
@@ -455,7 +560,8 @@ def is_palindrome(x: int) -> bool:
     return x == rev or x == rev // 10
 ```
 
-The sum from 1 to n by a `for` loop over `range`. Its end is also checked while it runs:
+The sum from 1 to n with a `for` loop over `range`. The end of the loop is not proved
+either.
 
 ```python playground Python — the sum from 1 to n
 def sum_to(n: int) -> int:
@@ -465,100 +571,11 @@ def sum_to(n: int) -> int:
     return total
 ```
 
-```text playground Affirming the consequent — does not follow
-Понятие: человек, люди.
-Свойство: смертен, смертны.
-Имя: Сократ.
+## Limits
 
-Все люди смертны. Сократ смертен. Следовательно, Сократ — человек.
-```
-
-A statement about your own type, proved by induction; the "Pictures" tab shows the
-proof tree: the base, the step and the rule of each case.
-
-```flang playground Statement with a theorem — induction on a type
-модуль «Своё натуральное»
-
-тип «Нат»
-  вариант «Ноль»
-  вариант «Следующий» содержит пред: «Нат»
-
-тотальная функция «К числу»
-  принимает н: «Нат»
-  возвращает число
-  разбор н
-    случай вариант «Ноль»
-      то 0
-    случай вариант «Следующий» с пред как п
-      то («К числу» от п) плюс 1
-
-утверждение «шаг растит счёт на один»
-  для всех н: «Нат»
-  утверждаем («К числу» от (вариант «Следующий» с пред равным н)) равно ((«К числу» от н) плюс 1)
-
-теорема «шаг растит счёт на один»
-  дано н: «Нат»
-  утверждаем («К числу» от (вариант «Следующий» с пред равным н)) равно ((«К числу» от н) плюс 1)
-  индукция по н
-    случай вариант «Следующий» с пред как п
-      то по предположению
-  следовательно доказано
-```
-
-A function with a postcondition: the condition after `обеспечивает` is proved for every input.
-
-```flang playground Function with a postcondition
-модуль «Привет»
-
-тотальная функция «Удвоить»
-  принимает н: неотрицательное
-  возвращает число
-  обеспечивает «удвоенное не меньше исходного» результат не меньше н
-  пример «дважды два»
-    дано н равно 2
-    ожидается 4
-  н плюс н
-```
-
-A false statement: at `н = 0` doubling is not greater than the original. The kernel
-tries the edges of the type, finds this input, and the playground answers
-«опровергнуто на входе н = 0» (refuted at n = 0) with code 1.
-
-```flang playground False statement — refuted
-модуль «Ложное»
-
-утверждение «удвоение всегда больше»
-  для всех н: неотрицательное
-  утверждаем (н плюс н) больше н
-```
-
-Blocks of flang programs on the other documentation pages carry a "run in the
-playground" link: it opens this page with the block's text in the address.
-
-## How it is built
-
-The tab runs the same programs as a terminal, built to WebAssembly: the `flang`
-compiler with the proof kernel and the independent checker, `checker`. They run in a
-separate thread, so the page does not freeze.
-
-Files live in the tab's memory: your text, a temporary directory and the library. The
-playground downloads the library only if the text has `использует`.
-
-The first run downloads the compiler, about 10 MB; the share downloaded is shown on the
-right. After that it comes from the browser cache. Limits of a run: 3,000,000 steps of
-computation and 120 seconds per command.
-
-## What the playground does not have
-
-- **Processes.** WebAssembly has no `fork` and `exec`, so the compiler cannot start the
-  independent check itself; the host starts it next, as a second module.
-- **Network and the machine's files.** There are no sockets; files live only in the
-  tab's memory.
-- **Independent check of programs with `использует`.** It needs the proof records of the
-  imported modules; the playground does not build them.
-- **Naturality squares in the pictures.** The components of a natural transformation
-  (`морфизм … из функтора … в функтор …`) do not reach the parse tree of `flang ast`, so
-  there is nothing to draw the square from; the law's mark is still in the result.
-- **A 64-bit address.** The module is built for `wasm32`: memory is at most 4 GiB, and the
-  built-in step limit 8·10¹² does not fit a 32-bit `size_t` and becomes 2 770 894 848 —
-  `clang` warns about it during the build.
+- The first run downloads the compiler, about 10 MB. After that it comes from the browser
+  cache.
+- A computation gets 3 000 000 steps, a command 120 seconds.
+- There is no network and there are no files: a program sees the text from the editor and
+  the library.
+- In the "Your own text" setup the kernel gets 90 seconds for the check.

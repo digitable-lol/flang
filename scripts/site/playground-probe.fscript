@@ -377,6 +377,85 @@
     иначе («Run» от (probe.«name») и "sh"
       и ["-c", («Through cat from Python»), («Root»), («Host»), («Playground directory»), (probe.«text file»)])
 
+тотальная функция «Page»
+  возвращает строка
+  пример «The page keeps the example texts of the own-text setup»
+    ожидается "docs/site/playground.js"
+  "docs/site/playground.js"
+
+тотальная функция «Prose case»
+  принимает key: строка, code: число, present: список строки
+  возвращает «Probe case»
+  пример «An example of the own-text setup is named by its key on the page»
+    дано key равно "chain"
+    дано code равно 0
+    дано present равно ["построена у 5"]
+    ожидается (запись «Probe case» с «name» равным "prose chain" и «text file» равным "" и «text» равным "chain"
+      и «code» равным 0 и «present» равным ["построена у 5"]
+      и «absent» равным ["FLANG_PLAYGROUND", "\"состояние\":\"error\""])
+  (запись «Probe case» с «name» равным (соединить ["prose ", key] по "") и «text file» равным "" и «text» равным key
+    и «code» равным code и «present» равным present
+    и «absent» равным ["FLANG_PLAYGROUND", "\"состояние\":\"error\""])
+
+примечание "Примеры сетапа «Свой текст» — таблица PROSE_EXAMPLES страницы. Каждый обязан показать то, что обещает"
+примечание "его подпись: сколько предложений разобрала грамматика, что решило ядро и какие находки попали в отчёт."
+тотальная функция «Prose cases»
+  возвращает список «Probe case»
+  [«Prose case» от "mistakes" и 1 и [
+      "Противоречие: [3] и [6]",
+      "Вывод не следует: [5] из [3], [4]",
+      "\"разобрано\":7",
+      "\"находок\":2"],
+    «Prose case» от "chain" и 0 и [
+        "\"разобрано\":5",
+        "построена у 5",
+        "\"следует\":2,\"неСледует\":0",
+        "\"находок\":0"],
+    «Prose case» от "fallacy" и 1 и [
+        "Вывод не следует: [3] из [1], [2]",
+        "\"разобрано\":3",
+        "\"следует\":0,\"неСледует\":1",
+        "\"находок\":1"],
+    «Prose case» от "contradiction" и 1 и [
+        "Противоречие: [1] и [4]",
+        "\"разобрано\":4",
+        "\"следует\":1,\"неСледует\":0",
+        "\"находок\":1"],
+    «Prose case» от "unread" и 0 и [
+        "\"разобрано\":3,\"назывных\":0,\"неРазобрано\":2",
+        "\"причина\":\"нет сказуемого\"",
+        "\"причина\":\"неизвестное слово\"",
+        "\"следует\":1,\"неСледует\":0",
+        "\"находок\":0"],
+    «Prose case» от "long" и 0 и [
+        "\"разобрано\":3,\"назывных\":1,\"неРазобрано\":0,\"длинных\":1",
+        "\"следует\":1,\"неСледует\":0",
+        "\"находок\":0"],
+    «Prose case» от "definition" и 0 и [
+        "\"разобрано\":5",
+        "построена у 5",
+        "относиться_к(волк, хищник)",
+        "\"следует\":1,\"неСледует\":0",
+        "\"находок\":0"],
+    «Prose case» от "everyday" и 0 и [
+        "\"разобрано\":4",
+        "построена у 4",
+        "\"следует\":1,\"неСледует\":0",
+        "\"находок\":0"]]
+
+тотальная функция «Through page example»
+  возвращает строка
+  соединить ["cd \"$0\" && exec node \"$1\" \"$2\" --статья --json \"$(node -e '",
+    "import(require(\"node:url\").pathToFileURL(require(\"node:path\").resolve(process.argv[1])).href)",
+    ".then(() => process.stdout.write(globalThis.флангСтраница.proseExamples",
+    ".filter((e) => e.key === process.argv[2])[0].text))' \"$3\" \"$4\")\""] по ""
+
+тотальная функция «Question of prose»
+  принимает probe: «Probe case»
+  возвращает «Question»
+  («Run» от (probe.«name») и "sh"
+    и ["-c", («Through page example»), («Root»), («Host»), («Playground directory»), («Page»), (probe.«text»)])
+
 тотальная функция «Clang case»
   принимает file: строка
   возвращает «Probe case»
@@ -410,7 +489,8 @@
   пусть checks равно («Соединить списки» от («Cases») и («Print cases»))
   пусть translations равно [(«C translation»), («C refusal»), («C bool»), («C include»)]
   пусть foreign равно («Соединить списки» от translations и («Clang cases»))
-  «Соединить списки» от checks и («Соединить списки» от foreign и («Python cases»))
+  пусть prose равно («Соединить списки» от («Python cases») и («Prose cases»))
+  «Соединить списки» от checks и («Соединить списки» от foreign и prose)
 
 тотальная функция «Questions»
   возвращает список «Question»
@@ -420,8 +500,9 @@
     → «Question of C» от probe)
   пусть readings равно (отобразить («Clang cases») как probe → «Question of clang» от probe)
   пусть pythons равно (отобразить («Python cases») как probe → «Question of Python» от probe)
+  пусть proses равно (отобразить («Prose cases») как probe → «Question of prose» от probe)
   «Соединить списки» от («Соединить списки» от checks и prints) и («Соединить списки» от translations и
-    («Соединить списки» от readings и pythons))
+    («Соединить списки» от readings и («Соединить списки» от pythons и proses)))
 
 тотальная функция «Question of»
   принимает probe: «Probe case»
@@ -631,7 +712,48 @@
       python division: в выводе нет ««обязательство 1 · строка 2: делитель в a // b не ноль»»
       python refusal: ждали код 1, вышел 127
       python refusal: в выводе нет «── FLANG_PYTHON_IMPORT: не переведена ──»
-      python refusal: в выводе нет «строка 1: import вне подмножества: переводится одна программа без модулей»"""
+      python refusal: в выводе нет «строка 1: import вне подмножества: переводится одна программа без модулей»
+      prose mistakes: ждали код 1, вышел 127
+      prose mistakes: в выводе нет «Противоречие: [3] и [6]»
+      prose mistakes: в выводе нет «Вывод не следует: [5] из [3], [4]»
+      prose mistakes: в выводе нет «"разобрано":7»
+      prose mistakes: в выводе нет «"находок":2»
+      prose chain: ждали код 0, вышел 127
+      prose chain: в выводе нет «"разобрано":5»
+      prose chain: в выводе нет «построена у 5»
+      prose chain: в выводе нет «"следует":2,"неСледует":0»
+      prose chain: в выводе нет «"находок":0»
+      prose fallacy: ждали код 1, вышел 127
+      prose fallacy: в выводе нет «Вывод не следует: [3] из [1], [2]»
+      prose fallacy: в выводе нет «"разобрано":3»
+      prose fallacy: в выводе нет «"следует":0,"неСледует":1»
+      prose fallacy: в выводе нет «"находок":1»
+      prose contradiction: ждали код 1, вышел 127
+      prose contradiction: в выводе нет «Противоречие: [1] и [4]»
+      prose contradiction: в выводе нет «"разобрано":4»
+      prose contradiction: в выводе нет «"следует":1,"неСледует":0»
+      prose contradiction: в выводе нет «"находок":1»
+      prose unread: ждали код 0, вышел 127
+      prose unread: в выводе нет «"разобрано":3,"назывных":0,"неРазобрано":2»
+      prose unread: в выводе нет «"причина":"нет сказуемого"»
+      prose unread: в выводе нет «"причина":"неизвестное слово"»
+      prose unread: в выводе нет «"следует":1,"неСледует":0»
+      prose unread: в выводе нет «"находок":0»
+      prose long: ждали код 0, вышел 127
+      prose long: в выводе нет «"разобрано":3,"назывных":1,"неРазобрано":0,"длинных":1»
+      prose long: в выводе нет «"следует":1,"неСледует":0»
+      prose long: в выводе нет «"находок":0»
+      prose definition: ждали код 0, вышел 127
+      prose definition: в выводе нет «"разобрано":5»
+      prose definition: в выводе нет «построена у 5»
+      prose definition: в выводе нет «относиться_к(волк, хищник)»
+      prose definition: в выводе нет «"следует":1,"неСледует":0»
+      prose definition: в выводе нет «"находок":0»
+      prose everyday: ждали код 0, вышел 127
+      prose everyday: в выводе нет «"разобрано":4»
+      prose everyday: в выводе нет «построена у 4»
+      prose everyday: в выводе нет «"следует":1,"неСледует":0»
+      prose everyday: в выводе нет «"находок":0»"""
   «Proceed with probing» от (inquiry.«queue») и (inquiry.«stages») и («Heard» от inquiry и reply)
 
 план «Probe»

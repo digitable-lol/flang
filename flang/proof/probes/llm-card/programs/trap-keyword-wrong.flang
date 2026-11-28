@@ -1,0 +1,10 @@
+module «Trap»
+
+total function «Pick»
+  accepts first: list number
+  returns number
+  match first
+    case empty
+      then 0
+    case head and tail
+      then head

@@ -1,0 +1,49 @@
+module «Operators»
+
+total function «Times before plus»
+  returns number
+  example «seven»
+    expected 7
+  1 plus 2 times 3
+
+total function «Left to right»
+  returns number
+  example «five»
+    expected 5
+  10 minus 2 minus 3
+
+total function «Remainder and quotient»
+  returns number
+  example «two and three and a half»
+    expected 5.5
+  (7 modulo 5) plus (7 divided by 2)
+
+total function «And also before or»
+  returns boolean
+  example «true»
+    expected true
+  true or false and also false
+
+total function «Not before and also»
+  returns boolean
+  example «false»
+    expected false
+  not false and also false
+
+total function «Comparisons»
+  accepts a: number, b: number
+  returns boolean
+  example «one and two»
+    given a equals 1
+    given b equals 2
+    expected true
+  ((a is less than b) and also (a is at most b) and also (b is greater than a)
+    and also (b is at least a) and also (a is not equal to b) and also (not (a equals b)))
+
+total function «Tenth»
+  accepts net: number
+  returns number
+  example «of two hundred»
+    given net equals 200
+    expected 20
+  10 percent of net

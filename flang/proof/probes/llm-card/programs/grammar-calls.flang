@@ -1,0 +1,34 @@
+module «Calls»
+
+total function «Double»
+  accepts x: number
+  returns number
+  x times 2
+
+total function «Add»
+  accepts a: number, b: number
+  returns number
+  a plus b
+
+total function «Two»
+  returns number
+  2
+
+total function «Apply twice»
+  accepts f: number → number, x: number
+  returns number
+  f of (f of x)
+
+total function «Trial»
+  returns number
+  example «two doubled twice and added to two»
+    expected 10
+  «Add» of («Apply twice» of function «Double» and «Two») and «Two»
+
+total function «Compound argument»
+  accepts n: number
+  returns number
+  example «three»
+    given n equals 3
+    expected 7
+  «Add» of (n times 2) and 1

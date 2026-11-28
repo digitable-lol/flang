@@ -1,0 +1,10 @@
+module «Trap»
+
+total function «Opening»
+  accepts items: list number
+  returns number
+  requires «not empty» (length items) is greater than 0
+  example «of three»
+    given items equals [10, 20, 30]
+    expected 10
+  item 1 in items

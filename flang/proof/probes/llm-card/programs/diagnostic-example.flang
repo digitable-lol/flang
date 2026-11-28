@@ -1,0 +1,9 @@
+module «Trap»
+
+total function «Double»
+  accepts n: number
+  returns number
+  example «two»
+    given n equals 2
+    expected 5
+  n times 2

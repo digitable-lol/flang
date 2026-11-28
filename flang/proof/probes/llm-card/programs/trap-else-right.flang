@@ -1,0 +1,8 @@
+module «Trap»
+
+total function «Floor at zero»
+  accepts n: number
+  returns number
+  if n is greater than 0
+    then n
+    else 0

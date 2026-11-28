@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Reaches»
+  accepts n: number, limit: number
+  returns boolean
+  n times 2 is at least limit

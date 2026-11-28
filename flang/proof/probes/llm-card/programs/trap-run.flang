@@ -1,0 +1,10 @@
+module «Trap»
+
+total function «Distance from zero»
+  accepts x: number
+  returns number
+  ensures «never negative» result is at least 0
+  example «minus two»
+    given x equals -2
+    expected 2
+  if x is less than 0 then 0 minus x else x

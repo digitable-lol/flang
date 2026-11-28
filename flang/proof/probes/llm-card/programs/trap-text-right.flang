@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Greeting»
+  accepts name: string
+  returns string
+  join ["Hello, ", name] by ""

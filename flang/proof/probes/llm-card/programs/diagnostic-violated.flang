@@ -1,0 +1,10 @@
+module «Trap»
+
+total function «Double»
+  accepts n: nat
+  returns number
+  ensures «grows» result is greater than n
+  example «zero»
+    given n equals 0
+    expected 0
+  n times 2

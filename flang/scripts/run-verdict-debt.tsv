@@ -56,3 +56,4 @@ flang/experimental/argue-crosscheck.fscript	не доказано: утверж�
 flang/proof/probes/russian-meaning/run.fscript	не доказано: утверждений 10: доказано 10, сетка 0, на веру 0; законов на сетке 0, на веру 6 — запуск только по явному согласию: --trust	12	flang io --plan НетТакогоПлана1234
 flang/proof/probes/russian-sentence/run.fscript	не доказано: утверждений 9: доказано 9, сетка 0, на веру 0; законов на сетке 0, на веру 4 — запуск только по явному согласию: --trust	12	flang io --plan НетТакогоПлана1234
 scripts/guards/occupancy-check.fscript	не доказано: утверждений 7: доказано 7, сетка 0, на веру 0; законов на сетке 0, на веру 3 — запуск только по явному согласию: --trust	8	flang io --plan НетТакогоПлана1234
+scripts/site/llm-card.fscript	не доказано: утверждений 36: доказано 29, сетка 7, на веру 0 — запуск только по явному согласию: --на-веру	6	flang io --plan НетТакогоПлана1234

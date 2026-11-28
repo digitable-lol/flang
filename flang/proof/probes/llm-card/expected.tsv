@@ -1,0 +1,72 @@
+program	surface	code	word	shows	covers
+sample.flang	check --proof	0	proved 2, only tested 0, not proved 0	*	file object field type-decl function example body let if match pattern call record variant proposition
+grammar-module.flang	check	0	no problems	-	file uses note
+grammar-types.flang	check	0	no problems	-	type-decl type variant record primary pattern
+grammar-function.flang	check --proof	0	proved 1, only tested 0, not proved 0	-	function param requires ensures example
+grammar-decreases.flang	check	0	verified	-	decreases
+grammar-branching.flang	check	0	no problems	-	if body let
+grammar-match.flang	check	0	no problems	-	match pattern
+grammar-lists.flang	check --proof	0	proved 2, only tested 0, not proved 0	-	fold map filter list
+grammar-operators.flang	check	0	no problems	-	expr or and not cmp sum product unary
+grammar-calls.flang	check	0	no problems	-	call primary type
+grammar-builtins.flang	check	0	no problems	-	builtin
+grammar-literals.flang	check	0	no problems	-	list primary
+grammar-proofs.flang	check --proof	0	proved 4, only tested 0, not proved 0	-	proposition theorem step
+trap-and-wrong.flang	check	1	у функции больше одного тела	x is greater than 0 and y is greater than 0	-
+trap-and-right.flang	check	0	no problems	x is greater than 0 and also y is greater than 0	-
+trap-keyword-wrong.flang	check	1	unexpected 'first' — this word is taken by the language	match first	-
+trap-keyword-right.flang	check	0	no problems	match items	-
+trap-index-wrong.flang	check	1	индекс 0 вне списка длиной 3	item 0 in items	-
+trap-index-right.flang	check	0	no problems	item 1 in items	-
+trap-anonymous-wrong.flang	check	1	name «x» is not bound	«Apply» of (x → x times 2) and 5	-
+trap-anonymous-right.flang	check	0	no problems	«Apply» of function «Double» and 5	-
+trap-symbols-wrong.flang	check	1	у функции больше одного тела	n * 2 >= limit	-
+trap-symbols-right.flang	check	0	no problems	n times 2 is at least limit	-
+trap-name-wrong.flang	check	1	функция «Sum» не содержит тела	total function Sum up to	-
+trap-name-right.flang	check	0	no problems	total function «Sum up to»	-
+trap-call-wrong.flang	check	1	у функции больше одного тела	«Add»(n, 1)	-
+trap-call-right.flang	check	0	no problems	«Add» of n and 1	-
+trap-argument-wrong.flang	check	1	expected 7, got 8	«Next» of n times 2	-
+trap-argument-right.flang	check	0	no problems	«Next» of (n times 2)	-
+trap-nat-wrong.flang	check	1	is declared to return non-negative, but its body gives number	returns nat	-
+trap-nat-right.flang	check	0	no problems	returns number	-
+trap-double-wrong.flang	check --proof	3	proved 0, only tested 1, not proved 0	accepts x: number	-
+trap-double-right.flang	check --proof	0	proved 1, only tested 0, not proved 0	accepts x: integer	-
+trap-run.flang	run --function '«Distance from zero»' --args '{"x": -2}'	3	запуск только по явному согласию	-	-
+trap-run.flang	run --function '«Distance from zero»' --args '{"x": -2}' --trust	0	запуск по ключу --trust	-	-
+trap-fraction-wrong.flang	check	1	expected true, got false	(0.1 plus 0.2) equals 0.3	-
+trap-fraction-right.flang	check	0	no problems	(10 plus 20) equals 30	-
+trap-exact-wrong.flang	check	1	expected true, got false	(9007199254740991 plus 2) is greater than (9007199254740991 plus 1)	-
+trap-exact-right.flang	check	0	no problems	((exact signed integer 9007199254740991) plus 2) is greater than ((exact signed integer 9007199254740991) plus 1)	-
+trap-minus-wrong.flang	check	1	недопустимый символ '-'	-x	-
+trap-minus-right.flang	check	0	no problems	0 minus x	-
+trap-else-wrong.flang	check	1	у 'if' нет ветки 'else'	then n	-
+trap-else-right.flang	check	0	no problems	else 0	-
+trap-text-wrong.flang	check	1	left operand of «add»: expected number, got string	"Hello, " plus name	-
+trap-text-right.flang	check	0	no problems	join ["Hello, ", name] by ""	-
+trap-variant-wrong.flang	check	1	name «Off» is not bound	then «Off»	-
+trap-variant-right.flang	check	0	no problems	then variant «Off»	-
+trap-return-wrong.flang	check	1	'return' не начинает выражение	return n plus 1	-
+trap-return-right.flang	check	0	no problems	n plus 1	-
+diagnostic-cases.flang	check	1	FLANG_MATCH_NOT_EXHAUSTIVE	-	-
+diagnostic-example.flang	check	1	FLANG_EXAMPLE	-	-
+diagnostic-total.flang	check	1	FLANG_NOT_TOTAL	-	-
+diagnostic-precondition.flang	check	1	FLANG_PRECONDITION_CALL	-	-
+diagnostic-false.flang	check	1	is FALSE, and a counterexample is named	-	-
+diagnostic-violated.flang	check	1	FLANG_PROPERTY	-	-
+diagnostic-unknown.flang	check	1	FLANG_UNKNOWN_NAME	-	-
+diagnostic-builtin.flang	check --proof --strict	1	FLANG_NOT_TOTAL	-	-
+grammar-calls.flang	check	0	no problems	~ «Add» of (n times 2) and 1	-
+grammar-builtins.flang	check	0	no problems	~ char 1 in text	-
+grammar-builtins.flang	check	0	no problems	~ substring text from 1 to 3	-
+grammar-builtins.flang	check	0	no problems	~ to number or failure text	-
+grammar-builtins.flang	check	0	no problems	~ variant «Разобрано»	-
+grammar-literals.flang	check	0	no problems	~ exact signed integer "9007199254740993"	-
+grammar-function.flang	check --proof	0	proved 1, only tested 0, not proved 0	~ if n is at most 0	-
+grammar-function.flang	check --proof	0	proved 1, only tested 0, not proved 0	~ n minus 1	-
+grammar-module.flang	check	0	no problems	~ uses «Lists»	-
+trap-keyword-wrong.flang	check	1	unexpected 'first' — this word is taken by the language	~ accepts first: list number	-
+trap-double-wrong.flang	check --proof	3	proved 0, only tested 1, not proved 0	~ if x is less than 0 then 0 minus x else x	-
+trap-double-wrong.flang	check --proof	3	proved 0, only tested 1, not proved 0	~ ensures «never negative» result is at least 0	-
+trap-variant-right.flang	check	0	no problems	~ case «Off»	-
+trap-nat-wrong.flang	check	1	is declared to return non-negative, but its body gives number	~ a: nat, b: nat	-

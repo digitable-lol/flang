@@ -1,0 +1,26 @@
+module «Literals»
+
+total function «Numbers»
+  returns list number
+  [12, 0.5, -3]
+
+total function «Text»
+  returns string
+  example «escapes»
+    expected "a \"quoted\" word\n"
+  "a \"quoted\" word\n"
+
+total function «Past two to the fifty-third»
+  returns exact signed integer
+  exact signed integer "9007199254740993"
+
+total function «Flags»
+  returns list boolean
+  [true, false]
+
+total function «Nested»
+  returns list list number
+  example «two rows»
+    expected [[1], [2, 3]]
+  [[1],
+    [2, 3]]

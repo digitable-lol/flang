@@ -1,0 +1,14 @@
+module «Trap»
+
+total function «Next»
+  accepts n: number
+  returns number
+  n plus 1
+
+total function «After double»
+  accepts n: number
+  returns number
+  example «three»
+    given n equals 3
+    expected 7
+  «Next» of (n times 2)

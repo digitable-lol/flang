@@ -338,6 +338,14 @@ cd docs/examples/crypto && flang --mcp-mode < request.jsonl | tail -1
 - It does not answer "what breaks if I change this" or "do the requirements
   agree with each other".
 
+## What to give the model before it writes
+
+The service judges a program; it does not teach the language. Give the model
+the [reference card](llms-full.txt) first: one text file with a complete
+program, the grammar, the keyword table, the common mistakes with the
+compiler's messages, and the way to read the answer. The index of pages for
+models is [llms.txt](llms.txt).
+
 ## Next
 
 - [Specs: a proved rule](fspec.html) — how to write a requirement as a claim.

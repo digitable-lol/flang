@@ -1,0 +1,28 @@
+module «Branching»
+
+total function «Sign»
+  accepts n: number
+  returns string
+  example «minus»
+    given n equals -4
+    expected "minus"
+  if n is greater than 0
+    then "plus"
+    else if n equals 0
+      then "zero"
+      else "minus"
+
+total function «Larger»
+  accepts a: number, b: number
+  returns number
+  if a is at least b then a else b
+
+total function «Area»
+  accepts side: number
+  returns number
+  example «two»
+    given side equals 2
+    expected 5
+  let square equals side times side
+  let border equals 1
+  square plus border

@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Count up»
+  accepts n: number
+  returns number
+  «Count up» of (n plus 1)

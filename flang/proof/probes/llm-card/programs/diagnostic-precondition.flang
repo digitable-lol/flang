@@ -1,0 +1,11 @@
+module «Trap»
+
+total function «Share»
+  accepts part: number, whole: number
+  returns number
+  requires «the divisor is positive» whole is greater than 0
+  part divided by whole
+
+total function «Broken»
+  returns number
+  «Share» of 1 and 0

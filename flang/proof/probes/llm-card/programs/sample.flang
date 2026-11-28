@@ -1,0 +1,51 @@
+module «Orders»
+
+object «Line»
+  title: string
+  price: number
+  count: number
+
+type «Outcome»
+  variant «Paid» contains amount: number
+  variant «Refused» contains reason: string
+
+total function «Cost»
+  accepts line: «Line»
+  returns number
+  example «two bolts»
+    given line equals record «Line» with title equals "bolt" and price equals 30 and count equals 2
+    expected 60
+  line.price times line.count
+
+total function «Total»
+  accepts lines: list «Line»
+  returns number
+  example «nothing costs nothing»
+    given lines equals []
+    expected 0
+  match lines
+    case empty
+      then 0
+    case head and tail
+      then («Cost» of head) plus («Total» of tail)
+
+total function «Pay»
+  accepts lines: list «Line», limit: number
+  returns «Outcome»
+  ensures «a payment never exceeds the limit» match result
+    case variant «Paid» with amount as paid
+      then paid is at most limit
+    case any
+      then true
+  example «over the limit»
+    given lines equals [record «Line» with title equals "bolt" and price equals 30 and count equals 2]
+    given limit equals 50
+    expected variant «Refused» with reason equals "over the limit"
+  let sum equals «Total» of lines
+  if sum is at most limit
+    then variant «Paid» with amount equals sum
+    else variant «Refused» with reason equals "over the limit"
+
+proposition «titles keep their number»
+  for all lines: list «Line»
+  claim (length (map lines as line → line.title)) equals (length lines)

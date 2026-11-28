@@ -1,0 +1,17 @@
+module «Trap»
+
+total function «Apply»
+  accepts f: number → number, x: number
+  returns number
+  f of x
+
+total function «Double»
+  accepts x: number
+  returns number
+  x times 2
+
+total function «Trial»
+  returns number
+  example «ten»
+    expected 10
+  «Apply» of function «Double» and 5

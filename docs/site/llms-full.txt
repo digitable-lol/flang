@@ -1,0 +1,302 @@
+# flang 0.8.0: reference card for writing programs
+
+flang is a pure functional language. One file holds a program, its tests and its proofs. The compiler checks types, termination and tests, and tries to prove every postcondition for all inputs.
+
+This card uses the English keywords. Russian, Esperanto and Chinese keywords also exist; one file uses one of them. Every code line below was run on flang 0.8.0 with `FLANG_LANG=en`. Messages that have no English text are printed in Russian and are quoted as printed.
+
+- Blocks are set by indentation, two spaces. An open parenthesis or bracket continues the line.
+- Names of modules, types, variants, functions, examples and contracts go in guillemets and may contain spaces: `«Sum up to»`. Parameters, fields and `let` names are one bare word that is not a keyword.
+- Operators are words: `plus`, `times`, `is at least`.
+- There are no statements, loops, assignment, exceptions or null. A function body is zero or more `let` lines and one expression. Repetition is `fold`, `map`, `filter` or recursion; absence and failure are variants of a type.
+- A line starting with `//` is a comment.
+
+## 1. A complete file
+
+```flang
+module «Orders»
+
+object «Line»
+  title: string
+  price: number
+  count: number
+
+type «Outcome»
+  variant «Paid» contains amount: number
+  variant «Refused» contains reason: string
+
+total function «Cost»
+  accepts line: «Line»
+  returns number
+  example «two bolts»
+    given line equals record «Line» with title equals "bolt" and price equals 30 and count equals 2
+    expected 60
+  line.price times line.count
+
+total function «Total»
+  accepts lines: list «Line»
+  returns number
+  example «nothing costs nothing»
+    given lines equals []
+    expected 0
+  match lines
+    case empty
+      then 0
+    case head and tail
+      then («Cost» of head) plus («Total» of tail)
+
+total function «Pay»
+  accepts lines: list «Line», limit: number
+  returns «Outcome»
+  ensures «a payment never exceeds the limit» match result
+    case variant «Paid» with amount as paid
+      then paid is at most limit
+    case any
+      then true
+  example «over the limit»
+    given lines equals [record «Line» with title equals "bolt" and price equals 30 and count equals 2]
+    given limit equals 50
+    expected variant «Refused» with reason equals "over the limit"
+  let sum equals «Total» of lines
+  if sum is at most limit
+    then variant «Paid» with amount equals sum
+    else variant «Refused» with reason equals "over the limit"
+
+proposition «titles keep their number»
+  for all lines: list «Line»
+  claim (length (map lines as line → line.title)) equals (length lines)
+```
+
+`flang check orders.flang --proof` ends with `proved 2, only tested 0, not proved 0, false 0` and exit code 0.
+
+## 2. Grammar
+
+`Name` is `«any text»`, `name` is a bare word, `NL` is a line break. A construct that is followed by `NL` and deeper-indented lines owns those lines. The parts of a function come in the order shown.
+
+```ebnf
+file        = "module" Name NL { "exports" Name {"," Name} NL | uses NL } { note | object | type-decl | function | proposition | theorem }
+uses        = "uses" Name ["from" string] ["only" Name {"," Name}]
+note        = "note" string NL
+object      = "object" Name NL { field NL }
+field       = name ":" type
+type-decl   = "type" Name ["of" Name] NL { "variant" Name ["contains" field {"," field}] NL }
+function    = ["total"] "function" Name ["of" Name] NL
+              ["accepts" param {"," param} NL] "returns" type NL
+              { requires NL } { ensures NL } [decreases NL] { example } body
+param       = name ":" type
+requires    = "requires" Name expr
+ensures     = "ensures" Name ( expr | "for all" name "from" "result" ":" expr )
+decreases   = "decreases" expr
+example     = "example" Name NL { "given" name "equals" expr NL } "expected" expr NL
+body        = { let NL } expr
+let         = "let" name "equals" expr
+expr        = if | match | fold | map | filter | or
+if          = "if" expr [NL] "then" expr [NL] "else" expr
+match       = "match" expr NL { "case" pattern NL "then" expr NL }
+pattern     = "empty" | "head and tail" | "any" | number | string | Name
+            | "variant" Name ["with" name "as" name {"and" name "as" name}]
+fold        = "fold" primary "starting with" primary "as" name "and" name "→" expr
+map         = "map" primary "as" name "→" expr
+filter      = "filter" primary "where" name "→" expr
+or          = and { "or" and }
+and         = not { "and also" not }
+not         = ["not"] cmp
+cmp         = sum [ ("equals" | "is not equal to" | "is greater than" | "is less than" | "is at least" | "is at most"
+              | "contains" | "begins with") sum ]
+sum         = product { ("plus" | "minus") product }
+product     = unary { ("times" | "divided by" | "modulo") unary }
+unary       = call | builtin | primary
+call        = (Name | name) "of" primary { "and" primary }
+builtin     = "length" primary | "head" primary | "tail" primary | "item" primary "in" primary
+            | "add" primary "to" primary | "prepend" primary "to" primary
+            | "join" primary "by" primary | "split" primary "by" primary
+            | "substring" primary "from" primary "to" primary | "char" primary "in" primary
+            | "decompose" primary "into characters" | "to text" primary | "to number or failure" primary
+            | "character code" primary | "character by code" primary | number "percent" "of" primary
+primary     = number | string | "true" | "false" | list | name | Name | primary "." name | "(" expr ")"
+            | record | variant | "function" Name
+list        = "[" [ expr {"," expr} ] "]"
+record      = "record" Name "with" name "equals" expr { "and" name "equals" expr }
+variant     = "variant" Name [ "with" name "equals" expr { "and" name "equals" expr } ]
+type        = "number" | "nat" | "integer" | "string" | "boolean" | "exact signed integer"
+            | "list" type | Name ["of" type] | type "→" type
+proposition = "proposition" Name NL { "for all" name ":" type ["such that" expr] NL } "claim" expr NL
+theorem     = "theorem" Name NL { "given" name ":" type NL } "claim" expr NL
+              ( step | "induction on" name ["decreases" name] NL { "case" pattern NL "then" step NL } ) NL
+              "therefore proved" NL
+step        = "by hypothesis" | "by example" Name | "by property" Name
+```
+
+What the grammar does not show:
+
+- Binding, loosest first: `or`; `and also`; `not`; comparison; `plus` `minus`; `times` `divided by` `modulo`. Equal operators group from the left.
+- A call and a built-in form take primaries: `«Add» of (n times 2) and 1`. Put every compound argument in parentheses.
+- A bare `Name` calls a function without parameters. `function «F»` is the function as a value; its type is `number → number`.
+- Lists and strings are indexed from 1: `item 1 in items`, `char 1 in text`, `substring text from 1 to 3`.
+- `result` is the function's value inside `ensures` and `claim`. A `theorem` carries the name of the `ensures` or `proposition` it proves.
+- `number` is an IEEE-754 double. `nat` is a whole number from 0 to 2⁵³−1, `integer` from −(2⁵³−1) to 2⁵³−1. A whole literal from 0 up, `length` and `character code` give `nat`; arithmetic gives `number`. A `nat` fits where `number` is expected, not the reverse.
+- `total` promises termination and the compiler checks it: recursion must go to a part of the argument (`tail`, a variant's field) or from `n: nat` to `n minus 1` under `if n is at most 0`. Any other recursion needs `decreases`, is checked while running, and leaves `--proof` at exit 3.
+- `head`, `tail`, `item`, `char`, `substring` fail on a list or string that is too short. Guard them with `requires` or use `match … case empty … case head and tail`.
+- `to number or failure text` gives `variant «Разобрано»` with field `значение` or `variant «Не разобрано»` with fields `код` and `сообщение`. Names of the standard library (`uses «Lists»`) are Russian too and are written as they are.
+
+What to write for a familiar need:
+
+- a value that may be absent: a `type` with variants `«Some» contains value: T` and `«None»`, read with `match`
+- a result that may fail: a `type` with variants `«Done» contains value: T` and `«Failed» contains reason: string`
+- reduce, map, filter: `fold`, `map`, `filter`; find the first: `filter`, then `match` on `empty` and `head and tail`
+- leave a list early, walk a tree: recursion with `match`
+- look up by key: a list of records, `filter`, `match`
+- repeat n times: recursion on `n: nat` with `if n is at most 0`
+- change a field: build a new `record`
+- files, network, processes: not inside a function; they are outside this card
+
+## 3. Keywords
+
+One spelling for each concept, written `English = Russian`. This table and the list of diagnostics are printed from the compiler's own tables.
+
+File: module = модуль, exports = экспортирует, uses = использует, from = из, only = только, note = примечание
+Declarations: object = объект, type = тип, variant = вариант, contains = содержит, total = тотальная, function = функция, accepts = принимает, returns = возвращает, requires = требует, ensures = обеспечивает, decreases = убывает
+Tests: example = пример, given = дано, expected = ожидается
+Body: let = пусть, if = если, then = то, else = иначе, match = разбор, case = случай, any = любое, empty = пусто, head and tail = голова и хвост, with = с, as = как, and = и, of = от, record = запись, result = результат
+Lists: list = список, empty list = пустой список, map = отобразить, filter = отфильтровать, fold = свёртка, starting with = начиная с, where = где, length = длина, head = голова, tail = хвост, item = элемент, add = добавить, prepend = приписать, to = в
+Text: join = соединить, split = разделить, by = по, substring = подстрока, char = символ, decompose = разложить, into characters = на символы, begins with = начинается с, to text = к строке, to number or failure = к числу или беда, character code = код символа, character by code = символ по коду
+Operators: plus = плюс, minus = минус, times = умножить на, divided by = делить на, modulo = остаток от, percent = процентов, equals = равен, is not equal to = не равен, is greater than = больше, is less than = меньше, is at least = не меньше, is at most = не больше, and also = и притом, or = или, not = не, true = да, false = нет
+Types: number = число, string = строка, boolean = признак, exact signed integer = точное целое со знаком
+Proofs: proposition = утверждение, for all = для всех, such that = таких что, claim = утверждаем, theorem = теорема, induction on = индукция по, by hypothesis = по предположению, by example = по примеру, by property = по свойству, therefore proved = следовательно доказано
+
+Also accepted, do not write: structure → object; nested structure → nested object; into, in, onto → to; multiplied by → times; percents → percent; equal to → equals; not equals → is not equal to; greater than → is greater than; less than → is less than; at most → is at most; at least → is at least; yes → true; no → false; flag → boolean; statement → proposition; then by morphism, apply morphism, then apply morphism → by morphism; map to → maps to; map to morphism → maps to morphism.
+The exception: the concept `to` is written `in` in `item … in …` and `char … in …`.
+
+Reserved for constructs this card does not cover (categories, processes, plans, monads, fixed-width words); never use one as a name: category, nested object, at, to number, hash256, list of, null, money, date, state, is, may be, utility, rule, property, starts with, field, morphism, after, chain, first, next, identity, gives, law, isomorphism, forward morphism, inverse morphism, embedding, intersection, monoid, carrier, operation, inverse element, monad, return, flatten, in monad, follows, functor, bifunctor, objects, morphisms, has, in data, find where, by morphism, therefore, under law, maps to, maps to field, maps to morphism, there is, namely, process, handles, with budget, exact integer, integer part, with overflow, bitwise and, bitwise or, bitwise xor, bitwise not, shifted left by, shifted right by, rotated left by, rotated right by, with double width, with mailbox, supervision, strategy, failure threshold, run, seed, plan.
+
+Without an English spelling: это, история, хочу, чтобы.
+
+## 4. Traps
+
+`FLANG_PARSE … у функции больше одного тела` ("the function has more than one body") means the expression ended early: at the reported column stands a symbol or word the parser does not read as part of it.
+
+✗ x is greater than 0 and y is greater than 0
+  FLANG_PARSE: у функции больше одного тела
+✓ x is greater than 0 and also y is greater than 0
+  `and` separates arguments, fields and binders. The boolean conjunction is `and also`.
+
+✗ match first
+  FLANG_PARSE: unexpected 'first' — this word is taken by the language
+✓ match items
+  A keyword cannot be a name. The declaration `accepts first: list number` is accepted; the error comes at the first use. Rename, or check a word with `flang tokens --keyword first`.
+
+✗ item 0 in items
+  FLANG_EXAMPLE: FLANG_BUILTIN_ARGS: «элемент»: индекс 0 вне списка длиной 3
+✓ item 1 in items
+  Indexes start at 1. `items[1]` is not flang.
+
+✗ «Apply» of (x → x times 2) and 5
+  FLANG_UNKNOWN_NAME: name «x» is not bound
+✓ «Apply» of function «Double» and 5
+  `name → expr` exists only inside `map`, `filter` and `fold`. Elsewhere declare a function and pass `function «Name»`.
+
+✗ n * 2 >= limit
+  FLANG_PARSE: у функции больше одного тела
+✓ n times 2 is at least limit
+  No `+ - * / % < > <= >= == !=`.
+
+✗ -x
+  FLANG_LEX: недопустимый символ '-'
+✓ 0 minus x
+  `-3` is a literal; there is no unary minus.
+
+✗ total function Sum up to
+  FLANG_PARSE: функция «Sum» не содержит тела
+✓ total function «Sum up to»
+  A name of several words needs guillemets (« is U+00AB, » is U+00BB).
+
+✗ «Add»(n, 1)
+  FLANG_PARSE: у функции больше одного тела
+✓ «Add» of n and 1
+
+✗ «Next» of n times 2
+  FLANG_EXAMPLE: expected 7, got 8
+✓ «Next» of (n times 2)
+  The wrong line is accepted and means `(«Next» of n) times 2`. Only an example shows it.
+
+✗ then «Off»
+  FLANG_UNKNOWN_NAME: name «Off» is not bound
+✓ then variant «Off»
+  A variant value is written with the word `variant`; a pattern may omit it (`case «Off»`).
+
+✗ return n plus 1
+  FLANG_PARSE: 'return' не начинает выражение
+✓ n plus 1
+  The last expression is the value.
+
+✗ then n
+  FLANG_PARSE: у 'if' нет ветки 'else'
+✓ else 0
+  `if` is an expression and always has `else`.
+
+✗ "Hello, " plus name
+  FLANG_TYPE: left operand of «add»: expected number, got string
+✓ join ["Hello, ", name] by ""
+
+✗ returns nat
+  FLANG_TYPE: function «Sum of two» is declared to return non-negative, but its body gives number
+✓ returns number
+  The body was `a plus b` with `a: nat, b: nat`. Arithmetic never gives `nat`.
+
+✗ (0.1 plus 0.2) equals 0.3
+  FLANG_EXAMPLE: expected true, got false
+✓ (10 plus 20) equals 30
+  `number` is a double. Count money in whole minor units.
+
+✗ (9007199254740991 plus 2) is greater than (9007199254740991 plus 1)
+  FLANG_EXAMPLE: expected true, got false
+✓ ((exact signed integer 9007199254740991) plus 2) is greater than ((exact signed integer 9007199254740991) plus 1)
+  Past 2⁵³ a `number` loses units. `exact signed integer` has no limit; a larger literal is written from a string: `exact signed integer "9007199254740993"`.
+
+✗ accepts x: number
+  check --proof, exit 3: proved 0, only tested 1, not proved 0
+✓ accepts x: integer
+  The function returned `if x is less than 0 then 0 minus x else x` and promised `ensures «never negative» result is at least 0`. Over `number` the promise fails for NaN, so it stays tested only. A postcondition that is only tested makes `check --proof` exit 3, and `flang run` then refuses the file (exit 3, `запуск только по явному согласию`) unless `--trust` is given.
+
+## 5. Reading the compiler's answer
+
+Exit codes of `flang check`: 0 no errors; 1 errors; 2 wrong command line, or a program with processes that was not checked completely; 3 with `--proof`: not everything is proved. Exit 0 without `--proof` says nothing about proofs.
+
+An error line is `FLANG_CODE in file F, line L, column C: text`. Fix the first one and run again.
+
+`check --proof` prints one line for every `ensures` and `proposition`, then a summary. The verdicts:
+
+| line ends with | summary word | meaning |
+| --- | --- | --- |
+| `доказано`, `доказано индукцией` | proved | holds for all inputs |
+| `проверено только на тестах (примеров N)` | only tested | held on the N examples; not a proof; exit 3 |
+| `не доказано` | not proved | no proof and no example; exit 3 |
+
+`flang run` and the MCP tools call the last two `сетка N` and `объявлено, не доказано`. A false postcondition is an error with exit 1, and the counterexample is in the error line: `FLANG_BOUND_ON_NAN … postcondition «grows» of function «Double» is FALSE, and a counterexample is named: …`, or `FLANG_EXAMPLE: … FLANG_PROPERTY` when one of the examples breaks it. `check --proof --explain` prints the rule or the reason for every line.
+
+### Diagnostics
+
+- `FLANG_LEX`: a character or an indentation the language does not have
+- `FLANG_PARSE`: the text is not a construct of the grammar; see the traps
+- `FLANG_FILE_LANGUAGE`: keywords of two languages in one file
+- `FLANG_UNKNOWN_NAME`: a name, type or variant that is not declared; a misspelled keyword is read as a name
+- `FLANG_TYPE`: a value of another type than declared; a missing record field; an example without a `given`
+- `FLANG_MATCH_NOT_EXHAUSTIVE`: a `match` without a `case` for the named variant
+- `FLANG_EXAMPLE`: an `example` gave another value than `expected`, or failed while running
+- `FLANG_BUILTIN_ARGS`: a built-in form got an argument it cannot take, such as an index outside the list
+- `FLANG_NOT_TOTAL`: a `total` function whose recursion is not seen to end; as a warning, a form that can fail
+- `FLANG_PRECONDITION_CALL`: a call that does not meet the `requires` of the called function
+- `FLANG_PROPERTY`: an `ensures` or `requires` was false on a computed value
+- `FLANG_BOUND_ON_NAN`: an `ensures` about order over `number` is false for NaN; use `nat` or `integer`
+- `FLANG_PROOF_STEP`: a step of a `theorem` does not follow
+- `FLANG_OVERFLOW`: a literal or a result does not fit its exact type
+
+The compiler's table has 211 codes; these 14 are the ones an ordinary program meets.
+
+## 6. The loop
+
+1. Write the file: every function with `returns`, at least one `example`, and an `ensures` for what must hold.
+2. `flang check file.flang` until exit 0.
+3. `flang check file.flang --proof` until exit 0. For a line that is only tested or not proved: give the parameters the narrowest type (`nat`, `integer`); shape the body like the promise (`match` on the value the promise is about, or `if` on the same condition); or write a `theorem`. A promise that is false must be changed, not proved.
+4. `flang run file.flang --function '«Name»' --args '{"n": 4}'` computes one function; `flang test file.flang` runs the examples only.
+
+As an MCP server (`flang --mcp-mode`) the compiler gives two tools: `flang_check` (argument `source`, the whole program text; returns the proof report) and `flang_prove` (`source` and `claim`, the name of one `ensures`).

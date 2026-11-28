@@ -1,0 +1,6 @@
+module «Trap»
+
+total function «Both positive»
+  accepts x: number, y: number
+  returns boolean
+  x is greater than 0 and also y is greater than 0

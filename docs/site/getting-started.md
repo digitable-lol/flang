@@ -48,8 +48,8 @@ hello.flang: проверено — доказано 1, проверено то�
 
 Exit code 0. The compiler writes its messages in Russian with either keyword
 spelling. The first line reads "module «Hello»: 1 function, 1 of them proved to
-terminate; 0 types". The second lists five checks that passed — syntax, types,
-termination, proofs, tests — and ends with "no errors".
+terminate; 0 types". The second reads "checked — proved 1, tested only 0, not
+proved 0 (1 postcondition); no errors".
 
 ### Why the parameter has the type `nat`
 
@@ -127,23 +127,20 @@ The `--proof` flag adds a proof report to the check:
 flang check hello.flang --proof
 ```
 
-The report is long. Two of its entries matter for this program:
-
 ```text
-…
-чем несётся обещание «тотальная»:
-  «Twice»  доказано композицией: рекурсии нет, …
-…
-  постусловие «the doubled value is at least the original» функции «Twice» — доказано по объявленным
-типам аргументов: … — утверждение обо ВСЕХ входах, а не о написанных; теоремы при
-нём нет и не нужно
-…
+модуль «Hello»: функций 1, завершение доказано у 1
+постусловие «the doubled value is at least the original» функции «Twice» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+hello.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
-Exit code 0. The first entry is about termination: the function has no
-recursion, so it terminates. The second is about the postcondition: it is
-proved from the parameter type for all inputs, and the test with 2 is one case.
-"Теорема" is a hand-written proof; none was needed here.
+Exit code 0. The report names each postcondition and the answer about it. The
+second line reads "postcondition «…» of function «Twice» — proved": it holds
+for all inputs, and the test with 2 is one case. The third and fourth lines
+count the postconditions of the file: proved 1, tested only 0, not proved 0,
+false 0. "Независимая проверка" is the independent check, a separate program
+that repeats proofs; it did not repeat this one ("0 из 1"), and that does not
+change the exit code.
 
 What to do when the compiler does not prove a postcondition by itself is shown
 in [Your first proof](first-proof.html).
@@ -159,7 +156,7 @@ project from the program; `make -C ./out` builds it. There are
 
 - [Your first proof](first-proof.html) — the compiler finds a bug, you fix it
   and write a proof
-- [Tutorial](tutorial.html) — the language in order, six chapters with
+- [Language tour](tour-functions.html) — the language in order, six pages with
   exercises
 - [Which construct to use when](which-construct.html) — what to write instead
   of enum, Optional, Result, map, filter, reduce

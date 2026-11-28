@@ -27,7 +27,9 @@ Save this as `countdown.flang`:
     иначе н плюс («Сумма до» от (н минус 1))
 ```
 
-The test passes: 3 + 2 + 1 = 6. The check does not:
+The test passes: 3 + 2 + 1 = 6. The check does not. The output was taken in the
+flang repository, so it names the file by its full path; yours will say
+`countdown.flang`.
 
 ```text insert output: check docs/examples/tour/termination/refused/countdown.flang
 $ flang check docs/examples/tour/termination/refused/countdown.flang
@@ -39,11 +41,11 @@ $ echo $?
 1
 ```
 
-The compiler is right. For the argument −1 the condition `н равен 0` ("n
-equals 0") never holds, and the calls go on: −2, −3, … The message names the
-call (line 11), the parameter and the reason: «снизу „н“ ничем не ограничен»,
-"nothing bounds n from below". `«н» sub 1` in it stands for `н минус 1`. The
-exit code is 1.
+For the argument −1 the condition `н равен 0` ("n equals 0") never holds, and
+the calls go on: −2, −3, … The second output line names the function whose
+termination is not proved. The third names the call (line 11), the parameter
+and the reason: «снизу „н“ ничем не ограничен», "nothing bounds n from below".
+`«н» sub 1` in it stands for `н минус 1`. The exit code is 1.
 
 ## The fix: a type with a lower bound
 
@@ -71,16 +73,18 @@ $ flang check docs/examples/tour/termination/countdown.flang
 docs/examples/tour/termination/countdown.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-The proof report says what proved termination:
+The detailed proof report says what proved termination. The command below keeps
+one line of it:
 
-```text insert output: check docs/examples/tour/termination/countdown.flang --proof 2>&1 | grep "Сумма до"
-$ flang check docs/examples/tour/termination/countdown.flang --proof 2>&1 | grep "Сумма до"
-$ echo $?
-1
+```text insert output: check docs/examples/tour/termination/countdown.flang --proof --explain 2>&1 | grep "Сумма до"
+$ flang check docs/examples/tour/termination/countdown.flang --proof --explain 2>&1 | grep "Сумма до"
+  «Сумма до»  доказано точным шагом: аргумент 1 («н») объявлен натуральным и убывает на 1; дно и потолок даёт тип, внутри потолка шаг точен — сторожа нет
 ```
 
-The argument decreases by one and is bounded by its type from below and from
-above. The last two words of the line mean that no run-time check is needed.
+The line reads: the argument `н` is declared with the type `неотрицательное`
+(«натуральным», "natural") and decreases by exactly 1. «дно и потолок» are the
+lower and upper bounds of the type. `сторожа нет` means that no run-time check
+is needed.
 
 A negative argument is rejected at the call, with exit code 1:
 
@@ -137,26 +141,35 @@ The file shows two more ways.
 argument gets smaller, but the compiler cannot see that from `а остаток от б`.
 The line `убывает` names an expression that must decrease on every call:
 
-```text insert output: check docs/examples/tour/termination/steps.flang --proof 2>&1 | grep "НОД"
-$ flang check docs/examples/tour/termination/steps.flang --proof 2>&1 | grep "НОД"
+```text insert output: check docs/examples/tour/termination/steps.flang --proof --explain 2>&1 | grep "^  «НОД»"
+$ flang check docs/examples/tour/termination/steps.flang --proof --explain 2>&1 | grep "^  «НОД»"
+  «НОД»               доказано объявленной мерой: убывает «б»; спуск ядром не выведен — на веру: мера объявлена автором, сторож считает её при работе на каждом витке — 1 место
+```
+
+«мера» ("measure") is the expression from the `убывает` line. `спуск ядром не выведен — на веру`
+means that the compiler did not prove that `б` decreases and
+accepted it without proof. `сторож` is the run-time check: it computes `б` on
+every call.
+
+Plain `flang check` counts such a function as terminating: its first line says
+«с доказанным завершением 1». `flang run` is stricter. It runs a file with
+unproved termination only with the `--trust` option, and without it returns
+exit code 3.
+
+On fractional numbers the check fires, and an error comes instead of endless
+recursion:
+
+```text insert output: run docs/examples/tour/termination/steps.flang --function НОД --args '{"а": 1.5, "б": 0.4}' --trust
+$ flang run docs/examples/tour/termination/steps.flang --function НОД --args '{"а": 1.5, "б": 0.4}' --trust
+на веру: доказанность не считалась — запуск по ключу --trust
+FLANG_MEASURE: тотальная функция «НОД»: мера на вызове «НОД» — «б» — перестала быть целой. Целость — это то, чем мера вообще что-то доказывает: строго убывающая цепочка целых неотрицательных чисел не длиннее своего первого члена, а дробная не обрывается вовсе (0.618, 0.382, 0.236 … больше нуля всегда). Отказ здесь честнее зацикливания
 $ echo $?
 1
 ```
 
-The second half of the line means that the decrease is not proved; it is
-checked on every call at run time. On fractional numbers the
-check fires, and an error comes instead of endless recursion:
-
-```text insert output: run docs/examples/tour/termination/steps.flang --function НОД --args '{"а": 1.5, "б": 0.4}'
-$ flang run docs/examples/tour/termination/steps.flang --function НОД --args '{"а": 1.5, "б": 0.4}'
-не доказано: утверждений 0: доказано 0, сетка 0, на веру 0; законов на сетке 0, на веру 1 — запуск только по явному согласию: --trust
-недоказанное — поимённо, словами отчёта о доказательствах:
-  1. завершение «НОД» — на веру: спуск объявленной меры ядром не выведен, завершение функции не доказано; сторож считает меру при работе
-«на веру» закрывается так: за утверждением не стоит ни одной пробы: посчитать его хоть примерами, доказать — теоремой
-отчёт о доказательствах целиком, с правилами и у доказанных тоже: flang check docs/examples/tour/termination/steps.flang --proof
-$ echo $?
-3
-```
+The first line is a reminder that the run uses `--trust`. The second is the
+error `FLANG_MEASURE`: the value of `б` stopped being an integer, and the calls
+were stopped. The exit code is 1.
 
 **A function without the word `тотальная`.** Nobody knows whether
 `«Шагов до единицы»` ("steps down to one") ends for every number: it is an open
@@ -173,7 +186,7 @@ A plain function cannot be called from a `тотальная` one; that is a
 | --- | --- | --- |
 | `разбор` over a list or your own type | the function walks data part by part | none |
 | the type `неотрицательное` and a step of one | counting down to zero | none |
-| the line `убывает expression` | there is a decrease, but the code does not show it | a check on every call |
+| the line `убывает expression` | there is a decrease, but the code does not show it | a check on every call; `flang run` needs `--trust` |
 | `функция` without `тотальная` | the algorithm may not end | it cannot be called from a `тотальная` function |
 
 Try the ways from top to bottom.

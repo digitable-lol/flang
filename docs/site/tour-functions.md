@@ -67,10 +67,14 @@ $ flang check docs/examples/tour/functions/price.flang
 docs/examples/tour/functions/price.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
+The output on the tour pages was taken in the flang repository, so it names the
+file by its full path. Yours will say `price.flang` instead.
+
 The first line counts declarations: two functions, and the compiler proved that
-both terminate. The second line lists the five checks that passed, in order:
-syntax, types, termination, proofs and tests («примеры»).
-«замечаний нет» means "no errors". The exit code is 0.
+both terminate. The second line is the verdict. «проверено» means the file
+parsed, passed the type check and passed its tests. The three zeros count
+postconditions: this file has none, and [Your first proof](first-proof.html)
+covers them. «замечаний нет» means "no errors". The exit code is 0.
 
 `flang test` runs the tests alone:
 

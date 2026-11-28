@@ -8,14 +8,15 @@ recipe has two files: before the change and after.
 | --- | --- |
 | `FLANG_PROPERTY … нарушено на входе` | [1. The postcondition is false](#1-the-postcondition-is-false-add-a-precondition) |
 | `FLANG_PRECONDITION_CALL` | [2. A call does not pass the precondition](#2-a-call-does-not-pass-the-precondition) |
-| `сетка N` on a recursive function | [3. A theorem by induction](#3-a-recursive-function-a-theorem-by-induction) |
-| `объявлено, не доказано` over the type `число` | [4. An exact type](#4-a-floating-point-number-take-an-exact-type) |
+| `проверено только на тестах` (tested only) on a recursive function | [3. A theorem by induction](#3-a-recursive-function-a-theorem-by-induction) |
+| `не доказано` (not proved) over the type `число` | [4. An exact type](#4-a-floating-point-number-take-an-exact-type) |
 | a property where the function is called twice is not proved | [5. The property as a postcondition](#5-a-property-about-two-calls-write-it-as-a-postcondition) |
 | `FLANG_PROOF_…` | [6. The compiler did not accept the theorem](#6-the-compiler-did-not-accept-the-theorem) |
 | nothing fits | [7. Keep the check](#7-nothing-fits-keep-the-check) |
 
-With the word «сетка» (grid) the compiler names the answer «checked on tests
-only». All files are in `docs/examples/proofs`; run the commands from there.
+All files are in `docs/examples/proofs`; run the commands from there. In the
+output `замечаний 1` means "one error", and «код возврата» in the last line of
+a report is the exit code.
 
 ## First check that the postcondition is true
 
@@ -46,14 +47,15 @@ Before, `before/discount.flang`:
 flang check before/discount.flang; echo "код $?"
 ```
 
-```
-FLANG_EXAMPLE: FLANG_PROPERTY: постусловие «в минус не уходим» функции «Цена
-со скидкой» нарушено на входе цена = 0, скидка = 1 — посчитано вычислителем на
-этом входе
+```text
+модуль «Discount without precondition»: функций 1, из них с доказанным завершением 1; типов 0
+FLANG_EXAMPLE: FLANG_PROPERTY: постусловие «в минус не уходим» функции «Цена со скидкой» нарушено на входе цена = 0, скидка = 1 — посчитано вычислителем на этом входе
+before/discount.flang: не проверено — замечаний 1
 код 1
 ```
 
-The compiler found an input on which the result is negative. The function makes
+The compiler found an input on which the result is negative: price 0,
+discount 1. The function makes
 sense only when the discount is not above the price. Say so with a `требует`
 (requires) line.
 
@@ -75,12 +77,14 @@ After, `discount.flang`:
 ```
 
 ```bash
-flang check discount.flang --proof --explain
+flang check discount.flang --proof
 ```
 
-```
-постусловие «в минус не уходим» функции «Цена со скидкой» — доказано по
-объявленным типам аргументов …
+```text
+модуль «Discount»: функций 1, завершение доказано у 1
+постусловие «в минус не уходим» функции «Цена со скидкой» — доказано
+…
+discount.flang: проверено — доказано 1, … — код возврата 0
 ```
 
 If a precondition does not fit here, the mistake is in the code or in the
@@ -109,18 +113,18 @@ The calling function proves the precondition. Before, `before/order.flang`:
 flang check before/order.flang; echo "код $?"
 ```
 
-```
-FLANG_PRECONDITION_CALL в файле before/order.flang, строка 12, столбец 3: вызов
-«Цена заказа» в функции «Счёт» не снимает предусловие «скидка не больше цены»: …
-вызывающему здесь известно: собственных «требует» — 0, объявленных типов у
-параметров — 2, доказанных обещаний вызванных в доводе — 0 …
+```text
+модуль «Order without precondition»: функций 2, из них с доказанным завершением 2; типов 0
+FLANG_PRECONDITION_CALL в файле before/order.flang, строка 12, столбец 3: вызов «Цена заказа» в функции «Счёт» не снимает предусловие «скидка не больше цены»: порядок по построению не проходит: … Полный текст: тот же вызов с ключом --explain.
+before/order.flang: не проверено — замечаний 1
 код 1
 ```
 
-Read the beginning and the end of the message. The beginning names the call
-and the precondition. The end lists what the function «Счёт» knows: it has no
-preconditions of its own. «Снять предусловие» (to discharge a precondition)
-means to prove it at the call site.
+The beginning of the message names the call and the precondition; that is
+enough. «Снять предусловие» (to discharge a precondition) means to prove it at
+the call site. The middle lists kernel rules. With the key `--explain` the
+message ends with what the function «Счёт» knows: it has no `требует` of its
+own.
 
 A fact for a precondition comes from three places: the caller's own `требует`,
 the type of its parameter, a proved postcondition of the function that computed
@@ -148,8 +152,9 @@ After, `order.flang`:
 flang check order.flang; echo "код $?"
 ```
 
-```
-order.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
+```text
+модуль «Order»: функций 2, из них с доказанным завершением 2; типов 0
+order.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 код 0
 ```
 
@@ -177,16 +182,19 @@ Before, `before/total.flang`:
 ```
 
 ```bash
-flang check before/total.flang --proof; echo "код $?"
+flang check before/total.flang --proof
 ```
 
-```
-постусловие «итог не отрицателен» функции «Итог» — сетка 1 значение (примеры
-функции): нарушений на них нет … Это не доказательство — теоремы при утверждении нет
-код 3
+```text
+модуль «Total without theorem»: функций 1, завершение доказано у 1
+постусловие «итог не отрицателен» функции «Итог» — проверено только на тестах (примеров 1)
+…
+before/total.flang: доказано не всё — доказано 0, проверено только на тестах 1, … — код возврата 3
+подробный отчёт: flang check before/total.flang --proof
 ```
 
-The test passed; nothing is known about other inputs. A person sees the reason:
+The test passed; nothing is known about other inputs. Why the postcondition
+is true:
 
 - the list is empty: the total equals the delivery, which is not negative by the
   precondition;
@@ -229,12 +237,14 @@ same name as the postcondition. After, `total.flang`:
 ```
 
 ```bash
-flang check total.flang --proof --explain
+flang check total.flang --proof
 ```
 
-```
-постусловие «итог не отрицателен» функции «Итог» — доказано индукцией по
-«список»: база 1 случай, шаг при допущении на частях (1 случай) …
+```text
+модуль «Total»: функций 1, завершение доказано у 1
+постусловие «итог не отрицателен» функции «Итог» — доказано индукцией
+…
+total.flang: проверено — доказано 1, … — код возврата 0
 ```
 
 `по предположению` (by assumption) means «follows from what is already known»:
@@ -257,13 +267,15 @@ Before, `before/remainder.flang`:
 ```
 
 ```bash
-flang check before/remainder.flang --proof; echo "код $?"
+flang check before/remainder.flang --proof
 ```
 
-```
-постусловие «остаток не отрицателен» функции «Остаток» — объявлено, не
-доказано: ни теоремы, ни примеров …
-код 3
+```text
+модуль «Stock remainder as a number»: функций 1, завершение доказано у 1
+постусловие «остаток не отрицателен» функции «Остаток» — не доказано
+…
+before/remainder.flang: доказано не всё — доказано 0, проверено только на тестах 0, не доказано 1, … — код возврата 3
+подробный отчёт: flang check before/remainder.flang --proof
 ```
 
 `число` (number) is binary64 with all its values. If `было` and `ушло` are both
@@ -285,12 +297,14 @@ A quantity of goods is an integer and not negative. Say so with the type
 ```
 
 ```bash
-flang check remainder.flang --proof --explain
+flang check remainder.flang --proof
 ```
 
-```
-постусловие «остаток не отрицателен» функции «Остаток» — доказано по
-объявленным типам аргументов …
+```text
+модуль «Stock remainder»: функций 1, завершение доказано у 1
+постусловие «остаток не отрицателен» функции «Остаток» — доказано
+…
+remainder.flang: проверено — доказано 1, … — код возврата 0
 ```
 
 The exact types: `неотрицательное`, `целое`, `точное целое` (no upper bound),
@@ -323,12 +337,15 @@ The statement compares two calls of one function. Before,
 ```
 
 ```bash
-flang check before/monotone.flang --proof; echo "код $?"
+flang check before/monotone.flang --proof
 ```
 
-```
-утверждение «дольше не дешевле» — объявлено, не доказано: ни теоремы, ни примеров …
-код 3
+```text
+модуль «Tariff without a hint»: функций 3, завершение доказано у 3
+утверждение «дольше не дешевле» — не доказано
+…
+before/monotone.flang: доказано не всё — доказано 0, проверено только на тестах 0, не доказано 1, … — код возврата 3
+подробный отчёт: flang check before/monotone.flang --proof
 ```
 
 The kernel does not put the function body into both calls by itself. Help it in
@@ -366,14 +383,15 @@ property). After, `monotone.flang`:
 ```
 
 ```bash
-flang check monotone.flang --proof --explain
+flang check monotone.flang --proof
 ```
 
-```
-постусловие «развёрнуто» функции «Тариф» — доказано по объявленным типам
-аргументов: цель сведена правилом «линейная арифметика» …
-утверждение «дольше не дешевле» — доказано: терм принят ядром, 1 шаг …
-основания: постусловие «развёрнуто» функции «Тариф» …
+```text
+модуль «Tariff»: функций 3, завершение доказано у 3
+постусловие «развёрнуто» функции «Тариф» — доказано
+утверждение «дольше не дешевле» — доказано
+…
+monotone.flang: проверено — доказано 2, … — код возврата 0
 ```
 
 The constants `«Один»` and `«Два»` are functions because `точное целое` does
@@ -382,7 +400,7 @@ not mix with a literal of type `число`.
 ## 6. The compiler did not accept the theorem
 
 A theorem with a mistake gives exit code 1 and a message with a `FLANG_PROOF_…`
-code. Before, `before/fine.flang`: the theorem is named differently from the
+code. No proof report is printed. Before, `before/fine.flang`: the theorem is named differently from the
 postcondition.
 
 ```flang refused insert docs/examples/proofs/before/fine.flang
@@ -423,10 +441,10 @@ postcondition.
 flang check before/fine.flang; echo "код $?"
 ```
 
-```
-FLANG_PROOF_NO_GOAL в файле before/fine.flang, строка 23, столбец 1: теорема
-«штраф положителен» ничего не закрывает: постусловия «штраф положителен» нет
-ни у одной функции модуля …
+```text
+модуль «Fine with a misspelled name»: функций 1, из них с доказанным завершением 1; типов 1
+FLANG_PROOF_NO_GOAL в файле before/fine.flang, строка 23, столбец 1: теорема «штраф положителен» ничего не закрывает: постусловия «штраф положителен» нет ни у одной функции модуля. …
+before/fine.flang: не проверено — замечаний 1
 код 1
 ```
 
@@ -467,12 +485,14 @@ A theorem is tied to its postcondition by name. After, `fine.flang`:
 ```
 
 ```bash
-flang check fine.flang --proof --explain
+flang check fine.flang --proof
 ```
 
-```
-постусловие «штраф неотрицателен» функции «Штраф» — доказано индукцией по
-«Светофор»: база 2 случая …
+```text
+модуль «Fine»: функций 1, завершение доказано у 1
+постусловие «штраф неотрицателен» функции «Штраф» — доказано индукцией
+…
+fine.flang: проверено — доказано 1, … — код возврата 0
 ```
 
 Codes that are fixed in the theorem itself:
@@ -496,7 +516,7 @@ Codes that speak of a limit of the kernel:
 | `FLANG_PROOF_INDUCTION_TYPE` | induction over `число` | declare the parameter `неотрицательное` |
 | `FLANG_PROOF_INDUCTION_BRANCH` | the function body is neither `разбор` nor `свёртка` over the same variable | rewrite the body as a `разбор` |
 | `FLANG_PROOF_INDUCTION_DESCENT` | recursion over `неотрицательное` goes down by something other than 1 | go down by `н минус 1` |
-| `FLANG_PROOF_STEP` | a step fits no rule | read the message up to the word `известно:` |
+| `FLANG_PROOF_STEP` | a step did not pass the check | the message names the step, the rule and the reason |
 
 ### `FLANG_PROOF_INDUCTION_STEP`
 
@@ -536,11 +556,10 @@ line removed:
 flang check before/total-no-precondition.flang; echo "код $?"
 ```
 
-```
-FLANG_PROOF_INDUCTION_STEP в файле before/total-no-precondition.flang, строка 23,
-столбец 10: шаг 1, база «пусто» теоремы «итог не отрицателен»: «по предположению»
-стоит в базе «пусто», где предположения индукции нет … а предусловий у функции не
-объявлено ни одного …
+```text
+модуль «Total without precondition»: функций 1, из них с доказанным завершением 1; типов 0
+FLANG_PROOF_INDUCTION_STEP в файле before/total-no-precondition.flang, строка 23, столбец 10: шаг 1, база «пусто» теоремы «итог не отрицателен»: «по предположению» стоит в базе «пусто», где предположения индукции нет: … а предусловий у функции не объявлено ни одного… Полный текст: тот же вызов с ключом --explain.
+before/total-no-precondition.flang: не проверено — замечаний 1
 код 1
 ```
 
@@ -550,20 +569,21 @@ delivery may be negative. Put the `требует` line back.
 
 ### `FLANG_PROOF_STEP`
 
-With `FLANG_PROOF_STEP` the end of the message lists what was known at that
-point. If the needed fact is not there, add a `требует`. If the fact is there
-and the step still failed, the kernel does not derive a postcondition of that
-shape; go to recipe 7.
+The `FLANG_PROOF_STEP` message names the step number, the rule and what did
+not match: a wrong line in a support, a different conclusion, a rule outside
+the list. If a fact is missing, add a `требует`. If the fact is there and the
+step still failed, the kernel does not derive a postcondition of that shape;
+go to recipe 7.
 
 ## 7. Nothing fits: keep the check
 
 An unproved postcondition stays in the program as a check on every return from
 the function. That is a working option. Do three things:
 
-- add tests (`пример`) for the edges: the answer `сетка N` is better than
-  `объявлено, не доказано`;
+- add tests (`пример`) for the edges: the answer «проверено только на тестах»
+  (tested only) is better than «не доказано» (not proved);
 - run the program with the key `--trust`: without it `flang run` will not start
-  a file with an unproved postcondition;
+  a file with an unproved postcondition and returns code 3;
 - in CI decide what you need: `flang check file` allows unproved postconditions,
   `flang check file --proof --strict` does not.
 

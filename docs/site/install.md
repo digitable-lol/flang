@@ -87,7 +87,9 @@ make -C bootstrap -j4
 sudo make -C bootstrap install        # or PREFIX=$HOME/.local, no sudo
 ```
 
-The last line of the output says where it went ("installed: … — check with
+The build is slow: the compiler is one large C file, and `-j` does not speed it
+up. On the developers' machine it takes about 13 minutes. The last line of the
+output says where it went ("installed: … — check with
 `flang --version`"):
 
 ```text

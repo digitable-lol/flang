@@ -70,6 +70,9 @@ typed as `→`, `->` or `=>`.
 `длина` ("length") returns the number of elements. It accepts the result of
 another function, as in `«Сколько дорогих»` ("how many expensive ones").
 
+The output below was taken in the flang repository, so it names the file by its
+full path. Yours will say `cart.flang` instead.
+
 ```text insert output: test docs/examples/tour/lists/cart.flang
 $ flang test docs/examples/tour/lists/cart.flang
 docs/examples/tour/lists/cart.flang: примеров 5, прошло 5, не прошло 0
@@ -135,8 +138,10 @@ A number does not become a string on its own: `соединить` accepts strin
 so the price goes through `к строке`.
 
 Numbering starts at one. A number outside the list stops the program with the
-error `FLANG_BUILTIN_ARGS`; checking the file does not find this error in
-advance.
+error `FLANG_BUILTIN_ARGS`. That cannot happen in `receipt.flang`: `разделить`
+returns one empty string even for an empty text. When the element is taken from
+a list parameter, `flang check` prints a warning that the number may fall
+outside the list. A warning does not change the exit code.
 
 ```text insert output: run docs/examples/tour/lists/receipt.flang --function Чек --args '{"названия": ["чёрный чай", "мёд"]}'
 $ flang run docs/examples/tour/lists/receipt.flang --function Чек --args '{"названия": ["чёрный чай", "мёд"]}'

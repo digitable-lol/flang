@@ -2,8 +2,12 @@
 
 This reference answers the question: which ways of writing a postcondition the
 kernel proves by itself, and how to rewrite one it did not prove. Under each
-example is the output of `flang check file --proof` from
+example are the answer lines from the output of `flang check file --proof`,
 `flang {{выпуск.версия}}`. The files are in `docs/examples/proofs/kernel`.
+
+The answers read: «доказано» — proved, «доказано индукцией» — proved by
+induction, «проверено только на тестах» — tested only, «не доказано» — not
+proved.
 
 The postcondition names in the examples start with a label (`g1`, `e2`) so that
 the text can refer to them.
@@ -20,7 +24,6 @@ the text can refer to them.
 | a statement about the result of a recursive function with no postcondition | no | a postcondition on the called function | [5](#5-calls-a-proved-postcondition-of-the-called-function-is-needed) |
 | `(свёртка …) плюс 0`, a fold through `пусть`, a fold over a field | no | the fold as the whole body of a separate function | [6](#6-a-fold-must-be-the-whole-body) |
 | a statement about one variant of the argument | yes, with a condition | `если отклик равен (вариант «…») то … иначе да` | [7](#7-a-type-with-variants-a-condition-by-equality-to-a-variant) |
-| a `разбор` inside a postcondition | no | a condition by equality to a variant | [7](#7-a-type-with-variants-a-condition-by-equality-to-a-variant) |
 
 Without rewriting the kernel also proves free statements: properties of
 functions over lists, linear inequalities over `точное целое`, the laws of a
@@ -55,16 +58,13 @@ that branch. File `branch-condition.flang`:
     иначе "есть"
 ```
 
+```text
+постусловие «g1 охрана слово в слово» функции «Имя кода» — доказано
+постусловие «g2 без охраны» функции «Имя кода» — проверено только на тестах (примеров 2)
+постусловие «g4 охрана своими словами» функции «Имя кода» — доказано
+постусловие «g5 двойник» функции «Имя кода» — доказано
+постусловие «g6 ветвь иначе» функции «Имя кода» — доказано
 ```
-постусловие «g1 охрана слово в слово» … доказано сведением цели с телом функции: правило «разбор цели по условию» …
-постусловие «g2 без охраны» … сетка 2 значения (примеры функции) …
-постусловие «g4 охрана своими словами» … доказано сведением цели с телом функции …
-постусловие «g5 двойник» … доказано … правило «разбор случаев по внутреннему условию цели» …
-постусловие «g6 ветвь иначе» … доказано сведением цели с телом функции …
-```
-
-With the word «сетка» (grid) the compiler names the answer «checked on tests
-only».
 
 - the condition can be copied from the body (`g1`) or be a narrower one (`g4`);
 - both spellings are proved: `если У то Ц иначе да` and `не (У) или (Ц)` (`g1`, `g5`);
@@ -96,10 +96,10 @@ emptiness of a list. File `empty-at-zero.flang`:
     иначе все
 ```
 
-```
-постусловие «e1 предикат пусто» … сетка 1 значение (примеры функции) …
-постусловие «e2 равенство пустому» … доказано сведением цели с телом функции …
-постусловие «e3 равенство без охраны» … сетка 1 значение (примеры функции) …
+```text
+постусловие «e1 предикат пусто» функции «Пустой при нуле» — проверено только на тестах (примеров 1)
+постусловие «e2 равенство пустому» функции «Пустой при нуле» — доказано
+постусловие «e3 равенство без охраны» функции «Пустой при нуле» — проверено только на тестах (примеров 1)
 ```
 
 Both parts are needed: the condition from the body and equality to what the
@@ -138,10 +138,11 @@ File `sum-bounds.flang`:
   а плюс б
 ```
 
-```
-постусловие «m1 а не больше суммы» … доказано по объявленным типам аргументов: цель сведена правилом «порядок по построению» …
-постусловие «h1 при требовании» … доказано по объявленным типам аргументов …
-постусловие «h2 с оговоркой» … доказано по объявленным типам аргументов …
+```text
+постусловие «m1 а не больше суммы» функции «Сумма двух» — доказано
+постусловие «m2 б не больше суммы» функции «Сумма двух» — доказано
+постусловие «h1 при требовании» функции «Сумма с требованием» — доказано
+постусловие «h2 с оговоркой» функции «Сумма с оговоркой» — доказано
 ```
 
 The value being added needs both bounds, lower and upper. The type
@@ -167,9 +168,9 @@ File `threshold.flang`:
     иначе 1
 ```
 
-```
-постусловие «r1 охрана как в теле» … доказано сведением цели с телом функции …
-постусловие «r2 охрана зеркалом» … объявлено, не доказано …
+```text
+постусловие «r1 охрана как в теле» функции «Порог» — доказано
+постусловие «r2 охрана зеркалом» функции «Порог» — не доказано
 ```
 
 A strict inequality over the arguments is not proved. For a remainder write a
@@ -186,10 +187,9 @@ non-strict bound. File `remainder-bound.flang`:
   ч остаток от 65536
 ```
 
-```
-постусловие «q2 остаток неотрицательного» … объявлено, не доказано …
-постусловие «q3 остаток неотрицательного не больше» … доказано по объявленным типам аргументов:
-цель сведена правилом «ограниченность точным потолком по построению» …
+```text
+постусловие «q2 остаток неотрицательного» функции «Остаток бит целый» — не доказано
+постусловие «q3 остаток неотрицательного не больше» функции «Остаток бит целый» — доказано
 ```
 
 ## 4. A postcondition without arguments is computed
@@ -212,9 +212,10 @@ Any comparison fits, a strict one too. File `closed-goal.flang`:
   [100, 101, 114]
 ```
 
-```
-постусловие «z1 замкнутая строго» … доказано вычислением замкнутой цели …
-постусловие «z3 длина литерала» … доказано сведением цели с телом функции …
+```text
+постусловие «z1 замкнутая строго» функции «Пять» — доказано
+постусловие «z2 замкнутая больше» функции «Пять» — доказано
+постусловие «z3 длина литерала» функции «Метка» — доказано
 ```
 
 For a function that returns a constant you can write down the value, the length
@@ -261,11 +262,10 @@ called function say. File `copy-length.flang`:
   «Копия с» от х
 ```
 
-```
-постусловие «k1 длина копии» … доказано индукцией по «список» …
-постусловие «k2 верх над голым звеном» … объявлено, не доказано …
-постусловие «k3 верх над звеном с обещанием» … доказано сведением цели с телом функции:
-правило «цель есть допущение» …
+```text
+постусловие «k1 длина копии» функции «Копия с» — доказано индукцией
+постусловие «k2 верх над голым звеном» функции «Верх без» — не доказано
+постусловие «k3 верх над звеном с обещанием» функции «Верх с» — доказано
 ```
 
 «Копия без» has no postcondition, and the statement about its result (`k2`) is
@@ -303,9 +303,9 @@ it with a one-line theorem. File `call-by-property.flang`:
   следовательно доказано
 ```
 
-```
-постусловие «t1 голый вызов» … доказано: терм принят ядром, 1 шаг, правило «цель есть допущение»,
-основания: постусловие «копия той же длины» функции «Копия» …
+```text
+постусловие «копия той же длины» функции «Копия» — доказано индукцией
+постусловие «t1 голый вызов» функции «Голый вызов» — доказано
 ```
 
 A theorem with a mistake rejects the whole file: exit code 1, no report. Add
@@ -326,13 +326,11 @@ fold. File `fold-count.flang`:
   свёртка х начиная с 0 как акк и эл → акк плюс 1
 ```
 
-```
-постусловие «f7 счёт лямбдой» … доказано индукцией по СВЁРТКЕ тела: начало 1 случай,
-виток при допущении о накопителе «акк» (1 случай) …
+```text
+постусловие «f7 счёт лямбдой» функции «Счёт лямбдой» — доказано индукцией
 ```
 
-«Виток» in the output is one step of the fold. This works only when the fold is
-the whole body and runs over an argument:
+This works only when the fold is the whole body and runs over an argument:
 
 | Body | Answer |
 | --- | --- |
@@ -367,13 +365,12 @@ compares the argument with a variant. File `variant-answer.flang`:
       то т
 ```
 
-```
-постусловие «v2 равенство варианту» … доказано сведением цели с телом функции:
-правило «разбор цели по условию» …
+```text
+постусловие «v2 равенство варианту» функции «Текст ответа» — доказано
 ```
 
-A `разбор` inside the postcondition itself is not supported: write such a
-condition in its place.
+A postcondition written as a `разбор` with the same cases as the body is
+proved too.
 
 For a list both conditions fit: `если х равен пустой список то …` and
 `если (длина х) равен 0 то …`.
@@ -393,23 +390,19 @@ weaker than `если А то В`. A disjunction in a condition can be split: `�
 
 ## What the report does not say
 
-For an unproved postcondition without a theorem the report writes the same text
-whatever the cause:
-
-```
-объявлено, не доказано: ни теоремы, ни примеров. Его считает рантайм после каждого возврата …
-```
-
-It does not say which rule was missing. A false postcondition gets the same
-answer as a true one the kernel did not derive. Before rewriting a
-postcondition, write a test that would break it.
+For an unproved postcondition the report writes «не доказано» or «проверено
+только на тестах» whatever the cause. It does not say which rule was missing,
+not with the key `--explain` either. A false postcondition gets the same answer
+as a true one the kernel did not derive. Before rewriting a postcondition,
+write a test that would break it.
 
 A file with many postconditions may run out of steps: the check stops with
 `FLANG_RECURSION_LIMIT`. The key `--step-limit N` raises the limit.
 
 ## The order of work
 
-1. Run `flang check file --proof` and note the last line of the report.
+1. Run `flang check file --proof` and note the number proved in the `итог`
+   line.
 2. For a body with branches add the conditions from the body (sections 1 and 2).
 3. Where there is an inequality, change the argument types to `неотрицательное`
    or add a `требует` (section 3).

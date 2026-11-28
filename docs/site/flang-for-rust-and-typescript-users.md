@@ -23,7 +23,7 @@ lists of differences. Every construct is covered step by step in the
 | running tests | `cargo test` | `npm test` | `flang test file.flang` |
 | checking without running | `cargo check` | `tsc --noEmit` | `flang check file.flang` |
 | an import | `use` | `import` | `использует «Module»` |
-| a package | a crate, `Cargo.toml` | an npm package | one `.flang-package` file, the command `flang package` |
+| a package | a crate, `Cargo.toml` | an npm package | one file with the extension `.flang-package`, the command `flang package` |
 | a new project | `cargo new` | `npm init` | `flang new name` |
 | a comment | `//` | `//` | `//` |
 | a compiler error code | `E0308` | `TS2322` | `FLANG_TYPE` and others with the `FLANG_` prefix |
@@ -110,7 +110,8 @@ console.assert(deliveryCost({ kind: "courier", km: 5 }) === 300);
 
 Three differences show at once:
 
-- the flang test is written inside the function and runs on every check;
+- the flang test is written inside the function, and `flang check` runs it on
+  every check;
 - Rust and TypeScript have no `обеспечивает` line. It is a postcondition: the
   result is at least zero for any arguments;
 - the word `тотальная` makes the compiler prove that the function terminates.
@@ -132,9 +133,9 @@ Every row was checked by running the compiler.
 
 | Familiar | What the compiler answers | What to write |
 | --- | --- | --- |
-| a mutable variable, `let mut`, `x = x + 1` | `FLANG_PARSE` | `пусть` with a new name, `свёртка`, or `цикл` with a `храним` line |
-| exceptions, `throw`, `panic!` | there is no word for it | a type with a variant for the error, and `разбор` at the caller |
-| `null`, `undefined` | `FLANG_TYPE` when the result type is different | a type with the variants "present" and "absent" |
+| a mutable variable, `let mut`, `x = x + 1` | `FLANG_UNKNOWN_NAME` for `let`, `FLANG_PARSE` for `=` | a new `пусть` line, `свёртка`, or `цикл` with a `храним` line |
+| exceptions, `throw`, `panic!` | `FLANG_UNKNOWN_NAME`: there is no such word | a type with a variant for the error, and `разбор` at the caller |
+| `null`, `undefined` | `FLANG_UNKNOWN_NAME`: there is no such word | a type with the variants "present" and "absent" |
 | a lambda as a value: `let f = \|x\| x * 2` | `FLANG_UNKNOWN_NAME` | a declared function passed as `функция «Name»` |
 | class inheritance | `FLANG_PARSE` | `интерфейс` and several classes |
 | the signs `+`, `*`, `==` | `FLANG_PARSE` | the words `плюс`, `умножить на`, `равен` |

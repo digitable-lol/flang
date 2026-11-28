@@ -1,38 +1,17 @@
 # Which construct to use when
 
-A cheat sheet: **what I want to do — what to write in flang**. Find the task in
-the "Quick pick" table, open the example by its number, copy it and adjust.
-Every example is a working file from `docs/examples/guide/`, shown with the real
-compiler output.
+This page answers one question: which construct to take for a task. Find the
+task in the "Quick pick" table and open the example by its number. Every example
+is a whole file; the command and its output stand under it.
 
-The syntax of every construct is in the [Language reference](language.html);
-every keyword of the language in one diagram is the
+What each construct means and how it is written is in the
+[Language reference](language.html); the table of flang words and the usual
+terms is there too. Every keyword in one diagram is the
 [Map of the language constructs](language-map.html).
 
-The programs below use the Russian keywords and are the repository files as
-they are. The compiler prints its output in Russian.
-
-## Glossary: flang words and the usual terms
-
-| In flang | Usual name | Closest analogue |
-| --- | --- | --- |
-| `тип` with `вариант`s | enum with data, tagged union | `enum` in Rust, union in TypeScript |
-| `разбор … случай` | pattern matching | `match` in Rust and Python |
-| `если … то … иначе` | if as an expression | the ternary operator |
-| `пусть` | constant | `const` |
-| `отобразить`, `отфильтровать`, `свёртка` | map, filter, reduce | the same in JavaScript and Python |
-| `объект` and `запись` | a struct with fields and its value | dataclass, interface |
-| `пример` | a unit test inside the function | doctest |
-| `требует` | precondition: what must hold on input | an assert at the top of a function |
-| `обеспечивает` | postcondition: what the function guarantees on output | an assert at the end, but checked for all inputs |
-| `тотальная функция` | a function the compiler has proved to always terminate | — |
-| `теорема` | a proof you write yourself | — |
-| `план` | side effects: the function returns a command ("read the file"), the runtime executes it and calls the function again with the response | reducer, state machine |
-
-The compiler proves an `обеспечивает` line for all possible inputs; your
-examples are only a part of them. In the compiler output this line is called
-«постусловие» (postcondition), and the part that proves is called «ядро».
-Below, "guarantee" means an `обеспечивает` line.
+The programs below use the Russian keywords: they are the files of the
+repository as they are. The compiler prints in Russian whatever language the
+file is written in; the words of its output are translated under the blocks.
 
 ## Quick pick
 
@@ -70,24 +49,21 @@ Below, "guarantee" means an `обеспечивает` line.
 ## The main rule: branch on the kind of a value with `разбор`
 
 When the code chooses by what kind of value it has, write `разбор` (match), not
-a chain of `если … иначе если` (if, else if). There are two reasons.
+a chain of `если … иначе если` (if, else if). There are two reasons:
 
-The compiler checks that every variant is handled: a forgotten variant is the
-error `FLANG_MATCH_NOT_EXHAUSTIVE`. In an `если` chain a forgotten case quietly
-falls into the last `иначе`.
-
-The compiler proves guarantees over `разбор`: it goes through the variants of the
-type and checks each one. Over a chain of `если … иначе если` it either cannot
-prove the guarantee at all or proves only a weaker one.
+| Reason | With `разбор` | With a chain of `если` |
+| --- | --- | --- |
+| a forgotten case | the error `FLANG_MATCH_NOT_EXHAUSTIVE` | falls into the last `иначе` without an error |
+| proving a postcondition | the kernel goes through the variants of the type and checks each | only what also holds for the last `иначе` is proved |
 
 ## The chooser
 
-If you prefer to go by questions: go from top to bottom and stop at the first "yes".
+Go from top to bottom and stop at the first "yes".
 
 ```mermaid What you need to do and what to write
 flowchart TD
   Q1{Is a file, the screen,<br>an external program or the network needed?}
-  Q1 -->|yes| R1[план: the function returns a command,<br>разбор matches on the response]
+  Q1 -->|yes| R1[план: the function returns a command,<br>разбор matches on the response of the host]
   Q1 -->|no| Q2{Is the input a list<br>that must be gone through?}
   Q2 -->|yes| R2([the «List» diagram below])
   Q2 -->|no| Q3{Does the value come<br>in several kinds?}
@@ -141,19 +117,21 @@ flowchart TD
   class N2,N3,N5 vyvod
 ```
 
-Write `если` when there is one condition, two outcomes, and the condition is an
-ordinary comparison (`больше`, `равен`, `не меньше`). If the condition asks
-"which variant is this?" or "is the list empty?", that is `разбор`. The other
-proper place for `если` is the exit of a recursion over a number (example 16).
+`если` is written in two cases:
+
+- one condition, two outcomes, and the condition is an ordinary comparison
+  (`больше` greater, `равен` equals, `не меньше` at least);
+- the exit of a recursion over a number (example 16).
+
+The questions "which variant is this?" and "is the list empty?" are written with
+`разбор`.
 
 ### Anti-example: a chain of `если … иначе если`
 
-Do not write this. The code passes the check, and that is exactly the problem:
-a typo in the name of the zone («горд» instead of «город») returns 0 without an error.
+The code passes the check, but a typo in the name of the zone («горд» for
+«город») returns 0 without an error.
 
-File: `docs/examples/guide/ladder-before.flang`
-
-```flang
+```flang insert docs/examples/guide/ladder-before.flang
 модуль «Ladder before»
 
 тотальная функция «Цена доставки»
@@ -175,26 +153,26 @@ File: `docs/examples/guide/ladder-before.flang`
         иначе 0
 ```
 
-```
+```text insert output: check docs/examples/guide/ladder-before.flang
 $ flang check docs/examples/guide/ladder-before.flang
 модуль «Ladder before»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/ladder-before.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/ladder-before.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
 ```
+
+«проверено … замечаний нет» means "checked, no errors".
 
 ### The same with `разбор`
 
-There are three zones and they are known in advance, so this is an enum: a
-`тип` with three variants. The typo cannot be written any more: there is no
-variant «Горд», and the compiler will not let it through. Add a fourth zone and
-the compiler makes you handle it. The guarantee can also be made stronger, from
-"the price is not negative" to "the price is greater than zero": the compiler
-proves it for all zones at once.
+There are three zones and they are known in advance, so this is a `тип` with
+three variants.
 
-File: `docs/examples/guide/ladder-as-match.flang`
+| What changed | Why |
+| --- | --- |
+| the typo cannot be written | there is no variant «Горд» |
+| a fourth zone will have to be handled | otherwise the error `FLANG_MATCH_NOT_EXHAUSTIVE` |
+| the postcondition is strengthened from "not negative" to "greater than zero" | the kernel proves it for all zones |
 
-```flang
+```flang insert docs/examples/guide/ladder-as-match.flang
 модуль «Ladder as match»
 
 тип «Зона»
@@ -221,38 +199,27 @@ File: `docs/examples/guide/ladder-as-match.flang`
       то 900
 ```
 
-```
-$ flang check docs/examples/guide/ladder-as-match.flang
-модуль «Ladder as match»: функций 1, из них с доказанным завершением 1; типов 1
-docs/examples/guide/ladder-as-match.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/ladder-as-match.flang --proof
 $ flang check docs/examples/guide/ladder-as-match.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «цена доставки положительна» функции «Цена доставки» — доказано индукцией по «Зона»: база 3 случая, шаг при допущении на частях (0 случаев), правила сведения: вычисление замкнутой цели — утверждение обо ВСЕХ входах типа «Зона», а не о написанных
-…
-docs/examples/guide/ladder-as-match.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Ladder as match»: функций 1, завершение доказано у 1
+постусловие «цена доставки положительна» функции «Цена доставки» — доказано индукцией
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/ladder-as-match.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-On the version with the `если` chain the same guarantee is false: the example
-with the typo breaks it, and `flang check` answers with the error
+«доказано индукцией» means "proved by induction".
+
+In the `если` chain the postcondition "greater than zero" is false: the example
+with the typo violates it, and `flang check` answers with the error
 `FLANG_EXAMPLE` with `FLANG_PROPERTY` inside.
 
 ### The same with a table
 
-If the zone arrives from outside as a string (from a request, from a file) and
-the list of zones changes, keep it as data: a table. An unknown zone does not
-turn into 0; it comes back as a separate variant «Зоны нет».
+If the zone comes from outside as a string (from a request, from a file) and the
+list of zones changes, keep it as data — a table. An unknown zone comes back as
+the separate variant «Зоны нет» (no such zone), not as zero.
 
-File: `docs/examples/guide/ladder-as-table.flang`
-
-```flang
+```flang insert docs/examples/guide/ladder-as-table.flang
 модуль «Ladder as table»
 
 объект «Тариф»
@@ -266,7 +233,9 @@ File: `docs/examples/guide/ladder-as-table.flang`
 тотальная функция «Тарифы»
   возвращает список «Тариф»
   обеспечивает «тарифов три» (длина результат) равен 3
-  [(запись «Тариф» с «зона» равным "город" и «цена» равным 300), (запись «Тариф» с «зона» равным "область" и «цена» равным 500), (запись «Тариф» с «зона» равным "страна" и «цена» равным 900)]
+  [(запись «Тариф» с «зона» равным "город" и «цена» равным 300),
+    (запись «Тариф» с «зона» равным "область" и «цена» равным 500),
+    (запись «Тариф» с «зона» равным "страна" и «цена» равным 900)]
 
 тотальная функция «Назначить цену»
   принимает зона: строка
@@ -284,23 +253,19 @@ File: `docs/examples/guide/ladder-as-table.flang`
       то вариант «Назначена» с цена равным голова.«цена»
 ```
 
-```
+```text insert output: check docs/examples/guide/ladder-as-table.flang
 $ flang check docs/examples/guide/ladder-as-table.flang
 модуль «Ladder as table»: функций 2, из них с доказанным завершением 2; типов 2
-docs/examples/guide/ladder-as-table.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/ladder-as-table.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
 ```
 
 ### Do not replace `если` with `разбор` over yes and no
 
 The opposite mistake is to write `разбор (condition)` with the cases `да` and
-`нет` instead of `если`. The code works, but the compiler stops proving the
-guarantee. Below is one function written two ways.
+`нет` instead of `если`. The code works, but the kernel stops proving the
+postcondition. One function written both ways:
 
-File: `docs/examples/guide/two-outcomes.flang`
-
-```flang
+```flang insert docs/examples/guide/two-outcomes.flang
 модуль «Two outcomes»
 
 тотальная функция «Не ниже порога»
@@ -320,20 +285,15 @@ File: `docs/examples/guide/two-outcomes.flang`
     иначе порог
 ```
 
-```
+```text insert output: check docs/examples/guide/two-outcomes.flang --proof
 $ flang check docs/examples/guide/two-outcomes.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «результат не ниже порога» функции «Не ниже порога» — доказано по объявленным типам аргументов: цель сведена правилом «разбор цели по условию» — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/two-outcomes.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Two outcomes»: функций 1, завершение доказано у 1
+постусловие «результат не ниже порога» функции «Не ниже порога» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/two-outcomes.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-File: `docs/examples/guide/flag-match-unproved.flang`
-
-```flang
+```flang insert docs/examples/guide/flag-match-unproved.flang
 модуль «Flag match unproved»
 
 тотальная функция «Не ниже порога»
@@ -355,61 +315,54 @@ File: `docs/examples/guide/flag-match-unproved.flang`
       то порог
 ```
 
-```
+```text insert output: check docs/examples/guide/flag-match-unproved.flang --proof
 $ flang check docs/examples/guide/flag-match-unproved.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «результат не ниже порога» функции «Не ниже порога» — сетка 2 значения (примеры функции): нарушений НЕ ИСКАЛИ — прогона примеров не было, посчитано только их число. Это не доказательство — теоремы при утверждении нет
-…
-docs/examples/guide/flag-match-unproved.flang: НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ — утверждений 1: доказано 0, условно 0, сетка 1, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 3
+модуль «Flag match unproved»: функций 1, завершение доказано у 1
+постусловие «результат не ниже порога» функции «Не ниже порога» — проверено только на тестах (примеров 2)
+итог: постусловий и утверждений 1 — доказано 0, проверено только на тестах 1, не доказано 0
+docs/examples/guide/flag-match-unproved.flang: доказано не всё — доказано 0, проверено только на тестах 1, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 0 — код возврата 3
+подробный отчёт: flang check docs/examples/guide/flag-match-unproved.flang --proof --explain
 $ echo $?
 3
 ```
 
-With `если` the guarantee is proved. With `разбор` over yes and no the report
-says «сетка 2 значения»: the guarantee is checked only on your two examples and
-there is no proof. A recursion over a number whose exit is
-`разбор (предел не больше 0)` does not pass the check at all: `FLANG_NOT_TOTAL`.
+With `если` the postcondition is proved («доказано»). With `разбор` over yes and
+no it is checked only on the two examples of the function («проверено только на
+тестах»), and the exit code is 3.
+
+A recursion over a number with the exit written as `разбор (предел не больше 0)`
+does not pass the check: the error `FLANG_TYPE` on the argument `предел минус 1`.
+Only the condition of an `если` narrows the bounds of a number inside its branch.
 
 ## The order of work on a function
 
-Write in this order: the signature (`принимает`, `возвращает`), the contract
-(`требует` — what must hold on input, `обеспечивает` — what the function
-guarantees on output), at least one `пример`, and only then the body.
+The order of writing: the signature (`принимает`, `возвращает`), the contract
+(`требует`, `обеспечивает`), at least one `пример`, and only then the body.
 
 ```mermaid Work on one function
 sequenceDiagram
   participant П as Programmer
   participant К as Compiler
   participant Я as Proof kernel
-  participant Н as Independent<br>checker
   Note over П: writes in order:<br>signature, contract,<br>example, body
   П->>К: flang check
   К->>К: syntax, types,<br>termination, examples
-  К->>Я: guarantees
-  Я-->>К: a result for each
-  alt no remarks
+  alt no errors
     К-->>П: checked, code 0
-  else there is a remark
+  else there is an error
     К-->>П: FLANG_…, code 1
   end
   П->>К: flang check --proof
-  К->>Я: every guarantee
-  alt доказано
+  К->>Я: every postcondition
+  alt everything is proved
     Я-->>К: proved
     К-->>П: code 0
-  else сетка N
-    Я-->>К: grid of N values
-    К-->>П: code 0 and the words<br>«Это не доказательство»
-  else объявлено, не доказано
-    Я-->>К: declared, not proved
+  else checked on the examples only
+    Я-->>К: checked on the examples only
     К-->>П: code 3
-  end
-  opt the proof is checked again
-    П->>К: flang check --proof --record
-    К-->>П: the proof record
-    П->>Н: the source and the record
-    Н-->>П: ПРОВЕРЕНО, code 0
+  else not proved
+    Я-->>К: not proved
+    К-->>П: code 3
   end
   П->>К: flang test
   К-->>П: examples N, passed N
@@ -423,79 +376,62 @@ sequenceDiagram
 
 | Command | When to run it | What it answers |
 | --- | --- | --- |
-| `flang check file` | after every change | code 0 — syntax, types, termination and examples are fine; code 1 — an error: its `FLANG_…` code, line and column |
-| `flang check file --proof` | when you have written `обеспечивает` | for every guarantee, whether it is proved; code 3 — a guarantee has neither a proof nor examples |
-| `flang check file --proof --strict` | in CI | code 0 only when everything is proved; a guarantee checked on examples only gives code 3 |
-| `flang check file --proof --record record` | when the proof must be re-checked independently | writes the proof to a file; a separate program, `checker`, re-checks it without trusting the compiler |
-| `flang test file` | when you only need to run the examples | how many examples there are and how many passed |
-| `flang run file --function «Имя» --args '{…}'` | when you need a value | checks the proofs first; if something is not proved it computes nothing, code 3 |
+| `flang check file` | after every edit | code 0 — syntax, types, termination and examples are fine; code 1 — an error: a `FLANG_…` code, a line and a column |
+| `flang check file --proof` | once you have written `обеспечивает` | for every postcondition — proved or not; code 3 if not everything is proved |
+| `flang check file --proof --strict` | in CI | the same, and the `FLANG_NOT_TOTAL` warnings become errors |
+| `flang check file --proof --record record` | when the proof must be checked again independently | writes the proof to a file; the separate program `checker` checks it again |
+| `flang test file` | when you only need to run the tests | how many examples there are and how many passed |
+| `flang run file --function «Name» --args '{…}'` | when you need a value | checks the proofs first; if something is not proved, it computes nothing, code 3. The key `--trust` runs without that check |
 
-### Three results of checking a guarantee
+All keys and exit codes: [Command reference](cli.html).
 
-| The output says | What it means | Code of `check --proof` | Code of `run` |
+### Three results of checking a postcondition
+
+| In the `--proof` output | What it means | Code of `check --proof` | Code of `run` |
 | --- | --- | --- | --- |
-| «доказано» (proved) | true for all possible inputs | 0 | 0 |
-| «сетка N» (grid of N) | checked only on your N examples, like unit tests; there is no proof | 0, with `--strict` 3 | 3 |
-| «объявлено, не доказано» (declared, not proved) | there is neither a proof nor an example | 3 | 3 |
+| «доказано», «доказано индукцией» | proved: true for all inputs | 0 | 0 |
+| «проверено только на тестах (примеров N)» | true on the N examples of the function; there is no proof | 3 | 3 |
+| «не доказано» | there is neither a proof nor an example | 3 | 3 |
 
-How to read the other words of the `--proof` report:
+The last line of the report sums up: «проверено» — everything is proved,
+«доказано не всё» — at least one postcondition is not proved. The words
+«независимая проверка повторила K из N» mean: the program `checker` repeated K of
+the N proofs by itself.
 
-| The report says | What it means |
-| --- | --- |
-| «что высказано и чем это несётся» | the list of guarantees and what backs each one |
-| «постусловие» | your `обеспечивает` line |
-| «доказано индукцией по «Тип»» | the compiler went through every variant of the type |
-| «доказано по объявленным типам аргументов» | the compiler went through the branches of `если` using the types of the arguments |
-| «ПРОВЕРЕНО САМОСТОЯТЕЛЬНО» | every guarantee in the file is proved |
-| «НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ» | some guarantees rest on examples only or on an unproved premise: code 3 |
-| «НЕ УДАЛОСЬ ДОКАЗАТЬ» | the same under `--strict`: code 3 |
-| «НЕ ПРОВЕРЕНО» | a guarantee has neither a proof nor examples |
+Proved — the file `two-outcomes.flang` above:
 
-«Доказано» — the file `two-outcomes.flang` above:
-
-```
+```text insert output: test docs/examples/guide/two-outcomes.flang
 $ flang test docs/examples/guide/two-outcomes.flang
 docs/examples/guide/two-outcomes.flang: примеров 2, прошло 2, не прошло 0
-$ echo $?
-0
 ```
 
-```
-$ flang run docs/examples/guide/two-outcomes.flang --function '«Не ниже порога»' --args '{"число":2,"порог":5}'
+```text insert output: run docs/examples/guide/two-outcomes.flang --function "Не ниже порога" --args '{"число":2,"порог":5}'
+$ flang run docs/examples/guide/two-outcomes.flang --function "Не ниже порога" --args '{"число":2,"порог":5}'
 доказано: утверждений 1
 5
-$ echo $?
-0
 ```
 
-«Сетка» — the file `flag-match-unproved.flang` above. In the last line the
-compiler prints the full path of the file; here it is shown from the root of the
-repository.
+Checked on the examples only — the file `flag-match-unproved.flang` above.
+`flang run` does not compute the value:
 
-```
-$ flang check docs/examples/guide/flag-match-unproved.flang --proof --strict
-…
-docs/examples/guide/flag-match-unproved.flang: НЕ УДАЛОСЬ ДОКАЗАТЬ — ОПОРА НЕ СУДИЛАСЬ — утверждений 1: доказано 0, условно 0, сетка 1, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 3
-$ echo $?
-3
-```
-
-```
-$ flang run docs/examples/guide/flag-match-unproved.flang --function '«Не ниже порога»' --args '{"число":2,"порог":5}'
-не доказано: утверждений 1: доказано 0, сетка 1, на веру 0 — запуск только по явному согласию: --на-веру
+```text insert output: run docs/examples/guide/flag-match-unproved.flang --function "Не ниже порога" --args '{"число":2,"порог":5}'
+$ flang run docs/examples/guide/flag-match-unproved.flang --function "Не ниже порога" --args '{"число":2,"порог":5}'
+не доказано: утверждений 1: доказано 0, сетка 1, на веру 0 — запуск только по явному согласию: --trust
 недоказанное — поимённо, словами отчёта о доказательствах:
-  1. постусловие «результат не ниже порога» функции «Не ниже порога» — сетка 2 значения (примеры функции): нарушений НЕ ИСКАЛИ — прогона примеров не было, посчитано только их число. Это не доказательство — теоремы при утверждении нет
+  1. постусловие «результат не ниже порога» функции «Не ниже порога» — сетка 2 значения (примеры функции): нарушений на них нет: проверка прогнала каждый пример и посчитала постусловие на его ответе. Это не доказательство — теоремы при утверждении нет
 «сетка» закрывается так: написать при утверждении «теорема … утверждаем … следовательно доказано» либо переписать его условие так, чтобы оно совпало с ветвью тела, — тогда цель сводит правило «разбор цели по условию»
 отчёт о доказательствах целиком, с правилами и у доказанных тоже: flang check docs/examples/guide/flag-match-unproved.flang --proof
 $ echo $?
 3
 ```
 
-«Объявлено, не доказано» — the same guarantee without a single example.
+In this message «сетка 2 значения» means "checked on two examples", «на веру»
+means "accepted without proof", and «запуск только по явному согласию» means
+"runs only with explicit consent".
 
-File: `docs/examples/guide/promise-without-examples.flang`
+Not proved — the same postcondition without a single example:
 
-```flang
+```flang insert docs/examples/guide/promise-without-examples.flang
 модуль «Promise without examples»
 
 тотальная функция «Не ниже порога»
@@ -509,39 +445,31 @@ File: `docs/examples/guide/promise-without-examples.flang`
       то порог
 ```
 
-```
-$ flang check docs/examples/guide/promise-without-examples.flang
-модуль «Promise without examples»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/promise-without-examples.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/promise-without-examples.flang --proof
 $ flang check docs/examples/guide/promise-without-examples.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «результат не ниже порога» функции «Не ниже порога» — объявлено, не доказано: ни теоремы, ни примеров. Его считает рантайм после каждого возврата — на тех входах, которые придут
-…
-docs/examples/guide/promise-without-examples.flang: НЕ ПРОВЕРЕНО — утверждений 1: доказано 0, условно 0, сетка 0, объявлено, не доказано 1, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 3
+модуль «Promise without examples»: функций 1, завершение доказано у 1
+постусловие «результат не ниже порога» функции «Не ниже порога» — не доказано
+итог: постусловий и утверждений 1 — доказано 0, проверено только на тестах 0, не доказано 1
+docs/examples/guide/promise-without-examples.flang: доказано не всё — доказано 0, проверено только на тестах 0, не доказано 1, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 0 — код возврата 3
+подробный отчёт: flang check docs/examples/guide/promise-without-examples.flang --proof --explain
 $ echo $?
 3
 ```
 
 ## Examples
 
-There are 29 examples. The first 28 are files in `docs/examples/guide/`, the
-last one is in `docs/examples/dsl/`. The commands
-run from the root of the repository and the compiler output is verbatim; an
-ellipsis marks the lines of the `--proof` report that are left out.
+The commands run from the root of the repository. Under an example with
+postconditions stands the output of `flang check --proof`, under the others the
+output of `flang check`.
 
 ### 1. I want to choose by the kind of value
 
-What to write: a `тип` with variants (an enum with data) and `разбор` over it — this is pattern matching. Forget a variant and the compiler stops with `FLANG_MATCH_NOT_EXHAUSTIVE`. The guarantee «углов не больше четырёх» is proved by the compiler on its own: it goes through every variant of the type.
+A `тип` with variants (an enum with data) and `разбор` (match) over it. A
+missing variant is the error `FLANG_MATCH_NOT_EXHAUSTIVE`. The kernel proves the
+postcondition «углов не больше четырёх» (at most four corners) by going through
+the variants of the type.
 
-File: `docs/examples/guide/choose-by-variant.flang`
-
-```flang
+```flang insert docs/examples/guide/choose-by-variant.flang
 модуль «Choose by variant»
 
 тип «Фигура»
@@ -582,32 +510,21 @@ File: `docs/examples/guide/choose-by-variant.flang`
       то 3
 ```
 
-```
-$ flang check docs/examples/guide/choose-by-variant.flang
-модуль «Choose by variant»: функций 2, из них с доказанным завершением 2; типов 1
-docs/examples/guide/choose-by-variant.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/choose-by-variant.flang --proof
 $ flang check docs/examples/guide/choose-by-variant.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «углов не больше четырёх» функции «Углов» — доказано индукцией по «Фигура»: база 3 случая, шаг при допущении на частях (0 случаев), правила сведения: ограниченность точным потолком по построению — утверждение обо ВСЕХ входах типа «Фигура», а не о написанных
-…
-docs/examples/guide/choose-by-variant.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Choose by variant»: функций 2, завершение доказано у 2
+постусловие «углов не больше четырёх» функции «Углов» — доказано индукцией
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/choose-by-variant.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 2. I want to handle a value that may be absent
 
-What to write: a type with two variants — «Есть» with the data and «Нет» — and `разбор`. This is Optional. `ничто` (null) is not used for this: the compiler will not let you forget the «Нет» branch, while it would let you forget a null check.
+A type of two variants — «Есть» (some) with data and «Нет» (none) — and
+`разбор`. This is an Optional. `ничто` (null) is not used for this: the compiler
+does not let you skip the «Нет» branch, but it would let you skip a null check.
 
-File: `docs/examples/guide/absent-value.flang`
-
-```flang
+```flang insert docs/examples/guide/absent-value.flang
 модуль «Absent value»
 
 тип «Скидка»
@@ -632,21 +549,20 @@ File: `docs/examples/guide/absent-value.flang`
       то цена
 ```
 
-```
+```text insert output: check docs/examples/guide/absent-value.flang
 $ flang check docs/examples/guide/absent-value.flang
 модуль «Absent value»: функций 1, из них с доказанным завершением 1; типов 1
-docs/examples/guide/absent-value.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/absent-value.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 3. I want to return an error
 
-What to write: a result type with the variants «Успех» and «Отказ» (a code and a reason) — this is Result. flang has no exceptions: an error is an ordinary return value and the caller must match on it. The check "the divisor equals 0" is one condition with two outcomes, so `если` (if) is used here.
+A result type with the variants «Успех» (success) and «Отказ» (failure, with a
+code and a reason), that is, a Result. flang has no exceptions: an error is an
+ordinary returned value, and the caller has to match on it. The check "the
+divisor equals 0" is one condition with two outcomes, so it is an `если`.
 
-File: `docs/examples/guide/refusal.flang`
-
-```flang
+```flang insert docs/examples/guide/refusal.flang
 модуль «Refusal»
 
 тип «Итог»
@@ -684,21 +600,20 @@ File: `docs/examples/guide/refusal.flang`
       то соединить [код, ": ", причина] по ""
 ```
 
-```
+```text insert output: check docs/examples/guide/refusal.flang
 $ flang check docs/examples/guide/refusal.flang
 модуль «Refusal»: функций 2, из них с доказанным завершением 2; типов 1
-docs/examples/guide/refusal.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/refusal.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 4. I want to parse a number from a string without crashing
 
-What to write: `к числу или беда` and `разбор` over its result. The built-in function does not crash on a bad string; it returns one of two variants: «Разобрано» with the number or «Не разобрано» with the reason as text.
+`к числу или беда` (to number or failure) and `разбор` over its result. On a bad
+string the form does not stop execution; it returns one of two variants:
+«Разобрано» (parsed) with the number or «Не разобрано» (not parsed) with the
+reason as text.
 
-File: `docs/examples/guide/parse-number.flang`
-
-```flang
+```flang insert docs/examples/guide/parse-number.flang
 модуль «Parse number»
 
 тип «Прочитанное»
@@ -721,21 +636,20 @@ File: `docs/examples/guide/parse-number.flang`
       то вариант «Не число» с причина равным сообщение
 ```
 
-```
+```text insert output: check docs/examples/guide/parse-number.flang
 $ flang check docs/examples/guide/parse-number.flang
 модуль «Parse number»: функций 1, из них с доказанным завершением 1; типов 2
-docs/examples/guide/parse-number.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/parse-number.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 5. I want to do several steps, each of which may fail
 
-What to write: every step returns a Result (a type with a success and a failure variant) and the next step does `разбор` over it. The error of the first failed step reaches the end of the chain by itself — without `если` and without exceptions. The `?` operator in Rust does the same; here it is written out.
+Every step returns a Result, and the next step matches on it with `разбор`. The
+error of the first failed step reaches the end of the chain without `если` and
+without exceptions. The `?` operator in Rust does the same; here it is written
+out.
 
-File: `docs/examples/guide/chain-of-steps.flang`
-
-```flang
+```flang insert docs/examples/guide/chain-of-steps.flang
 модуль «Chain of steps»
 
 тип «Шаг»
@@ -808,21 +722,22 @@ File: `docs/examples/guide/chain-of-steps.flang`
       то вариант «Нет» с причина равным причина
 ```
 
-```
-$ flang check docs/examples/guide/chain-of-steps.flang
-модуль «Chain of steps»: функций 5, из них с доказанным завершением 5; типов 2
-docs/examples/guide/chain-of-steps.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+```text insert output: check docs/examples/guide/chain-of-steps.flang --proof
+$ flang check docs/examples/guide/chain-of-steps.flang --proof
+модуль «Chain of steps»: функций 5, завершение доказано у 5
+постусловие «позиций две» функции «Каталог» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/chain-of-steps.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 6. I want to walk a list and stop before its end
 
-What to write: recursion with `разбор` over the list. The case `пусто` is the exit; the case `голова и хвост` handles the head and calls itself on the tail. This replaces a loop with `break`. The compiler sees termination by itself: the tail is shorter than the list. The guarantee about the length is proved by induction on the list.
+Recursion with `разбор` over the list. The case `пусто` (empty) is the exit; the
+case `голова и хвост` (head and tail) handles the head and calls itself on the
+tail. It replaces a loop with `break`. Termination is proved without a measure:
+the tail is shorter than the list.
 
-File: `docs/examples/guide/walk-list.flang`
-
-```flang
+```flang insert docs/examples/guide/walk-list.flang
 модуль «Walk list»
 
 тотальная функция «После черты»
@@ -844,32 +759,20 @@ File: `docs/examples/guide/walk-list.flang`
         иначе «После черты» от хвост
 ```
 
-```
-$ flang check docs/examples/guide/walk-list.flang
-модуль «Walk list»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/walk-list.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/walk-list.flang --proof
 $ flang check docs/examples/guide/walk-list.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «остаток не длиннее целого» функции «После черты» — доказано индукцией по «список»: база 1 случай, шаг при допущении на частях (1 случай), правила сведения: ограниченность точным потолком по построению; порядок по построению — утверждение обо ВСЕХ входах типа «список», а не о написанных
-…
-docs/examples/guide/walk-list.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Walk list»: функций 1, завершение доказано у 1
+постусловие «остаток не длиннее целого» функции «После черты» — доказано индукцией
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/walk-list.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
 ### 7. I want to walk a tree
 
-What to write: `разбор` over the variants of a node and recursive calls on its parts. A part of a tree is always smaller than the tree, so termination needs no separate proof: `убывает` is not written.
+`разбор` over the variants of a node and recursive calls on its parts. A part of
+a tree is smaller than the tree, so `убывает` (decreases) is not written.
 
-File: `docs/examples/guide/walk-tree.flang`
-
-```flang
+```flang insert docs/examples/guide/walk-tree.flang
 модуль «Walk tree»
 
 тип «Дерево»
@@ -893,32 +796,20 @@ File: `docs/examples/guide/walk-tree.flang`
       то 1 плюс («Узлов» от левое) плюс («Узлов» от правое)
 ```
 
-```
-$ flang check docs/examples/guide/walk-tree.flang
-модуль «Walk tree»: функций 1, из них с доказанным завершением 1; типов 1
-docs/examples/guide/walk-tree.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/walk-tree.flang --proof
 $ flang check docs/examples/guide/walk-tree.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «узлов не меньше нуля» функции «Узлов» — доказано индукцией по «Дерево»: база 1 случай, шаг при допущении на частях (1 случай), правила сведения: неотрицательность по построению — утверждение обо ВСЕХ входах типа «Дерево», а не о написанных
-…
-docs/examples/guide/walk-tree.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Walk tree»: функций 1, завершение доказано у 1
+постусловие «узлов не меньше нуля» функции «Узлов» — доказано индукцией
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/walk-tree.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 8. I want to compute a total over a list
 
-What to write: `свёртка` — this is reduce. flang has no loops. The list is finite and is passed once, so termination needs no proof.
+`свёртка` (fold, reduce). The list is finite and there is one pass, so
+termination needs no proof.
 
-File: `docs/examples/guide/fold-total.flang`
-
-```flang
+```flang insert docs/examples/guide/fold-total.flang
 модуль «Fold total»
 
 тотальная функция «Сумма длин»
@@ -934,32 +825,21 @@ File: `docs/examples/guide/fold-total.flang`
   свёртка слова начиная с 0 как итог и слово → итог плюс (длина слово)
 ```
 
-```
-$ flang check docs/examples/guide/fold-total.flang
-модуль «Fold total»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/fold-total.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/fold-total.flang --proof
 $ flang check docs/examples/guide/fold-total.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «сумма длин не отрицательна» функции «Сумма длин» — доказано сведением цели с телом функции: правило «неотрицательность по построению», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/fold-total.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Fold total»: функций 1, завершение доказано у 1
+постусловие «сумма длин не отрицательна» функции «Сумма длин» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/fold-total.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 9. I want to compute two totals in one pass
 
-What to write: `свёртка` whose accumulator is a record with two fields. The step lives in its own function with its own example. There are no mutable variables: the step returns a new accumulator.
+A `свёртка` whose accumulator is a record with two fields. The step is a
+separate function with its own example. The step returns a new accumulator;
+there are no mutable variables.
 
-File: `docs/examples/guide/fold-record.flang`
-
-```flang
+```flang insert docs/examples/guide/fold-record.flang
 модуль «Fold record»
 
 объект «Сводка»
@@ -984,21 +864,18 @@ File: `docs/examples/guide/fold-record.flang`
   свёртка цены начиная с (запись «Сводка» с «сумма» равным 0 и «штук» равным 0) как сводка и цена → «Шаг сводки» от сводка и цена
 ```
 
-```
+```text insert output: check docs/examples/guide/fold-record.flang
 $ flang check docs/examples/guide/fold-record.flang
 модуль «Fold record»: функций 2, из них с доказанным завершением 2; типов 1
-docs/examples/guide/fold-record.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/fold-record.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 10. I want to convert every item
 
-What to write: `отобразить` — this is map. The compiler proves the guarantee about the length of the result on its own.
+`отобразить` (map). The kernel proves the postcondition about the length of the
+result by itself.
 
-File: `docs/examples/guide/map-each.flang`
-
-```flang
+```flang insert docs/examples/guide/map-each.flang
 модуль «Map each»
 
 тотальная функция «Длины слов»
@@ -1011,32 +888,19 @@ File: `docs/examples/guide/map-each.flang`
   отобразить слова как слово → длина слово
 ```
 
-```
-$ flang check docs/examples/guide/map-each.flang
-модуль «Map each»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/map-each.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/map-each.flang --proof
 $ flang check docs/examples/guide/map-each.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «длин столько же, сколько слов» функции «Длины слов» — доказано сведением цели с телом функции: правило «тождество после переписки допущением», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/map-each.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Map each»: функций 1, завершение доказано у 1
+постусловие «длин столько же, сколько слов» функции «Длины слов» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/map-each.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 11. I want to keep the items that fit
 
-What to write: `отфильтровать` — this is filter.
+`отфильтровать` (filter).
 
-File: `docs/examples/guide/keep-matching.flang`
-
-```flang
+```flang insert docs/examples/guide/keep-matching.flang
 модуль «Keep matching»
 
 тотальная функция «Положительные»
@@ -1049,32 +913,21 @@ File: `docs/examples/guide/keep-matching.flang`
   отфильтровать числа где число → число больше 0
 ```
 
-```
-$ flang check docs/examples/guide/keep-matching.flang
-модуль «Keep matching»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/keep-matching.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/keep-matching.flang --proof
 $ flang check docs/examples/guide/keep-matching.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «отбор список не удлиняет» функции «Положительные» — доказано сведением цели с телом функции: правило «порядок по построению», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/keep-matching.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Keep matching»: функций 1, завершение доказано у 1
+постусловие «отбор список не удлиняет» функции «Положительные» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/keep-matching.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 12. I want to find the first item that fits
 
-What to write: `отфильтровать`, then `разбор` over the result: `пусто` means not found, `голова и хвост` means the head is the first item that fits. "Not found" is a separate variant of the result, not `-1` and not null.
+`отфильтровать`, then `разбор` over the result: `пусто` means nothing was found,
+`голова и хвост` means the head is the first item that fits. "Not found" is a
+separate variant of the result, not `-1` and not null.
 
-File: `docs/examples/guide/find-first.flang`
-
-```flang
+```flang insert docs/examples/guide/find-first.flang
 модуль «Find first»
 
 тип «Находка»
@@ -1099,21 +952,19 @@ File: `docs/examples/guide/find-first.flang`
       то вариант «Нашлось» с слово равным голова
 ```
 
-```
+```text insert output: check docs/examples/guide/find-first.flang
 $ flang check docs/examples/guide/find-first.flang
 модуль «Find first»: функций 1, из них с доказанным завершением 1; типов 1
-docs/examples/guide/find-first.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/find-first.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 13. I want to look a value up by a key
 
-What to write: a table of records (a list of key and value objects), `отфильтровать` by the key and `разбор` over the result. A new key is a new row of data, not one more `иначе если` in the code.
+A table of records (a list of "key and value" objects), `отфильтровать` by the
+key and `разбор` over the result. A new key adds a row of data; no further
+`иначе если` is needed in the code.
 
-File: `docs/examples/guide/lookup-table.flang`
-
-```flang
+```flang insert docs/examples/guide/lookup-table.flang
 модуль «Lookup table»
 
 объект «Строка таблицы»
@@ -1127,7 +978,10 @@ File: `docs/examples/guide/lookup-table.flang`
 тотальная функция «Таблица кодов»
   возвращает список «Строка таблицы»
   обеспечивает «строк четыре» (длина результат) равен 4
-  [(запись «Строка таблицы» с «код» равным "200" и «слово» равным "готово"), (запись «Строка таблицы» с «код» равным "404" и «слово» равным "не найдено"), (запись «Строка таблицы» с «код» равным "409" и «слово» равным "занято"), (запись «Строка таблицы» с «код» равным "500" и «слово» равным "сбой службы")]
+  [(запись «Строка таблицы» с «код» равным "200" и «слово» равным "готово"),
+    (запись «Строка таблицы» с «код» равным "404" и «слово» равным "не найдено"),
+    (запись «Строка таблицы» с «код» равным "409" и «слово» равным "занято"),
+    (запись «Строка таблицы» с «код» равным "500" и «слово» равным "сбой службы")]
 
 тотальная функция «Слово кода»
   принимает код: строка
@@ -1145,21 +999,21 @@ File: `docs/examples/guide/lookup-table.flang`
       то вариант «Нашлось» с слово равным голова.«слово»
 ```
 
-```
-$ flang check docs/examples/guide/lookup-table.flang
-модуль «Lookup table»: функций 2, из них с доказанным завершением 2; типов 2
-docs/examples/guide/lookup-table.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+```text insert output: check docs/examples/guide/lookup-table.flang --proof
+$ flang check docs/examples/guide/lookup-table.flang --proof
+модуль «Lookup table»: функций 2, завершение доказано у 2
+постусловие «строк четыре» функции «Таблица кодов» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/lookup-table.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 14. I want to check several conditions in a row
 
-What to write: a list of rules. Every rule is a variant of a type, checking one rule is `разбор`, running all of them is `отфильтровать`. The output is every broken rule at once, not only the first. All three guarantees in the example are proved.
+A list of rules. Every rule is a variant of a type, checking one rule is a
+`разбор`, checking all of them is an `отфильтровать`. The result holds all the
+violated rules at once, not only the first.
 
-File: `docs/examples/guide/rule-list.flang`
-
-```flang
+```flang insert docs/examples/guide/rule-list.flang
 модуль «Rule list»
 
 тип «Правило»
@@ -1203,7 +1057,8 @@ File: `docs/examples/guide/rule-list.flang`
 тотальная функция «Правила пароля»
   возвращает список «Правило»
   обеспечивает «правил три» (длина результат) равен 3
-  [(вариант «Не короче» с знаков равным 8), (вариант «Содержит» с кусок равным "7"), (вариант «Не начинается с» с начало равным "пароль")]
+  [(вариант «Не короче» с знаков равным 8), (вариант «Содержит» с кусок равным "7"),
+    (вариант «Не начинается с» с начало равным "пароль")]
 
 тотальная функция «Нарушенные правила»
   принимает правила: список «Правило», пароль: строка
@@ -1228,79 +1083,31 @@ File: `docs/examples/guide/rule-list.flang`
   отобразить («Нарушенные правила» от («Правила пароля») и пароль) как требование → «Слово правила» от требование
 ```
 
-```
-$ flang check docs/examples/guide/rule-list.flang
-модуль «Rule list»: функций 5, из них с доказанным завершением 5; типов 1
-docs/examples/guide/rule-list.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/rule-list.flang --proof
 $ flang check docs/examples/guide/rule-list.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «правил три» функции «Правила пароля» — доказано сведением цели с телом функции: правило «тождество после переписки допущением», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-  постусловие «нарушенных не больше, чем правил» функции «Нарушенные правила» — доказано сведением цели с телом функции: правило «порядок по построению», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-  постусловие «замечаний столько же, сколько нарушенных правил» функции «Замечания к паролю» — доказано сведением цели с телом функции: правило «тождество после переписки допущением», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/rule-list.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 3: доказано 3, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Rule list»: функций 5, завершение доказано у 5
+постусловие «правил три» функции «Правила пароля» — доказано
+постусловие «нарушенных не больше, чем правил» функции «Нарушенные правила» — доказано
+постусловие «замечаний столько же, сколько нарушенных правил» функции «Замечания к паролю» — доказано
+итог: постусловий и утверждений 3 — доказано 3, проверено только на тестах 0, не доказано 0
+docs/examples/guide/rule-list.flang: проверено — доказано 3, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 3); независимая проверка повторила 2 из 3 — код возврата 0
 ```
 
 ### 15. I want to choose one of two by one condition
 
-What to write: `если … то … иначе` (if, then, else). One condition and two outcomes is exactly the case for `если`. The compiler proves the guarantee by going through both branches; the report calls this rule «разбор цели по условию».
-
-File: `docs/examples/guide/two-outcomes.flang`
-
-```flang
-модуль «Two outcomes»
-
-тотальная функция «Не ниже порога»
-  принимает число: неотрицательное, порог: неотрицательное
-  возвращает число
-  обеспечивает «результат не ниже порога» результат не меньше порог
-  пример «ниже порога — порог»
-    дано число равно 2
-    дано порог равно 5
-    ожидается 5
-  пример «выше порога — само число»
-    дано число равно 9
-    дано порог равно 5
-    ожидается 9
-  если число не меньше порог
-    то число
-    иначе порог
-```
-
-```
-$ flang check docs/examples/guide/two-outcomes.flang
-модуль «Two outcomes»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/two-outcomes.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
-$ flang check docs/examples/guide/two-outcomes.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «результат не ниже порога» функции «Не ниже порога» — доказано по объявленным типам аргументов: цель сведена правилом «разбор цели по условию» — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/two-outcomes.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
-```
+`если … то … иначе`. The kernel proves the postcondition by taking both
+branches apart. The file and its output are `two-outcomes.flang` in the section
+"Do not replace `если` with `разбор` over yes and no" above.
 
 ### 16. I want to repeat N times
 
-What to write: recursion over a number of the type `неотрицательное` (non-negative): every call decreases the counter by 1 and the exit is an `если`. This replaces a `for` loop. The compiler derives termination from the "minus 1" step and the compiler proves the guarantee by induction. Write the exit with `если` and nothing else: that is the only form in which the compiler recognises the decreasing counter.
+Recursion over a number of type `неотрицательное` (nat): every call lowers the
+counter by 1, and the exit is an `если`. It replaces a `for` loop. The kernel
+derives termination from the step "minus 1" and proves the postcondition by
+induction. The exit is written with `если`: only its condition narrows the
+bounds of the counter.
 
-File: `docs/examples/guide/count-down.flang`
-
-```flang
+```flang insert docs/examples/guide/count-down.flang
 модуль «Count down»
 
 тотальная функция «Сумма до»
@@ -1318,40 +1125,19 @@ File: `docs/examples/guide/count-down.flang`
     иначе предел плюс («Сумма до» от (предел минус 1))
 ```
 
-```
-$ flang check docs/examples/guide/count-down.flang
-модуль «Count down»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/count-down.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/count-down.flang --proof
 $ flang check docs/examples/guide/count-down.flang --proof
-…
-чем несётся обещание «тотальная»:
-  «Сумма до»  доказано точным шагом: аргумент 1 («предел») объявлен натуральным и убывает на 1; дно и потолок даёт тип, внутри потолка шаг точен — сторожа нет
-…
-```
-
-```
-$ flang check docs/examples/guide/count-down.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «сумма до неотрицательна» функции «Сумма до» — доказано индукцией по «неотрицательное»: база 1 случай, шаг при допущении на убывшем «предел» (1 случай), правила сведения: неотрицательность по построению — утверждение обо ВСЕХ значениях отрезка «неотрицательное» [0, 9007199254740991], а не о написанных: отрезок конечен, спуск строг и дна не проскакивает
-…
-docs/examples/guide/count-down.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Count down»: функций 1, завершение доказано у 1
+постусловие «сумма до неотрицательна» функции «Сумма до» — доказано индукцией
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/count-down.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 17. I want to name an intermediate value
 
-What to write: `пусть` — this is `const`. The name gets its value once and cannot be reassigned.
+`пусть` (`const`). The name gets its value once and cannot be reassigned.
 
-File: `docs/examples/guide/bind-name.flang`
-
-```flang
+```flang insert docs/examples/guide/bind-name.flang
 модуль «Bind name»
 
 объект «Позиция»
@@ -1369,21 +1155,19 @@ File: `docs/examples/guide/bind-name.flang`
   чистое плюс налог
 ```
 
-```
+```text insert output: check docs/examples/guide/bind-name.flang
 $ flang check docs/examples/guide/bind-name.flang
 модуль «Bind name»: функций 1, из них с доказанным завершением 1; типов 1
-docs/examples/guide/bind-name.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/bind-name.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 18. I want to change a field of a record
 
-What to write: build a new record with the changed field. A field cannot be changed in place: values are immutable. That the other fields stay the same is a guarantee in `обеспечивает`, and it is proved.
+Build a new record with the changed field. Values are immutable; a field does
+not change in place. That the other fields stayed the same is written in
+`обеспечивает` and proved.
 
-File: `docs/examples/guide/build-record.flang`
-
-```flang
+```flang insert docs/examples/guide/build-record.flang
 модуль «Build record»
 
 объект «Позиция»
@@ -1401,32 +1185,20 @@ File: `docs/examples/guide/build-record.flang`
   запись «Позиция» с «название» равным позиция.«название» и «цена» равным цена
 ```
 
-```
-$ flang check docs/examples/guide/build-record.flang
-модуль «Build record»: функций 1, из них с доказанным завершением 1; типов 1
-docs/examples/guide/build-record.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/build-record.flang --proof
 $ flang check docs/examples/guide/build-record.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «название не тронуто» функции «С новой ценой» — доказано сведением цели с телом функции: правило «тождество после переписки допущением», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/build-record.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Build record»: функций 1, завершение доказано у 1
+постусловие «название не тронуто» функции «С новой ценой» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/build-record.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 19. I want to split a string into words
 
-What to write: `разделить … по …` — this is split. In the example `отфильтровать` then keeps the words longer than three letters.
+`разделить … по …` (split). In the example an `отфильтровать` after it keeps the
+words longer than three letters.
 
-File: `docs/examples/guide/split-text.flang`
-
-```flang
+```flang insert docs/examples/guide/split-text.flang
 модуль «Split text»
 
 тотальная функция «Длинные слова»
@@ -1439,32 +1211,20 @@ File: `docs/examples/guide/split-text.flang`
   отфильтровать (разделить текст по " ") где слово → (длина слово) больше 3
 ```
 
-```
-$ flang check docs/examples/guide/split-text.flang
-модуль «Split text»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/split-text.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/split-text.flang --proof
 $ flang check docs/examples/guide/split-text.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «слов не больше, чем кусков» функции «Длинные слова» — доказано сведением цели с телом функции: правило «порядок по построению», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/split-text.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Split text»: функций 1, завершение доказано у 1
+постусловие «слов не больше, чем кусков» функции «Длинные слова» — доказано
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/split-text.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
 ### 20. I want to count money without a rounding error
 
-What to write: the type `сотых` (hundredths) for the amount on input. The amount is kept as a whole number of hundredths, so there are no rounding errors of the float kind.
+The type `сотых` (hundredths) for the amount on input. The amount is stored as
+an integer count of cents, so there are no rounding errors of the float kind.
 
-File: `docs/examples/guide/exact-money.flang`
-
-```flang
+```flang insert docs/examples/guide/exact-money.flang
 модуль «Exact money»
 
 тотальная функция «Копейки заказа»
@@ -1477,21 +1237,19 @@ File: `docs/examples/guide/exact-money.flang`
   цена умножить на штук
 ```
 
-```
+```text insert output: check docs/examples/guide/exact-money.flang
 $ flang check docs/examples/guide/exact-money.flang
 модуль «Exact money»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/exact-money.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/exact-money.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 21. I want to pass a function to another function
 
-What to write: `функция «Имя»` — a reference to a declared function. Some arguments can be fixed in advance by name: `функция «Прибавить» с слагаемое равным 10`. There are no anonymous functions (lambdas) as values: only a declared function can be passed.
+`функция «Имя»` is a reference to a declared function. Some arguments can be
+fixed in advance by name: `функция «Прибавить» с слагаемое равным 10`. There are
+no anonymous function values: only a declared function can be passed.
 
-File: `docs/examples/guide/function-value.flang`
-
-```flang
+```flang insert docs/examples/guide/function-value.flang
 модуль «Function value»
 
 тотальная функция «Удвоить»
@@ -1522,21 +1280,19 @@ File: `docs/examples/guide/function-value.flang`
   «Применить дважды» от (функция «Прибавить» с слагаемое равным 10) и 5
 ```
 
-```
+```text insert output: check docs/examples/guide/function-value.flang
 $ flang check docs/examples/guide/function-value.flang
 модуль «Function value»: функций 5, из них с доказанным завершением 5; типов 0
-docs/examples/guide/function-value.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
+docs/examples/guide/function-value.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 ### 22. I want to guarantee a property of every item of the result
 
-What to write: `обеспечивает … для всех … из результат:` — a guarantee about every item of the resulting list. No `теорема` is needed: the compiler proves both guarantees on its own.
+`обеспечивает … для всех … из результат:` is a postcondition about every item of
+the resulting list. No `теорема` is needed: the kernel proves both
+postconditions by itself.
 
-File: `docs/examples/guide/promise.flang`
-
-```flang
+```flang insert docs/examples/guide/promise.flang
 модуль «Promise»
 
 тотальная функция «Только положительные»
@@ -1550,33 +1306,21 @@ File: `docs/examples/guide/promise.flang`
   отфильтровать числа где число → число больше 0
 ```
 
-```
-$ flang check docs/examples/guide/promise.flang
-модуль «Promise»: функций 1, из них с доказанным завершением 1; типов 0
-docs/examples/guide/promise.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/promise.flang --proof
 $ flang check docs/examples/guide/promise.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «все положительны» функции «Только положительные» — доказано сведением цели с телом функции: правило «все элементы по построению», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-  постусловие «отбор список не удлиняет» функции «Только положительные» — доказано сведением цели с телом функции: правило «порядок по построению», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/promise.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 2: доказано 2, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Promise»: функций 1, завершение доказано у 1
+постусловие «все положительны» функции «Только положительные» — доказано
+постусловие «отбор список не удлиняет» функции «Только положительные» — доказано
+итог: постусловий и утверждений 2 — доказано 2, проверено только на тестах 0, не доказано 0
+docs/examples/guide/promise.flang: проверено — доказано 2, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 2 из 2 — код возврата 0
 ```
 
 ### 23. I want to forbid bad arguments
 
-What to write: `требует` — a precondition. The caller must satisfy it: in the example the second function calls the first, and the compiler has proved that the condition holds there.
+`требует` is a precondition. The caller must make it true: in the example the
+second function calls the first, and the kernel proved both postconditions.
 
-File: `docs/examples/guide/precondition.flang`
-
-```flang
+```flang insert docs/examples/guide/precondition.flang
 модуль «Precondition»
 
 тотальная функция «Цена со скидкой»
@@ -1600,33 +1344,21 @@ File: `docs/examples/guide/precondition.flang`
   «Цена со скидкой» от цена и 0
 ```
 
-```
-$ flang check docs/examples/guide/precondition.flang
-модуль «Precondition»: функций 2, из них с доказанным завершением 2; типов 0
-docs/examples/guide/precondition.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/precondition.flang --proof
 $ flang check docs/examples/guide/precondition.flang --proof
-…
-что высказано и чем это несётся:
-  постусловие «цена не ушла в минус» функции «Цена со скидкой» — доказано по объявленным типам аргументов: цель сведена правилом «неотрицательность по построению» — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-  постусловие «цена без скидки не ушла в минус» функции «Цена без скидки» — доказано сведением цели с телом функции: правило «цель есть допущение», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/precondition.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 2: доказано 2, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Precondition»: функций 2, завершение доказано у 2
+постусловие «цена не ушла в минус» функции «Цена со скидкой» — доказано
+постусловие «цена без скидки не ушла в минус» функции «Цена без скидки» — доказано
+итог: постусловий и утверждений 2 — доказано 2, проверено только на тестах 0, не доказано 0
+docs/examples/guide/precondition.flang: проверено — доказано 2, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 2 из 2 — код возврата 0
 ```
 
 ### 24. I want to prove what the compiler could not
 
-What to write: `теорема` (theorem) with `индукция по` (induction on) — a proof you lead yourself. The induction goes over the variants of your type; `убывает` is not needed.
+A `теорема` with `индукция по` is a proof you write yourself. The induction goes
+over the variants of your type; `убывает` is not needed.
 
-File: `docs/examples/guide/theorem.flang`
-
-```flang
+```flang insert docs/examples/guide/theorem.flang
 модуль «Theorem»
 
 тип «Счёт»
@@ -1661,32 +1393,20 @@ File: `docs/examples/guide/theorem.flang`
   следовательно доказано
 ```
 
-```
-$ flang check docs/examples/guide/theorem.flang
-модуль «Theorem»: функций 1, из них с доказанным завершением 1; типов 1
-docs/examples/guide/theorem.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/theorem.flang --proof
 $ flang check docs/examples/guide/theorem.flang --proof
-…
-что высказано и чем это несётся:
-  утверждение «шаг растит счёт на один» — доказано индукцией по «Счёт»: база 1 случай, шаг при допущении на частях (1 случай), правила сведения: тождество после переписки допущением — утверждение обо ВСЕХ входах типа «Счёт», а не о написанных
-…
-docs/examples/guide/theorem.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 1: доказано 1, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Theorem»: функций 1, завершение доказано у 1
+утверждение «шаг растит счёт на один» — доказано индукцией
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/guide/theorem.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
 ### 25. I want to state a property apart from a function
 
-What to write: `утверждение` — a property stated apart from a function. The compiler proves it the same way as `обеспечивает`.
+An `утверждение` is a condition written apart from a function. The kernel proves
+it exactly like `обеспечивает`.
 
-File: `docs/examples/guide/statement.flang`
-
-```flang
+```flang insert docs/examples/guide/statement.flang
 модуль «Statement»
 
 утверждение «длина пустого списка нулевая»
@@ -1697,32 +1417,25 @@ File: `docs/examples/guide/statement.flang`
   утверждаем (число плюс 0) равен число
 ```
 
-```
-$ flang check docs/examples/guide/statement.flang
-docs/examples/guide/statement.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text insert output: check docs/examples/guide/statement.flang --proof
 $ flang check docs/examples/guide/statement.flang --proof
-…
-что высказано и чем это несётся:
-  утверждение «длина пустого списка нулевая» — доказано сведением цели с телом функции: правило «тождество после переписки допущением», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-  утверждение «ноль нейтрален при сложении» — доказано сведением цели с телом функции: правило «тождество после переписки допущением», объявленные типы аргументов не понадобились — утверждение обо ВСЕХ входах, а не о написанных; теоремы при нём нет и не нужно
-…
-docs/examples/guide/statement.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 2: доказано 2, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 0
-$ echo $?
-0
+модуль «Statement»: функций 0, завершение доказано у 0
+утверждение «длина пустого списка нулевая» — доказано
+утверждение «ноль нейтрален при сложении» — доказано
+итог: постусловий и утверждений 2 — доказано 2, проверено только на тестах 0, не доказано 0
+docs/examples/guide/statement.flang: проверено — доказано 2, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 2 из 2 — код возврата 0
 ```
 
 ### 26. I want to read a file
 
-What to write: a `план` (plan). The function does not read the file itself: it returns the command «Прочитать файл», the runtime executes it and calls the function again with the response. So all the logic is ordinary functions checked by examples without a disk. Only the command `flang io` works with the real file. In the output of `flang io` the command and the response of the runtime stand as a pair in the `log` field.
+A `план` (plan). The function does not read the file itself: it returns the
+command «Прочитать файл» (read file), the host executes it and calls the function
+again with the response. So all the logic is ordinary functions, checked by
+examples without a disk. Only the command `flang io` works with a real file. In
+its output the command and the response of the host stand as a pair in the field
+`log`: «поручение» is the command, «отклик» is the response.
 
-File: `docs/examples/guide/read-file.flang`
-
-```flang
+```flang insert docs/examples/guide/read-file.flang
 модуль «Read file»
 
 тип «Ход»
@@ -1779,29 +1492,19 @@ File: `docs/examples/guide/read-file.flang`
       то «После чтения» от отклик
 ```
 
-```
-$ flang check docs/examples/guide/read-file.flang
-модуль «Read file»: функций 4, из них с доказанным завершением 4; типов 4
-docs/examples/guide/read-file.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
-$ flang io docs/examples/guide/read-file.flang --plan 'Сосчитать строки'
+```text insert output: io docs/examples/guide/read-file.flang --plan "Сосчитать строки"
+$ flang io docs/examples/guide/read-file.flang --plan "Сосчитать строки"
 доказано: утверждений 0
 {"plan":"Сосчитать строки","result":3,"orders":1,"log":[{"поручение":{"variant":"Прочитать файл","fields":{"путь":"words.txt"}},"отклик":{"variant":"Прочитано","fields":{"содержимое":"раз\nдва\nтри\n"}}}]}
-$ echo $?
-0
 ```
 
 ### 27. I want to run an external program
 
-What to write: a `план` with the command «Запустить процесс». A non-zero exit code is an ordinary result, not a launch error; a process killed by a signal arrives as a separate response variant.
+A `план` with the command «Запустить процесс» (run process). A non-zero exit
+code of the program is an ordinary result, not a launch error. A process stopped
+by a signal arrives as a separate variant of the response.
 
-File: `docs/examples/guide/run-process.flang`
-
-```flang
+```flang insert docs/examples/guide/run-process.flang
 модуль «Run process»
 
 тип «Ход»
@@ -1854,29 +1557,19 @@ File: `docs/examples/guide/run-process.flang`
       то «Итог потомка» от отклик
 ```
 
-```
-$ flang check docs/examples/guide/run-process.flang
-модуль «Run process»: функций 3, из них с доказанным завершением 3; типов 4
-docs/examples/guide/run-process.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
-$ flang io docs/examples/guide/run-process.flang --plan 'Спросить у потомка'
+```text insert output: io docs/examples/guide/run-process.flang --plan "Спросить у потомка"
+$ flang io docs/examples/guide/run-process.flang --plan "Спросить у потомка"
 доказано: утверждений 0
 {"plan":"Спросить у потомка","result":"привет\n","orders":1,"log":[{"поручение":{"variant":"Запустить процесс","fields":{"программа":"echo","аргументы":["привет"]}},"отклик":{"variant":"Процесс завершён","fields":{"код":0,"вывод":"привет\n","ошибки":""}}}]}
-$ echo $?
-0
 ```
 
 ### 28. I want to make an HTTP request
 
-What to write: a `план` with the command «Запросить». The output below was obtained where nothing listens at this address: the network error reached the plan as the response «Сбой», and the plan ended by itself with code 1.
+A `план` with the command «Запросить» (request). The output below was produced
+where nobody listens at the address of the example. The network error came into
+the plan as the response «Сбой» (failure), and the plan ended with code 1:
 
-File: `docs/examples/guide/ask-network.flang`
-
-```flang
+```flang insert docs/examples/guide/ask-network.flang
 модуль «Ask network»
 
 тип «Ход»
@@ -1925,15 +1618,7 @@ File: `docs/examples/guide/ask-network.flang`
       то «После ответа» от отклик
 ```
 
-```
-$ flang check docs/examples/guide/ask-network.flang
-модуль «Ask network»: функций 3, из них с доказанным завершением 3; типов 4
-docs/examples/guide/ask-network.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-$ echo $?
-0
-```
-
-```
+```text
 $ flang io docs/examples/guide/ask-network.flang --plan 'Спросить службу'
 доказано: утверждений 0
 {"error":"связь не установлена: Connection refused","diagnostics":[{"code":"FLANG_IO_NET","message":"связь не установлена: Connection refused","severity":"error","span":{"line":7,"column":1}}]}
@@ -1943,9 +1628,11 @@ $ echo $?
 
 ### 29. I want my own small language (a DSL)
 
-What to write: a type with variants is the grammar of the language, functions whose names are phrases are its words, a function with `разбор` is the interpreter. A promise of the interpreter (`обеспечивает`) is proved once and holds for every program in your language. If the language has its own syntax and programs arrive as a string, the library module `«Parsing»` parses the text.
-
-File: `docs/examples/dsl/discount-rules.flang`
+A type with variants is the grammar of the language, functions whose names are
+phrases are its words, and a function with `разбор` is the interpreter. The
+postcondition of the interpreter is proved once and holds for every program in
+your language. If the language has its own syntax and programs come as a string,
+the library module `«Parsing»` parses the text.
 
 ```flang fragment insert docs/examples/dsl/discount-rules.flang «Осенняя акция»
 тотальная функция «Осенняя акция»
@@ -1958,11 +1645,10 @@ $ flang test docs/examples/dsl/discount-rules.flang
 docs/examples/dsl/discount-rules.flang: примеров 3, прошло 3, не прошло 0
 ```
 
-All three kinds of such languages step by step, with errors that name a column and with the traps, are on the page [Your own language in 30 minutes](dsl.html).
+Step by step: [Your own language in 30 minutes](dsl.html).
 
 ## Next
 
-- [Map of the language constructs](language-map.html) — every keyword of the language in one diagram
-- [Language reference](language.html) — the syntax of every construct
-- [What the compiler proves on its own](what-the-kernel-accepts.html) — how to write a guarantee so that the compiler proves it
+- [Language reference](language.html) — what each construct means
+- [What the compiler proves on its own](what-the-kernel-accepts.html) — how to write a postcondition so that the kernel proves it
 - [Command reference](cli.html) — keys and exit codes

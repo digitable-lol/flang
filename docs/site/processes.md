@@ -39,8 +39,9 @@ piece comes from `flang/concurrency/examples/supervision.flang`.
 
 ## Write the handler
 
-The handler is an ordinary total function. It takes the state and a message
-and returns a record with two fields: the new state and a list of actions.
+The handler is an ordinary function marked `тотальная` (total): the compiler
+checks that it always terminates. It takes the state and a message and returns
+a record with two fields: the new state and a list of actions.
 Branch on the message with `разбор` (pattern matching):
 
 ```flang
@@ -116,7 +117,7 @@ involved. Any other reason is a failure, and the supervisor decides what to do.
 `порог отказов N за M миллисекунд иначе «стратегия»` is the restart limit:
 while there are at most N failures within M milliseconds, the process strategy
 applies; failure N+1 inside the window switches to the fallback strategy after
-`иначе`. A supervisor may hold another supervisor:
+`иначе`. Another supervisor may stand under a supervisor:
 
 ```flang
 надзор «Цех»
@@ -125,9 +126,8 @@ applies; failure N+1 inside the window switches to the fallback strategy after
   порог отказов 1 за 5000 миллисекунд иначе «передать выше»
 ```
 
-A restart sets the state back to the initial value. There is nothing to clean
-up: states are immutable, so a failed handler cannot leave a half-applied
-change behind.
+A restart sets the state back to the initial value. States are immutable, so a
+failed handler cannot leave a half-applied change behind.
 
 ```mermaid What happens when a process fails
 flowchart TD
@@ -171,19 +171,17 @@ elixir` refuses such a program with code 1.
 $ flang check flang/concurrency/examples/supervision.flang
 модуль «Цех и учёт»: функций 4, из них с доказанным завершением 4; типов 7
 объявления эти сверены НЕ ДО КОНЦА — processes, supervisors, runs: сверено, что имена сходятся, … НЕ сверено одно: достижим ли отказ ВНУТРИ тотальной функции … Адресат «отправить», названный вычислением, не судится …
-замечание: «Счёт» объявлено здесь, строка 4, и в соседнем модуле backpressure.flang, строка 4: программа, которая ввезёт оба модуля, получит FLANG_DUPLICATE_NAME
-…
 flang/concurrency/examples/supervision.flang: проверено НЕ ДО КОНЦА — разбор, типы, завершаемость, ядро и примеры прошли
 $ echo $?
 2
 ```
 
-Exit code 2 means "checked, but not completely". The handlers, their types and
-their unit tests are checked; for `процесс` and `надзор` the compiler checks
-names and message types. Two things it does not check, and the output says so:
-whether a total handler can fail, and a recipient name computed at run time. The `замечание: …` lines are about
-declarations with the same name in neighbouring files of the examples
-directory; they do not affect this file.
+The first line: the module has 4 functions, and termination of all four is
+proved. Exit code 2 and the words `НЕ ДО КОНЦА` mean "checked, but not
+completely". The handlers, their types and their unit tests are checked; for
+`процесс` and `надзор` the compiler checks names and message types. Two things
+it does not check, and the second line names them: whether a handler marked
+`тотальная` can end with an error, and a recipient name computed at run time.
 
 `flang test` runs the unit tests of the handlers:
 
@@ -196,9 +194,8 @@ $ echo $?
 
 The file also has `прогон` blocks: scenarios that send messages to processes
 under a fixed random seed. Neither `flang check` nor `flang test` runs them, and
-nothing compares the result with their `ожидается` lines; the program generated
-into C runs a scenario on request and prints the final states and the
-supervisor's decisions.
+the result is not compared with their `ожидается` lines. The scenarios are
+included in the code generated into C.
 
 ## Which targets run processes
 
@@ -207,13 +204,13 @@ supervisor's decisions.
 | `c`, `elixir`, `js`, `ts` | the code is generated together with a scheduler |
 | `cpp`, `csharp`, `go`, `java`, `python`, `rust` | `flang emit` fails with exit code 1: the target has no scheduler |
 
-The compiler itself does not run processes: they run in the generated
-C, Elixir, JavaScript or TypeScript.
+The compiler itself does not run processes: they run in the generated C,
+Elixir, JavaScript or TypeScript.
 
 ## Nodes
 
-A node is a separate running program that holds some of the declared
-processes. The program text is the same on every node; which process lives on
+A node is a separate running program that runs some of the declared
+processes. The program text is the same on every node; which process runs on
 which node is described in a separate file:
 
 ```json
@@ -233,6 +230,6 @@ The compiler does not read this file yet: `flang check` rejects the key
 
 ## Next
 
-- [Databases](database.html) — the other way a program talks to the world.
+- [Databases](database.html) — how a program exchanges data with a database.
 - [Embedding flang](embedding.html) — how to put the generated C or Elixir into
   your program.

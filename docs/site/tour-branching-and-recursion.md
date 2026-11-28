@@ -71,6 +71,9 @@ $ flang check docs/examples/tour/branching/delivery.flang
 docs/examples/tour/branching/delivery.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
+The output was taken in the flang repository, so it names the file by its full
+path. Yours will say `delivery.flang` instead.
+
 ## `если` returns a value
 
 `если … то … иначе …` ("if … then … else …") is an expression, like `if` in
@@ -99,7 +102,8 @@ of a call. A parameter of type `признак` is a condition by itself:
 - `случай голова и хвост` — the list has a first element (`голова`, the head)
   and the rest (`хвост`, the tail).
 
-The compiler requires both cases. You cannot forget the empty list.
+The compiler requires both cases: without `случай пусто` it answers with the
+error `FLANG_MATCH_NOT_EXHAUSTIVE`.
 
 ## Recursion
 

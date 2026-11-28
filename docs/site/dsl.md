@@ -1,9 +1,9 @@
 # Your own language in 30 minutes
 
 A DSL is a small language for one job: discount rules, formulas, the transitions
-of an order between its states. On this page you build three of them and see
-what flang adds: a property of the language is proved once, for every program
-written in it.
+of an order between its states. On this page you build three of them. You will
+see what flang adds: a property of the language is proved once, for every
+program written in it.
 
 All files live in `docs/examples/dsl/`. Commands run from the repository root.
 Every file passes `flang check --proof` with code 0, except the ones broken on
@@ -23,12 +23,12 @@ calculator and the order automaton.
 | external | anyone, in their own text with its own syntax | parsing the text into a tree and evaluating the tree | [3](#3-an-external-language-a-calculator) |
 | checked | a programmer, as data or as types | a description and functions that look for mistakes in it | [4](#4-a-checked-language-an-order-state-machine) |
 
-Start with the embedded kind: there is no text to parse, and proofs work at full
-strength. Take the external kind when the rules are written by someone who is
-not a programmer, or when they arrive from outside: a file, a form, a database.
-The third kind is a habit more than a technique: once a thing is described as
-data, write a function that finds the holes in the description and let every
-check of the file call it.
+Start with the embedded kind: there is no text to parse, and postconditions
+about it can be proved. Take the external kind when the rules are written by
+someone who is not a programmer, or when they arrive from a file, a form or a
+database. The third kind is a technique for the first two: once a thing is
+described as data, write a function that looks for gaps in the description and
+call it in an example. Then every check of the file runs it.
 
 ## 2. An embedded language: discount rules
 
@@ -91,7 +91,7 @@ over the variants of the type:
       то «Больше» от («Скидка» от первое и цена) и («Скидка» от второе и цена)
 ```
 
-The two `обеспечивает` (ensures) lines are promises about any rule, not only
+The two `обеспечивает` (ensures) lines are postconditions for any rule, not only
 about the autumn sale: the discount is never more than the price and never
 below zero. The compiler needs a hint on how to prove them: a theorem by
 induction on the rule. For compound rules there is one step, "already proved
@@ -117,20 +117,23 @@ flang check docs/examples/dsl/discount-rules.flang --proof
 ```
 
 ```text
+модуль «Discount rules»: функций 9, завершение доказано у 9
+постусловие «скидка не больше цены» функции «Скидка» — доказано индукцией
+постусловие «скидка не отрицательна» функции «Скидка» — доказано индукцией
 …
-  постусловие «скидка не больше цены» функции «Скидка» — доказано индукцией по «Правило»: база 3 случая, шаг при допущении на частях (2 случая) …
-  постусловие «скидка не отрицательна» функции «Скидка» — доказано индукцией по «Правило»: база 3 случая, шаг при допущении на частях (2 случая) …
+итог: постусловий и утверждений 4 — доказано 4, проверено только на тестах 0, не доказано 0
 …
-docs/examples/dsl/discount-rules.flang: ПРОВЕРЕНО САМОСТОЯТЕЛЬНО — утверждений 4: доказано 4, условно 0, сетка 0, объявлено, не доказано 0 …
 ```
 
-Both postconditions are reported as proved by induction over «Правило», and the
-last line counts four statements, four proved.
+The first line: termination is proved for all nine functions (`завершение
+доказано у 9`). Both postconditions of «Скидка» are proved by induction
+(`доказано индукцией`). The total is four postconditions, all proved; the other
+two belong to the helper «В пределах цены». The exit code is 0.
 
-This is the gain. Tomorrow marketing invents a winter sale from the same bricks,
-and it is already proved that it cannot push a price below zero. Add a sixth
-kind of rule and the compiler demands a case for it in the `разбор` and checks
-both promises again.
+The postconditions are proved for any rule. If tomorrow a "Winter sale" is put
+together from the same variants, it is already proved that its discount does not
+exceed the price. Add a sixth kind of rule and the compiler demands a case for
+it in `разбор` and checks both postconditions again.
 
 The whole file: [`discount-rules.flang`](docs/examples/dsl/discount-rules.flang).
 
@@ -181,7 +184,7 @@ Evaluation is again an interpreter with a `разбор`:
       то «Свести два итога» от место и («Вычислить дерево» от левое) и («Вычислить дерево» от правое)
 ```
 
-Errors are values, not crashes. Parsing returns either a tree or an error with a
+An error here is a value. Parsing returns either a tree or an error with a
 place, and the calculator passes the error on untouched:
 
 ```flang fragment insert docs/examples/dsl/calculator.flang «Посчитать»
@@ -308,7 +311,7 @@ The requirement "there are no such states" is written as an example, so every
 ```
 
 Break the machine: add the state «возвращён» (returned) and forget the
-transition into it. The refusal names the forgotten state:
+transition into it. The error names the forgotten state:
 
 ```text insert output: check docs/examples/dsl/refused/order-with-return.flang
 $ flang check docs/examples/dsl/refused/order-with-return.flang
@@ -414,21 +417,24 @@ $ echo $?
 
 Allow cancellation after delivery and the statement «доставленный заказ никуда
 не уходит» (a delivered order goes nowhere) is no longer proved; `flang check
---proof` answers with code 3:
+--proof` ends with code 3:
 
 ```bash
 flang check docs/examples/dsl/unproved/order-typed-cancel-after-delivery.flang --proof
 ```
 
 ```text
+модуль «Typed order with cancel after delivery»: функций 2, завершение доказано у 2
+утверждение «доставленный заказ никуда не уходит» — не доказано
+утверждение «отменённый заказ никуда не уходит» — доказано
+итог: постусловий и утверждений 2 — доказано 1, проверено только на тестах 0, не доказано 1
 …
-  утверждение «доставленный заказ никуда не уходит» — объявлено, не доказано: ни теоремы, ни примеров. …
-…
-docs/examples/dsl/unproved/order-typed-cancel-after-delivery.flang: НЕ ПРОВЕРЕНО — утверждений 2: доказано 1, условно 0, сетка 0, объявлено, не доказано 1 …
 ```
 
+`не доказано` is "not proved", `доказано` is "proved".
+
 Which one to choose: data when machines come from outside or there are many of
-them; types when there is one machine and it lives in the code.
+them; types when there is one machine and it is written in the code.
 
 ## 5. Traps
 
@@ -447,24 +453,9 @@ $ echo $?
 1
 ```
 
-The refusal names the cure itself: another word, or guillemets. Types and
+The error says how to fix it: another word, or guillemets. Types and
 functions are always written in guillemets, which is why the type `«Правило»`
 in section 2 is legal. All taken words are in the [glossary](../glossary.html).
-
-### An example takes literals only
-
-`дано` (given) and `ожидается` (expected) cannot call a function, not even your
-own one without arguments:
-
-```text insert output: check docs/examples/dsl/refused/example-needs-literal.flang
-$ flang check docs/examples/dsl/refused/example-needs-literal.flang
-модуль «Example without a literal»: функций 2, из них с доказанным завершением 2; типов 1
-docs/examples/dsl/refused/example-needs-literal.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
-```
-
-Write a wrapper function without parameters and hang the example on it. Every
-file on this page does so: `«Недостижимые у заказа»` wraps `«Недостижимые» от
-«Заказ»`.
 
 ### Parsing nested text and the step budget
 
@@ -550,16 +541,22 @@ arguments position by position.
 ```
 
 The initial budget is computed from the length of the input, so on real data it
-never runs out. The expression parser in `«Parsing»` is written the same way.
-The functions that join parsers (`«Разобрать много»` and the others) are
-declared without `тотальная`: they call a function you handed them and cannot
-promise termination on its behalf.
+never runs out. The file passes the check, but the compiler does not prove
+termination of the three functions with a budget. The `flang check --proof`
+report says `завершение доказано у 2, без доказательства завершения: 3`
+(termination proved for 2, without a termination proof: 3). That the budget
+falls is checked at run time.
 
-### A false statement passes the ordinary check
+The expression parser in `«Parsing»` is written the same way. The functions that
+join parsers (`«Разобрать много»` and the others) are declared without
+`тотальная`: they call a function you handed them, and they do not know whether
+it terminates.
 
-A `пример` (example) is evaluated on every check. An `утверждение` (statement)
-only with `--proof`. This file says something untrue about a machine with an
-extra state:
+### An unproved statement passes the ordinary check
+
+A `пример` (example) is evaluated on every check. So is an `утверждение`
+(statement) without variables. This file says something untrue about a machine
+with an extra state, and the ordinary `flang check` finds it:
 
 ```flang fragment insert docs/examples/dsl/unproved/false-statement.flang «у автомата с лишним состоянием нет недостижимых состояний»
 утверждение «у автомата с лишним состоянием нет недостижимых состояний»
@@ -575,9 +572,21 @@ $ echo $?
 1
 ```
 
-With `--proof` the answer is different: "объявлено, не доказано" (declared, not
-proved) and code 3. The rule is simple: write a requirement on particular data
-as an example, a "for all" property as a statement, and run `flang check
+A statement with `для всех` (for all) cannot be evaluated; it has to be proved.
+The ordinary check lets an unproved statement through with code 0 and one line
+in the output (`не доказано: 1` — "not proved: 1"):
+
+```text
+$ flang check docs/examples/dsl/unproved/order-typed-cancel-after-delivery.flang
+…
+docs/examples/dsl/unproved/order-typed-cancel-after-delivery.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 1 (постусловий и утверждений 2)
+не доказано: 1 — подробности: flang check docs/examples/dsl/unproved/order-typed-cancel-after-delivery.flang --proof
+$ echo $?
+0
+```
+
+Only `--proof` gives code 3. Hence the rule: write a requirement on particular
+data as an example, a "for all" property as a statement, and run `flang check
 --proof` in your build.
 
 ## 6. What the language does not have and what replaces it
@@ -588,7 +597,7 @@ as an example, a "for all" property as a statement, and run `flang check
 | macros and compile-time code generation | a type with variants and an interpreter function over it |
 | your own notation inside a `.flang` file | an embedded language made of functions, or an external one parsed from a string |
 | parsing built into the syntax (regular expressions, grammars) | the module `«Parsing»`; for regular expressions, `«Automaton»` |
-| a function made on the spot (a lambda) | a declared function: `функция «Имя»`, with a capture `функция «Имя» с знак равным ","` |
+| an anonymous function as a value (a lambda) | a declared function: `функция «Имя»`, with a capture `функция «Имя» с знак равным ","`. A body in place (`текущее → …`) is written only inside built-in forms such as `отфильтровать` |
 
 A generic function (`от «А»`) cannot be passed as a value. That is why joining
 parsers is written as a named function, like `«Разобрать числа через запятую»`
@@ -597,14 +606,8 @@ above, and not as an expression in place.
 ## 7. Where next
 
 - [Library reference: Parsing](lib/parsing.html): every text-parsing function
-  and its guarantees.
-- [JSON](lib/json.html) and [TOML](lib/toml.html): two large parsers in
-  the library, written as a pass over characters without recursion.
-- [CLI](lib/cli.html): a language of command-line flags given by a
-  declaration.
-- [Which construct to use when](which-construct.html): recipes for the functions
-  an interpreter is made of.
-- [Proving by hand](manual-proofs.html): how to bring a property of your
-  language to "proved".
+  and its postconditions.
+- [Proving by hand](manual-proofs.html): how to prove a property of your
+  language.
 - [Example catalogue](examples.html): the other sets, including two small
   languages of ready-made phrases in `docs/examples/dsl/`: shipping and access.

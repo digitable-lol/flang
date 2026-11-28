@@ -1,130 +1,147 @@
 # Rosetta Code in flang
 
-`docs/examples/rosetta/` holds solutions to 14 Rosetta Code tasks. This page shows
-which solutions have their termination proved, which do not, and why.
+Which Rosetta Code tasks are solved in flang, and what is proved about the
+solutions? There are 14 solutions in the `docs/examples/rosetta/` directory of
+the repository. In seven of them every function is declared `тотальная` (total),
+that is, always terminates; in seven some functions are written without that
+word.
 
 The set holds <!-- СНЯТО 2026-09-08 файлов docs/examples/rosetta/*.flang = 28 --> 28 files,
-two per task: one is written in the Russian words of the language, the other in
-the English ones (`*-english.flang`). The solution is the same, the words differ: the language has
-four equal spellings, and `тотальная функция` and `total function` are one
-keyword ([Four writing surfaces](../surfaces.html), in Russian). All four
-spellings of one task are in `docs/examples/surfaces/`.
-
-The text for the Rosetta Code wiki pages is `docs/examples/rosetta/WIKI.en.md`.
+two per task: one with the Russian keywords, the other with the English ones
+(`*-english.flang`). The solution is the same: `тотальная функция` and
+`total function` are one keyword in two spellings. This page names functions as
+the Russian files do.
 
 ## How to run it
 
 ```bash
 flang test docs/examples/rosetta/
+```
+
+The command runs the tests (`пример`, `example`) of every file in the set; it
+takes two to three minutes. The last line of the output:
+
+```text
+корпус «docs/examples/rosetta/»: файлов 28, взято 27, отказано 1, примеров 417 (своих 417), на чужих примерах 0, потеряно своих 15, прошло 417, не прошло 0, за … мс
+```
+
+It reads: 28 files, 27 accepted, 1 refused, 417 tests, 417 passed, 0 failed.
+The compiler did not accept one file, `run-length-encoding-english.flang`: its
+function «Repeat symbol» gets the error `FLANG_NOT_TOTAL`, and the 15 tests of
+that file did not run ("потеряно своих 15"). The Russian pair of that file
+passes the check.
+
+The proof report of one file:
+
+```bash
 flang check docs/examples/rosetta/towers-of-hanoi.flang --proof
 ```
 
-`test` runs the examples written inside the functions, over every file of the
-set (28 files, 422 examples, 422 passed):
-
-```
-корпус «docs/examples/rosetta/»: файлов 28, взято 28, отказано 0, примеров 422 (своих 422), на чужих примерах 0, потеряно своих 0, прошло 422, не прошло 0, за … мс
-```
-
-`check --proof` prints the proof report of one file: what proves the termination
-of each function, and what proves each `обеспечивает` (ensures) claim. The
-Towers of Hanoi has one claim:
-
-```
-что высказано и чем это несётся:
-  постусловие «ходов не бывает отрицательно» функции «Число ходов» — доказано индукцией по «список»: база 1 случай, шаг при допущении на частях (1 случай), правила сведения: неотрицательность по построению — утверждение обо ВСЕХ входах типа «список», а не о написанных
+```text
+модуль «Towers of Hanoi»: функций 5, завершение доказано у 4, без доказательства завершения: 1
+постусловие «ходов не бывает отрицательно» функции «Число ходов» — доказано индукцией
+итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
+docs/examples/rosetta/towers-of-hanoi.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-The words of the report are not interchangeable: «доказано» (proved) is true on
-all inputs; «сетка N» (grid N) is computed on N of the author's examples and is
-not a proof; «объявлено, не доказано» (stated, not proved) has no proof.
+Exit code 0. The first line reads "5 functions, termination proved for 4,
+without a termination proof: 1". The second: postcondition «the number of moves
+is never negative» of function «Число ходов» — proved by induction. The last
+line counts proved 1, tested only 0, not proved 0, false 0, and says the
+independent check (the program `checker`) repeated 1 of 1 proofs. The function
+"without a termination proof" is explained in the section
+[on functions without `тотальная`](#why-some-functions-are-written-without-тотальная).
 
 ## What is proved
 
-`check --proof` over all 28 files: there are 54 `обеспечивает` claims, they
-stand in 20 files, and all 54 are proved. No report has a «сетка» line or an
-«объявлено, не доказано» line.
+The `flang check --proof` report over the 27 accepted files: 50 postconditions
+(`обеспечивает`, `ensures`), 40 proved, 10 not proved.
 
-Not proved:
+All ten unproved ones belong to functions without the word `тотальная`. The
+report says "доказательство опирается на недоказанное" (the proof rests on
+something unproved): the termination of the function is not proved, so its
+postcondition is not proved either. They are the two postconditions of
+«Аккерман» and the postcondition «промежуток задом наперёд пуст» of «Числа от и
+до» in three tasks, in the Russian and the English file of each.
 
-- termination of the functions in the "not total" column of the table below —
-  it is not promised either;
-- that the Russian and the English file of a task are one program. Each is
-  checked separately.
+It is also not proved that the Russian and the English file of a task are one
+program. Each file is checked separately.
 
 ## The tasks
 
-A function without the word `тотальная` is one about whose termination the
-compiler has been told nothing: it does not check it and does not promise it. The
-column "not total" lists such functions of the Russian file; in the English file
-the same functions stand under English names.
+A function without the word `тотальная` is an ordinary one: the compiler does
+not check that it terminates. The column "Without `тотальная`" lists such
+functions of the Russian file; the English file has the same functions under
+English names.
 
-| Rosetta Code task | File | Not total | What is visible in flang |
+| Rosetta Code task | File | Without `тотальная` | What the solution shows |
 |---|---|---|---|
-| Ackermann function | `ackermann-function.flang` | «Аккерман», «Записи совпадают» | the recursion on two arguments decreases neither by a part of the value nor by a constant step; the total «Аккерман замкнуто» computes the first three rows by closed formulas and answers zero outside them, saying so in an example |
-| Factorial | `factorial.flang` | «Числа от и до», «Факториал произведением» | «Факториал» is proved by an exact step: the argument is declared natural and decreases by 1; «Числа от и до» counts upwards |
-| Fibonacci sequence | `fibonacci.flang` | «Числа от и до», «Ряд Фибоначчи» | «Фибоначчи шагом» is proved by an exact step, its non-negativity by induction on the natural argument |
-| FizzBuzz | `fizzbuzz.flang` | «Числа от и до», «Физз-базз» | three claims about «Слово для числа» — multiples of fifteen, three and five — are proved by reducing the goal against the body, with no theorem |
-| 100 doors | `hundred-doors.flang` | «Числа от и до», «Открытые двери», «Квадраты до», «Двери и квадраты сходятся» | the non-negativity of «Сколько раз тронули» is proved without a theorem; everything that counts upwards is unproved |
-| Levenshtein distance | `levenshtein-distance.flang` | — | all functions total; the rows of the matrix are lists («Нулевой ряд», «Новый ряд») |
-| Merge sort | `merge-sort.flang` | — | all total; merging and sorting go "with fuel" — over a list that becomes a part of itself on every turn |
-| Palindrome detection | `palindrome.flang` | — | all total: normalisation of case and punctuation, comparison; the claims about «Позиция подстроки» are proved; the same task is shown separately on a list |
-| Sequence of primes by trial division | `primes-by-trial-division.flang` | «Просеять», «Числа от и до», «Простые до», «Простые до, с топливом» | only «Просеять с топливом» is total; a real sieve of Eratosthenes crosses out by writing at an index, and the language has no such write — so the file lies under the trial-division task |
-| Quicksort | `quicksort.flang` | «Быстрая сортировка» | recursion on filtered sublists: the sublist is smaller than the original but is not a part of it; «Сортировка вставками» next to it is total |
-| Reverse a string | `reverse-string.flang` | — | all total; the reversal goes by code points — the example holds the string `"а🙂"` |
-| Roman numerals | `roman-numerals.flang` | — | all total; claims about «Значение цифры»: at least 0, at most 1000, and one per numeral |
-| Run-length encoding | `run-length-encoding.flang` | — | all total; «Туда и обратно» — encoding and decoding are inverse to each other |
-| Towers of Hanoi | `towers-of-hanoi.flang` | — | all total; the non-negativity of «Число ходов» is proved by induction on the structure of the list |
+| Ackermann function | `ackermann-function.flang` | «Аккерман», «Записи совпадают» | recursion on two arguments, neither of which decreases on its own. The always-terminating «Аккерман замкнуто» computes the first three rows by formulas and returns 0 for the rest |
+| Factorial | `factorial.flang` | «Числа от и до», «Факториал произведением» | the termination of «Факториал» is proved: the argument has the type `неотрицательное` (`nat`) and decreases by 1. «Числа от и до» counts upwards |
+| Fibonacci sequence | `fibonacci.flang` | «Числа от и до», «Ряд Фибоначчи» | the termination of «Фибоначчи шагом» is proved the same way; its non-negativity is proved by a theorem with induction on the number |
+| FizzBuzz | `fizzbuzz.flang` | «Числа от и до», «Физз-базз» | three postconditions of «Слово для числа» — for multiples of fifteen, three and five — the compiler proved itself, with no theorem |
+| 100 doors | `hundred-doors.flang` | «Числа от и до», «Открытые двери», «Квадраты до», «Двери и квадраты сходятся» | the non-negativity of «Сколько раз тронули» is proved without a theorem; the functions that count upwards are written without `тотальная` |
+| Levenshtein distance | `levenshtein-distance.flang` | — | the rows of the matrix are lists («Нулевой ряд», «Новый ряд»); the file has no postconditions |
+| Merge sort | `merge-sort.flang` | — | merging and sorting take an extra list argument that gets shorter on every call; termination is proved on it |
+| Palindrome detection | `palindrome.flang` | — | normalisation of case and punctuation, comparison; four postconditions are proved: three of «Позиция подстроки», one of «Строчная буква» |
+| Sequence of primes by trial division | `primes-by-trial-division.flang` | «Просеять», «Числа от и до», «Простые до», «Простые до, с топливом» | only «Просеять с топливом» always terminates. The sieve of Eratosthenes crosses numbers out by writing at an index, and the language has no such write, so the task is solved by trial division |
+| Quicksort | `quicksort.flang` | «Быстрая сортировка» | recursion on filtered sublists: a sublist is shorter than the original but is not its tail. «Сортировка вставками» next to it always terminates |
+| Reverse a string | `reverse-string.flang` | — | the reversal goes by Unicode code points — the test holds the string `"а🙂"`; the file has no postconditions |
+| Roman numerals | `roman-numerals.flang` | — | seven postconditions are proved: five of «Значение цифры» (at least 0, at most 1000, and per numeral), two of «Римская группа» |
+| Run-length encoding | `run-length-encoding.flang` | — | four postconditions are proved; the test «Туда и обратно» encodes a string and decodes it back |
+| Towers of Hanoi | `towers-of-hanoi.flang` | — | the non-negativity of «Число ходов» is proved by induction on the list |
 
-The "not total" column is `grep '^функция ' docs/examples/rosetta/<file>`. What
-proves each total function is printed by `flang check docs/examples/rosetta/<file> --proof`.
+The column "Without `тотальная`" comes from the command
+`grep '^функция ' docs/examples/rosetta/<file>`. How the termination of each
+function is proved is shown by
+`flang check docs/examples/rosetta/<file> --proof --explain`.
 
-## Why some solutions are not total
+## Why some functions are written without `тотальная`
 
-The functions of this set are written without an `убывает …` (decreases) line,
-and the compiler derives termination itself — from the shape of the recursion.
-Three shapes it does not take:
+The compiler derives termination itself from the shape of the recursion. Three
+shapes in this set it does not derive:
 
-- **Counting upwards.** «Числа от и до» grows the start until it overtakes the
-  end. The end is a parameter, not a constant, and the compiler does not derive
-  such a descent itself. The function stands in five files of the set and is
-  total in none.
-- **Recursion on a sublist rather than a tail.** In quicksort the filtered sublist
-  is shorter than the original but is not a part of it.
+- **Counting upwards.** «Числа от и до» increases the start until it exceeds
+  the end. The end is a parameter, and the compiler does not find by itself
+  that the difference decreases. The function is in five files of the set.
+- **Recursion on a sublist.** In quicksort the filtered sublist is shorter than
+  the original but is not its tail.
 - **Two arguments, neither decreasing on its own.** The Ackermann function.
 
-The first two shapes are accepted if the author names the measure. «Числа от и
-до» with the line `убывает конец минус начало плюс 1` (decreases: end minus
-start plus 1) passes as `тотальная`, and the report answers:
+The compiler accepts the first two shapes with the word `тотальная` if the
+author names the decreasing quantity (the measure). «Числа от и до» with the
+line `убывает конец минус начало плюс 1` (decreases: end minus start plus 1)
+passes `flang check` with code 0. The `--proof` report for such a file starts
+like this and exits with code 3:
 
+```text
+модуль «Промежуток»: функций 1, завершение доказано у 0, без доказательства завершения: 1
 ```
-«Числа от и до»  доказано объявленной мерой: убывает «конец» минус «начало» плюс 1; спуск ядром не выведен — на веру: мера объявлена автором, сторож считает её при работе на каждом витке — 1 место
-```
 
-The measure is then not proved; it is checked while the program runs. A sort
-with a declared measure is taken apart on the page [Leetcode tasks](case-studies.html).
-All the ways are on the page [What the mark «тотальная» gives](totality.html).
+It reads "1 function, termination proved for 0, without a termination proof:
+1". A declared measure is not proved: its decrease is checked at run time, on
+every recursive call. If the measure did not decrease, the program stops with
+the error `FLANG_MEASURE` and does not loop forever.
 
-A run-time check also stands in functions proved by a constant step. The report
-says why: «на IEEE-754 шаг не всегда меняет число, поэтому сторож» ("on IEEE-754
-a step does not always change the number, hence the guard"). A step that did not
-decrease gives the refusal `FLANG_MEASURE` rather than an endless loop.
+The function «Башня из» in the Towers of Hanoi is counted the same way. Its
+argument decreases by a constant step and is bounded below, but for a
+floating-point number subtracting the step does not always change the value.
+So a run-time check stands there too.
 
 ## What the set does not have
 
-- **Tasks with input and output.** The language has I/O (`docs/examples/io/`), but
-  the tasks here were picked for the algorithm.
-- **Tasks that need strings ordered** (Anagrams, Letter frequency). `меньше` and
-  `больше` on strings are refused by the type check —
-  `FLANG_TYPE: … сравнения порядка допустимы только для чисел`. The letters of a word cannot be sorted
-  without a "letter → number" table, and with it the solution stops being a
-  solution of this task.
-- **Tasks about infinite sequences.** There is no laziness; a finite approximation
-  is a different task.
-- **A real sieve of Eratosthenes** — for the reason named in the table.
+- **Tasks with input and output.** The language has I/O (`docs/examples/io/`),
+  but the tasks here were picked for the algorithm.
+- **Tasks that need strings ordered** (Anagrams, Letter frequency). The
+  comparisons `меньше` (less) and `больше` (greater) on strings fail the type
+  check: `FLANG_TYPE: … сравнения порядка допустимы только для чисел` (order
+  comparisons are allowed only for numbers).
+- **Tasks about infinite sequences.** The language has no lazy evaluation.
+- **The sieve of Eratosthenes** — for the reason given in the table.
 
 ## Next
 
 - [The catalogue of examples](examples.html) — every set in the `docs/examples/` directory
-- [What the mark «тотальная» gives](totality.html) — the ways of proving termination
+- [Totality: termination in detail](totality.html) — all the ways of proving
+  termination
 - [Leetcode tasks](case-studies.html) — three solutions with their proof reports

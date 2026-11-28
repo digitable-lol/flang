@@ -7,17 +7,23 @@ checked with `flang {{выпуск.версия}}`.
 
 ## The result
 
-| | Lemmas | Proved | Tests only | Cannot be written |
-| --- | ---: | ---: | ---: | ---: |
-| Arithmetic | 54 | 22 | 31 | 1 |
-| Lists | 21 | 8 | 13 | 0 |
-| Total | 75 | 30 | 44 | 1 |
+| | Lemmas | Proved | Proved conditionally | Tests only | Cannot be written |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Arithmetic | 54 | 20 | 2 | 31 | 1 |
+| Lists | 21 | 8 | 0 | 13 | 0 |
+| Total | 75 | 28 | 2 | 44 | 1 |
 
-«Tests only» means: the postcondition passed on the function's tests; it is not
-proved for all inputs. Each of the 75 is proved in Coq or Lean.
+| Answer | What it means |
+| --- | --- |
+| proved | the postcondition is derived for all inputs |
+| proved conditionally | the derivation is correct but relies on the function terminating, and that is not proved |
+| tests only | the postcondition passed on the function's tests; it is not proved for all inputs |
+
+Each of the 75 is proved in Coq or Lean.
 
 One lemma may be written as several postconditions, so there are more
-postconditions than lemmas: 107, of which 57 are proved.
+postconditions than lemmas: 107. Of these, 55 are proved, 2 are proved
+conditionally and 50 are checked on tests only.
 
 ## Where the lemmas come from
 
@@ -93,8 +99,8 @@ The number in parentheses is the line in the Coq or Lean source file.
 | remainder of a number by itself | `Nat.mod_same` (NDiv.v:60) | `Nat.mod_self` (Mod.lean:229) | «Остаток от самого себя» | tests only |
 | definition of divisibility | `Nat.divide` (NZGcd.v) | `Nat.dvd_iff_mod_eq_zero` | «Делит» | proved |
 | every number divides itself | `Nat.divide_refl` (NZGcd.v:100) | `Nat.dvd_refl` (Dvd.lean:19) | «Делит само себя» | tests only |
-| gcd with zero | — | `Nat.gcd_zero_right` (Gcd.lean:59) | «НОД по Евклиду» | proved |
-| the gcd recurrence | — | `Nat.gcd_rec` (Gcd.lean:74), `Nat.gcd_def` (:52) | «НОД по Евклиду» | proved |
+| gcd with zero | — | `Nat.gcd_zero_right` (Gcd.lean:59) | «НОД по Евклиду» | proved conditionally |
+| the gcd recurrence | — | `Nat.gcd_rec` (Gcd.lean:74), `Nat.gcd_def` (:52) | «НОД по Евклиду» | proved conditionally |
 | gcd commutes | `Nat.gcd_comm` (NZGcd.v:239) | `Nat.gcd_comm` (Gcd.lean:109) | «НОД по Евклиду» | tests only |
 | gcd divides the first | `Nat.gcd_divide_l` (NZGcd.v:599) | `Nat.gcd_dvd_left` (Gcd.lean:92) | «НОД по Евклиду» | tests only |
 | gcd divides the second | `Nat.gcd_divide_r` (NZGcd.v:602) | `Nat.gcd_dvd_right` (Gcd.lean:94) | «НОД по Евклиду» | tests only |
@@ -144,7 +150,7 @@ answer in the table belongs to the full spelling.
 
 ## Why a lemma is not proved
 
-The 44 unproved lemmas have eight causes.
+The 44 lemmas with the answer «tests only» have eight causes.
 
 **1. Associativity and distributivity — four lemmas.** The kernel compares the
 two sides of an equality as expressions and swaps only the two operands of one
@@ -170,8 +176,9 @@ of evens is even» is not.
 **5. The greatest common divisor — five lemmas.** Euclid's algorithm lowers the
 argument by a remainder of a division. The termination check does not
 understand such a step, and the function is declared without the word
-`тотальная`. Both branches of the definition are proved as postconditions; the
-consequences are not.
+`тотальная`. The kernel derived both branches of the definition, but the
+answer is «proved conditionally»: termination of the function is not proved.
+The consequences of the definition are checked on tests only.
 
 **6. Swapping the arguments of minimum and maximum — two lemmas.** Two calls of
 one function must be compared, and the kernel knows about a call only its
@@ -192,7 +199,7 @@ the word `тотальная` answers for it.
 
 ## What follows
 
-- An exact type proves a lot at no effort. Of the 37 proved postconditions of
+- An exact type proves a lot at no effort. Of the 35 proved postconditions of
   arithmetic, 17 come from the single declaration of the type `неотрицательное`.
 - A definition is proved; its consequences rarely are. The kernel takes what is
   written in the function body and little of what follows from the body.
@@ -203,22 +210,26 @@ Lean and Coq prove all these lemmas because there a person writes the proof and
 any induction is possible. How flang differs from them in design:
 [flang for Lean and Dafny users](flang-for-lean-and-dafny-users.html).
 
-## For language developers: how to reproduce
+## How to reproduce
 
-The files with the lemmas are in a clone of the repository:
+The files with the lemmas are in the flang repository. Run the commands from
+its root:
 
 ```sh
-bootstrap/flang check flang/stdlib/math-classics.flang --proof
-bootstrap/flang check flang/stdlib/math-classics-lists.flang --proof
+flang check flang/stdlib/math-classics.flang --proof
+flang check flang/stdlib/math-classics-lists.flang --proof
 ```
 
+The last lines of the two reports:
+
 ```
-утверждений 70: доказано 37 (из них без теоремы 37, объявленным типом 17), сетка 33, объявлено, не доказано 0
-утверждений 37: доказано 20 (из них без теоремы 20), сетка 17, объявлено, не доказано 0
+итог: постусловий и утверждений 70 — доказано 35, проверено только на тестах 33, не доказано 2
+итог: постусловий и утверждений 37 — доказано 20, проверено только на тестах 17, не доказано 0
 ```
 
-With the word «сетка» (grid) the compiler names the answer «checked on tests
-only».
+«доказано» is proved, «проверено только на тестах» is tests only. «не доказано
+2» in the first line is the two postconditions proved conditionally. Both
+commands exit with code 3: not everything is proved.
 
 ## Next
 

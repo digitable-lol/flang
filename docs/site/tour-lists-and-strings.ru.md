@@ -68,6 +68,9 @@
 `длина` возвращает число элементов. Ей можно передать результат другой функции,
 как в `«Сколько дорогих»`.
 
+Вывод ниже получен из репозитория flang, поэтому файл в нём назван полным
+путём. У вас на его месте будет `cart.flang`.
+
 ```text insert output: test docs/examples/tour/lists/cart.flang
 $ flang test docs/examples/tour/lists/cart.flang
 docs/examples/tour/lists/cart.flang: примеров 5, прошло 5, не прошло 0
@@ -133,7 +136,10 @@ $ flang run docs/examples/tour/lists/cart.flang --function Дорогие --args
 цена проходит через `к строке`.
 
 Номера начинаются с единицы. Номер за пределами списка останавливает программу
-с ошибкой `FLANG_BUILTIN_ARGS`; проверка файла такую ошибку заранее не находит.
+с ошибкой `FLANG_BUILTIN_ARGS`. В `receipt.flang` этого не случится: `разделить`
+даже для пустого текста возвращает одну пустую строку. Когда номер берут из
+списка-параметра, `flang check` выводит предупреждение, что номер может выйти
+за список. Код возврата предупреждение не меняет.
 
 ```text insert output: run docs/examples/tour/lists/receipt.flang --function Чек --args '{"названия": ["чёрный чай", "мёд"]}'
 $ flang run docs/examples/tour/lists/receipt.flang --function Чек --args '{"названия": ["чёрный чай", "мёд"]}'

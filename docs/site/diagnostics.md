@@ -1,6 +1,10 @@
 # Diagnostics reference
 
-When the compiler rejects a program, every error line starts with a code:
+What a `FLANG_…` code in the compiler's output means and how to fix the program.
+Codes are grouped by the stage of checking that reports them; the full
+alphabetical list is at the [end of the page](#every-code-of-the-compiler).
+
+Every error line starts with a code:
 
 ```text insert output: check docs/examples/diagnostics/type.flang
 $ flang check docs/examples/diagnostics/type.flang
@@ -11,32 +15,33 @@ $ echo $?
 1
 ```
 
-The line gives the code, the file, the line and the column, and says what is
-wrong. The compiler prints its messages in Russian unless `.flangrc` says
-`language = en` (or `FLANG_LANG=en` is set): then `flang check` prints the code
-unchanged and the text in English for the codes that have an English template
-(ADR-0102). This page explains each code: what it means and what to do about
-it. Codes are grouped by the stage that reports them: parsing first, then names,
-types, termination and proofs.
+After the code come the file, the line, the column and a description. The last
+line is the result for the file; `1` is the exit code.
 
-Exit codes of `flang check`: `0` — no errors; `1` — errors found; `2` — bad
-call (unknown flag, no such file); `3` — with `--proof`, a guarantee is not
-proved (with `--proof --strict`, anything short of "everything is proved");
-`4` — part of the checks did not run (`--fast`). The full table for all commands
-is on the [Command reference](cli.html#exit-codes).
+Messages are in Russian by default. With `language = en` in `.flangrc` or
+`FLANG_LANG=en` the code stays the same and the text is in English for the
+messages that have a translation.
 
-Words in this page: a **guarantee** is an `обеспечивает` line
-(postcondition); the **prover** is the part of the compiler that proves
-guarantees for all inputs, called «ядро» in the output; a **unit test** is a
-`пример`.
+Words on this page: a **postcondition** is an `обеспечивает` line; a
+**precondition** is a `требует` line; the **kernel** is the part of the compiler
+that proves postconditions for all inputs; a **test** is a `пример` block.
 
-## Two surprises
+## Exit codes of `flang check`
 
-### `flang check` passing does not mean the guarantees are proved
+| Code | When |
+|---|---|
+| `0` | no errors |
+| `1` | errors found |
+| `2` | the command was called wrongly: unknown flag, no such file. Or there are no errors, but not everything was checked: for a program with processes or categories part of the rules of the declarations was not checked, and the output says so |
+| `3` | with `--proof` or `--strict`, not everything is proved |
+| `4` | part of the checks did not run (`--fast`) |
 
-`flang check` without flags checks parsing, types, termination and unit tests,
-and looks for a counterexample to every guarantee. A guarantee it can neither
-prove nor refute does not make it fail:
+The table for all commands is in the [Command reference](cli.html#exit-codes).
+
+Exit code `0` without flags does not mean the postconditions are proved.
+`flang check` checks parsing, types, termination and tests, and looks for a
+counterexample to every postcondition. A postcondition it could neither prove
+nor refute is not an error:
 
 ```flang insert docs/examples/diagnostics/core.flang
 модуль «Core»
@@ -60,71 +65,36 @@ docs/examples/diagnostics/core.flang: проверено — доказано 0,
 не доказано: 1 — подробности: flang check docs/examples/diagnostics/core.flang --proof
 ```
 
-The guarantee «не меньше двойки» here is not proved: without `--proof` the file
-passes with exit code 0, with `--proof` it exits with code 3.
-
-To see what is proved, ask for the proof report:
+With `--proof` the same file gives exit code `3` and a proof report:
 
 ```bash
-flang check docs/examples/diagnostics/core.flang --proof
-```
-
-```
-  постусловие «не меньше двойки» функции «Учтено» — объявлено, не доказано: ни теоремы, ни примеров. Его считает рантайм после каждого возврата — на тех входах, которые придут
-…
-docs/examples/diagnostics/core.flang: НЕ ПРОВЕРЕНО — утверждений 1: доказано 0, условно 0, сетка 0, объявлено, не доказано 1, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 3
-```
-
-How to read the result of each guarantee: «доказано» — proved for all inputs;
-«сетка N» — checked only on your N examples, which is not a proof;
-«объявлено, не доказано» — declared, with neither a proof nor examples. In CI
-use `flang check --proof --strict`: it exits `0` only when everything is
-proved.
-
-### FLANG_BOUND_ON_NAN: the type `число` contains NaN, and NaN is not ordered
-
-The guarantee looks obviously true, and the prover answers with a
-counterexample.
-
-```flang refused insert docs/examples/diagnostics/nan.flang
-модуль «Probe»
-
-тотальная функция «Прибавить один»
-  принимает н: число
-  возвращает число
-  обеспечивает «результат больше довода» результат больше н
-  н плюс 1
-```
-
-```text insert output: check docs/examples/diagnostics/nan.flang
-$ flang check docs/examples/diagnostics/nan.flang
-модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
-FLANG_BOUND_ON_NAN в файле docs/examples/diagnostics/nan.flang, строка 6, столбец 3: постусловие «результат больше довода» функции «Прибавить один» ЛОЖНО, и контрпример назван: «н» объявлен типом «число», а «не число» живёт в этом типе и стоит ВНЕ ПОРЯДКА — оно не больше и не меньше ничего, включая самоё себя. Тело собрано только из арифметики над «н», а всякая арифметическая операция «не число» переносит, значит результат есть «не число», и сравнение с ним ложно… Полный текст: тот же вызов с ключом --explain.
-docs/examples/diagnostics/nan.flang: не проверено — замечаний 1
+$ flang check docs/examples/diagnostics/core.flang --proof
+модуль «Core»: функций 2, завершение доказано у 2
+постусловие «не меньше двойки» функции «Учтено» — не доказано
+итог: постусловий и утверждений 1 — доказано 0, проверено только на тестах 0, не доказано 1
+docs/examples/diagnostics/core.flang: доказано не всё — доказано 0, проверено только на тестах 0, не доказано 1, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 0 — код возврата 3
+подробный отчёт: flang check docs/examples/diagnostics/core.flang --proof --explain
 $ echo $?
-1
+3
 ```
 
-The reason: the type `число` is a floating-point number and contains NaN
-(«не число»). Every arithmetic operation on NaN gives NaN, and every comparison
-with NaN is false. So "the result is greater than the argument" is false for
-NaN.
+| Word in the report | What it means |
+|---|---|
+| доказано (proved) | true for all inputs |
+| проверено только на тестах (only tested) | true on your examples; not proved for other inputs |
+| не доказано (not proved) | there is neither a proof nor an example |
+| ложно (false) | an input was found on which the postcondition is violated |
 
-| Fix | What to write | Who pays |
-|---|---|---|
-| narrow the argument type | `принимает н: неотрицательное` or `целое` | nobody: NaN cannot get in |
-| add a precondition | `требует «вход есть число» (н минус н) равен 0` | the caller |
-| exclude NaN in the guarantee itself | `обеспечивает «…» не ((н минус н) равен 0) или (результат больше н)` | nobody |
-
-`(н минус н) равен 0` is false exactly when `н` is NaN.
+In CI use `flang check --proof --strict`: it exits with `0` only when
+everything is proved.
 
 ## Parsing
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_LEX` | the lexer could not read a token: an unclosed quote, an unexpected character | close the quote, remove the character |
-| `FLANG_PARSE` | the tokens are fine, the construct is not | look at the line and column: usually a missing `иначе` branch, or a keyword used as a name |
-| `FLANG_FILE_LANGUAGE` | a word of another writing language where a keyword is expected; a `// surface:` line names a language that does not exist; without that line, two languages have equally many keywords | write the word in the language of the file (the message names it) or name the language with a `// surface: ru` line at the top |
+| `FLANG_LEX` | a character or word could not be read: an unclosed quote, an unexpected character | close the quote, remove the character |
+| `FLANG_PARSE` | the words were read, but they do not form a construct | look at the line and column: usually a missing `иначе` branch, or a keyword where a name is expected |
+| `FLANG_FILE_LANGUAGE` | a keyword is written in a different writing language than the rest of the file; or a `// surface:` line names a language that does not exist; or the file has equally many keywords of two languages | write the word in the language of the file (the message names it) or name the language with a `// surface: ru` line at the top |
 
 ```flang refused insert docs/examples/diagnostics/parse.flang
 модуль «Probe»
@@ -143,6 +113,8 @@ $ echo $?
 1
 ```
 
+`если … то …` is an expression, so the `иначе` branch is required.
+
 ```text insert output: check docs/examples/diagnostics/lex.flang
 $ flang check docs/examples/diagnostics/lex.flang
 FLANG_LEX в файле docs/examples/diagnostics/lex.flang, строка 5, столбец 3: не закрыта кавычка
@@ -151,20 +123,20 @@ $ echo $?
 1
 ```
 
-`если … то …` is an expression, so it always needs `иначе`.
-
 ## Loop, one-line header, class, interface
 
-The compiler expands `цикл`, a one-line function header, `класс` and
-`интерфейс` into ordinary constructs. A wrong form is refused before parsing,
-with its place in the source.
+The compiler rewrites `цикл`, a one-line function header, `класс` and
+`интерфейс` into ordinary constructs. It rejects a wrongly written form before
+parsing.
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_SUGAR_LOOP` | the loop is written wrong: no `в конце` line, neither `для каждого` nor `пока`, a `пока` without `убывает` or `шагов не больше` | add the missing line of the loop |
-| `FLANG_SUGAR_HEADER` | the one-line header is written wrong: `возвращает` before `принимает`, a word said twice, nothing after a word | write `… принимает … возвращает …` |
-| `FLANG_SUGAR_CLASS` | a class line that is not a field, not `всегда` and not `метод`, or `станет` changes a field that does not exist | check the field name against the class declaration |
-| `FLANG_SUGAR_INTERFACE` | a class does not give a required method of the interface, or gives it with a different header | add the method with the same header |
+| `FLANG_SUGAR_LOOP` | the loop has no `в конце` line; has neither `для каждого` nor `пока`; or a `пока` has no `убывает` or `шагов не больше` | add the missing line |
+| `FLANG_SUGAR_HEADER` | in the header `возвращает` comes before `принимает`, a word is repeated, or nothing follows a word | write `… принимает … возвращает …` |
+| `FLANG_SUGAR_CLASS` | a class line that is not a field, not `всегда` and not `метод`; or `станет` changes a field that does not exist | check the field name against the class declaration |
+| `FLANG_SUGAR_INTERFACE` | a class does not declare a required method of the interface, or declares it with a different header | add the method with the same header |
+
+`loop.flang`:
 
 ```flang refused
 модуль «Цикл»
@@ -184,10 +156,10 @@ FLANG_SUGAR_LOOP в файле loop.flang, строка 6, столбец 3: ц�
 loop.flang: не проверено — замечаний 1
 ```
 
-The fix is the line `в конце итог` after `храним`. The other three codes look
-like this:
+The fix is a `в конце итог` line after the `храним` line. The messages of the
+other three codes:
 
-```
+```text
 FLANG_SUGAR_HEADER в файле header.flang, строка 3, столбец 1: в заголовке «возвращает» стоит раньше «принимает»; пишется «… принимает … возвращает …»
 FLANG_SUGAR_CLASS в файле class.flang, строка 6, столбец 3: метод «Положить» класса «Счёт»: у класса «Счёт» нет поля «баланс», которое меняет «… станет …»
 FLANG_SUGAR_INTERFACE в файле interface.flang, строка 6, столбец 1: класс «Квадрат» есть «Фигура», но не даёт метод «Площадь»
@@ -198,14 +170,14 @@ FLANG_SUGAR_INTERFACE в файле interface.flang, строка 6, столб�
 | Code | What it means | What to do |
 |---|---|---|
 | `FLANG_UNKNOWN_NAME` | the name is not defined: no such function or variable | declare it, import the module, or fix the spelling |
-| `FLANG_AMBIGUOUS_NAME` | two imports bring the same name | drop one import or narrow it with `только` |
-| `FLANG_BAD_NAME` | the name is not written the way names are written | rename: function names go in guillemets, parameters are plain words |
+| `FLANG_AMBIGUOUS_NAME` | two imports give the same name | drop one import or narrow it with `только` |
+| `FLANG_BAD_NAME` | the name does not follow the rules for names | write function names in guillemets and parameters as plain words |
 | `FLANG_NAME_TAKEN` | the name is used by another declaration | pick another name |
-| `FLANG_DUPLICATE_NAME` | the same name is declared twice: in one place or in two modules of one program, including a namesake helper of an imported function hidden by an `only` list | remove the second declaration, list the helper in `only` or rename |
+| `FLANG_DUPLICATE_NAME` | the name is declared twice: in one module or in two modules of one program. The second case also happens when a `только` list hides a helper function of the same name | remove the second declaration, add the helper to `только`, or rename |
 | `FLANG_IMPORT_NOT_FOUND` | the imported module was not found | check the module name and the path in `из "…"` |
 | `FLANG_IMPORT_CYCLE` | modules import each other in a circle | move the shared part into a third module |
 | `FLANG_IMPORT_AMBIGUOUS` | one name comes from two modules | narrow the import with `только` |
-| `FLANG_IMPORT_NAME` | the `только` list names something the module does not declare | compare the list with the module's declarations |
+| `FLANG_IMPORT_NAME` | the `только` list has a name the module does not declare | compare the list with the module's declarations |
 
 ```flang refused insert docs/examples/diagnostics/unknown.flang
 модуль «Probe»
@@ -227,12 +199,11 @@ $ echo $?
 1
 ```
 
-An unknown name always brings a second error about termination: the compiler
-cannot prove that a call to an unknown function terminates. Fix the first and
-the second goes away.
+The second error, `FLANG_NOT_TOTAL`, follows from the first: termination of a
+call to an unknown function cannot be proved. It goes away with the first.
 
-If an operation is written in the wrong order, the compiler says how to write
-it:
+An operation written in the wrong order also gives `FLANG_UNKNOWN_NAME`, and
+the message shows the right form:
 
 ```text insert output: check docs/examples/diagnostics/operator-order.flang
 $ flang check docs/examples/diagnostics/operator-order.flang
@@ -246,26 +217,20 @@ $ echo $?
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_TYPE` | the declared type differs from what the body or the argument gives; also a function declared twice | make them agree |
-| `FLANG_TYPE_ARGS` | a built-in type was given type arguments; built-in types such as `число` take none | remove the arguments |
-| `FLANG_TYPE_PARAM` | a type parameter is declared twice, has no name, or is named like a built-in or declared type | rename the parameter |
-| `FLANG_APPLY` | the call does not fit: wrong number of arguments, or the callee is not a function | compare the call with the signature |
-| `FLANG_BUILTIN_ARGS` | a built-in operation got the wrong number of arguments | check the operation's description |
-| `FLANG_OVERFLOW` | an operation on a fixed-width word (`u8` … `i64`) does not fit the type, or divides by zero | write `с переполнением` where wrapping is meant, or widen the type |
-| `FLANG_MATCH_NOT_EXHAUSTIVE` | the pattern match does not cover every case | add the missing `случай` |
+| `FLANG_TYPE` | the declared type differs from the type of the body or of an argument; or a function is declared twice | make the types agree; remove the second declaration |
+| `FLANG_TYPE_ARGS` | a built-in type such as `число` is given type arguments | remove the arguments |
+| `FLANG_TYPE_PARAM` | a type parameter is declared twice, has no name, or is named like an existing type | rename the parameter |
+| `FLANG_APPLY` | the call has the wrong number of arguments, or what is called is not a function | compare the call with the function header |
+| `FLANG_BUILTIN_ARGS` | a built-in operation got the wrong number of arguments | check the description of the operation |
+| `FLANG_OVERFLOW` | an operation on a fixed-width integer (`u8` … `i64`) does not fit the type or divides by zero | write `с переполнением` where overflow is intended, or take a wider type |
+| `FLANG_MATCH_NOT_EXHAUSTIVE` | a `разбор` does not cover all cases | add the missing `случай` |
 | `FLANG_MATCH_UNREACHABLE` | a case is covered by an earlier one and never runs | remove it or move it up |
-| `FLANG_SCALE` | adding or subtracting values of different scales, for example `сотых` and `тысячных` | bring the values to one scale |
-| `FLANG_INFINITY` | an operation takes a value out of the range of its type: `вес минус вес` can go negative | compute the difference over `число` |
-| `FLANG_EXAMPLE` | a unit test failed: the value differs from the expected one, the example's input does not satisfy `требует`, or an input was found that violates a guarantee | fix the body, the expectation or the guarantee; remove an example whose input does not satisfy the requirement |
+| `FLANG_SCALE` | values of different scale are added or subtracted, for example `сотых` and `тысячных` | bring the values to one scale |
+| `FLANG_INFINITY` | an operation takes a value out of the range of its type: `вес минус вес` can become negative | declare the result as `число` |
+| `FLANG_NOT_A_NUMBER` | the result of an operation is always NaN: a remainder of division by zero, or zero divided by zero | fix the divisor |
+| `FLANG_EXAMPLE` | a test failed: the value differs from the expected one, the input of the test does not satisfy `требует`, or an input was found on which a postcondition is violated | fix the body, the expectation or the postcondition; remove a test whose input does not satisfy the precondition |
 
-```text insert output: check docs/examples/diagnostics/type.flang
-$ flang check docs/examples/diagnostics/type.flang
-модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
-FLANG_TYPE в файле docs/examples/diagnostics/type.flang, строка 6, столбец 3: функция «Удвоить» объявлена как число, а тело даёт строка
-docs/examples/diagnostics/type.flang: не проверено — замечаний 1
-$ echo $?
-1
-```
+The first case of `FLANG_TYPE` is shown at the top of the page. The others:
 
 ```text insert output: check docs/examples/diagnostics/duplicate.flang
 $ flang check docs/examples/diagnostics/duplicate.flang
@@ -294,7 +259,7 @@ $ echo $?
 1
 ```
 
-Scales and ranges:
+`scale.flang`:
 
 ```flang refused
 модуль «Масштаб»
@@ -305,9 +270,11 @@ Scales and ranges:
   цена плюс доля
 ```
 
-```
+```text
 FLANG_SCALE в файле scale.flang, строка 6, столбец 8: «add»: масштабы 2 и 3 разошлись: сотых и тысячных
 ```
+
+`infinity.flang`:
 
 ```flang refused
 модуль «Бесконечность»
@@ -318,22 +285,25 @@ FLANG_SCALE в файле scale.flang, строка 6, столбец 8: «add»
   первый минус второй
 ```
 
-```
+```text
 FLANG_INFINITY в файле infinity.flang, строка 6, столбец 10: «sub» над вес и вес выводит из отрезка [0, +∞]
 FLANG_TYPE в файле infinity.flang, строка 6, столбец 10: функция «Разность весов» объявлена как вес, а тело даёт число
 ```
+
+`add` and `sub` in the messages are the internal names of the operations `плюс`
+and `минус`.
 
 ## Termination and limits
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_NOT_TOTAL` | the function is declared `тотальная`, and its termination is not proved | pass a PART of the argument to the recursive call (the tail of a list, a field of a variant), not a recomputed number |
+| `FLANG_NOT_TOTAL` | the function is declared `тотальная`, but its termination is not proved | pass a part of the argument to the recursive call (the tail of a list, a field of a variant), not a recomputed number |
 | `FLANG_MEASURE` | the declared measure does not decrease | fix `убывает` or the call |
-| `FLANG_RECURSION_LIMIT` | evaluation ran out of steps or call depth | raise `--max-steps` / `--max-depth`, or fix the recursion |
-| `FLANG_STEP_LIMIT` | the step limit ran out inside a unit test | the same `--max-steps` flag |
-| `FLANG_BUDGET_EXHAUSTED` | the step budget of the run ran out | raise the budget or make the task smaller |
+| `FLANG_RECURSION_LIMIT` | evaluation used up the limit of steps or of call depth | raise `--max-steps` or `--max-depth`, or fix the recursion |
+| `FLANG_STEP_LIMIT` | the step limit was used up inside a test | raise `--max-steps` |
+| `FLANG_BUDGET_EXHAUSTED` | the step allowance of the run was used up | raise the allowance or make the task smaller |
 | `FLANG_MEMORY` | out of memory | make the data smaller |
-| `FLANG_STOPPED` | the run was stopped from outside | run it again |
+| `FLANG_STOPPED` | the run was stopped from outside | run again |
 
 ```flang refused insert docs/examples/diagnostics/total.flang
 модуль «Probe»
@@ -354,11 +324,11 @@ $ echo $?
 1
 ```
 
-`н плюс 1` grows, so the compiler cannot show that the recursion ends.
+`н плюс 1` grows, so the compiler cannot show that the recursion ends. `add` in
+the message is the internal name of the operation `плюс`.
 
-To see the step limit, run with a small `--max-steps`. `flang run` computes
-only proved programs; this `rec.flang` has unproved parts, so `--trust` is
-added:
+The step limit shows with a small `--max-steps`. `flang run` runs only proved
+programs; not everything in this file is proved, so `--trust` is added:
 
 ```text insert output: run docs/examples/diagnostics/recursion.flang --function "Вниз" --args '{"н":100}' --max-steps 5 --trust
 $ flang run docs/examples/diagnostics/recursion.flang --function "Вниз" --args '{"н":100}' --max-steps 5 --trust
@@ -368,31 +338,31 @@ $ echo $?
 1
 ```
 
-## Guarantees and proofs
-
-Preconditions (`требует`), guarantees (`обеспечивает`) and theorems.
+## Postconditions and proofs
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_PROPERTY` | a guarantee was violated at run time | either the guarantee or the body is wrong — look at the input it failed on |
-| `FLANG_PRECONDITION` | an input does not satisfy `требует`: an argument of `flang run` or the input of an example | pass an input that satisfies the requirement |
-| `FLANG_PRECONDITION_CALL` | a call does not ensure the callee's precondition; also a function with `требует` passed as a value | check the condition before the call, narrow the argument type, or repeat `требует` on the caller |
-| `FLANG_BOUND_ON_NAN` | a guarantee about order is false because of NaN | see [above](#flang_bound_on_nan-the-type-число-contains-nan-and-nan-is-not-ordered) |
-| `FLANG_PROOF_NO_GOAL` | the theorem proves nothing: no guarantee has that name | name the theorem exactly like the guarantee |
-| `FLANG_PROOF_AMBIGUOUS` | the theorem would prove two guarantees at once | give the guarantees different names |
-| `FLANG_PROOF_CLAIM_MISMATCH` | `утверждаем` differs from the guarantee | copy the guarantee text word for word |
-| `FLANG_PROOF_DUPLICATE` | two theorems prove the same guarantee | keep one |
+| `FLANG_PROPERTY` | a postcondition was violated at run time | either the postcondition or the body is wrong — look at the input on which it was violated |
+| `FLANG_PRECONDITION` | the input does not satisfy `требует`: an argument of `flang run` or the input of a test | pass an input that satisfies the precondition |
+| `FLANG_PRECONDITION_CALL` | a call did not establish the precondition of the called function; the same when a function with `требует` is passed as a value | check the condition before the call, narrow the argument type, or repeat `требует` on the calling function |
+| `FLANG_BOUND_ON_NAN` | a postcondition about order is false because of NaN | see [below](#flang-bound-on-nan-the-type-число-contains-nan) |
+| `FLANG_UNPROVED` | `flang run` or `flang io` did not run the program: something in it is not proved. Exit code `3` | prove the postconditions or run with `--trust` |
+| `FLANG_PROOF` | a declaration or a step of a proof was not read or was not accepted by the kernel | fix the step the message names |
+| `FLANG_PROOF_NO_GOAL` | the theorem proves nothing: there is no postcondition with this name | name the theorem exactly as the postcondition |
+| `FLANG_PROOF_AMBIGUOUS` | the theorem fits two postconditions at once | give the postconditions different names |
+| `FLANG_PROOF_CLAIM_MISMATCH` | the text after `утверждаем` differs from the postcondition | copy the text of the postcondition word for word |
+| `FLANG_PROOF_DUPLICATE` | two theorems prove one postcondition | keep one |
 | `FLANG_PROOF_STEP` | a step has no justification, or there are no steps at all | add `по свойству «…»`, `по примеру «…»` or `по предположению` |
-| `FLANG_PROOF_UNFINISHED` | the proof does not end | add `следовательно доказано` |
-| `FLANG_PROOF_UNKNOWN_VAR` | the claim uses an undeclared name | declare it with `дано` |
-| `FLANG_PROOF_VAR_TYPE` | a theorem variable has a different type than the parameter | make `дано` match the function signature |
-| `FLANG_PROOF_INDUCTION_TYPE` | induction over this type is not possible | induction goes over a type with variants or over `неотрицательное` |
-| `FLANG_PROOF_INDUCTION_CASES` | not every case of the induction is covered | add the missing `случай` |
-| `FLANG_PROOF_INDUCTION_BRANCH` | a case does not reach the goal | justify that case |
+| `FLANG_PROOF_UNFINISHED` | the proof is not finished | add `следовательно доказано` |
+| `FLANG_PROOF_UNKNOWN_VAR` | the statement has an undeclared name | declare it with `дано` |
+| `FLANG_PROOF_VAR_TYPE` | the type of a theorem variable differs from the type of the parameter | make `дано` agree with the function header |
+| `FLANG_PROOF_INDUCTION_TYPE` | induction over this type is not possible | do induction over a type with variants or over `неотрицательное` |
+| `FLANG_PROOF_INDUCTION_CASES` | not all cases of the induction are covered | add the missing `случай` |
+| `FLANG_PROOF_INDUCTION_BRANCH` | a case does not reach the goal | justify this case |
 | `FLANG_PROOF_INDUCTION_STEP` | the induction step does not reach the hypothesis | add `по предположению` and make both sides match exactly |
-| `FLANG_PROOF_INDUCTION_DESCENT` | the induction step is not exactly one down | make the step exactly one down |
-| `FLANG_INITIAL_FAILURE` | no induction rule could be built for the type | check that the type is declared with variants |
-| `FLANG_UNCOVERED_FAILURE` | an error case is not handled by the pattern match | add a case for the error |
+| `FLANG_PROOF_INDUCTION_DESCENT` | the induction step goes down by something other than exactly one | go down by exactly one |
+| `FLANG_INITIAL_FAILURE` | no induction rule was built for the type | check that the type is declared with variants |
+| `FLANG_UNCOVERED_FAILURE` | an error case is not handled in a `разбор` | add a case for the error |
 
 ```flang refused insert docs/examples/diagnostics/no-steps.flang
 модуль «Probe»
@@ -445,7 +415,9 @@ $ echo $?
 1
 ```
 
-A requirement is checked on entry. A function with `требует`:
+### Precondition
+
+`requires.flang`:
 
 ```flang
 модуль «Требование»
@@ -457,6 +429,8 @@ A requirement is checked on entry. A function with `требует`:
   а
 ```
 
+An argument that does not satisfy the precondition is rejected at run time:
+
 ```bash
 $ flang run requires.flang --function 'Тот же' --args '{"а":-7}'
 доказано: утверждений 0
@@ -465,21 +439,23 @@ $ echo $?
 1
 ```
 
-An example with such an input is already refused by `flang check`:
+A test with such an input is rejected by `flang check` already:
 
-```
+```text
 FLANG_EXAMPLE: пример «минус семь» функции «Тот же»: FLANG_PRECONDITION: не выполнено требование «вход неотрицателен» функции «Тот же»
 ```
 
-And the call `«Тот же» от б` from a function that knows nothing about `б` is
+A call `«Тот же» от б` from a function where nothing is known about `б` gives
 `FLANG_PRECONDITION_CALL`:
 
-```
+```text
 FLANG_PRECONDITION_CALL в файле call.flang, строка 12, столбец 3: вызов «Тот же» в функции «Проба» не снимает предусловие «вход неотрицателен»: …
 ```
 
-A guarantee the prover could not prove is checked at run time. `flang run`
-refuses unproved programs, so `--trust` is needed to see it:
+### A postcondition violated at run time
+
+A postcondition the kernel did not prove is checked at run time. Running a
+program that is not proved needs `--trust`:
 
 ```text insert output: run docs/examples/diagnostics/property.flang --function "Половина" --args '{"н":0}' --trust
 $ flang run docs/examples/diagnostics/property.flang --function "Половина" --args '{"н":0}' --trust
@@ -489,76 +465,156 @@ $ echo $?
 1
 ```
 
+### FLANG_BOUND_ON_NAN: the type `число` contains NaN
+
+The postcondition looks true, and the kernel answers with a counterexample:
+
+```flang refused insert docs/examples/diagnostics/nan.flang
+модуль «Probe»
+
+тотальная функция «Прибавить один»
+  принимает н: число
+  возвращает число
+  обеспечивает «результат больше довода» результат больше н
+  н плюс 1
+```
+
+```text insert output: check docs/examples/diagnostics/nan.flang
+$ flang check docs/examples/diagnostics/nan.flang
+модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
+FLANG_BOUND_ON_NAN в файле docs/examples/diagnostics/nan.flang, строка 6, столбец 3: постусловие «результат больше довода» функции «Прибавить один» ЛОЖНО, и контрпример назван: «н» объявлен типом «число», а «не число» живёт в этом типе и стоит ВНЕ ПОРЯДКА — оно не больше и не меньше ничего, включая самоё себя. Тело собрано только из арифметики над «н», а всякая арифметическая операция «не число» переносит, значит результат есть «не число», и сравнение с ним ложно… Полный текст: тот же вызов с ключом --explain.
+docs/examples/diagnostics/nan.flang: не проверено — замечаний 1
+$ echo $?
+1
+```
+
+The type `число` is a floating-point number, and it contains NaN ("not a
+number"). Any arithmetic on NaN gives NaN, and any comparison with NaN is false.
+So for NaN the postcondition does not hold. Three ways to fix it:
+
+| Way | What to write | Who checks |
+|---|---|---|
+| narrow the argument type | `принимает н: неотрицательное` or `целое` | nobody: NaN is not in the type |
+| add a precondition | `требует «вход есть число» (н минус н) равен 0` | the calling function |
+| exclude NaN in the postcondition itself | `обеспечивает «…» не ((н минус н) равен 0) или (результат больше н)` | nobody |
+
+`(н минус н) равен 0` is false only when `н` is NaN.
+
 ### Laws of declared structures
 
-These laws are CHECKED on a finite set of values you provide, not proved. An
-error means a violation was found, so there is always a counterexample.
+These laws are not proved; they are checked on a finite set of values that you
+give. An error means a violation was found; there is always a counterexample.
 
-| Code | Which law is broken |
+| Code | Which law is violated |
 |---|---|
 | `FLANG_EQUALITY_NOT_REFLEXIVE` | the declared equality is not reflexive |
-| `FLANG_EQUALITY_NOT_SYMMETRIC` | not symmetric |
-| `FLANG_EQUALITY_NOT_TRANSITIVE` | not transitive |
-| `FLANG_EQUALITY_NOT_CONGRUENT` | composition does not respect the equality |
+| `FLANG_EQUALITY_NOT_SYMMETRIC` | the equality is not symmetric |
+| `FLANG_EQUALITY_NOT_TRANSITIVE` | the equality is not transitive |
+| `FLANG_EQUALITY_NOT_CONGRUENT` | composition does not preserve equality |
 | `FLANG_ORDER_NOT_REFLEXIVE` | the order is not reflexive |
-| `FLANG_ORDER_NOT_ANTISYMMETRIC` | not antisymmetric |
-| `FLANG_ORDER_NOT_TRANSITIVE` | not transitive |
+| `FLANG_ORDER_NOT_ANTISYMMETRIC` | the order is not antisymmetric |
+| `FLANG_ORDER_NOT_TRANSITIVE` | the order is not transitive |
 | `FLANG_CATEGORY_NOT_CLOSED` | the category is not closed under composition |
-| `FLANG_CATEGORY_NO_IDENTITY` | an object has no identity |
+| `FLANG_CATEGORY_NO_IDENTITY` | an object has no identity morphism |
 | `FLANG_CATEGORY_NOT_ASSOC` | composition is not associative |
 | `FLANG_COMPOSE_MISMATCH` | the ends of a composition do not meet |
-| `FLANG_MORPHISM_SHAPE` | the morphism is declared wrong |
-| `FLANG_FUNCTOR_SQUARE` | the functor square does not commute |
-| `FLANG_FUNCTOR_OBJECT_MISSING` | an arrow is mapped, but one of its ends has no image |
-| `FLANG_TRANSFORM_NOT_NATURAL` | the naturality square does not commute |
+| `FLANG_MORPHISM_SHAPE` | a morphism is declared wrongly |
+| `FLANG_FUNCTOR_SQUARE` | a functor square does not commute |
+| `FLANG_FUNCTOR_OBJECT_MISSING` | an arrow is mapped, but its end has no image |
+| `FLANG_TRANSFORM_NOT_NATURAL` | a naturality square does not commute |
 | `FLANG_BIFUNCTOR_OBJECT_TWICE` | the bifunctor maps one pair of objects twice |
 | `FLANG_BIFUNCTOR_OBJECT_MISSING` | a pair of arrows is mapped, but the pair of their ends has no image |
-| `FLANG_BIFUNCTOR_ARROW_MISMATCH` | the image of a pair of arrows is undeclared or goes between the wrong objects |
+| `FLANG_BIFUNCTOR_ARROW_MISMATCH` | the image of a pair of arrows is not declared or does not go between the images of the ends |
 | `FLANG_BIFUNCTOR_IDENTITY` | a pair of identities is mapped to an arrow that is not an identity |
-| `FLANG_BIFUNCTOR_COMPOSITION` | a pair of composites is mapped to an arrow that is not the composite of the images |
+| `FLANG_BIFUNCTOR_COMPOSITION` | a pair of compositions is not mapped to the composition of the images of the parts |
 | `FLANG_ISO_NOT_INVERSE` | the two arrows are not inverse to each other |
-| `FLANG_ISO_MISMATCH` | an arrow of the isomorphism is undeclared or does not go between its two objects |
+| `FLANG_ISO_MISMATCH` | an arrow of the isomorphism is not declared or does not go between its objects |
 | `FLANG_ISO_IDENTITY_MISSING` | an object of the isomorphism has no declared identity |
-| `FLANG_EMBED_SHAPE` | the embedding is declared wrong |
-| `FLANG_EMBED_NOT_INJECTIVE` | the embedding maps different values to the same one |
+| `FLANG_EMBED_SHAPE` | an embedding is declared wrongly |
+| `FLANG_EMBED_NOT_INJECTIVE` | the embedding maps different values to one |
 | `FLANG_MONOID` | the monoid declaration is incomplete |
 | `FLANG_MONOID_ASSOC` | the monoid operation is not associative |
 | `FLANG_MONOID_IDENTITY` | the identity element is not an identity |
-| `FLANG_GROUP_INVERSE` | the inverse is not an inverse |
+| `FLANG_GROUP_INVERSE` | the inverse element is not an inverse |
 | `FLANG_MONAD` | the monad declaration is incomplete |
 | `FLANG_MONAD_ASSOC` | bind is not associative |
-| `FLANG_MONAD_LEFT_UNIT` | the left unit law fails |
-| `FLANG_MONAD_RIGHT_UNIT` | the right unit law fails |
+| `FLANG_MONAD_LEFT_UNIT` | the left unit law is violated |
+| `FLANG_MONAD_RIGHT_UNIT` | the right unit law is violated |
 | `FLANG_NOT_COMMUTATIVE` | the declared commutativity does not hold |
 | `FLANG_NOT_DISTRIBUTIVE` | distributivity does not hold |
 | `FLANG_NOT_IDEMPOTENT` | idempotence does not hold |
 | `FLANG_NOT_MONOTONE` | monotonicity does not hold |
-| `FLANG_MEET_NAME_TAKEN` | the set name is already taken |
-| `FLANG_MEET_NO_UNIVERSE` | the declared sets have no common carrier |
+| `FLANG_MEET_NAME_TAKEN` | the name of the set is already taken |
+| `FLANG_MEET_NO_UNIVERSE` | the declared sets have no common enclosing set |
 | `FLANG_MEET_SAME_SIDE` | a set is intersected with itself |
-| `FLANG_MEET_TWICE` | the same pair is declared twice |
+| `FLANG_MEET_TWICE` | one pair is declared twice |
+
+Errors in the declarations of categories, transformations and properties
+themselves:
+
+| Code | What it means |
+|---|---|
+| `FLANG_CATEGORY_ARROW_TWICE` | an arrow of the category is named twice |
+| `FLANG_CATEGORY_UNKNOWN_ARROW` | an arrow is named that is not declared |
+| `FLANG_CATEGORY_EQUALITY_SHAPE` | the equality of an object is not a function of two arguments that returns `признак` |
+| `FLANG_CATEGORY_EQUALITY_TWICE` | the equality of one object is declared twice |
+| `FLANG_CATEGORY_EQUALITY_OUTSIDE` | an equality is declared for an object that no arrow of the category touches |
+| `FLANG_CATEGORY_NAME` | a declaration without names, or a name that is taken or repeated |
+| `FLANG_CATEGORY_FORM` | a line of a proof about arrows is written wrongly |
+| `FLANG_CATEGORY_TYPE` | the goal of a proof about arrows is not valid; the message names the reason |
+| `FLANG_CATEGORY_STEP` | a step of the chain of equalities was not accepted |
+| `FLANG_CATEGORY_GOAL` | the chain of equalities did not reach the right-hand side of the goal |
+| `FLANG_TRANSFORM_SHAPE` | a functor of the natural transformation is not declared, or its two functors do not go between the same categories |
+| `FLANG_TRANSFORM_COMPONENT` | an object has more than one component; a functor does not map the object of a component; the arrow of a component is not declared |
+| `FLANG_TRANSFORM_NOT_TOTAL` | an object has no component of the transformation |
+| `FLANG_UNKNOWN_PROPERTY` | a property with an unknown name is declared; the message lists the known ones |
+| `FLANG_PROPERTY_NOT_JUDGED` | a declared property was not checked; the message names the reason. Give examples or remove the declaration |
 
 ## Plans and input/output
 
-Errors from `flang io`. A plan returns a command as data, and the runtime
-executes it; `FLANG_IO_*` codes are the runtime's refusals, which the plan
-receives as a response.
+Errors of `flang io`. A plan returns an effect — a command for the host — as
+data, and the host carries it out. The host returns `FLANG_IO_*` codes to the
+plan in answer to an effect.
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_PLAN` | the plan is declared wrong | check the `план` declaration |
-| `FLANG_UNKNOWN_PLAN` | the file has no plan with that name | name an existing one: `--plan 'Имя'`, without guillemets |
-| `FLANG_PLAN_UNSUPPORTED` | the target language cannot generate plans | generate for another target, or run with `flang io` |
-| `FLANG_IO_DENIED` | the permission was taken away by a flag (`--no-read`, `--no-write`, `--no-net` and the others) | remove the flag |
-| `FLANG_IO_NO_HOST` | there is no runtime to execute the command | run with `flang io`, not by computing a function |
-| `FLANG_IO_NOT_TEXT` | a text read found bytes that are not text | read bytes instead |
-| `FLANG_IO_TIMEOUT` | a started process was silent longer than `--timeout` | raise `--timeout` |
-| `FLANG_IO_NO_SCREEN` | a screen command was called without a terminal (piped output, CI) | run in a terminal |
-| `FLANG_IO_PLACE` | the screen was given a place that does not exist; there is one place, «экран» | name «экран» |
-| `FLANG_IO_TLS_CERT` | the host's certificate failed the check: chain, validity period, name or signature | check the address; your own roots — `--trust-roots <PEM file>` |
-| `FLANG_IO_TLS` | any other TLS failure | retry; check that the host speaks TLS 1.3 |
+| `FLANG_PLAN` | the plan is declared wrongly | check the `план` declaration |
+| `FLANG_UNKNOWN_PLAN` | the file has no plan with this name | name an existing one: `--plan 'Name'`, without guillemets |
+| `FLANG_PLAN_UNSUPPORTED` | code for plans is not generated for this target language | choose another target language or run with `flang io` |
+| `FLANG_IO` | the plan returned something that is not an effect, a step of the plan returned something that is not a continuation, or the host answered with something that is not a response | fix the type of the value the step of the plan returns |
+| `FLANG_IO_DENIED` | the permission was taken away by a flag (`--no-read`, `--no-write`, `--no-net` and others) | remove the flag |
+| `FLANG_IO_NO_HOST` | there is nothing to carry out the effect | run with `flang io`, not by evaluating a function |
+| `FLANG_IO_UNKNOWN` | the host does not know this effect | check the name of the effect |
+| `FLANG_IO_NOT_WIRED` | the effect is known, but this host does not carry it out | run the plan with `flang io` |
+| `FLANG_IO_ORDER` | the host expected a different effect: for example, the contents of a file instead of a write confirmation | fix the order of the steps of the plan |
+| `FLANG_IO_LIMIT` | the plan used up the limit on the number of effects | raise `--max-orders` |
+| `FLANG_IO_PATH` | the effect needs a non-empty path | pass a path |
+| `FLANG_IO_READ` | the file was not read | check the path and permissions |
+| `FLANG_IO_WRITE` | the write failed, for example the path is a directory | check the path and permissions |
+| `FLANG_IO_LIST` | the directory was not opened | check the path |
+| `FLANG_IO_REMOVE` | the file was not removed | check the path and permissions |
+| `FLANG_IO_TEMPDIR` | the temporary directory was not created | check `FLANG_TMP` and disk space |
+| `FLANG_IO_NOT_TEXT` | reading text met bytes that are not text | read as bytes |
+| `FLANG_IO_OCTETS` | the effect needs a list of bytes, but got another value or a number outside 0…255 | pass a list of bytes |
+| `FLANG_IO_ENV` | the effect that reads an environment variable has an empty name | pass the name of the variable |
+| `FLANG_IO_ENTROPY` | random bytes were requested in a run with `--seed`, or their count is outside 0…65536 | remove `--seed` or fix the count |
+| `FLANG_IO_SPAWN` | the process was not started | check the program name |
+| `FLANG_IO_TIMEOUT` | the started process printed nothing for longer than `--timeout` | raise `--timeout` |
+| `FLANG_IO_FAILED` | the plan ended with an error and named no code of its own | read the message text |
+| `FLANG_IO_NOT_CHECKED` | the plan ended with the outcome "not checked" and named no code of its own: there was nothing to check with. Exit code `3` | remove the cause named in the message and repeat |
+| `FLANG_IO_NO_SCREEN` | a screen effect was called without a terminal (output to a pipe, CI) | run in a terminal |
+| `FLANG_IO_PLACE` | a screen place is named that does not exist; there is one place, «экран» | name «экран» |
+| `FLANG_IO_NET` | a network effect was not carried out: an empty address, no connection, or the host cannot use the network | check the address and the network; run with `flang io` |
+| `FLANG_IO_NO_TLS` | the compiler was built without a TLS client, so an `https` address cannot be opened | take a build with the TLS client |
+| `FLANG_IO_TLS_CERT` | the certificate of the host failed the check: chain, validity period, name or signature | check the address; your own root certificates — `--trust-roots <PEM file>` |
+| `FLANG_IO_TLS` | another TLS failure | retry; check that the host supports TLS 1.3 |
+| `FLANG_TLS_CHAIN`, `FLANG_TLS_EXPIRED`, `FLANG_TLS_NAME`, `FLANG_TLS_SIGNATURE` | the cause inside `FLANG_IO_TLS_CERT`: certificate chain, validity period, host name, signature | the same as for `FLANG_IO_TLS_CERT` |
+| `FLANG_TLS_ENGINE` | the TLS client answered with something the host did not expect | report it: this is a fault of the tool |
 | `FLANG_LOCK` | the lock file is damaged or its checksum does not match | rebuild it with `flang lock` |
-| `FLANG_PACKAGE` | the package is damaged or has no `flang.package` | rebuild it with `flang package` |
+| `FLANG_PACKAGE` | the package is damaged or there is no `flang.package` next to it | rebuild it with `flang package` |
+| `FLANG_PRINT_REFUSED` | the code generation plan did not generate the files; the message names the reason | remove the cause named in the message |
+| `FLANG_PRINT_DIAGNOSTICS` | the code generation plan found errors in the source files; they are listed in the message | fix the listed errors |
+| `FLANG_EMPTY_ORDER` | the code generation plan was given no files | pass the files |
 
 Permissions are taken away one at a time; by default everything is allowed:
 
@@ -570,31 +626,34 @@ flang io план.flang --plan 'Разбор' --no-net --in-dir
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_LINK_FETCH` | the body behind the link was not received, or the scheme is neither `https://` nor `file://` | check the link |
-| `FLANG_LINK_OFFLINE` | the network is closed by `FLANG_OFFLINE`, and neither the lock nor the cache knows the link | build with the network or bring `flang.lock` |
-| `FLANG_LINK_CHANGED` | the body in the lock or the cache does not match the pinned fingerprint | restore the lock from git; details on the [packages page](packages.html#link-refusal-codes) |
+| `FLANG_LINK_FETCH` | the file at the link was not fetched, or the scheme of the link is neither `https://` nor `file://` | check the link |
+| `FLANG_LINK_OFFLINE` | the network is closed by the `FLANG_OFFLINE` variable, and the link is neither in the lock file nor in the cache | build with the network or bring a `flang.lock` |
+| `FLANG_LINK_CHANGED` | the file in the lock file or the cache does not match the recorded checksum | restore the lock file from git; details on the [packages page](packages.html#link-errors) |
 
 ## Processes
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_PROCESS` | the process is declared wrong | check the declaration |
-| `FLANG_PROCESS_ACCEPTS` | a process received a message it does not accept | add the message kind to `принимает` |
-| `FLANG_PROCESS_LIMIT` | the limit on the number of processes was hit | raise the limit or start fewer |
-| `FLANG_MAILBOX_FULL` | the mailbox is full: the reader is behind | read more often or slow the sender down |
-| `FLANG_LINK_DOWN` | the link to a node or a process is broken | handle the break in the supervisor |
-| `FLANG_HOTSWAP_REFUSED` | a hot code reload was refused | make the new code compatible with the old declarations |
+| `FLANG_PROCESS` | the process is declared wrongly | check the declaration |
+| `FLANG_UNKNOWN_PROCESS` | a process names a handler or an initial function that the program does not have | fix the name |
+| `FLANG_HANDLER_NOT_TOTAL` | the handler of a process is not declared `тотальная`, and the process names no step allowance | declare the handler `тотальная` or name a step allowance |
+| `FLANG_PROCESS_ACCEPTS` | the process received a message it does not accept | add the kind of message to `принимает` |
+| `FLANG_PROCESS_LIMIT` | the limit on the number of processes was reached | raise the limit or start fewer |
+| `FLANG_MAILBOX_FULL` | the message queue of the process is full: the receiver falls behind | read more often or slow the sender down |
+| `FLANG_LINK_DOWN` | the link to a node or process broke | handle the break in the supervisor |
+| `FLANG_HOTSWAP_REFUSED` | replacing the code without stopping was rejected | make the new code compatible with the previous declarations |
 
 ## Command line and internal errors
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_CLI` | bad call: unknown flag or missing argument | `flang <command> --help` |
-| `FLANG_NEW` | `flang new` did not create the package: the directory exists or the name is not allowed | another name, or `--force` |
-| `FLANG_INTERNAL` | the compiler itself failed | report it: this is a bug in the tool, not in your program |
-| `FLANG_SELF_REPL_UNSUPPORTED` | the shell does not accept this construct, `использует` for example | put the code in a file and run `flang check` |
+| `FLANG_CLI` | the command was called wrongly: unknown flag or missing argument | `flang <command> --help` |
+| `FLANG_NEW` | `flang new` did not create the package: the directory exists or the name is not allowed | another name or `--force` |
+| `FLANG_INTERNAL` | an error in the compiler itself | report it: this is a fault of the tool, not of your program |
+| `FLANG_UNKNOWN` | a generated program got an error without a code | report it: this is a fault of the tool |
+| `FLANG_SELF_REPL_UNSUPPORTED` | the interactive shell does not accept this construct, for example `использует` | put the code in a file and run `flang check` |
 | `FLANG_FACTCHECK_NO_ANSWER` | `flang facts` got no value for a call | add the value to the facts |
-| `FLANG_FREESTANDING_UNSUPPORTED` | `emit --freestanding`: a function cannot be translated to C without libc — it uses strings, lists, fractional numbers or recursion | rewrite the function over the words `u8`…`u64`, records and sum types; see [C without libc](c-without-libc.html) |
+| `FLANG_FREESTANDING_UNSUPPORTED` | `emit --freestanding`: the function cannot be translated to C without libc — it has strings, lists, fractional numbers or recursion | rewrite the function over the integers `u8`…`u64`, records and types with variants; details — [C without libc](c-without-libc.html) |
 
 ```text insert output: check --неткого
 $ flang check --неткого
@@ -603,20 +662,40 @@ $ echo $?
 2
 ```
 
-The exit code is `2`.
+## Environment variables with the same prefix
+
+These names are settings, not errors. They get into the full table below
+because of the `FLANG_` prefix. The main ones are described in the
+[Command reference](cli.html#environment-variables).
+
+| Variables | What they concern |
+|---|---|
+| `FLANG_JOBS`, `FLANG_THREADS` | the number of processes `check` uses for independent proofs; the number of threads for parallel evaluation |
+| `FLANG_TMP` | the directory for temporary files |
+| `FLANG_LANG`, `FLANG_MESSAGE_DIR` | the language of messages and the directory with their texts |
+| `FLANG_MODULE_DIR`, `FLANG_MODULE_ROOT` | where to look for modules; the directory above which the search does not go |
+| `FLANG_RUNTIME_DIR`, `FLANG_FSPEC_TEMPLATE_DIR` | runtime sources for `emit`; templates for `flang new` |
+| `FLANG_UNPROVEN` | what `run` and `io` do with a program that is not proved: `refuse`, `warn`, `allow` |
+| `FLANG_CHECKER`, `FLANG_PROOF_CHECKER` | the path to the independent checker program |
+| `FLANG_OFFLINE` | forbids the network when importing by a link |
+| `FLANG_LISTEN_ADDRESS` | the address on which a program accepts connections; `127.0.0.1` by default |
+| `FLANG_HISTORY` | the history file of the interactive shell; `0` or `no` turns recording off |
+| `FLANG_BIN` | the path to `flang` itself; the compiler sets it for the processes it starts |
+| `FLANG_PROOF_CACHE`, `FLANG_PROOF_CACHE_AUDIT`, `FLANG_PROOF_CACHE_KEY`, `FLANG_PROOF_CACHE_RECHECK`, `FLANG_PROOF_CACHE_STATS` | the [proof cache](verdict-cache.html) |
+| `FLANG_MEMO`, `FLANG_MEMO_AUDIT`, `FLANG_MEMO_BYTES`, `FLANG_MEMO_STATS` | remembering results of the evaluator: switching on, cross-checking, memory limit, statistics |
+| `FLANG_TICKS`, `FLANG_TICKS_OUT`, `FLANG_TIME_OUT`, `FLANG_WATCH`, `FLANG_WATCH_TICK`, `FLANG_PULSE`, `FLANG_PULSE_TICK`, `FLANG_KERNEL_STAGES` | measuring steps and time while developing the compiler |
+
+`FLANG_STEPS` occurs only in the compiler's own tests.
 
 ## Every code of the compiler
 
-The table is collected from the sources of the compiler and its runtime: it
-has every code they raise. A dash in the third column means the message text is
-put together where it is raised. The table also picks up the names of
-environment variables (`FLANG_JOBS`, `FLANG_TMP` and others): they start with
-the same prefix.
+The table is collected from the sources of the compiler and the runtime: it has
+every code they report. A dash in the third column means the message text is
+put together at the place of the error.
 
-A `FLANG_*` code is part of the contract with whoever reads the compiler's
-output from outside: an editor, CI, a course. A code does not appear or vanish
-silently: each one is recorded in `flang/proof/tables/diagnostic-codes.tsv`
-with the release it appeared in and a status — stable, new or removed.
+A `FLANG_*` code is part of the contract with programs that read the compiler's
+output: an editor, CI, a course. For each code the release it appeared in and a
+status are recorded: stable, new or removed.
 
 <!-- insert codes -->
 | Code | Where in the compiler | Message |
@@ -827,5 +906,5 @@ with the release it appeared in and a status — stable, new or removed.
 | `FLANG_WATCH_TICK` | `flang_runtime.c` | — |
 <!-- end insert -->
 
-Next: [The prover refused: whose mistake is it](proof-refused.html) — how to
-read a refused proof, and when the mistake is not yours.
+Next: [When it is not proved](proof-refused.html) — how to read a rejected
+proof, and when the mistake is not yours.

@@ -1,48 +1,54 @@
 # Command reference
 
-For each `flang` command: when to run it, how to call it, its flags, what it
-prints and which exit code it returns. The binary itself answers
-`flang --help` and `flang <command> --help`; that text is at the
-[end of the page](#the-whole-help-of-the-binary).
+Which commands `flang` has, which flags they take, what they print and which
+exit code they return. The text the program itself prints for `--help` is at
+the [end of the page](#the-full-help-text).
 
 ## Cheat sheet
 
-| Command | When to run it | Typical call |
+| Command | What it does | Typical call |
 | --- | --- | --- |
-| `check` | after every change: parsing, types, termination, the prover, unit tests | `flang check привет.flang` |
-| `test` | to run only the unit tests (`пример`) | `flang test привет.flang` |
-| `run` | to compute one function and print the value | `flang run привет.flang --function «Удвоить» --args '{"н":21}'` |
-| `emit` | to generate code in one of the {{цели.поАнглийски}} target languages | `flang emit привет.flang --target js --out out` |
-| `ast` | to see the parsed program as a JSON tree | `flang ast привет.flang --pretty` |
-| `tokens` | to see what the lexer made of each word | `flang tokens привет.flang` |
-| `lint` | to keep lines short and conditionals shallow, against the limits in `.flangrc` | `flang lint scripts/` |
-| `facts` | to check claims against data in a JSON file | `flang facts привет.flang --facts факты.json --claims '["…"]'` |
-| `io` | to run a program that reads files, starts processes or uses the network | `flang io план.flang --pretty` |
-| `lock` | to write a lock file: the sources of every imported module in one JSON | `flang lock привет.flang > flang.lock` |
-| `package` | to build a package: a lock plus a name, a version and the list of what is proved | `flang package привет.flang > привет.flang-package` |
-| `new` | to start a new package | `flang new проба` |
-| `run-script` | to run a short project command from `.flangrc` | `flang run-script site:build` |
-| `repl` | to try expressions interactively | `flang repl привет.flang` |
-| `lsp` | started by your editor: the language server | `flang lsp --stdio` |
+| [`check`](#check) | checks a program: parsing, types, termination, proofs, examples | `flang check привет.flang` |
+| [`test`](#test) | runs only the examples (`пример`) | `flang test привет.flang` |
+| [`run`](#run) | computes one function and prints the value | `flang run привет.flang Удвоить 21` |
+| [`emit`](#emit) | generates code in one of the {{цели.поАнглийски}} target languages | `flang emit привет.flang --target js --out out` |
+| [`ast`](#ast) | prints the parsed program as a JSON tree | `flang ast привет.flang --pretty` |
+| [`tokens`](#tokens) | shows what the lexer made of each word | `flang tokens привет.flang` |
+| [`lint`](#lint) | compares line length and conditional depth with the limits in `.flangrc` | `flang lint scripts/` |
+| [`facts`](#facts) | checks claims against data in a JSON file | `flang facts привет.flang --facts факты.json --claims '["…"]'` |
+| [`io`](#io) | runs a program that works with files, processes, the network or the terminal | `flang io план.flang --pretty` |
+| [`lock`](#lock) | prints a lock file: the sources of every imported module in one JSON | `flang lock привет.flang > flang.lock` |
+| [`package`](#package) | builds a package: a lock file plus a name, a version and the list of what is proved | `flang package привет.flang > привет.flang-package` |
+| [`new`](#new) | creates the directory of a new package | `flang new проба` |
+| [`run-script`](#run-script) | runs a short project command from `.flangrc` | `flang run-script site:build` |
+| [`repl`](#repl) | the interactive shell | `flang repl привет.flang` |
+| [`lsp`](#lsp) | the language server for an editor | `flang lsp --stdio` |
 
-Also: `flang --help`, `flang --version`, `flang <command> --help`;
-`flang --machine [<file>]` prints how fast this machine is (evaluation steps per
-second); `flang --mcp-mode` is the server for an AI assistant over standard
-input and output (`flang --mcp-mode --help` shows how to register it).
+Calls without a command:
 
-Three flags work with every command and limit the binary itself for this one
-run:
+| Call | What it does |
+| --- | --- |
+| `flang` | in a terminal, the same shell as `flang repl` |
+| `flang --help` | the list of commands |
+| `flang <command> --help` | every flag of a command |
+| `flang --version` | the version |
+| `flang --machine [<file>]` | facts about the machine: the number of cores and the evaluation speed |
+| `flang --mcp-mode` | a server for an AI assistant over standard input and output; `flang --mcp-mode --help` explains how to register it |
+
+Three flags work with every command. They limit the compiler itself for this
+one run:
 
 | Flag | What it sets |
 | --- | --- |
-| `--depth-limit N` (`--предел-глубины`) | the call-depth limit |
-| `--step-limit N` (`--предел-шагов`) | the step limit; running out gives `FLANG_RECURSION_LIMIT` with the number |
-| `--memory-limit N` (`--предел-памяти`) | the memory limit, in bytes or with K, M, G, T; `0` means none. `check`, `test` and `run` default to three quarters of the machine's memory. At the limit the run stops with exit code `5` and names the function and the step count |
+| `--depth-limit N` (`--предел-глубины`) | the call depth limit |
+| `--step-limit N` (`--предел-шагов`) | the step limit; when it runs out, the error is `FLANG_RECURSION_LIMIT`, exit `1` |
+| `--memory-limit N` (`--предел-памяти`) | the memory limit in bytes or with a letter K, M, G, T; `0` means no limit. For `check`, `test` and `run` the default is three quarters of the machine's memory. At the limit the run stops with exit `5` and names the function and the step count |
 
-Long runs print a progress line `шагов N из M …` (steps done out of the limit)
-to the error stream.
+A long run prints a progress line `шагов N из M …` (steps N of M) to the error
+stream.
 
-The examples below use this file, `docs/examples/cli/double.flang`:
+Most examples below use the file `docs/examples/cli/double.flang` from the
+repository. `привет.flang` is a copy of it under a short name.
 
 ```flang insert docs/examples/cli/double.flang
 module «Hello»
@@ -56,75 +62,79 @@ total function «Удвоить»
   н plus н
 ```
 
+The compiler prints its messages in Russian unless `FLANG_LANG` says otherwise;
+the outputs below are shown as printed and explained under each block.
+
 ## Exit codes
 
-The codes mean the same thing in every command.
-
-| Code | Meaning |
+| Code | What it means |
 | --- | --- |
-| `0` | done, nothing to report |
-| `1` | the program did not pass the check; for `facts` and `io`, the program itself answered "no" |
-| `2` | bad call: unknown flag, wrong value, no such file. For `check`, also a program with processes that is checked only in part |
-| `3` | done, but not everything is checked, and the output names what is not. Also: `run` and `io` refuse a program whose guarantees are not proved |
-| `4` | part of the checks did not run at all (`check --fast`) |
-| `5` | the run stopped at the memory limit |
+| `0` | done, no errors |
+| `1` | the program did not pass the check. For `test`, an example failed; for `facts`, a claim was refuted; for `io`, the plan itself ended with an error |
+| `2` | a call error: unknown flag, wrong value, no such file. For `check`, also a program with processes that was not checked completely |
+| `3` | done, but not everything was checked or proved; the output names what. With the same code `run` and `io` refuse to start a program with unproved postconditions |
+| `4` | some checks did not run (`check --fast`) |
+| `5` | the run was stopped at the memory limit |
 
-In a build script, treat `1` and `3` differently: `1` means the work was not
-done, `3` means it was done but cannot be vouched for in full.
+`run-script` returns the exit code of the command it started.
+
+In a build script, tell `1` from `3`: with `1` the work is not done; with `3` it
+is done, but not everything is proved.
 
 ## The input file: four extensions
 
-A program file can end in `.flang`, `.fp`, `.фп` or `.фланг`; all four are
-equal. `.flang` is the main one; `.fp` saves a keyboard switch; `.фп` and
-`.фланг` let a Russian file name stay in one alphabet. The commands take a file
-by its path, so any other name works too.
+| Extension | Why |
+| --- | --- |
+| `.flang` | the main one |
+| `.fp` | short, no keyboard layout switch |
+| `.фп`, `.фланг` | a file name entirely in one alphabet |
 
-`flang test` decides between a file and a set of files by the argument, see
-[test](#test). A file with any of the four extensions is taken as one file:
+All four are equal. Commands take the file by path, so `check`, `run` and the
+others accept any other name too. The exception is `flang test`: it treats an
+argument without one of the four extensions as a directory or a pattern, see
+[test](#test).
 
 ```bash
 $ flang test привет.фп
 привет.фп: примеров 1, прошло 1, не прошло 0
 ```
 
+The line reads: 1 example, 1 passed, 0 failed.
+
 ## check
 
-Checks the program: parsing, name resolution, types, termination, the prover
-and the unit tests. Run it after every change.
+Checks a program: parsing, names, types, termination, proofs of postconditions
+and examples. Run it after every change.
 
 ```bash
-flang check <файл.flang> [--proof [--json] [--strict] [--record <файл>]]
-                          [--fast] [--step-limit N] [--depth-limit N]
+flang check <file.flang> [--proof [--json] [--strict] [--independent] [--record <file>]]
+                          [--fast] [--explain] [--step-limit N] [--depth-limit N]
 ```
-
-Every flag also has a Cyrillic spelling, given in brackets.
 
 | Flag | What it does |
 | --- | --- |
-| `--proof` | prints the proof report: for each function, what proves its termination; for each postcondition, whether it is proved, checked only on examples, or not proved. A postcondition with neither a proof nor examples gives exit code `3` |
-| `--json` | with `--proof`: the same report as JSON |
-| `--strict` (`--строго`) | with `--proof`: exit code `0` only when every guarantee is proved. For CI. See below. Without `--proof`: exit code `3` when something is not proved or only tested and nothing is false; plain `check` gives `0` there. Not allowed together with `--fast` |
-| `--record <file>` (`--записать`) | with `--proof`: write the proof itself to a file, so that the independent checker `flang/proof/checker/checker.c` can re-check it |
-| `--record-version 2` | with `--record`: write version 2 of the record — keys instead of Russian frame words, formulas in signs ([The proof record](record-format.html)); without the key, version 1. Since 0.9.0 |
-| `--fast` (`--быстро`) | only names, types, exhaustiveness of pattern matching and termination. The prover and the unit tests do not run, the output says so, and the exit code is `4`. Not allowed together with `--proof` |
-| `--step-limit N` (`--предел-шагов`) | raise the step limit for this run. Needed for `--proof --json` on very large files. `check` has no `--max-steps`: that is a bad call, exit `2` |
-| `--depth-limit N` (`--предел-глубины`) | raise the call-depth limit for this run. Not the same as `--max-depth` of `emit`, which is written into the generated program |
-| `--memory-limit N` (`--предел-памяти`) | memory limit, see above; exit `5` at the limit |
+| `--proof` | prints the proof report: for each function, whether termination is proved; for each postcondition, whether it is proved, only tested or not proved. If not everything is proved, exit `3` |
+| `--json` | with `--proof`: the same report as JSON. Without `--proof` it is a call error, exit `2` |
+| `--strict` (`--строго`) | exit `0` only when every postcondition is proved and there is at least one. For CI. Details [below](#proof-and-strict). Together with `--fast` it is a call error |
+| `--independent` (`--независимо`) | with `--proof`: exit `0` only if the independent check repeated every proof; otherwise exit `3` |
+| `--record <file>` (`--записать`) | with `--proof`: write the proofs themselves to a file. A separate program, `checker`, re-checks it |
+| `--record-version 2` | with `--record`: write the file in the second version of the format, with English keys ([Proof record](record-format.html)); without the flag, the first |
+| `--explain` (`--подробно`) | detailed output. With `--proof`, the full report instead of the short one; for an unproved postcondition, the list of rules the proof kernel tried |
+| `--fast` (`--быстро`) | only names, types, exhaustiveness of `разбор` (match) and termination. Proofs and examples do not run; the output lists what was skipped, exit `4`. Together with `--proof` it is a call error |
+| `--step-limit N` (`--предел-шагов`) | raise the step limit for this run; needed for `--proof --json` on very large files. `check` has no `--max-steps` flag |
+| `--depth-limit N` (`--предел-глубины`) | raise the call depth limit for this run. `emit` has a similar flag, `--max-depth`, but that one writes the limit into the generated program |
+| `--memory-limit N` (`--предел-памяти`) | the memory limit; at the limit, exit `5` |
 
-| Code | Meaning |
+| Code | What it means |
 | --- | --- |
-| `0` | no remarks |
-| `1` | the program did not pass the check; this includes a counterexample found for a postcondition (`FLANG_EXAMPLE`) |
-| `2` | the program has processes, supervision or runs: the binary checks them only in part and names what it did not check. Also a bad call |
-| `3` | with `--strict` and no `--proof`: something is not proved, nothing is false. With `--proof`: a guarantee is not proved — checked only on examples (`сетка N`), declared without a proof, or proved under an unproved premise; with `--strict`, also a file with no guarantees at all |
+| `0` | no errors |
+| `1` | the program did not pass the check. A counterexample found for a postcondition (`FLANG_EXAMPLE`) belongs here too |
+| `2` | the program has processes, supervision or `прогон` (scenario) blocks: they are not checked completely, and the output names what was not checked. Also a call error |
+| `3` | with `--proof` or `--strict`: no errors, but not every postcondition is proved |
 | `4` | with `--fast`: some checks did not run |
-| `5` | the run stopped at the memory limit |
+| `5` | the run was stopped at the memory limit |
 
-With `--proof`, the line before the verdict comes from the independent checker
-— a separate program that re-checks the proof record. `НЕЗАВИСИМО НЕ ПРОВЕРЕНО`
-means the checker was not found or did not get the records of imported
-modules; the exit code does not change. `НЕ СОШЛОСЬ СО СВЕРЩИКОМ` on a file
-without imports is exit code `3`.
+The check passed:
 
 ```text insert output: check docs/examples/cli/double.flang
 $ flang check docs/examples/cli/double.flang
@@ -132,12 +142,13 @@ $ flang check docs/examples/cli/double.flang
 docs/examples/cli/double.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-The first line counts functions and how many of them have proved termination.
-The second says all checks passed: parsing, types, termination, the prover
-(«ядро») and the unit tests.
+The first line counts functions and types. The second counts postconditions by
+three outcomes — proved (`доказано`), only tested (`проверено только на
+тестах`), not proved (`не доказано`); `замечаний нет` means there are no errors.
 
-When a check fails, the output gives the error code, the line and the column.
-Here `docs/examples/cli/bad.flang` declares `returns string` but the body gives a number:
+The check failed. The file `docs/examples/cli/bad.flang` declares
+`returns string`, and the function body gives a number. The output names the
+error code, the line and the column:
 
 ```text insert output: check docs/examples/cli/bad.flang
 $ flang check docs/examples/cli/bad.flang
@@ -148,32 +159,20 @@ $ echo $?
 1
 ```
 
-Every `FLANG_…` code and how to fix it: [Diagnostics reference](diagnostics.html).
+Every `FLANG_…` code and how to fix it is in the
+[Diagnostics reference](diagnostics.html).
 
-```text insert output: check docs/examples/cli/double.flang --fast
-$ flang check docs/examples/cli/double.flang --fast
-модуль «Hello»: функций 1, из них с доказанным завершением 1; типов 0
-ПРОВЕРЕНО: связывание имён и повторы объявлений, типы, исчерпываемость разбора,
-           завершаемость (в том числе взаимная рекурсия по компонентам), процессы, планы.
-НЕ СМОТРЕЛИ НА ЭТОМ ПРОГОНЕ: ядро доказательств — обязательств 0, теорем 0;
-           законы категории на сетке; прогон примеров — примеров 1.
-           И это не «нарушений нет»: про них не сказано ничего — ни хорошего, ни плохого.
-           «Не смотрели» — не то же, что «объявлено, доказательства нет»: второе
-           значит «смотрели и не смогли», а здесь вопроса не задавали вовсе.
-           Спросить всё — та же команда без «--быстро».
-docs/examples/cli/double.flang: часть проверок НЕ ЗАПУСКАЛАСЬ — код возврата 4, а не 0
-$ echo $?
-4
-```
+### `--proof` and `--strict`
 
-### `--proof` and `--strict`: proved, or only checked on examples
+Plain `flang check` counts how many postconditions are proved, but the exit code
+does not depend on it. `--proof` and `--strict` turn an unproved one into exit
+`3`.
 
-`flang check` without flags does not say whether postconditions are proved.
-`--proof` does. Here the postcondition is true, but it has no proof — only
-three examples:
+`чётное.flang` — the postcondition is true, but it has no proof, only three
+examples:
 
 ```flang
-модуль «Чётное на сетке»
+модуль «Чётное»
 
 тотальная функция «Удвоить»
   принимает н: нат
@@ -196,45 +195,61 @@ three examples:
 ```
 
 ```bash
-$ flang check сетка.flang
-модуль «Чётное на сетке»: функций 2, из них с доказанным завершением 2; типов 0
-сетка.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
+$ flang check чётное.flang
+модуль «Чётное»: функций 2, из них с доказанным завершением 2; типов 0
+чётное.flang: проверено — доказано 0, проверено только на тестах 1, не доказано 0 (постусловий и утверждений 1); замечаний нет
 $ echo $?
 0
-$ flang check сетка.flang --proof | tail -1
-сетка.flang: НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ — утверждений 1: доказано 0, условно 0, сетка 1, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 3
+$ flang check чётное.flang --proof
+модуль «Чётное»: функций 2, завершение доказано у 2
+постусловие «удвоенное чётно» функции «Удвоить» — проверено только на тестах (примеров 3)
+итог: постусловий и утверждений 1 — доказано 0, проверено только на тестах 1, не доказано 0
+чётное.flang: доказано не всё — доказано 0, проверено только на тестах 1, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 0 — код возврата 3
+подробный отчёт: flang check чётное.flang --proof --explain
 $ echo $?
 3
 ```
 
-`сетка 1` means one guarantee is checked only on examples. `flang run` does not
-start such a program (see [run](#run)).
+The `--proof` report names the outcome of each postcondition, then the total
+for the file: here one postcondition, only tested on 3 examples, so "not
+everything is proved" (`доказано не всё`). `независимая проверка повторила K
+из N` says how many proofs the `checker` program confirmed. If it is absent,
+the line says so, and the exit code does not change.
 
-The results of `--proof` and their codes:
+The last output line and the exit code:
 
-| Result without `--strict` | Result with `--strict` | Code | When |
-| --- | --- | --- | --- |
-| `ПРОВЕРЕНО САМОСТОЯТЕЛЬНО` | `ДОКАЗАНО` | `0` | there is at least one guarantee, and every one is proved |
-| `ПРОВЕРЕНО САМОСТОЯТЕЛЬНО` | `НЕ УДАЛОСЬ ДОКАЗАТЬ — ПРОВЕРЕНО ВПУСТУЮ` | `0` without the flag, `3` with it | the file has no guarantees at all |
-| `НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ` | `НЕ УДАЛОСЬ ДОКАЗАТЬ — ОПОРА НЕ СУДИЛАСЬ` | `3` | a guarantee is checked only on examples |
-| `НЕ ПРОВЕРЕНО` | `НЕ УДАЛОСЬ ДОКАЗАТЬ — ОБЪЯВЛЕНО, НЕ ДОКАЗАНО` | `3` | a guarantee has neither a proof nor examples |
-| `не проверено — … не печатается у программы с замечаниями` | the same | `1` | the program has failures; no report is printed |
+| What the file has | `check` | `check --strict` | `check --proof` | `check --proof --strict` |
+| --- | --- | --- | --- | --- |
+| every postcondition is proved | `0` | `0` | `проверено`, `0` | `0` |
+| no postconditions | `0` | `0` | `проверено`, `0` | `3` |
+| a postcondition is only tested | `0` | `3` | `доказано не всё`, `3` | `3` |
+| a postcondition has neither a proof nor examples | `0` | `3` | `доказано не всё`, `3` | `3` |
+| the program has errors | `1` | `1` | no report, `1` | no report, `1` |
 
-When there are several reasons, the most serious one is named: no proof
-outranks "examples only". `--strict` is for CI: without it a file with nothing
-to prove passes with exit code `0`.
+`--strict` without `--proof` prints the same as plain `check` and differs only
+in the exit code. `--proof --strict` prints the full report, and its final line
+holds one of four outcomes:
 
-```bash
-$ flang check привет.flang --proof --strict | tail -1
-привет.flang: НЕ УДАЛОСЬ ДОКАЗАТЬ — ПРОВЕРЕНО ВПУСТУЮ, ОБЯЗАТЕЛЬСТВ НЕТ ВОВСЕ — утверждений 0: доказано 0, условно 0, сетка 0, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 3
+```text
+ДОКАЗАНО                                          every postcondition is proved
+НЕ УДАЛОСЬ ДОКАЗАТЬ — ПРОВЕРЕНО ВПУСТУЮ           no postconditions
+НЕ УДАЛОСЬ ДОКАЗАТЬ — ОПОРА НЕ СУДИЛАСЬ           a postcondition is only tested
+НЕ УДАЛОСЬ ДОКАЗАТЬ — ОБЪЯВЛЕНО, НЕ ДОКАЗАНО      neither a proof nor examples
 ```
 
-`--strict` without `--proof` is a bad call, exit `2`.
+The same line counts postconditions in other words: `сетка N` — only tested;
+`объявлено, не доказано` — neither a proof nor examples.
 
-**`check` itself catches a false postcondition.** Here the postcondition is
-false, and both examples pass:
+In CI use `--proof --strict`: only it answers with exit `3` for a file in which
+there is nothing to prove.
 
-```flang insert docs/examples/cli/grid.flang
+### A false postcondition
+
+A false postcondition is found by plain `check`, without flags. In
+`docs/examples/cli/grid.flang` both examples pass, and the postcondition is
+false:
+
+```flang refused insert docs/examples/cli/grid.flang
 модуль «Grid»
 
 тотальная функция «Удвоить»
@@ -250,15 +265,18 @@ false, and both examples pass:
   н плюс н
 ```
 
-`flang check docs/examples/cli/grid.flang` finds an input on which the
-postcondition is violated and exits with code `1`:
-
-```
+```bash
+$ flang check docs/examples/cli/grid.flang
+модуль «Grid»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_EXAMPLE: FLANG_PROPERTY: постусловие «не больше ста» функции «Удвоить» нарушено на входе н = 2147483647 — посчитано вычислителем на этом входе
 docs/examples/cli/grid.flang: не проверено — замечаний 1
+$ echo $?
+1
 ```
 
-Run past the check, the program violates the postcondition at `н = 100`:
+`check` named the input on which the postcondition is violated (`нарушено на
+входе н = 2147483647`). If the function is started past the check, the
+postcondition is checked at run time:
 
 ```text insert output: run docs/examples/cli/grid.flang --function «Удвоить» --args '{"н":100}' --trust
 $ flang run docs/examples/cli/grid.flang --function «Удвоить» --args '{"н":100}' --trust
@@ -268,147 +286,196 @@ $ echo $?
 1
 ```
 
+The first line says the proofs were not checked because of `--trust`.
+
 ## test
 
-Runs the unit tests (`пример`) declared inside functions. It first runs the
-same checks as `check`, because a passing test means nothing in a program with
-a type error.
+Runs the examples (`пример`) declared inside functions. First it makes the same
+checks as `check`: an example that passes in a program with a type error means
+nothing.
 
 ```bash
-flang test <файл.flang | каталог | маска> [--no-check] [--json] [--ledger]
-                                          [--max-steps N] [--max-depth N]
+flang test <file.flang | directory | pattern> [--no-check] [--json] [--ledger]
+                                              [--max-steps N] [--max-depth N]
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--no-check` | skip the checks and just run the examples, while the program is still being edited |
-| `--json` | a one-line JSON summary |
-| `--ledger` | one tab-separated line per file, for comparing runs with `diff` |
-| `--max-steps N` | the step limit of the evaluator |
-| `--max-depth N` | the depth limit |
-| `--memory-limit N` | memory limit; exit `5` at the limit |
+| `--no-check` | do not check the program, only run the examples — while it is still being edited |
+| `--json` | the result as one line of JSON |
+| `--ledger` | one line per file, tab-separated — to compare runs with `diff` |
+| `--max-steps N` | the evaluation step limit |
+| `--max-depth N` | the call depth limit |
+| `--memory-limit N` | the memory limit; at the limit, exit `5` |
 
-An argument that does not end in one of the four extensions, or that contains
-`*` or `?`, is a set of files:
+| Argument | What is taken |
+| --- | --- |
+| ends in `.flang`, `.fp`, `.фп` or `.фланг` | one file |
+| any other name | a directory, with everything nested in it |
+| contains `*` or `?` | files by pattern; quote the pattern so that the shell does not expand it |
 
 ```bash
-flang test flang/stdlib/                the whole directory, recursively
-flang test 'docs/examples/**/*.flang'  by mask (the quotes keep the shell out)
+flang test flang/stdlib/
+flang test 'docs/examples/**/*.flang'
 ```
 
-Exit codes: `0` — every file was taken and every example passed; `1` — an
-example failed or a file was not taken; `2` — bad call.
-
-A `прогон` block states a scenario over processes. `flang test` runs it and
-checks its expectations; each block counts as one example, so a block whose
-expectation is false gives exit `1`:
-
-```text insert output: test flang/concurrency/examples/counter.flang
-$ flang test flang/concurrency/examples/counter.flang
-flang/concurrency/examples/counter.flang: примеров 4, прошло 4, не прошло 0
-```
+| Code | What it means |
+| --- | --- |
+| `0` | every file was taken, every example passed |
+| `1` | an example failed or a file was not taken |
+| `2` | a call error; this includes a missing file and a pattern that matches no file |
 
 ```text insert output: test docs/examples/cli/double.flang
 $ flang test docs/examples/cli/double.flang
 docs/examples/cli/double.flang: примеров 1, прошло 1, не прошло 0
 ```
 
-The output reads "examples 1, passed 1, failed 0". For a failed example both
-sides are printed: expected and received. A long value is cut at 200
-characters, and its full length is given.
+For a failed example both the expected and the actual value are printed. A long
+value is cut at 200 characters, and its full length is given.
+
+A `прогон` block describes a scenario over processes. `flang test` executes it
+and counts it as one example; a block with a false expectation gives exit `1`:
+
+```text insert output: test flang/concurrency/examples/counter.flang
+$ flang test flang/concurrency/examples/counter.flang
+flang/concurrency/examples/counter.flang: примеров 4, прошло 4, не прошло 0
+```
 
 ## run
 
-Computes one function and prints the value. The binary evaluates it itself; no
-C compiler or Node is needed.
+Computes one function and prints the value. `flang` computes it itself: neither
+a C compiler nor Node is needed.
 
 ```bash
-flang run <файл.flang> «Имя» [аргументы] [--max-steps N] [--max-depth N]
+flang run <file.flang> «Name» [arguments] [--max-steps N] [--max-depth N]
                        [--trust] [--unproven refuse|warn|allow] [--cost]
 ```
 
 The function name is the first word after the file. Arguments are written as
-literals of the language, without JSON:
+literals of the language. `зажать.flang`:
+
+```flang
+модуль «Зажать»
+
+тотальная функция «Зажать»
+  принимает н: число, низ: число, верх: число
+  возвращает число
+  пример «выше верха»
+    дано н равно 12
+    дано низ равно 0
+    дано верх равно 9
+    ожидается 9
+  если н меньше низ
+    то низ
+    иначе если н больше верх то верх иначе н
+```
 
 ```bash
-$ flang run docs/examples/leetcode/069-sqrtx.flang '«Корень в отрезке»' 9 0 9
-доказано: утверждений 2
-3
-$ flang run docs/examples/leetcode/069-sqrtx.flang '«Корень в отрезке»' верх=9 н=9 низ=0
-доказано: утверждений 2
-3
+$ flang run зажать.flang Зажать 12 0 9
+доказано: утверждений 0
+9
+$ flang run зажать.flang Зажать верх=9 н=12 низ=0
+доказано: утверждений 0
+9
 ```
+
+The line `доказано: утверждений 0` (proved: 0 claims) goes to the error stream:
+the program has no unproved postconditions. The second line is the value.
 
 | How the argument is given | What happens |
 | --- | --- |
-| `9 0 9` | values go to the parameters in declaration order |
+| `12 0 9` | values go to the parameters in declaration order |
 | `низ=0` | the value goes to the named parameter; the name may be written in guillemets: `«низ»=0` |
-| `9 верх=9` | mixed: values without a name go, in order, to the parameters not given by name |
-| not given, input and output are a terminal | `flang` asks for each missing parameter by name and type (`низ: число = `); on a parse or type error it says why and asks again |
-| not given, input or output is not a terminal | no questions: refusal `FLANG_TYPE`, exit `1` |
+| `12 верх=9 низ=0` | mixed: values without a name go, in order, to the parameters not given by name |
+| not given, input and output are a terminal | `flang` asks for the missing parameter by name and type (`верх: число = `) and repeats the question if the answer does not fit |
+| not given, input or output is not a terminal | no questions: error `FLANG_TYPE`, exit `1` |
 
 A value is a literal of the language: a number, a string in quotes, a list
 `[1, 2, 3]`, `запись «Точка» с «икс» равным 3 и «игрек» равным 4`,
 `вариант «Круг» с «радиус» равным 5`. A literal with spaces is quoted for the
-shell as one word. A string parameter also takes a bare word: `слово=дом` means
-`"дом"`. An extra value, an unknown name, a name given twice and a value that
-does not read as a literal are a bad call, exit `2`.
+shell as a whole. A string parameter also accepts a bare word: `слово=дом`
+means `"дом"`.
+
+An extra value, an unknown parameter name, a name given twice and a value that
+does not read as a literal are call errors, exit `2`.
 
 | Flag | What it does |
 | --- | --- |
-| `--function «Имя»` | the same function name as a flag |
-| `--args '{…}'` | arguments as a JSON object keyed by parameter name; values may be lists, records and variants, checked against the declared types. Not combined with word arguments |
-| `--max-steps N` | the step limit of the evaluator |
-| `--max-depth N` | the depth limit of the program being evaluated (the binary's own limit is `--depth-limit`) |
-| `--memory-limit N` | memory limit; exit `5` at the limit |
-| `--cost` (`--цена`) | after the value, one line to the error stream: evaluator steps, the peak memory of the process in bytes and the seconds of the run — `цена прогона: шагов 6, пик памяти 13443072 байт, секунд 0.005997` |
-| `--trust` (`--на-веру`) | run even if guarantees are not proved; the proofs are not checked at all, and a line says so |
-| `--unproven WORD` (`--недоказанное`) | what to do when guarantees are not proved: `refuse` — do not run (the default), `warn` — say so and run, `allow` — the same as `--trust`. Cyrillic values: `отказ`, `предупреждение`, `разрешение` |
+| `--function «Name»` | the function name as a flag instead of a word after the file |
+| `--args '{…}'` | arguments as a JSON object by parameter names, for example `'{"н":21}'`. Together with word arguments it is a call error |
+| `--max-steps N` | the evaluation step limit |
+| `--max-depth N` | the call depth limit of the computed program. The compiler's own limit is `--depth-limit` |
+| `--memory-limit N` | the memory limit; at the limit, exit `5` |
+| `--cost` (`--цена`) | after the value, a line to the error stream: the step count, the peak memory of the process in bytes and the seconds, for example `цена прогона: шагов 16, пик памяти 24076288 байт, секунд 0.051376` |
+| `--trust` (`--на-веру`) | run even if postconditions are not proved. The proofs are then not checked at all, and the output says so |
+| `--unproven <word>` (`--недоказанное`) | what to do when postconditions are not proved: `refuse` — do not run (the default), `warn` — report and run, `allow` — the same as `--trust`. In Russian: `отказ`, `предупреждение`, `разрешение` |
 
-Arguments are checked against the declared types first, then against the
-`требует` conditions. A call that fails either is not computed, exit `1`:
+### Argument checking
+
+Arguments are checked against the declared types, then against the `требует`
+preconditions. If the check fails, the function is not computed, exit `1`:
 
 ```bash
-$ flang run docs/examples/rosetta/factorial.flang --function Факториал --args '{"н":-3}'
+$ flang run docs/examples/rosetta/factorial.flang Факториал н=-3
 доказано: утверждений 0
 FLANG_TYPE: вызов функции «Факториал»: аргумент «н»: -3 вне неотрицательное
+$ echo $?
+1
 ```
 
-For a function with `требует «вход неотрицателен» а не меньше 0`, the input
-`{"а":-7}` gives
-`FLANG_PRECONDITION: не выполнено требование «вход неотрицателен» функции …`.
+The message says that the argument `н`, −3, is outside the type
+`неотрицательное` (non-negative). A violated precondition gives the error
+`FLANG_PRECONDITION` with the name of the precondition.
 
-**`run` refuses an unproved program.** Before computing, it checks the proofs
-of everything the program uses (not just this file) and prints one line to the
-error stream: `доказано: утверждений N` (N guarantees, all proved), or
-`не доказано: …` and then nothing is computed, exit code `3`.
+### An unproved program does not run
 
-```text insert output: run docs/examples/cli/double.flang --function «Удвоить» --args '{"н":21}'
-$ flang run docs/examples/cli/double.flang --function «Удвоить» --args '{"н":21}'
-доказано: утверждений 0
+Before computing, `run` checks the proofs in everything the program uses, not
+only in this file. The result is one line to the error stream:
+`доказано: утверждений N` or `не доказано: …`. In the second case nothing is
+computed, exit `3`. On `чётное.flang` from the [check](#check) section:
+
+```bash
+$ flang run чётное.flang Ответ 2>&1 | head -1
+не доказано: утверждений 1: доказано 0, сетка 1, на веру 0 — запуск только по явному согласию: --на-веру
+$ echo $?
+3
+$ flang run чётное.flang Ответ --unproven warn
+не доказано: утверждений 1: доказано 0, сетка 1, на веру 0 — запуск по ключу --unproven warn
 42
 ```
 
-To allow unproved programs for good, set `unproven = warn` in `.flangrc`
-([settings guide](https://github.com/digitable-lol/flang/blob/main/docs/guide/settings.md#what-to-do-with-an-unproved-program)).
-Precedence: the command-line flag, the `FLANG_UNPROVEN` environment variable,
-`.flangrc`, the default `refuse`. The line printed before the value names what
-allowed the run. An unknown value is exit code `2`.
+`сетка 1` means one postcondition is only tested. After that line the output
+lists the unproved postconditions by name.
 
-Exit codes: `0` — the value is printed; `1` — the arguments failed the check, a
-postcondition is violated, or the step or depth limit ran out; `2` — bad call;
-`3` — the program is not proved and did not run; `5` — the memory limit.
+There are four ways to allow the run; the first one that is set wins:
+
+1. the flag `--trust` or `--unproven`;
+2. the environment variable `FLANG_UNPROVEN`;
+3. the line `unproven = warn` in `.flangrc`
+   ([settings guide](https://github.com/digitable-lol/flang/blob/main/docs/guide/settings.md#what-to-do-with-an-unproved-program));
+4. the default, `refuse`.
+
+The line before the value names what allowed the run. An unknown value is a
+call error, exit `2`.
+
+| Code | What it means |
+| --- | --- |
+| `0` | the value is printed |
+| `1` | the arguments failed the check, a postcondition was violated, the step or depth limit ran out, or the program did not pass the type check |
+| `2` | a call error |
+| `3` | postconditions are not proved, the program was not started |
+| `5` | the memory limit |
 
 ## emit
 
-Generates code in a target language. All {{цели.поАнглийски}} targets are built into the
-binary. The directory given to `--out` is created if needed, with any
-subdirectories the target requires.
+Generates code in a target language. All {{цели.поАнглийски}} targets are built
+into `flang`. The directory from `--out` is created automatically, with the
+subdirectories of the target.
 
 ```bash
-flang emit <файл.flang> --target c|cpp|go|rust|java|js|ts|elixir|python|csharp
-                        [--out каталог | --file имя] [--cli|--no-cli] [--repl]
-                        [--runtime каталог] [--index-base 0|1]
+flang emit <file.flang> --target c|cpp|go|rust|java|js|ts|elixir|python|csharp
+                        [--out directory | --file name] [--cli|--no-cli] [--repl]
+                        [--runtime directory] [--index-base 0|1]
                         [--max-steps N] [--max-depth N] [--no-check]
                         [--no-postconditions]
 ```
@@ -416,65 +483,62 @@ flang emit <файл.flang> --target c|cpp|go|rust|java|js|ts|elixir|python|csha
 | Flag | What it does |
 | --- | --- |
 | `--target <target>` | `c`, `cpp`, `go`, `rust`, `java`, `js`, `ts`, `elixir`, `python`, `csharp`. Required |
-| `--out dir` | write all files into a directory |
-| `--file name` | one of the target's files to standard output, for example `--file program.js`. An unknown name is exit `2` with the list of names |
-| `--cli`, `--no-cli` | whether to generate the command-line runner |
-| `--repl` | also generate an interactive entry point. Target `c` only |
+| `--out directory` | write all files to the directory |
+| `--file name` | print one of the target's files to standard output, for example `--file program.js`. An unknown name gives exit `2` and the list of names |
+| `--cli`, `--no-cli` | whether to generate the command-line launcher |
+| `--repl` | also generate an interactive shell. Target `c` only |
 | `--protocol file` (`--протокол`) | target `c` only: also write a translation log — what each construct became and by which rule |
-| `--runtime dir` | where the target's runtime sources are |
-| `--index-base 0\|1` | declare the index base of the program |
+| `--freestanding` | target `c` only: C without libc — for an OS kernel, a boot loader and firmware; see [C without libc](c-without-libc.html) |
+| `--runtime directory` | where the runtime sources of the target are |
+| `--index-base 0\|1` | declare whether the program counts indexes from zero or from one |
 | `--max-steps N` | the step limit written into the generated code |
-| `--max-depth N` | the depth limit written into the generated code |
-| `--no-check` | do not run the prover. Parsing, types and termination are still checked |
-| `--no-postconditions` | do not generate runtime checks of postconditions. They are still proved; this flag changes only the generated code, and its header says so. Preconditions, termination checks and the step and depth limits stay |
-| `--freestanding` | target `c` only: C without libc — for an OS kernel, a bootloader or firmware; see [C without libc](c-without-libc.html) |
+| `--max-depth N` | the call depth limit written into the generated code |
+| `--no-check` | do not run the proof kernel. Parsing, names, types and termination are checked anyway |
+| `--no-postconditions` | do not generate run-time checks of postconditions. They are still proved; the header of the generated file reports the flag. Checks of preconditions and termination and the step and depth limits stay |
 
-Only a checked program is generated. Before generating, `emit` runs the same
-checks as `flang check`; on an error nothing is written and the exit code is
-`1`.
+What is checked before generation:
 
-With `--no-check`, parsing, names, types and termination are still checked, and
-a program that fails them is not generated. Postconditions are not proved, so
-each one stays in the generated code as a runtime check: the output is larger
-and slower. Wrong proofs are not caught — run `flang check` before trusting the
-result.
+- Without flags, `emit` makes the same checks as `flang check`, except the
+  examples. On an error no file is written, exit `1`.
+- With `--no-check`, postconditions are not proved. Each one stays in the code
+  as a run-time check, so the code is larger and slower. A wrong proof is not
+  detected this way: run `flang check` separately.
+- `emit` does not run the examples and says so. Run `flang test`.
 
-A program with processes is emitted only to `c`, `elixir`, `js` and `ts`; for
-the other targets the emit is refused with exit code `1`.
+A program with processes is generated only for `c`, `elixir`, `js` and `ts`.
+For the other targets `emit` ends with exit `1`.
 
-Exit codes of `emit`:
-
-| Code | Meaning |
+| Code | What it means |
 | --- | --- |
 | `0` | generated, everything checked |
-| `1` | did not pass the check; nothing was written |
-| `2` | bad call: unknown target, no such file, wrong flag value |
-| `3` | generated, but not everything was checked, and the output names what was skipped |
-
-`emit` does not run the unit tests, and says so; run them with `flang test`.
+| `1` | the program did not pass the check; nothing is written |
+| `2` | a call error: no such target, no file, a wrong flag value |
+| `3` | generated, but not everything was checked; the output names what was skipped |
 
 ```bash
-$ flang emit привет.flang --target c --out вывод
-напечатано файлов 6, байт …, в вывод
+$ flang emit привет.flang --target c --out out
+напечатано файлов 6, байт 630504, в out
 проверено перед печатью — разбор, типы, завершаемость и ядро доказательств.
-ПРИМЕРЫ НЕ ПРОГНАНЫ: их считает вычислитель на самом языке, и на самых больших
-программах он в предел шагов этого бинарника не укладывается — свяжи с ними
-печать, и компилятор перестал бы печатать сам себя. Прогоните их отдельно:
+ПРИМЕРЫ НЕ ПРОГНАНЫ: …
 flang test <файл>
-
-$ ls вывод
-Makefile  flang_cli.c  flang_runtime.c  flang_runtime.h  program.c  program.h
+$ ls out
+Makefile  flang_cli.c  flang_runtime.c  flang_runtime.h  hello.c  hello.h
 ```
 
-The output says: 6 files written; the program was checked before generation;
-the unit tests were not run. The generated runner checks arguments against the
-declared types the same way `flang run` does: for `−3` given to a
-`неотрицательное` parameter it answers `FLANG_TYPE`. The files take the module
-name when it is written in Latin letters («Report» → `report.c`). A Cyrillic name
-is not transliterated: the files of module «Привет» are called `program.*`, and the
-Java and C# class is `FlangProgram`. `--file` gives a file a name of your own.
+The output says: six files were written; the program was checked before
+generation; the examples were not run.
 
-An unknown target is exit code `2`, with the list of targets:
+File names:
+
+| Module name | Files |
+| --- | --- |
+| in Latin letters: «Hello», «Report» | after the module name: `hello.c`, `report.c`; for Java, `Report.java` |
+| in Cyrillic, «Привет» | `program.*`; the class in Java and C# is `FlangProgram`. The name is not transliterated |
+
+The generated launcher checks arguments against the declared types the same way
+`flang run` does.
+
+An unknown target gives exit `2` and the list of targets:
 
 ```text insert output: emit docs/examples/cli/double.flang --target нету
 $ flang emit docs/examples/cli/double.flang --target нету
@@ -487,25 +551,25 @@ $ echo $?
 
 ## ast
 
-Prints the parsed program, with imports resolved, as a JSON tree: exactly what
-the code generator receives.
+Prints the parsed program together with the imported modules as a JSON tree. It
+is the same tree the code generator receives.
 
 ```bash
-flang ast <файл.flang> [--pretty]
+flang ast <file.flang> [--pretty]
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--pretty` | indent by two spaces |
+| `--pretty` | two-space indentation |
 
 Types and termination are not checked here: the tree shows what was read, not
-what is correct. The command fails only on parse errors and unresolved imports.
+what is correct. Exit `1` only on a parse error or a module that is not found.
 
 ```bash
 $ flang ast привет.flang --pretty | head -8
 {
   "flang": 1,
-  "module": "Привет",
+  "module": "Hello",
   "types": [],
   "functions": [
     {
@@ -515,53 +579,52 @@ $ flang ast привет.flang --pretty | head -8
 
 ## tokens
 
-Prints the token stream: what the lexer read, before parsing. Use it to find out
-what a word will become if you write it. `grep` cannot tell you this: a word in
-a comment, inside a string literal or inside a name in guillemets never becomes
-a keyword.
+Prints the token stream: what the lexer read, before parsing. It answers the
+question of what a word becomes if you write it. A word in a comment, in a
+string literal or inside a name in guillemets never becomes a keyword, so
+`grep` does not help here.
 
 ```bash
-flang tokens <файл.flang> [--json] [--pretty]
-flang tokens --keyword «фраза»
+flang tokens <file.flang> [--json] [--pretty]
+flang tokens --keyword «phrase»
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--json` | JSON with the same keys as `flang ast`: `kind`, `value`, `text`, `quoted` and `span` with line and column |
-| `--pretty` | indented JSON; implies `--json` |
-| `--keyword «phrase»` | is this a keyword? A phrase of several words is checked as one phrase. No file is given with this flag |
+| `--json` | JSON: each token has `kind`, `value`, `text`, `quoted` and a `span` with line and column |
+| `--pretty` | indented JSON; turns `--json` on |
+| `--keyword «phrase»` | whether this is a keyword. Several words are checked as one phrase. No file is given with this flag |
 
-It fails where the lexer fails — an unclosed literal, broken indentation — with
-exit code `1`; the JSON is still printed, with empty `tokens` and filled
-`diagnostics`.
+On a lexer error (an unclosed quote, uneven indentation) the exit code is `1`.
+The JSON is printed anyway: `tokens` is empty, `diagnostics` is filled.
 
 ```bash
 $ flang tokens привет.flang | head -4
 1:1	слово module
-1:8	ёлочка Привет
-1:16	/
+1:8	ёлочка Hello
+1:15	/
 3:1	слово total
-
-$ flang tokens --keyword 'элемент или беда'
-«элемент или беда» — не ключевое слово языка: одним ключевым токеном лексер это не отдаёт
 
 $ flang tokens --keyword 'код символа'
 «код символа» — ключевое слово, конструкция «charCode»
+
+$ flang tokens --keyword 'элемент или беда'
+«элемент или беда» — не ключевое слово языка: одним ключевым токеном лексер это не отдаёт
 ```
 
-Each line is `line:column`, the token kind (`слово` — word, `ёлочка` — a name
-in guillemets) and its text.
+Each line is `line:column`, the token kind and its text. `слово` is a word,
+`ёлочка` is a name in guillemets, `/` is the end of a line. The last two
+answers read "is a keyword, construct «charCode»" and "is not a keyword".
 
 ## lint
 
-`flang lint` measures flang sources by two measures and compares them with the
-limits written in `.flangrc`:
+Measures two values in the sources and compares them with the limits in
+`.flangrc`:
 
-* **line length** — how many characters a line holds;
-* **conditional depth** — how many `если` and `разбор` sit inside one another in
-  the body of a function.
-
-Both limits live in the settings file, next to the other keys:
+| Value | `.flangrc` key | What is counted |
+| --- | --- | --- |
+| line length | `max-line-length` | characters, not bytes: `«Сумма»` is seven characters. The line break is not counted, a tab is one character |
+| conditional depth | `max-conditional-depth` | how many `если` (if) and `разбор` (match) are nested in one another in a function body |
 
 ```
 max-line-length = 120
@@ -569,8 +632,9 @@ max-conditional-depth = 2
 lint = refuse
 ```
 
-A key that is absent means no limit: a project without these lines gets no
-findings at all.
+No key means no limit: a project without these lines has no findings.
+`lint = refuse` (the default) makes a finding exit `1`; `lint = warn` makes it
+exit `0`.
 
 ### Calling it
 
@@ -579,32 +643,42 @@ flang lint [<path>…] [--max-line-length N] [--max-conditional-depth N]
            [--warn | --refuse] [--tsv]
 ```
 
-A path is a file or a directory. A directory is walked whole, except names that
-begin with a dot; the files taken are those with the five source extensions:
-`.flang`, `.fscript`, `.fp`, `.фп`, `.фланг`. A named file that is not a flang source
-is skipped and said so. Without a path the command walks the working directory.
+| Flag | What it does |
+| --- | --- |
+| `--max-line-length N` | the line length limit for this run |
+| `--max-conditional-depth N` | the conditional depth limit for this run |
+| `--warn`, `--refuse` | the same as `lint = warn` and `lint = refuse` |
+| `--tsv` | one finding per line, tab-separated, without the summary line |
 
-A key on the command line beats the project `.flangrc`, and the project file
-beats `.flangrc` in the home directory.
+A path is a file or a directory; without a path the working directory is taken.
+In a directory everything nested is walked, except names that start with a dot.
+Files with the extensions `.flang`, `.fscript`, `.fp`, `.фп`, `.фланг` are
+taken. A named file with another extension is skipped, and the output says so.
 
-```
+Precedence of settings: the command-line flag, the project's `.flangrc`, the
+`.flangrc` in the home directory.
+
+```bash
 $ flang lint docs/examples/guide/ladder-before.flang docs/examples/guide/walk-tree.flang
+flang lint: файлов 2; max-line-length 120: 1; max-conditional-depth 2: 1; не разобрано 0
 docs/examples/guide/ladder-before.flang:17: глубина ветвлений 3 > 2 в «Цена доставки» (max-conditional-depth)
 docs/examples/guide/walk-tree.flang:15: длина строки 206 > 120 (max-line-length)
-flang lint: файлов 2; max-line-length 120: 1; max-conditional-depth 2: 1; не разобрано 0
+$ echo $?
+1
 ```
 
-A finding names the file, the line, the measured value, the limit and the key.
-The last line goes to the error stream and counts files and findings.
+A finding names the file, the line, the measured value, the limit and the key:
+conditional depth 3 > 2 in one file, line length 206 > 120 in the other. The
+summary line goes to the error stream and counts files and findings.
 
-| Code | Meaning |
+| Code | What it means |
 | --- | --- |
-| `0` | nothing over the limits, or `lint = warn` |
-| `1` | findings, and `lint = refuse` |
-| `2` | a bad call: an unknown key, a path that does not exist, a bad value in `.flangrc` |
-| `3` | nothing over the limits, but some files did not parse, and their depth was not measured |
+| `0` | no findings, or `warn` is in effect |
+| `1` | there are findings, and `refuse` is in effect |
+| `2` | a call error: unknown flag, a path that does not exist, a wrong value in `.flangrc` |
+| `3` | no findings, but some files did not parse, and the depth in them was not measured |
 
-`--tsv` prints one finding per line with tab-separated fields and no summary:
+The fields of `--tsv`:
 
 ```
 length	<path>	<line>	<length>	<limit>
@@ -615,15 +689,14 @@ skipped	<path>
 
 ### What is counted
 
-**Length** is counted in characters, not bytes: `«Сумма»` is seven characters
-long. The line break is not counted; a tab is one character. A long string
-literal is a long line too.
+Depth is measured on the parse tree of the function body, not by indentation.
+Every `если` and every `разбор` on the path from the body to a node adds a
+level. The place does not matter: a condition, a branch, a call argument, the
+value of a `пусть` (let). The depth of a function is the deepest path; the
+finding points at the line of the deepest conditional.
 
-**Depth** is measured on the parse tree of the function body, not on its
-indentation. Every `если` and every `разбор` on the way from the body to a node
-adds one level, wherever it stands: in a condition, in a branch, in an argument,
-in the value of `пусть`. The depth of a function is its deepest such way, and the
-finding points to the line of the deepest conditional.
+`глубина.flang` has depth 2: the second `если` is in the `иначе` (else) branch
+of the first.
 
 ```flang
 модуль «Глубина»
@@ -638,49 +711,46 @@ finding points to the line of the deepest conditional.
       иначе 3
 ```
 
-This is depth 2: the `если` in the `иначе` branch of another `если` is one level
-deeper. A ladder of five such branches is depth 5. The way to stay shallow is a
-list of rules and one `разбор`, not a ladder.
-
-`или` and `и притом` are not conditionals for the linter, although the parse tree
-writes them as `если`. Examples, `обеспечивает`, `требует` and theorems are not
-measured: only the body is.
+| What | Is it counted |
+| --- | --- |
+| an `если` in the branch of another `если` | yes, one level deeper; a chain of five such branches has depth 5 |
+| `или` (or), `и притом` (and) | no |
+| examples, `требует`, `обеспечивает`, theorems | no, only the body is measured |
+| a long string literal | yes, as a long line |
 
 ### What the grammar lets you break
 
-A line breaks only where the grammar allows it to continue:
-
-* inside a list literal, after `[` and after a comma;
-* inside parentheses, before `иначе`;
-* at the level of a statement, `если … то … иначе …` as three lines.
-
-A record literal, a variant with fields and a chain of calls do not break: a
-line break inside them ends the expression. Such a line is shortened by naming a
-part of it with `пусть` or by a small function.
+| Where | How to break the line |
+| --- | --- |
+| a list | after `[` and after a comma |
+| an expression in parentheses | before `иначе` |
+| `если … то … иначе …` at body level | on three lines |
+| a record, a variant with fields, a chain of calls | not possible: a line break ends the expression. Name a part with `пусть` or move it into a function |
 
 ## facts
 
-Checks claims against data. A claim has the form "left operator right"; the
-left side is a fact, a field of a fact, or a function called on facts; the
-right side is the same or a literal.
+Checks claims against data. A claim has the form "left operator right". The
+left side is a fact, a field of a fact or a function of facts; the right side
+is the same or a literal.
 
 ```bash
-flang facts <файл.flang> --claims '["…"]' [--facts факты.json] [--steps N] [--pretty]
+flang facts <file.flang> --claims '["…"]' [--facts facts.json] [--steps N] [--pretty]
 ```
 
 | Flag | What it does |
 | --- | --- |
 | `--claims '[…]'` | what to check, as a JSON array of strings. Required |
-| `--facts file` | the facts as a JSON object. Without it there are no facts |
+| `--facts file` | the facts as a JSON object. Without the flag there are no facts |
 | `--steps N` | the step limit. 10000 by default |
 | `--pretty` | indented JSON |
 
-Exit codes: `0` — confirmed; `1` — **refuted** (the result still goes to
-standard output; the code is there so that CI fails); `2` — bad call: no file,
-unparsable JSON, unresolved imports.
+| Code | What it means |
+| --- | --- |
+| `0` | every claim is confirmed |
+| `1` | a claim is refuted or was not computed within the step limit; the result still goes to standard output |
+| `2` | a call error: no file, no `--claims`, JSON that does not parse, modules that are not found |
 
-Only functions with proved termination can be called in a claim; any other is
-refused before evaluation.
+A claim may call only functions with proved termination.
 
 ```bash
 $ cat факты.json
@@ -696,75 +766,65 @@ $ flang facts привет.flang --facts факты.json --claims '["«Удво�
       "why": "«Удвоить» от факта «н» = 42; требование «равно 42» выполнено",
 ```
 
+`ok` says whether every claim is confirmed; `holds`, whether this one is; `why`
+is the explanation in words.
+
 ## io
 
-Runs a `план` (plan): the only way a flang program works with files, processes,
-the network or the terminal. The program does not do this itself: each step
-returns a command as data ("write this file"), the runtime executes it and
-calls the program again with the response. So all functions of a plan stay
-pure and total, and their unit tests need no files and no network.
+Runs a `план` (plan) — a program that works with files, processes, the network
+or the terminal. The language has no other way to do that. The functions of a
+plan do nothing themselves: each step returns an effect as data ("write this
+file"). The host performs the effect and calls the plan again with the reply.
+So the functions of a plan stay pure, and their examples need neither files nor
+a network.
 
 ```bash
-flang io <файл.flang> [--plan 'Имя'] [--max-orders N] [--seed N] [--in-dir]
+flang io <file.flang> [--plan 'Name'] [--max-orders N] [--seed N] [--in-dir]
                       [--max-steps N] [--timeout N] [--pretty] [--trust]
-                      [--unproven refuse|warn|allow] [-- довод…]
+                      [--unproven refuse|warn|allow] [-- argument…]
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--plan 'Имя'` | which plan to run, when the file has several |
-| `--max-orders N` | the limit of commands per run. 10000 by default |
-| `--max-steps N` | the step limit of one step of the plan |
-| `--timeout N` | how long a process started with «Запустить процесс» may stay silent, in milliseconds, counted from its last byte on stdout or stderr. 30000 by default. After that the runtime kills it and responds «Сбой» with `FLANG_IO_TIMEOUT`. `0` or a non-number is a bad call, exit `2` |
-| `--seed N` | the random seed: makes the run repeatable |
+| `--plan 'Name'` | which plan to run, if the file has several |
+| `--max-orders N` | the limit on the number of effects per run. 10000 by default |
+| `--max-steps N` | the evaluation step limit for one step of the plan |
+| `--timeout N` | how many milliseconds a process started by the effect «Запустить процесс» may print nothing. The count starts at its last byte on stdout or stderr. 30000 by default. Longer than that, the host ends the process and replies «Сбой» with `FLANG_IO_TIMEOUT`. `0` or not a number is a call error |
+| `--seed N` | the seed of the random number generator: the run becomes repeatable |
 | `--in-dir` | forbid paths outside the directory of the input file |
+| `--trust-roots file` | root certificates in PEM format for `https`; without the flag, the system ones |
 | `--pretty` | indented JSON |
-| `--trust` (`--на-веру`) | run a plan whose guarantees are not proved; proofs are not checked, and a line says so |
-| `--unproven WORD` (`--недоказанное`) | `refuse` (the default), `warn`, `allow`; for good — the `unproven` key of `.flangrc` |
-| `--` | everything after it is passed to the plan, not to `flang io`. The plan gets these arguments with the command «Прочитать доводы», as a list of strings in order |
+| `--trust` (`--на-веру`) | run a plan with unproved postconditions; the proofs are not checked, and the output says so |
+| `--unproven <word>` (`--недоказанное`) | `refuse` (the default), `warn`, `allow` — as for [run](#run) |
+| `--` | everything after it goes to the plan, not to `flang io`. The plan reads these arguments with the effect `«Прочитать доводы»`, as a list of strings, in order |
 
-Like `run`, `io` checks the proofs first and prints one line to the error
-stream; a plan with unproved guarantees does not run, exit code `3`.
+Rights are taken away one at a time. By default everything is allowed: running
+a program through `flang io` is the consent to what it does.
 
-**Write the plan name without guillemets, and put a name with a space in shell
-quotes.** `--plan` takes the name exactly as typed. On the plan «Записать
-привет» from the example below:
+| Flag | What it forbids |
+| --- | --- |
+| `--no-read`, `--no-write` | reading and writing files |
+| `--no-net` | the network |
+| `--no-spawn` | starting processes |
+| `--no-clock`, `--no-random` | the clock and random numbers |
+| `--no-env`, `--no-args` | environment variables and the arguments after `--` |
+| `--no-screen` | the terminal |
 
-```bash
-$ flang io план.flang --plan «Записать привет»
-flang io: непонятный ключ «привет»»
-$ echo $?
-2
-$ flang io план.flang --plan 'Записать привет'
-доказано: утверждений 0
-{"plan":"Записать привет","result":6,"orders":1,"log":[…]}
-$ echo $?
-0
-```
+`io` has no `--args` flag. Pass data after `--`.
 
-No plan with that name is a bad call, exit code `2`:
+| Code | What it means |
+| --- | --- |
+| `0` | the plan reached the end |
+| `1` | the plan itself ended with an error («Провал»): it found a problem and named it |
+| `2` | a call error, including a plan name that does not exist |
+| `3` | a tool failed (for example, `--max-orders` ran out); or the plan answered «Не проверено» (not checked); or the plan's postconditions are not proved and the run is not allowed |
 
-```bash
-$ flang io план.flang --plan Нету
-доказано: утверждений 0
-{"error":"не найден план «Нету»","diagnostics":[{"code":"FLANG_UNKNOWN_PLAN","message":"не найден план «Нету»","severity":"error"}]}
-```
+Like `run`, `io` first checks the proofs and prints one line to the error
+stream.
 
-Permissions are taken away one at a time: `--no-read`, `--no-write`, `--no-net`,
-`--no-clock`, `--no-random`, `--no-spawn`, `--no-env`, `--no-args`,
-`--no-screen`. By default everything is allowed: running a program with
-`flang io` means you agree to what it does.
+### An example plan
 
-`io` has no `--args` — it is a bad call, exit `2`. Pass data after `--`
-instead.
-
-Exit codes: `0` — the plan finished; `1` — the program gave up itself
-(«Провал»): it found a problem and named it; `2` — bad call; `3` — the tool
-failed, or the program answered «Не проверено» (it could not check what it was
-asked to), or the plan is not proved and neither `--trust` nor the `unproven`
-setting allowed it.
-
-An example plan, `план.flang`, writes one file:
+`план.flang` writes one file:
 
 ```flang
 модуль «План»
@@ -810,9 +870,6 @@ An example plan, `план.flang`, writes one file:
       то «После записи» от отклик
 ```
 
-The output is the plan's result and the log: each command («поручение») with
-the runtime's response («отклик»):
-
 ```bash
 $ flang io план.flang --pretty
 доказано: утверждений 0
@@ -824,24 +881,15 @@ $ flang io план.flang --pretty
     {
       "поручение": {
         "variant": "Записать файл",
-        "fields": {
-          "путь": "привет.txt",
-          "содержимое": "привет"
-        }
-      },
-      "отклик": {
-        "variant": "Записано",
-        "fields": {
-          "сколько": 6
-        }
-      }
-    }
-  ]
-}
+        …
 ```
 
-Take a permission away, and the plan gets a refusal as its response and gives
-up with code `1`:
+`result` is the result of the plan, `orders` is the number of effects
+performed. `log` is the journal: each effect (`поручение`) and the host's reply
+to it (`отклик`).
+
+Without the right to write, the plan receives an error reply and ends with exit
+`1`:
 
 ```bash
 $ flang io план.flang --no-write
@@ -851,72 +899,101 @@ $ echo $?
 1
 ```
 
-**Terminal.** «Показать» draws a whole frame on the terminal (`/dev/tty`), not
-on stdout — stdout carries the plan's result. «Ждать событие» waits for a key no
-longer than «срок» milliseconds (0 or none — forever): a key gives «Случилось»
-with «откуда» equal to «клавиатура», a timeout gives «Срок вышел». Key names:
-ввод, пробел, таб, возврат, выход, вверх, вниз, влево, вправо; any other key
-arrives as its character. «Размер экрана» returns the width and height in
-characters. Without a terminal (output piped, CI, nohup) these commands answer
-`FLANG_IO_NO_SCREEN`; with `--no-screen` they answer `FLANG_IO_DENIED`.
+The error text is the plan's own: "expected a confirmation of the write".
 
-**HTTPS.** The «Запросить» command supports `https`: TLS 1.3, with the chain
-checked up to a root, plus the validity period, the host name and the
-signature. A certificate failure is `FLANG_IO_TLS_CERT`, any other is
-`FLANG_IO_TLS`. Roots come from `--trust-roots <PEM file>` or the system
-bundle. Certificate revocation (OCSP, CRL) is not checked. «Открыть соединение»
-is bare TCP.
+### The plan name
 
-**Datagrams.** «Отправить датаграмму» and «Принять датаграмму» are UDP over
-IPv4, octets as a list of numbers; the answer is «Записано», «Датаграмма» or
-«Срок вышел».
+The plan name is written without guillemets, and a name with a space goes in
+shell quotes. `--plan` takes the name exactly as typed:
+
+```bash
+$ flang io план.flang --plan «Записать привет»
+flang io: непонятный ключ «привет»»
+$ echo $?
+2
+$ flang io план.flang --plan 'Записать привет'
+доказано: утверждений 0
+{"plan":"Записать привет","result":6,"orders":1,"log":[…]}
+$ echo $?
+0
+```
+
+In the first call the shell split the name in two, and `flang io` answered
+"unknown flag «привет»»".
+
+No plan with that name is a call error, exit `2`:
+
+```bash
+$ flang io план.flang --plan Нету
+доказано: утверждений 0
+{"error":"не найден план «Нету»","diagnostics":[{"code":"FLANG_UNKNOWN_PLAN","message":"не найден план «Нету»","severity":"error"}]}
+$ echo $?
+2
+```
+
+### Terminal and network
+
+| Effect | What the host does | Errors |
+| --- | --- | --- |
+| «Показать» (show) | draws the whole frame in the terminal (`/dev/tty`), not on stdout: stdout carries the result of the plan | without a terminal (output to a file or a pipe, CI, nohup) — `FLANG_IO_NO_SCREEN`; with `--no-screen` — `FLANG_IO_DENIED` |
+| «Ждать событие» (wait for an event) | waits for a key no longer than «срок» milliseconds; 0 or no deadline means no limit. A key gives «Случилось» with «откуда» equal to «клавиатура», an expired deadline gives «Срок вышел» | the same |
+| «Размер экрана» (screen size) | gives the width and the height in characters | the same |
+| «Запросить» (request) over `https` | TLS 1.3; the chain to a root, the validity period, the host name and the signature are checked. Certificate revocation (OCSP, CRL) is not checked | a certificate error — `FLANG_IO_TLS_CERT`, others — `FLANG_IO_TLS` |
+| «Открыть соединение» (open a connection) | TCP without encryption | |
+| «Отправить датаграмму», «Принять датаграмму» (send, receive a datagram) | UDP over IPv4, octets as a list of numbers; the reply is «Записано», «Датаграмма» or «Срок вышел» | |
+
+Key names: ввод, пробел, таб, возврат, выход, вверх, вниз, влево, вправо
+(enter, space, tab, backspace, escape, up, down, left, right). Other keys
+arrive as the character itself.
 
 ## lock
 
-Prints the lock file of a program: JSON that contains the dependencies
-themselves, not references to them. For each imported module its whole source
-is stored, addressed by the `sha256` of that source.
+Prints the lock file of a program: a JSON that holds the dependencies
+themselves, not links to them. For every imported module its whole source is
+recorded; the address of a module is the `sha256` of that source.
 
 ```bash
-flang lock <файл.flang> [--pretty]
+flang lock <file.flang> [--pretty]
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--pretty` | indent by two spaces |
-
-If a `flang.lock` is next to the input file, every command takes imports from it
-and does not read the dependency sources. A damaged lock is refused with
-`FLANG_LOCK`.
-
-A module can be imported by URL:
-`использует «Логика» из "https://…/logic.flang"`. The first `flang check`
-downloads it and writes the source and its fingerprint into `flang.lock`
-itself; after that no network is needed. There is no package install command
-and no registry.
+| `--pretty` | two-space indentation |
 
 ```text insert output: lock docs/examples/cli/double.flang
 $ flang lock docs/examples/cli/double.flang
 {"схема":2,"вход":"./double.flang","модули":[],"печать":"dcf9b0c54a6a814573047949d66a78d7e4706c67ae8873e637823fa799609779"}
 ```
 
-`double.flang` imports nothing, so the list of modules («модули») is empty.
+`double.flang` imports nothing, so the list of modules (`модули`) is empty.
+`печать` is the checksum of the whole lock file.
+
+How the lock file is used:
+
+- If `flang.lock` is next to the input file, every command takes modules from
+  it and does not read the sources of the dependencies.
+- A damaged lock file is not accepted: error `FLANG_LOCK`.
+- A module can be imported by link:
+  `использует «Логика» из "https://…/logic.flang"`. The first `flang check`
+  downloads it and writes the source and the checksum to `flang.lock`. After
+  that the network is not needed.
+- There is no package install command and no package registry.
 
 ## package
 
-Prints a package: the same content as a lock, plus a name, a version, the
-source and the list of what is proved.
+Prints a package: the same content as a lock file, plus a name, a version, the
+origin and the list of what is proved.
 
 ```bash
-flang package <файл.flang> [--pretty]
+flang package <file.flang> [--pretty]
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--pretty` | indent by two spaces |
+| `--pretty` | two-space indentation |
 
-The name and version come from a `flang.package` file next to the input file,
-not from flags. Without it the command fails with code `1`:
+The name and the version are taken from the file `flang.package` next to the
+input file, not from flags. Without it, exit `1`:
 
 ```bash
 $ flang package привет.flang
@@ -925,69 +1002,72 @@ $ echo $?
 1
 ```
 
-With a `flang.package` next to it, the package is built:
+With `flang.package` the package is built:
 
 ```bash
 $ cat flang.package
-{"имя": "Привет", "версия": "1.0.0"}
+{"имя": "Hello", "версия": "1.0.0"}
 
-$ flang package привет.flang | head -c 400
-{"схема":2,"имя":"Привет","версия":"1.0.0","вход":"./привет.flang","модули":[{"имя":"Привет","путь":"./привет.flang","функций":1,"адрес":"2bc2186046bc075d03953d3ff11c333835b8561a724dc526bb95c91730fe0699","исходник":"module «Привет»\n\ntotal function «Удвоить»\n  accepts н: number\n  returns number\n  examp
+$ flang package привет.flang | head -c 180
+{"схема":2,"имя":"Hello","версия":"1.0.0","вход":"./привет.flang","модули":[{"имя":"Hello","путь":"./привет.flang","функций":1,"адрес":"1559eb8f0cba1cb40283f3dcef8bd82efdaeacf2c0466cc9
 ```
 
-A package is built only from a checked program. How to use one:
+The keys are `имя` (name) and `версия` (version). A package is built only from
+a program that passed the check. How to use it is in
 [How to write packages](packages.html).
 
 ## new
 
-Creates a directory with a ready package: a module with one total function and
-a unit test, a `fspec/` directory with one proved spec and a check program
-`guard.flang`, the manifest `flang.package` and a README.
+Creates a directory with a ready package.
 
 ```bash
-flang new <имя> [--force]
+flang new <name> [--force]
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--force` (`--силой`) | overwrite the directory if it exists |
+| `--force` (`--силой`) | overwrite the directory if it already exists |
+
+| What is created | Content |
+| --- | --- |
+| `<name>.flang` | a module with one function marked `тотальная` (total) and an example |
+| `fspec/` | one proved specification and the checking program `guard.flang` |
+| `flang.package` | the name and the version of the package |
+| `README.md` | a description |
 
 ```bash
-$ flang new проба-cli
-flang new: пакет «проба-cli» создан в …/проба-cli
-  cd проба-cli && flang check проба-cli.flang
+$ flang new проба
+flang new: пакет «проба» создан в …/проба
+  cd проба && flang check проба.flang
   flang io fspec/guard.flang --trust
-$ ls проба-cli
-README.md  flang.package  fspec  проба-cli.flang
+$ ls проба
+README.md  flang.package  fspec  проба.flang
 ```
 
-The second command of the hint carries `--trust`: without the key
-`flang io fspec/guard.flang` on a fresh package answers
-`не доказано: утверждений 133: доказано 80, сетка 53 …` with exit code `3`,
-because some guarantees of the guard itself are checked only on examples. The
-guard checks the specs of the package the same way with the key and without it.
+The second command of the hint comes with `--trust`. In the program
+`guard.flang` itself some postconditions are only tested, and without the flag
+`flang io` does not start it: exit `3`. It checks the specifications of the
+package the same way with the flag and without it.
 
-An existing directory without `--force` is exit code `1`; a name with a space,
-a slash, quotes or guillemets, or a reserved word (a command name, `flang`,
-`fspec`) is exit code `2`, and no files are created.
+| Code | What it means |
+| --- | --- |
+| `0` | the package is created |
+| `1` | the directory already exists and `--force` is not given |
+| `2` | an invalid name: with a space, a slash, quotes or guillemets, or a reserved word (a command name, `flang`, `fspec`). No file is created |
 
 ## run-script
 
-```
+Runs a short project command — a shell line under a name. It is written in
+`.flangrc` as `script.<name> = <command>`, like `scripts` in `package.json`.
+
+```bash
 flang run-script [<name> [arguments…]]
 ```
 
-A short project command is a name for a shell command line. It is written in
-the settings file `.flangrc` as `script.<name> = <command>`, like `scripts` in
-`package.json`:
-
-```
-script.site:build = node docs/site/build.mjs
-```
-
-Without a name, `flang run-script` lists the short commands of the project;
-with a name it runs that one, and everything after the name goes to the
-command. In a directory whose `.flangrc` has the two lines shown:
+| Call | What happens |
+| --- | --- |
+| without a name | the list of the project's short commands is printed |
+| with a name | the command runs; everything after the name is passed to it |
 
 ```bash
 $ cat .flangrc
@@ -1012,61 +1092,62 @@ $ echo $?
 2
 ```
 
-The file is the nearest `.flangrc` from the current directory upwards; the one
-in your home directory does not define short commands. The line runs with
-`/bin/sh -c` in the directory of that file, and the exit code is the command's
-own. If a name is written twice, the last line wins. In a line of several
-commands joined by `&&`, the arguments go to the last one.
+The last answer says there is no short command «missing» in this `.flangrc`
+and lists the ones that exist.
 
-| Exit code | When |
+The rules:
+
+- The nearest `.flangrc` from the current directory upward is taken. The file
+  in the home directory does not define short commands.
+- The line is executed with `/bin/sh -c` in the directory of that file.
+- If a name is written twice, the last line is taken.
+- In a line of several commands joined with `&&`, the last one receives the
+  arguments.
+- The common flags `--depth-limit` and `--step-limit` before the name are taken
+  by `flang` itself; they are not passed to the command.
+
+| Code | When |
 | --- | --- |
-| the command's own | the command ran |
-| `2` | no such name, or no `.flangrc` |
+| the command's own code | the command started |
+| `2` | there is no such name, or no `.flangrc` |
 | `3` | the file could not be read, or `/bin/sh` did not start |
-
-The binary's own flags `--depth-limit` and `--step-limit` are taken by the
-binary before the name and do not reach the command.
 
 ## repl
 
-The interactive shell, the same as a bare `flang` in a terminal. Declarations
-add up during the session, expressions are computed at once, `.помощь` lists
-the shell commands. A file given as an argument is loaded at startup.
+The interactive shell — the same as `flang` without arguments in a terminal. A
+file given as the argument is loaded at start.
 
 ```bash
-flang repl [<файл.flang>] [--max-steps N] [--max-depth N]
+flang repl [<file.flang>] [--max-steps N] [--max-depth N]
 ```
 
 | Flag | What it does |
 | --- | --- |
-| `--max-steps N` | the step limit of the evaluator |
-| `--max-depth N` | the depth limit |
+| `--max-steps N` | the evaluation step limit |
+| `--max-depth N` | the call depth limit |
 
-A declaration ends with an empty line and is checked the same way as in
-`flang check`; one that fails the check does not enter the session:
+| What is entered | What happens |
+| --- | --- |
+| a declaration ended by an empty line | it is checked the same way as in `flang check` and stays in the session; one that fails the check does not enter the session |
+| an expression | it is checked and computed at once, by the same evaluator as `flang run` |
+| `.помощь` | the list of shell commands |
+| `.объявления` | what is declared in the session |
 
 ```bash
-$ printf 'тотальная функция «Три»\n  возвращает число\n  3\n\n.объявления\n' | flang repl
+$ printf 'тотальная функция «Три»\n  возвращает число\n  3\n\n«Три» плюс 1\n\n.объявления\n' | flang repl
 объявлено: тотальная функция «Три» — завершение доказано
+4
 1. тотальная функция «Три» — завершение доказано
 ```
 
-An expression is wrapped into a function without parameters at the end of the
-session source, checked the same way as `flang check` checks a file, and
-computed by the evaluator built into the binary, the one `flang run` uses. No C
-compiler, `lib/` or `include/` is needed, so every install computes
-expressions.
-
-**Known bug in {{выпуск.версия}}.** To any expression the shell answers
-`FLANG_PARSE … у функции «⟨выражение⟩» нет строки 'возвращает'` and does not
-compute it. Declarations and dot commands work. `flang run` computes a single
-function.
+The first line confirms the declaration, the second is the value of the
+expression, the third is the answer to `.объявления`.
 
 ## lsp
 
-The flang language server over standard input and output (`Content-Length`
-frames with JSON bodies, as the LSP specification says). Your editor starts it;
-started by hand, it silently waits for messages.
+The flang language server over standard input and output. Messages are JSON
+with a `Content-Length` header, as the LSP specification requires. The editor
+starts the server; started by hand, it waits for messages and prints nothing.
 
 ```bash
 flang lsp [--stdio]
@@ -1076,12 +1157,17 @@ flang lsp [--stdio]
 | --- | --- |
 | `--stdio` | talk over standard input and output |
 
-It provides diagnostics (the same checks as `flang check`: parsing, names,
-types, termination), completion, hover with the signature, and go to
-definition. Only protocol messages go to standard output; everything else goes
-to the error stream.
+| Feature | What it does |
+| --- | --- |
+| diagnostics | the same checks as `flang check`: parsing, names, types, termination |
+| completion | triggered after `«` and `.` |
+| hover | the signature of a function |
+| go to definition | |
 
-To check that the server works, send it one message:
+Only protocol messages go to standard output; everything else goes to the error
+stream.
+
+One message is enough to check that the server works:
 
 ```bash
 $ printf 'Content-Length: 107\r\n\r\n{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"processId":null,"rootUri":null,"capabilities":{}}}' | flang lsp --stdio
@@ -1090,16 +1176,31 @@ Content-Length: 311
 {"jsonrpc":"2.0","id":1,"result":{"capabilities":{"positionEncoding":"utf-16","textDocumentSync":{"openClose":true,"change":1,"save":{"includeText":false}},"completionProvider":{"triggerCharacters":["«","."]},"hoverProvider":true,"definitionProvider":true},"serverInfo":{"name":"flang-lsp","version":"0.1.0"}}}
 ```
 
-Known limitation: in a program with `использует` (import), an error in an
-imported module goes to the editor's log instead of being underlined in that
-module's buffer.
+The reply lists the features of the server.
 
-## The whole help of the binary
+A known limitation: an error in an imported module goes to the editor's log and
+is not underlined in the text of that module.
 
-Below is what the binary itself prints: `flang --help` and `flang <command>
---help` for every command. The text is inserted from that output when the page is
-built and compared with it on every check, so it cannot drift from the binary. The
-binary speaks Russian.
+## Environment variables
+
+| Variable | What it sets |
+| --- | --- |
+| `FLANG_LANG` | the language of messages, for example `en`; it takes precedence over the `language` key in `.flangrc` |
+| `FLANG_UNPROVEN` | what `run` and `io` do with unproved programs: `refuse`, `warn`, `allow` |
+| `FLANG_JOBS` | how many processes `check` uses for independent proofs; by default, one per core |
+| `FLANG_CHECKER` | the path to the `checker` program for `check --proof` |
+| `FLANG_RUNTIME_DIR` | where `emit` looks for the runtime sources of a target when `--runtime` is not given |
+| `FLANG_OFFLINE` | `1` — do not use the network for modules imported by link; see [How to write packages](packages.html) |
+| `FLANG_PROOF_CACHE` | whether to keep proof results between runs; see [The proof cache](verdict-cache.html) |
+
+`FLANG_RECURSION_LIMIT` is not a variable but an error code: the step or depth
+limit ran out.
+
+## The full help text
+
+Below is what the program itself prints: `flang --help` and `flang <command>
+--help` for every command. The text is inserted from that output when the page
+is built and compared with it on every check. The help is written in Russian.
 
 ```text insert output: --help
 $ flang --help
@@ -1829,18 +1930,6 @@ JSON, как требует спецификация LSP. Запускается
 Печатать в stdout что-либо, кроме сообщений протокола, нельзя: редактор читает
 оттуда рамки. Всё человеческое уходит в stderr.
 ```
-
-## Environment variables
-
-| Variable | What it sets |
-| --- | --- |
-| `FLANG_RUNTIME_DIR` | where `emit` looks for target runtime sources when `--runtime` is not given |
-| `FLANG_UNPROVEN` | what `run` and `io` do with unproved programs: `refuse`, `warn`, `allow` |
-| `FLANG_JOBS` | how many processes `check` uses for independent proofs; by default, one per core |
-| `FLANG_CHECKER` | the path to the independent checker of proof records for `check --proof` |
-
-`FLANG_RECURSION_LIMIT` is not a variable but an error code: the step or depth
-limit ran out.
 
 ## Next
 

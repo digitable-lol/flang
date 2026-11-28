@@ -1,5 +1,3 @@
-docs/site/cli.md | модуль «Grid» | the page shows a violated postcondition on purpose; the block is not marked refused
-docs/site/cli.ru.md | модуль «Grid» | the page shows a violated postcondition on purpose; the block is not marked refused
 docs/site/language.md | module «Counting» | the block imports the module of the block above it; the playground takes one file
 docs/site/language.ru.md | модуль «Counting» | the block imports the module of the block above it; the playground takes one file
 docs/site/playground.md | модуль «Ложное» | the example is a false statement on purpose; the block is not marked refused

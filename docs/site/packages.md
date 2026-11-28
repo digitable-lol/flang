@@ -1,16 +1,17 @@
 # Modules and packages
 
-A flang package is **one file** that holds a library together with everything
-it imports. There is no package manager: the file is put next to the program or
-imported by a link right in the import line (`использует «X» из "https://…"`),
-and then the compiler fetches it once and writes its fingerprint (sha256) to
-`flang.lock`. To publish a package, commit the file to git. Building on another
-machine needs only your program and its `flang.lock`, and such a build does not
-touch the network.
+How to use someone else's library and how to release your own. flang has no
+package manager; there are two ways:
 
-Two commands do the work: `flang package` builds a
-package, `flang lock` writes a lock file for a whole program. Both have
-`--help`. The examples below use `docs/examples/package/`.
+| Way | What it is | How it is imported |
+| --- | --- | --- |
+| a package | one file with a library and everything it imports | the file is next to the program: `использует «X» из "x.flang-package"` |
+| a module by link | one `.flang` file at an address | `использует «X» из "https://…"`; the compiler downloads it once and records it in `flang.lock` |
+
+Two commands are needed: `flang package` builds a package, `flang lock` prints
+the lock file of a whole program. Their flags are in the
+[Command reference](cli.html). The examples below use the directory
+`docs/examples/package/` from the repository.
 
 ## Use a package
 
@@ -22,7 +23,7 @@ package, `flang lock` writes a lock file for a whole program. Both have
   использует «Скидка» из "discount.flang-package"
 ```
 
-3. Check and test as usual:
+3. Check and run the examples as usual:
 
 ```bash
 $ ls
@@ -30,29 +31,26 @@ discount.flang-package  shop.flang
 
 $ flang check shop.flang
 модуль «Shop»: функций 4, из них с доказанным завершением 4; типов 0; файлов вместе с импортами 2
-shop.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
+shop.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 
 $ flang test shop.flang
 shop.flang: примеров 7, прошло 7, не прошло 0
 ```
 
-The library's source files are not in this directory: its functions came
-inside the package file, with their unit tests, types and proofs.
+`файлов вместе с импортами 2` (2 files with imports) — the program and the
+module from the package. The directory has no library sources: its functions,
+types and examples are in the package file.
 
-The name in the import must match the module name inside the package.
-Otherwise the check fails and names both:
+Two errors that happen when a package is imported:
 
-```bash
-$ flang check shop.flang
-…
-FLANG_IMPORT_NAME, строка 1, столбец 1: модуль в …/discount.flang-package называется «Скидка», а импортируется как «Скидочка»
-shop.flang: не проверено — замечаний 1
-```
+| Error | When | What to do |
+| --- | --- | --- |
+| `FLANG_IMPORT_NAME` | the name in the import does not match the module name inside the package; the message gives both names | fix the name in the import |
+| `FLANG_PRECONDITION_CALL` | your call does not meet a precondition (`требует`) of a library function | meet the precondition: check the argument or declare the same `требует` on your function |
 
-Preconditions (`требует`) of the library's functions come with the package, and
-your code must satisfy them at every call. Remove a `требует` from your own
-function, and your program stops compiling even though the library did not
-change:
+The preconditions of library functions come with the package. Remove `требует`
+from your own function «Сколько скинули», and the program stops passing the
+check, though the library did not change:
 
 ```bash
 $ flang check shop.flang
@@ -61,10 +59,12 @@ FLANG_PRECONDITION_CALL, строка 20, столбец 3: вызов «Ски�
 shop.flang: не проверено — замечаний 1
 ```
 
+The message says: the call on line 20 does not meet the precondition «доля не
+больше ста» (the share is at most one hundred).
+
 ## Import a module by a link
 
-A module from someone else's address is imported by a link right in the import
-line. There is no install command and no registry is needed:
+The address of the module is written right in the import line:
 
 ```
 модуль «Магазин»
@@ -75,46 +75,49 @@ line. There is no install command and no registry is needed:
 $ flang check shop.flang
 скачано: https://example.org/discount/v1.2.0/discount.flang — отпечаток 9261f268…
 в замок /home/me/shop/flang.lock: ссылок 1
-shop.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
+модуль «Магазин»: функций 4, из них с доказанным завершением 4; типов 0; файлов вместе с импортами 2
+shop.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-What happens behind that line:
+The first line gives the address and the fingerprint (sha256) of the downloaded
+file. The second says it was recorded in `flang.lock`. On later runs these two
+lines are absent: the file is taken from `flang.lock`.
 
-1. a link is a string that starts with `https://` or `file://`; it is not
-   joined to the program's directory but read from its address;
-2. the body is looked for in order: in `flang.lock` next to the program, then in
-   the cache `$XDG_CACHE_HOME/flang/links/` (without the variable,
-   `~/.cache/flang/links/`), then over the network; it is fetched once;
-3. the fingerprint of the body (sha256) and the body itself go into
-   `flang.lock`, the body also into the cache; later builds do not touch the
-   network and check the body against the fingerprint;
-4. the imports of a fetched module are resolved the same way: a relative path in
-   it counts from its address;
-5. the fetched module is checked together with the program, like a local file:
-   types, termination, the kernel and examples.
+The rules:
 
-A link names exactly one thing, there is no version selection: a new version is
-a new link (`/v1.2.0/` → `/v1.3.0/`). The first fetch trusts what the address
-answered; after that the fingerprint in the lock catches a substitution behind
-the address.
-Without network (`FLANG_OFFLINE=1`) a build takes the bodies from the lock and
-the cache.
+| Question | Answer |
+| --- | --- |
+| what counts as a link | a string that starts with `https://` or `file://` |
+| where the module text is looked for | first in `flang.lock` next to the program, then in the cache `$XDG_CACHE_HOME/flang/links/` (without the variable, `~/.cache/flang/links/`), then on the network |
+| what is recorded | the fingerprint and the text itself — in `flang.lock`; the text — in the cache as well |
+| imports of the downloaded module | resolved the same way; a relative path in it is counted from its address |
+| what is checked | the downloaded module is checked together with the program, like your own file: types, termination, postconditions and examples |
+| versions | there is no version selection. A link names one file; a new version is a new link (`/v1.2.0/` → `/v1.3.0/`) |
+| if the file at the address is later replaced | the build does not notice: it takes the text from `flang.lock` and compares it with the fingerprint |
+| without a network | with `FLANG_OFFLINE=1` the text is taken only from `flang.lock` and the cache |
+
+Building on another machine needs the program and its `flang.lock`. Such a
+build does not need the network.
 
 ### Link errors
 
-The exit status of all of them is 1; the code is in the answer together with the
-link and the reason.
+The exit code of all of them is `1`. The message holds the error code, the link
+and the reason.
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_LINK_FETCH` | the body was not received: the address answered other than 200, there is no file, the scheme is neither `https://` nor `file://`, or a relative path goes above the root of the address | check the link |
-| `FLANG_LINK_OFFLINE` | the network is closed by `FLANG_OFFLINE`, and neither the lock nor the cache knows this link | build once with the network or bring `flang.lock` |
-| `FLANG_LINK_CHANGED` | the body in the lock or in the cache does not match the fingerprint it was pinned by | the lock or the cache was edited: restore the lock from git; to take the body again, remove the record from `flang.lock` and clear the cache |
+| `FLANG_LINK_FETCH` | the file was not received: the address did not answer 200, there is no file, the scheme is neither `https://` nor `file://` | check the link |
+| `FLANG_LINK_OFFLINE` | `FLANG_OFFLINE` is set, and neither `flang.lock` nor the cache has this link | build once with a network or bring `flang.lock` |
+| `FLANG_LINK_CHANGED` | the text in `flang.lock` or in the cache does not match its fingerprint | restore `flang.lock` from git; to download again, remove the entry from `flang.lock` and clear the cache |
 
 ## Make a package
 
-**Step 1. Write the manifest.** Put `flang.package` next to the library's entry
-file:
+The library needs nothing special: it is an ordinary module with the header
+`модуль` / `экспортирует`. Below it is in `skidka/discount.flang`.
+
+### Step 1. Write `flang.package`
+
+Put the file `flang.package` next to the entry file of the library:
 
 ```json
 {
@@ -124,10 +127,13 @@ file:
 }
 ```
 
-`имя` (name) and `версия` (version) are required, `источник` (source URL) is
-optional. `имя` must equal the module name on the first line of the entry
-file: users import the package by this name. If they differ, `flang package`
-refuses:
+| Field | Required | What it means |
+| --- | --- | --- |
+| `имя` (name) | yes | the package name; it must match the module name in the first line of the entry file — the package is imported by it |
+| `версия` (version) | yes | the package version |
+| `источник` (origin) | no | the address of the sources |
+
+If the names differ, `flang package` ends with an error:
 
 ```bash
 $ flang package skidka/discount.flang
@@ -136,16 +142,13 @@ $ echo $?
 1
 ```
 
-The library itself needs nothing special: `skidka/discount.flang` is an
-ordinary module with the usual `модуль` / `экспортирует` header.
+In the example from the repository the names differ too: the module in
+`docs/examples/package/discount.flang` is called «Discount», and the
+`flang.package` next to it says «Скидка». `flang package` answers it with the
+same error. The ready package `shop/discount.flang-package` was built from a
+module named «Скидка».
 
-The example in the repository has exactly this mismatch: the module in
-`docs/examples/package/discount.flang` is called «Discount», and the manifest
-next to it says «Скидка». So `flang package docs/examples/package/discount.flang`
-refuses with `FLANG_PACKAGE`. The package `shop/discount.flang-package` that
-`shop.flang` uses was built from a version of the module called «Скидка».
-
-**Step 2. Build the package.**
+### Step 2. Build the package
 
 ```bash
 $ flang package skidka/discount.flang > skidka/discount.flang-package
@@ -154,11 +157,11 @@ $ ls skidka/
 discount.flang  discount.flang-package  flang.package
 ```
 
-`flang package` builds **only checked code**: it first runs the same checks as
-`flang check` and refuses a program with an error.
+First `flang package` makes the same checks as `flang check`. No package is
+built from a program with an error.
 
-The package is a JSON file. Here it is with the module source (the `исходник`
-field: the full module text, not compressed, not base64) shortened:
+A package is a JSON file. This is how `flang package … --pretty` prints it; the
+source is shortened:
 
 ```json
 {
@@ -167,27 +170,40 @@ field: the full module text, not compressed, not base64) shortened:
   "версия": "1.0.0",
   "вход": "./discount.flang",
   "модули": [
-    { "имя": "Скидка", "путь": "./discount.flang", "функций": 2,
-      "исходник": "модуль «Скидка»\n  экспортирует «Скидка в копейках», «Цена за вычетом»\n…" }
+    {
+      "имя": "Скидка",
+      "путь": "./discount.flang",
+      "функций": 2,
+      "адрес": "0a6b34a007373520949fd5b5a83f748016ad6a2469cf1ec09366112d2e47c6b9",
+      "исходник": "модуль «Скидка»\n  экспортирует «Скидка в копейках», «Цена за вычетом»\n…"
+    }
   ],
   "ведомость": [
-    { "функция": "Цена за вычетом",
+    {
+      "функция": "Цена за вычетом",
       "утверждение": "цена за вычетом не выходит за точный потолок",
-      "сила": "доказано" }
+      "сила": "доказано"
+    }
   ],
   "источник": "https://github.com/digitable-lol/flang",
-  "печать": "bac0aa0fc8fe3c0b39885d79bdd628cedf8063fad686d76838b248bd4c7fda13"
+  "печать": "9154d2f59a11820e976336501c3b8ce593bc589c4e2e8829e8dc745b6f9559ea"
 }
 ```
 
-The second list in the file, after the list of modules, is the proof report.
-For every postcondition of the library it gives a status: proved (`доказано`),
-checked on tests only (`сетка N`), or not proved (`объявлено, не доказано`).
-Use it to choose a library. You do not have to rely on it: when you import the
-package, your compiler proves everything again, because the full source is
-inside.
+| Field | What it holds |
+| --- | --- |
+| `модули` (modules) | every module of the library: name, path, number of functions, address and the full source — not compressed, not base64 |
+| `адрес` (address) | the sha256 of the module source, 64 hexadecimal characters. When the package is read, the source is compared with the address, so a change of even one byte is detected |
+| `ведомость` | the proof report: for each postcondition of the library, whether it is proved, only tested or not proved |
+| `печать` | a checksum over the name, the version, the origin and the function count of every module |
 
-**Step 3. Publish it.** Commit one file:
+The proof report helps to choose a library. You do not have to rely on it: the
+package holds the full source, and on import your compiler proves everything
+again.
+
+### Step 3. Publish
+
+Commit one file:
 
 ```bash
 $ git add skidka/discount.flang-package
@@ -195,23 +211,18 @@ $ git commit -m "Скидка 1.0.0"
 $ git push
 ```
 
-Users take **that file** by any means: a raw link, a release asset, mail.
-There is no `flang publish` command.
+A user takes this file any way they like: by a direct link, from a release, by
+mail. There is no `flang publish` command.
 
 ## A library of several modules
 
-If the library has several files, all of them go into the package: `flang
-package` follows the imports from the entry file. The user of the package does
-not see this.
+`flang package` follows the imports from the entry file, and every module of
+the library goes into the package. The user of the package does not see this.
 
-The multi-module example `docs/examples/library-api/lib/` has no manifest, so
-`flang package docs/examples/library-api/lib/api.flang` answers
-`FLANG_PACKAGE: рядом с … нет объявления flang.package`. Add a `flang.package`
+The multi-module example `docs/examples/library-api/lib/` has no
+`flang.package`, so `flang package` on its `api.flang` answers
+`FLANG_PACKAGE: рядом с … нет объявления flang.package`. Put a `flang.package`
 next to `api.flang`, and the steps are the same as above.
-
-Each module in the package has an address: the sha256 of its source, 64 hex
-characters. When the package is used, the source is checked against the
-address, so changing a single byte is detected.
 
 A package may import another package:
 
@@ -220,13 +231,13 @@ verh.flang            использует «Скидка» из "discount.flang
 verh.flang-package    holds both «Верх» and «Скидка»
 ```
 
-Whoever imports `verh.flang-package` does not need `discount.flang-package` on
-disk: it is inside.
+Whoever imports `verh.flang-package` does not need the file
+`discount.flang-package`: it is inside.
 
 ## Change the version
 
-The version lives in `flang.package`. To release a new version, edit the
-manifest and build again:
+The version is written in `flang.package`. To release a new one, edit it and
+build the package again:
 
 ```bash
 $ sed -i 's/"версия": "1.0.0"/"версия": "1.1.0"/' skidka/flang.package
@@ -234,10 +245,8 @@ $ flang package skidka/discount.flang --pretty | grep '"версия"'
   "версия": "1.1.0",
 ```
 
-Do not edit the version inside a built package. The last field of the file is
-a checksum over the name, version, source URL and the function
-count of each module, and each module has its own address (see above). Both are
-recomputed when the package is read, and an edited package is rejected:
+Do not edit the version inside a built package: the checksum and the module
+addresses are recomputed on reading, and an edited package is not accepted.
 
 ```bash
 $ sed -i 's/"версия":"1.0.0"/"версия":"9.9.9"/' vitrina/discount.flang-package
@@ -247,93 +256,67 @@ $ echo $?
 1
 ```
 
-There are no version ranges (`^1.2`, `~> 1.2`). Your program uses
-the file next to it, and nothing updates by itself.
+There are no version ranges (`^1.2`, `~> 1.2`). A program uses the file that is
+next to it, and that file does not update itself.
 
 ## Build offline
 
-A package file needs no network: the code is already in it. A module by link
-is downloaded once and is then taken from `flang.lock`.
+A package does not need the network: the code is already in the file. A module
+by link is downloaded once; after that it is taken from `flang.lock`.
+
+To make sure a package gives the same result as the library sources, generate
+the program both ways and compare the directories:
 
 ```bash
-$ ls
-discount.flang-package  shop.flang
-$ flang check shop.flang
-модуль «Shop»: функций 4, из них с доказанным завершением 4; типов 0; файлов вместе с импортами 2
-shop.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-```
-
-To make sure the package gives the same result as the library sources,
-generate the program both ways and compare the directories:
-
-```bash
-flang emit shop.flang --target c --out ./from-package   # where the package lives
-flang emit shop.flang --target c --out ./from-sources   # where the sources live
+flang emit shop.flang --target c --out ./from-package   # in the directory with the package
+flang emit shop.flang --target c --out ./from-sources   # in the directory with the sources
 diff -r ./from-package ./from-sources && echo same
 ```
 
 ## If a package was edited after it was built
 
-There are two errors:
+| `FLANG_PACKAGE` message | What was changed |
+| --- | --- |
+| `адрес модуля «Скидка» не сходится с его исходником: правлен или испорчен` | the source of a module, at least one character |
+| `печать пакета «Скидка» не сходится: пакет правлен или испорчен` | the version, the package name, the origin or the function count of a module |
+| `путь …/obshee.flang привезли два пакета с разным содержимым: …` | nothing; two packages hold the same module path with different text. The message names both packages. Bring both libraries to one version |
 
-```
-FLANG_PACKAGE: адрес модуля «Скидка» не сходится с его исходником: правлен или испорчен
-FLANG_PACKAGE: печать пакета «Скидка» не сходится: пакет правлен или испорчен
-```
+`печать` in the message is the checksum of the package. It shows that the file
+was not edited after it was built. It is not a signature: it does not say who
+built the file.
 
-The first means the source of a module was changed, even by one character. The
-second means the version, the package name, the source URL or a module's
-function count was changed; `печать` in the message is the checksum.
-
-The checksum shows that the file was not edited after it was built. It is not
-a signature: it does not tell you who built the file.
-
-If two packages bring the same module path with different content, the
-compiler stops and names both:
-
-```
-FLANG_PACKAGE: путь …/obshee.flang привезли два пакета с разным содержимым:
-  «Библиотека а 1.0.0» и «Библиотека б 1.0.0». Двух версий одной библиотеки
-  в одной программе не бывает: поднимите обе стороны до одной версии
-```
-
-If the content is the same, the program compiles: packages are compared by
-content, not by file name.
+If two packages hold one path with the same text, the program compiles:
+packages are compared by content, not by file name.
 
 ## A lock file versus a package
 
-Both put code into a file, so they are easy to confuse.
+Both keep code in a file, so they are easy to confuse.
 
 | | `flang lock` | `flang package` |
 | --- | --- | --- |
-| answers | "what was this program built from" | "here is a library, use it" |
+| answers the question | "what is this program built from" | "here is a library, take it" |
 | name and version | none | required |
 | how it is used | lies next to the program as `flang.lock` | imported with `использует … из "…"` |
 | how many per program | one | any number |
-| the checksum covers | the modules | the modules, name, version, source URL, function counts |
+| the checksum covers | the modules | the modules, the name, the version, the origin, the function count |
 
-A program can have a `flang.lock` and packages at the same time.
+A program may have both a `flang.lock` and packages.
 
 ## What is missing
 
-- **Install, search and publish commands.** There is no `flang install`, `flang
-  search` or `flang publish`: an outside module is imported by a link, and
-  publishing is a commit of the file at an address one can name.
-- **A package registry.** There is no list of names and versions: a module is
-  named by its address.
-- **Two versions of one library** in one program: imports merge into one flat
-  namespace.
-- **Partial updates.** To update, run `flang package` again.
-- **A signature of the author.** The checksum only shows the file was not
-  edited.
-- **Packages in the REPL and the language server.** `flang repl` and `flang
-  lsp` resolve imports themselves and do not read packages. In the directory
-  where `flang check shop.flang` reports no errors, `flang repl shop.flang`
-  prints `FLANG_PARSE, заголовок модуля, строка 1` and does not see the
-  library's functions. The language server has not been tried.
+| What is missing | What there is instead |
+| --- | --- |
+| the commands `flang install`, `flang search`, `flang publish` | a module is imported by a link; publishing is a commit of the file at a known address |
+| a package registry | a module is named by its address |
+| two versions of one library in one program | imports merge into one shared namespace |
+| partial updates | run `flang package` again |
+| a signature of the author | the checksum only shows that the file was not edited |
+| packages in `flang repl` | the shell does not read packages: `flang repl shop.flang` prints `FLANG_PARSE, заголовок модуля, строка 1` and does not see the library's functions |
+| packages in `flang lsp` | not tested |
 
 ## Next
 
+- [Command reference](cli.html) — the flags of `flang package` and `flang lock`.
 - [Embedding flang](embedding.html) — how a library becomes code in your
   language.
 - [Roadmap](roadmap.html) — when the missing pieces are planned.

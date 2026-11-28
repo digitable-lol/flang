@@ -21,8 +21,10 @@
 тотальная функция «Shown roles»
   возвращает список строки
   пример «Roles of a parse the page names»
-    ожидается ["содержание", "косвенная речь", "источник", "сравнение", "пояснение"]
-  ["содержание", "косвенная речь", "источник", "сравнение", "пояснение"]
+    ожидается ["содержание", "косвенная речь", "источник", "сравнение", "пояснение", "пример", "рубрика",
+      "не разобрано после двоеточия"]
+  ["содержание", "косвенная речь", "источник", "сравнение", "пояснение", "пример", "рубрика",
+    («Роль хвоста после двоеточия»)]
 
 тотальная функция «Roles of parses»
   принимает roles: список строки
@@ -33,15 +35,24 @@
   (свёртка roles начиная с пустой список как found и role → если («Shown roles» содержит role)
     и притом (не (found содержит role)) то добавить role к found иначе found)
 
+тотальная функция «Kinds that assert nothing by a reason»
+  возвращает список строки
+  пример «An imperative and a reference to another word are understood and assert nothing; the reason names the kind»
+    ожидается ["повеление", "отсылка к другому слову"]
+  ["повеление", "отсылка к другому слову"]
+
 тотальная функция «Grammar of reading»
   принимает reading: «Чтения предложения»
   возвращает «Page grammar»
   пусть roles равно (если пусто reading.разборы то пустой список
-    иначе «Roles of parses» от (элемент 1 в reading.разборы).роли)
-  пусть status равно (если пусто reading.разборы то "unparsed" иначе (если reading.вид равен "назывное"
-    то "nominal" иначе "parsed"))
+    иначе «Roles of parses» от (свёртка (элемент 1 в reading.разборы).приставные
+    начиная с (элемент 1 в reading.разборы).роли как found и link → добавить link.роль к found))
+  пусть status равно (если пусто reading.разборы то "unparsed" иначе (если reading.вид равен "предложение"
+    то "parsed" иначе "nominal"))
+  пусть reason равно (если («Kinds that assert nothing by a reason») содержит reading.вид то reading.вид
+    иначе reading.причина)
   (запись «Page grammar» с «status» равным status и «parses» равным reading.всего
-    и «reason» равным reading.причина и «word» равным reading.слово и «roles» равным roles)
+    и «reason» равным reason и «word» равным reading.слово и «roles» равным roles)
 
 тотальная функция «Grammar for page»
   принимает sentence: строка, table: строка

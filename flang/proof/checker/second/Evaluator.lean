@@ -10,9 +10,9 @@ def «отЗнака» (t : String) (k : Nat) : String := String.ofList (t.toLis
 def «стоитНа» (cs : Array Char) (i : Nat) (w : List Char) : Bool :=
   i + w.length ≤ cs.size && (cs.extract i (i + w.length)).toList == w
 
-def «найтиСв» (t : String) (ops : List String) : Option (Nat × Nat) := Id.run do
+def «найтиСвТекстом» (t : String) (ops : List String) («кроме» : String → Bool) : Option (Nat × Nat) := Id.run do
   let cs := t.toList.toArray
-  let ws := ops.map String.toList
+  let ws := ops.map (fun o => if «кроме» o then [] else o.toList)
   let mut gl : Int := 0
   let mut q := false
   let mut i := 0
@@ -27,10 +27,30 @@ def «найтиСв» (t : String) (ops : List String) : Option (Nat × Nat) :=
     else if gl = 0 && c = ' ' then
       let mut k := 0
       for w in ws do
-        if «стоитНа» cs i w then return some (i, k)
+        if !w.isEmpty && «стоитНа» cs i w then return some (i, k)
         k := k + 1
     i := i + 1
   return none
+
+/-- Место слова из списка на верхнем уровне терма. Знак языка находится, только когда он
+    корень терма (и тогда место — корень, у цепочки последний её знак); прочие слова списка
+    ищутся текстом, слева направо (`найти_сверху` на C). -/
+def «найтиСв» (t : String) (ops : List String) : Option (Nat × Nat) :=
+  let «знак?» := fun (o : String) => decide («ярусЗнака» («обрезать» o) > 0)
+  let «знаков» := (ops.filter «знак?»).length
+  if «знаков» = 0 then «найтиСвТекстом» t ops (fun _ => false) else
+  match «словаСМестами» t with
+  | none => «найтиСвТекстом» t ops (fun _ => false)
+  | some ws =>
+    let «уКорня» := match «корень» (ws.map (·.2)) with
+      | .«знак» i len op _ =>
+        if i > 0 && i + len < ws.length then
+          (ops.findIdx? (fun o => «обрезать» o = op)).map (fun k => ((ws.getD i (0, "")).1 - 1, k))
+        else none
+      | _ => none
+    match «уКорня» with
+    | some r => some r
+    | none => if «знаков» = ops.length then none else «найтиСвТекстом» t ops «знак?»
 
 def «делСв» (t : String) (op : String) : Option (String × String) :=
   match «найтиСв» t [op] with
@@ -343,10 +363,6 @@ def «именаДоводовС» («пр» : String) : List String :=
     | some k => if k = 0 then none else some («обрезать» («доЗнака» d k))
     | none => none
   if r.all Option.isSome then r.filterMap id else []
-
-def «объявленияТела» : List String :=
-  ["принимает ", "возвращает ", "обеспечивает ", "требует ", "для всех ", "пример «", "дано ", "ожидается ", "теорема «", "использует ",
-   "убывает "]
 
 def «Исх».«строкаРазбора» (s : «Исх») (a b : Nat) : Option (Nat × String) := Id.run do
   let heads := ["принимает ", "возвращает ", "для всех ", "обеспечивает ", "требует ", "пример ", "дано ", "ожидается ", "использует ", "//"]
@@ -732,7 +748,7 @@ partial def «отношение» (c : «Счёт») (e : «Среда») (t : 
       | 6 => .«приз» (x < y)
       | 7 => .«приз» (x > y)
       | 8 => .«чис» (x + y)
-      | 12 => .«чис» (x * y)
+      | 12 => .«чис» (if x * y == 0 then 0 else x * y)
       | _ => .«чис» (x - y)
   | _, _ => return .«нет»
 

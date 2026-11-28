@@ -452,3 +452,9 @@ number	state	title
 3403	dropped	Package installer manifest network lock
 3404	dropped	The binary has no install command the installer lives only in the tree
 6418	done	Checker unfolds a case of a match over another value
+1013	done	Checker takes a call with a tail for a linear leaf
+3045	done	Checker evaluator reads an operator chain right to left
+4007	done	Checker cuts a linear assumption under a disjunction
+6184	done	Checker fact substitutes a term outside the declared type
+6187	done	Checker unfolds a body line past a let or a branch
+6794	done	Checker moves replace a subterm without precedence

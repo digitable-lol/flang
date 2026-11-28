@@ -119,7 +119,9 @@ Every sentence in the answer gets a coloured mark:
   "Тёплое летнее утро." (a warm summer morning);
 - grey "not understood": the playground could not read the sentence, and the reason is
   next to it;
-- grey "too long": the sentence has more than 30 words and should be split.
+- grey "too long": the sentence has more than 30 words and should be split;
+- grey "skipped: not a sentence": the line is an entry of a list of references, a heading in
+  capitals or a note in brackets; the playground does not read it, and the reason is next to it.
 
 Under the mark you see how the playground wrote down the meaning of the sentence, or why
 it did not take part in the check: an unknown word, too many ways to read the sentence, a

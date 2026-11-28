@@ -697,6 +697,12 @@
   пример «A full stop after an initial or a usual shortening does not end the sentence»
     дано text равно "Роман Д. Дефо вышел в 1719 г. в Лондоне. Его читают."
     ожидается ["Роман Д. Дефо вышел в 1719 г. в Лондоне", "Его читают"]
+  пример «A sentence may end with a number; the label of a list item stays with its item»
+    дано text равно "Смотри выпуск 6. Есть два вида. 1. Первый вид. 2. Второй вид."
+    ожидается ["Смотри выпуск 6", "Есть два вида", "1. Первый вид", "2. Второй вид"]
+  пример «Initials without a space between them do not end the sentence, before a surname or after it»
+    дано text равно "Об этом писала Н.М. Петрова. Петров В.В. Новая книга о языке."
+    ожидается ["Об этом писала Н.М. Петрова", "Петров В.В. Новая книга о языке"]
   пусть dotted равно (свёртка ["!", "?", "…"] начиная с («Flat» от text) как flat и mark →
       «Replaced in» от flat и mark и ".")
   пусть joined равно (свёртка (разделить (соединить [dotted, " "] по "") по ". ") начиная с (пустой список)
@@ -722,13 +728,48 @@
   пример «A usual shortening is not the end of a sentence»
     дано piece равно "показано на (рис"
     ожидается да
+  пример «A number alone is the label of a list item and stays with the item»
+    дано piece равно "2"
+    ожидается да
+  пример «A number after a colon is the label of the first item of a list»
+    дано piece равно "Есть два вида: 1"
+    ожидается да
+  пример «A number at the end of a sentence ends it»
+    дано piece равно "Выпуск 6"
+    ожидается нет
+  пример «Initials written without a space are not the end of a sentence»
+    дано piece равно "Об этом писала Н.М"
+    ожидается да
   пример «A word is»
     дано piece равно "Идёт дождь"
     ожидается нет
-  пусть word равно («In small letters» от («Last piece» от («Pieces of»
-      от («Replaced in» от («Replaced in» от piece и "(" и " ") и "«" и " "))))
-  (((длина word) равен 1) или (["гг", "см", "рис", "табл", "им", "проф", "акад", "тыс", "млн", "млрд", "руб", "стр",
-      "ст", "вв", "ср", "напр", "т.е", "т.д", "т.п"] содержит word))
+  пусть words равно («Pieces of» от («Replaced in» от («Replaced in» от piece и "(" и " ") и "«" и " "))
+  пусть written равно («Last piece» от words)
+  пусть word равно («In small letters» от written)
+  пусть before равно («Last piece» от («Without the last» от words))
+  пусть label равно (((длина words) равен 1) или ((«Last piece» от (разложить before на символы)) равен ":"))
+  пусть letter равно (((длина word) равен 1) и притом ((не («Is digit» от word)) или label))
+  ((letter или («Initials» от written)) или (["гг", "см", "рис", "табл", "им", "проф", "акад",
+      "тыс", "млн", "млрд", "руб", "стр", "ст", "вв", "ср", "напр", "т.е", "т.д", "т.п"] содержит word))
+
+тотальная функция «Initials»
+  принимает word: строка
+  возвращает признак
+  пример «Two initials written without a space»
+    дано word равно "Н.М"
+    ожидается да
+  пример «A shortening in small letters is not initials»
+    дано word равно "т.е"
+    ожидается нет
+  пример «A word with a full stop inside is not initials»
+    дано word равно "Дом.Сад"
+    ожидается нет
+  пример «One capital letter is judged by its length, not here»
+    дано word равно "Н"
+    ожидается нет
+  пусть letters равно (разделить word по ".")
+  (((длина letters) больше 1) и притом (пусто (отфильтровать letters где letter →
+      не (((длина letter) равен 1) и притом ((«Lowered sign» от letter) не равен letter)))))
 
 тотальная функция «Without dots»
   принимает piece: строка

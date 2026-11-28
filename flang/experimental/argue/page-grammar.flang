@@ -1,9 +1,12 @@
 модуль «Argue page grammar»
   использует «Russian sentence» из "../../ct/russian/sentence.flang"
+  использует «Russian line kind» из "../../ct/russian/line-kind.flang"
 
 примечание "Пометка предложения для песочницы от грамматики: «Grammar for page» разбирает предложение по
 таблице признаков словаря (её пишет план Words) и говорит, разобрано ли оно, назывное ли оно и какие у
-него роли. Модуль отдельный от page.flang: пометка грамматики не зависит от того, построена ли форма."
+него роли. Строку, которая не предложение (её узнаёт line-kind.flang), грамматике не дают: её
+пометка — «skipped» и причина. Модуль отдельный от
+page.flang: пометка грамматики не зависит от того, построена ли форма."
 
 объект «Page grammar»
   «status»: строка
@@ -62,8 +65,17 @@
     дано table равно ""
     ожидается (запись «Page grammar» с «status» равным "long" и «parses» равным 0 и «reason» равным ""
       и «word» равным "" и «roles» равным пустой список)
+  пример «An entry of a list of references is skipped with its reason, not parsed»
+    дано sentence равно "Казань, 1961; Новая книга о языке"
+    дано table равно ""
+    ожидается (запись «Page grammar» с «status» равным "skipped" и «parses» равным 0
+      и «reason» равным "запись списка литературы" и «word» равным "" и «roles» равным пустой список)
   пусть words равно (длина (отфильтровать (разделить sentence по " ") где word → не (пусто word)))
-  если words больше («Grammar word limit»)
-    то (запись «Page grammar» с «status» равным "long" и «parses» равным 0 и «reason» равным ""
+  пусть skipped равно («Причина пропуска» от sentence)
+  если skipped не равен ""
+    то (запись «Page grammar» с «status» равным "skipped" и «parses» равным 0 и «reason» равным skipped
       и «word» равным "" и «roles» равным пустой список)
-    иначе «Grammar of reading» от («Чтения из ответа» от («Разборы по таблице признаков» от sentence и table и 4))
+    иначе (если words больше («Grammar word limit»)
+      то (запись «Page grammar» с «status» равным "long" и «parses» равным 0 и «reason» равным ""
+        и «word» равным "" и «roles» равным пустой список)
+      иначе «Grammar of reading» от («Чтения из ответа» от («Разборы по таблице признаков» от sentence и table и 4)))

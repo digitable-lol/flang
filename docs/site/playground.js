@@ -519,7 +519,7 @@
     count: function (n, max) { return n + ' of ' + max + ' characters'; },
     tooLong: function (max) { return 'The playground takes up to ' + max + ' characters.'; },
     refused: 'The text was not checked',
-    state: { parsed: 'understood', nominal: 'states nothing', unparsed: 'not understood', long: 'too long', error: 'not understood' },
+    state: { parsed: 'understood', nominal: 'states nothing', unparsed: 'not understood', long: 'too long', skipped: 'skipped: not a sentence', error: 'not understood' },
     grammarWhy: function (g) { return 'why: ' + g.причина + (g.слово ? ': «' + g.слово + '»' : ''); },
     parses: function (n) { return n === 1 ? 'read one way' : 'can be read ' + n + ' ways'; }, roles: 'parts of the sentence: ',
     noForm: 'not part of the check: ',
@@ -549,7 +549,7 @@
     count: function (n, max) { return n + ' из ' + max + ' знаков'; },
     tooLong: function (max) { return 'Песочница берёт до ' + max + ' знаков.'; },
     refused: 'Текст не проверен',
-    state: { parsed: 'понято', nominal: 'ничего не утверждает', unparsed: 'не понято', long: 'слишком длинное', error: 'не понято' },
+    state: { parsed: 'понято', nominal: 'ничего не утверждает', unparsed: 'не понято', long: 'слишком длинное', skipped: 'пропущено: не предложение', error: 'не понято' },
     grammarWhy: function (g) { return 'почему: ' + g.причина + (g.слово ? ': «' + g.слово + '»' : ''); },
     parses: function (n) { return n === 1 ? 'прочтение одно' : 'можно прочесть ' + n + ' способами'; }, roles: 'части предложения: ',
     noForm: 'в проверку не вошло: ',
@@ -1038,7 +1038,7 @@
     v.rows = (a.предложения || []).map(function (p, j) {
       var g = p.грамматика || { состояние: 'error', разборов: 0, причина: '', слово: '', роли: [] };
       var notes = g.состояние === 'parsed' ? [P.parses(g.разборов) + ((g.роли || []).length ? '; ' + P.roles + g.роли.join(', ') : '')]
-        : g.состояние === 'unparsed' || g.состояние === 'error' ? [P.grammarWhy(g)] : [];
+        : g.состояние === 'unparsed' || g.состояние === 'error' || g.состояние === 'skipped' ? [P.grammarWhy(g)] : [];
       return { n: j + 1, text: p.текст, state: g.состояние, label: P.state[g.состояние] || g.состояние, notes: notes,
         form: p.состояние, forms: p.формы || [], reasons: p.состояние === 'read' ? [] : p.причины || [], kinds: p.виды || [] };
     });
@@ -2200,7 +2200,7 @@
       var li = el('li', 'pg-prose-sentence pg-prose-' + r.state);
       li.setAttribute('data-state', r.state);
       var head = el('p', 'pg-prose-line');
-      var tone = { parsed: 'proved', nominal: 'examples', unparsed: 'unproved', long: 'unknown', error: 'error' }[r.state] || 'unknown';
+      var tone = { parsed: 'proved', nominal: 'examples', unparsed: 'unproved', long: 'unknown', skipped: 'unknown', error: 'error' }[r.state] || 'unknown';
       head.appendChild(el('span', 'pg-mark pg-' + tone, r.label));
       head.appendChild(document.createTextNode(' ' + r.text));
       li.appendChild(head);

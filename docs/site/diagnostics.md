@@ -297,7 +297,7 @@ and `минус`.
 
 | Code | What it means | What to do |
 |---|---|---|
-| `FLANG_NOT_TOTAL` | the function is declared `тотальная`, but its termination is not proved | pass a part of the argument to the recursive call (the tail of a list, a field of a variant), not a recomputed number |
+| `FLANG_NOT_TOTAL` | the function is declared `тотальная`, and its termination is not proved, or a builtin in its body may fail at run time (an error since 0.9.0, not a warning) | pass a PART of the argument to the recursive call (the tail of a list, a field of a variant), not a recomputed number; check the condition of the builtin before it with an `if` branch, a `match` pattern or a `requires` precondition, and if the function can really fail, drop the `тотальная` mark |
 | `FLANG_MEASURE` | the declared measure does not decrease | fix `убывает` or the call |
 | `FLANG_RECURSION_LIMIT` | evaluation used up the limit of steps or of call depth | raise `--max-steps` or `--max-depth`, or fix the recursion |
 | `FLANG_STEP_LIMIT` | the step limit was used up inside a test | raise `--max-steps` |

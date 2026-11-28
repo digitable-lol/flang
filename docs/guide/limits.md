@@ -61,14 +61,42 @@ are parts that nobody proved:
 
 ### `total` does not mean "no errors"
 
-The keyword `тотальная` (`total`) promises one thing: the computation ends. A
-stop with a run-time error counts as ending too. File
-`docs/examples/reference/en/word-division.flang`:
+The keyword `тотальная` (`total`) promises that the computation ends. Since
+version 0.9.0 it also promises that no builtin in the function body stops with
+a run-time error. If a builtin can fail — `divided by` with a divisor nothing is
+known about, `substring` past the end of a string, `head` of an empty list —
+`flang check` rejects the function with the error `FLANG_NOT_TOTAL` and exit
+code 1. File `docs/examples/reference/en/word-division-total.flang`:
+
+```flang refused insert docs/examples/reference/en/word-division-total.flang
+module «Word division total»
+
+total function «Packets in the buffer»
+  accepts buffer: u64, packet: u64
+  returns u64
+  example «two packets of 1500 fit in 4096 bytes»
+    given buffer equals u64 4096
+    given packet equals u64 1500
+    expected u64 2
+  buffer divided by packet
+```
+
+```text insert output: check docs/examples/reference/en/word-division-total.flang
+$ flang check docs/examples/reference/en/word-division-total.flang
+модуль «Word division total»: функций 1, из них с доказанным завершением 1; типов 0
+FLANG_NOT_TOTAL в файле docs/examples/reference/en/word-division-total.flang, строка 10, столбец 10: функция «Packets in the buffer» объявлена тотальной, а встроенная операция «делить на» может отказать при работе: делитель может оказаться нулём; добавьте «требует» с условием на аргументы, проверку перед вызовом или снимите пометку «тотальная»
+docs/examples/reference/en/word-division-total.flang: не проверено — замечаний 1
+$ echo $?
+1
+```
+
+A function without the `total` mark may fail: the check accepts it, and the
+error happens at run time. File `docs/examples/reference/en/word-division.flang`:
 
 ```flang insert docs/examples/reference/en/word-division.flang
 module «Word division»
 
-total function «Packets in the buffer»
+function «Packets in the buffer»
   accepts buffer: u64, packet: u64
   returns u64
   example «two packets of 1500 fit in 4096 bytes»
@@ -91,15 +119,12 @@ total function «Packets in the buffer or zero»
 
 ```text insert output: check docs/examples/reference/en/word-division.flang
 $ flang check docs/examples/reference/en/word-division.flang
-модуль «Word division»: функций 2, из них с доказанным завершением 2; типов 0
-предупреждений 1: встроенная операция в тотальной функции может отказать при работе; код возврата они не меняют, с «--proof --strict» это ошибки
-FLANG_NOT_TOTAL в файле docs/examples/reference/en/word-division.flang, строка 10, столбец 10: функция «Packets in the buffer» объявлена тотальной, а встроенная операция «делить на» может отказать при работе: делитель может оказаться нулём; добавьте «требует» с условием на аргументы или проверку перед вызовом; пока это предупреждение, станет ошибкой в 0.9.0
+модуль «Word division»: функций 2, из них с доказанным завершением 1; типов 0
+без доказанного завершения: «Packets in the buffer»
 docs/examples/reference/en/word-division.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-The check passed with one warning: `FLANG_NOT_TOTAL` names the division that
-may stop with an error. The exit code is 0. A run of the first function with a
-divisor of 0:
+A run of the first function with a divisor of 0:
 
 ```text insert output: run docs/examples/reference/en/word-division.flang --function "Packets in the buffer" --args '{"buffer":4096,"packet":0}'
 $ flang run docs/examples/reference/en/word-division.flang --function "Packets in the buffer" --args '{"buffer":4096,"packet":0}'
@@ -110,10 +135,16 @@ $ echo $?
 ```
 
 The line with `FLANG_OVERFLOW` is the division-by-zero error (`div` is the
-internal name of `divided by`), exit code 1. An addition of machine words that
-does not fit the type and a `substring` past the end of a string behave the
-same way. Close such places with an `if` branch, as the second function does,
-or with a `requires` precondition.
+internal name of `divided by`), exit code 1. The second function is total: the
+division stands in an `if` branch after the divisor is checked, and the check
+sees it. `substring`, `element`, `head` and the other builtins with a condition
+are closed the same way: with an `if` branch, a `requires` precondition or a
+`match` pattern.
+
+One exception is left. An addition, subtraction or multiplication of machine
+words that does not fit the type is not caught by the check in a total function:
+it stops at run time with the error `FLANG_OVERFLOW`. If the result can leave
+the type, write `with overflow` or check the operands before the operation.
 
 ### `flang check` does not tell whether postconditions are proved
 

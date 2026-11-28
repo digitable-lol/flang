@@ -1,6 +1,6 @@
 module «Word division»
 
-total function «Packets in the buffer»
+function «Packets in the buffer»
   accepts buffer: u64, packet: u64
   returns u64
   example «two packets of 1500 fit in 4096 bytes»

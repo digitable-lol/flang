@@ -1,6 +1,6 @@
 /*
  * ПЕЧАТАНО БЕЗ ПРОВЕРКИ ПОСТУСЛОВИЙ — ключ «flang emit --no-postconditions».
- * Снято постусловий: 1260 — ВСЕ обещания «обеспечивает» этой программы.
+ * Снято постусловий: 1262 — ВСЕ обещания «обеспечивает» этой программы.
  * В этом коде обещание на возврате НЕ проверяется ни разу. Проверка не отменена,
  * а осталась на воротах: «flang check» и «flang test» судят постусловия всегда и
  * этим ключом не управляются. Правишь исходник — прогоняй их: тут нарушение молчит.
@@ -1160,6 +1160,16 @@ fl_status tls_client_znak_64_dlya_adresa(fl_ctx *ctx, fl_value shestyorka,
  */
 fl_status tls_client_znachenie_znaka_64(fl_ctx *ctx, fl_value kod,
                                         fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Код знака 64».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param znak — «знак»: строка
+ * @return значение: число
+ */
+fl_status tls_client_kod_znaka_64(fl_ctx *ctx, fl_value znak, fl_value *result,
+                                  fl_error *error);
 
 /*
  * Функция flang «Это знак 64».
@@ -4258,6 +4268,17 @@ fl_status tls_client_bez_doley_sekundy(fl_ctx *ctx, fl_value tekst,
                                        fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Хвост после долей секунды».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: строка
+ */
+fl_status tls_client_hvost_posle_doley_sekundy(fl_ctx *ctx, fl_value tekst,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
  * Функция flang «Доли секунды».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -4266,6 +4287,29 @@ fl_status tls_client_bez_doley_sekundy(fl_ctx *ctx, fl_value tekst,
  */
 fl_status tls_client_doli_sekundy(fl_ctx *ctx, fl_value tekst, fl_value *result,
                                   fl_error *error);
+
+/*
+ * Функция flang «Миллисекунды из долей».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: число
+ */
+fl_status tls_client_millisekundy_iz_doley(fl_ctx *ctx, fl_value tekst,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Миллисекунды из долей с сотых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @param doley — «долей»: число
+ * @return значение: число
+ */
+fl_status tls_client_millisekundy_iz_doley_s_sotyh(fl_ctx *ctx, fl_value tekst,
+                                                   fl_value doley,
+                                                   fl_value *result,
+                                                   fl_error *error);
 
 /*
  * Функция flang «Разобрать отметку с долями».

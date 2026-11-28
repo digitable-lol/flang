@@ -3515,11 +3515,10 @@ fl_status compiler_flang_sozdat_dokazannoe_mesto(fl_ctx *ctx, fl_value forma,
                                                  fl_value *out,
                                                  fl_error *error);
 
-/* Запись FTS «Итог проверки»: «годно», «диагностики», «предупреждения», «сигнатуры», «доказаны», «числа». */
+/* Запись FTS «Итог проверки»: «годно», «диагностики», «сигнатуры», «доказаны», «числа». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_itog_proverki(fl_ctx *ctx, fl_value godno,
                                               fl_value diagnostiki,
-                                              fl_value preduprezhdeniya,
                                               fl_value signatury,
                                               fl_value dokazany,
                                               fl_value chisla, fl_value *out,
@@ -8146,6 +8145,14 @@ fl_status compiler_flang_variant_sleduyuschiy_zaslonyon(fl_ctx *ctx,
 fl_status compiler_flang_variant_obychnyy_znak(fl_ctx *ctx, fl_value *out,
                                                fl_error *error);
 
+/* Сумма типов FTS «Исход числа»: «Разобрано» | «Не разобрано». */
+/* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
+fl_status compiler_flang_variant_razobrano(fl_ctx *ctx, fl_value znachenie,
+                                           fl_value *out, fl_error *error);
+fl_status compiler_flang_variant_ne_razobrano(fl_ctx *ctx, fl_value kod,
+                                              fl_value soobschenie,
+                                              fl_value *out, fl_error *error);
+
 /* Сумма типов FTS «Скаляр»: «Скаляр строка» | «Скаляр число» | «Скаляр признак» | «Скаляр ничто». */
 /* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
 fl_status compiler_flang_variant_skalyar_stroka(fl_ctx *ctx, fl_value znachenie,
@@ -8629,14 +8636,6 @@ fl_status compiler_flang_variant_mesto_naydeno(fl_ctx *ctx, fl_value nomer,
                                                fl_value *out, fl_error *error);
 fl_status compiler_flang_variant_mesta_net(fl_ctx *ctx, fl_value *out,
                                            fl_error *error);
-
-/* Сумма типов FTS «Исход числа»: «Разобрано» | «Не разобрано». */
-/* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
-fl_status compiler_flang_variant_razobrano(fl_ctx *ctx, fl_value znachenie,
-                                           fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_ne_razobrano(fl_ctx *ctx, fl_value kod,
-                                              fl_value soobschenie,
-                                              fl_value *out, fl_error *error);
 
 /* Сумма типов FTS «Тип для сверки»: «Джокер» | «Тип с именем» | «Тип без имени». */
 /* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
@@ -11434,7 +11433,7 @@ fl_status compiler_flang_hod_vperedi(fl_ctx *ctx, fl_value simvoly,
  *
  * Хвостовой самовызов развёрнут в цикл: стек не растёт.
  *
- * Взаимная хвостовая рекурсия с «Уложить литерал»: вызовы идут через батут.
+ * Взаимная хвостовая рекурсия с «Уложить литерал», «Сканировать за началом блока»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param sostoyanie — «состояние»: «Лексер»
@@ -11449,11 +11448,60 @@ fl_status compiler_flang_skanirovat(fl_ctx *ctx, fl_value sostoyanie,
                                     fl_error *error);
 
 /*
+ * Функция flang «Сканировать за началом блока».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Взаимная хвостовая рекурсия с «Уложить литерал», «Сканировать»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Лексер»
+ * @param ostalnye — «остальные»: список: строка
+ * @param poziciya — «позиция»: число
+ * @return значение: «Лексер»
+ */
+fl_status compiler_flang_skanirovat_za_nachalom_bloka(fl_ctx *ctx,
+                                                      fl_value sostoyanie,
+                                                      fl_value ostalnye,
+                                                      fl_value poziciya,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Токен прочитанного слова».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param slovo — «слово»: «Слово»
+ * @param nomer — «номер»: число
+ * @param mesto — «место»: число
+ * @return значение: «Токен»
+ */
+fl_status compiler_flang_token_prochitannogo_slova(fl_ctx *ctx, fl_value slovo,
+                                                   fl_value nomer,
+                                                   fl_value mesto,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Открыть блок за кавычками».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Лексер»
+ * @param ostalnye — «остальные»: список: строка
+ * @param poziciya — «позиция»: число
+ * @return значение: «Лексер»
+ */
+fl_status
+compiler_flang_otkryt_blok_za_kavychkami(fl_ctx *ctx, fl_value sostoyanie,
+                                         fl_value ostalnye, fl_value poziciya,
+                                         fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Уложить литерал».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  *
- * Взаимная хвостовая рекурсия с «Сканировать»: вызовы идут через батут.
+ * Взаимная хвостовая рекурсия с «Сканировать за началом блока», «Сканировать»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param sostoyanie — «состояние»: «Лексер»
@@ -28859,6 +28907,16 @@ fl_status compiler_flang_pushed_item(fl_ctx *ctx, fl_value stroka,
  */
 fl_status compiler_flang_vector_line(fl_ctx *ctx, fl_value akk,
                                      fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Wanted capacity».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param yomkost — «ёмкость»: строка
+ * @return значение: число
+ */
+fl_status compiler_flang_wanted_capacity(fl_ctx *ctx, fl_value yomkost,
+                                         fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Vector flushed».
@@ -79659,59 +79717,6 @@ fl_status compiler_flang_slovo_ob_otkaze_formy(fl_ctx *ctx, fl_value funkciya,
                                                fl_error *error);
 
 /*
- * Функция flang «Хвост предупреждения формы».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @return значение: строка
- */
-fl_status compiler_flang_hvost_preduprezhdeniya_formy(fl_ctx *ctx,
-                                                      fl_value *result,
-                                                      fl_error *error);
-
-/*
- * Функция flang «Предупреждение формы ли».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param kod — «код»: строка
- * @param soobschenie — «сообщение»: строка
- * @return значение
- */
-fl_status compiler_flang_preduprezhdenie_formy_li(fl_ctx *ctx, fl_value kod,
-                                                  fl_value soobschenie,
-                                                  fl_value *result,
-                                                  fl_error *error);
-
-/*
- * Функция flang «Беды без предупреждений формы».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
- * @param bedy — «беды»: список: «Беда»
- * @param kakie — «какие»
- * @return значение: список: «Беда»
- */
-fl_status compiler_flang_bedy_bez_preduprezhdeniy_formy(fl_ctx *ctx,
-                                                        fl_value bedy,
-                                                        fl_value kakie,
-                                                        fl_value *result,
-                                                        fl_error *error);
-
-/*
- * Функция flang «Беда к бедам формы».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param beda — «беда»: «Беда»
- * @param dalshe — «дальше»: список: «Беда»
- * @param preduprezhdeniya — «предупреждения»
- * @return значение: список: «Беда»
- */
-fl_status compiler_flang_beda_k_bedam_formy(fl_ctx *ctx, fl_value beda,
-                                            fl_value dalshe,
-                                            fl_value preduprezhdeniya,
-                                            fl_value *result, fl_error *error);
-
-/*
  * Функция flang «Отказ места».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -96241,6 +96246,17 @@ fl_status compiler_flang_forma_simvol_po_celomu_kodu(fl_ctx *ctx, fl_value kod,
                                                      fl_error *error);
 
 /*
+ * Функция flang «Знак по коду при вычислении».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param kod — «код»: число
+ * @return значение: строка
+ */
+fl_status compiler_flang_znak_po_kodu_pri_vychislenii(fl_ctx *ctx, fl_value kod,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
  * Функция flang «Форма подстрока при вычислении».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -96344,6 +96360,20 @@ fl_status compiler_flang_forma_podstroka_v_konce(fl_ctx *ctx, fl_value tekst,
                                                  fl_value ot, fl_value do_2,
                                                  fl_value *result,
                                                  fl_error *error);
+
+/*
+ * Функция flang «Срез при вычислении».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @param ot — «от»: число
+ * @param do_2 — «до»: число
+ * @return значение: строка
+ */
+fl_status compiler_flang_srez_pri_vychislenii(fl_ctx *ctx, fl_value tekst,
+                                              fl_value ot, fl_value do_2,
+                                              fl_value *result,
+                                              fl_error *error);
 
 /*
  * Функция flang «Форма соединить при вычислении».
@@ -103012,6 +103042,21 @@ fl_status compiler_flang_mera_skleyki_spiskom(fl_ctx *ctx, fl_value uzel,
                                               fl_error *error);
 
 /*
+ * Функция flang «Мера склейки по частям».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param chasti — «части»: «Значение»
+ * @param svyazka — «связка»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_mera_skleyki_po_chastyam(fl_ctx *ctx, fl_value uzel,
+                                                  fl_value chasti,
+                                                  fl_value svyazka,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
  * Функция flang «Мера частей склейки».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -103414,6 +103459,16 @@ fl_status compiler_flang_pod_meroy(fl_ctx *ctx, fl_value mera, fl_value chto,
  */
 fl_status compiler_flang_svyortka_celi(fl_ctx *ctx, fl_value levoe,
                                        fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Свёртка под длиной».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param levoe — «левое»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_svyortka_pod_dlinoy(fl_ctx *ctx, fl_value levoe,
+                                             fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Мера цели».
@@ -105384,6 +105439,17 @@ fl_status compiler_flang_korotkiy_spisok_termom(fl_ctx *ctx, fl_value uzel,
 fl_status compiler_flang_golova_spiska_termom(fl_ctx *ctx, fl_value uzel,
                                               fl_value *result,
                                               fl_error *error);
+
+/*
+ * Функция flang «Голова одинокого списка».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: «Может быть узел»
+ */
+fl_status compiler_flang_golova_odinokogo_spiska(fl_ctx *ctx, fl_value uzel,
+                                                 fl_value *result,
+                                                 fl_error *error);
 
 /*
  * Функция flang «Хвост списка термом».
@@ -111517,6 +111583,30 @@ fl_status
 compiler_flang_starshie_i_mladshie_ne_menshe(fl_ctx *ctx, fl_value levye,
                                              fl_value pravye, fl_value starshih,
                                              fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Число старших цифр».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @param do_2 — «до»: число
+ * @return значение: число
+ */
+fl_status compiler_flang_chislo_starshih_cifr(fl_ctx *ctx, fl_value tekst,
+                                              fl_value do_2, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Число младших цифр».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @param otkuda — «откуда»: число
+ * @return значение: число
+ */
+fl_status compiler_flang_chislo_mladshih_cifr(fl_ctx *ctx, fl_value tekst,
+                                              fl_value otkuda, fl_value *result,
+                                              fl_error *error);
 
 /*
  * Функция flang «Число цифр ядра».
@@ -123228,6 +123318,46 @@ fl_status compiler_flang_pravaya_elementom_zapisi(fl_ctx *ctx, fl_value levaya,
                                                   fl_error *error);
 
 /*
+ * Функция flang «Правая элементом по разрезу записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param nomer — «номер»: строка
+ * @param po_k — «по к»: «Разрез записи»
+ * @param celoe — «целое»: число
+ * @param mera_hvosta — «мера хвоста»: строка
+ * @param chleny — «члены»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_pravaya_elementom_po_razrezu_zapisi(fl_ctx *ctx,
+                                                             fl_value nomer,
+                                                             fl_value po_k,
+                                                             fl_value celoe,
+                                                             fl_value mera_hvosta,
+                                                             fl_value chleny,
+                                                             fl_value *result,
+                                                             fl_error *error);
+
+/*
+ * Функция flang «Правая элементом из добавленного записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param nomer — «номер»: строка
+ * @param po_k — «по к»: «Разрез записи»
+ * @param celoe — «целое»: число
+ * @param mera_hvosta — «мера хвоста»: строка
+ * @param chleny — «члены»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_pravaya_elementom_iz_dobavlennogo_zapisi(fl_ctx *ctx,
+                                                                  fl_value nomer,
+                                                                  fl_value po_k,
+                                                                  fl_value celoe,
+                                                                  fl_value mera_hvosta,
+                                                                  fl_value chleny,
+                                                                  fl_value *result,
+                                                                  fl_error *error);
+
+/*
  * Функция flang «Форма элемента записи».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -123693,6 +123823,18 @@ fl_status compiler_flang_shag_sbora_grupp_zapisi(fl_ctx *ctx, fl_value sbor,
                                                  fl_error *error);
 
 /*
+ * Функция flang «Закрыть группу записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sbor — «сбор»: «Сбор групп записи»
+ * @param znak — «знак»: строка
+ * @return значение: «Сбор групп записи»
+ */
+fl_status compiler_flang_zakryt_gruppu_zapisi(fl_ctx *ctx, fl_value sbor,
+                                              fl_value znak, fl_value *result,
+                                              fl_error *error);
+
+/*
  * Функция flang «Группы скобок записи».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -123821,6 +123963,65 @@ fl_status compiler_flang_znachenie_terma_zapisi(fl_ctx *ctx, fl_value syroy,
                                                 fl_value goryuchee,
                                                 fl_value *result,
                                                 fl_error *error);
+
+/*
+ * Функция flang «Значение терма без отношения записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: «Значение записи вычислителя»
+ */
+fl_status compiler_flang_znachenie_terma_bez_otnosheniya_zapisi(fl_ctx *ctx,
+                                                                fl_value tekst,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Значение литерала или числа записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: «Значение записи вычислителя»
+ */
+fl_status compiler_flang_znachenie_literala_ili_chisla_zapisi(fl_ctx *ctx,
+                                                              fl_value tekst,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Прочитанное число записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: «Значение записи вычислителя»
+ */
+fl_status compiler_flang_prochitannoe_chislo_zapisi(fl_ctx *ctx, fl_value tekst,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Значение списка записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: «Значение записи вычислителя»
+ */
+fl_status compiler_flang_znachenie_spiska_zapisi(fl_ctx *ctx, fl_value tekst,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Длина литерала записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @param pod_dlinoy — «под длиной»: строка
+ * @return значение: «Значение записи вычислителя»
+ */
+fl_status compiler_flang_dlina_literala_zapisi(fl_ctx *ctx, fl_value tekst,
+                                               fl_value pod_dlinoy,
+                                               fl_value *result,
+                                               fl_error *error);
 
 /*
  * Функция flang «Нет плана записи».
@@ -124030,6 +124231,39 @@ fl_status compiler_flang_telo_s_podstanovkami_zapisi(fl_ctx *ctx,
                                                      fl_error *error);
 
 /*
+ * Функция flang «Тело одной строкой записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param skolko — «сколько»: число
+ * @param nomera_tela — «номера тела»: список: число
+ * @param stroki_tela — «строки тела»: список: строка
+ * @param podstanovki — «подстановки»: список: строка
+ * @return значение: «Тело с подстановками записи»
+ */
+fl_status compiler_flang_telo_odnoy_strokoy_zapisi(fl_ctx *ctx, fl_value skolko,
+                                                   fl_value nomera_tela,
+                                                   fl_value stroki_tela,
+                                                   fl_value podstanovki,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Тело склейкой хвоста записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param nomera_tela — «номера тела»: список: число
+ * @param stroki_tela — «строки тела»: список: строка
+ * @param podstanovki — «подстановки»: список: строка
+ * @return значение: «Тело с подстановками записи»
+ */
+fl_status compiler_flang_telo_skleykoy_hvosta_zapisi(fl_ctx *ctx,
+                                                     fl_value nomera_tela,
+                                                     fl_value stroki_tela,
+                                                     fl_value podstanovki,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
  * Функция flang «Тело склейкой если записи».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -124059,6 +124293,22 @@ fl_status compiler_flang_podstavit_pust_v_cel_zapisi(fl_ctx *ctx, fl_value cel,
                                                      fl_value hvost,
                                                      fl_value *result,
                                                      fl_error *error);
+
+/*
+ * Функция flang «Подстановка пусть в цель записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param itog — «итог»: «Подстановки в цели записи»
+ * @param podstanovka — «подстановка»: строка
+ * @param pervyy — «первый»: строка
+ * @param hvost — «хвост»: строка
+ * @return значение: «Подстановки в цели записи»
+ */
+fl_status
+compiler_flang_podstanovka_pust_v_cel_zapisi(fl_ctx *ctx, fl_value itog,
+                                             fl_value podstanovka,
+                                             fl_value pervyy, fl_value hvost,
+                                             fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Цепочка разбора записи».
@@ -125459,6 +125709,20 @@ fl_status compiler_flang_sdvinut_osnovanie_zapisi(fl_ctx *ctx,
                                                   fl_value sdvig,
                                                   fl_value *result,
                                                   fl_error *error);
+
+/*
+ * Функция flang «Хвост сдвинутого основания записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param slova — «слова»: список: строка
+ * @param sdvig — «сдвиг»: число
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_hvost_sdvinutogo_osnovaniya_zapisi(fl_ctx *ctx,
+                                                            fl_value slova,
+                                                            fl_value sdvig,
+                                                            fl_value *result,
+                                                            fl_error *error);
 
 /*
  * Функция flang «Сдвинуть шаги записи».
@@ -130018,6 +130282,19 @@ compiler_flang_shag_verha_ciframi_zapisi(fl_ctx *ctx, fl_value naydeno,
                                          fl_error *error);
 
 /*
+ * Функция flang «Первый за типом записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param za_tipom — «за типом»: список: строка
+ * @param naydeno — «найдено»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_pervyy_za_tipom_zapisi(fl_ctx *ctx, fl_value za_tipom,
+                                                fl_value naydeno,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
  * Функция flang «Без нулей впереди записи».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -130084,6 +130361,20 @@ fl_status compiler_flang_verh_pary_slova_zapisi(fl_ctx *ctx, fl_value naydeno,
                                                 fl_value dovod,
                                                 fl_value *result,
                                                 fl_error *error);
+
+/*
+ * Функция flang «Целое первого за типом записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param za_tipom — «за типом»: список: строка
+ * @param naydeno — «найдено»: число
+ * @return значение: число
+ */
+fl_status compiler_flang_celoe_pervogo_za_tipom_zapisi(fl_ctx *ctx,
+                                                       fl_value za_tipom,
+                                                       fl_value naydeno,
+                                                       fl_value *result,
+                                                       fl_error *error);
 
 /*
  * Функция flang «Основание подписи записи».
@@ -146181,6 +146472,19 @@ fl_status compiler_flang_razrezat_po_slovu(fl_ctx *ctx, fl_value tekst,
                                            fl_error *error);
 
 /*
+ * Функция flang «Резак после начала».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param akk — «акк»: «Резак»
+ * @param slovo — «слово»: строка
+ * @param chast — «часть»: строка
+ * @return значение: «Резак»
+ */
+fl_status compiler_flang_rezak_posle_nachala(fl_ctx *ctx, fl_value akk,
+                                             fl_value slovo, fl_value chast,
+                                             fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Свести разрез».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -146457,6 +146761,28 @@ fl_status compiler_flang_snyat_kavychki(fl_ctx *ctx, fl_value tekst,
  * @return значение: «Может быть часть»
  */
 fl_status compiler_flang_razobrat_literal(fl_ctx *ctx, fl_value tekst,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Литерал из десятичной записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: «Может быть часть»
+ */
+fl_status compiler_flang_literal_iz_desyatichnoy_zapisi(fl_ctx *ctx,
+                                                        fl_value tekst,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Литерал из слова».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: «Может быть часть»
+ */
+fl_status compiler_flang_literal_iz_slova(fl_ctx *ctx, fl_value tekst,
                                           fl_value *result, fl_error *error);
 
 /*
@@ -177569,7 +177895,7 @@ fl_status compiler_flang_hod_vperedi_bez_proverok(fl_ctx *ctx, fl_value simvoly,
  *
  * Хвостовой самовызов развёрнут в цикл: стек не растёт.
  *
- * Взаимная хвостовая рекурсия с «Уложить литерал без проверок»: вызовы идут через батут.
+ * Взаимная хвостовая рекурсия с «Уложить литерал без проверок», «Сканировать за началом блока без проверок»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param sostoyanie — «состояние»: «Лексер»
@@ -177585,11 +177911,63 @@ compiler_flang_skanirovat_bez_proverok(fl_ctx *ctx, fl_value sostoyanie,
                                        fl_error *error);
 
 /*
+ * Функция flang «Сканировать за началом блока без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Взаимная хвостовая рекурсия с «Уложить литерал без проверок», «Сканировать без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Лексер»
+ * @param ostalnye — «остальные»: список: строка
+ * @param poziciya — «позиция»: число
+ * @return значение: «Лексер»
+ */
+fl_status compiler_flang_skanirovat_za_nachalom_bloka_bez_proverok(fl_ctx *ctx,
+                                                                   fl_value sostoyanie,
+                                                                   fl_value ostalnye,
+                                                                   fl_value poziciya,
+                                                                   fl_value *result,
+                                                                   fl_error *error);
+
+/*
+ * Функция flang «Токен прочитанного слова без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param slovo — «слово»: «Слово»
+ * @param nomer — «номер»: число
+ * @param mesto — «место»: число
+ * @return значение: «Токен»
+ */
+fl_status compiler_flang_token_prochitannogo_slova_bez_proverok(fl_ctx *ctx,
+                                                                fl_value slovo,
+                                                                fl_value nomer,
+                                                                fl_value mesto,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Открыть блок за кавычками без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Лексер»
+ * @param ostalnye — «остальные»: список: строка
+ * @param poziciya — «позиция»: число
+ * @return значение: «Лексер»
+ */
+fl_status compiler_flang_otkryt_blok_za_kavychkami_bez_proverok(fl_ctx *ctx,
+                                                                fl_value sostoyanie,
+                                                                fl_value ostalnye,
+                                                                fl_value poziciya,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
  * Функция flang «Уложить литерал без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  *
- * Взаимная хвостовая рекурсия с «Сканировать без проверок»: вызовы идут через батут.
+ * Взаимная хвостовая рекурсия с «Сканировать за началом блока без проверок», «Сканировать без проверок»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param sostoyanie — «состояние»: «Лексер»

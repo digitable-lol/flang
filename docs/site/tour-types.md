@@ -91,6 +91,9 @@ $ flang check docs/examples/tour/types/order.flang
 docs/examples/tour/types/order.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
+The output was taken in the flang repository, so it names the file by its full
+path. Yours will say `order.flang` instead.
+
 ## A record
 
 `объект` is a record with named fields (`struct` in Rust, `interface` or `type`

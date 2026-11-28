@@ -1,8 +1,8 @@
 # Databases
 
-Two drivers ship with the language: PostgreSQL over the wire, and SQLite as a file — reading
-and writing. Both are written in flang itself; both are checked by examples with no database
-present.
+The library has two drivers: PostgreSQL over the network and SQLite as a file — reading
+and writing. Both are written in flang, and both are checked by tests without a database
+server.
 
 ## Who carries the bytes
 
@@ -20,8 +20,8 @@ flowchart LR
   class C glavnoe
 ```
 
-That is why building messages and parsing answers stay ordinary total
-functions, and why `flang check` needs no server.
+That is why building messages and parsing answers are ordinary functions that
+always terminate, and why `flang check` needs no server.
 
 ## PostgreSQL: connect and query
 
@@ -35,7 +35,7 @@ A simple query is built like this — taken from the tree verbatim:
 
 @@пример:simple-query@@
 
-Checking and examples need no database:
+Checking and tests need no server:
 
 ```bash
 $ flang check flang/stdlib/postgres.flang
@@ -56,9 +56,9 @@ $ flang io docs/examples/db/postgres-plan.flang | python3 -c \
 
 Five steps: start-up with a cleartext password, create, insert with parameters
 (`$1`, `$2`), select, and a deliberately wrong query answered with the server's
-own code. Cyrillic travels in both directions. Without the pipe the command
-prints one JSON object: `result` is the report above, `log` is every order and
-every answer in full.
+own code. Cyrillic is transferred in both directions. Without the pipe the command
+prints one JSON object: `result` is the report above, `log` is every command of
+the plan and every answer, with every byte.
 
 The plan connects to `127.0.0.1:55434` as user `flang`, database `postgres`.
 Address, port, user and password stand in the plan as literals: a plan takes no
@@ -109,8 +109,8 @@ SQL: CREATE TABLE люди(имя text, лет integer)
 
 The plan is `docs/examples/db/sqlite-read.flang`; the path to the file and the name of the table
 stand in it as two one-line functions — `«Откуда»` and `«Какая таблица»`. The path is resolved
-from the plan's directory. `--trust` is needed because some of the driver's promises are checked
-on examples rather than proved; `--max-steps` raises the per-turn step limit — the default of
+from the plan's directory. `--trust` is needed because some of the driver's postconditions are
+checked on tests only; `--max-steps` raises the per-turn step limit — the default of
 10,000,000 is not enough to parse the file, and the plan ends with `FLANG_RECURSION_LIMIT`.
 
 ### SQLite: what works and what does not
@@ -125,7 +125,7 @@ on examples rather than proved; `--max-steps` raises the per-turn step limit —
 | a record | null, integers of all six widths, the 0 and 1 of serial types 8 and 9, text through UTF-8, binary |
 | real numbers (serial type 7) | read whole, in variant «Дробное»; not written back — there is no inverse into sign, exponent and mantissa |
 | building a file from scratch | `«Собрать базу»` — a whole image, header through leaves, checked by reading its own output back |
-| inserting a row into an existing file | `«База со строкой»` (`docs/examples/db/sqlite-insert.flang`, checked against real `sqlite3`): into a ready leaf's free middle, file length unchanged, row number one past the last. A page split, an out-of-order insertion, a row needing an overflow page, an edit, a delete, a journal — every one of those is refused as empty, not a corrupt file |
+| inserting a row into an existing file | `«База со строкой»` (`docs/examples/db/sqlite-insert.flang`, checked against real `sqlite3`): into a ready leaf's free middle, file length unchanged, row number one past the last. A page split, an out-of-order insertion, a row needing an overflow page, an edit, a delete, a journal — in those cases the function returns an empty list and does not change the file |
 | indexes (page kinds 2 and 10) | no: they are not table rows |
 
 ## Where to go next

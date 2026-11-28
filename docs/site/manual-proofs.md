@@ -85,15 +85,18 @@ File `stack-height.flang`:
 ```
 
 ```bash
-flang check stack-height.flang --proof --explain
+flang check stack-height.flang --proof
 ```
 
+```text
+модуль «Stack height»: функций 2, завершение доказано у 2
+постусловие «высота от дна неотрицательна» функции «Высота от дна» — доказано индукцией
+постусловие «высота неотрицательна» функции «Высота» — доказано
+…
 ```
-постусловие «высота от дна неотрицательна» функции «Высота от дна» — доказано
-индукцией по «Стопка»: база 1 случай, шаг при допущении на частях (1 случай) …
-постусловие «высота неотрицательна» функции «Высота» — доказано: терм принят
-ядром, 1 шаг, … основания: постусловие «высота от дна неотрицательна» …
-```
+
+Both theorems are accepted: both postconditions are proved («доказано»), the
+first one by induction («индукцией»).
 
 In the empty stack the result equals the bottom, and `по предположению` (by
 assumption) takes the precondition. In a link the result is one more than the
@@ -104,8 +107,12 @@ Induction runs over a type with variants, a list, a string and
 and the function must call itself on `н минус 1`. There is no induction over
 `число`.
 
-If a case covers a single value and the function has a test with that value,
-you can refer to it: `то по примеру «пустая от нуля»`.
+If a case covers a single value of all arguments and the function has a test
+with that value, you can refer to it: `то по примеру «test name»`. The file
+`fine.flang` from
+[recipe 6](proof-refused.html#6-the-compiler-did-not-accept-the-theorem) does
+that. In `stack-height.flang` it is not possible: in the case «Пусто» the
+argument `дно` stays arbitrary.
 
 ## 2. Referring to a proved postcondition
 
@@ -114,8 +121,8 @@ takes one line: `по свойству «высота от дна неотриц
 
 `по свойству` (by the property) substitutes the postcondition of the called
 function: its parameters are replaced by the call's arguments, the word
-`результат` by the call itself. The second output line above names that
-postcondition after the word «основания» (grounds).
+`результат` by the call itself. The detailed report (`--proof --explain`)
+names that postcondition after the word «основания» (grounds).
 
 ## 3. A chain of steps
 
@@ -150,17 +157,19 @@ step per line. File `chain.flang`:
 ```
 
 ```bash
-flang check chain.flang --proof --explain
+flang check chain.flang --proof
 ```
 
-```
-постусловие «результат не больше десяти» функции «Меньшее из пары» — доказано:
-терм принят ядром, 4 шага …
+```text
+модуль «Through the middle»: функций 1, завершение доказано у 1
+постусловие «результат не больше десяти» функции «Меньшее из пары» — доказано
+…
 ```
 
 A step is written `затем факт по закону «правило» из опор`. A support is a line
 of the source (`из строки 5`) or the number of an earlier step (`из 1 и 2`). The
-last step, without the word `затем`, finishes the proof. There are six rules:
+last step, without the word `затем`, finishes the proof. In theorem steps the
+compiler accepts six rules:
 
 | Rule | What it gives |
 | --- | --- |
@@ -172,7 +181,7 @@ last step, without the word `затем`, finishes the proof. There are six rule
 | `Разв2` | puts the function body in place of the word `результат` |
 
 The line number in a support changes when you edit the file above the theorem.
-The compiler notices: a step with a wrong line gives the error
+A step with a wrong line or with any other rule gives the error
 `FLANG_PROOF_STEP`.
 
 ## 4. A statement without a function
@@ -212,23 +221,24 @@ needed. File `statements.flang`:
 ```
 
 ```bash
-flang check statements.flang --proof --explain
+flang check statements.flang --proof
 ```
 
-```
-утверждение «удвоение сохраняет длину» — доказано индукцией по «список» …
-утверждение «два отображения есть одно» — доказано сведением цели с телом функции:
-правило «переписка доказанными равенствами» …
-утверждение «порядок транзитивен» — доказано по объявленным типам аргументов …
-утверждение «общее слагаемое сохраняет порядок» — доказано по объявленным типам аргументов …
+```text
+модуль «Statements»: функций 1, завершение доказано у 1
+утверждение «удвоение сохраняет длину» — доказано индукцией
+утверждение «два отображения есть одно» — доказано
+утверждение «порядок транзитивен» — доказано
+утверждение «общее слагаемое сохраняет порядок» — доказано
+…
 ```
 
 All four are proved without a theorem: a property of a recursive function over
 a list, the fusion of two `отобразить` (map) into one, two inequalities over
 `точное целое`.
 
-The type decides here. The kernel will not prove the same inequalities over
-`число`: `число` is binary64, and its addition rounds.
+The type decides here. The same two inequalities over `число` get the answer
+«не доказано» (not proved): `число` is binary64, and its addition rounds.
 
 ## 5. Laws of a monoid and a monad
 
@@ -271,26 +281,28 @@ Declare a structure, and its laws become statements about all values. File
 flang check maybe-monad.flang --proof --explain
 ```
 
-```
-закон «Возможно — левая единица» — доказано сведением цели с телом функции …
-закон «Возможно — правая единица» — доказано индукцией по «Возможно» …
-закон «Возможно — ассоциативность связывания» — доказано индукцией по «Возможно» …
+```text
+…
+закон «Возможно — левая единица» — доказано сведением цели с телом функции: …
+закон «Возможно — правая единица» — доказано индукцией по «Возможно»: …
+закон «Возможно — ассоциативность связывания» — доказано индукцией по «Возможно»: …
 законов утверждениями 3: доказано ядром 3, не доказано 0
+…
 ```
 
-All three monad laws are proved. For a `моноид` associativity and both
+All three monad laws are proved: left identity, right identity and
+associativity of bind; the last line counts 3 proved, 0 not proved. The short
+report does not list laws one by one, so the detailed one, with the key
+`--explain`, is used here. For a `моноид` associativity and both
 identities are proved the same way when the values have the type `точное
 целое`. Over `число` the monoid laws are not proved: binary64 addition is not
 associative.
 
-## The order of work
+## When to write a theorem
 
-1. Write the postcondition and run `flang check file --proof`.
-2. «Доказано»: no theorem is needed.
-3. `FLANG_PROPERTY`: the postcondition is false on the input found; fix the code
-   or the postcondition.
-4. Another answer: first try the recipes on
-   [When it is not proved](proof-refused.html), then write a theorem.
+First run `flang check file --proof`. The answer «доказано» means no theorem
+is needed. With another answer try the recipes on
+[When it is not proved](proof-refused.html): some of them need no theorem.
 
 The full syntax of a theorem is in the
 [Language reference](language.html#theorem).

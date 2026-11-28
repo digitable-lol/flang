@@ -1,15 +1,13 @@
 # Language reference
 
-This page answers one question: **how is it written**. For every construct you
-get its usual name, the syntax, a working example, what the compiler checks and
-where its limits are.
-
-Other pages answer other questions:
+This page answers one question: what each construct of the language means and
+how it is written. Every construct has its form, an example, what the compiler
+checks, and its limits.
 
 | Question | Page |
 | --- | --- |
-| what does this word mean | [Glossary](../glossary.html) — in Russian |
 | I have a task — which construct do I use | [Which construct to use when](which-construct.html) |
+| what does this word mean | [Glossary](../glossary.html) — in Russian |
 | I have a list and need a sum without duplicates — what do I write | [Operations](operations.html) |
 | show me from zero, step by step | [Tutorial](tutorial.html) |
 | what does "proved" mean, and how does it differ from "checked" | [Why and how](proofs.html) |
@@ -27,64 +25,67 @@ Other pages answer other questions:
 | `объект` and `запись` | a struct with fields and its value | dataclass, interface |
 | `пример` | a unit test inside the function | doctest |
 | `требует` | precondition: what must hold on input | an assert at the top of a function |
-| `обеспечивает` | postcondition: what the function guarantees on output | an assert at the end, but checked for all inputs |
-| `тотальная функция` | a function the compiler has proved to always terminate | — |
+| `обеспечивает` | postcondition: what holds for the result on every input | an assert at the end, but checked for all inputs |
+| `тотальная функция` | a function the compiler has proved to terminate | — |
 | `теорема` | a proof you write yourself | — |
-| `план` | side effects: the function returns a command ("read the file"), the runtime executes it and calls the function again with the response | reducer, state machine |
+| `план` | effects: the function returns a command ("read the file"), the host executes it and calls the function again with the response | reducer, state machine |
 
-The **prover** is the part of the compiler that proves `обеспечивает` for all
-possible inputs, not only for your examples. In the compiler output it is called
-«ядро» (kernel), and an `обеспечивает` line is called «постусловие»
-(postcondition).
+The proof kernel ("the kernel" below) is the part of the compiler that proves
+postconditions for all inputs, not only for the examples.
 
 ## How to read the examples
 
-Most examples below are whole programs, and each of them passes:
+Every example with a `module` line is a whole program, and it passes
+`flang check file.flang`. A block without a `module` line shows one declaration
+of such a program, or one form.
 
-```bash
-flang check file.flang
-```
+Exit codes of `flang check` on the examples of this page:
 
-Where that is not so, the text says it. Snippets without a `module` line show one
-form, not a program. The examples of categories, monads and
-processes exit with **code 2**, not 0: parsing, types, termination and examples
-pass, but the binary compiler does not check the rules of those declarations,
-and it says so in its output.
+| Code | What it means |
+| --- | --- |
+| 0 | parsing, types, termination and examples passed |
+| 1 | there is an error; it is named by a `FLANG_…` code |
+| 2 | all of the above passed, but the laws of some declarations were not computed; the examples of categories without their own equality and the examples of processes answer this way |
+| 3 | only with `--proof`: at least one postcondition is not proved |
 
-Blocks without highlighting are what the compiler **prints**: errors and
-reports. The compiler prints in Russian whatever language the file is written
-in. The word at the start of a line (`FLANG_TYPE`, `FLANG_PROOF_STEP`) is the
-error code; every code is explained in the [Diagnostics reference](diagnostics.html).
+A block without highlighting is compiler output. The compiler prints in Russian
+whatever language the file is written in. The word at the start of a line
+(`FLANG_TYPE`, `FLANG_PROOF_STEP`) is the error code; the codes are explained in
+the [Diagnostics reference](diagnostics.html).
 
-Every keyword has an English and a Russian spelling (there are four spellings in
-all, called surfaces). They are the same keyword, not a translation: both parse
-to the same tree. A file uses one of them: the line `// surface: en` at the top
-names it, or, without that line, the language with most keywords in the file
-wins, and a word of another language in the file is just a name. There are {{словарь.понятий}}
-concepts; the full list with all four spellings is the
-[Glossary](../glossary.html), and how the spellings work is
-[Four writing surfaces](../surfaces.html) — both in Russian.
+Words of the output that appear below:
 
-Names — of modules, functions, types, examples, postconditions — are written in
-guillemets `«…»`, in either spelling of the keywords.
+| In the output | What it means |
+| --- | --- |
+| «сетка N значений», «посчитано на сетке» | the law was checked on N values taken from the examples; it is not proved |
+| «замечаний нет» | no errors |
+| «проверено только на тестах» | checked on the examples only |
+| «доказано», «не доказано» | proved, not proved |
+| «ведомость» | the proof report |
+| «на веру» | accepted without proof |
+
+A keyword has four spellings: Russian, English, Esperanto and Chinese. A file
+uses one of them. The line `// surface: en` at the top names the language of the
+file; without it, the language with most keywords in the file wins. A word of
+another language in the file is an ordinary name. There are
+{{словарь.понятий}} concepts; all spellings are in the
+[Glossary](../glossary.html) (in Russian).
+
+Names of modules, functions, types, examples and postconditions are written in
+guillemets `«…»`, whichever spelling the keywords use.
 
 ### What can be typed more than one way
 
-The arrow is typed `→`, `->` or `=>` — all the same thing. Every example below
-uses `→`; there is no need to hunt for it on the keyboard.
-
 | Sign | How else it is typed | Where it stands |
 | --- | --- | --- |
-| `→` | `->`, `=>` | a fold, `отобразить`, `отфильтровать` (map, filter), a function type |
+| `→` | `->`, `=>` | a fold, `map`, `filter`, a function type |
 | `"text"` | `'text'` | a string literal |
 | `:` `(` `,` and the other punctuation | full-width `：` `（` `，` | a Chinese layout puts them on the same keys |
 
-Words of the language also come in more than one spelling: `объект` and
-`структура` (object, structure), `свёртка` and `свертка` (fold, with and without
-`ё`), `равен`, `равна`, `равно`, `равным`, `равной`, `равное` (equals, in its
-grammatical forms). Every spelling of every word is listed in the
-[Glossary](../glossary.html) — one column per surface, all spellings in one cell,
-comma-separated. Signs are not in the glossary: it holds words only.
+Words come in more than one spelling too: `объект` and `структура` (object,
+structure), `свёртка` and `свертка` (fold), `равен`, `равна`, `равно`, `равным`,
+`равной`, `равное` (equals, in its grammatical forms). All of them are listed in
+the [Glossary](../glossary.html).
 
 ## Module and imports
 
@@ -92,8 +93,8 @@ comma-separated. Signs are not in the glossary: it holds words only.
 | --- | --- |
 | `module «Name»` | first line of the file, required |
 | `exports «A», «B»` | what is visible outside; without the line, everything is |
-| `uses «Module»` | import every name of the module |
-| `uses … only «A», «B»` | import the named ones — with the caveat below |
+| `uses «Module»` | imports every name of the module |
+| `uses «Module» only «A», «B»` | imports the named ones; the other names of the module are unknown in the file |
 | `uses «Module» from "path"` | the same, but the file is named directly |
 
 ```flang insert docs/examples/reference/en/report.flang
@@ -110,27 +111,7 @@ total function «Total»
   «Сумма» of («Уникальные» of items)
 ```
 
-**Avoid `only` unless you need it.** It does not just hide names: whatever is
-not on the list is **left out of the program**. But the functions you import
-call other functions of their module, in their bodies and in their
-postconditions. Replace the third line above with `uses «Lists» only «Сумма»,
-«Уникальные»` and the check fails:
-
-```text insert output: check docs/examples/reference/en/report-only.flang
-$ flang check docs/examples/reference/en/report-only.flang
-модуль «Report»: функций 11, из них с доказанным завершением 11; типов 0; файлов вместе с импортами 2
-docs/examples/reference/en/report-only.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
-```
-
-`неизвестная функция` means "unknown function". The line numbers point into
-`flang/stdlib/lists.flang`: line 453 is the postcondition of `«Сумма»` ("the sum
-of non-negative numbers is at least the largest of them"), which calls
-`«Все не меньше»` and `«Максимум»`; line 460 is the body of `«Сумма»`, which calls
-`«Шаг суммы»`; line 564 is the body of `«Уникальные»`. `only` left all of them
-out. The same file with a plain `uses «Lists»` passes with exit code 0.
-
-Where the imported function needs nothing but itself, `only` is safe. Two files
-side by side:
+An import with `only` — two files side by side:
 
 ```flang insert docs/examples/reference/en/counting-core.flang
 module «Counting core»
@@ -163,32 +144,23 @@ total function «Four»
   «Double» of 2
 ```
 
-There is no path in `uses`: **a module is found by name**. The name is what
-stands on the first line of the file in `module «Lists»`; the file name and its
-directory play no part, and a module moved to another directory keeps being
-found.
+A call of `«Triple»` in the second file would be the error `FLANG_UNKNOWN_NAME`:
+the name is not on the `only` list.
 
-The search covers three places, in this order:
+A module is found by the name on its `module «…»` line. The file name and the
+directory play no part. The search goes in this order:
 
-1. the directory of the file that writes `uses`;
+1. the directory of the file that has the `uses` line;
 2. every directory above it — as long as the directory holds at least one
    `.flang` file;
 3. the library shipped with the compiler.
 
-The search does not go into subdirectories. For a module elsewhere, list its
-directory in `FLANG_MODULE_DIR` (directories separated by colons), or name the
-file directly with `uses «Module» from "path"`. The path is relative to the
-importing file, and it works for a package too: `from "name.flang-package"`.
-
-If two modules with the same name are found, the check fails and lists both
-paths; the compiler never picks one silently.
-
-Limit: module names are not translated. The standard list module is called
-`«Lists»` (first line of `flang/stdlib/lists.flang`), and a file written in
-Russian keywords imports it under that name too. `uses «Списки»` fails with
-`FLANG_IMPORT_NOT_FOUND`.
-
-The words of this section on all four surfaces, from the lexer's table:
+| Case | What to do, or what happens |
+| --- | --- |
+| the module is in a subdirectory or elsewhere | list the directories in the variable `FLANG_MODULE_DIR`, separated by colons, or write `from "path"`; the path is relative to the importing file and works for a package: `from "name.flang-package"` |
+| two modules with the same name are found | the error `FLANG_IMPORT_AMBIGUOUS` with both paths |
+| the module is not found | the error `FLANG_IMPORT_NOT_FOUND` |
+| the name of a library module | is not translated: the list module is called `«Lists»` in a file with Russian keywords too; `uses «Списки»` is `FLANG_IMPORT_NOT_FOUND` |
 
 <!-- insert keywords Документ и модульность -->
 | Russian | English | Esperanto | Chinese |
@@ -208,7 +180,7 @@ The words of this section on all four surfaces, from the lexer's table:
 
 ## Function
 
-The parts go in a fixed order. The body comes last and is one expression.
+The parts go in this order. The body comes last and is one expression.
 
 | Part | Required | What it means |
 | --- | --- | --- |
@@ -216,10 +188,10 @@ The parts go in a fixed order. The body comes last and is one expression.
 | `function «Name»` | yes | the declaration |
 | `accepts name: type, name: type` | no | parameters; types are required |
 | `returns type` | yes | the result type |
-| `requires «name» condition` | no | precondition; the **caller** must make it true |
+| `requires «name» condition` | no | precondition; the caller must make it true |
 | `decreases expression` | no | a termination measure: a number that goes down on every recursive call |
 | `for all p ensures «name» condition` | no | postcondition about `result` |
-| `example «name»` / `given` / `expected` | no | a unit test: arguments and the expected result |
+| `example «name»` / `given` / `expected` | no | a test: arguments and the expected result |
 
 ```flang insert docs/examples/reference/en/signature.flang
 module «Signature»
@@ -237,18 +209,14 @@ total function «Share»
 ```
 
 A call is `«Name» of argument and argument`. The word `and` separates
-arguments; logical AND is written `and also`, so the two never clash.
+arguments; logical "and" is written `and also`.
 
-Limits:
-
-- in generated code `requires` is checked only at the boundary of the program,
-  where a value comes from outside. Internal calls do not pay for the check;
-- `ensures` must have a name: the `flang check --proof` report shows the result
-  under that name, and a theorem refers to it by that name;
-- examples run on **every** check. A failing example is the error
-  `FLANG_EXAMPLE`, and the compiler does not generate code for the program.
-
-The words of this section on all four surfaces, from the lexer's table:
+| Rule | Detail |
+| --- | --- |
+| `ensures` must have a name | the `flang check --proof` report lists the postcondition under it, and a theorem refers to it by that name; without a name — `FLANG_PARSE` |
+| `flang check` and `flang test` run the examples | a false example is the error `FLANG_EXAMPLE`, exit code 1 |
+| `flang emit` does not run the examples | it says so in its output and generates the code |
+| `requires` is checked at run time | a violation at the entry of the program is the error `FLANG_PRECONDITION` |
 
 <!-- insert keywords Функции -->
 | Russian | English | Esperanto | Chinese |
@@ -270,21 +238,20 @@ The words of this section on all four surfaces, from the lexer's table:
 
 ## Totality and measures
 
-The compiler proves termination of a `total` function in one of five ways. The
-first three cost nothing at run time; the last two add a check to the generated
-code. Which way was used for which function is in the `flang check --proof`
-report; the counts across the repository are on [Why and how](proofs.html).
+The word `total` obliges the compiler to prove that the function terminates.
+There are five ways. `flang check file.flang --proof --explain` shows which one
+worked for which function.
 
-| Way | When it applies |
-| --- | --- |
-| by composition | no recursion at all |
-| by structure | `match` recurses on a part of the value |
-| by exact step | a `nat` parameter descending by a constant |
-| by constant step | the same on `number`, with a run-time check |
-| by declared measure | `decreases`, with a run-time check |
+| Way, as the report names it | When it applies | Run-time check |
+| --- | --- | --- |
+| «композицией» (by composition) | no recursion | no |
+| «структурой» (by structure) | `match` recurses on a part of the value | no |
+| «точным шагом» (by exact step) | a `nat` parameter goes down by a constant | no |
+| «постоянным шагом» (by constant step) | a `number` parameter goes down by a constant and is bounded below | yes |
+| «объявленной мерой» (by declared measure) | the function has `decreases` | yes |
 
-`decreases` goes between `returns` and the body and must be a number. Write it
-when the recursion goes down by arithmetic, not by taking a part of the value:
+`decreases` goes between `returns` and the body. Write it when the recursion goes
+down by arithmetic, not by taking a part of the value:
 
 ```flang insert docs/examples/reference/en/measure.flang
 module «Measure»
@@ -302,15 +269,21 @@ total function «GCD»
     else «GCD» of b and (a modulo b)
 ```
 
-Limit: the measure must be a non-negative integer, and this is checked on every
-call. `«GCD»` of integers always works; `«GCD»` of two fractions stops with
-`FLANG_MEASURE`, because a chain of fractional remainders can go down forever.
+Limits:
+
+- the measure must be a non-negative integer; this is checked on every call.
+  `«GCD»` of 12 and 18 gives 6; of 1.5 and 0.7 it stops with `FLANG_MEASURE`;
+- the kernel does not derive the descent of a declared measure, so the
+  termination of such a function counts as not proved. `flang run` runs it only
+  with the key `--trust`.
 
 ## The body: four forms
 
-`match`, `fold`, `if` and `let`. There are no loops.
+The body of a function is one expression: `match`, `fold`, `if`, or a chain of
+`let` lines ending in an expression. A `цикл` (loop) block is a
+[short form](#short-forms) that expands into these.
 
-### `match` — pattern matching over an enum
+### `match` — pattern matching over a type with variants
 
 ```flang insert docs/examples/reference/en/tree.flang
 module «Tree»
@@ -332,15 +305,16 @@ total function «Nodes»
       then 1 plus («Nodes» of l) plus («Nodes» of r)
 ```
 
-A type with variants is an enum with data (a tagged union). Patterns:
-`case Name` — a variant without fields; `case variant Name with field as name` —
-a variant with its fields bound to names; `case empty` and `case head and tail`
-— a list or a string; `case any` — everything else.
+| Pattern | What it covers |
+| --- | --- |
+| `case Name` | a variant without fields |
+| `case variant Name with field as name` | a variant with its fields bound to names |
+| `case empty`, `case head and tail` | a list or a string |
+| `case any` | everything else |
 
-What the compiler checks: every variant is handled; a missing variant is the
-error `FLANG_MATCH_NOT_EXHAUSTIVE`. Recursion on a part of the value is proved
-to terminate without a measure. Induction in a theorem works **only** over this
-form.
+The compiler checks that every variant is handled; a missing one is the error
+`FLANG_MATCH_NOT_EXHAUSTIVE`. Recursion on a part of the value is proved to
+terminate without a measure. Induction in a theorem goes over this form.
 
 ### `fold` — reduce: one pass over a list
 
@@ -356,10 +330,10 @@ total function «Product»
   fold items starting with 1 as acc and x → acc times x
 ```
 
-Termination is free: the list is finite and the pass is one.
+Termination needs no proof: the list is finite and there is one pass.
 
-Limit: the accumulator type is not refined. A `nat` in the accumulator stays
-`number`.
+Limit: the accumulator type is not refined. The sum of the items of a `list nat`
+has the type `number`, and a `nat` return type gives `FLANG_TYPE`.
 
 ### `if` — if as an expression
 
@@ -380,10 +354,11 @@ total function «Sum up to»
     else n plus («Sum up to» of (n minus 1))
 ```
 
-Limits: both branches are required, and the condition must be a boolean. The
-condition narrows **numeric bounds** inside its branch, but the prover does not
-use it as a fact. This postcondition is not proved: `check --proof` says
-«объявлено, не доказано» (declared, not proved) and exits 3:
+Both branches are required: without `else` it is the error `FLANG_PARSE`. The
+condition must be a boolean.
+
+The kernel uses the condition as a fact inside its branch. `flang check --proof`
+proves the postcondition of this function:
 
 ```flang insert docs/examples/reference/en/if-as-expression.flang
 модуль «If as an expression»
@@ -396,9 +371,6 @@ use it as a fact. This postcondition is not proved: `check --proof` says
     то н
     иначе 1
 ```
-
-To branch on the kind of a value, use `match`; why, and how it differs for
-proofs, is on [Which construct to use when](which-construct.html).
 
 ### `let` — a constant
 
@@ -420,53 +392,31 @@ total function «Line cost»
   net plus tax
 ```
 
-Limit: `let` binds once. It is not a variable; there is no reassignment. The
-name is one word or is written in guillemets: `let net amount equals …` does not
-parse — write a multi-word name as `let «net amount» equals …`.
+Limits: `let` binds a name once; there is no reassignment. The name is one word
+or is written in guillemets: `let net amount equals …` is the error
+`FLANG_PARSE`; write `let «net amount» equals …`.
 
 ## Types
 
 ### Scalars
 
-| Type | What it is |
-| --- | --- |
-| `number` | IEEE-754 double |
-| `nat` | an integer in [0, 2⁵³−1] |
-| `integer` | an integer in [−(2⁵³−1), 2⁵³−1] |
-| `weight` | non-negative, where `+∞` is a value rather than an edge |
-| `hundredths`, `thousandths` | an integer count of minor units: exact money and shares |
-| `string` | a string |
-| `boolean` | `true` / `false` |
-| `null` | one single value |
-
-Nesting: `nat` ≤ `integer` ≤ `number` and `nat` ≤ `weight` ≤ `number`. A value
-flows into a declared position, never back out.
-
-Why declare an exact type: the prover gets bounds and integrality from it, and
-the termination check gets a lower and an upper bound. `number` gives nothing.
-
-Limit: `divided by` leaves the exact type — the result becomes `number`. There is
-no rounding in the language, neither explicit nor silent. Each type in full:
-[Language specification](../spec.html), section "Types" (in Russian).
-
-Signed zero. `equals` on numbers compares like `Object.is`: `NaN` equals `NaN`,
-and `0` does not equal `-0`. So that a check like `if b equals 0` does not miss,
-arithmetic never produces `-0`: a product, a quotient and a remainder whose result
-is zero give `+0` (`(-12) modulo 6`, `0 times -5` and `0 divided by -5` are all
-`0`). The evaluator and all ten print targets compute it the same way. A `-0` that
-comes in as a literal or an input stays `-0` and differs from `0`: `-0 equals 0`
-is `no`.
-
-### Which numeric type to take
-
-| What the number is | Type | What you get for it |
+| Type | What it is | What to use it for |
 | --- | --- | --- |
-| a counter, an index, a count, a length | `nat` | zero and up, integral; a descent by a constant makes totality free |
-| a difference, a balance, an offset, a temperature | `integer` | minus allowed, fractions not |
-| money: units and cents | `hundredths` | an integer count of minor units; `19.99` is written `1999` |
-| rates, shares, exchange rates | `thousandths` | the same with three decimal places |
-| weight, distance, path cost | `weight` | non-negative, where `+∞` is a value rather than an edge |
-| everything else, and any division | `number` | IEEE-754 double, no guarantees |
+| `number` | IEEE-754 double | everything else, and any division |
+| `nat` | an integer in [0, 2⁵³−1] | a counter, an index, a count, a length |
+| `integer` | an integer in [−(2⁵³−1), 2⁵³−1] | a difference, a balance, an offset, a temperature |
+| `weight` | non-negative, where `+∞` is a value | weight, distance, path cost |
+| `hundredths` | an integer count of hundredths | money: `19.99` is written `1999` |
+| `thousandths` | an integer count of thousandths | rates, shares, exchange rates |
+| `string` | a string | text |
+| `boolean` | `true` / `false` | a condition |
+| `null` | a type with the single value `null` | "no value" as a result |
+
+Nesting: `nat` ≤ `integer` ≤ `number` and `nat` ≤ `weight` ≤ `number`. A value of
+an exact type fits where a wider one is expected; the reverse does not hold.
+
+An exact type gives the kernel the bounds and the integrality of the value, and
+gives the termination check a lower and an upper bound. `number` gives nothing.
 
 ```flang insert docs/examples/reference/en/exact-types.flang
 module «Exact types»
@@ -491,8 +441,8 @@ total function «Share»
   part divided by whole
 ```
 
-Limit: **arithmetic does not keep the exact type.** Add two `nat` values,
-declare the return as `nat`, and the check fails:
+Arithmetic does not keep the exact type: the sum of two `nat` values is a
+`number`.
 
 ```text insert output: check docs/examples/reference/en/natural-sum.flang
 $ flang check docs/examples/reference/en/natural-sum.flang
@@ -503,20 +453,33 @@ $ echo $?
 1
 ```
 
-Put exact types on **parameters and record fields**: that is where the prover
-and the termination check use them. Declare the return as `number` when the
-body does arithmetic.
+So exact types go on parameters and record fields, and the return type is
+declared `number` when the body does arithmetic. `divided by` always gives
+`number`. There is no rounding in the language.
+
+Signed zero:
+
+| Expression | Result |
+| --- | --- |
+| `(-12) modulo 6`, `0 times -5`, `0 divided by -5` | `0`: arithmetic never produces `-0` |
+| `-0 equals 0` | `false`: a `-0` that comes in as a literal or an input differs from `0` |
+| `NaN equals NaN` | `true`: `equals` on numbers compares like `Object.is` |
 
 ### Exact numbers without a ceiling: `exact integer` and `exact fraction`
 
-`exact integer` is a non-negative integer of any length, `exact fraction` is a
-non-negative fraction of two such integers. Arithmetic on them loses no digit,
-and addition is associative — always, not almost.
+`exact integer` is a non-negative integer of any length. `exact fraction` is a
+non-negative fraction of two such integers. Arithmetic on them loses no digits,
+and addition is associative.
 
-An exact integer literal is a list of digits, lowest first, in base 4 194 304
-(2²²): `[7]` is seven, `[0, 1]` is 4 194 304, `[]` is zero. A fraction is a pair
-of such lists, numerator over denominator: `[[1], [3]]` is one third, `[[], [1]]`
-is zero. There is no decimal notation for the literal.
+| Literal | Value |
+| --- | --- |
+| `[7]` | seven |
+| `[0, 1]` | 4 194 304: digits go lowest first, in base 2²² |
+| `[]` | zero |
+| `[[1], [3]]` | one third: numerator and denominator |
+| `[[], [1]]` | zero as a fraction |
+
+The literal has no decimal notation.
 
 ```flang insert docs/examples/reference/en/exact-numbers.flang
 module «Exact numbers»
@@ -573,36 +536,28 @@ total function «Whole units»
 
 | What | How it is written |
 | --- | --- |
-| operations on `exact integer` | `plus`, `minus`, `times`, the remainder, comparisons; no division |
-| operations on `exact fraction` | `plus`, `minus`, `times`, `divided by`, comparisons; no remainder |
+| operations on `exact integer` | `plus`, `minus`, `times`, `modulo`, comparisons; no `divided by` |
+| operations on `exact fraction` | `plus`, `minus`, `times`, `divided by`, comparisons; no `modulo` |
 | fraction → integer | `integer part f` — the quotient without the remainder |
 | integer → fraction | the literal `[[n], [1]]` |
 
-Limits:
-
-- exact numbers do not mix with `number`: `a plus 1` over an `exact integer` is
-  refused with `FLANG_TYPE: «add»: точное целое и число не смешиваются, нужен названный перевод`;
-- there are no values below zero: `[1] minus [2]` at run time is `FLANG_PROPERTY`,
-  never a silent zero; division by a zero fraction is `FLANG_PROPERTY` too;
-- a fraction literal must be reduced: `[[2], [4]]` is refused by the type check
-  with «дробь не сокращена»;
-- a literal becomes an exact number only where the type is given: a parameter,
-  `returns`, an argument. In the comparison `whole is greater than [[], [1]]` it
-  stays a list, which is why the zero in the example above is a function,
-  «Zero fraction».
-
-The whole design is in the [Language specification](../spec.html), section
-«Типы» (in Russian).
+| Limit | What happens |
+| --- | --- |
+| an exact number and a `number` in one operation | `FLANG_TYPE`: «точное целое и число не смешиваются» (they do not mix) |
+| a result below zero: `[1] minus [2]` | `FLANG_PROPERTY` at run time |
+| division by the zero fraction | `FLANG_PROPERTY` at run time |
+| an unreduced fraction `[[2], [4]]` | `FLANG_TYPE`: «дробь не сокращена» (the fraction is not reduced) |
+| a literal in the comparison `whole is greater than [[], [1]]` | stays a list: a literal becomes an exact number only in a parameter, in `returns` and in an argument. The example moves zero into the function «Zero fraction» |
 
 ### Machine words: `u8` … `u64`, `i8` … `i64`
 
-A machine word is an integer of fixed width, like `uint32_t` in C or `u32` in
-Rust. There are eight types: unsigned `u8`, `u16`, `u32`, `u64` and signed `i8`,
-`i16`, `i32`, `i64`. Use them for bit fields, checksums and formats where the
-width of a field is fixed.
+A machine word is a fixed-width integer, like `uint32_t` in C or `u32` in Rust.
+There are eight types: unsigned `u8`, `u16`, `u32`, `u64` and signed `i8`, `i16`,
+`i32`, `i64`. Use them for bit fields, checksums and formats with a fixed field
+width.
 
-The example takes apart the first 32-bit word of an IPv4 header and builds it
-back. File `docs/examples/reference/en/machine-words.flang`:
+The example takes apart the first 32-bit word of an IPv4 header and puts it back
+together:
 
 ```flang insert docs/examples/reference/en/machine-words.flang
 module «Machine words»
@@ -672,19 +627,7 @@ total function «Byte as a number»
   to number byte
 ```
 
-```text insert output: check docs/examples/reference/en/machine-words.flang
-$ flang check docs/examples/reference/en/machine-words.flang
-модуль «Machine words»: функций 7, из них с доказанным завершением 7; типов 0
-предупреждений 1: встроенная операция в тотальной функции может отказать при работе; код возврата они не меняют, с «--proof --strict» это ошибки
-FLANG_NOT_TOTAL в файле docs/examples/reference/en/machine-words.flang, строка 28, столбец 3: функция «Total packet length» объявлена тотальной, а встроенная операция «перевод в слово» может отказать при работе: число может не поместиться в слово; добавьте «требует» с условием на аргументы или проверку перед вызовом; пока это предупреждение, станет ошибкой в 0.9.0
-docs/examples/reference/en/machine-words.flang: проверено — доказано 1, проверено только на тестах 1, не доказано 0 (постусловий и утверждений 2); замечаний нет
-```
-
-The line that starts with «модуль» counts the functions: there are seven, and
-each always terminates. The next line says that the types agree and every
-example gave the expected answer. The exit code is 0.
-
-**Literals.** A word is written as the type name followed by the value.
+**Literals.**
 
 | Form | What it is |
 | --- | --- |
@@ -692,19 +635,15 @@ example gave the expected answer. The exit code is 0.
 | `u64 "18446744073709551615"` | a value above 2⁵³−1: decimal digits in quotes |
 | `word bitwise and 15` | a number next to a word takes the type of the word |
 | `u8 300` | the error `FLANG_OVERFLOW` at check time: 300 does not fit in `u8` |
+| `0xFF` | the error `FLANG_PARSE`: there is no hexadecimal notation; write `255` |
 
-There is no hexadecimal form: a line with `0xFF` gives the error `FLANG_PARSE`.
-Write a decimal number: 255 for `0xFF`, 65535 for `0xFFFF`. Keep the
-hexadecimal form in the name of an example or in a `note` line, as the file
-above does.
-
-**Operations.** Ordinary arithmetic on words checks for overflow. Wrapping
-modulo 2^w, familiar from C, is written out with the words `with overflow`.
+**Operations.** Ordinary arithmetic on words checks for overflow. The result
+modulo 2^w, familiar from C, is written with the words `with overflow`.
 
 | Operation | How it is written | What it gives |
 | --- | --- | --- |
 | checked arithmetic | `a plus b`, `minus`, `times`, `divided by`, `modulo` | the exact result; if it does not fit the type or the divisor is zero, the error `FLANG_OVERFLOW` at run time |
-| wrapping arithmetic | `a plus b with overflow`, likewise `minus` and `times` | the result modulo 2^w |
+| modular arithmetic | `a plus b with overflow`, likewise `minus` and `times` | the result modulo 2^w |
 | bitwise operations | `bitwise and`, `bitwise or`, `bitwise xor`, `bitwise not a` | the same as `&`, `\|`, `^`, `~` in C |
 | shifts | `shifted left by n`, `shifted right by n` | `n` is below the word width; a right shift of a signed word is arithmetic |
 | rotations | `rotated left by n`, `rotated right by n` | `n` is taken modulo the width |
@@ -714,10 +653,10 @@ modulo 2^w, familiar from C, is written out with the words `with overflow`.
 Bitwise operations and shifts have the precedence of addition and read left to
 right. Use parentheses, as the function «Header length in words» does.
 
-**Conversions.** A word does not mix in one operation with `number` or with a
-word of another width. The expression `a plus b` with `a: u32` and `b: u8` gives
-the error `FLANG_TYPE` with the hint «нужен перевод «u32 …»» (a conversion
-`u32 …` is needed).
+**Conversions.** A word does not mix in one operation with a `number` or with a
+word of another width: `a plus b` with `a: u32` and `b: u8` is the error
+`FLANG_TYPE` with the hint «нужен перевод «u32 …»» (a conversion `u32 …` is
+needed).
 
 | Form | What it does |
 | --- | --- |
@@ -726,39 +665,47 @@ the error `FLANG_TYPE` with the hint «нужен перевод «u32 …»» (
 | `to number word` | word → number; a `u64` value above 2⁵³−1 gives `FLANG_OVERFLOW` |
 | `to text word` | the decimal form with a sign |
 
-A conversion keeps the value. If the value does not fit the new type, the run
-stops with `FLANG_OVERFLOW`; the high bits are not dropped.
+A conversion keeps the value. If it does not fit the new type, execution stops
+with `FLANG_OVERFLOW`; the high bits are not dropped.
 
-**What is proved.** `flang check` checks syntax, types, termination and
-examples. It does not tell whether the postconditions (`ensures`) are proved,
-and it exits with code 0 either way. `flang check --proof` does: it writes the
-proof report and returns exit code 3 if at least one postcondition is not
-proved.
+**What is checked.**
 
-```text
-$ flang check docs/examples/reference/en/machine-words.flang --proof
-…
-  постусловие «at most sixty bytes» функции «Header length in bytes» — сетка 1 значение (примеры функции): …
-  постусловие «fits in a byte» функции «Byte as a number» — доказано по объявленным типам аргументов: …
-…
-docs/examples/reference/en/machine-words.flang: НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ — утверждений 2: доказано 1, условно 0, сетка 1, … — код возврата 3
+```text insert output: check docs/examples/reference/en/machine-words.flang
+$ flang check docs/examples/reference/en/machine-words.flang
+модуль «Machine words»: функций 7, из них с доказанным завершением 7; типов 0
+предупреждений 1: встроенная операция в тотальной функции может отказать при работе; код возврата они не меняют, с «--proof --strict» это ошибки
+FLANG_NOT_TOTAL в файле docs/examples/reference/en/machine-words.flang, строка 28, столбец 3: функция «Total packet length» объявлена тотальной, а встроенная операция «перевод в слово» может отказать при работе: число может не поместиться в слово; добавьте «требует» с условием на аргументы или проверку перед вызовом; пока это предупреждение, станет ошибкой в 0.9.0
+docs/examples/reference/en/machine-words.flang: проверено — доказано 1, проверено только на тестах 1, не доказано 0 (постусловий и утверждений 2); замечаний нет
 ```
 
-The second line shown: the postcondition «fits in a byte» is proved («доказано»)
-for every input. The argument is declared `u8`, and the compiler knows the range
-of that type: 0 to 255. The first line: the postcondition «at most sixty bytes»
-is only tested on one example of the function (the word «сетка»). The mask
-`bitwise and 15` bounds the result by 60, but the compiler does not derive
-that. The last line is the summary: one postcondition of two is proved, exit
-code 3.
+The `FLANG_NOT_TOTAL` line is a warning: the conversion `u16 (…)` can stop at
+run time if the number does not fit. It does not change the exit code; with
+`--proof --strict` it is an error.
 
-About a word the compiler proves only the range of its type, and only for
-unsigned arguments of the function. A postcondition about the result of a mask,
-a shift or an addition is tested on examples.
+```text insert output: check docs/examples/reference/en/machine-words.flang --proof
+$ flang check docs/examples/reference/en/machine-words.flang --proof
+модуль «Machine words»: функций 7, завершение доказано у 7
+постусловие «at most sixty bytes» функции «Header length in bytes» — проверено только на тестах (примеров 1)
+постусловие «fits in a byte» функции «Byte as a number» — доказано
+итог: постусловий и утверждений 2 — доказано 1, проверено только на тестах 1, не доказано 0
+docs/examples/reference/en/machine-words.flang: доказано не всё — доказано 1, проверено только на тестах 1, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 0 из 1 — код возврата 3
+подробный отчёт: flang check docs/examples/reference/en/machine-words.flang --proof --explain
+$ echo $?
+3
+```
 
-**A function that always terminates can still stop with an error.** The keyword
-`total` says one thing: the computation ends. A run-time error counts as ending
-too. File `docs/examples/reference/en/word-division.flang`:
+The postcondition «fits in a byte» is proved for every input: the argument is
+declared `u8`, and the compiler knows the range of that type. The postcondition
+«at most sixty bytes» is checked only on the example of the function: the kernel
+draws no conclusion from the mask `bitwise and 15`. One postcondition is not
+proved, so the exit code is 3.
+
+About a word the kernel proves only the range of its type, and only for unsigned
+arguments of a function. A postcondition about the result of a mask, a shift or
+an addition is checked on the examples.
+
+**The word `total` is about termination, not about the absence of errors.** A
+run-time error counts as termination too:
 
 ```flang insert docs/examples/reference/en/word-division.flang
 module «Word division»
@@ -792,8 +739,8 @@ FLANG_NOT_TOTAL в файле docs/examples/reference/en/word-division.flang, с
 docs/examples/reference/en/word-division.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-The check passes with no warnings, and `flang check --proof` returns 0 as well.
-A run of the first function with a divisor of 0 stops with an error:
+The warning names the first function: its divisor can be zero. A call with the
+divisor 0 stops:
 
 ```text insert output: run docs/examples/reference/en/word-division.flang --function "Packets in the buffer" --args '{"buffer":4096,"packet":0}'
 $ flang run docs/examples/reference/en/word-division.flang --function "Packets in the buffer" --args '{"buffer":4096,"packet":0}'
@@ -803,11 +750,8 @@ $ echo $?
 1
 ```
 
-The line «доказано: утверждений 0» says the file has no unproved
-postconditions. The next line is the division error: `div` is the internal name
-of `divided by`. The exit code is 1. An addition that does not fit the type
-behaves the same way. Guard such places as the second function does, with an
-`if` branch. The other way is a precondition:
+`div` in the message is the internal name of `divided by`. The guard is an `if`
+branch, as in the second function, or the precondition
 `requires «the packet is not empty» packet is greater than 0`.
 
 **What machine words do not have.**
@@ -816,48 +760,21 @@ behaves the same way. Guard such places as the second function does, with an
 | --- | --- |
 | a byte array type (`байты` is an unknown type) | `list u8` |
 | a fixed-size array | a list and a postcondition about its length |
-| hexadecimal literals | a decimal number |
+| hexadecimal literals | a decimal number; keep the hexadecimal form in the name of an example or in a `note` line |
 | division on `exact integer` | for fields up to 64 bits, `u64` and `shifted right by` |
-| proofs of bit properties | examples on the function |
+| proofs of conditions about bits | examples on the function |
 
 ### List
 
-`list Type` — homogeneous. The literal is `[1, 2, 3]`, the empty one is
-`empty list`. It is covariant: `list nat` fits where `list number` is expected.
+| Form | What it is |
+| --- | --- |
+| `list Type`, `list of Type` | the type of a homogeneous list |
+| `[1, 2, 3]`, `list of 1 and 2 and 3` | a literal |
+| `empty list`, `[]` | the empty list |
 
-`list of` is the same thing in other words: `list of number` in type position
-and `list of 1 and 2 and 3` in value position.
+A list is covariant: `list nat` fits where `list number` is expected.
 
-### Record (struct)
-
-```flang insert docs/examples/reference/en/types.flang «Line»
-object «Line»
-  title is string
-  price is number
-  discount may be number
-```
-
-A field is written `name is type` or `«name»: type`. `may be` means the field
-can be absent. A record is built with `record «Line» with title equal to "bolt"
-and price equal to 30` and read with a dot: `entry.price`.
-
-Limit: record types are invariant. A field cannot be changed: values are
-immutable, so you build a new record.
-
-### Type with variants (enum)
-
-```flang insert docs/examples/reference/en/types.flang «Answer»
-type «Answer»
-  variant Ok contains value: number
-  variant Failed contains reason: string
-```
-
-Built with `variant Ok with value equal to 30`, taken apart with `match`.
-
-Use it for Optional and Result: "found" and "not found" are different
-variants, and the caller has to match on them. `null` is not used for this.
-
-All of it in one program:
+### Record, type with variants, alias
 
 ```flang insert docs/examples/reference/en/types.flang
 module «Types»
@@ -887,33 +804,47 @@ total function «Check price»
     else variant Failed with reason equal to "price is not positive"
 ```
 
-A field declared with `may be` does not have to be written in the examples.
+| Form | What it means |
+| --- | --- |
+| `object «Line»` | a record with fields |
+| `name is type`, `«name»: type` | a field; the two spellings are equivalent |
+| `may be` | the field can be absent; the examples may leave it out |
+| `record «Line» with title equal to "bolt" and price equal to 30` | a record value |
+| `entry.price` | reading a field |
+| `type «Answer»` with `variant`s | a type with variants (an enum with data) |
+| `variant Ok with value equal to 30` | a value of a variant; taken apart with `match` |
+| `type «Invoice» is list «Line»` | an alias; the Russian word `это` in place of `is` is accepted in an English file too, as in the example |
 
-### Alias and generic types
+Values are immutable: a field does not change, a new record is built. Record
+types are invariant.
 
-```flang
-тип «Invoice» это list «Line»
+This is how Optional and Result are written: "found" and "not found" are
+different variants, and the caller has to `match` on them. `null` is not used
+for this.
 
+### Type parameter (generic)
+
+```flang fragment
 type «Maybe» of «A»
   variant «Some» contains value: «A»
   variant «None»
 ```
 
-Type parameters (generics) are introduced with `of` and applied with the same
-word. At a call site they are inferred from the values; there is no syntax to
-write them.
+Type parameters are introduced by the word `of` and substituted by it too:
+`«Maybe» of number`. At a call they are inferred from the values; there is no
+syntax to write them explicitly. A whole program with such a type is in the
+section on the [monad](#monad-and-in-monad).
 
-Limit: the alias word `это` has no English spelling. In a file written with
-English keywords it is written with the Russian word, as above.
+### Function type
 
-### Function types
+| Form | Example |
+| --- | --- |
+| in words | `функция из числа и строки в признак` (Russian keywords) |
+| with an arrow | `number → number` |
 
-`function from number and string to boolean` is the worded form; `number →
-number` is the arrow form. Both give one type.
-
-Limit: in English keywords the worded form `function from number to number`
-does not parse — `to number` is taken by the built-in string conversion. Use the
-arrow: `number → number`.
+Both give the same type. With English keywords the form in words, `function from
+number to number`, is the error `FLANG_PARSE`: `to number` is taken by the
+built-in form of that name. Write the arrow there.
 
 ## Expressions
 
@@ -921,9 +852,9 @@ arrow: `number → number`.
 | --- | --- |
 | function call | `«Name» of argument and argument` |
 | record field | `value.field` |
+| record field by word | `field «x» at value`, `field «x» from value` |
 | arithmetic | `plus`, `minus`, `times`, `divided by`, `modulo`, `percent of` |
 | comparison | `equals`, `is not equal to`, `is greater than`, `is less than`, `is at most`, `is at least` |
-| a record field by word | `field «x» at value`, `field «x» from value` |
 | logic | `not`, `and also`, `or` |
 | literals | `12`, `"text"`, `true`, `false`, `null`, `[1, 2]` |
 
@@ -933,15 +864,33 @@ Precedence, from weakest to strongest:
 or  <  and also  <  not  <  comparisons  <  plus minus  <  times divided  <  of  .
 ```
 
-Limit: the comparisons are `is at least` and `is at most`. Other phrasings by
-analogy do not work — `not less than` is not a keyword. Take the spelling from
-the [glossary](../glossary.html).
+Spellings cannot be guessed by analogy; take them from the
+[Glossary](../glossary.html).
+
+### Line breaks inside parentheses
+
+A line with an unclosed `(` continues on the following lines up to the closing
+`)`. A line break inside parentheses means a space; the indentation of the
+continuation plays no part.
+
+```flang fragment
+утверждение «три вызова схлопываются»
+  для всех а: строка
+  утверждаем («Приклеить пустое» от
+      («Приклеить пустое» от
+        («Приклеить пустое» от а))) равен а
+```
+
+| Rule | Detail |
+| --- | --- |
+| an error inside such an expression | names its real line |
+| inside `[…]` | a line break separates list items, like a comma; a long item goes into parentheses |
+| words made of several words (`and also`, `is at least`) | are not split over two lines |
 
 ### A string over several lines
 
-A `"…"` literal survives a line break: the value continues on the next line, and
-the line break is part of it as written. Single quotes `'…'` are the same
-literal. These two spellings give the same string:
+A `"…"` literal may continue on the next line; the line break is part of the
+value. Single quotes `'…'` are the same literal.
 
 ```flang insert docs/examples/reference/en/two-spellings.flang
 module «Two spellings»
@@ -960,17 +909,16 @@ total function «In single quotes»
   'text'
 ```
 
-Edge: the indentation of a continuation line is part of the value, character
-for character. `"first⏎    second"` equals `"first\n    second"`, so a text
-inside a function body would have to start at the first column. For a text over
-several lines inside an indented body there is the text block.
+The indentation of a continuation line is part of the value: `"first⏎    second"`
+equals `"first\n    second"`. For text inside an indented body there is the text
+block.
 
 ### The text block `"""`
 
-Three double quotes open a block; the text starts on the next line; the common
-indentation is removed:
+Three double quotes open a block. The text starts on the next line, and the
+common indentation is removed:
 
-```flang
+```flang fragment
 total function «Help»
   returns string
   """
@@ -980,21 +928,23 @@ total function «Help»
   """
 ```
 
-The value is `"Commands:\n  .help   this text\n  .quit   leave\n"`. The token is
-the one a literal with `\n` gives: the block is a spelling, not a new kind of
-string.
+The value is `"Commands:\n  .help   this text\n  .quit   leave\n"`. It is the
+same string as a literal with `\n`, not a new kind of string.
 
 | Rule | What it means |
 | --- | --- |
-| nothing after the opening `"""` on its line | the text starts on the next line; another character there is a `FLANG_LEX` refusal at its position |
-| the first unescaped `"""` closes | the rest of that line is read as usual |
+| nothing after the opening `"""` on its line | the text starts on the next line; another character there is the error `FLANG_LEX` at its position |
+| the first `"""` without a backslash before it closes | the rest of that line is read as usual |
 | common indentation | the smallest indentation among the non-blank lines and the line of the closing quotes; a tab counts as one character, like a space |
-| every line loses the common indentation | a line of only spaces and tabs becomes empty; trailing spaces stay |
-| closing quotes on their own line | the text ends with a line break; on the last text line — it does not |
-| escapes are those of `"…"` | `\n`, `\t`, `\"`, `\\`, `\uXXXX`; the quotes `"` and `'` inside are written as they are |
+| every line loses the common indentation | a line of only spaces becomes empty; trailing spaces stay |
+| closing quotes on their own line | the text ends with a line break; on the last text line it does not |
+| backslash sequences are those of `"…"` | `\n`, `\t`, `\"`, `\\`, `\uXXXX`; the quotes `"` and `'` inside are written as they are |
+| an unclosed block | the error `FLANG_LEX` at the opening quotes |
+| a bad `\uXXXX` | an error at the line and column of the backslash itself |
+| interpolation | there is none |
 
-```flang
-total function «Without a trailing line break»
+```flang fragment
+total function «No line break at the end»
   returns string
   example «closing quotes on the last text line»
     expected "first\nsecond"
@@ -1002,22 +952,14 @@ total function «Without a trailing line break»
   first
   second"""
 
-total function «With indentation inside»
+total function «Indented inside»
   returns string
-  example «closing quotes left of the text set the common indentation»
+  example «closing quotes to the left of the text set the common indentation»
     expected "  first\n"
   """
     first
   """
 ```
-
-Edges: an unclosed block is a `FLANG_LEX` refusal at the opening quotes; a bad
-`\uXXXX` inside the block is a refusal at the line and column of the backslash
-itself. There is no interpolation. The decision with every case:
-[ADR-0052](../adr/0052-a-text-block-literal-strips-its-common-indentation.md)
-(in Russian).
-
-The words of this section on all four surfaces, from the lexer's table:
 
 <!-- insert keywords Выражения -->
 | Russian | English | Esperanto | Chinese |
@@ -1061,8 +1003,15 @@ The words of this section on all four surfaces, from the lexer's table:
 | `join X with Y` | concatenating two strings |
 | `contains`, `begins with` | checks over a string |
 | `to number`, `to number or failure`, `to text` | conversions |
-| `character code X`, `decompose X into characters` | character by character |
-| `character by code N` | code point as a number → a one-character string; fails on fractions, outside [0, 1114111], and on a lone surrogate |
+| `character code X` | character → its code point as a number |
+| `character by code N` | code point → a one-character string; an error on a fraction, outside [0, 1114111], and on a lone surrogate |
+| `decompose X into characters` | string → list of characters |
+| `hash256 X` | the SHA-256 of a string as a hexadecimal string |
+
+Indexes start at one, and ranges include both ends. An index outside the list
+stops execution with the error `FLANG_BUILTIN_ARGS`. Every form has its own
+prepositions. Everything else is a library function; which one solves which task
+is on [Operations](operations.html).
 
 ```flang insert docs/examples/reference/en/built-in-forms.flang
 module «Built-in forms»
@@ -1083,8 +1032,6 @@ total function «Word lengths»
     expected [3, 5, 6]
   map words as word → length word
 ```
-
-Each form has its own fixed prepositions:
 
 ```flang insert docs/examples/reference/en/strings.flang
 module «Strings»
@@ -1121,12 +1068,6 @@ total function «Initial»
     expected "a"
   char 1 in text
 ```
-
-Limit: indexes start at one, and ranges include both ends. An index outside the
-list stops the computation with an error. Everything else is a library
-function; which one solves which task is on [Operations](operations.html).
-
-### Characters, fingerprints and logic
 
 ```flang insert docs/examples/reference/en/character-by-character.flang
 module «Character by character»
@@ -1175,11 +1116,7 @@ total function «Nothing»
   null
 ```
 
-`character code` and `character by code` turn a character into its code point
-and back, `hash256` gives the SHA-256 of a string as a hex string, and
-`list of string` is the same as `list string`, and `null` is the type whose
-only value is `null`. A record field can also be taken by
-word:
+A record field by word:
 
 ```flang insert docs/examples/reference/en/field-by-word.flang
 module «Field by word»
@@ -1204,8 +1141,6 @@ total function «Ordinate»
     expected 4
   field «y» from point
 ```
-
-The words of this section on all four surfaces, from the lexer's table:
 
 <!-- insert keywords Встроенные формы -->
 | Russian | English | Esperanto | Chinese |
@@ -1276,29 +1211,38 @@ total function «Trial with capture»
 | Form | What it means |
 | --- | --- |
 | `function «Name»` | a function as a value |
-| `function «Name» with a equal to 10` | the same with the first parameter captured |
+| `function «Name» with a equal to 10` | the same with the parameter `a` fixed: partial application by parameter name |
 | `f of 5` | applying a value |
 | `number → number` | the type |
 
-**Instead of closures: partial application by name.** `function «Add» with a
-equal to 10` gives a function of one argument. Captured parameters must come in
-the order they are declared. There are no lambdas as values: only a declared
-function can be a value. The built-in `map`, `filter` and `fold` accept a body in
-place (`x → x plus 1`), but that body is part of the form, not a value, and
-cannot be passed anywhere.
+Limits:
 
-Limit: you can apply only a function that the program somewhere takes with
-`function «Name»`. A function value that comes from outside and is not taken
-anywhere in the program is rejected with `FLANG_APPLY`. There is no separate
-compilation: function values are resolved over the whole program at once.
+- only a declared function can be a value. There are no anonymous function
+  values;
+- an inline body (`x → x plus 1`) is accepted only by the built-in `map`,
+  `filter` and `fold`. It is part of the form and cannot be passed to your own
+  function: the error `FLANG_UNKNOWN_NAME`;
+- the parameters of a partial application go in the order they are declared;
+- only a function that the program takes somewhere with the form
+  `function «Name»` can be applied; otherwise it is the error `FLANG_APPLY`.
+  There is no separate compilation: function values are resolved across the
+  whole program at once.
 
-## Sugar: the same thing, written shorter
+## Short forms
 
-Four forms are expanded by the compiler into ordinary flang before the lexer reads the
-text. The kernel, the types and the checkers see only the expansion, so proofs and
-totality of the short form are those of the long one. It works since 0.7.34. Whole
-programs with commands and output are on the page
-[Loops, classes, interfaces](../guide/surface-sugar.md); below are fragments.
+The compiler expands four forms into ordinary flang before parsing. The proof
+and the termination of a short form are those of its expanded text. Whole
+programs with commands and output:
+[Loops, classes, interfaces](../guide/surface-sugar.md).
+
+| Form | What it expands into | Error for a malformed form |
+| --- | --- | --- |
+| a one-line header | `функция`, `принимает`, `возвращает` on three lines | `FLANG_SUGAR_HEADER`: `возвращает` before `принимает` |
+| `цикл` (loop) | a `свёртка` (fold) or a function with `разбор` (match) | `FLANG_SUGAR_LOOP`: no `в конце`, or a `пока` without a bound |
+| `класс` (class) | an `объект` and functions over it | `FLANG_SUGAR_CLASS`: `станет` changes a field that does not exist |
+| `интерфейс` (interface) | a `тип` with a variant per class and functions with `разбор` | `FLANG_SUGAR_INTERFACE`: a class lacks a required method |
+
+The errors name the line and column of the source text.
 
 ### One-line header
 
@@ -1306,9 +1250,6 @@ programs with commands and output are on the page
 тотальная функция «Меньшее из двух» принимает первый: число, второй: число возвращает число
   если первый не больше второй то первый иначе второй
 ```
-
-The same as `тотальная функция «Меньшее из двух»`, `  принимает первый: число, второй: число`,
-`  возвращает число`.
 
 ### `цикл` — steps with kept values
 
@@ -1323,12 +1264,28 @@ The same as `тотальная функция «Меньшее из двух»`
   дальше: минимум станет ниже, прибыль станет лучше
 ```
 
-`храним` names the values kept between steps; `дальше: х станет е` is the next step; a
-branch without `дальше` is the answer of the loop (an early return); `в конце` is the
-answer when the list ends. A loop over a list without an early return becomes a `свёртка`;
-with an early return, a function with `разбор` over the rest of the list; `пока` becomes a
-function with a step budget (`шагов не больше n, иначе v`) or a measure (`убывает м`). A
-`пока` loop always names its bound.
+| Line | What it means |
+| --- | --- |
+| `для каждого х из список` | a step for every item |
+| `пока условие` | steps while the condition holds; a bound is required |
+| `шагов не больше n, иначе v` | a bound for `пока`: a step budget and the answer when it runs out |
+| `убывает м` | a bound for `пока`: a measure |
+| `храним имя: тип равным значение` | the values kept between steps |
+| `дальше: х станет е` | the next step |
+| a branch without `дальше` | the answer of the loop: an early exit |
+| `в конце выражение` | the answer when the list has ended |
+
+A loop over a list without an early exit becomes a `свёртка`; with an early exit
+it becomes a function with `разбор` over the rest of the list; `пока` becomes a
+function with a step budget or with a measure.
+
+Limits:
+
+- the name of a loop becomes the name of a type shared by the whole module. Two
+  loops with the same name in different functions are the error `FLANG_TYPE`:
+  «тип объявлен дважды» (the type is declared twice);
+- the kernel does not prove a postcondition of a function written with a
+  `для каждого` loop: it is checked on the examples only.
 
 ### `класс` — an object and functions over it
 
@@ -1346,13 +1303,16 @@ function with a step budget (`шагов не больше n, иначе v`) or 
     остаток равен 0
 ```
 
-This is `объект «Счёт»` and functions `«Счёт: Положить»`, `«Счёт: Пусто ли»` whose first
-parameter is `этот: «Счёт»`. A field in a method is a bare name (`остаток` →
-`этот.остаток`). A method that ends with lines `поле станет значение` returns a new
-`«Счёт»`; fields it does not name stay as they were. `всегда` becomes a `требует` of every
-method and an `обеспечивает «остаток не отрицателен после»` of a method that returns
-`«Счёт»`; here the kernel proves it by the rule «неотрицательность по построению». A call
-is `«Счёт: Положить» от счёт и 30`.
+| Form | What it expands into |
+| --- | --- |
+| `класс «Счёт»` | `объект «Счёт»` |
+| `метод «Положить»`, `метод «Пусто ли»` | the functions `«Счёт: Положить»` and `«Счёт: Пусто ли»` with the first parameter `этот: «Счёт»` |
+| a field name in a method | `остаток` → `этот.остаток` |
+| lines `поле станет значение` at the end of a method | the method returns a new `«Счёт»`; the fields not named pass unchanged |
+| `всегда «имя» условие` | `требует` on every method and `обеспечивает «остаток не отрицателен после»` on a method that returns `«Счёт»` |
+
+A call is `«Счёт: Положить» от счёт и 30`. In this example the kernel proves the
+postcondition «остаток не отрицателен после».
 
 ### `интерфейс` — required methods and laws
 
@@ -1371,160 +1331,41 @@ is `«Счёт: Положить» от счёт и 30`.
     "квадрат"
 ```
 
-This is `тип «Фигура»` with a variant `«Квадрат»` (and a variant for every other class of
-the file that `есть «Фигура»`) and functions `«Фигура: Площадь»`, `«Фигура: Название»` with
-a `разбор` over the classes. A method without a body is required; one with a body is the
-default. An `обеспечивает` of an interface method is a law: it goes to the method of every
-class and to `«Фигура: Название»`, where the kernel proves it by induction over `«Фигура»`.
+| Form | What it expands into |
+| --- | --- |
+| `интерфейс «Фигура»` | `тип «Фигура»` with a variant for every class of the file that `есть «Фигура»` |
+| a `метод` of the interface | the function `«Фигура: Площадь»` with `разбор` over the classes |
+| a method without a body | required in every class |
+| a method with a body | the default implementation |
+| `обеспечивает` on a method of the interface | a law: a postcondition on the method of every class and on `«Фигура: Название»`, where the kernel proves it by induction over `«Фигура»` |
+
 A value of the interface is `вариант «Квадрат» с значение равным квадрат`.
-
-### A LeetCode task both ways: 704, binary search
-
-With sugar: one header line and a loop with a step budget:
-
-```flang fragment
-модуль «Binary search»
-
-тотальная функция «Двоичный поиск» принимает элементы: список числа, цель: число возвращает число
-  пример «Пример 1 из условия»
-    дано элементы равно [-1, 0, 3, 5, 9, 12]
-    дано цель равно 9
-    ожидается 4
-  цикл «Поиск»
-    пока низ не больше верх
-    шагов не больше длина элементы, иначе -1
-    храним низ: число равным 1, верх: число равным длина элементы
-    в конце -1
-    пусть сумма равно низ плюс верх
-    пусть середина равно (сумма минус (сумма остаток от 2)) делить на 2
-    пусть значение равно элемент середина в элементы
-    если значение равен цель
-      то середина минус 1
-      иначе если значение меньше цель
-        то дальше: низ станет середина плюс 1
-        иначе дальше: верх станет середина минус 1
-```
-
-Without sugar: the corpus solution, where the loop is a separate function and a copy of
-the list serves as fuel:
-
-```flang insert docs/examples/leetcode/704-binary-search.flang
-модуль «Binary search»
-
-тотальная функция «Поиск в диапазоне»
-  принимает топливо: список числа, элементы: список числа, цель: число, низ: число, верх: число
-  возвращает число
-  пример «Нашли середину»
-    дано топливо равно [1, 2, 3]
-    дано элементы равно [1, 2, 3]
-    дано цель равно 2
-    дано низ равно 1
-    дано верх равно 3
-    ожидается 1
-  разбор топливо
-    случай пусто
-      то -1
-    случай голова и хвост
-      если низ больше верх
-        то -1
-        иначе «Проба середины» от хвост и элементы и цель и низ и верх
-
-тотальная функция «Проба середины»
-  принимает топливо: список числа, элементы: список числа, цель: число, низ: число, верх: число
-  возвращает число
-  пример «Цель в середине»
-    дано топливо равно [1, 2]
-    дано элементы равно [1, 3, 5]
-    дано цель равно 3
-    дано низ равно 1
-    дано верх равно 3
-    ожидается 1
-  пример «Цель правее середины»
-    дано топливо равно [1, 2]
-    дано элементы равно [1, 3, 5]
-    дано цель равно 5
-    дано низ равно 1
-    дано верх равно 3
-    ожидается 2
-  пример «Цели нет»
-    дано топливо равно [1, 2]
-    дано элементы равно [1, 3, 5]
-    дано цель равно 2
-    дано низ равно 1
-    дано верх равно 3
-    ожидается -1
-  пусть сумма равно низ плюс верх
-  пусть середина равно (сумма минус (сумма остаток от 2)) делить на 2
-  пусть значение равно элемент середина в элементы
-  если значение равен цель
-    то середина минус 1
-    иначе
-      если значение меньше цель
-        то «Поиск в диапазоне» от топливо и элементы и цель и (середина плюс 1) и верх
-        иначе «Поиск в диапазоне» от топливо и элементы и цель и низ и (середина минус 1)
-
-тотальная функция «Двоичный поиск»
-  принимает элементы: список числа, цель: число
-  возвращает число
-  пример «Пример 1 из условия»
-    дано элементы равно [-1, 0, 3, 5, 9, 12]
-    дано цель равно 9
-    ожидается 4
-  пример «Пример 2 из условия»
-    дано элементы равно [-1, 0, 3, 5, 9, 12]
-    дано цель равно 2
-    ожидается -1
-  пример «Один элемент»
-    дано элементы равно [5]
-    дано цель равно 5
-    ожидается 0
-  «Поиск в диапазоне» от элементы и элементы и цель и 1 и (длина элементы)
-```
-
-The `check --proof` verdict of the sugared form is the verdict of its expanded text.
-
-A malformed form is refused before the lexer, with the line and column of the source:
-`FLANG_SUGAR_LOOP` (a loop without `в конце` or a `пока` without a bound),
-`FLANG_SUGAR_HEADER` (`возвращает` before `принимает`), `FLANG_SUGAR_CLASS` (`станет`
-changes a field that does not exist), `FLANG_SUGAR_INTERFACE` (a class lacks a required
-method).
 
 ## Contracts and proofs
 
-These words say more about a function than its type does. Each is checked in its
-own way.
-
 | Word | Where it goes | Who must make it true | What checks it |
 | --- | --- | --- | --- |
-| `requires «name» condition` | after `returns`, before the body | **the caller** | a run-time check at the boundary of the program |
-| `for all p ensures «name» condition` | the same place, after `requires` | the function | the prover at check time; if not proved, a run-time check on every return |
-| `total` | before the word `function` | the compiler | at check time; see [Totality and measures](#totality-and-measures) |
-| `theorem «name»` | top level, next to the function | you | the prover at check time, step by step |
-| `утверждение «name»` | top level, with NO function | you | the prover at check time; included in `--proof --json` |
+| `requires «name» condition` | after `returns`, before the body | the caller | at run time, at the entry of the program |
+| `for all p ensures «name» condition` | the same place, after `requires` | the function | the kernel at check time; if not proved, at run time on every return |
+| `total` | before the word `function` | the compiler | at check time; see "Totality and measures" |
+| `theorem «name»` | top level, next to the function | you | the kernel at check time, step by step |
+| `утверждение «name»` (`statement`) | top level, without a function | you | the kernel at check time; included in `--proof --json` |
+
+`flang check` without keys does not report whether postconditions are proved.
+`flang check --proof` does: it prints the proof report and returns code 3 if at
+least one postcondition is not proved. `flang run` runs a program with an
+unproved postcondition only with the key `--trust`.
 
 ### `requires` — a precondition
 
-`requires «name» condition` — what must hold for a call to be valid.
+`requires «name» condition` — what must hold for a call to be valid. The example
+is the function «Share» in the section [Function](#function).
 
-```flang insert docs/examples/reference/en/precondition.flang
-module «Precondition»
-
-total function «Share»
-  accepts part: nat, whole: nat
-  returns number
-  requires «the divisor is positive» whole is greater than 0
-  example «a half»
-    given part equals 1
-    given whole equals 2
-    expected 0.5
-  part divided by whole
-```
-
-Inside the function the condition is an **assumption**: a theorem can use it
-with `by hypothesis`, even without induction.
-
-Limit: the run-time check is generated only at the boundary of the program,
-where a value comes from outside. Internal calls do not pay for it.
+| Where | How it works |
+| --- | --- |
+| inside the function | the condition is an assumption; a theorem uses it through `by hypothesis`, without induction too |
+| at the entry of the program | a violation is the error `FLANG_PRECONDITION` |
+| on internal calls | no run-time check is generated |
 
 ### `ensures` — a postcondition
 
@@ -1544,19 +1385,17 @@ total function «Double all»
   map items as x → x times 2
 ```
 
-The prover first tries to **prove** the condition. If it is proved, the
-generated code has no check. If not, the condition is checked on every return,
-and a violation stops the computation. `flang check --proof` shows what is
-proved and what is not.
+The kernel first tries to prove the condition. If it is proved, the generated
+code has no check. If not, the condition is checked on every return, and a
+violation stops execution with `FLANG_PROPERTY`.
 
-Limit: the name is required — `ensures` without a name does not parse. A theorem
-refers to the postcondition by that name, and so does `by property` in another
-proof.
+The name is required. A theorem refers to the postcondition by it, and so does
+`by property` in another proof.
 
-### `для всех … из …:` — a property of every element of a list
+### `для всех … из …:` — a condition on every element of a list
 
-To say something about every element of a list, write the quantifier in the
-postcondition itself. A colon separates its body.
+The quantifier (`for all … from …:` in words) is written in the postcondition
+itself. A colon separates its body.
 
 ```flang insert docs/examples/reference/en/for-all-after-filter.flang
 модуль «For all after a filter»
@@ -1571,31 +1410,36 @@ postcondition itself. A colon separates its body.
   отфильтровать элементы где э → э больше 0
 ```
 
-The prover proves such a postcondition from the SHAPE of the list the body
-builds, not by running it. It accepts four shapes: the empty list;
-`отфильтровать Л где х → У`, where `У` is the property being proved;
-`добавить Х к Л` and `приписать Х к Л`, where the property holds of `Х` and of
-`Л`; and `если У то А иначе Б`, where it holds in both branches. A list written
-out element by element, `отобразить` (map) and a call to another function are
-not accepted — the prover has no rule for them.
+The kernel proves such a postcondition from the form of the list the body
+builds:
+
+| Form of the body | Proved |
+| --- | --- |
+| `empty list` | yes |
+| the literal `[1, 2]` | yes |
+| `filter L where x → C`, where `C` is the condition being proved | yes |
+| `add X to L`, `prepend X to L` | yes, if the condition holds for `X` and for `L` |
+| `if C then A else B` | yes, if it holds in both branches |
+| `map` | no |
 
 The body after the colon is a condition again, so quantifiers nest:
 
-```flang
+```flang fragment
   обеспечивает «каждый с каждым положителен» для всех х из результат: для всех м из результат: м больше 0
 ```
 
-For "there exists", name the value yourself:
-`есть такой м, а именно х, что …`. The prover does not search for it.
-
-Limit: the first top-level colon ends the quantifier, and everything to the
-right of it is the body. The quantifier inside the condition and the variable in
-`для всех н обеспечивает …` are different things, and the prover keeps them
-apart.
+| Rule | Detail |
+| --- | --- |
+| "there exists" | `есть такой м, а именно х, что …`: you name the value |
+| without `а именно` | the kernel looks for the value among the subterms of the goal, at most eight; it does not search by values |
+| the named value does not fit | the error `FLANG_PROOF_STEP` |
+| where a quantifier may stand | inside a condition too: under `and also` and under `if … then … else` |
+| where a quantifier ends | at the first top-level colon; everything to the right is the body |
+| `for all n ensures …` | that is the variable of the postcondition, not a quantifier inside the condition |
 
 ### `theorem`
 
-Write a theorem when the prover could not prove a postcondition on its own.
+A theorem is written when the kernel did not prove a postcondition by itself.
 
 ```flang insert docs/examples/reference/en/theorem.flang
 module «Theorem»
@@ -1627,15 +1471,13 @@ theorem «sum up to is non-negative»
 | `theorem «name»` | the same name as the postcondition it proves |
 | `given name: type` | the variables |
 | `claim condition` | what is being proved |
-| `induction on name decreases measure` | proof by induction; `decreases` is needed only when a number goes down, not a part of a value |
+| `induction on name decreases measure` | proof by induction; `decreases` is needed only where a number goes down, not a part of a value |
 | `case …` / `then justification` | one step |
 | `next claim by justification` | an intermediate fact; later steps can use it |
 | `therefore proved` | the end |
 
-How to tell that a theorem is needed and how to bring it to «доказано» is on the
-page [Proving by hand](manual-proofs.html).
-
-A theorem does not need induction; a short one is a single justification:
+Induction goes over a `match` on a type with variants and over a decreasing
+number. It is not required; a short theorem is one justification:
 
 ```flang insert docs/examples/reference/en/property.flang
 module «Property»
@@ -1659,14 +1501,9 @@ theorem «through doubling the length is the same»
   therefore proved
 ```
 
-Limit: often no theorem is needed — write the postcondition first and see
-whether the prover proves it on its own. Induction works over a `match` on a
-type with variants, including your own type (see below), and over a number that
-goes down.
+How to bring a theorem to «доказано»: [Proving by hand](manual-proofs.html).
 
-### `утверждение` — a property outside a function
-
-A property can stand on its own, without a function.
+### `утверждение` — a condition without a function
 
 ```flang insert docs/examples/reference/en/free-statements.flang
 модуль «Free statements»
@@ -1679,19 +1516,20 @@ A property can stand on its own, without a function.
   утверждаем (н плюс 0) равен н
 ```
 
-The prover checks it exactly like a postcondition, and it appears in
+The kernel checks it exactly like a postcondition, and it appears in
 `flang check --proof --json`. The line `для всех имя: тип таких что условие`
-gives the variables and an assumption. The assumption matters here:
-`неотрицательное` admits minus zero at run time, and without `н больше 0` the
-second property is false.
+gives the variables and an assumption. The assumption `н больше 0` is needed
+here: `неотрицательное` (`nat`) admits minus zero at run time, and without the
+assumption the second condition is false.
 
-A property can also be proved by a theorem with the same name, written next to
-it.
+An `утверждение` can also be proved by a theorem with the same name. Limit: an
+`утверждение` over a type with a parameter (`список «А»`) is the error
+`FLANG_PARSE`.
 
 ### Induction over a type you declared yourself
 
-`индукция по` (induction on) works for your own types with variants as well as
-for the built-in ones: the induction principle comes from the type declaration.
+`индукция по` (`induction on`) works for your own types with variants too: the
+induction principle comes from the type declaration.
 
 ```flang insert docs/examples/reference/en/own-natural.flang
 модуль «Own natural»
@@ -1722,28 +1560,29 @@ for the built-in ones: the induction principle comes from the type declaration.
   следовательно доказано
 ```
 
-The report says «доказано индукцией по «Нат»» (proved by induction on «Нат»).
-No `убывает` is needed: what goes down is a part of the value, not a number.
+The report says «доказано индукцией» (proved by induction). `decreases` is not
+needed: a part of the value gets smaller, not a number.
 
 ### Justifications for a step
 
-Every step needs a justification, or it does not parse. There are four.
+Every step must have a justification, or it does not parse.
 
-| Justification | Use it when |
-| --- | --- |
-| `by property «name»` | the step contains a **call** to a function that has a postcondition with that name |
-| `by hypothesis` | there is an assumption: the induction hypothesis (`induction on`) or the function's precondition (`requires`) |
-| `by example «name»` | the case has **one** value (a pattern with no bound names), and the function has an example with that name |
-| `under law «name»` | the name is a monoid, monad or isomorphism declared in this module, or one of the inference rules the prover checks (see [A step that names its rule](#a-step-that-names-its-rule)) |
+| Justification | Use it when | Limit |
+| --- | --- | --- |
+| `by property «name»` | the step contains a call to a function that has a postcondition with that name | the postcondition being proved cannot be named |
+| `by hypothesis` | there is an assumption: the induction hypothesis (`induction on`) or the function's precondition (`requires`) | the hypothesis has no name; there is one per case |
+| `by example «name»` | the case has one value, and the function has an example with that name | an example does not prove a pattern with bound names |
+| `under law «name»` | the name is a monoid, monad or isomorphism of this module, or one of the six inference rules | any other name is an error |
 
 ### `by property`
 
-Uses the postcondition of **another** function. The prover finds the calls to
-that function in the step and substitutes its postcondition: parameters become
-the arguments of the call, `result` becomes the call itself.
+Uses the postcondition of another function. The kernel finds the calls of that
+function in the step and substitutes its postcondition: the parameters become
+the arguments of the call, and `result` becomes the call itself. The example is
+the theorem «through doubling the length is the same» above.
 
-The example is the theorem "through doubling the length is the same" above.
-Referring to the postcondition you are proving is circular, and the check fails:
+Some function of the module must have a postcondition with that name. A
+reference to the postcondition that is being proved is an error:
 
 ```text insert output: check docs/examples/reference/refused/circular-property.flang
 $ flang check docs/examples/reference/refused/circular-property.flang
@@ -1754,16 +1593,14 @@ $ echo $?
 1
 ```
 
-Limit: some function of the module must have a postcondition with that name;
-otherwise the check fails and says there is nothing to refer to.
-
 ### `by hypothesis`
 
-Uses an assumption. There are two kinds: the induction hypothesis (the same
-property for a smaller part of the value) and the function's precondition (the
-`requires` line). The "Sum up to" theorem above uses the induction hypothesis.
+Uses an assumption: the induction hypothesis (the same condition for a smaller
+part of the value) or the function's precondition. The theorem «sum up to is
+non-negative» above uses the induction hypothesis. The hypothesis of another
+case cannot be used.
 
-Without either, the check fails and says what is missing:
+With neither a hypothesis nor a precondition, the message says what is missing:
 
 ```text insert output: check docs/examples/reference/refused/missing-hypothesis.flang
 $ flang check docs/examples/reference/refused/missing-hypothesis.flang
@@ -1774,27 +1611,21 @@ $ echo $?
 1
 ```
 
-Limit: a hypothesis has no name. There is one per case, and you cannot use the
-hypothesis of another case.
-
 ### `by example`
 
-Proves a case by running an example. An example is **one** value, so it proves
-only a case with one value: `case 0`, `case Leaf`, `case empty` — a pattern
-**with no bound names**.
+Proves a case by running an example. An example is one value, so it fits only a
+case with one value: `case 0`, `case Leaf`, `case empty`.
 
-`case variant Node with left as l` covers infinitely many values, and one
-example does not prove it. Use `by hypothesis` there.
+`case variant Node with left as l` covers infinitely many values; use
+`by hypothesis` there.
 
-Limit: the example is looked up by name on the function whose postcondition is
-being proved. If there is no example with that name, the check fails and names
-both.
+The example is looked up by name on the function whose postcondition is being
+proved. If there is no example with that name, the message gives both names.
 
 ### `under law`
 
 Refers to a monoid, monad or isomorphism declared in the module, or to an
-inference rule by name. Any other name is rejected — otherwise
-`under law «what never happens»` would prove anything:
+inference rule by name. Another name is an error:
 
 ```text insert output: check docs/examples/reference/refused/unknown-law.flang
 $ flang check docs/examples/reference/refused/unknown-law.flang
@@ -1805,15 +1636,15 @@ $ echo $?
 1
 ```
 
-The message says: the prover does not check a rule called «чего не бывает»; it
-checks six rules, Н1, Н3, Н5, О1, О10 and Разв2.
+The message says: the kernel does not check such a rule; by name it checks six
+rules — Н1, Н3, Н5, О1, О10 and Разв2.
 
 ### A step that names its rule
 
-A step can name the inference rule it uses and the facts it rests on. The prover
-then checks that rule application instead of searching for a proof itself.
+A step can name the inference rule and the facts it rests on. The kernel then
+checks that application of the rule instead of searching for a proof itself.
 
-```flang
+```flang fragment
 теорема «результат не больше десяти»
   дано а: число
   дано б: число
@@ -1825,82 +1656,25 @@ then checks that rule application instead of searching for a proof itself.
   следовательно доказано
 ```
 
-`из строки N` is the source line the fact comes from (a precondition, the body);
-`из K` and `из K L` are the numbers of earlier steps of the same theorem. The
-rule names are listed in `flang/proof/tables/inference-rules.tsv`.
+| Form | What it means |
+| --- | --- |
+| `из строки N` | the source line the fact comes from: a precondition or the body |
+| `из K`, `из K и L` | the numbers of earlier steps of this theorem |
+| `«Н1»`, `«Н3»`, `«Н5»` | rules of non-negativity by construction |
+| `«О1»`, `«О10»` | rules of order by construction |
+| `«Разв2»` | unfolding the definition of a function |
 
-The rows of the table for the three families that hold the six checked rules:
+The independent proof check (the program `checker`) repeats a step that names
+its rule. A step without a name it accepts without re-checking.
 
-<!-- insert tsv flang/proof/tables/inference-rules.tsv family=Н -->
-| name | family | kind | kernel-rule | anchor | status |
-| --- | --- | --- | --- | --- | --- |
-| Н1 | Н | rule | неотрицательность по построению | proof-kernel.flang:1839 «Литерал неотрицателен» | code |
-| Н2 | Н | rule | неотрицательность по построению | proof-kernel.flang:1846 «Есть известное» | code |
-| Н3 | Н | rule | неотрицательность по построению | proof-kernel.flang:3906 «Известное снизу» | code |
-| Н4 | Н | rule | неотрицательность по построению | proof-kernel.flang:2009 «Неотрицательная форма» | code |
-| Н5 | Н | rule | неотрицательность по построению | proof-kernel.flang:1855 «Обе неотрицательны» | code |
-| Н6 | Н | rule | неотрицательность по построению | proof-kernel.flang:2074 «Неотрицательно», случай "if" | code |
-| Н7 | Н | rule | неотрицательность по построению | proof-kernel.flang:2029 «Свёртка неотрицательна» | code |
-| Н8 | Н | rule | неотрицательность по построению | proof-kernel.flang:1985 «Умножение неотрицательно» | code |
-| Н9 | Н | rule | неотрицательность по построению | proof-kernel.flang:1975 «Квадрат конечного» | code |
-| Н10 | Н | rule | неотрицательность по построению | proof-kernel.flang:1997 «Остаток неотрицателен» | code-stricter |
-| Н11 | Н | rule | неотрицательность по построению | proof-kernel.flang:2057 «Разбор неотрицателен» | not-in-adr |
-| Н12 | Н | rule | неотрицательность по построению | proof-kernel.flang:3941 «Разность по порядку» | code |
-| Н13 | Н | rule | неотрицательность по построению | proof-kernel.flang:3923 «Разность из-под конечного литерала» | code |
-| Н✗ | Н | ban | неотрицательность по построению | proof-kernel.flang:2074 «Неотрицательно», отсутствие случая "sub" | code |
-<!-- end insert -->
-
-<!-- insert tsv flang/proof/tables/inference-rules.tsv family=О -->
-| name | family | kind | kernel-rule | anchor | status |
-| --- | --- | --- | --- | --- | --- |
-| О1 | О | rule | порядок по построению | proof-kernel.flang:2327 «Есть порядок» | code |
-| О2 | О | rule | порядок по построению | proof-kernel.flang:2428 «Тождество сторон» | code |
-| О3 | О | rule | порядок по построению | proof-kernel.flang:2435 «По порядку», случай "if" | code |
-| О4 | О | rule | порядок по построению | proof-kernel.flang:2386 «Литерал под дном» | code |
-| О5 | О | rule | порядок по построению | proof-kernel.flang:2423 «Сумма под суммой» | code-wider |
-| О6 | О | rule | порядок по построению | proof-kernel.flang:3366 «Слагаемое в границе» | code-wider |
-| О7 | О | rule | порядок по построению | proof-kernel.flang:3153 «По разбору» | code-stricter |
-| О8 | О | rule | порядок по построению | proof-kernel.flang:3348 «Отбор под длиной» | code-wider |
-| О9 | О | rule | порядок по построению | proof-kernel.flang:3185 «Свёртка не быстрее списка» | code-stricter |
-| О10 | О | rule | порядок по построению | proof-kernel.flang:2376 «Есть порядок через середину» | not-in-adr |
-| О11 | О | rule | порядок по построению | proof-kernel.flang:8251 «Нестрогий из строгого» | not-in-adr |
-| О✗ | О | ban | порядок по построению | proof-kernel.flang:2435 «По порядку», отсутствие случая "sub" | not-in-adr |
-| О✗✗ | О | ban | порядок по построению | proof-kernel.flang:3366 «Слагаемое в границе», требование обеих границ | not-in-adr |
-| О✗✗✗ | О | ban | порядок по построению | proof-kernel.flang:2255 «Дно произведения», отсутствие парного случая у порядка | not-in-adr |
-<!-- end insert -->
-
-<!-- insert tsv flang/proof/tables/inference-rules.tsv family=Разв -->
-| name | family | kind | kernel-rule | anchor | status |
-| --- | --- | --- | --- | --- | --- |
-| Разв1 | Разв | rule | — | proof-kernel.flang:1539 «Правило развёртки», ветвь конструктора | code |
-| Разв2 | Разв | rule | — | proof-kernel.flang:1539 «Правило развёртки», ветвь плоского определения | code |
-| Яр1 | Разв | rule | — | proof-kernel.flang:6624 «Ярлык применения» | code-narrower |
-| Разв3 | Разв | rule | — | proof-kernel.flang:1509 «Развернуть подстановкой» | code |
-| К↑ | Разв | rule | — | proof-kernel.flang:889 «Поле известного значения» | code |
-| Зап1 | Разв | rule | равенство записей по полям | proof-kernel.flang:5531 «Свести поля записей» | not-in-adr |
-| Зап2 | Разв | rule | запись из своих полей | proof-kernel.flang:5622 «Запись из своих полей» | not-in-adr |
-| Зап3 | Разв | rule | равенство записей по полям | proof-kernel.flang:5634 «Равны по полям фактов» | not-in-adr |
-| Зап✗ | Разв | ban | запись из своих полей | proof-kernel.flang:5603 «Поля записи имени», отказ при необязательном поле, при параметрах типа и при неполном наборе полей | not-in-adr |
-| Разв4 | Разв | rule | — | proof-kernel.flang:1093 «Разбор по приписанному» | code |
-| Разв5 | Разв | rule | — | proof-kernel.flang:1066 «Разбор внутрь» | code |
-| Разв6 | Разв | rule | — | proof-kernel.flang:1077 «Сжатый разбор» | code |
-| Разв✗ | Разв | ban | — | proof-kernel.flang:1283 «Связь из значения» | code |
-<!-- end insert -->
-
-Why name the rule: the independent proof checker (`flang/proof/checker/checker.c`)
-re-checks a step that names its rule; a step without a name it has to take on the
-prover's word.
-
-Limit: the prover checks six rules — Н1, Н3, Н5, О1, О10, Разв2; any other name
-is an error (see the output above).
-
-How much is proved without a theorem, and by which rules: [Why and
-how](proofs.html) and [Prover specification](../spec-proof.html) (in Russian).
+The full list of the kernel's rules:
+[Kernel specification](../spec-proof.html) (in Russian).
 
 ## Categories: a pipeline declared as data
 
-Objects, arrows (morphisms) between them and their composition, declared rather
-than called.
+Objects, arrows (morphisms) between them and their composition are declared, not
+called. In detail, with the output of every check:
+[The categorical surface](categories.html).
 
 ```flang insert docs/examples/reference/en/order-pipeline.flang
 module «Order pipeline»
@@ -1946,243 +1720,50 @@ chain «process an order»
 | `object «X»` | a kind of data; fields as in a record |
 | `morphism «m» from «A» to «B»` | an arrow with declared ends |
 | `gives «F»` | the function the arrow is |
-| `law «name»` with examples | what the arrow guarantees, checked on example values |
+| `law «name»` with examples | a condition on the arrow; checked on the values of the examples |
 | `«b» after «a»` | composition; the right one runs first |
 | `chain` / `first` / `next` | the same composition in reading order |
 | `identity «X»` | the identity arrow of an object |
-| `category «C»` with a list of arrows | the interface: what the module can do |
+| `category «C»` with a list of arrows | the arrows the module declares as its own |
 | `isomorphism` / `forward morphism` / `inverse morphism` | a pair of arrows there and back |
-| `functor` / `bifunctor` | a link between categories |
-| `monoid` / `carrier` / `operation` / `identity` / `inverse element` | a structure with its own laws |
+| `functor` | carries the objects and arrows of one category into another |
+| `field «a» maps to field «b»` | under an object line of a functor: which field of the image a field goes to |
+| `bifunctor` / `objects` / `morphisms` | a functor of two arguments: a pair of objects → an object, a pair of arrows → an arrow |
+| `embedding`, `intersection` | a part of an object and the common part of two objects |
+| `monoid` / `carrier` / `operation` / `identity` / `inverse element` | an operation with its own laws |
+| `property «name»` | a law of one operation; the names are Russian in every file: `коммутативность` (commutativity), `идемпотентность` (idempotence), `дистрибутивность` (distributivity), `монотонность` (monotonicity), `частичный порядок` (partial order) |
 
-### A whole program: category, isomorphism, functor
+Declarations from the whole programs in `docs/examples/reference/en/`:
 
-```flang insert docs/examples/reference/en/orders-and-payments.flang
-module «Orders and payments»
-
-object «Order»
-  amount is number
-  cancelled is number
-
-object «Payment»
-  cents is number
-  refunded is number
-
-object «Receipt»
-  cents is number
-  refunded is number
-
-total function «Cancel order»
-  accepts order: «Order»
-  returns «Order»
-  example «a plain order is cancelled»
-    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
-    expected record «Order» with amount equal to 500 and cancelled equal to 1
-  record «Order» with amount equal to order.amount and cancelled equal to 1
-
-total function «Refund payment»
-  accepts payment: «Payment»
-  returns «Payment»
-  example «a plain payment is refunded»
-    given payment equals record «Payment» with cents equal to 50000 and refunded equal to 0
-    expected record «Payment» with cents equal to 50000 and refunded equal to 1
-  record «Payment» with cents equal to payment.cents and refunded equal to 1
-
-total function «Payment for order»
-  accepts order: «Order»
-  returns «Payment»
-  example «units become cents»
-    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
-    expected record «Payment» with cents equal to 50000 and refunded equal to 0
-  record «Payment» with cents equal to (order.amount times 100) and refunded equal to order.cancelled
-
-total function «Receipt for payment»
-  accepts payment: «Payment»
-  returns «Receipt»
-  example «cents go into the receipt»
-    given payment equals record «Payment» with cents equal to 50000 and refunded equal to 0
-    expected record «Receipt» with cents equal to 50000 and refunded equal to 0
-  record «Receipt» with cents equal to payment.cents and refunded equal to payment.refunded
-
-total function «Payment for receipt»
-  accepts receipt: «Receipt»
-  returns «Payment»
-  example «cents come back into the payment»
-    given receipt equals record «Receipt» with cents equal to 50000 and refunded equal to 0
-    expected record «Payment» with cents equal to 50000 and refunded equal to 0
-  record «Payment» with cents equal to receipt.cents and refunded equal to receipt.refunded
-
-morphism «issue» from «Payment» to «Receipt»
-  gives «Receipt for payment»
-
-morphism «by receipt» from «Receipt» to «Payment»
-  gives «Payment for receipt»
-
-morphism «cancel order» from «Order» to «Order»
-  gives «Cancel order»
-
-morphism «refund payment» from «Payment» to «Payment»
-  gives «Refund payment»
-
-identity «Order»
-identity «Payment»
-identity «Receipt»
-
-category «Orders»
-  morphism «cancel order»
-
-category «Payments»
-  morphism «refund payment»
-
+```flang insert docs/examples/reference/en/orders-and-payments.flang «Payment and receipt»
 isomorphism «Payment and receipt» from «Payment» to «Receipt»
   forward morphism «issue»
   inverse morphism «by receipt»
-
-functor «Order to payment» from «Orders» to «Payments»
-  object «Order» maps to «Payment» gives «Payment for order»
-  morphism «cancel order» maps to morphism «refund payment»
 ```
 
-`identity «X»` declares the identity arrow of an object, `category` lists its
-arrows, `isomorphism` names a pair of arrows there and back, and `functor` carries
-the objects and arrows of one category into another. The check answers with exit
-code 2: the functor and the isomorphism are counted on the values of the
-examples, and the laws of a category without a declared equality
-(`object «X» gives «X are equal»`) were not counted, and the output says so in
-words.
-
-### Field images and a bifunctor
-
-Under an object line of a functor you can name which field of the image each
-field goes to: `field «a» maps to field «b»`. A `bifunctor` is a functor of two
-arguments: the `objects` line carries a pair of objects to one object, and the
-`morphisms` line carries a pair of arrows to one arrow.
-
-```flang insert docs/examples/reference/en/order-pairs.flang
-module «Order pairs»
-
-object «Order»
-  amount is number
-  cancelled is number
-
-object «Payment»
-  cents is number
-  refunded is number
-
-object «Order pair»
-  first is «Order»
-  second is «Order»
-
-total function «Cancel order»
-  accepts order: «Order»
-  returns «Order»
-  example «an ordinary order is cancelled»
-    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
-    expected record «Order» with amount equal to 500 and cancelled equal to 1
-  record «Order» with amount equal to order.amount and cancelled equal to 1
-
-total function «Refund payment»
-  accepts payment: «Payment»
-  returns «Payment»
-  example «an ordinary payment is refunded»
-    given payment equals record «Payment» with cents equal to 50000 and refunded equal to 0
-    expected record «Payment» with cents equal to 50000 and refunded equal to 1
-  record «Payment» with cents equal to payment.cents and refunded equal to 1
-
-total function «Cancel both»
-  accepts pair: «Order pair»
-  returns «Order pair»
-  example «both orders are cancelled»
-    given pair equals record «Order pair» with first equal to (record «Order» with amount equal to 500 and cancelled equal to 0) and second equal to (record «Order» with amount equal to 300 and cancelled equal to 0)
-    expected record «Order pair» with first equal to (record «Order» with amount equal to 500 and cancelled equal to 1) and second equal to (record «Order» with amount equal to 300 and cancelled equal to 1)
-  record «Order pair» with first equal to («Cancel order» of pair.first) and second equal to («Cancel order» of pair.second)
-
-total function «Payment for order»
-  accepts order: «Order»
-  returns «Payment»
-  example «roubles become kopecks»
-    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
-    expected record «Payment» with cents equal to 50000 and refunded equal to 0
-  record «Payment» with cents equal to (order.amount times 100) and refunded equal to order.cancelled
-
-morphism «cancel order» from «Order» to «Order»
-  gives «Cancel order»
-
-morphism «refund payment» from «Payment» to «Payment»
-  gives «Refund payment»
-
-morphism «cancel both» from «Order pair» to «Order pair»
-  gives «Cancel both»
-
-identity «Order»
-identity «Payment»
-identity «Order pair»
-
-category «Orders»
-  morphism «cancel order»
-  morphism «cancel both»
-
-category «Payments»
-  morphism «refund payment»
-
+```flang insert docs/examples/reference/en/order-pairs.flang «Order to payment»
 functor «Order to payment» from «Orders» to «Payments»
   object «Order» maps to «Payment» gives «Payment for order»
     field «amount» maps to field «cents»
     field «cancelled» maps to field «refunded»
   morphism «cancel order» maps to morphism «refund payment»
+```
 
+```flang insert docs/examples/reference/en/order-pairs.flang «Pair»
 bifunctor «Pair» from «Orders» and «Orders» to «Orders»
   objects «Order» and «Order» map to «Order pair»
   morphisms «cancel order» and «cancel order» map to morphism «cancel both»
 ```
 
-The check answers with exit code 2 and names `bifunctors` among the declarations
-the binary compiler does not judge: the bifunctor is parsed, but its laws are not
-counted. Field image lines are parsed but not matched against the fields of the
-objects.
-
-A part of an object and the common part of two objects are declared with
-`embedding` and `intersection`:
-
-```flang insert docs/examples/reference/en/order-circles.flang
-module «Order circles»
-
-object «Order»
-  number is number
-  urgency is number
-
-object «Urgent»
-  number is number
-
-object «Paid»
-  number is number
-
-total function «Urgent order»
-  accepts urgent: «Urgent»
-  returns «Order»
-  example «the first»
-    given urgent equals record «Urgent» with number equal to 1
-    expected record «Order» with number equal to 1 and urgency equal to 1
-  example «the second»
-    given urgent equals record «Urgent» with number equal to 2
-    expected record «Order» with number equal to 2 and urgency equal to 1
-  record «Order» with number equal to urgent.number and urgency equal to 1
-
-total function «Paid order»
-  accepts paid: «Paid»
-  returns «Order»
-  example «the second»
-    given paid equals record «Paid» with number equal to 2
-    expected record «Order» with number equal to 2 and urgency equal to 1
-  record «Order» with number equal to paid.number and urgency equal to 1
-
+```flang insert docs/examples/reference/en/order-circles.flang «Urgent among orders»
 embedding «Urgent among orders» from «Urgent» to «Order» gives «Urgent order»
-embedding «Paid among orders» from «Paid» to «Order» gives «Paid order»
+```
 
+```flang insert docs/examples/reference/en/order-circles.flang «Urgent and paid»
 intersection «Urgent and paid» from «Urgent» and «Paid» to «Order»
 ```
 
-### Monoids and folding in chunks
+### Monoids and folding in parts
 
 ```flang insert docs/examples/reference/en/monoids.flang
 module «Monoids»
@@ -2249,9 +1830,8 @@ total function «Squares»
   map numbers as x → x times x
 ```
 
-`monoid` names a `carrier`, an `operation` and its `identity`. The kernel tries
-to prove associativity and both identity laws over the carrier, and `flang check`
-says what came out:
+A `monoid` names its `carrier`, its `operation` and the `identity` of the
+operation. The kernel tries to prove associativity and both identities:
 
 ```text insert output: check docs/examples/reference/en/monoids.flang
 $ flang check docs/examples/reference/en/monoids.flang
@@ -2263,28 +1843,27 @@ $ flang check docs/examples/reference/en/monoids.flang
 docs/examples/reference/en/monoids.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-When the laws are proved, a fold whose body is exactly a call of the operation on
-the accumulator and the element is computed in chunks on several threads in the
-generated code. Over `number` associativity is false, and such a fold runs in
-order. A `map` whose body calls only total functions is generated the same way;
-the generated code splits the list into chunks once the first elements show that
-the work is long. Which targets compute in chunks and which in order is on
+| Line of the output | What it means |
+| --- | --- |
+| «сочетательность и единица доказаны ядром» | associativity and identity are proved: a fold whose body is a call of the operation on the accumulator and the item is computed in parts on several threads in the generated code |
+| «ядром НЕ доказаны» | not proved: over `number` associativity is false, and the fold runs in order on one thread |
+| «ПОСЧИТАНО НА СЕТКЕ, не доказано» | the law was checked on the values of the examples: 5 values, 125 triples, no violations |
+
+A `map` whose body calls only functions with proved termination is generated the
+same way. Which targets compute in parts:
 [Parallel map and the monoid fold](https://github.com/digitable-lol/flang/blob/main/docs/flang/concurrency/parallel-map-and-monoid-fold.md)
-(in Russian). `inverse element «F»` declares a monoid with an inverse, and
-`property` declares a law of one operation (`коммутативность`,
-`идемпотентность` and other names fixed by the language, spelled in Russian in
-every file). The binary compiler counts such laws on a grid of values and says
-so: `ПОСЧИТАНО НА СЕТКЕ, не доказано`. Limit: a property with an unknown name is not
-checked at all, and `flang check` says nothing about it — an English name such as
-`«commutativity»` is unknown, so write the Russian name exactly.
+(in Russian).
 
-### What the compiler checks and what it does not
+`inverse element «F»` declares a monoid with an inverse. A `property` whose name
+is not one of the five listed — an English name such as `«commutativity»`
+included — is the error `FLANG_UNKNOWN_PROPERTY`. A `property` of an operation
+that has no examples is the error `FLANG_PROPERTY_NOT_JUDGED`: there is nothing
+to compute it on.
 
-**Checked: the laws of a category, on a finite set of values.** If a category
-declares its own equality (`объект «Х» даёт «Х равны»`), the compiler checks on a
-finite set of values that the equality is an equivalence, that composition
-respects it, and that composition is associative. The report gives the size of
-the set («сетка», grid):
+### What the compiler checks
+
+Laws are checked on a finite set of values taken from the examples. That is not
+a proof, and the output gives the size of the set:
 
 ```text insert output: check flang/ct/order-shipment.flang
 $ flang check flang/ct/order-shipment.flang
@@ -2294,51 +1873,36 @@ $ flang check flang/ct/order-shipment.flang
 flang/ct/order-shipment.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-It reads: 5 values on 3 objects, 7 triples of arrows, 0 violations — counted on
-these values, not proved. A violation fails the check with exit code 1 and shows
-the values that break the law, and no code is generated. The same holds for a
-natural transformation: `FLANG_TRANSFORM_NOT_NATURAL` with both paths and their
-values.
+That is: 5 values on 3 objects, 7 triples of arrows, no violations.
 
-The structure of an isomorphism and of a functor is checked without values, with
-exit code 1: an arrow of an isomorphism that is undeclared or does not go between
-its two objects gives `FLANG_ISO_MISMATCH`; an object of an isomorphism without an
-`identity` line gives `FLANG_ISO_IDENTITY_MISSING`; an arrow the functor maps, with
-an end that has no image, gives `FLANG_FUNCTOR_OBJECT_MISSING` naming that object.
+| What | How it is checked | Error |
+| --- | --- | --- |
+| the ends of composed arrows: `«b» after «a»` | from the declarations, without values | `FLANG_COMPOSE_MISMATCH` |
+| an arrow and its function: one input `«A»`, the result `«B»` | from the declarations | `FLANG_MORPHISM_SHAPE` |
+| the arrows of an isomorphism go between its objects | from the declarations | `FLANG_ISO_MISMATCH` |
+| the objects of an isomorphism have an `identity` | from the declarations | `FLANG_ISO_IDENTITY_MISSING` |
+| there and back gives the identity | on the values of the examples | `FLANG_ISO_NOT_INVERSE` |
+| the object a mapped arrow starts from has an image | from the declarations | `FLANG_FUNCTOR_OBJECT_MISSING` |
+| the square of a functor commutes | on the values of the examples | `FLANG_FUNCTOR_SQUARE` |
+| a natural transformation | on the values of the examples | `FLANG_TRANSFORM_NOT_NATURAL` |
+| the laws of a category: equality is an equivalence, composition respects it and is associative | on the values of the examples, if the category declares its own equality: `object «X» gives «X are equal»` | exit code 1 and the values on which the law is violated |
 
-**Not checked: the shape of the declarations.** Closure under composition,
-identities on objects, matching ends of composed arrows, the shape of a functor —
-the binary compiler checks none of it. It says so in a separate line and exits
-with code 2, so it never looks like a pass. In particular:
+What the compiler does not check:
 
-- a swapped composition order (`«отгрузить» после «выставить»`) gives **no**
-  error, although the language contract describes `FLANG_COMPOSE_MISMATCH`;
-- an arrow that does not match its function gives **no** error, although
-  `FLANG_MORPHISM_SHAPE` is described;
-- a functor square that does not commute gives **no** error: functors are not
-  checked at all, and `FLANG_FUNCTOR_SQUARE` never fires.
+| What | What happens |
+| --- | --- |
+| the laws of a category without its own equality | not computed; `flang check` says so and returns code 2 |
+| arrows without a declared category | the same, code 2 |
+| a functor whose objects have no `gives` | not computed, code 2 |
+| the lines `field «a» maps to field «b»` | parsed, but not compared with the fields of the objects |
+| whether an object belongs to a category | not checked |
 
-So today **a category declaration documents intent and checks its laws on example
-values; it does not check the shape.** With full runs: [The categorical
-surface](categories.html).
+Ordinary composition written as a function call is checked by the type check
+anyway. Arrows are for pipelines that are declared.
 
-Before you use it:
+## Monad and `in monad`
 
-- an ordinary composition written as a function call is already checked by the
-  type checker. Arrows are for pipelines that are **declared**, not called;
-- the functor square and the arrow laws are **checked on a finite set of values**
-  built from your examples; that is not a proof. The report prints the size of
-  the set;
-- a category is only a note to the reader until you list its arrows; nothing
-  checks that an object belongs to it;
-- a mapping without an implementation (`maps to` without `gives`) is not checked
-  at all: it is recorded as taken on trust.
-
-The full contract: [Categories and functors](../spec-cat.html) (in Russian).
-Where "proved" ends and "checked" begins: [What is proved and what is
-not](what-is-proved.html).
-
-## Monads and `in monad`: chaining steps that may fail
+A chain of steps, each of which may give no answer.
 
 ```flang insert docs/examples/reference/en/discount.flang
 module «Discount»
@@ -2396,26 +1960,26 @@ total function «Discounted total»
 
 | Line | What it does |
 | --- | --- |
-| `monad «T» of «A»` | declared on a parametric type |
+| `monad «T» of «A»` | declared on a type with a parameter |
 | `return «F»` | the function that wraps a value |
 | `flatten «F»` | the function that removes one layer |
 | `in monad «T»` | the binding block |
-| `let name equals step` | a step that is allowed not to answer |
+| `let name equals step` | a step that may give no answer |
 | `return expression` | the last line of the block |
 
 The compiler expands the block into nested `match`es over the variants of the
-type. You do not write the chain "if none, return none" at every step — the
-same idea as `?` in Rust or `do` in Haskell.
+type. You do not write the chain "if none, return none" at every step — as with
+`?` in Rust or `do` in Haskell.
 
 Limits: `return` must be the last line of the block. The mapping (fmap) is not
 declared — the compiler derives it from the type. The monad laws are checked on
-a finite set of values, not proved.
+the values of the examples, not proved.
 
 ## Processes and supervision
 
 A process owns its state, like an actor in Erlang. The handler is an ordinary
-total function: it takes the state and a message and returns the new state and a
-list of actions. Sending a message is an action in that list, not a side effect.
+function: it takes the state and a message and returns the new state and a list
+of actions. Sending a message is an action in that list.
 
 ```flang insert docs/examples/reference/en/counter.flang
 module «Counter»
@@ -2471,93 +2035,55 @@ run «two additions»
 | `accepts «T»` | the type of messages |
 | `handles «F»` | the handler |
 | `with budget N` | the step limit for a handler that is not `total` |
-| `with mailbox N` | the size of the mailbox |
-| `supervision «S»` | a supervisor: what to do on failures, as data |
-| `process «P» strategy «…»` | what to do on a failure |
+| `with mailbox N` | the size of the message queue |
+| `supervision «S»` | a supervisor: what to do on failures |
+| `process «P» strategy «…»` | what to do when the process fails |
 | `failure threshold N within M … else «…»` | the window and the fallback strategy |
 | `run «name»` / `seed` / `given` / `expected` | a test of a concurrent program: messages in, expected state out |
 | `seed of N through M` | the same test over a range of message orderings |
 
 A handler without the word `total` must name a step budget, and a process with
-such a handler must stand under supervision: an exhausted budget is a failure,
-and someone has to take it. The mailbox is bounded with `with mailbox`:
+such a handler must stand under supervision. The budget and the queue size:
 
-```flang insert docs/examples/reference/en/counter-with-limits.flang
-module «Counter with limits»
-
-object «Count»
-  «total»: number
-
-object «Reply»
-  «состояние»: «Count»
-  «действия»: list «Действие»
-
-type «Command»
-  variant «add» contains «amount»: number
-
+```flang insert docs/examples/reference/en/counter-with-limits.flang «Counter»
 process «Counter»
   state «Count»
   starts with «empty count»
   accepts «Command» with mailbox 4 messages
   handles «counter step» with budget 2000 steps
-
-supervision «Bookkeeping»
-  process «Counter» strategy «перезапустить»
-  failure threshold 3 within 5000 milliseconds else «передать выше»
-
-total function «empty count»
-  returns «Count»
-  record «Count» with «total» equal to 0
-
-function «counter step»
-  accepts current: «Count», message: «Command»
-  returns «Reply»
-  example «adding changes the state and sends nothing»
-    given current equals (record «Count» with «total» equal to 1)
-    given message equals (variant «add» with «amount» equal to 2)
-    expected (record «Reply» with «состояние» equal to (record «Count» with «total» equal to 3) and «действия» equal to [])
-  match message
-    case variant «add» with «amount» as amount
-      let updated equals (record «Count» with «total» equal to (current.«total» plus amount))
-      record «Reply» with «состояние» equal to updated and «действия» equal to []
-
-run «two additions»
-  seed of 1 through 3
-  given «Counter» accepts (variant «add» with «amount» equal to 2)
-  given «Counter» accepts (variant «add» with «amount» equal to 3)
-  expected «Counter» equals (record «Count» with «total» equal to 5)
 ```
 
-`flang test` executes a `run` block with the scheduler of `flang/self/conc.flang`
-and checks its expectations; the block counts as one example, and a false
-expectation fails the file with exit code 1. `flang check` parses and checks the
-block without running it. The scheduler is also generated together with the
-code of the `c`, `elixir`, `js` and `ts` targets — see
-[Processes](processes.html).
+| Command | What it does with a `run` block |
+| --- | --- |
+| `flang check` | parses it and checks the types, does not execute it; returns code 2 on the example above |
+| `flang test` | executes it and compares the expectations; the block counts as one example, and a false expectation is exit code 1 |
 
-Limit: the reply fields (`состояние`, `действия`) and the type `«Действие»` are
-fixed names of the process model, and they are spelled in Russian in every file.
-So are the strategy names (`перезапустить` restart, `остановить` stop,
-`передать выше` escalate) and the normal stop reason `норма`.
+The scheduler is generated together with the code of the `c`, `elixir`, `js` and
+`ts` targets — see [Processes](processes.html).
+
+The fixed names of the process model are spelled in Russian in every file:
+
+| What | Names |
+| --- | --- |
+| the fields of the handler's reply | `состояние` (state), `действия` (actions) |
+| the type of actions | `«Действие»` |
+| strategies | `перезапустить` (restart), `остановить` (stop), `передать выше` (escalate) |
+| the normal stop reason | `норма` |
 
 The full model: [Processes and fault tolerance](../spec-conc.html) (in Russian).
 
-## Words that do not appear in the examples above
-
-The forms above are what programs are written with. The remaining keywords are
-listed here so you know where they belong.
+## Other words
 
 | Word | Where it belongs | Where it is described |
 | --- | --- | --- |
-| `embedding`, `intersection` | categories: a part of an object and the common part of two | [Categories and functors](../spec-cat.html) |
-| `property` | a law of a single operation: commutativity, monotonicity and three more | [Categories and functors](../spec-cat.html) |
-| `plan` | side effects (file, network, processes): declared by the same three lines as a process | [Categories and functors](../spec-cat.html), section "Эффекты и HTTP" |
+| `plan` | effects (files, network, processes): declared by the same three lines as a process | [Categories and functors](../spec-cat.html), section «Эффекты и HTTP» |
 | `date`, `money` | older keywords: `date` behaves as `string`, `money` as `number` | [Glossary](../glossary.html) |
-| `has` — the line `given «Object» has «field» equal to value` | an older theorem form; rejected next to proof steps | below |
+| `has` — the line `given «Object» has «field» equal to value` | an older theorem form | below |
 | `utility`, `rule`, `nested object`, `in data`, `find where`, `by morphism` | older keywords: still parsed, but a program cannot be built from them | [Glossary](../glossary.html) |
 
 The older theorem form cannot be mixed with the current one: the line
-`given «Object» has «field»` next to `claim` is an error.
+`given «Object» has «field»` next to `claim` is an error. `in data`,
+`by morphism` and `therefore «conclusion»` behave the same way.
 
 ```text insert output: check docs/examples/reference/refused/mixed-theorem-forms.flang
 $ flang check docs/examples/reference/refused/mixed-theorem-forms.flang
@@ -2566,10 +2092,6 @@ docs/examples/reference/refused/mixed-theorem-forms.flang: не проверен
 $ echo $?
 1
 ```
-
-`in data`, `by morphism` and `therefore «conclusion»` behave the same way.
-
-The words of this section on all four surfaces, from the lexer's table:
 
 <!-- insert keywords Наследие прежней поверхности -->
 | Russian | English | Esperanto | Chinese |
@@ -2647,7 +2169,7 @@ The words of this section on all four surfaces, from the lexer's table:
 | --- | --- |
 | a loop with a mutable variable | `fold`, recursion, or a `цикл` block that expands into them |
 | changing an element in place | building a new value |
-| an exception | a Result: a variant of a type that carries the reason |
+| an exception | a Result: a variant of a type with the reason |
 | `null` for "not found" | an Optional: a type with variants and a mandatory `match` |
 | a variable | `let`, which binds once |
 | a lambda | a declared function, passed as `function «Name»` |
@@ -2660,9 +2182,6 @@ The words of this section on all four surfaces, from the lexer's table:
 
 ## Next
 
-- [Glossary](../glossary.html) — all {{словарь.понятий}} concepts with four spellings (in Russian)
-- [Operations](operations.html) — task → what solves it
-- [Tutorial](tutorial.html) — the same from zero, step by step
-- [Language specification](../spec.html) — the whole contract (in Russian)
+- [Which construct to use when](which-construct.html) — choosing by task
 - [Known limits](limits.html) — what the language does not do and will not
-- [Standard library reference](stdlib.html) — the standard library modules and what to take from each
+- [Standard library reference](stdlib.html) — the standard library modules

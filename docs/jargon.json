@@ -630,79 +630,79 @@
 
     "docs/site/ai-assistant.md": 5,
 
-    "docs/site/ai-assistant.ru.md": 7,
+    "docs/site/ai-assistant.ru.md": 5,
 
-    "docs/site/allocator.md": 21,
+    "docs/site/allocator.md": 10,
 
-    "docs/site/allocator.ru.md": 33,
+    "docs/site/allocator.ru.md": 11,
 
-    "docs/site/browser-app.md": 1,
+    "docs/site/browser-app.md": 0,
 
-    "docs/site/browser-app.ru.md": 19,
+    "docs/site/browser-app.ru.md": 0,
 
-    "docs/site/case-studies.ru.md": 13,
+    "docs/site/case-studies.ru.md": 6,
 
-    "docs/site/categories.md": 3,
+    "docs/site/categories.md": 0,
 
-    "docs/site/categories.ru.md": 22,
+    "docs/site/categories.ru.md": 0,
 
-    "docs/site/cli.md": 26,
+    "docs/site/cli.md": 0,
 
-    "docs/site/cli.ru.md": 95,
+    "docs/site/cli.ru.md": 0,
 
     "docs/site/database.ru.md": 0,
 
-    "docs/site/diagnostics.md": 2,
+    "docs/site/diagnostics.md": 0,
 
-    "docs/site/diagnostics.ru.md": 20,
+    "docs/site/diagnostics.ru.md": 3,
 
     "docs/site/editor.ru.md": 0,
 
-    "docs/site/embedding.ru.md": 38,
+    "docs/site/embedding.ru.md": 0,
 
-    "docs/site/examples.md": 3,
+    "docs/site/examples.md": 0,
 
-    "docs/site/examples.ru.md": 28,
+    "docs/site/examples.ru.md": 0,
 
     "docs/site/fspec.md": 1,
 
-    "docs/site/fspec.ru.md": 10,
+    "docs/site/fspec.ru.md": 3,
 
     "docs/site/getting-started.md": 0,
 
-    "docs/site/getting-started.ru.md": 2,
+    "docs/site/getting-started.ru.md": 1,
 
     "docs/site/host-boundary.md": 0,
 
-    "docs/site/host-boundary.ru.md": 6,
+    "docs/site/host-boundary.ru.md": 1,
 
-    "docs/site/how-proofs-work.ru.md": 4,
+    "docs/site/how-proofs-work.ru.md": 0,
 
     "docs/site/index.ru.md": 1,
 
     "docs/site/install.ru.md": 1,
 
-    "docs/site/language-map.md": 1,
+    "docs/site/language-map.md": 0,
 
-    "docs/site/language-map.ru.md": 9,
+    "docs/site/language-map.ru.md": 0,
 
-    "docs/site/language.md": 8,
+    "docs/site/language.md": 3,
 
-    "docs/site/language.ru.md": 69,
+    "docs/site/language.ru.md": 17,
 
     "docs/site/learning.ru.md": 0,
 
     "docs/site/manual-proofs.ru.md": 0,
 
-    "docs/site/mathematics.ru.md": 1,
+    "docs/site/mathematics.ru.md": 0,
 
     "docs/site/msi-driver.md": 7,
 
-    "docs/site/msi-driver.ru.md": 10,
+    "docs/site/msi-driver.ru.md": 7,
 
-    "docs/site/operations.ru.md": 5,
+    "docs/site/operations.ru.md": 1,
 
-    "docs/site/packages.ru.md": 1,
+    "docs/site/packages.ru.md": 0,
 
     "docs/site/playground.md": 0,
 
@@ -710,9 +710,9 @@
 
     "docs/site/processes.ru.md": 1,
 
-    "docs/site/proof-refused.ru.md": 1,
+    "docs/site/proof-refused.ru.md": 0,
 
-    "docs/site/proofs.ru.md": 1,
+    "docs/site/proofs.ru.md": 0,
 
     "docs/site/record-format.md": 11,
 
@@ -720,15 +720,15 @@
 
     "docs/site/roadmap.ru.md": 0,
 
-    "docs/site/rosetta.ru.md": 5,
+    "docs/site/rosetta.ru.md": 0,
 
     "docs/site/russian-grammar.md": 0,
 
     "docs/site/russian-grammar.ru.md": 0,
 
-    "docs/site/russian-syntax.ru.md": 10,
+    "docs/site/russian-syntax.ru.md": 9,
 
-    "docs/site/shortener.ru.md": 19,
+    "docs/site/shortener.ru.md": 5,
 
     "docs/site/spec-catalog.md": 2,
 
@@ -736,7 +736,7 @@
 
     "docs/site/stdlib.md": 0,
 
-    "docs/site/stdlib.ru.md": 1,
+    "docs/site/stdlib.ru.md": 0,
 
     "docs/site/troubleshooting.md": 2,
 
@@ -744,9 +744,9 @@
 
     "docs/site/verdict-cache.ru.md": 0,
 
-    "docs/site/wal.md": 1,
+    "docs/site/wal.md": 0,
 
-    "docs/site/wal.ru.md": 30,
+    "docs/site/wal.ru.md": 6,
 
     "docs/site/what-is-proved.md": 0,
 
@@ -754,11 +754,11 @@
 
     "docs/site/what-the-kernel-accepts.md": 0,
 
-    "docs/site/what-the-kernel-accepts.ru.md": 1,
+    "docs/site/what-the-kernel-accepts.ru.md": 0,
 
-    "docs/site/which-construct.md": 8,
+    "docs/site/which-construct.md": 0,
 
-    "docs/site/which-construct.ru.md": 16,
+    "docs/site/which-construct.ru.md": 4,
 
     "docs/surfaces.md": 26,
 

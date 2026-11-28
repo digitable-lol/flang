@@ -100,7 +100,7 @@ looks for the proof.
 | --- | --- | --- |
 | The proof as an object | yes: a term that can be stored and checked again | a record of steps exists (`--record`), but not every proof can be repeated from it |
 | A small kernel | yes: it only checks the types of terms | the kernel is about 11 thousand lines inside the compiler |
-| Independent re-check | yes: third-party kernel implementations check the term too | two separate programs; on the comparison set 30 proofs of 55 are repeated |
+| Independent re-check | yes: third-party kernel implementations check the term too | two separate programs; on the comparison set 29 proofs of 55 are repeated |
 | Is the checker itself checked | the kernel is small; people read it and reimplement it independently | each of the 93 kinds of proof steps has a Lean lemma; no theorems about the kernel code |
 | Axioms | three standard ones; `#print axioms` shows what a theorem rests on | no way to declare an axiom; the assumptions are listed on [What you are trusting](trust.html) |
 | Logic | dependent types, classical if you want | a closed list of rules over pre- and postconditions |
@@ -132,7 +132,7 @@ the kernel will not prove over it what rounding breaks. The file
 ```
 
 ```bash
-flang check float-sum.flang --proof
+flang check float-sum.flang --proof --explain
 ```
 
 ```
@@ -142,9 +142,10 @@ flang check float-sum.flang --proof
 ```
 
 binary64 addition is not associative, and the kernel names the reason.
-«Носитель» in the output is the type of the monoid's values. The same monoid
-over `точное целое` is in `docs/examples/proofs/exact-sum.flang`, and all three
-of its laws are proved.
+«Носитель» in the output is the type of the monoid's values. The command exits
+with code 3: not everything is proved. The same monoid over `точное целое` is
+in `docs/examples/proofs/exact-sum.flang`, and all three of its laws are
+proved.
 
 ## Dafny and flang by property
 
@@ -165,9 +166,13 @@ tactics. Lean proves all 60. flang:
 
 | Outcome | Tasks |
 | --- | ---: |
-| proves by itself | 33 |
+| proves by itself | 32 |
 | proves after a rework: a theorem, another type, the property written as a postcondition | 19 |
-| does not prove | 8 |
+| does not prove | 9 |
+
+One of the nine gets the answer «доказано при условии» (proved conditionally):
+the derivation is correct but relies on the function terminating, and that is
+not proved.
 
 By itself flang takes integer arithmetic, bounds, list lengths, case analysis
 over variants. It derives the associativity of list append by induction with no
@@ -190,10 +195,17 @@ hints. File `docs/examples/proofs/append-numbers.flang`:
   утверждаем («Склеить» от («Склеить» от а и б) и ц) равен («Склеить» от а и («Склеить» от б и ц))
 ```
 
+```bash
+flang check append-numbers.flang --proof --explain
+```
+
 ```
 утверждение «склейка сочетательна» — доказано индукцией по «список»: база 1 случай,
 шаг при допущении на частях (1 случай) …
 ```
+
+The base of the induction is the empty list; the step is a list made of a head
+and a tail.
 
 ## What flang does not prove
 
@@ -226,8 +238,13 @@ with a helper lemma. flang does not. File `docs/examples/proofs/reverse.flang`:
   утверждаем («Обратить» от («Обратить» от а)) равен а
 ```
 
+```bash
+flang check reverse.flang --proof --explain; echo "код $?"
+```
+
 ```
 утверждение «двойное обращение возвращает список» — объявлено, не доказано: ни теоремы, ни примеров …
+код 3
 ```
 
 The statement is true. «Не доказано» means the kernel found no rule.

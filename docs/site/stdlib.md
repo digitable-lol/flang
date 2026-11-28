@@ -31,13 +31,19 @@ File `sum.flang`:
 ```
 $ flang check sum.flang
 модуль «Сумма до предела»: функций 39, из них с доказанным завершением 39; типов 1; файлов вместе с импортами 2
-sum.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
+предупреждений 1: встроенная операция в тотальной функции может отказать при работе; код возврата они не меняют, с «--proof --strict» это ошибки
+…
+sum.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
 The first line counts functions together with the module: all functions of
-Lists and one of yours. The second line lists what was checked: syntax, types,
-termination, postconditions and tests. The tests of the module run with yours,
-so a program with a large module (AES, TLS client) takes a few minutes to check.
+Lists and one of yours. The second is a warning about a function of the Lists
+module itself; it does not change the exit code. The last line is the result:
+there are no errors, and your file has no postconditions, so every counter is
+zero. The postconditions of the module are not counted here.
+
+The tests of the module run with yours, so a program with a large module (AES,
+TLS client) takes a few minutes to check.
 
 ### A module has no Russian name
 

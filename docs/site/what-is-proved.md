@@ -69,6 +69,7 @@ says so in its output and exits with code 2.
 | The proof report of one file | `flang check <file> --proof` |
 | The same as JSON | `flang check <file> --proof --json` |
 | Code 0 only if everything is proved | `flang check <file> --proof --strict` |
+| Code 0 only if the independent check repeated every proof | `flang check <file> --proof --independent` |
 
 ## Next
 

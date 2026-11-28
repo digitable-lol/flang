@@ -1,14 +1,48 @@
 # Categories and functors
 
-Beyond functions and types, flang has declarations of structures: `моноид` (monoid), `монада`
-(monad), `морфизм` (morphism), `категория` (category), `функтор` (functor), `преобразование`
-(natural transformation), `изоморфизм` (isomorphism). A declaration says which laws must hold,
-and the compiler answers what was done with each law: proved by the kernel for all values, or
-computed on a finite grid of values taken from the examples.
+This page answers the question: which declarations of structures does flang
+have, and what does the compiler do with the laws of each. There are seven:
+`моноид` (monoid), `монада` (monad), `морфизм` (morphism), `категория`
+(category), `функтор` (functor), `преобразование` (natural transformation),
+`изоморфизм` (isomorphism).
 
-## A monad: the kernel proves all three laws
+## What the compiler does with each declaration
 
-A monad is declared by a type and two functions, `возврат` (return) and `соединение` (join):
+| Declaration | What the compiler does |
+|---|---|
+| `монада` | the kernel proves three laws for all values; a counterexample is searched on the values from the examples |
+| statements about `отобразить` (map) over a list | identity and fusion of two maps are proved by the kernel |
+| `функтор`, `преобразование` | the laws are handed to the kernel as statements; the report names each unproved one |
+| `моноид` | the laws are handed to the kernel as statements; over `число` and `строка` they are not proved and are checked on tests only |
+| `категория` with equality, `изоморфизм` | the laws are checked on tests only; the report names the number of values |
+| `категория` without equality | the laws are not checked; `flang check` says so and exits with code 2 |
+| `закон` (law) on a morphism | its examples are run by `flang test` |
+
+A law gets one of three answers:
+
+| Answer | What it means |
+|---|---|
+| proved | the kernel derived the law for all values of the type |
+| checked on tests only | the law was computed on the values from the examples, with no violations |
+| not checked | there are no values to check on; exit code 2 |
+
+In the compiler output the three answers look like this:
+
+```text
+закон «Возможно — левая единица» — доказано сведением цели с телом функции: …
+монада «Возможно»: сетка 3 значений, троек 3, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
+категория «Отгрузки»: НЕ СЧИТАЛАСЬ — своего равенства не объявлено: …
+```
+
+The first line says "proved", the second "computed on a grid, not proved", the
+third "not computed: no equality of its own is declared". The word `сетка`
+(grid) in the output is the finite set of values taken from the examples. The
+word `носитель` (carrier) is the type of the values of a monoid or a monad.
+
+## A monad
+
+A monad is declared by a type and two functions: `возврат` (return) and
+`соединение` (join). The file `maybe.flang`:
 
 ```flang
 модуль «Maybe»
@@ -45,8 +79,8 @@ A monad is declared by a type and two functions, `возврат` (return) and `
   соединение «Сплющить»
 ```
 
-```
-$ flang check --proof maybe.flang
+```text
+$ flang check maybe.flang --proof --explain; echo "код $?"
 …
 законы как утверждения (ядро судит о ВСЕХ значениях носителя, а не о написанных):
   закон «Возможно — левая единица» — доказано сведением цели с телом функции: …
@@ -54,22 +88,26 @@ $ flang check --proof maybe.flang
   закон «Возможно — ассоциативность связывания» — доказано индукцией по «Возможно»: …
   законов утверждениями 3: доказано ядром 3, не доказано 0
 …
-$ echo $?
-0
+код 0
 ```
 
-All three laws are proved — left unit, right unit and associativity. The grid is still computed,
-but only to look for a counterexample. Examples on `возврат` or `соединение` are required:
-without them there is nothing to build the grid from, and the compiler refuses with
+The kernel proved all three laws: left unit, right unit and associativity. What
+is proved shows only with the key `--proof`. The command
+`flang check maybe.flang` without the key prints one line about the monad:
+
+```text
+монада «Возможно»: сетка 3 значений, троек 3, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
+```
+
+This line reports the check on the values from the examples. Examples on `возврат` or `соединение` are required. Without
+them there is nothing to check on, and the compiler answers with the error
 `FLANG_MONAD`.
 
-Plain `flang check` prints only the grid for this monad — «ПОСЧИТАНО НА СЕТКЕ, не доказано»
-("computed on a grid, not proved"). What the kernel proved is shown by `check --proof`.
+## The list functor
 
-## The list functor: two laws proved
-
-The laws of `отобразить` (map) — identity, and fusion of two maps into one — are written as
-statements, and the kernel proves them:
+`отобразить` has two laws: mapping with the identity does not change the list,
+and two maps in a row equal one. Both are written as statements, and the kernel
+proves them. The file `listmap.flang`:
 
 ```flang
 модуль «List functor»
@@ -84,15 +122,22 @@ statements, and the kernel proves them:
     равен (отобразить а как э → (э плюс 1) умножить на 2))
 ```
 
-```
-$ flang check --proof listmap.flang
+```text
+$ flang check listmap.flang --proof; echo "код $?"
+модуль «List functor»: функций 0, завершение доказано у 0
+утверждение «отображение тождеством не меняет список» — доказано
+утверждение «два отображения есть одно» — доказано
+итог: постусловий и утверждений 2 — доказано 2, проверено только на тестах 0, не доказано 0
 …
-  утверждений 2: доказано 2 (из них без теоремы 2), сетка 0, объявлено, не доказано 0
-$ echo $?
-0
+код 0
 ```
 
-## A monoid: laws are computed on a grid
+## A monoid
+
+A monoid is declared by three lines: `носитель` (carrier), `операция`
+(operation), `единица` (unit). The line `обратный элемент` (inverse) turns the
+monoid into a group. The language has no separate word for a group. The file
+`monoid.flang`:
 
 ```flang
 модуль «Monoids»
@@ -135,37 +180,92 @@ $ echo $?
   единица ""
 ```
 
-`обратный элемент` (inverse) turns a monoid into a group; the language has no separate word for
-a group.
-
-```
-$ flang check monoid.flang
+```text
+$ flang check monoid.flang; echo "код $?"
 моноид «Сумма»: сетка 5 значений, троек 125, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
 моноид «Склейка»: сетка 4 значений, троек 64, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
 …
+код 0
 ```
 
-Here the kernel does not prove the laws, and `check --proof` says why: «законов утверждениями 8:
-доказано ядром 0, не доказано 8», exit code 3. For «Сумма» the reason is the carrier: `число` is
-a binary float, addition rounds, and the sum is not associative above 2⁵³; the report suggests
-the carrier `точное целое` (exact integer). "Computed on a grid" is not "proved": five values
-are five values, and a sixth may break the law.
+The laws of both monoids are checked on tests only. Five values are five
+values: a sixth may break the law.
 
-## A category: objects, arrows and its own equality
-
-A category is a set of objects, arrows between them, and a rule by which two values of an object
-count as equal. A piece of `flang/ct/order-shipment.flang` — order, shipment, invoice:
-
+```text
+$ flang check monoid.flang --proof --explain; echo "код $?"
+…
+  закон «Сумма — ассоциативность» — ядром НЕ доказан и доказан не будет: носитель — двоичное «число» …
+…
+  законов утверждениями 8: доказано ядром 0, не доказано 8
+…
+код 3
 ```
+
+There are eight laws: five for «Сумма» with its inverse and three for
+«Склейка». The kernel proved none, so the exit code is 3. For «Сумма» the
+reason is the type: `число` is a binary float, addition rounds, and the sum is
+not associative above 2⁵³. The report suggests the type `точное целое` (exact
+integer). Over it the kernel proves the laws of addition.
+
+## A category
+
+A category is a set of objects, morphisms between them, and a rule of equality
+for the values of each object. The file `shipments.flang` describes an order, a
+shipment and an invoice:
+
+```flang
+модуль «Shipments»
+
+объект «Заказ»
+  сумма является числом
+
+объект «Отгрузка»
+  номер является числом
+
+объект «Накладная»
+  итог является числом
+
+тотальная функция «Отгрузить заказ»
+  принимает заказ: «Заказ»
+  возвращает «Отгрузка»
+  запись «Отгрузка» с номер равным заказ.сумма
+
+тотальная функция «Выписать накладную»
+  принимает отгрузка: «Отгрузка»
+  возвращает «Накладная»
+  запись «Накладная» с итог равным отгрузка.номер
+
+тотальная функция «Заказы равны»
+  принимает первый: «Заказ», второй: «Заказ»
+  возвращает признак
+  первый.сумма равен второй.сумма
+
+тотальная функция «Отгрузки равны»
+  принимает первая: «Отгрузка», вторая: «Отгрузка»
+  возвращает признак
+  первая.номер равен вторая.номер
+
+тотальная функция «Накладные равны»
+  принимает первая: «Накладная», вторая: «Накладная»
+  возвращает признак
+  первая.итог равен вторая.итог
+
 морфизм «отгрузить» из «Заказ» в «Отгрузка»
   даёт «Отгрузить заказ»
   закон «номер отгрузки берётся из суммы заказа»
     пример «обычный заказ»
       дано заказ равно запись «Заказ» с сумма равным 500
       ожидается запись «Отгрузка» с номер равным 500
+    пример «пустой заказ»
+      дано заказ равно запись «Заказ» с сумма равным 0
+      ожидается запись «Отгрузка» с номер равным 0
 
 морфизм «выписать» из «Отгрузка» в «Накладная»
   даёт «Выписать накладную»
+  закон «итог накладной равен номеру отгрузки»
+    пример «обычная отгрузка»
+      дано отгрузка равно запись «Отгрузка» с номер равным 500
+      ожидается запись «Накладная» с итог равным 500
 
 морфизм «оформить» это «выписать» после «отгрузить»
 
@@ -182,71 +282,104 @@ count as equal. A piece of `flang/ct/order-shipment.flang` — order, shipment, 
   объект «Накладная» даёт «Накладные равны»
 ```
 
-`даёт` on a morphism names the function that computes it. `даёт` on an object names the
-equality function for the values of that object; equality of arrows is derived from it.
+| Line | What it means |
+|---|---|
+| `морфизм … из … в …` | declares a morphism between two objects |
+| `даёт` on a morphism | names the function that computes it |
+| `закон` on a morphism | examples that `flang test` runs |
+| `это … после …` | the composition of two morphisms |
+| `единица «Заказ»` | the identity morphism of the object |
+| `объект … даёт …` in a category | names the equality function for the values of the object; equality of morphisms is derived from it |
 
-Three things are computed: the declared equality is an equivalence (reflexive, symmetric,
-transitive), composition respects it, composition is associative. For a transformation the
-commuting square is computed, for an isomorphism the inverses. Values come from the examples on
-the arrows, and the report names the grid size:
-
-```
-$ flang check flang/ct/order-shipment.flang
-категория «Отгрузки»: сетка 5 значений на 3 объектах, троек стрелок 7, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
-изоморфизм «Отгрузка и накладная»: сетка 2 значений, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
-модуль «Order shipment»: функций 6, из них с доказанным завершением 6; типов 3
-flang/ct/order-shipment.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
-```
-
-## A violation is a refusal, and printing is cancelled
-
-An equality that is not an equality is rejected, with the pair of values that shows it:
-
-```
-$ flang check flang/test/fixtures/binary-rules/equality-not-symmetric.flang
-категория «Отгрузки»: сетка 4 значений на 2 объектах, троек стрелок 0, нарушений 1 — ПОСЧИТАНО НА СЕТКЕ, не доказано;
-оборвано: объявленное равенство не эквивалентность: …
-FLANG_EQUALITY_NOT_SYMMETRIC в файле …/equality-not-symmetric.flang, строка 37, столбец 1: категория «Отгрузки»:
-равенство на «Заказ» не симметрично: {"сумма":500} и {"сумма":0} — нет, а {"сумма":0} и {"сумма":500} — да
-$ echo $?
-1
+```text
+$ flang check shipments.flang; echo "код $?"
+категория «Отгрузки»: сетка 5 значений на 3 объектах, троек стрелок 0, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
+модуль «Shipments»: функций 5, из них с доказанным завершением 5; типов 3
+shipments.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
+код 0
 ```
 
-On such a file `flang emit` answers «печать отменена — программа не проходит проверку»
-("printing cancelled — the program does not pass the check") and writes no file.
+On the values from the examples the compiler checks:
 
-The structure of declarations is checked too. A category that is not closed, a transformation
-square that does not commute — these are refusals with exit code 1:
+| For | What is checked |
+|---|---|
+| a category | the declared equality is reflexive, symmetric and transitive |
+| a category | composition preserves equality |
+| a category | composition is associative |
+| a transformation | the square commutes |
+| an isomorphism | the forward and the inverse morphisms undo each other |
 
-| problem | diagnostic code |
+The values come from the examples on the morphisms. The report names their
+number: here 5 values on 3 objects. «Стрелка» (arrow) in the output is a
+morphism.
+
+An isomorphism is declared by a pair of morphisms. A fragment of the file
+`flang/ct/order-shipment.flang` in the repository:
+
+```flang fragment
+изоморфизм «Отгрузка и накладная» из «Отгрузка» в «Накладная»
+  прямой морфизм «выписать»
+  обратный морфизм «по накладной»
+```
+
+## A violated law
+
+A violated law is an error with exit code 1. In `shipments.flang`, replace the
+body of the function «Заказы равны» with `первый.сумма не больше второй.сумма`.
+Such an "equality" is not symmetric, and the compiler shows a pair of values:
+
+```text
+$ flang check shipments.flang; echo "код $?"
+категория «Отгрузки»: сетка 5 значений на 3 объектах, троек стрелок 0, нарушений 1 — ПОСЧИТАНО НА СЕТКЕ, не доказано; оборвано: объявленное равенство не эквивалентность: …
+…
+FLANG_EQUALITY_NOT_SYMMETRIC в файле shipments.flang, строка 60, столбец 1: категория «Отгрузки»: равенство на «Заказ» не симметрично: {"сумма":500} и {"сумма":0} — нет, а {"сумма":0} и {"сумма":500} — да
+shipments.flang: не проверено — замечаний 1
+код 1
+```
+
+On such a file the command `flang emit` creates no file and exits with code 1:
+
+```text
+flang emit: печать отменена — программа не проходит проверку, замечаний 1.
+```
+
+The word `печать` (printing) in the output is code generation; the line says
+it was cancelled because the program does not pass the check.
+
+The compiler also checks the structure of the declarations:
+
+| Error | Code |
 |---|---|
 | equality is not symmetric | `FLANG_EQUALITY_NOT_SYMMETRIC` |
-| a composition is built from an arrow the category does not have | `FLANG_CATEGORY_NOT_CLOSED` |
+| a composition is built from a morphism the category does not have | `FLANG_CATEGORY_NOT_CLOSED` |
 | a transformation square does not commute | `FLANG_TRANSFORM_NOT_NATURAL` |
 | a monad has no example at all | `FLANG_MONAD` |
 
-A category with no declared equality is not computed at all, and the compiler says so in words:
-«НЕ СЧИТАЛАСЬ — своего равенства не объявлено».
+Each of the four errors gives exit code 1.
 
-## What is done with what
+A category without the lines `объект … даёт …` is not checked. The compiler
+reports that no equality is declared and exits with code 2:
 
-| declaration | what the compiler does |
-|---|---|
-| `монада` | the kernel proves three laws for all values; the grid looks for a counterexample |
-| statements about `отобразить` over a list | identity and fusion are proved by the kernel |
-| `функтор`, `преобразование` | laws are handed to the kernel as statements; unproved ones are named |
-| `моноид` | laws are handed to the kernel; on `число` and `строка` they are not proved and are computed on a grid |
-| `категория` with equality, `изоморфизм` | laws are computed on a grid, the grid size is named |
-| `категория` without equality | not computed, said in words |
-| a law on an arrow | run as an example by `flang test` |
+```text
+категория «Отгрузки»: НЕ СЧИТАЛАСЬ — своего равенства не объявлено: равенство стрелок не выразимо, ассоциативность не считана
+```
 
-For functors and transformations the proved share is in the same section of `check --proof`: on
-`flang/ct/yoneda-preorder.flang` it is «законов утверждениями 9: доказано ядром 9, не доказано 0».
+## A functor and a transformation
 
-The full form of every declaration and the diagnostic codes are in `docs/ct/spec.md` in the
-repository; examples are in the directory `flang/ct/`.
+The compiler hands the laws of a functor and of a transformation to the kernel
+as statements. How many of them are proved is shown by
+`flang check --proof --explain`. For the file `flang/ct/yoneda-preorder.flang`
+in the repository it is the line:
 
-## Where next
+```text
+  законов утверждениями 9: доказано ядром 9, не доказано 0
+```
+
+The full form of every declaration and all the error codes are described in the
+file `docs/ct/spec.md` in the repository. Examples are in the directory
+`flang/ct/`.
+
+## Next
 
 - [What is proved and what is not](what-is-proved.html) — the same line drawn across the whole language.
 - [Processes, supervision, distribution](processes.html)

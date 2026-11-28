@@ -45,10 +45,11 @@ The language has machine words `u8` … `u64` with bitwise operations and shifts
 | set the bit | «Маска со взведённым»: add the weight | `маска побитовое или бит` |
 | clear the bit | «Маска со сброшенным»: subtract the weight | `маска побитовое и (побитовое не бит)` |
 
-The reason for the choice is proofs. About a machine word the compiler proves
-only the range of its type. About arithmetic it proves more, and in `msi.flang`
-95 postconditions out of 98 are proved. The word version is shorter and closer
-to C, but its postconditions are only tested on examples.
+Arithmetic was chosen for the sake of proofs. About a machine word the compiler
+proves only the range of its type; about arithmetic it proves more. The word
+version is shorter and closer to C, but its postconditions are checked on tests
+only. How much is proved in `msi.flang` is shown
+[below](#what-is-proved-and-what-is-not).
 
 The second version is next to the first, in
 `docs/examples/driver/msi/msi-words.flang`:
@@ -128,13 +129,15 @@ The second version is next to the first, in
 $ flang test docs/examples/driver/msi/msi-words.flang
 docs/examples/driver/msi/msi-words.flang: примеров 9, прошло 9, не прошло 0
 $ flang check docs/examples/driver/msi/msi-words.flang --proof
+docs/examples/driver/msi/msi-words.flang: доказано не всё — доказано 0, проверено только на тестах 1, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 0 — код возврата 3
 …
-docs/examples/driver/msi/msi-words.flang: НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ — утверждений 1: доказано 0, условно 0, сетка 1, … — код возврата 3
+постусловие «каждый прежний бит остался» функции «Взведение не снимает чужих битов» — проверено только на тестах (примеров 1)
+…
 ```
 
 All nine examples pass. The only postcondition, «каждый прежний бит остался»
-(every earlier bit stays), is not proved: it is tested on one example (the word
-«сетка» in the output). The exit code is 3.
+(every earlier bit stays), is not proved: it is checked on one example
+("проверено только на тестах" — checked on tests only). The exit code is 3.
 
 The language has no hexadecimal literals. Register addresses are written in
 decimal, and a postcondition with the hexadecimal form in its name checks the
@@ -197,41 +200,63 @@ the file has unproved postconditions.
 
 ```text
 $ flang check docs/examples/driver/msi/msi.flang --proof
+docs/examples/driver/msi/msi.flang: доказано не всё — доказано 35, проверено только на тестах 3, не доказано 60, ложно 0 (постусловий и утверждений 98); независимая проверка повторила 27 из 35 — код возврата 3
 …
-  утверждений 98: доказано 95 (из них индукцией 2) (из них без теоремы 93, объявленным типом 2), сетка 3, объявлено, не доказано 0
+модуль «MSI controller»: функций 26, завершение доказано у 24, без доказательства завершения: 2
+постусловие «вес нулевого вектора — единица» функции «Вес вектора» — не доказано: доказательство опирается на недоказанное
 …
-docs/examples/driver/msi/msi.flang: независимо, сверщиком, проиграно 70 из 95 доказанных; на слове ядра 25 — код сверщика 3
-docs/examples/driver/msi/msi.flang: НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ — утверждений 98: доказано 95, условно 0, сетка 3, … — код возврата 3
+итог: постусловий и утверждений 98 — доказано 35, проверено только на тестах 3, не доказано 60
 ```
 
-The first line shown: of 98 postconditions, 95 are proved for every input and 3
-are only tested on examples (the word «сетка»). The second: the independent
-check, the program `checker` («сверщик» in the output), repeated 70 proofs out
-of 95. The other 25 are accepted without a re-check. The third line is the
-summary and exit code 3.
+The first line is the summary. Of 98 postconditions, 35 are proved for every
+input, 3 are checked on tests only and 60 are not proved. The independent check
+(the `checker` program) replayed 27 proofs out of 35; the other 8 are accepted
+without a re-check. The exit code is 3. The second line shown: termination is
+proved for 24 functions out of 26. After that the report names every unproved
+postcondition ("доказательство опирается на недоказанное" — the proof relies
+on something unproved).
 
 ## What is proved and what is not
 
-All 26 functions always terminate. In «Вес вектора» and «Бит взведён» the
-recursion goes over the type `число`, so the decrease of the argument is also
-checked at run time.
+Termination is proved for 24 functions out of 26. In «Вес вектора» and «Бит
+взведён» the recursion goes over a value of type `число`, and the proof kernel
+does not prove that such an argument decreases. Both functions are marked
+`тотальная`, but their termination is accepted without proof.
 
-**Proved for every input:**
+60 postconditions depend on this. The report says of each "the proof relies on
+something unproved": the reasoning itself goes through but uses one of these
+two functions. These are all postconditions of «Вес вектора», «Бит взведён»,
+«Маска со взведённым», «Маска со сброшенным», «Шаг раздачи», «Раздать
+прерывание» and «Запустить контроллер», 12 of the 13 of «Занять вектор», 9 of
+the 10 of «Освободить вектор» and one of the two of «Младший бит взведён».
+
+**Proved for every input (35 postconditions):**
 
 * the bound on the vector number: a vector below 32 is accepted, 32 and above
   is rejected. In the C driver, crossing this bound is a write past the end of
   the handler array;
 * register addresses: each one equals the hexadecimal value from the header,
-  and a write goes only to its own address;
+  and the addresses are distinct;
+* the signs of an invalid state in «Годное состояние»: not 32 vectors, a mask
+  outside 32 bits, the mask register equal to the doorbell register;
+* the vector table: editing one vector does not change the length of the
+  table. These are the postconditions of «Шаг правки», «Проход правки» and
+  «Правка вектора»;
+* the start of interrupt dispatch: the postconditions of «Начало раздачи».
+
+**Not proved, because they rely on the two functions without proved
+termination:**
+
 * one step of parsing the status word: a set bit gives one vector in the reply,
   a clear bit gives nothing;
 * the error on a foreign vector: the error text is returned, the registers and
-  the state are untouched;
-* the vector table keeps its length when a handler is installed or removed.
-  This is proved by induction over the fold;
+  the state are unchanged;
+* a write goes only to its own address;
 * dispatching an interrupt does not change the controller state.
 
-**Only tested on examples:**
+All four hold on the examples in the file.
+
+**Checked on tests only:**
 
 | Postcondition | Function | Why it is not proved |
 | --- | --- | --- |
@@ -239,16 +264,16 @@ checked at run time.
 | «ШАГ СОХРАНЯЕТ ГОДНОСТЬ ЦЕЛИКОМ: из годного состояния выходит годное» | «Занять вектор» | it needs the inequality "mask below the limit", and the compiler does not derive inequalities over arithmetic |
 | the same | «Освободить вектор» | the same reason |
 
-**One proved postcondition checks nothing.** «НЕ ТЕРЯЕТ ВЕКТОРОВ (ИНВАРИАНТ
-ЦИКЛА)» of «Шаг раздачи» holds for any body that adds the same amount to the
-counter and to the list. The content is checked by four postconditions next to
-it: they name the increment as a number.
+The postcondition «НЕ ТЕРЯЕТ ВЕКТОРОВ (ИНВАРИАНТ ЦИКЛА)» of «Шаг раздачи» is
+weak: it holds for any body that adds the same amount to the counter and to the
+list. The content is checked by four postconditions next to it: they name the
+increment as a number.
 
 ## What the example does not show
 
 * Running on the board and building into a system: this was not checked.
-* State validity after installing and removing a handler in general: tested on
-  examples.
+* State validity after installing and removing a handler in general: checked
+  on tests only.
 * Choosing free vectors, setting up MSI in the device, MSI-X: not carried over.
 * Locking and memory: a pure function has none, they are the host's job.
 

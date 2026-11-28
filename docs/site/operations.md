@@ -4,8 +4,8 @@ The [glossary](../glossary.html) (in Russian) answers "what does this word mean"
 answers a different question: **"I have a list and I need the sum without
 duplicates — what do I write?"**
 
-All the code on this page lives in one file, `docs/examples/operations.flang`,
-and runs as a whole:
+All the code on this page is in one file, `docs/examples/operations.flang`.
+Its examples run with one command:
 
 ```bash
 flang test docs/examples/operations.flang
@@ -38,7 +38,7 @@ the compiler says where it looked:
 FLANG_IMPORT_NOT_FOUND в файле imp1.flang, строка 1, столбец 1: не найден модуль «Множества»: ни рядом с файлом, ни выше по каталогам, ни в библиотеке компилятора
 ```
 
-Attach it by path and get the name wrong, and the refusal names both:
+If a module is attached by path and the name does not match, the error names both:
 
 ```
 FLANG_IMPORT_NAME, строка 1, столбец 1: модуль в /путь/sets.flang называется «String sets», а импортируется как «Множества»
@@ -51,8 +51,8 @@ A module comes in whole. If you want one function, name it with `только`:
 
 The language has few words: `плюс`, `минус`, `умножить на`, `делить на`,
 `остаток от`, `равно`, `не меньше`, `если … то … иначе`, `свёртка`, `цикл`,
-`разбор … случай`. Everything else is a **library function**, written in flang
-itself and living in `flang/stdlib/`. Functions are counted by `функция «…»`
+`разбор … случай`. Everything else is a **library function**, written in flang;
+the files are in `flang/stdlib/`. Functions are counted by `функция «…»`
 headers:
 
 | Module | File | Functions |
@@ -189,8 +189,8 @@ position.
 
 ## Sets
 
-A set is a list of strings with no duplicates; there is no separate type, there
-is a module that holds the invariant.
+A set is a list of strings with no duplicates. There is no separate type: the
+functions of the module keep the list free of duplicates.
 
 | You need | Write |
 | --- | --- |
@@ -225,15 +225,15 @@ is a module that holds the invariant.
 | integer division | `«Целочисленное деление» от делимое и делитель` |
 | parity, divisibility | `«Чётное»`, `«Делится на»` |
 | power, factorial | `«Степень»`, `«Факториал»` |
-| gcd, lcm | `«НОД»`, `«НОК»` — **plain, not total** |
-| digits | `«Цифры»`, `«Сумма цифр»` — plain as well |
+| gcd, lcm | `«НОД»`, `«НОК»` — not marked `тотальная` |
+| digits | `«Цифры»`, `«Сумма цифр»` — not marked either |
 
 Four of the module's sixteen functions are declared without `тотальная`:
-`«НОД»`, `«НОК»`, `«Цифры»`, `«Сумма цифр»`. They descend by the size of the
-number, not by its structure, and the compiler does not prove such termination.
+`«НОД»`, `«НОК»`, `«Цифры»`, `«Сумма цифр»`. Their recursion goes over the size of the
+number, not over its structure, and the compiler does not prove such termination.
 
 **Task: how many pages for N records.** Rounding up is written with integer
-division and a zero check — otherwise the function would not be total:
+division and a zero check:
 
 ```flang
 тотальная функция «Страниц под записи»
@@ -259,7 +259,7 @@ flang run docs/examples/operations.flang --trust \
 ```
 
 Without the `если размер не больше 0` branch, division by zero would yield
-infinity, and the function promises a number.
+infinity, and the function must return a number.
 
 ## Passing arguments: `--args`
 
@@ -286,7 +286,7 @@ flang run docs/examples/operations.flang --trust \
 ```
 
 Every value is checked against the declared type before the call, down to each
-list element and record field. A value of the wrong type is refused with
+list element and record field. A value of the wrong type gives the error
 `FLANG_TYPE` and exit code 1, and nothing is computed:
 
 ```bash
@@ -299,7 +299,7 @@ flang run docs/examples/operations.flang --trust \
 FLANG_TYPE: вызов функции «Сумма без повторов»: аргумент «элементы»[1] не соответствует типу число
 ```
 
-JSON that does not parse is a bad invocation: exit code 2.
+If the JSON does not parse, the exit code is 2.
 
 ## What the proof report says about this file
 
@@ -307,31 +307,28 @@ JSON that does not parse is a bad invocation: exit code 2.
 flang check docs/examples/operations.flang --proof
 ```
 
-The report names every claim of the file and ends with a summary, exit code 3:
+The exit code is 3. The report starts with a summary and names every
+postcondition of the file:
 
 ```
-  постусловие «результат не меньше минимума» функции «Третий по порядку» — сетка 1 значение (примеры функции): нарушений на них нет: …
-  постусловие «общих не больше, чем в первом наборе» функции «Общих меток» — сетка 1 значение (примеры функции): нарушений на них нет: …
+docs/examples/operations.flang: доказано не всё — доказано 0, проверено только на тестах 2, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 0 из 0 — код возврата 3
 …
-итог:
-  функций 6: тотальных 6, обычных 0
-  обещание несёт: композиция 6, структура 0, точный шаг 0, постоянный шаг 0, объявленная мера 0
-  сторожей в рантайме: 0 мест
-  законов на сетке: 0 (значений в сетках 0); на веру: 0
-  утверждений 2: доказано 0, сетка 2, объявлено, не доказано 0
-…
-docs/examples/operations.flang: НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ — утверждений 2: доказано 0, условно 0, сетка 2, объявлено, не доказано 0, отвергнуто 0, нарушено 0; законов на сетке 0, на веру 0 — код возврата 3
+модуль «Operations»: функций 6, завершение доказано у 6
+постусловие «результат не меньше минимума» функции «Третий по порядку» — проверено только на тестах (примеров 1)
+постусловие «общих не больше, чем в первом наборе» функции «Общих меток» — проверено только на тестах (примеров 1)
+итог: постусловий и утверждений 2 — доказано 0, проверено только на тестах 2, не доказано 0
 ```
 
-«Сетка» ("grid") means the postcondition was computed on the inputs from the
-examples and no violation was found, but that is not a proof. Both
-postconditions on this page are checked this way. The claims of the imported
-library are not in the summary. How to get a proof is on
-[Why and how](proofs.html).
+The first line: nothing is proved, 2 postconditions are checked on tests only,
+none is unproved or false. "Проверено только на тестах" (checked on tests only)
+means the postcondition was computed on the inputs from the examples and no
+violation was found, but there is no proof for all inputs. Both postconditions
+on this page are checked this way. Termination of all six functions is proved.
+The postconditions of the imported library are not in the summary. How to get a
+proof is on [Why and how](proofs.html).
 
 ## Next
 
-- [Glossary](../glossary.html) — {{словарь.понятий}} concepts, printed from the surface table
+- [Glossary](../glossary.html) — {{словарь.понятий}} concepts
 - [Library reference](stdlib.html) — every module with its function signatures
 - [Writing packages](packages.html) — when operations stop being enough
-- [Real-world case studies](case-studies.html) — the same operations on 82 tasks and a service

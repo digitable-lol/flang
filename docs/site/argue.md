@@ -3,9 +3,11 @@
 The command `flang run-script argue:article` takes an article — a PDF, a Word
 file or plain text — and writes a report on its reasoning: which of the
 author's conclusions follow from the premises, which do not, what the main
-conclusion rests on and what the author took without proof. The command works
-in a clone of the flang repository: it is written in the repository's
-`.flangrc`.
+conclusion rests on and what the author took without proof.
+
+The tool is experimental. It is not part of an installed flang and runs only
+from a clone of the repository, through `flang run-script`. What does not work
+in it today is said in the section ["What is checked about the tool itself"](#what-is-checked-about-the-tool-itself).
 
 ```bash
 flang run-script argue:article -- article.pdf
@@ -25,12 +27,14 @@ Russian too. The examples below are shown as they are.
 | Section | What it holds |
 | --- | --- |
 | Коротко (in short) | the main conclusion, how many steps lead to it and how many of them do not follow, the main assumption |
+| Сводка (summary) | the counts of sentences, judgments, steps and kernel verdicts |
 | Карта рассуждения (the map) | every step "premises → conclusion" as a list and as a diagram; conclusions with a failing step under them are marked |
 | Провалы рассуждения (failures) | contradictions, vicious circles, shifted terms, conclusions without premises, steps that do not follow |
 | Допущения автора (assumptions) | what a conclusion needs but the text does not say, and what is said without being derived; each with the conclusions that rest on it. Steps marked «допущение» go here too |
 | Не доказательство (not a proof) | steps the markup itself calls less than a strict inference: a generalisation, a correlation, an appeal to authority, a step from significance, a step from a sample, a plausible step |
 | Ядро не решило (not decided) | the steps the kernel did not check, each with its reason |
 | Все шаги (all steps) | the table of steps with the kernel's verdict |
+| Покрытие: маркеры вывода вне разметки (coverage) | sentences with a word of inference («следовательно», «значит») that the markup did not touch |
 | Словарь понятий (glossary) | the notions of the article and the words whose meaning shifted |
 | Кем прочитано (who read it) | for every sentence: who wrote down its meaning |
 | Вне текста статьи (outside the article) | the reference list, a summary in another language, headings and table rows: they are not counted as sentences |
@@ -58,12 +62,13 @@ flang run-script argue:article -- docs/examples/argue/service.txt --out report.m
 
 ```
 отчёт записан: report.md; провалов рассуждения: 1; подразумеваемых посылок: 0; шагов без доказательной силы: 2; шагов: 3, следует: 1, не следует: 2, без посылок: 0, посылки противоречат друг другу: 0, ядро не решило: 0; выброшено записей разметки: 0; не досчитано: 0
-время: 48 с
+время: 51 с
 ```
 
 The line says: one failure, no implied premises, two steps without the force
 of a proof; three steps, one follows and two do not; nothing dropped and
-nothing left unfinished; fifteen seconds.
+nothing left unfinished. The second line is the whole time of the command: 51
+seconds.
 
 The report is a Markdown file. Its beginning:
 
@@ -103,7 +108,8 @@ means "liked by the users".
 ## PDF, Word and other formats
 
 A file with the extension `.pdf` is turned into text by the program
-`pdftotext`; `.docx`, `.odt`, `.rtf`, `.html` and `.epub` files by `pandoc`.
+`pdftotext`; `.docx`, `.odt`, `.rtf`, `.html`, `.epub` and `.fb2` files by
+`pandoc`.
 Any other file is read as text.
 
 When the program is missing, the command stops and says what to install:
@@ -158,8 +164,7 @@ To avoid typing the key every time, set the environment variable
 next to the article. The key `--markup-cmd` marks the article anew on every
 run.
 
-With neither a markup file nor a command, flang invents nothing. It stops and
-lists both ways.
+With neither a markup file nor a command, flang stops and lists both ways.
 
 ### A long article
 
@@ -176,8 +181,8 @@ part.
 
 ### Quotes
 
-Every judgment of the markup carries a quote — the words of the text it is
-taken from. flang compares the quote with the text word for word, up to spaces
+Every judgment of the markup has a quote — the words of the text it is taken
+from. flang compares the quote with the text word for word, up to spaces
 and line breaks.
 
 An entry whose quote is not in the text does not stop the check. The judgment
@@ -261,15 +266,14 @@ with the grammar. The sentence then carries one of the marks:
 
 The word "model" here means whoever wrote the markup, a program or a human.
 When a judgment has both the line `источник:` and an answer of the
-comparison, the mark carries both: «моделью; грамматика подтвердила».
+comparison, the mark holds both: «моделью; грамматика подтвердила».
 
-The crosscheck against the grammar is done by a separate part of flang. When
-your clone has it, the section opens with a count over the judgments: how many
-are confirmed, how many differ, how many the grammar did not read and why. The
-flang grammar reads little so far: on scientific prose nearly every judgment
-stays with the mark «только моделью», and the report names the reason for
-each — most often an unknown word. When that part is absent, the section says
-so: «сверка грамматикой не подключена».
+The section opens with a count over the judgments: how many the grammar
+confirmed, how many differ, how many the grammar did not read and why. In the
+example above one judgment of eight is confirmed. On scientific prose nearly
+every judgment stays with the mark «только моделью»; the report names the
+reason for each, most often an unknown word. What the grammar reads is
+described on the page [Russian grammar as a pregroup](russian-grammar.html).
 
 **Outside the article.** The reference list, a summary in another language,
 headings, table rows and scraps of recognition are not counted as sentences
@@ -307,8 +311,9 @@ the field `origins`.
 
 ## Time and limits
 
-The small example above takes under a minute: the steps are checked in about
-fifteen seconds, and the comparison with the grammar takes half a minute more.
+The small example above takes under a minute: the steps are checked in 24
+seconds, and the rest goes to the comparison with the grammar and to building
+the report.
 A real article takes longer: on twelve scientific articles of 7 to 25 thousand characters the
 check of a finished markup took from 35 seconds to a little over four minutes,
 usually about a minute and a quarter. The report on such an article takes 30
@@ -324,8 +329,7 @@ The time of checking the steps stands in the report itself, in the section
 The command watches every step. When the check of one step, or the search for
 contradictions of one judgment, runs longer than five minutes or hits the
 memory limit, that place is left out and the check goes on. The report lists
-what was left out in the section «Не досчитано» and does not pass it off as
-checked.
+what was left out in the section «Не досчитано».
 
 | Environment variable | What it sets | Default |
 | --- | --- | --- |
@@ -428,7 +432,7 @@ and the section «Ядро не решило» names the reason:
 - [20] из [17], [18], [19]: предел: доказательство шага на 3 простых высказываний не делится на части, посильные ядру.
 ```
 
-A step has three answers, and each is backed by something. «Следует»: the
+A step has three answers. «Следует»: the
 kernel accepted every part of the proof. «Не следует»: a case was found on
 which the kernel computed the premises true and the conclusion false. «Ядро
 не решило»: there is neither. The proof and the counterexample are searched
@@ -449,9 +453,9 @@ enough for a proof nor for a counterexample; the answer is then «ядро не
   written by a model or a human. flang checks the quote, not whether the form
   renders its meaning. The quote stands next to the form in the report so that
   the reader can check.
-- **"All the holes" are not guaranteed.** What is guaranteed is different:
-  every marked step is checked by the kernel or named as unchecked, and every
-  sentence the markup did not touch is named in the section «Кем прочитано».
+- **It is not promised that every error of reasoning is found.** Every marked
+  step is checked by the kernel or named as unchecked. Every sentence the
+  markup did not touch is named in the section «Кем прочитано».
 - **The main conclusion and the main assumption are chosen by counting
   steps**, not by the meaning of the article. The author may have meant
   another one.
@@ -459,9 +463,23 @@ enough for a proof nor for a counterexample; the answer is then «ядро не
 ## The strict check of a finished markup
 
 The command `flang run-script argue -- text.txt` checks a text with a finished
-markup and forgives nothing: the first quote that is not in the text stops the
-check. It is handy while a markup is written and mended by hand. Its report is
-shorter: it has no map, no assumptions and no glossary.
+markup. The first quote that is not in the text stops the check. It is handy
+while a markup is written and mended by hand. Its report is shorter: it has no
+map, no assumptions and no glossary.
+
+## What is checked about the tool itself
+
+The tool has a set of test texts with expected reports. It is run with
+`flang run-script argue:probe`.
+
+Today the set does not pass: two of 40 expectations fail, both on one text. A
+strict step that should get the answer «следует» gets «ядро не решило». The
+other 38 expectations hold.
+
+The example on this page was run with the current compiler, and the output
+above comes from that run. The time on twelve articles was measured earlier;
+the articles are not in the repository, so that measurement cannot be repeated
+with a command from the repository.
 
 ## Further
 

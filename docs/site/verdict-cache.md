@@ -1,9 +1,9 @@
 # The proof cache
 
-This page answers the question: how not to prove the same thing on every run.
-`flang check` and `flang emit` prove the postconditions anew each time. The
-cache keeps the kernel's answers on disk and returns them until something the
-answer depends on changes. The cache is off by default.
+How not to prove the same thing on every run. `flang check` and `flang emit`
+prove the postconditions anew each time. The cache keeps the answers of the
+proof kernel on disk and returns them until something the answer depends on
+changes. The cache is off by default.
 
 ## How to turn it on
 
@@ -21,28 +21,28 @@ You can delete the directory at any time. It does not go into git.
 
 ## How to see that the cache works
 
-`FLANG_PROOF_CACHE_STATS=1` adds counter lines. Two runs in a row on the file
-`docs/examples/proofs/discount.flang`:
+`FLANG_PROOF_CACHE_STATS=1` adds counter lines to the error stream. Two runs in
+a row on a copy of the file `docs/examples/proofs/discount.flang`:
 
 ```bash
-FLANG_PROOF_CACHE=on FLANG_PROOF_CACHE_STATS=1 flang check --proof discount.flang
-```
-
-```
+$ FLANG_PROOF_CACHE=on FLANG_PROOF_CACHE_STATS=1 flang check --proof discount.flang 2>&1 | grep 'кеш'
+кеш доказательств: обязательств по сужению 1, без сужения 0
 кеш доказательств: взято записей 0, попаданий 0, новых 10, потеряно 0, отвергнуто сегментов 0
-```
-
-```bash
-FLANG_PROOF_CACHE=on FLANG_PROOF_CACHE_STATS=1 flang check --proof discount.flang
-```
-
-```
+$ FLANG_PROOF_CACHE=on FLANG_PROOF_CACHE_STATS=1 flang check --proof discount.flang 2>&1 | grep 'кеш'
+кеш доказательств: обязательств по сужению 1, без сужения 0
 кеш доказательств: взято записей 10, попаданий 4, новых 0, потеряно 0, отвергнуто сегментов 0
 ```
 
+| Words in the output | What they mean |
+| --- | --- |
+| `взято записей` | how many entries were read from disk |
+| `попаданий` | how many times a ready answer was taken |
+| `новых` | how many answers were computed and written |
+| `отвергнуто сегментов` | how many cache files were not accepted; a «сегмент» is one cache file |
+| `обязательств по сужению` | for how many postconditions the kernel received only the part of the program they depend on |
+
 The first run computed the answers and wrote ten entries. The second read them
-from disk and took a ready answer four times. «Сегмент» in the output is one
-cache file.
+from disk and took a ready answer four times.
 
 ## When an answer is computed anew
 
@@ -63,7 +63,8 @@ recomputed.
   can only come from the same computation.
 - The cache file is signed: HMAC-SHA256 with this machine's key
   (`~/.config/flang/proof-cache.key`, created automatically, mode 0600). A
-  damaged or foreign file is not taken, and everything is computed anew.
+  damaged or foreign file is not taken, and everything is computed anew; the
+  counter `отвергнуто сегментов` shows it.
 - With `FLANG_MEMO_AUDIT=1` every hit is recomputed and compared with the
   entry. A mismatch stops the program.
 
@@ -76,7 +77,7 @@ kernel. What you are trusting when you see «доказано» is on
 | Variable | What it does |
 | --- | --- |
 | `FLANG_PROOF_CACHE` | turns the cache on and sets the directory |
-| `FLANG_PROOF_CACHE_STATS=1` | counter lines on stderr |
+| `FLANG_PROOF_CACHE_STATS=1` | counter lines on the error stream |
 | `FLANG_PROOF_CACHE_AUDIT=1` | the answer for a part of the program is compared with the answer for the whole program |
 | `FLANG_MEMO_AUDIT=1` | every hit is recomputed and compared with the entry |
 | `FLANG_PROOF_CACHE_KEY` | a signing key file instead of `~/.config/flang/proof-cache.key` |

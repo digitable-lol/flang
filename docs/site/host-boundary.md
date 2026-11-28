@@ -133,7 +133,7 @@ and the waiting loop stay in C. The deciding part can: parsing packets and
 formats, permission checks, protocol states, scheduling policy, a driver's
 state machine.
 
-> **What flang does not guarantee here.** The compiler is not proved as a whole,
+> **What flang does not prove here.** The compiler is not proved as a whole,
 > the way CompCert is. The proofs are about the flang program. The generated C
 > can be compared with a reference, function by function. The C runtime, the C
 > compiler and libc are taken without proof. Details:
@@ -183,12 +183,13 @@ $ flang test docs/examples/host-boundary/gatekeeper.flang
 docs/examples/host-boundary/gatekeeper.flang: примеров 15, прошло 15, не прошло 0
 $ flang check docs/examples/host-boundary/gatekeeper.flang --proof
 …
-docs/examples/host-boundary/gatekeeper.flang: НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ — утверждений 31: доказано 25, условно 0, сетка 6, … — код возврата 3
+docs/examples/host-boundary/gatekeeper.flang: доказано не всё — доказано 25, проверено только на тестах 6, не доказано 0, ложно 0 (постусловий и утверждений 31); независимая проверка повторила 6 из 25 — код возврата 3
 ```
 
-All 15 examples pass. Of 31 postconditions, 25 are proved for every input and 6
-are only tested on examples (the word «сетка» in the output). So
-`check --proof` returns exit code 3.
+All 15 examples pass. Of 31 postconditions, 25 are proved for every input
+(«доказано») and 6 are only tested on examples («проверено только на тестах»).
+So `check --proof` returns exit code 3. The end of the line is about the
+independent check: a second program repeated 6 of the 25 proofs.
 
 Then build and run:
 

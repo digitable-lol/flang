@@ -34,8 +34,8 @@ sum.flang: проверено — доказано 1, проверено тол�
 
 Exit code 0. The compiler writes its messages in Russian. The first line reads
 "module «Example»: 1 function, 1 of them proved to terminate; 0 types". The
-second lists the checks that passed: syntax, types, termination, proofs and
-tests, and ends with "no errors".
+second reads "checked — proved 1, tested only 0, not proved 0 (1 postcondition);
+no errors".
 
 ```bash
 flang run sum.flang --function Sum --args '{"items": [1, 2, 3]}'
@@ -128,11 +128,5 @@ says so. The syntax may change before version 1.0. Details:
 | You want to | Read |
 | --- | --- |
 | write and run a first program | [Your first program](getting-started.html) |
-| let the compiler find a bug, then prove a function | [Your first proof](first-proof.html) |
-| go through the language in order | [Tutorial](tutorial.html) |
-| choose what to read after that | [What to read next](learning.html) |
-| find a construct or a command | [Language constructs](language.html), [Commands](cli.html), [Error codes](diagnostics.html) |
-| see finished programs | [Library reference](stdlib.html), [Example catalogue](examples.html) |
-| get code in your own language | [Generating C and JavaScript](emit-walkthrough.html) |
-| build your own small language (a DSL) | [Your own language in 30 minutes](dsl.html) |
-| learn the limits | [What is proved and what is not](what-is-proved.html), [Known limitations](limits.html) |
+| choose what to read after it | [What to read next](learning.html) |
+| learn the limits | [What is proved and what is not](what-is-proved.html) |

@@ -6,7 +6,7 @@ variables? The sixth and last page of the tour, 5–10 minutes long. It follows
 
 `цикл` (loop), `класс` (class) and `интерфейс` (interface) are shorthand. The
 compiler rewrites them into what you already know: functions, records, types
-with variants and `разбор`. Then it checks the result as usual.
+with variants and `разбор`. It checks the result as ordinary code.
 
 ## Loops
 
@@ -59,40 +59,46 @@ The lines of a loop:
 | `дальше: сумма станет …, штук станет …` | new values for the next step | assignments in the loop body |
 | `в конце expression` | the result of the loop when it has ended | the value after the loop |
 
-A `пока` loop needs a bound, otherwise its termination cannot be proved. The
-line `убывает осталось` names an expression that must decrease on every step,
-as on [the fourth page of the tour](tour-termination.html). The other bound is
-a line such as `шагов не больше 100, иначе -1`: a limit on the number of steps
-and the answer for when it runs out. `«Месяцев копить»` is "months to save".
+A `пока` loop needs a bound: without one the compiler answers with the error
+`FLANG_SUGAR_LOOP`. There are two bounds:
+
+- `убывает осталось` names an expression that must decrease on every step, as
+  on [the fourth page of the tour](tour-termination.html). The decrease is
+  checked at run time, and `flang run` runs such a file only with the `--trust`
+  option.
+- `шагов не больше 100, иначе -1` sets a limit on the number of steps and the
+  answer for when it runs out. With this bound termination is proved, and
+  `--trust` is not needed.
+
+The output below was taken in the flang repository, so it names the file by its
+full path. Yours will say `savings.flang` instead. `«Месяцев копить»` is
+"months to save".
 
 ```text insert output: test docs/examples/tour/loops/savings.flang
 $ flang test docs/examples/tour/loops/savings.flang
 docs/examples/tour/loops/savings.flang: примеров 4, прошло 4, не прошло 0
 ```
 
-```text insert output: run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 100000, "взнос": 7500}'
-$ flang run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 100000, "взнос": 7500}'
-не доказано: утверждений 0: доказано 0, сетка 0, на веру 0; законов на сетке 0, на веру 1 — запуск только по явному согласию: --trust
-недоказанное — поимённо, словами отчёта о доказательствах:
-  1. завершение «Копилка» — на веру: спуск объявленной меры ядром не выведен, завершение функции не доказано; сторож считает меру при работе
-«на веру» закрывается так: за утверждением не стоит ни одной пробы: посчитать его хоть примерами, доказать — теоремой
-отчёт о доказательствах целиком, с правилами и у доказанных тоже: flang check docs/examples/tour/loops/savings.flang --proof
-$ echo $?
-3
+```text insert output: run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 100000, "взнос": 7500}' --trust
+$ flang run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 100000, "взнос": 7500}' --trust
+на веру: доказанность не считалась — запуск по ключу --trust
+14
 ```
 
-With a zero contribution the remainder does not decrease. The run-time check
-notices that and stops the program; there is no endless loop:
+The first line is a reminder that the run uses `--trust`: termination of the
+loop `«Копилка»` is not proved. The second line is the result, 14 months.
 
-```text insert output: run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 1000, "взнос": 0}'
-$ flang run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 1000, "взнос": 0}'
-не доказано: утверждений 0: доказано 0, сетка 0, на веру 0; законов на сетке 0, на веру 1 — запуск только по явному согласию: --trust
-недоказанное — поимённо, словами отчёта о доказательствах:
-  1. завершение «Копилка» — на веру: спуск объявленной меры ядром не выведен, завершение функции не доказано; сторож считает меру при работе
-«на веру» закрывается так: за утверждением не стоит ни одной пробы: посчитать его хоть примерами, доказать — теоремой
-отчёт о доказательствах целиком, с правилами и у доказанных тоже: flang check docs/examples/tour/loops/savings.flang --proof
+With a zero contribution the remainder does not decrease. The run-time check
+notices that and stops the program with the error `FLANG_MEASURE`; there is no
+endless loop. «мера» ("measure") in the message is the expression from the
+`убывает` line. The exit code is 1.
+
+```text insert output: run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 1000, "взнос": 0}' --trust
+$ flang run docs/examples/tour/loops/savings.flang --function "Месяцев копить" --args '{"цель": 1000, "взнос": 0}' --trust
+на веру: доказанность не считалась — запуск по ключу --trust
+FLANG_MEASURE: тотальная функция «Копилка»: мера на вызове «Копилка» — «осталось» — не убыла. Завершение доказано тем, что она строго убывает; равенство цепочку не обрывает, а значит этот вызов может не кончиться никогда
 $ echo $?
-3
+1
 ```
 
 ## A class and an interface
@@ -172,7 +178,8 @@ and four types. Where each one comes from:
 | `интерфейс «Скидка»` | the type `«Скидка»` with a variant per class that says `есть «Скидка»` |
 | a method of the interface | the function `«Скидка: Вычет»` with `разбор` over the classes |
 
-An interface method without a body is required of every class. A method with a
+An interface method without a body is required of every class: without it the
+compiler answers with the error `FLANG_SUGAR_INTERFACE`. A method with a
 body is the default implementation: `«Купон»` does not declare `«Название»` and
 gets `"скидка"`.
 

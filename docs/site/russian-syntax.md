@@ -6,6 +6,10 @@ the claim against two sources: it looks the concept up in a slice of the concept
 graph of the Russian Academy Grammar (1980), and it takes the grammatical tags of
 word forms from the dictionary of the [pregroup grammar](russian-grammar.html).
 
+The module is experimental. It is not part of an installed flang: the commands
+below are run from the root of a clone of the repository. It holds as many
+concepts and words as the three examples on this page need.
+
 ## Line format
 
 A line reads `role: content`. The role is everything before the first `: `.
@@ -96,14 +100,13 @@ agreement check passes.
 The concepts live in `flang/ct/russian/syntax-graph.flang`. It holds a slice of the
 grammar's concept graph: 97 concepts and 126 arrows. The slice holds the concepts
 named in the three files and all their parents along the arrows «вид», «входит в»,
-«является», «деление». Each concept carries its paragraph of the grammar and one
+«является», «деление». Each concept has its paragraph of the grammar and one
 verbatim quote from it.
 
 The tags — gender, number, case and person — are read from the dictionary
 `flang/ct/russian/lexicon.flang`, the same one the pregroup grammar parses sentences
 with. The module keeps no tag table of its own. The word forms of the three analyses
-are entered in the dictionary, which now has six cases: the instrumental (`тв`) was
-added. The [grammar page](russian-grammar.html) shows how to enter a new word.
+are entered in the dictionary. It has six cases. The [grammar page](russian-grammar.html) shows how to enter a new word.
 
 ## Limits
 
@@ -115,4 +118,4 @@ added. The [grammar page](russian-grammar.html) shows how to enter a new word.
   the readings of a word form that the dictionary lists.
 - The dictionary lists the readings of the word that stands in the analysed
   sentences. Readings that belong to homonyms from other words are not listed.
-- A noun carries the third person in the dictionary: the verb coordinates with it.
+- A noun has the third person in the dictionary: the verb coordinates with it.

@@ -6,7 +6,7 @@ standard input, one message per line, and answers on standard output. There is
 no `Content-Length` framing as in LSP.
 
 The service is started by the assistant, not by a person. Started by hand, it
-silently waits for lines.
+prints nothing and waits for lines on its input.
 
 The service answers in Russian, like the compiler; the answers are quoted here
 as they are.
@@ -73,7 +73,9 @@ first line of the text:
 | `Программа НЕ ПРОШЛА проверку языка, доказывать нечего:` | the same in a `flang_prove` answer |
 | `Обещания «…» в программе нет.` | the name in `claim` was not found; the program itself is fine |
 
-Under the "НЕ ПРОШЛА" (did not pass) line come remarks of the form
+In the service's output the proof report is called `ведомость` and a
+postcondition `обещание`. Under the `Программа НЕ ПРОШЛА…` ("the program did
+not pass") line come errors of the form
 `<code>, строка N, столбец M: …` (line N, column M), where the code is a name
 such as `FLANG_NOT_TOTAL`. A typo, a type mismatch, a failed example and a file
 not found are told apart only by the code — see
@@ -95,14 +97,14 @@ is no need to remember it between calls:
 ```
 
 In order: «доказано» — proved, a claim about all inputs; «доказано индукцией по
-«Т»» — proved by induction over the type «Т»; «сетка N» — grid of N, computed
-on N of the author's values and not a proof; «объявлено, не доказано» — stated,
-not proved; «НАРУШЕНО» — violated, a falsehood already found by the author's
-example. The last line: none of these words reduces to "ok".
+«Т»» — proved by induction over the type «Т»; «сетка N» — only tested, on N of the
+author's values, which is not a proof; «объявлено, не доказано» — stated,
+not proved; «НАРУШЕНО» — false, as an example of the author's has already
+shown. The last line: none of these words reduces to "ok".
 
-Below comes the report itself — the same one `flang check --proof` prints. Its
-header has a sixth word that the glossary above lacks: «на веру» (on trust) —
-"computed by nothing, the author's assumption".
+Below comes the report itself — the same one `flang check --proof --explain`
+prints. Its header has a sixth word that the glossary above lacks: «на веру» —
+accepted without a proof and without tests.
 
 The last lines of the report count the outcomes. For
 `docs/examples/crypto/certificate.flang`:
@@ -116,8 +118,8 @@ The last lines of the report count the outcomes. For
   утверждений 2: доказано 1 (из них без теоремы 1), сетка 1, объявлено, не доказано 0
 ```
 
-7 functions, all total; 2 claims: 1 proved, 1 on the grid. Of the two claims
-one rests on the author's example, not on a proof. The report counts only the
+7 functions, all total. The last line: of 2 postconditions 1 is proved and 1
+(`сетка 1`) is only tested on the author's example. The report counts only the
 text that was sent: the functions and claims of the modules it uses are not in
 it.
 
@@ -155,8 +157,9 @@ flang --mcp-mode < request.jsonl | tail -1 \
 FLANG_BOUND_ON_NAN, строка 6, столбец 3: постусловие «срок никогда не отрицателен» функции «Дней осталось» ЛОЖНО, и контрпример назван: «выдан» объявлен типом «число», а «не число» живёт в этом типе и стоит ВНЕ ПОРЯДКА — оно не больше и не меньше ничего, включая самоё себя. Тело собрано только из арифметики над «выдан», а всякая арифметическая операция «не число» переносит, значит результат есть «не число», и сравнение с ним ложно. Позовите «Дней осталось» от (0 делить на 0) — рантайм ответит FLANG_PROPERTY. Чинится тремя способами: объявить вход отрезком («неотрицательное», «целое») — тогда «не число» не втащить вовсе; поставить предусловие — за него платит вызывающий; либо оговорить границу, и ядро оговорку читает: обеспечьте «не ((выдан минус выдан) равен 0) или (…)»
 ```
 
-The answer says the postcondition is FALSE and names a counterexample: the
-argument is declared as `число` (number), NaN lives in that type, and NaN is
+The error is `FLANG_BOUND_ON_NAN`: the postcondition is false. The answer names
+a counterexample: the
+argument is declared as `число` (number), NaN belongs to that type, and NaN is
 neither greater nor less than anything. It then names three ways to fix it:
 declare the input as a range type, add a precondition, or state the boundary in
 the claim. The counterexample is not the one in the author's example: the
@@ -218,10 +221,9 @@ not the length of the list but zero.
 ```
 
 Below are the answers of `flang check` on a file `report.flang` holding this
-program. The service names the same remarks under the line "Программа НЕ
-ПРОШЛА…".
+program. The service names the same errors under the line `Программа НЕ ПРОШЛА…`.
 
-**A parse error comes alone and hides the rest:**
+**A parse error comes alone; the other errors are not shown behind it:**
 
 ```
 FLANG_PARSE в файле report.flang, строка 6, столбец 10: не разобрана конструкция: неожиданное 'список' — это слово занято языком, именем оно быть не может: напишите имя в ёлочках («список») или переименуйте; а если слово попало в форму лишним — уберите его
@@ -243,10 +245,10 @@ report.flang: не проверено — замечаний 2
 
 ```
 модуль «Отчёт»: функций 3, из них с доказанным завершением 3; типов 0
-report.flang: проверено — разбор, типы, завершаемость, ядро и примеры; замечаний нет
+report.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-It is caught by an example or a claim written by the author. An example with
+Only an example or a postcondition written by the author finds it. An example with
 three strings and `ожидается 3` (expected 3) changes the answer:
 
 ```
@@ -305,8 +307,8 @@ FLANG_UNKNOWN_NAME, строка 47, столбец 31: неизвестная �
 …
 ```
 
-One file not found gave 41 remarks: 1 `FLANG_IMPORT_NOT_FOUND`, 27
-`FLANG_UNKNOWN_NAME` and 13 `FLANG_NOT_TOTAL`. They are counted like this
+One file not found gave 43 errors: 1 `FLANG_IMPORT_NOT_FOUND`, 27
+`FLANG_UNKNOWN_NAME` and 15 `FLANG_NOT_TOTAL`. They are counted like this
 (`request.jsonl` holds `initialize` and a `tools/call` of `flang_check` whose
 `source` is the text of `docs/examples/crypto/certificate.flang`):
 

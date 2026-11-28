@@ -194,8 +194,8 @@
   принимает row: строка
   возвращает список строки
   пример «a row of the linter becomes eight cells»
-    дано row равно "length\ta.flang\t7\t130\t100"
-    ожидается ["length", "a.flang", "7", "130", "100", "", "", ""]
+    дано row равно "length\ta.flang\t7\t130\t120"
+    ожидается ["length", "a.flang", "7", "130", "120", "", "", ""]
   пример «a depth row keeps all its cells»
     дано row равно "depth\ta.flang\t12\t3\t2\tШаг\t5\t20"
     ожидается ["depth", "a.flang", "12", "3", "2", "Шаг", "5", "20"]
@@ -220,7 +220,7 @@
   принимает cells: список строки
   возвращает признак
   пример «a long line is measured»
-    дано cells равно ["length", "a.flang", "7", "130", "100", "", "", ""]
+    дано cells равно ["length", "a.flang", "7", "130", "120", "", "", ""]
     ожидается да
   пример «an unparsed file is not a finding»
     дано cells равно ["unparsed", "b.flang", "", "", "", "", "", ""]
@@ -231,7 +231,7 @@
   принимает cells: список строки
   возвращает список число
   пример «a long line spans its own line»
-    дано cells равно ["length", "a.flang", "7", "130", "100", "", "", ""]
+    дано cells равно ["length", "a.flang", "7", "130", "120", "", "", ""]
     ожидается [7, 7]
   пример «a deep function spans its declaration»
     дано cells равно ["depth", "a.flang", "12", "3", "2", "Шаг", "5", "20"]
@@ -260,8 +260,8 @@
   принимает cells: список строки
   возвращает строка
   пример «a long line is named with its length»
-    дано cells равно ["length", "a.flang", "7", "130", "100", "", "", ""]
-    ожидается "a.flang:7: an added line is 130 characters long, the limit is 100"
+    дано cells равно ["length", "a.flang", "7", "130", "120", "", "", ""]
+    ожидается "a.flang:7: an added line is 130 characters long, the limit is 120"
   пример «a deep function is named with its depth»
     дано cells равно ["depth", "a.flang", "12", "3", "2", "Шаг", "5", "20"]
     ожидается "a.flang:12: «Шаг» nests conditionals 3 deep, the limit is 2"
@@ -277,7 +277,7 @@
   принимает cells: список строки, hunks: список «Hunk»
   возвращает признак
   пример «a finding on an added line is new»
-    дано cells равно ["length", "a.flang", "7", "130", "100", "", "", ""]
+    дано cells равно ["length", "a.flang", "7", "130", "120", "", "", ""]
     дано hunks равно [запись «Hunk» с «path» равным "a.flang" и «first» равным 7 и «count» равным 1 и «was» равным ""]
     ожидается да
   пример «an unparsed file is never a finding»
@@ -292,7 +292,7 @@
   принимает rows: список (список строки)
   возвращает строка
   пример «the file is named in the second cell»
-    дано rows равно [["length", "a.flang", "7", "130", "100", "", "", ""]]
+    дано rows равно [["length", "a.flang", "7", "130", "120", "", "", ""]]
     ожидается "a.flang"
   пример «no rows, no file»
     дано rows равно пустой список
@@ -307,8 +307,8 @@
   принимает output: строка
   возвращает список (список строки)
   пример «a row of the linter becomes cells»
-    дано output равно "length\ta.flang\t7\t130\t100\n"
-    ожидается [["length", "a.flang", "7", "130", "100", "", "", ""],
+    дано output равно "length\ta.flang\t7\t130\t120\n"
+    ожидается [["length", "a.flang", "7", "130", "120", "", "", ""],
       ["", "", "", "", "", "", "", ""]]
   отобразить (разделить output по "\n") как row → «Cells» от row
 
@@ -316,10 +316,10 @@
   принимает rows: список (список строки), kind: строка
   возвращает список (список строки)
   пример «only the rows of that kind stay»
-    дано rows равно [["length", "a.flang", "7", "130", "100", "", "", ""],
+    дано rows равно [["length", "a.flang", "7", "130", "120", "", "", ""],
       ["depth", "a.flang", "12", "3", "2", "f", "5", "20"]]
     дано kind равно "length"
-    ожидается [["length", "a.flang", "7", "130", "100", "", "", ""]]
+    ожидается [["length", "a.flang", "7", "130", "120", "", "", ""]]
   пример «an empty line is of no kind»
     дано rows равно [["", "", "", "", "", "", "", ""]]
     дано kind равно "length"
@@ -358,18 +358,18 @@
   принимает fresh: строка, before: строка, kind: строка
   возвращает признак
   пример «one more long line than before: something crossed the limit»
-    дано fresh равно "length\ta.flang\t7\t130\t100\nlength\ta.flang\t9\t121\t100\n"
-    дано before равно "length\tb.flang\t7\t130\t100\n"
+    дано fresh равно "length\ta.flang\t7\t130\t120\nlength\ta.flang\t9\t121\t120\n"
+    дано before равно "length\tb.flang\t7\t130\t120\n"
     дано kind равно "length"
     ожидается да
   пример «a line that was long and got longer crossed nothing»
-    дано fresh равно "length\ta.flang\t7\t267\t100\n"
-    дано before равно "length\tb.flang\t7\t265\t100\n"
+    дано fresh равно "length\ta.flang\t7\t267\t120\n"
+    дано before равно "length\tb.flang\t7\t265\t120\n"
     дано kind равно "length"
     ожидается нет
   пример «a line that got shorter is never a finding»
-    дано fresh равно "length\ta.flang\t7\t169\t100\n"
-    дано before равно "length\tb.flang\t7\t173\t100\n"
+    дано fresh равно "length\ta.flang\t7\t169\t120\n"
+    дано before равно "length\tb.flang\t7\t173\t120\n"
     дано kind равно "length"
     ожидается нет
   пример «a function that got deeper is a finding at the same count»
@@ -393,17 +393,17 @@
   принимает output: строка, hunks: список «Hunk», kind: строка
   возвращает список строки
   пример «only what the change touched is named»
-    дано output равно "length\ta.flang\t7\t130\t100\nlength\ta.flang\t40\t120\t100\n"
+    дано output равно "length\ta.flang\t7\t130\t120\nlength\ta.flang\t40\t125\t120\n"
     дано hunks равно [запись «Hunk» с «path» равным "a.flang" и «first» равным 7 и «count» равным 1 и «was» равным ""]
     дано kind равно "length"
-    ожидается ["a.flang:7: an added line is 130 characters long, the limit is 100"]
+    ожидается ["a.flang:7: an added line is 130 characters long, the limit is 120"]
   пример «hunks of another file do not count»
-    дано output равно "length\ta.flang\t7\t130\t100\n"
+    дано output равно "length\ta.flang\t7\t130\t120\n"
     дано hunks равно [запись «Hunk» с «path» равным "b.flang" и «first» равным 7 и «count» равным 1 и «was» равным ""]
     дано kind равно "length"
     ожидается пустой список
   пример «another kind does not count»
-    дано output равно "length\ta.flang\t7\t130\t100\n"
+    дано output равно "length\ta.flang\t7\t130\t120\n"
     дано hunks равно [запись «Hunk» с «path» равным "a.flang" и «first» равным 7 и «count» равным 1 и «was» равным ""]
     дано kind равно "depth"
     ожидается пустой список
@@ -449,17 +449,17 @@
   принимает fresh: строка, before: строка, hunks: список «Hunk», kind: строка
   возвращает список строки
   пример «what crossed the limit is a bare finding»
-    дано fresh равно "length\ta.flang\t7\t130\t100\n"
+    дано fresh равно "length\ta.flang\t7\t130\t120\n"
     дано before равно ""
     дано hunks равно [запись «Hunk» с «path» равным "a.flang" и «first» равным 7 и «count» равным 1 и «was» равным ""]
     дано kind равно "length"
-    ожидается ["a.flang:7: an added line is 130 characters long, the limit is 100"]
+    ожидается ["a.flang:7: an added line is 130 characters long, the limit is 120"]
   пример «what was already over the limit is marked as debt»
-    дано fresh равно "length\ta.flang\t7\t130\t100\n"
-    дано before равно "length\tb.flang\t7\t128\t100\n"
+    дано fresh равно "length\ta.flang\t7\t130\t120\n"
+    дано before равно "length\tb.flang\t7\t128\t120\n"
     дано hunks равно [запись «Hunk» с «path» равным "a.flang" и «first» равным 7 и «count» равным 1 и «was» равным ""]
     дано kind равно "length"
-    ожидается ["\ta.flang:7: an added line is 130 characters long, the limit is 100"]
+    ожидается ["\ta.flang:7: an added line is 130 characters long, the limit is 120"]
   пусть touched равно («Touched of kind» от fresh и hunks и kind)
   если «Crossed» от fresh и before и kind
     то touched
@@ -469,10 +469,10 @@
   принимает fresh: строка, before: строка, hunks: список «Hunk»
   возвращает список строки
   пример «both kinds are judged in one pass»
-    дано fresh равно "length\ta.flang\t7\t130\t100\n"
+    дано fresh равно "length\ta.flang\t7\t130\t120\n"
     дано before равно ""
     дано hunks равно [запись «Hunk» с «path» равным "a.flang" и «first» равным 7 и «count» равным 1 и «was» равным ""]
-    ожидается ["a.flang:7: an added line is 130 characters long, the limit is 100"]
+    ожидается ["a.flang:7: an added line is 130 characters long, the limit is 120"]
   пусть long равно («Of kind» от fresh и before и hunks и "length")
   пусть deep равно («Of kind» от fresh и before и hunks и "depth")
   «Joined» от long и deep

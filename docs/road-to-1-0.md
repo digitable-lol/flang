@@ -244,7 +244,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 <!-- СНЯТО 2026-11-29 строк flang/proof/checker/checker.c = 17764 (the checkers read expansion blocks and generic statements) --> 17 764 строки;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-11-28 файлов flang/proof/lean/*.lean = 39 (the model reads move blocks by acceptors with theorems) --> 39 файлов,
-<!-- СНЯТО 2026-11-28 строк-в flang/proof/lean/*.lean = 33204 (the model reads move blocks by acceptors with theorems) --> 33 204 строк.
+<!-- СНЯТО 2026-11-29 строк-в flang/proof/lean/*.lean = 33221 (the checkers read expansion blocks and generic claims) --> 33 221 строка.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 

@@ -17,7 +17,7 @@ business domain written as programs, and a check on top of them.
 | [`guard.flang`](fspec/guard.flang) | the catalogue check: reads the snapshot and the specs, runs the compiler, names the troubles | 1378 lines <!-- СНЯТО 2026-10-04 строк fspec/guard.flang = 1378 -->, 145 examples <!-- СНЯТО 2026-10-04 примеров-в fspec/guard.flang = 145 --> |
 | [`snapshot.txt`](fspec/snapshot.txt) | the snapshot: one line per claim — file, function, name, goal | 102 lines <!-- СНЯТО 2026-09-20 строк fspec/snapshot.txt = 102 --> |
 | [`snapshot.flang`](fspec/snapshot.flang) | rewrites the snapshot from the current specs | 123 lines <!-- СНЯТО 2026-10-01 строк fspec/snapshot.flang = 123 --> |
-| [`forgery.flang`](fspec/forgery.flang) | deliberately broken catalogues: on each one the check must find a trouble | 292 lines <!-- СНЯТО 2026-10-04 строк fspec/forgery.flang = 292 --> |
+| [`forgery.flang`](fspec/forgery.flang) | deliberately broken catalogues: on each one the check must find a trouble | 311 lines <!-- СНЯТО 2026-11-28 строк fspec/forgery.flang = 311 (print batch 17) --> |
 | [`clarifications.flang`](fspec/clarifications.flang) | turns a failed proof into a question for the author of the requirement | 407 lines <!-- СНЯТО 2026-10-01 строк fspec/clarifications.flang = 407 --> |
 | [`experience/`](fspec/experience) | a coarse requirement and two answers to it — material for `clarifications.flang` | 3 files <!-- СНЯТО 2026-09-08 файлов fspec/experience/*.flang = 3 --> |
 | [`experiments/`](fspec/experiments) | programs that show what `flang check` sees and what it does not | 22 files <!-- СНЯТО 2026-09-08 файлов fspec/experiments/*.flang = 22 --> |

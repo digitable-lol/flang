@@ -32,10 +32,10 @@ docs/tasks/     the open and closed work of the tree, one file per task
 Inside `flang/`: [`flang/self/`](../flang/self) is the compiler, 69 files of flang —
 <!-- СНЯТО 2026-11-17 файлов flang/self/*.flang = 69 (the libc-free C generator flang/self/c-without-libc.flang and its probe) -->
 lexer, parser, types, totality, proof kernel and one printer per target.
-[`flang/stdlib/`](../flang/stdlib) is the standard library — **66 modules, 2259 functions and 4223
+[`flang/stdlib/`](../flang/stdlib) is the standard library — **66 modules, 2259 functions and 4266
 examples** that run on every check:
 <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) -->
-<!-- СНЯТО 2026-11-16 примеров-в flang/stdlib/*.flang = 4223 (the parsing module) -->
+<!-- СНЯТО 2026-11-28 примеров-в flang/stdlib/*.flang = 4266 (print batch 17) -->
 lists, strings, numbers, sets, maps, JSON, UTF-8, dates, two database drivers (`postgres`,
 `sqlite`), networking (`http`, `tls`, `redis`), a cryptography set written in flang (`aes`,
 `x25519`, `sha256`, `hmac`, `x509`, `rsa`, `ecdsa`) and a regular-expression engine.
@@ -56,9 +56,9 @@ Two of the example sets are full-size projects —
 nothing but flang between the request bytes and the response bytes, and
 [`docs/examples/library-api`](examples/library-api/README.md), the domain half of a library
 service; the 420 more programs in the other sets are single files, the LeetCode set among them:
-82 solutions carrying 1010 examples.
+82 solutions carrying 1012 examples.
 <!-- СНЯТО 2026-09-08 файлов docs/examples/leetcode/*.flang = 82 -->
-<!-- СНЯТО 2026-11-10 примеров-в docs/examples/leetcode/*.flang = 1010 -->
+<!-- СНЯТО 2026-11-28 примеров-в docs/examples/leetcode/*.flang = 1012 (print batch 17) -->
 
 **The bootstrap point.** `bootstrap/` holds the compiler already printed to C99, which is why
 `make` alone gives a working `flang`. That binary prints the compiler's sources again, and the

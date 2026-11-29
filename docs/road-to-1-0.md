@@ -237,7 +237,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Доказанных путей осталось 31.
 
 **Размеры.** Ядро решений — `flang/self/proof-kernel.flang`,
-<!-- СНЯТО 2026-11-22 строк flang/self/proof-kernel.flang = 10078 (an existence is not decided by computing it, typing hole 47) --> 10 078 строк.
+<!-- СНЯТО 2026-11-28 строк flang/self/proof-kernel.flang = 10140 (print batch 17) --> 10 140 строк.
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-11-26 строк flang/proof/tables/inference-rules.tsv = 171 (counter measure descent, ADR-0257) --> 171 строка
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
@@ -442,7 +442,7 @@ SHA-256. Номер версии формата — первая строка ш
 ([ADR-0214](adr/0214-a-package-is-a-link-with-a-hash-and-there-is-no-registry.md)).
 Профили в `.flangrc` выбирают модули библиотеки
 ([ADR-0054](adr/0054-a-profile-in-the-settings-file-selects-library-modules.md)).
-Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-11-24 строк-в flang/stdlib/*.flang = 65074 (print batch 15) --> 65 074 строк.
+Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-11-28 строк-в flang/stdlib/*.flang = 65552 (print batch 17) --> 65 552 строк.
 
 `link-import:check` собирает программу с импортом по ссылке на чистом HOME. Первая сборка
 скачивает модуль и его соседа и пишет замок. Вторая, без сети и без исходников, даёт тот

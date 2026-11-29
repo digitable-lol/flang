@@ -17,7 +17,7 @@
 | [`guard.flang`](fspec/guard.flang) | проверка каталога: читает слепок и спеки, запускает компилятор, называет беды | 1378 строк <!-- СНЯТО 2026-10-04 строк fspec/guard.flang = 1378 -->, 145 примеров <!-- СНЯТО 2026-10-04 примеров-в fspec/guard.flang = 145 --> |
 | [`snapshot.txt`](fspec/snapshot.txt) | слепок: строка на утверждение — файл, функция, имя, цель | 102 строки <!-- СНЯТО 2026-09-20 строк fspec/snapshot.txt = 102 --> |
 | [`snapshot.flang`](fspec/snapshot.flang) | переписывает слепок по нынешним спекам | 123 строки <!-- СНЯТО 2026-10-01 строк fspec/snapshot.flang = 123 --> |
-| [`forgery.flang`](fspec/forgery.flang) | нарочно испорченные каталоги: на каждом проверка обязана найти беду | 292 строки <!-- СНЯТО 2026-10-04 строк fspec/forgery.flang = 292 --> |
+| [`forgery.flang`](fspec/forgery.flang) | нарочно испорченные каталоги: на каждом проверка обязана найти беду | 311 строк <!-- СНЯТО 2026-11-28 строк fspec/forgery.flang = 311 (print batch 17) --> |
 | [`clarifications.flang`](fspec/clarifications.flang) | из неудачи доказательства делает вопрос к автору требования | 407 строк <!-- СНЯТО 2026-10-01 строк fspec/clarifications.flang = 407 --> |
 | [`experience/`](fspec/experience) | грубое требование и два ответа на него — материал для `clarifications.flang` | 3 файла <!-- СНЯТО 2026-09-08 файлов fspec/experience/*.flang = 3 --> |
 | [`experiments/`](fspec/experiments) | программы, показывающие, что видит и чего не видит `flang check` | 22 файла <!-- СНЯТО 2026-09-08 файлов fspec/experiments/*.flang = 22 --> |

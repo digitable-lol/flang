@@ -14,7 +14,7 @@
 ```
 bootstrap/      компилятор, напечатанный в C99, и его Makefile: «make -C bootstrap» собирает двоичный
 flang/          язык: self/ (компилятор), core/, stdlib/, experimental/ (опытные модули), proof/, concurrency/, ct/, foreign/ (чтение C, Python и формул), translation/, sugar/, services/, messages/ (каталог сообщений), src/emit/ (рантаймы целей), scripts/, test/, bin/ (flangtutor) — только код; его контракты лежат в docs/flang/
-docs/examples/  435 программ на flang в 37 наборах: leetcode, rosetta, crypto, db, io, wal, web, library-api и другие
+docs/examples/  437 программ на flang в 37 наборах: leetcode, rosetta, crypto, db, io, wal, web, library-api и другие
 docs/editors/   языковой сервер, подсветка для Vim и VS Code, заявка в github-linguist
 packaging/      формула Homebrew, плагин asdf, страница flang.1, проверки установки
 scripts/        проверки дерева, перепечатка точки раскрутки, релизный архив, журнал изменений
@@ -31,7 +31,7 @@ docs/tasks/     открытая и закрытая работа дерева, 
 Внутри `flang/`: [`flang/self/`](../flang/self) — компилятор, 69 файлов на flang —
 <!-- СНЯТО 2026-11-17 файлов flang/self/*.flang = 69 (the libc-free C generator flang/self/c-without-libc.flang and its probe) -->
 лексер, разбор, типы, завершаемость, ядро доказательств и по печати на каждую цель.
-[`flang/stdlib/`](../flang/stdlib) — стандартная библиотека: **66 модулей, 2259 функций и 4266
+[`flang/stdlib/`](../flang/stdlib) — стандартная библиотека: **66 модулей, 2284 функций и 4266
 примера**, которые прогоняются при каждой проверке:
 <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) -->
 <!-- СНЯТО 2026-11-28 примеров-в flang/stdlib/*.flang = 4266 (print batch 17) -->
@@ -53,7 +53,7 @@ docs/tasks/     открытая и закрытая работа дерева, 
 [`docs/examples/web/shortener`](examples/web/shortener/README.md), сокращатель ссылок, где между
 байтами запроса и байтами ответа нет ничего, кроме flang, и
 [`docs/examples/library-api`](examples/library-api/README.md), предметная половина библиотечной
-службы; ещё 420 программ в остальных наборах — отдельные файлы, среди них набор LeetCode: 82
+службы; ещё 422 программ в остальных наборах — отдельные файлы, среди них набор LeetCode: 82
 решения с 1012 примерами.
 <!-- СНЯТО 2026-09-08 файлов docs/examples/leetcode/*.flang = 82 -->
 <!-- СНЯТО 2026-11-28 примеров-в docs/examples/leetcode/*.flang = 1012 (print batch 17) -->

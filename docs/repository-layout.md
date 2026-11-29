@@ -15,7 +15,7 @@ against the tree on every push.
 ```
 bootstrap/      the compiler printed to C99 and its Makefile: «make -C bootstrap» builds the binary
 flang/          the language: self/ (the compiler), core/, stdlib/, experimental/ (experimental modules), proof/, concurrency/, ct/, foreign/ (reading C, Python and formulas), translation/, sugar/, services/, messages/ (the message catalogue), src/emit/ (target runtimes), scripts/, test/, bin/ (flangtutor) — code only; its contracts are in docs/flang/
-docs/examples/  435 flang programs in 37 sets: leetcode, rosetta, crypto, db, io, wal, web, library-api and others
+docs/examples/  437 flang programs in 37 sets: leetcode, rosetta, crypto, db, io, wal, web, library-api and others
 docs/editors/   the language server, syntax for Vim and VS Code, a github-linguist submission
 packaging/      the Homebrew formula, the asdf plugin, the flang.1 man page, install checks
 scripts/        guards of the tree, the reprint of the bootstrap point, the release archive, the changelog
@@ -32,7 +32,7 @@ docs/tasks/     the open and closed work of the tree, one file per task
 Inside `flang/`: [`flang/self/`](../flang/self) is the compiler, 69 files of flang —
 <!-- СНЯТО 2026-11-17 файлов flang/self/*.flang = 69 (the libc-free C generator flang/self/c-without-libc.flang and its probe) -->
 lexer, parser, types, totality, proof kernel and one printer per target.
-[`flang/stdlib/`](../flang/stdlib) is the standard library — **66 modules, 2259 functions and 4266
+[`flang/stdlib/`](../flang/stdlib) is the standard library — **66 modules, 2284 functions and 4266
 examples** that run on every check:
 <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) -->
 <!-- СНЯТО 2026-11-28 примеров-в flang/stdlib/*.flang = 4266 (print batch 17) -->
@@ -55,7 +55,7 @@ Two of the example sets are full-size projects —
 [`docs/examples/web/shortener`](examples/web/shortener/README.md), a link shortener with
 nothing but flang between the request bytes and the response bytes, and
 [`docs/examples/library-api`](examples/library-api/README.md), the domain half of a library
-service; the 420 more programs in the other sets are single files, the LeetCode set among them:
+service; the 422 more programs in the other sets are single files, the LeetCode set among them:
 82 solutions carrying 1012 examples.
 <!-- СНЯТО 2026-09-08 файлов docs/examples/leetcode/*.flang = 82 -->
 <!-- СНЯТО 2026-11-28 примеров-в docs/examples/leetcode/*.flang = 1012 (print batch 17) -->

@@ -673,8 +673,6 @@ with `FLANG_OVERFLOW`; the high bits are not dropped.
 ```text insert output: check docs/examples/reference/en/machine-words.flang
 $ flang check docs/examples/reference/en/machine-words.flang
 модуль «Machine words»: функций 7, из них с доказанным завершением 7; типов 0
-предупреждений 1: встроенная операция в тотальной функции может отказать при работе; код возврата они не меняют, с «--proof --strict» это ошибки
-FLANG_NOT_TOTAL в файле docs/examples/reference/en/machine-words.flang, строка 28, столбец 3: функция «Total packet length» объявлена тотальной, а встроенная операция «перевод в слово» может отказать при работе: число может не поместиться в слово; добавьте «требует» с условием на аргументы или проверку перед вызовом; пока это предупреждение, станет ошибкой в 0.9.0
 docs/examples/reference/en/machine-words.flang: проверено — доказано 1, проверено только на тестах 1, не доказано 0 (постусловий и утверждений 2); замечаний нет
 ```
 

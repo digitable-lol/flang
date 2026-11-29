@@ -124,7 +124,7 @@ total-head-of-empty-list.flang	proof-strict	1	функция «Первое чи
 total-tail-of-empty-list.flang	check	1	функция «Числа без первого» объявлена тотальной, а встроенная операция «хвост» может отказать
 total-tail-of-empty-list.flang	proof-strict	1	функция «Числа без первого» объявлена тотальной, а встроенная операция «хвост» может отказать
 total-head-under-a-check.flang	check	0	замечаний нет
-nontotal-head-of-empty-list.flang	check	0	замечаний нет
+head-of-empty-list-without-the-total-mark.flang	check	0	замечаний нет
 total-word-division-by-zero.flang	check	1	функция «Частное слов» объявлена тотальной, а встроенная операция «делить на» может отказать
 total-word-division-by-zero.flang	proof-strict	1	функция «Частное слов» объявлена тотальной, а встроенная операция «делить на» может отказать
 total-word-remainder-by-zero.flang	check	1	функция «Остаток слов» объявлена тотальной, а встроенная операция «остаток от» может отказать

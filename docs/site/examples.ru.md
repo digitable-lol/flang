@@ -1,12 +1,12 @@
 # Каталог примеров
 
 Какие готовые программы на flang есть и как их запустить? Все они лежат в
-каталоге `docs/examples/` репозитория: <!-- СНЯТО 2026-11-16 файлов docs/examples/*.flang = 435 --> 435 файлов `.flang`.
+каталоге `docs/examples/` репозитория: <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 437 (print batch 17) --> 437 файлов `.flang`.
 Чтобы запускать их у себя, склонируйте репозиторий и поставьте `flang`
 ([Установка](install.html)).
 
 Число файлов считает команда
-`git -c core.quotepath=false ls-files docs/examples | grep -c '\.flang$'` → <!-- СНЯТО 2026-11-16 файлов docs/examples/*.flang = 435 --> 435.
+`git -c core.quotepath=false ls-files docs/examples | grep -c '\.flang$'` → <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 437 (print batch 17) --> 437.
 
 ## Как запускать
 

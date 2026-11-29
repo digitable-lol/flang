@@ -68,7 +68,7 @@ FLANG_NOT_TOTAL. Контрольные пробы с проверкой в ве
    без «требует» лежат в отказных программах `narrowing.flang` и `division-without-requirement.flang`.
 5. Пробы `flang/proof/probes/typing-holes/programs/total-*.flang` ждут от `check` код 1 и
    FLANG_NOT_TOTAL; контроли с проверкой в ветви и с «требует» — код 0;
-   `nontotal-head-of-empty-list.flang` — та же «голова» без пометки «тотальная» — код 0.
+   `head-of-empty-list-without-the-total-mark.flang` — та же «голова» без пометки «тотальная» — код 0.
 6. Найдено заодно и записано открытой строкой 53 в `flang/proof/tables/typing-holes.tsv`: свой
    вариант с именем варианта «Исход числа» молча отнимает у программы «к числу или беда». В дереве
    обойдено переименованием вариантов в `flang/ct/russian/sentence.flang` и в модуле `Parsing`.

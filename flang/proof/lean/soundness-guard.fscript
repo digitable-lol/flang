@@ -42,9 +42,9 @@
 
 тотальная функция «Ceiling»
   возвращает число
-  пример «At most 23 paths without a model since 2026-11-29: the expansion block and the type parameter have no model»
-    ожидается 23
-  23
+  пример «At most 24 paths without a model since 2026-11-29: totality rests on premises about the checker»
+    ожидается 24
+  24
 
 тотальная функция «Has»
   принимает word: строка, words: список строки

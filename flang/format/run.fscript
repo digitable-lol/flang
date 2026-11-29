@@ -1,0 +1,1014 @@
+модуль «Format run»
+  использует «Format» из "format.flang"
+
+объект «Job»
+  root: строка
+  path: строка
+  mode: строка
+  limit: строка
+  out: строка
+  folder: строка
+  source: строка
+  level: число
+  kept: список строки
+  again: признак
+  first: строка
+  history: строка
+  width: число
+
+объект «Pass»
+  stage: строка
+  text: строка
+  chunks: список «Chunk»
+  pieces: список строки
+  done: список строки
+  asked: список строки
+  declared: список строки
+  kept: список строки
+
+объект «Batching»
+  pass: «Pass»
+  left: список «Chunk»
+  budget: число
+
+тип «Work»
+  вариант «Asking arguments»
+  вариант «Setting up» содержит arguments: список строки
+  вариант «Reading source» содержит job: «Job»
+  вариант «Writing stage» содержит job: «Job», pass: «Pass»
+  вариант «Lexing» содержит job: «Job», pass: «Pass»
+  вариант «Listing» содержит job: «Job», pass: «Pass»
+  вариант «Stepping» содержит job: «Job», pass: «Pass»
+  вариант «Writing names» содержит job: «Job», pass: «Pass»
+  вариант «Probing» содержит job: «Job», pass: «Pass»
+  вариант «Listing probes» содержит job: «Job», pass: «Pass»
+  вариант «Writing final» содержит job: «Job», body: строка
+  вариант «Comparing» содержит job: «Job», body: строка
+  вариант «Saving» содержит job: «Job», body: строка
+  вариант «Cleaning» содержит outcome: строка
+
+тотальная функция «Surfaces»
+  возвращает список строки
+  пример «The four surfaces a file can be read in»
+    ожидается ["ru", "en", "eo", "zh"]
+  ["ru", "en", "eo", "zh"]
+
+тотальная функция «Shell»
+  принимает script: строка, arguments: список строки
+  возвращает «Поручение»
+  пример «A script with two arguments»
+    дано script равно "echo \"$1\""
+    дано arguments равно ["а"]
+    ожидается вариант «Запустить процесс» с программа равным "sh" и аргументы равным ["-c", "echo \"$1\"", "sh", "а"]
+  вариант «Запустить процесс» с программа равным "sh" и аргументы равным (приписать "-c" к (приписать script к
+      (приписать "sh" к arguments)))
+
+тотальная функция «Outcome»
+  принимает status: строка, path: строка, detail: строка
+  возвращает строка
+  пример «Three parts of a result line»
+    дано status равно "refused"
+    дано path равно "docs/a.flang"
+    дано detail равно "the file does not parse"
+    ожидается "refused | docs/a.flang | the file does not parse"
+  соединить [status, path, detail] по " | "
+
+тотальная функция «Plain»
+  принимает message: строка
+  возвращает строка
+  пример «Quotes, bars and line ends are taken out of a message»
+    дано message равно "a \"b\" | c\nd"
+    ожидается "a 'b' / c d"
+  пусть quoted равно соединить (разделить message по "\"") по "'"
+  пусть barred равно соединить (разделить quoted по "|") по "/"
+  пусть slashed равно соединить (разделить barred по "\\") по "/"
+  соединить (разделить slashed по "\n") по " "
+
+тотальная функция «Clean script»
+  возвращает строка
+  """
+  if [ "$2" = refused ] && [ "$3" != "-" ] && [ -f "$1/stages/stage$5" ]; then
+    kept="$3/.refused/$4"
+    mkdir -p "$kept.why" && cp "$1/stages/stage$5" "$kept"
+    for part in old.answer new.answer old.record.plain new.record.plain; do
+      [ -f "$1/$part" ] && cp "$1/$part" "$kept.why/$part"
+    done
+  fi
+  rm -rf "$1"
+  """
+
+тотальная функция «Refuse»
+  принимает job: «Job», reason: строка
+  возвращает «Продолжение»
+  «Clean up» от job и "refused" и (соединить («Plain» от reason) с job.history)
+
+тотальная функция «Whole path»
+  принимает job: «Job»
+  возвращает строка
+  соединить [job.root, "/", job.path] по ""
+
+тотальная функция «Ending of»
+  принимает path: строка
+  возвращает строка
+  пример «The ending of a script»
+    дано path равно "flang/format/run.fscript"
+    ожидается ".fscript"
+  пример «A path without an ending»
+    дано path равно "flang/format/run"
+    ожидается ".flang"
+  пусть final равно свёртка (разделить path по ".") начиная с "" как seen и part → part
+  если path содержит "." то соединить "." с final иначе ".flang"
+
+тотальная функция «Listing path»
+  принимает job: «Job»
+  возвращает строка
+  соединить job.folder с "/stages/tokens.json"
+
+тотальная функция «Read listing»
+  принимает job: «Job»
+  возвращает «Поручение»
+  вариант «Прочитать файл» с путь равным («Listing path» от job)
+
+объект «Probing»
+  held: «Token»
+  free: список строки
+
+тотальная функция «Probe on»
+  принимает probing: «Probing», after: «Token»
+  возвращает «Probing»
+  пусть token равно probing.held
+  пусть lone равно (token.kind равен "name") и притом (token.column равен 1) и притом (after.kind равен "newline")
+  (запись «Probing» с held равным after и
+    free равным (если lone то добавить token.value к probing.free иначе probing.free))
+
+тотальная функция «Free names»
+  принимает listing: строка
+  возвращает список строки
+  пусть start равно запись «Probing» с held равным («No token») и free равным []
+  (свёртка («Tokens of» от listing) начиная с start как probing и token → «Probe on» от probing и token).free
+
+тотальная функция «Kept names»
+  принимает asked: список строки, listings: список строки
+  возвращает список строки
+  пусть filled равно отфильтровать listings где listing → listing не равен ""
+  пусть free равно отобразить filled как listing → «Free names» от listing
+  отфильтровать asked где name → (длина (отфильтровать free где names → не (names содержит name))) больше 0
+
+тотальная функция «Probe script»
+  возвращает строка
+  """
+  for surface in ru en eo zh; do
+    { printf '// surface: %s\n' "$surface"; cat "$2/names"; } > "$2/stages/probe-$surface.flang"
+    "$1/bootstrap/flang" tokens --json "$2/stages/probe-$surface.flang"
+    echo
+  done > "$2/stages/tokens.json"
+  """
+
+тотальная функция «Setting script»
+  возвращает строка
+  """
+  cd ../.. && pwd || exit 1
+  folder=$(mktemp -d "${FLANG_TMP:-${TMPDIR:-/tmp}}/flang-format-XXXXXX") && mkdir "$folder/stages" && echo "$folder"
+  """
+
+тотальная функция «Start»
+  возвращает «Work»
+  вариант «Asking arguments»
+
+тотальная функция «Spelling»
+  принимает level: число
+  возвращает строка
+  пример «Every shorter spelling was taken»
+    дано level равно 3
+    ожидается "names, fields and empty lists"
+  пример «The empty list kept its words»
+    дано level равно 2
+    ожидается "names and fields"
+  пример «Field names kept their guillemets too»
+    дано level равно 1
+    ожидается "names"
+  пример «Only the layout was changed»
+    дано level равно 0
+    ожидается "layout only"
+  пусть names равно ["layout only", "names", "names and fields", "names, fields and empty lists"]
+  «Leading part» от (свёртка names начиная с names как left и name → если (длина names) минус (длина left) меньше level
+    то «Following parts» от left иначе left)
+
+тотальная функция «Save script»
+  возвращает строка
+  """
+  if [ "$1" = write ]; then
+    cp "$2" "$3/$4"
+  elif [ "$5" != "-" ]; then
+    mkdir -p "$(dirname "$5/$4")" && cp "$2" "$5/$4"
+  fi
+  """
+
+тотальная функция «Output of»
+  принимает answer: «Отклик»
+  возвращает строка
+  разбор answer
+    случай вариант «Процесс завершён» с код как code и вывод как output и ошибки как errors
+      то output
+    случай вариант «Прочитано» с содержимое как content
+      то content
+    случай любое
+      то ""
+
+тотальная функция «After arguments»
+  принимает answer: «Отклик»
+  возвращает «Продолжение»
+  пусть setting равно («Setting script»)
+  разбор answer
+    случай вариант «Доводы» с доводы как arguments
+      то (вариант «Сделать» с поручение равным («Shell» от setting и []) и
+        потом равным (вариант «Setting up» с arguments равным arguments))
+    случай любое
+      то вариант «Сделать» с поручение равным (вариант «Прочитать доводы») и потом равным (вариант «Asking arguments»)
+
+тотальная функция «Stage path»
+  принимает job: «Job»
+  возвращает строка
+  соединить [job.folder, "/stages/stage", («Ending of» от job.path)] по ""
+
+тотальная функция «Lex order»
+  принимает job: «Job», path: строка
+  возвращает «Поручение»
+  «Shell» от "\"$1/bootstrap/flang\" tokens --json \"$2\" > \"$3\"" и [job.root, path, («Listing path» от job)]
+
+тотальная функция «Clean up»
+  принимает job: «Job», status: строка, detail: строка
+  возвращает «Продолжение»
+  пусть order равно «Shell» от («Clean script») и [job.folder, status, job.out, job.path, («Ending of» от job.path)]
+  (вариант «Сделать» с поручение равным order и
+    потом равным (вариант «Cleaning» с outcome равным («Outcome» от status и job.path и detail)))
+
+тотальная функция «Width of»
+  принимает parts: список строки
+  возвращает число
+  пример «The width given after the limit and the folder for copies»
+    дано parts равно ["600", "-", "60"]
+    ожидается 60
+  пример «No width given: the limit of the commit hooks»
+    дано parts равно ["600", "-"]
+    ожидается 120
+  пусть given равно «Count of» от («Leading part» от («Following parts» от («Following parts» от parts)))
+  если given больше 0 то given иначе «Width limit»
+
+тотальная функция «Job of»
+  принимает arguments: список строки, lines: список строки
+  возвращает «Job»
+  пусть mode равно «Leading part» от arguments
+  пусть afterMode равно «Following parts» от arguments
+  пусть afterPath равно «Following parts» от afterMode
+  (запись «Job» с root равным («Leading part» от lines) и path равным («Leading part» от afterMode) и
+    mode равным mode и limit равным («Leading part» от afterPath) и
+    out равным («Leading part» от («Following parts» от afterPath)) и
+    folder равным («Leading part» от («Following parts» от lines)) и source равным "" и level равным 3 и
+    kept равным [] и again равным нет и first равным "" и history равным "" и width равным («Width of» от afterPath))
+
+тотальная функция «Job with source»
+  принимает job: «Job», source: строка
+  возвращает «Job»
+  (запись «Job» с root равным job.root и path равным job.path и mode равным job.mode и limit равным job.limit и
+    out равным job.out и folder равным job.folder и source равным source и level равным job.level и
+    kept равным job.kept и again равным job.again и first равным job.first и history равным job.history и
+    width равным job.width)
+
+тотальная функция «Job with spelling»
+  принимает job: «Job», kept: список строки, level: число, history: строка
+  возвращает «Job»
+  (запись «Job» с root равным job.root и path равным job.path и mode равным job.mode и limit равным job.limit и
+    out равным job.out и folder равным job.folder и source равным job.source и level равным level и
+    kept равным kept и again равным нет и first равным "" и history равным history и width равным job.width)
+
+тотальная функция «Job again»
+  принимает job: «Job», first: строка
+  возвращает «Job»
+  (запись «Job» с root равным job.root и path равным job.path и mode равным job.mode и limit равным job.limit и
+    out равным job.out и folder равным job.folder и source равным job.source и level равным job.level и
+    kept равным job.kept и again равным да и first равным first и history равным job.history и width равным job.width)
+
+тотальная функция «Fresh pass»
+  принимает stage: строка, text: строка, chunks: список «Chunk», pieces: список строки, kept: список строки
+  возвращает «Pass»
+  (запись «Pass» с stage равным stage и text равным text и chunks равным chunks и pieces равным pieces и
+    done равным [] и asked равным [] и declared равным [] и kept равным kept)
+
+тотальная функция «Counts»
+  принимает job: «Job», body: строка
+  возвращает строка
+  пусть limit равно job.width
+  соединить [(«Spelling» от job.level), ", characters ", (к строке (длина job.source)), " → ", (к строке (длина body)),
+    ", rows over ", (к строке limit), ": ", (к строке («Wide rows» от job.source и limit)), " → ",
+    (к строке («Wide rows» от body и limit)), job.history] по ""
+
+тотальная функция «Tick»
+  принимает job: «Job», pass: «Pass»
+  возвращает «Продолжение»
+  (вариант «Сделать» с поручение равным (вариант «Текущее время») и
+    потом равным (вариант «Stepping» с job равным job и pass равным pass))
+
+тотальная функция «Begin pass»
+  принимает job: «Job», stage: строка, text: строка, kept: список строки
+  возвращает «Продолжение»
+  пусть pass равно «Fresh pass» от stage и text и [] и [] и kept
+  (вариант «Сделать» с поручение равным (вариант «Записать файл» с путь равным («Stage path» от job) и
+    содержимое равным text) и потом равным (вариант «Writing stage» с job равным job и pass равным pass))
+
+тотальная функция «Begin spelling»
+  принимает job: «Job»
+  возвращает «Продолжение»
+  «Begin pass» от job и "spell" и job.source и job.kept
+
+тотальная функция «After listing»
+  принимает job: «Job», pass: «Pass», listing: строка
+  возвращает «Продолжение»
+  пусть pieces равно «Token pieces» от listing
+  пусть ready равно «Fresh pass» от pass.stage и pass.text и («Filled chunks» от pass.text и pieces) и [] и pass.kept
+  пусть lexed равно не (пусто pieces)
+  если lexed
+    то «Tick» от job и ready
+    иначе «Refuse» от job и (если job.again или (pass.stage не равен "gather") то "the formatted text does not lex"
+      иначе "the file does not lex (flang tokens)")
+
+тотальная функция «Pass on»
+  принимает pass: «Pass», empty: «Chunk», level: число, width: число
+  возвращает «Pass»
+  пусть chunk равно empty
+  пусть gathering равно pass.stage равен "gather"
+  пусть catch равно если gathering то «Read tokens» от («Chunk tokens» от chunk) иначе «Read tokens» от []
+  пусть output равно если gathering то "" иначе «Chunk done» от pass.stage и chunk и pass.kept и level и width
+  (запись «Pass» с stage равным pass.stage и text равным pass.text и chunks равным pass.chunks и
+    pieces равным pass.pieces и
+    done равным (если gathering то pass.done иначе добавить output к pass.done) и
+    asked равным («With new names» от pass.asked и («Asked of» от catch)) и
+    declared равным («With new names» от pass.declared и catch.declared) и kept равным pass.kept)
+
+тотальная функция «Piece budget»
+  возвращает число
+  пример «Tokens worked through in one step of the plan, at least; a large file takes an eighth of what is left»
+    ожидается 3000
+  3000
+
+тотальная функция «Batch on»
+  принимает batching: «Batching», chunk: «Chunk», level: число, width: число
+  возвращает «Batching»
+  пусть pieces равно длина chunk.pieces
+  если batching.budget больше 0
+    то (запись «Batching» с pass равным («Pass on» от batching.pass и chunk и level и width) и
+      left равным batching.left и budget равным (batching.budget минус pieces минус 1))
+    иначе запись «Batching» с pass равным batching.pass и left равным (добавить chunk к batching.left) и budget равным 0
+
+тотальная функция «Stepped»
+  принимает job: «Job», pass: «Pass»
+  возвращает «Продолжение»
+  пусть total равно свёртка pass.chunks начиная с 0 как counted и chunk → counted плюс (длина chunk.pieces)
+  пусть eighth равно total делить на 8
+  пусть budget равно если eighth больше («Piece budget») то eighth иначе «Piece budget»
+  пусть start равно запись «Batching» с pass равным pass и left равным [] и budget равным budget
+  пусть level равно job.level
+  пусть width равно job.width
+  пусть batched равно свёртка pass.chunks начиная с start как step и chunk → «Batch on» от step и chunk и level и width
+  пусть moved равно batched.pass
+  пусть left равно (запись «Pass» с stage равным moved.stage и text равным moved.text и chunks равным batched.left и
+    pieces равным moved.pieces и done равным moved.done и asked равным moved.asked и declared равным moved.declared и
+    kept равным moved.kept)
+  если пусто batched.left то «Pass finished» от job и left иначе «Tick» от job и left
+
+тотальная функция «Spelled»
+  принимает job: «Job», pass: «Pass», kept: список строки
+  возвращает «Продолжение»
+  пусть all равно «With new names» от kept и pass.declared
+  если job.again
+    то «Begin pass» от job и "spell" и pass.text и all
+    иначе «Begin spelling» от («Job with spelling» от job и all и job.level и job.history)
+
+тотальная функция «Gathered»
+  принимает job: «Job», pass: «Pass»
+  возвращает «Продолжение»
+  пусть writing равно (вариант «Записать файл» с путь равным (соединить job.folder с "/names") и
+    содержимое равным (соединить [(соединить pass.asked по "\n"), "\n"] по ""))
+  если пусто pass.asked
+    то «Spelled» от job и pass и []
+    иначе (вариант «Сделать» с поручение равным writing и
+      потом равным (вариант «Writing names» с job равным job и pass равным pass))
+
+тотальная функция «Wrapped up»
+  принимает job: «Job», body: строка
+  возвращает «Продолжение»
+  пусть writing равно вариант «Записать файл» с путь равным («Stage path» от job) и содержимое равным body
+  если job.again
+    то (если body равен job.first
+      то (вариант «Сделать» с поручение равным writing и
+        потом равным (вариант «Writing final» с job равным job и body равным body))
+      иначе «Refuse» от job и "formatting the formatted text changes it again")
+    иначе (если body равен job.source
+      то «Clean up» от job и "unchanged" и («Counts» от job и body)
+      иначе «Begin pass» от («Job again» от job и body) и "gather" и body и [])
+
+тотальная функция «Next stage»
+  принимает stage: строка
+  возвращает строка
+  пример «Spelling is followed by the layout»
+    дано stage равно "spell"
+    ожидается "line"
+  пример «The layout is followed by wrapping»
+    дано stage равно "line"
+    ожидается "wrap"
+  если stage равен "spell" то "line" иначе "wrap"
+
+тотальная функция «Pass finished»
+  принимает job: «Job», pass: «Pass»
+  возвращает «Продолжение»
+  пусть joined равно «Pass joined» от pass.stage и pass.done
+  пусть gathering равно pass.stage равен "gather"
+  пусть wrapping равно pass.stage равен "wrap"
+  если gathering
+    то «Gathered» от job и pass
+    иначе (если wrapping
+      то «Wrapped up» от job и joined
+      иначе «Begin pass» от job и («Next stage» от pass.stage) и joined и pass.kept)
+
+тотальная функция «Same program script»
+  возвращает строка
+  """
+  root=$1 file=$2 folder=$3 formatted=$4 seconds=$5
+  compiler="$root/bootstrap/flang" memory="--memory-limit 24G"
+  shadow="$folder/tree"
+  from=$root into=$shadow rest=$file
+  rm -rf "$shadow" "$folder"/old.* "$folder"/new.*
+  mkdir -p "$into" || { echo "refused: no working directory $into"; exit 0; }
+  while :; do
+    case $rest in
+      */*) part=${rest%%/*}; rest=${rest#*/} ;;
+      *) part=$rest; rest= ;;
+    esac
+    for entry in "$from"/* "$from"/.[!.]*; do
+      name=${entry##*/}
+      if [ -e "$entry" ] && [ "$name" != "$part" ] && [ "$name" != ".git" ] && [ ! -e "$into/$name" ]; then
+        ln -sn "$entry" "$into/$name"
+      fi
+    done
+    [ -n "$rest" ] || break
+    from=$from/$part into=$into/$part
+    mkdir "$into" || { echo "refused: no working directory $into"; exit 0; }
+  done
+  cp "$formatted" "$into/$part"
+  rm -f "$shadow/bootstrap" && mkdir "$shadow/bootstrap" || { echo "refused: no working directory"; exit 0; }
+  for entry in "$root/bootstrap"/*; do
+    [ "${entry##*/}" = flang ] || ln -sn "$entry" "$shadow/bootstrap/${entry##*/}"
+  done
+  ln "$compiler" "$shadow/bootstrap/flang" 2>/dev/null || cp "$compiler" "$shadow/bootstrap/flang"
+  moved() {
+    awk -v a="$shadow" -v b="$root" '{
+      while ((i = index($0, a)) > 0) $0 = substr($0, 1, i - 1) b substr($0, i + length(a))
+      print
+    }'
+  }
+  tree_of() {
+    ( cd "$1" && timeout -k 5 "$seconds" "$1/bootstrap/flang" ast "$file" $memory > "$folder/$2.tree.raw" 2>/dev/null
+      echo $? > "$folder/$2.tree.code"
+      sed -E 's/,?"span":[{]"line":[0-9]+,"column":[0-9]+[}]//g; s/,?"quoted":(true|false)//g' "$folder/$2.tree.raw" |
+        moved > "$folder/$2.tree" )
+  }
+  answer_of() {
+    ( cd "$1" && record="$folder/$2.record" raw="$folder/$2.answer.raw" errors="$folder/$2.errors.raw" &&
+      tool="$1/bootstrap/flang" &&
+      timeout -k 5 "$seconds" "$tool" check --proof "$file" --record "$record" $memory > "$raw" 2> "$errors"
+      echo $? > "$folder/$2.answer.code"
+      { cat "$folder/$2.answer.raw"; grep -v '^шагов ' "$folder/$2.errors.raw"; } | moved |
+        sed -E 's/строка [0-9]+/строка N/g; s/строки [0-9]+/строки N/g; s/строке [0-9]+/строке N/g' |
+        sed -E 's/столбец [0-9]+/столбец N/g; s/столбце [0-9]+/столбце N/g; s/line [0-9]+/line N/g' |
+        sed -E 's/column [0-9]+/column N/g' > "$folder/$2.answer"
+      if [ -f "$folder/$2.record" ]; then
+        grep -v -E '^(исходник|строк|знаков|отпечаток|отпечаток256) ' "$folder/$2.record" |
+          sed -E 's/строка [0-9]+/строка N/g; s/[«»]//g' |
+          sed -E 's/открыта [0-9]+ закрыта [0-9]+/открыта N закрыта N/g' > "$folder/$2.record.plain"
+      else
+        : > "$folder/$2.record.plain"
+      fi )
+  }
+  first_line() { diff "$1" "$2" | sed -n 's/^[<>] //p' | head -n 1 | cut -c1-200 | tr '"|' "' "; }
+  tree_of "$root" old & tree_of "$shadow" new & wait
+  old=$(cat "$folder/old.tree.code") new=$(cat "$folder/new.tree.code")
+  case $old in 124|137) echo "refused: flang ast did not finish in $seconds seconds"; exit 0 ;; esac
+  [ "$old" = 0 ] || { echo "refused: flang ast does not build a tree of the file (code $old)"; exit 0; }
+  if [ "$new" != 0 ] || ! cmp -s "$folder/old.tree" "$folder/new.tree"; then
+    echo "refused: the tree of the formatted text differs (flang ast, code $new)"; exit 0
+  fi
+  answer_of "$root" old & answer_of "$shadow" new & wait
+  old=$(cat "$folder/old.answer.code") new=$(cat "$folder/new.answer.code")
+  case $old$new in *124*|*137*) echo "refused: flang check --proof did not finish in $seconds seconds"; exit 0 ;; esac
+  if [ "$old" != "$new" ]; then
+    echo "refused: the answer of flang check --proof has code $new, the file has code $old"; exit 0
+  fi
+  if ! cmp -s "$folder/old.answer" "$folder/new.answer"; then
+    line=$(first_line "$folder/old.answer" "$folder/new.answer")
+    echo "refused: the answer of flang check --proof differs: $line"; exit 0
+  fi
+  if ! cmp -s "$folder/old.record.plain" "$folder/new.record.plain"; then
+    line=$(first_line "$folder/old.record.plain" "$folder/new.record.plain")
+    echo "refused: the proof record differs: $line"; exit 0
+  fi
+  echo "same"
+  """
+
+тотальная функция «After comparing»
+  принимает job: «Job», body: строка, verdict: строка
+  возвращает «Продолжение»
+  пусть saving равно «Shell» от («Save script») и [job.mode, («Stage path» от job), job.root, job.path, job.out]
+  пусть note равно соединить [job.history, "; ", («Spelling» от job.level), " ", («Plain» от verdict)] по ""
+  пусть lower равно «Job with spelling» от job и job.kept и (job.level минус 1) и note
+  пусть final равно (job.level не больше 0) или (не (verdict начинается с "refused: the "))
+  если verdict равен "same"
+    то вариант «Сделать» с поручение равным saving и потом равным (вариант «Saving» с job равным job и body равным body)
+    иначе (если final
+      то «Refuse» от job и («After mark» от (соединить "| " с verdict) и "refused: ")
+      иначе «Begin spelling» от lower)
+
+тотальная функция «Next»
+  принимает work: «Work», answer: «Отклик»
+  возвращает «Продолжение»
+  пусть output равно «Output of» от answer
+  пусть lines равно разделить output по "\n"
+  разбор work
+    случай вариант «Asking arguments»
+      то «After arguments» от answer
+    случай вариант «Setting up» с arguments как arguments
+      то «After setting up» от («Job of» от arguments и lines)
+    случай вариант «Reading source» с job как job
+      то «After reading» от job и answer
+    случай вариант «Writing stage» с job как job и pass как pass
+      то (вариант «Сделать» с поручение равным («Lex order» от job и («Stage path» от job)) и
+        потом равным (вариант «Lexing» с job равным job и pass равным pass))
+    случай вариант «Lexing» с job как job и pass как pass
+      то (вариант «Сделать» с поручение равным («Read listing» от job) и
+        потом равным (вариант «Listing» с job равным job и pass равным pass))
+    случай вариант «Listing» с job как job и pass как pass
+      то «After listing» от job и pass и output
+    случай вариант «Stepping» с job как job и pass как pass
+      то «Stepped» от job и pass
+    случай вариант «Writing names» с job как job и pass как pass
+      то (вариант «Сделать» с поручение равным («Shell» от («Probe script») и [job.root, job.folder]) и
+        потом равным (вариант «Probing» с job равным job и pass равным pass))
+    случай вариант «Probing» с job как job и pass как pass
+      то (вариант «Сделать» с поручение равным («Read listing» от job) и
+        потом равным (вариант «Listing probes» с job равным job и pass равным pass))
+    случай вариант «Listing probes» с job как job и pass как pass
+      то «Spelled» от job и pass и («Kept names» от pass.asked и lines)
+    случай вариант «Writing final» с job как job и body как body
+      то (вариант «Сделать» с поручение равным («Shell» от («Same program script») и [job.root, job.path, job.folder,
+        («Stage path» от job), job.limit]) и потом равным (вариант «Comparing» с job равным job и body равным body))
+    случай вариант «Comparing» с job как job и body как body
+      то «After comparing» от job и body и («Leading part» от lines)
+    случай вариант «Saving» с job как job и body как body
+      то «Clean up» от job и (если job.mode равен "write" то "formatted" иначе "differs") и («Counts» от job и body)
+    случай вариант «Cleaning» с outcome как outcome
+      то вариант «Конец работы» с значение равным outcome
+
+тотальная функция «After setting up»
+  принимает job: «Job»
+  возвращает «Продолжение»
+  пусть reading равно вариант «Прочитать файл» с путь равным («Whole path» от job)
+  если (job.folder равен "") или (job.path равен "")
+    то (вариант «Провал» с код равным "FLANG_FORMAT_ARGUMENTS" и
+      сообщение равным (соединить ["нужны доводы: write или check, путь файла от корня дерева, срок в секундах, ",
+        "каталог для копий или -"] по ""))
+    иначе вариант «Сделать» с поручение равным reading и потом равным (вариант «Reading source» с job равным job)
+
+тотальная функция «After reading»
+  принимает job: «Job», answer: «Отклик»
+  возвращает «Продолжение»
+  разбор answer
+    случай вариант «Прочитано» с содержимое как source
+      то «Begin pass» от («Job with source» от job и source) и "gather" и source и []
+    случай любое
+      то «Refuse» от job и "the file cannot be read"
+
+план «One»
+  состояние «Work»
+  начинает с «Start»
+  обрабатывает «Next»
+
+объект «Batch job»
+  root: строка
+  folder: строка
+  arguments: список строки
+
+тип «Batch»
+  вариант «Asking batch»
+  вариант «Setting batch» содержит arguments: список строки
+  вариант «Writing runner» содержит batch: «Batch job»
+  вариант «Running all» содержит batch: «Batch job»
+  вариант «Reading report» содержит batch: «Batch job»
+  вариант «Ending batch» содержит summary: строка
+
+тотальная функция «Runner script»
+  возвращает строка
+  """
+  root=$1 mode=$2 file=$3 limit=$4 out=$5 width=${6:-120}
+  started=$(date +%s)
+  silence=$(( (limit + 60) * 4000 ))
+  memory=${FLANG_FORMAT_MEMORY:-8G}
+  keys="--plan One --timeout $silence --memory-limit $memory --depth-limit 10000000 --max-steps 4000000000000"
+  keys="$keys --max-orders 10000000"
+  set -- "$mode" "$file" "$limit" "$out" "$width"
+  result=$("$root/bootstrap/flang" io "$root/flang/format/run.fscript" $keys -- "$@" 2>/dev/null | head -c 6000)
+  line=$(printf '%s' "$result" | LC_ALL=C sed -n -e 's/^{"plan":"One","result":"//p' |
+    LC_ALL=C sed -e 's/","orders":.*//')
+  [ -n "$line" ] || line="failed | $file | the plan gave no answer"
+  printf '%s | %s\n' "$line" "$(( $(date +%s) - started ))"
+  """
+
+тотальная функция «Batch script»
+  возвращает строка
+  """
+  root=$1 folder=$2 mode=$3 jobs=$4 limit=$5 out=$6
+  shift 6
+  cd "$root" || exit 1
+  [ "$out" = "-" ] || mkdir -p "$out" || exit 1
+  for path in "$@"; do
+    if [ -d "$path" ]; then git ls-files -- "$path"; else echo "$path"; fi
+  done | grep -E '[.](flang|fscript|fp|фп|фланг)$' | grep -v '^bootstrap/' | sort -u > "$folder/names"
+  xargs ls -1S < "$folder/names" > "$folder/files"
+  xargs -P "$jobs" -I '{}' sh "$folder/runner" "$root" "$mode" '{}' "$limit" "$out" < "$folder/files" > "$folder/report"
+  [ "$out" = "-" ] || cp "$folder/report" "$out/report.txt"
+  """
+
+тотальная функция «Option of»
+  принимает parts: список строки, key: строка, otherwise: строка
+  возвращает строка
+  пример «A value given as key=value»
+    дано parts равно ["jobs=32", "docs"]
+    дано key равно "jobs"
+    дано otherwise равно "8"
+    ожидается "32"
+  пример «A key not given takes the default»
+    дано parts равно ["docs"]
+    дано key равно "out"
+    дано otherwise равно "-"
+    ожидается "-"
+  пусть mark равно соединить key с "="
+  пусть given равно отфильтровать parts где part → part начинается с mark
+  если пусто given то otherwise иначе «After mark» от («Leading part» от given) и "="
+
+тотальная функция «Batch arguments»
+  принимает arguments: список строки
+  возвращает список строки
+  пример «Mode, then options as key=value, then paths»
+    дано arguments равно ["check", "jobs=32", "out=/tmp/out", "docs/examples/tour", "flang/stdlib"]
+    ожидается ["check", "32", "600", "/tmp/out", "docs/examples/tour", "flang/stdlib"]
+  пример «Paths alone take the defaults: eight jobs, ten minutes, no copies»
+    дано arguments равно ["write", "docs/examples/tour"]
+    ожидается ["write", "8", "600", "-", "docs/examples/tour"]
+  пусть rest равно «Following parts» от arguments
+  пусть paths равно отфильтровать rest где part → не (part содержит "=")
+  «Joined rows» от [(«Leading part» от arguments), («Option of» от rest и "jobs" и "8"),
+    («Option of» от rest и "limit" и "600"), («Option of» от rest и "out" и "-")] и paths
+
+объект «Tally»
+  directory: строка
+  files: число
+  changed: число
+  unchanged: число
+  refused: число
+  failed: число
+
+тотальная функция «Taken part»
+  принимает taken: список строки, part: строка, depth: число
+  возвращает список строки
+  если (длина taken) меньше depth то добавить part к taken иначе taken
+
+тотальная функция «Directory of»
+  принимает path: строка
+  возвращает строка
+  пример «Two parts of a library path»
+    дано path равно "flang/stdlib/lists.flang"
+    ожидается "flang/stdlib"
+  пример «Three parts of an example path»
+    дано path равно "docs/examples/tour/first.flang"
+    ожидается "docs/examples/tour"
+  пример «A file at the root»
+    дано path равно "a.flang"
+    ожидается "."
+  пусть parts равно разделить path по "/"
+  пусть depth равно если path начинается с "docs/examples/" то 3 иначе 2
+  пусть kept равно свёртка parts начиная с [] как taken и part → «Taken part» от taken и part и depth
+  пусть folders равно если (длина parts) больше depth то kept иначе отфильтровать kept где part → не (part содержит ".")
+  если пусто folders то "." иначе соединить folders по "/"
+
+тотальная функция «Count on»
+  принимает tally: «Tally», status: строка
+  возвращает «Tally»
+  пусть changed равно (status равен "differs") или (status равен "formatted")
+  (запись «Tally» с directory равным tally.directory и files равным (tally.files плюс 1) и
+    changed равным (tally.changed плюс (если changed то 1 иначе 0)) и
+    unchanged равным (tally.unchanged плюс (если status равен "unchanged" то 1 иначе 0)) и
+    refused равным (tally.refused плюс (если status равен "refused" то 1 иначе 0)) и
+    failed равным (tally.failed плюс (если status равен "failed" то 1 иначе 0)))
+
+тотальная функция «Tally line»
+  принимает tally: «Tally»
+  возвращает строка
+  соединить [tally.directory, ": files ", (к строке tally.files), ", changed ", (к строке tally.changed),
+    ", unchanged ", (к строке tally.unchanged), ", refused ", (к строке tally.refused), ", failed ",
+    (к строке tally.failed)] по ""
+
+тотальная функция «Counted if»
+  принимает tally: «Tally», directory: строка, status: строка
+  возвращает «Tally»
+  если tally.directory равен directory то «Count on» от tally и status иначе tally
+
+тотальная функция «Tally of»
+  принимает tallies: список «Tally», directory: строка, status: строка
+  возвращает список «Tally»
+  пусть fresh равно (запись «Tally» с directory равным directory и files равным 0 и changed равным 0 и
+    unchanged равным 0 и refused равным 0 и failed равным 0)
+  пусть known равно длина (отфильтровать tallies где tally → tally.directory равен directory)
+  пусть counted равно отобразить tallies как tally → «Counted if» от tally и directory и status
+  если known больше 0 то counted иначе добавить («Count on» от fresh и status) к tallies
+
+тотальная функция «Path of row»
+  принимает row: строка
+  возвращает строка
+  пример «The second part of a result line»
+    дано row равно "differs | docs/a/x.flang | names | 3"
+    ожидается "docs/a/x.flang"
+  «Leading part» от («Following parts» от (разделить row по " | "))
+
+тотальная функция «Tally of row»
+  принимает tallies: список «Tally», row: строка
+  возвращает список «Tally»
+  «Tally of» от tallies и («Directory of» от («Path of row» от row)) и («Before mark» от row и " | ")
+
+тотальная функция «Summary of»
+  принимает report: строка
+  возвращает строка
+  пример «Two directories, one refusal»
+    дано report равно соединить ["differs | docs/a/x.flang | names | 3", "refused | docs/a/y.flang | why | 2",
+      "unchanged | flang/z.flang | ok | 1", ""] по "\n"
+    ожидается соединить ["docs/a: files 2, changed 1, unchanged 0, refused 1, failed 0",
+      "flang: files 1, changed 0, unchanged 1, refused 0, failed 0",
+      "all: files 3, changed 1, unchanged 1, refused 1, failed 0"] по "\n"
+  пусть rows равно отфильтровать (разделить report по "\n") где row → row содержит " | "
+  пусть tallies равно свёртка rows начиная с [] как counted и row → «Tally of row» от counted и row
+  пусть empty равно (запись «Tally» с directory равным "all" и files равным 0 и changed равным 0 и unchanged равным 0 и
+    refused равным 0 и failed равным 0)
+  пусть whole равно свёртка rows начиная с empty как tally и row → «Count on» от tally и («Before mark» от row и " | ")
+  соединить (добавить («Tally line» от whole) к (отобразить tallies как tally → «Tally line» от tally)) по "\n"
+
+тотальная функция «Start batch»
+  возвращает «Batch»
+  вариант «Asking batch»
+
+тотальная функция «Batch of»
+  принимает arguments: список строки, lines: список строки
+  возвращает «Batch job»
+  (запись «Batch job» с root равным («Leading part» от lines) и
+    folder равным («Leading part» от («Following parts» от lines)) и arguments равным («Batch arguments» от arguments))
+
+тотальная функция «Next batch»
+  принимает batch: «Batch», answer: «Отклик»
+  возвращает «Продолжение»
+  пусть output равно «Output of» от answer
+  разбор batch
+    случай вариант «Asking batch»
+      то разбор answer
+        случай вариант «Доводы» с доводы как arguments
+          то (вариант «Сделать» с поручение равным («Shell» от («Setting script») и []) и
+            потом равным (вариант «Setting batch» с arguments равным arguments))
+        случай любое
+          то вариант «Сделать» с поручение равным (вариант «Прочитать доводы») и потом равным (вариант «Asking batch»)
+    случай вариант «Setting batch» с arguments как arguments
+      то «After batch setting» от («Batch of» от arguments и (разделить output по "\n"))
+    случай вариант «Writing runner» с batch как job
+      то (вариант «Сделать» с поручение равным («Shell» от («Batch script») и
+        («Joined rows» от [job.root, job.folder] и job.arguments)) и
+        потом равным (вариант «Running all» с batch равным job))
+    случай вариант «Running all» с batch как job
+      то (вариант «Сделать» с
+        поручение равным (вариант «Прочитать файл» с путь равным (соединить job.folder с "/report")) и
+        потом равным (вариант «Reading report» с batch равным job))
+    случай вариант «Reading report» с batch как job
+      то (вариант «Сделать» с поручение равным («Shell» от "rm -rf \"$1\"" и [job.folder]) и
+        потом равным (вариант «Ending batch» с summary равным («Summary of» от output)))
+    случай вариант «Ending batch» с summary как summary
+      то вариант «Конец работы» с значение равным summary
+
+тотальная функция «After batch setting»
+  принимает job: «Batch job»
+  возвращает «Продолжение»
+  пусть runner равно соединить job.folder с "/runner"
+  пусть writing равно вариант «Записать файл» с путь равным runner и содержимое равным («Runner script»)
+  если (job.folder равен "") или ((длина job.arguments) меньше 5)
+    то (вариант «Провал» с код равным "FLANG_FORMAT_ARGUMENTS" и
+      сообщение равным "нужны доводы: write или check, затем jobs=N, limit=секунды, out=каталог для копий, затем пути")
+    иначе вариант «Сделать» с поручение равным writing и потом равным (вариант «Writing runner» с batch равным job)
+
+план «Many»
+  состояние «Batch»
+  начинает с «Start batch»
+  обрабатывает «Next batch»
+
+объект «Case»
+  rule: строка
+  file: строка
+  width: число
+  status: строка
+  detail: строка
+  present: список строки
+  absent: список строки
+
+тотальная функция «Case of»
+  принимает rule: строка, file: строка, status: строка, present: список строки
+  возвращает «Case»
+  (запись «Case» с rule равным rule и file равным (соединить "flang/format/cases/" с file) и width равным 120 и
+    status равным status и detail равным "" и present равным present и absent равным [])
+
+тотальная функция «Case with»
+  принимает found: «Case», width: число, detail: строка, absent: список строки
+  возвращает «Case»
+  (запись «Case» с rule равным found.rule и file равным found.file и width равным width и status равным found.status и
+    detail равным detail и present равным found.present и absent равным absent)
+
+тотальная функция «Cases»
+  возвращает список «Case»
+  [(«Case of» от "a parameter is written bare" и "positions.flang" и "differs" и
+      ["принимает позиция: «Позиция», цена: число"]),
+    («Case of» от "a field is declared bare" и "positions.flang" и "differs" и ["  название: строка\n  цена: число"]),
+    («Case of» от "a given value is named bare" и "positions.flang" и "differs" и ["дано цена равно 35"]),
+    («Case of» от "a field is set bare where a record is built" и "positions.flang" и "differs" и
+      ["запись «Позиция» с название равным \"болт\" и цена равным 30"]),
+    («Case of» от "a field is read bare" и "positions.flang" и "differs" и ["позиция.цена"]),
+    («Case of» от "a let name is bare" и "positions.flang" и "differs" и ["пусть прежняя равно позиция.цена"]),
+    («Case of» от "a pattern field and its binder are bare" и "positions.flang" и "differs" и ["с прежний как п"]),
+    («Case of» от "fold binders are bare" и "positions.flang" и "differs" и
+      ["как итог и слово → итог плюс (длина слово)"]),
+    («Case of» от "a filter binder is bare" и "positions.flang" и "differs" и ["где слово → (длина слово)"]),
+    («Case of» от "head and tail binders are bare" и "positions.flang" и "differs" и
+      ["голова первое и хвост остальные"]),
+    («Case with» от («Case of» от "the empty list is written as two brackets" и "positions.flang" и "differs" и
+      ["дано слова равно []"]) и 120 и "names, fields and empty lists" и ["пустой список"]),
+    («Case of» от "declared names keep their guillemets (ADR-0263)" и "positions.flang" и "differs" и
+      ["объект «Позиция»", "тип «Счёт»", "вариант «Следующий» содержит прежний: «Счёт»",
+        "тотальная функция «С новой ценой»", "пример «болт подорожал»", "(«К числу» от п)"]),
+    («Case of» от "a keyword of the file's own surface keeps its guillemets" и "kept.flang" и "unchanged" и
+      ["принимает «тип»: число"]),
+    («Case of» от "a keyword of another surface keeps its guillemets" и "kept.flang" и "unchanged" и
+      ["принимает «type»: число, «kaj»: число"]),
+    («Case of» от "a name that shadows a declared name keeps its guillemets" и "kept.flang" и "unchanged" и
+      ["принимает «Мера»: число"]),
+    («Case with» от («Case of» от "layout: two spaces a level, no trailing blanks, one blank row between declarations"
+      и "layout.flang" и "differs" и ["модуль «Format layout»\n\nтотальная функция «Удвоить»\n  принимает цена: число",
+        "\n\n  цена плюс цена\n\nтотальная функция «Утроить»", "  пример «три»\n"]) и 120 и "" и
+      [" \n", "\t", "\n\n\n"]),
+    («Case of» от "layout: the file ends with one line end" и "layout.flang" и "differs" и
+      ["цена плюс цена плюс цена\n"]),
+    («Case with» от («Case of» от "a long row is broken after a comma inside brackets" и "wrap.flang" и "differs" и
+      ["\"пять\",\n        \"шесть\"", "\"семь\",\n      \"восемь\"]"]) и 60 и "rows over 60: 6 → 3" и []),
+    («Case with» от («Case of» от "a row with no place to break is left and counted" и "wrap.flang" и "differs" и
+      ["  \"строка справки без запятых и скобок, которую некуда перенести\""]) и 60 и "rows over 60: 6 → 3" и []),
+    («Case with» от («Case of» от "a break next to a number keeps every token" и "wrap.flang" и "differs" и
+      ["(«Сумма трёх» от 1 и («Сумма трёх» от 1 и 2 и 3) и\n      (1 плюс 2 плюс 2))"]) и 60 и
+      "rows over 60: 6 → 3" и []),
+    («Case with» от («Case of» от "the binders of a fold stay on one row with their arrow" и "wrap.flang" и "differs" и
+      ["  (свёртка слова начиная с 0 как накопленная и слово → накопленная плюс (длина слово))"]) и 60 и
+      "rows over 60: 6 → 3" и []),
+    («Case with» от («Case of» от "a respelling that changes the proof record is refused and a smaller one is taken"
+      и "record.flang" и "differs" и ["дано элементы равно", "начиная с пустой список"]) и 120 и
+      "names, fields and empty lists refused: the answer of flang check --proof differs" и []),
+    («Case with» от («Case of» от "a file that does not parse is left and named" и "broken.txt" и "refused" и []) и
+      120 и
+      "flang ast does not build a tree" и []),
+    («Case with» от («Case of» от "a file that does not lex is left and named" и "unlexed.txt" и "refused" и []) и 120 и
+      "does not lex" и [])]
+
+тотальная функция «Decoded»
+  принимает text: строка
+  возвращает строка
+  пример «A written line end becomes a line end»
+    дано text равно "а\\nб"
+    ожидается "а\nб"
+  соединить (разделить (соединить (разделить text по "\\n") по "\n") по "\\t") по "\t"
+
+тотальная функция «Case runs»
+  принимает cases: список «Case»
+  возвращает строка
+  пусть runs равно отобразить cases как found → соединить [found.file, " ", (к строке found.width)] по ""
+  соединить (добавить "" к («With new names» от [] и runs)) по "\n"
+
+тотальная функция «Case script»
+  возвращает строка
+  """
+  root=$1 folder=$2
+  mkdir -p "$folder/out" "$folder/reports"
+  number=0
+  while read -r file width; do
+    [ -n "$file" ] || continue
+    number=$((number + 1))
+    sh "$folder/runner" "$root" check "$file" 600 "$folder/out" "$width" > "$folder/reports/$number" &
+  done < "$folder/runs"
+  wait
+  cat "$folder"/reports/* > "$folder/report"
+  cut -d '|' -f 2 "$folder/report" | while read -r file; do
+    printf '=== %s\n' "$file"
+    if [ -f "$folder/out/$file" ]; then cat "$folder/out/$file"; else cat "$root/$file"; fi
+  done > "$folder/texts"
+  """
+
+тотальная функция «Text of case»
+  принимает texts: строка, file: строка
+  возвращает строка
+  пример «The text that follows the mark of the file»
+    дано texts равно "=== a.flang\nтекст а\n=== b.flang\nтекст б\n"
+    дано file равно "b.flang"
+    ожидается "текст б\n"
+  «Before mark» от («After mark» от texts и (соединить ["=== ", file, "\n"] по "")) и "=== "
+
+тотальная функция «Row of case»
+  принимает report: строка, file: строка
+  возвращает строка
+  пример «The result line of the file»
+    дано report равно "differs | a.flang | names | 3\nrefused | b.flang | why | 2\n"
+    дано file равно "b.flang"
+    ожидается "refused | b.flang | why | 2"
+  «Leading part» от (отфильтровать (разделить report по "\n") где row → («Path of row» от row) равен file)
+
+тотальная функция «Case verdict»
+  принимает found: «Case», report: строка, texts: строка
+  возвращает строка
+  пусть row равно «Row of case» от report и found.file
+  пусть text равно «Text of case» от texts и found.file
+  пусть status равно «Before mark» от row и " | "
+  пусть missing равно отфильтровать found.present где part → не (text содержит («Decoded» от part))
+  пусть extra равно отфильтровать found.absent где part → text содержит («Decoded» от part)
+  пусть detailed равно (found.detail равен "") или (row содержит found.detail)
+  пусть right равно (status равен found.status) и притом (пусто missing) и притом (пусто extra) и притом detailed
+  если right
+    то соединить "ok    " с found.rule
+    иначе соединить ["WRONG ", found.rule, " — expected ", found.status, ", got: ", row, "; missing: ",
+      (соединить missing по " / "), "; present: ", (соединить extra по " / ")] по ""
+
+тип «Probe work»
+  вариант «Asking probe»
+  вариант «Setting probe» содержит folder: строка
+  вариант «Writing probe runner» содержит root: строка, folder: строка
+  вариант «Writing runs» содержит root: строка, folder: строка
+  вариант «Running cases» содержит folder: строка
+  вариант «Reading cases» содержит folder: строка
+  вариант «Reading texts» содержит folder: строка, report: строка
+  вариант «Ending probe» содержит verdicts: список строки
+
+тотальная функция «Start probe»
+  возвращает «Probe work»
+  вариант «Asking probe»
+
+тотальная функция «Probe end»
+  принимает verdicts: список строки
+  возвращает «Продолжение»
+  пусть wrong равно отфильтровать verdicts где verdict → verdict начинается с "WRONG"
+  пусть text равно соединить [(соединить verdicts по "\n"), "\ncases ", (к строке (длина verdicts)), ", wrong ",
+    (к строке (длина wrong))] по ""
+  если пусто wrong
+    то вариант «Конец работы» с значение равным text
+    иначе вариант «Провал» с код равным "FLANG_FORMAT_PROBE" и сообщение равным text
+
+тотальная функция «Next probe»
+  принимает work: «Probe work», answer: «Отклик»
+  возвращает «Продолжение»
+  пусть output равно «Output of» от answer
+  пусть lines равно разделить output по "\n"
+  разбор work
+    случай вариант «Asking probe»
+      то (вариант «Сделать» с поручение равным («Shell» от («Setting script») и []) и
+        потом равным (вариант «Setting probe» с folder равным ""))
+    случай вариант «Setting probe» с folder как unused
+      то (вариант «Сделать» с поручение равным (вариант «Записать файл» с
+        путь равным (соединить («Leading part» от («Following parts» от lines)) с "/runner") и
+        содержимое равным («Runner script»)) и потом равным (вариант «Writing probe runner» с
+        root равным («Leading part» от lines) и folder равным («Leading part» от («Following parts» от lines))))
+    случай вариант «Writing probe runner» с root как root и folder как folder
+      то (вариант «Сделать» с поручение равным (вариант «Записать файл» с путь равным (соединить folder с "/runs") и
+        содержимое равным («Case runs» от («Cases»))) и
+        потом равным (вариант «Writing runs» с root равным root и folder равным folder))
+    случай вариант «Writing runs» с root как root и folder как folder
+      то (вариант «Сделать» с поручение равным («Shell» от («Case script») и [root, folder]) и
+        потом равным (вариант «Running cases» с folder равным folder))
+    случай вариант «Running cases» с folder как folder
+      то (вариант «Сделать» с поручение равным (вариант «Прочитать файл» с путь равным (соединить folder с "/report")) и
+        потом равным (вариант «Reading cases» с folder равным folder))
+    случай вариант «Reading cases» с folder как folder
+      то (вариант «Сделать» с поручение равным (вариант «Прочитать файл» с путь равным (соединить folder с "/texts")) и
+        потом равным (вариант «Reading texts» с folder равным folder и report равным output))
+    случай вариант «Reading texts» с folder как folder и report как report
+      то (вариант «Сделать» с поручение равным («Shell» от "rm -rf \"$1\"" и [folder]) и
+        потом равным (вариант «Ending probe» с verdicts равным (отобразить («Cases») как found →
+          «Case verdict» от found и report и output)))
+    случай вариант «Ending probe» с verdicts как verdicts
+      то «Probe end» от verdicts
+
+план «Probe»
+  состояние «Probe work»
+  начинает с «Start probe»
+  обрабатывает «Next probe»

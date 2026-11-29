@@ -1027,6 +1027,8 @@ e9a3d9a8aa3d7815196676e8b815eb92|0|×|×|×|1|flang/ct/set-pullback.flang
 df8d71ded0766702962164b5cb394f16|3|×|×|×|0|flang/ct/vect-plane.flang
 7725bdbcc815f429157bb76cf545ff19|2|×|×|×|0|flang/ct/yoneda-preorder.flang
 1d006f9b2b52c120f06e942fbf885a82|51|51|0|0|0|flang/experimental/ru-morphology.flang
+62622bf20c686f86382527bc08e5087d|1|1|0|0|0|flang/format/cases/record.flang
+2444947f0b1b7d7c5b4601231019a378|7|7|0|0|0|flang/format/format.flang
 61a922120ea75e7267fd323bc9af0c20|1|0|0|0|1|flang/proof/checker/tests/families/reflexive-order/reflexive-order-under-binder.flang
 b8fcc4aaa0a8666ff225ece95c18fde5|1|0|0|0|1|flang/proof/checker/tests/families/unfold-binding/body-without-a-source-line.flang
 2ba99a24d651f3522dc54bf820ffc35a|1|0|0|0|1|flang/proof/checker/tests/families/unfold-binding/match-on-the-second-parameter.flang
@@ -1850,9 +1852,9 @@ aacc53ef44b3d65750705d9dd3c07650|4|4|0|0|0|docs/examples/dsl/discount-rules.flan
 22b6374a5eff09a54d21344b51f61a9f|2|×|×|×|0|docs/examples/dsl/refused/order-typed-missing-case.flang
 277949deb2b7762d3cbe5766a49c57c4|1|0|0|1|0|docs/examples/dsl/unproved/false-statement.flang
 369b2f30e1cd58733922be38dc5e9623|2|1|0|1|0|docs/examples/dsl/unproved/order-typed-cancel-after-delivery.flang
-709ba629a82f0d9b4c3ca37ee70b3551|1|1|0|0|0|docs/examples/guide/fold-total.flang
+41b00cac0ec51fb7eb7c2152bb2aea8f|1|1|0|0|0|docs/examples/guide/fold-total.flang
 9b33f67e33734093a9b2a7942c307d5a|1|1|0|0|0|docs/examples/guide/two-outcomes.flang
-0d98c6ea99ae733aabf1e27463f8ab04|1|1|0|0|0|docs/examples/guide/walk-list.flang
+c1766387c5b35487e56457cf437e3008|1|1|0|0|0|docs/examples/guide/walk-list.flang
 6a4e0c86436366b863f908c51ad9f223|1|1|0|0|0|docs/examples/guide/count-down.flang
 639ad0992527f540fe5127bdce382edb|1|1|0|0|0|docs/examples/guide/keep-matching.flang
 051f8a721e4268237257ab0e9b85ded2|1|1|0|0|0|docs/examples/guide/choose-by-variant.flang
@@ -1860,10 +1862,10 @@ e857ea372787a8d0d09ea53a9432981f|1|0|1|0|0|docs/examples/guide/flag-match-unprov
 d0dbb3fe7a7cc2a21c2f101fbe95f9ab|1|1|0|0|0|docs/examples/guide/build-record.flang
 24620764511f0b0238c89e0a7320e280|1|1|0|0|0|docs/examples/guide/map-each.flang
 ecc5ed8448df3a3993a812d47148f231|2|2|0|0|0|docs/examples/guide/promise.flang
-0f3b7944e9e1de5cc2af2c374dce2bd1|1|1|0|0|0|docs/examples/guide/walk-tree.flang
+8da3b43324b6cb597b065559bd56cd4b|1|1|0|0|0|docs/examples/guide/walk-tree.flang
 6c3ce8b902636f71310eed3cd98c52e8|1|0|0|1|0|docs/examples/guide/promise-without-examples.flang
 7e9125847742957d7c29fbe9bbac7dbc|1|1|0|0|0|docs/examples/guide/ladder-as-match.flang
-537dec348a7844e63d607c86401555e6|1|1|0|0|0|docs/examples/guide/chain-of-steps.flang
+2d40ce6d092e48de67620fe0e170ba46|1|1|0|0|0|docs/examples/guide/chain-of-steps.flang
 66a4c4c3e7ff066d55d468432e076459|3|3|0|0|0|docs/examples/guide/rule-list.flang
 4adda50fb22a03e9b3288629699f3536|1|1|0|0|0|docs/examples/guide/ladder-before.flang
 6bc07f762b1b76d0d42e1154769eb4c1|1|1|0|0|0|docs/examples/guide/lookup-table.flang

@@ -332,9 +332,10 @@
     дано row равно (запись «Row» с «program» равным "a.flang" и «surface» равным "check" и «code» равным "0"
       и «word» равным "w" и «shows» равным "~ char 1 in text" и «covers» равным "-")
     ожидается "char 1 in text"
-  если «Is fragment» от row
-    то подстрока (row.«shows») с 3 по (длина (row.«shows»))
-    иначе row.«shows»
+  пусть shown равно row.«shows»
+  если («Is fragment» от row) и притом ((длина shown) не меньше 3)
+    то подстрока shown с 3 по (длина shown)
+    иначе (если «Is fragment» от row то "" иначе shown)
 
 тотальная функция «Shows a line»
   принимает row: «Row»

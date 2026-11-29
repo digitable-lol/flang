@@ -87,8 +87,8 @@
     дано path равно "a.flang"
     ожидается "a.flang: ведомость называет утверждений 66, а разобрано 0"
   пусть reads равно («Reads of path» от directory и path)
-  пусть code равно («Code of ledger» от («Output of» от taken и (элемент 2 в reads)))
-  «Lost claims» от path и code и («Output of» от taken и (элемент 3 в reads))
+  пусть code равно («Code of ledger» от («Output of» от taken и («Read at» от reads и 2)))
+  «Lost claims» от path и code и («Output of» от taken и («Read at» от reads и 3))
 
 тотальная функция «Finish reading»
   принимает directory: строка, paths: список строки, taken: список «Taken»

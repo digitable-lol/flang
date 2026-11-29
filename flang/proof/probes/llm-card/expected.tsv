@@ -16,7 +16,7 @@ trap-and-wrong.flang	check	1	у функции больше одного тел�
 trap-and-right.flang	check	0	no problems	x is greater than 0 and also y is greater than 0	-
 trap-keyword-wrong.flang	check	1	unexpected 'first' — this word is taken by the language	match first	-
 trap-keyword-right.flang	check	0	no problems	match items	-
-trap-index-wrong.flang	check	1	индекс 0 вне списка длиной 3	item 0 in items	-
+trap-index-wrong.flang	check	1	номер может выйти за список	item 0 in items	-
 trap-index-right.flang	check	0	no problems	item 1 in items	-
 trap-anonymous-wrong.flang	check	1	name «x» is not bound	«Apply» of (x → x times 2) and 5	-
 trap-anonymous-right.flang	check	0	no problems	«Apply» of function «Double» and 5	-

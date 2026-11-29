@@ -39,6 +39,7 @@ theorem «through doubling the length is the same»
   by property «doubling keeps the length»
   therefore proved
 
-proposition «zero is neutral»
-  for all n: nat such that n is greater than 0
-  claim (n plus 0) equals n
+proposition «addition in any order»
+  for all a: number
+  for all b: number
+  claim (a plus b) equals (b plus a)

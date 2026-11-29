@@ -998,8 +998,9 @@
   возвращает строка
   пример «The old side runs on the binary of the base»
     дано key равно "r0-old"
-    дано answers равно [запись «Answer» с «name» равным "basebin" и «reply» равным (вариант «Процесс завершён»
-      с код равным 0 и вывод равным "/т/семя/bootstrap/flang\n" и ошибки равным "")]
+    дано answers равно [(запись «Answer» с «name» равным "mode" и «reply» равным (вариант «Доводы» с доводы равным
+      ["review"])), (запись «Answer» с «name» равным "basebin" и «reply» равным (вариант «Процесс завершён»
+      с код равным 0 и вывод равным "/т/семя/bootstrap/flang\n" и ошибки равным ""))]
     ожидается "/т/семя/bootstrap/flang"
   пример «The new side runs on the binary of the branch»
     дано key равно "r0-new"
@@ -1007,9 +1008,10 @@
     ожидается "bootstrap/flang"
   пример «No binary of the base makes the old side fail loudly, not quietly»
     дано key равно "r0-old"
-    дано answers равно пустой список
+    дано answers равно [запись «Answer» с «name» равным "mode" и «reply» равным (вариант «Доводы» с доводы равным
+      ["review"])]
     ожидается "двоичный-базы-не-собран"
-  если key содержит "-old"
+  если (key содержит "-old") и притом ((«Mode» от answers) равен "review")
     то (если пусто («First line» от («Output of» от "basebin" и answers)) то "двоичный-базы-не-собран"
       иначе «First line» от («Output of» от "basebin" и answers))
     иначе "bootstrap/flang"

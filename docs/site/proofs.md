@@ -54,8 +54,8 @@ any price and any discount not above the price. The compiler found the proof.
 All it needed from you was the argument types and the `требует` line.
 
 The part of the compiler that looks for proofs is called the proof kernel, «the
-kernel» from here on. It works by a closed list of rules: a new rule appears
-only with a new compiler version.
+kernel» from here on. It works by a closed list of rules. The kernel has 20
+rules; a new rule appears only with a new compiler version.
 
 The words «независимая проверка повторила 1 из 1» mean: a separate program,
 `checker`, checked this proof again and agreed with the kernel.

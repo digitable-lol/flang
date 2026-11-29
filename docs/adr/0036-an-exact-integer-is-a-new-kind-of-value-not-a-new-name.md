@@ -191,7 +191,7 @@ flang check --proof --строго monoid.flang
   «Е не больше Е» не теорема, почему `0 × ∞` даёт не число, почему переставлять
   через скобки нельзя. Эти доводы не украшение: на них стоят посылки правил.
 - **Независимая проверяющая программа** — `flang/proof/checker/checker.c`,
-  17764 строки. <!-- СНЯТО 2026-11-29 строк flang/proof/checker/checker.c = 17764 (the checkers read expansion blocks and generic statements) -->
+  17653 строки. <!-- СНЯТО 2026-11-29 строк flang/proof/checker/checker.c = 17653 (the C checker loses 123 lines to shared helpers) -->
   Она переигрывает записи и о новом виде значения не знает ничего.
 
 **И встречное число, которое меняет разговор о втором варианте.** Тип `целое`

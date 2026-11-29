@@ -1,0 +1,1308 @@
+модуль «Format»
+
+объект «Token»
+  line: число
+  column: число
+  kind: строка
+  value: строка
+  spelled: строка
+  quoted: признак
+
+объект «Site»
+  line: число
+  column: число
+  size: число
+  place: строка
+  name: строка
+
+объект «Cut»
+  line: число
+  start: число
+  stop: число
+  put: строка
+  guard: строка
+
+объект «Frame»
+  depth: число
+  fresh: признак
+  lead: «Token»
+  mode: строка
+
+объект «Catch»
+  local: список строки
+  waiting: список «Site»
+  settled: список «Site»
+  declared: список строки
+
+объект «Reading»
+  frame: «Frame»
+  catch: «Catch»
+  before: «Token»
+  held: «Token»
+
+объект «Carving»
+  index: число
+  cuts: список «Cut»
+  pieces: список строки
+
+объект «Writing»
+  row: число
+  cuts: список «Cut»
+  rows: список строки
+
+тотальная функция «Leading part»
+  принимает parts: список строки
+  возвращает строка
+  пример «The first of two parts»
+    дано parts равно ["a", "b"]
+    ожидается "a"
+  пример «No parts give an empty text»
+    дано parts равно []
+    ожидается ""
+  разбор parts
+    случай пусто
+      то ""
+    случай голова leading и хвост others
+      то leading
+
+тотальная функция «Following parts»
+  принимает parts: список строки
+  возвращает список строки
+  обеспечивает «dropping the first part does not add parts» (длина результат) не больше (длина parts)
+  пример «All parts but the first»
+    дано parts равно ["a", "b", "c"]
+    ожидается ["b", "c"]
+  пример «No parts stay no parts»
+    дано parts равно []
+    ожидается []
+  разбор parts
+    случай пусто
+      то []
+    случай голова leading и хвост others
+      то others
+
+тотальная функция «Before mark»
+  принимает whole: строка, mark: строка
+  возвращает строка
+  пример «The text up to the first mark»
+    дано whole равно "kind=name;value=x"
+    дано mark равно ";"
+    ожидается "kind=name"
+  пример «A text without the mark is taken whole»
+    дано whole равно "kind"
+    дано mark равно ";"
+    ожидается "kind"
+  если mark равен "" то whole иначе «Leading part» от (разделить whole по mark)
+
+тотальная функция «After mark»
+  принимает whole: строка, mark: строка
+  возвращает строка
+  пример «The text after the first mark, later marks kept»
+    дано whole равно "a;b;c"
+    дано mark равно ";"
+    ожидается "b;c"
+  пример «A text without the mark gives nothing»
+    дано whole равно "a"
+    дано mark равно ";"
+    ожидается ""
+  если mark равен "" то "" иначе соединить («Following parts» от (разделить whole по mark)) по mark
+
+тотальная функция «Count of»
+  принимает digits: строка
+  возвращает число
+  пример «Digits are read as a number»
+    дано digits равно "42"
+    ожидается 42
+  пример «Anything else counts as zero»
+    дано digits равно "x"
+    ожидается 0
+  разбор (к числу или беда digits)
+    случай вариант «Разобрано» с значение как amount
+      то amount
+    случай вариант «Не разобрано» с код как code и сообщение как message
+      то 0
+
+тотальная функция «Token of»
+  принимает chunk: строка
+  возвращает «Token»
+  пример «A keyword with its spelling and place»
+    дано chunk равно соединить ["keyword\",\"value\":\"module\",\"text\":\"модуль\",\"quoted\":false,\"",
+      "span\":{\"line\":1,\"column\":1"] по ""
+    ожидается (запись «Token» с line равным 1 и column равным 1 и kind равным "keyword" и value равным "module" и
+        spelled равным "модуль" и quoted равным нет)
+  пример «A number token keeps its place»
+    дано chunk равно "number\",\"value\":4,\"text\":\"4\",\"quoted\":false,\"span\":{\"line\":8,\"column\":120}"
+    ожидается (запись «Token» с line равным 8 и column равным 120 и kind равным "number" и value равным "4" и
+        spelled равным "4" и quoted равным нет)
+  пример «A name in guillemets»
+    дано chunk равно "name\",\"value\":\"цена\",\"text\":\"\",\"quoted\":true,\"span\":{\"line\":4,\"column\":13}}]"
+    ожидается (запись «Token» с line равным 4 и column равным 13 и kind равным "name" и value равным "цена" и
+        spelled равным "" и quoted равным да)
+  пусть afterKind равно «After mark» от chunk и "\",\"value\":"
+  пусть afterValue равно «After mark» от afterKind и ",\"text\":\""
+  пусть afterText равно «After mark» от afterValue и "\",\"quoted\":"
+  пусть afterQuoted равно «After mark» от afterText и ",\"span\":{\"line\":"
+  пусть afterLine равно «After mark» от afterQuoted и ",\"column\":"
+  (запись «Token» с line равным («Count of» от («Before mark» от afterQuoted и ",\"column\":")) и
+    column равным («Count of» от («Before mark» от afterLine и "}")) и
+    kind равным («Before mark» от chunk и "\"") и
+    value равным («Unquoted» от («Before mark» от afterKind и ",\"text\":\"")) и
+    spelled равным («Before mark» от afterValue и "\",\"quoted\":") и
+    quoted равным ((«Before mark» от afterText и ",\"span\":{\"line\":") равен "true"))
+
+тотальная функция «Unquoted»
+  принимает written: строка
+  возвращает строка
+  пример «A text value loses its quotes»
+    дано written равно "\"цена\""
+    ожидается "цена"
+  пример «A number stays as it is written»
+    дано written равно "42"
+    ожидается "42"
+  если (written начинается с "\"") и притом ((длина written) больше 1)
+    то подстрока written с 2 по ((длина written) минус 1)
+    иначе written
+
+тотальная функция «Tokens of»
+  принимает listing: строка
+  возвращает список «Token»
+  пример «Two tokens of a listing»
+    дано listing равно соединить ["{\"lex\":1,\"file\":\"a\",\"count\":2,\"tokens\":[{\"kind\":\"name\",\"",
+        "value\":\"а\",\"text\":\"\",\"quoted\":false,\"span\":{\"line\":1,\"co",
+        "lumn\":1}},{\"kind\":\"eof\",\"value\":\"\",\"text\":\"\",\"quoted\":f",
+        "alse,\"span\":{\"line\":1,\"column\":2}}],\"diagnostics\":[]}"] по ""
+    ожидается [
+      (запись «Token» с line равным 1 и column равным 1 и kind равным "name" и value равным "а" и
+        spelled равным "" и quoted равным нет),
+      (запись «Token» с line равным 1 и column равным 2 и kind равным "eof" и value равным "" и
+        spelled равным "" и quoted равным нет)]
+  пример «A listing of a refused file has no tokens»
+    дано listing равно "{\"lex\":1,\"file\":\"a\",\"count\":0,\"tokens\":[],\"diagnostics\":[]}"
+    ожидается []
+  отобразить («Token pieces» от listing) как piece → «Token of» от piece
+
+тотальная функция «Token pieces»
+  принимает listing: строка
+  возвращает список строки
+  пример «Each token of a listing is one piece»
+    дано listing равно соединить ["{\"lex\":1,\"tokens\":[{\"kind\":\"name\",\"value\":\"а\",\"text\":\"\"",
+        ",\"quoted\":false,\"span\":{\"line\":1,\"column\":1}},{\"kind\":\"eof\"",
+        ",\"value\":\"\",\"text\":\"\",\"quoted\":false,\"span\":{\"line\":1,\"",
+        "column\":2}}],\"diagnostics\":[]}"] по ""
+    ожидается ["name\",\"value\":\"а\",\"text\":\"\",\"quoted\":false,\"span\":{\"line\":1,\"column\":1}",
+      "eof\",\"value\":\"\",\"text\":\"\",\"quoted\":false,\"span\":{\"line\":1,\"column\":2}}],\"diagnostics\":[]}"]
+  пусть body равно «After mark» от listing и "\"tokens\":[{\"kind\":\""
+  отфильтровать (разделить body по "},{\"kind\":\"") где piece → piece содержит "\",\"value\":"
+
+тотальная функция «No token»
+  возвращает «Token»
+  пример «The token that stands before the first one»
+    ожидается (запись «Token» с line равным 0 и column равным 0 и kind равным "" и value равным "" и
+        spelled равным "" и quoted равным нет)
+  (запись «Token» с line равным 0 и column равным 0 и kind равным "" и value равным "" и spelled равным "" и
+    quoted равным нет)
+
+тотальная функция «Is word»
+  принимает token: «Token», words: список строки
+  возвращает признак
+  пример «A keyword of the list»
+    дано token равно (запись «Token» с line равным 1 и column равным 1 и kind равным "keyword" и value равным "let" и
+        spelled равным "пусть" и quoted равным нет)
+    дано words равно ["given", "let"]
+    ожидается да
+  пример «A name that reads like the keyword is not the keyword»
+    дано token равно (запись «Token» с line равным 1 и column равным 1 и kind равным "name" и value равным "let" и
+        spelled равным "" и quoted равным да)
+    дано words равно ["given", "let"]
+    ожидается нет
+  (token.kind равен "keyword") и притом (words содержит token.value)
+
+тотальная функция «Is sign»
+  принимает token: «Token», sign: строка
+  возвращает признак
+  пример «The colon after a parameter»
+    дано token равно (запись «Token» с line равным 1 и column равным 9 и kind равным "punct" и value равным ":" и
+        spelled равным "" и quoted равным нет)
+    дано sign равно ":"
+    ожидается да
+  (token.kind равен "punct") и притом (token.value равен sign)
+
+тотальная функция «Declaring words»
+  возвращает список строки
+  пример «Words after which a name is the name of a declaration»
+    ожидается ["module", "uses", "only", "function", "type", "variant", "object", "record", "plan", "process"]
+  ["module", "uses", "only", "function", "type", "variant", "object", "record", "plan", "process"]
+
+тотальная функция «Label words»
+  возвращает список строки
+  пример «Words after which a name is a title or a label»
+    ожидается ["example", "ensures", "requires", "theorem", "statement"]
+  ["example", "ensures", "requires", "theorem", "statement"]
+
+тотальная функция «Mark when»
+  принимает holds: признак, mark: строка
+  возвращает строка
+  пример «A condition that holds gives its mark»
+    дано holds равно да
+    дано mark равно "field"
+    ожидается "field"
+  пример «A condition that fails gives nothing»
+    дано holds равно нет
+    дано mark равно "field"
+    ожидается ""
+  если holds то mark иначе ""
+
+тотальная функция «First mark»
+  принимает marks: список строки, otherwise: строка
+  возвращает строка
+  пример «The first mark that is not empty»
+    дано marks равно ["", "binder", "field"]
+    дано otherwise равно "other"
+    ожидается "binder"
+  пример «No mark at all»
+    дано marks равно ["", ""]
+    дано otherwise равно "other"
+    ожидается "other"
+  пусть found равно «Leading part» от (отфильтровать marks где mark → mark не равен "")
+  если found равен "" то otherwise иначе found
+
+тотальная функция «Place of»
+  принимает before: «Token», token: «Token», after: «Token», frame: «Frame»
+  возвращает строка
+  пусть heading равно «Is word» от frame.lead и ["module", "uses"]
+  пусть naming равно «Is word» от before и («Declaring words»)
+  пусть listed равно («Is word» от before и [frame.mode]) или («Is sign» от before и ",")
+  пусть colon равно «Is sign» от after и ":"
+  пусть parameter равно colon и притом listed и притом (["accepts", "given"] содержит frame.mode)
+  пусть member равно colon и притом ((listed и притом (frame.mode равен "contains")) или frame.fresh)
+  пусть bound равно «Is word» от before и ["given", "let", "as", "head", "tail"]
+  пусть arrowed равно («Is word» от before и ["where", "and"]) и притом (after.kind равен "arrow")
+  пусть paired равно («Is word» от before и ["with", "and"]) и притом («Is word» от after и ["cmpEq", "as"])
+  «First mark» от [(«Mark when» от (heading или naming) и "declared"),
+    («Mark when» от («Is word» от before и («Label words»)) и "label"),
+    («Mark when» от (parameter или bound или arrowed) и "binder"),
+    («Mark when» от (member или paired или («Is sign» от before и ".")) и "field")] и "other"
+
+тотальная функция «Mode after»
+  принимает mode: строка, token: «Token»
+  возвращает строка
+  пример «The word that opens the parameters»
+    дано mode равно ""
+    дано token равно (запись «Token» с line равным 2 и column равным 3 и kind равным "keyword" и
+        value равным "accepts" и spelled равным "принимает" и quoted равным нет)
+    ожидается "accepts"
+  пример «The result type closes the parameters of a one-line header»
+    дано mode равно "accepts"
+    дано token равно (запись «Token» с line равным 2 и column равным 30 и kind равным "keyword" и
+        value равным "returns" и spelled равным "возвращает" и quoted равным нет)
+    ожидается "none"
+  «First mark» от [(«Mark when» от («Is word» от token и ["accepts", "given", "contains"]) и token.value),
+    («Mark when» от («Is word» от token и ["returns"]) и "none")] и mode
+
+тотальная функция «With all»
+  принимает base: список «Site», more: список «Site»
+  возвращает список «Site»
+  свёртка more начиная с base как joined и site → добавить site к joined
+
+тотальная функция «Settled sites»
+  принимает catch: «Catch»
+  возвращает список «Site»
+  пусть known равно catch.local
+  пусть kept равно отфильтровать catch.waiting где site → (site.place не равен "other") или (known содержит site.name)
+  «With all» от catch.settled и kept
+
+тотальная функция «Closed catch»
+  принимает catch: «Catch»
+  возвращает «Catch»
+  (запись «Catch» с local равным [] и waiting равным [] и settled равным («Settled sites» от catch) и
+    declared равным catch.declared)
+
+тотальная функция «Site of»
+  принимает token: «Token», place: строка
+  возвращает список «Site»
+  пусть single равно не (token.value содержит " ")
+  пусть movable равно ["binder", "field", "other"] содержит place
+  пусть named равно (token.kind равен "name") и притом token.quoted и притом single и притом movable
+  пусть empty равно «Is word» от token и ["emptyList"]
+  пусть nameSite равно (запись «Site» с line равным token.line и column равным token.column и
+    size равным (длина token.value) и place равным place и name равным token.value)
+  пусть emptySite равно (запись «Site» с line равным token.line и column равным token.column и
+    size равным (длина token.spelled) и place равным "empty" и name равным "")
+  если named то [nameSite] иначе (если empty то [emptySite] иначе [])
+
+тотальная функция «Catch with»
+  принимает catch: «Catch», token: «Token», place: строка
+  возвращает «Catch»
+  пусть naming равно token.kind равен "name"
+  пусть local равно если naming и притом (place равен "binder") то добавить token.value к catch.local иначе catch.local
+  пусть declared равно если naming и притом (place равен "declared")
+    то добавить token.value к catch.declared
+    иначе catch.declared
+  (запись «Catch» с local равным local и waiting равным («With all» от catch.waiting и («Site of» от token и place)) и
+    settled равным catch.settled и declared равным declared)
+
+тотальная функция «Depth step»
+  принимает kind: строка
+  возвращает число
+  пример «An indented block goes one level in»
+    дано kind равно "indent"
+    ожидается 1
+  пример «The end of a block goes one level out»
+    дано kind равно "dedent"
+    ожидается -1
+  если kind равен "indent" то 1 иначе (если kind равен "dedent" то -1 иначе 0)
+
+тотальная функция «Frame after»
+  принимает frame: «Frame», token: «Token»
+  возвращает «Frame»
+  пусть lead равно если frame.fresh то token иначе frame.lead
+  пусть mode равно «Mode after» от frame.mode и token
+  пусть layout равно ["newline", "indent", "dedent"] содержит token.kind
+  если layout
+    то (запись «Frame» с depth равным (frame.depth плюс («Depth step» от token.kind)) и fresh равным да и
+      lead равным frame.lead и mode равным "")
+    иначе запись «Frame» с depth равным frame.depth и fresh равным нет и lead равным lead и mode равным mode
+
+тотальная функция «Is layout»
+  принимает token: «Token»
+  возвращает признак
+  пример «The end of a line is layout»
+    дано token равно (запись «Token» с line равным 1 и column равным 9 и kind равным "newline" и value равным "\n" и
+        spelled равным "" и quoted равным нет)
+    ожидается да
+  ["newline", "indent", "dedent", "eof", ""] содержит token.kind
+
+тотальная функция «Read on»
+  принимает reading: «Reading», after: «Token»
+  возвращает «Reading»
+  пусть token равно reading.held
+  пусть frame равно reading.frame
+  пусть opening равно frame.fresh и притом (frame.depth равен 0) и притом (не («Is layout» от token))
+  пусть catch равно если opening то «Closed catch» от reading.catch иначе reading.catch
+  пусть lined равно (запись «Frame» с depth равным frame.depth и fresh равным frame.fresh и
+    lead равным (если frame.fresh то token иначе frame.lead) и mode равным frame.mode)
+  пусть place равно «Place of» от reading.before и token и after и lined
+  пусть caught равно если «Is layout» от token то catch иначе «Catch with» от catch и token и place
+  (запись «Reading» с frame равным («Frame after» от frame и token) и catch равным caught и before равным token и
+    held равным after)
+
+тотальная функция «Ranked place»
+  принимает taken: список строки, place: строка, level: число
+  возвращает список строки
+  пример «The first places are taken up to the level»
+    дано taken равно ["binder"]
+    дано place равно "field"
+    дано level равно 2
+    ожидается ["binder", "field"]
+  если (длина taken) меньше level то добавить place к taken иначе taken
+
+тотальная функция «Places at»
+  принимает level: число
+  возвращает список строки
+  пример «Every place where a shorter spelling is known»
+    дано level равно 3
+    ожидается ["binder", "other", "field", "empty"]
+  пример «The empty list keeps its words»
+    дано level равно 2
+    ожидается ["binder", "other", "field"]
+  пример «Field names keep their guillemets too»
+    дано level равно 1
+    ожидается ["binder", "other"]
+  пример «Nothing is respelled»
+    дано level равно 0
+    ожидается []
+  пусть count равно если level больше 0 то level плюс 1 иначе 0
+  свёртка ["binder", "other", "field", "empty"] начиная с [] как taken и place → «Ranked place» от taken и place и count
+
+тотальная функция «Read tokens»
+  принимает tokens: список «Token»
+  возвращает «Catch»
+  пусть start равно (запись «Reading» с frame равным (запись «Frame» с depth равным 0 и fresh равным да и
+    lead равным («No token») и mode равным "") и catch равным (запись «Catch» с local равным [] и
+    waiting равным [] и settled равным [] и declared равным []) и before равным («No token») и held равным («No token»))
+  (свёртка tokens начиная с start как reading и token → «Read on» от reading и token).catch
+
+тотальная функция «Movable sites»
+  принимает catch: «Catch», kept: список строки, level: число
+  возвращает список «Site»
+  пусть declared равно catch.declared
+  пусть places равно «Places at» от level
+  отфильтровать («Settled sites» от catch) где site → ((places содержит site.place) и притом
+      (не (kept содержит site.name)) и притом ((["field", "empty"] содержит site.place) или
+      (не (declared содержит site.name))))
+
+тотальная функция «Sites of»
+  принимает tokens: список «Token», kept: список строки, level: число
+  возвращает список «Site»
+  «Movable sites» от («Read tokens» от tokens) и kept и level
+
+тотальная функция «With new names»
+  принимает names: список строки, more: список строки
+  возвращает список строки
+  пример «A name already there is not added twice»
+    дано names равно ["цена", "итог"]
+    дано more равно ["итог", "сумма", "сумма"]
+    ожидается ["цена", "итог", "сумма"]
+  свёртка more начиная с names как joined и name → если joined содержит name то joined иначе добавить name к joined
+
+тотальная функция «Asked of»
+  принимает catch: «Catch»
+  возвращает список строки
+  пусть named равно отфильтровать («Movable sites» от catch и [] и 2) где site → site.place не равен "empty"
+  «With new names» от [] и (отобразить named как site → site.name)
+
+тотальная функция «Asked names»
+  принимает tokens: список «Token»
+  возвращает список строки
+  «Asked of» от («Read tokens» от tokens)
+
+тотальная функция «Cuts of site»
+  принимает site: «Site»
+  возвращает список «Cut»
+  пример «A name loses both guillemets»
+    дано site равно (запись «Site» с line равным 3 и column равным 5 и size равным 4 и place равным "field" и
+      name равным "цена")
+    ожидается [(запись «Cut» с line равным 3 и start равным 5 и stop равным 5 и put равным "" и guard равным "«"),
+      (запись «Cut» с line равным 3 и start равным 10 и stop равным 10 и put равным "" и guard равным "»")]
+  пример «The words of the empty list give way to two brackets»
+    дано site равно (запись «Site» с line равным 3 и column равным 5 и size равным 13 и place равным "empty" и
+      name равным "")
+    ожидается [(запись «Cut» с line равным 3 и start равным 5 и stop равным 17 и put равным "[]" и guard равным "")]
+  пусть closing равно site.column плюс site.size плюс 1
+  если site.place равен "empty"
+    то [(запись «Cut» с line равным site.line и start равным site.column и
+      stop равным (site.column плюс site.size минус 1) и put равным "[]" и guard равным "")]
+    иначе [(запись «Cut» с line равным site.line и start равным site.column и stop равным site.column и
+      put равным "" и guard равным "«"),
+      (запись «Cut» с line равным site.line и start равным closing и stop равным closing и put равным "" и
+        guard равным "»")]
+
+тотальная функция «Cuts of»
+  принимает sites: список «Site»
+  возвращает список «Cut»
+  свёртка sites начиная с [] как cuts и site
+    свёртка («Cuts of site» от site) начиная с cuts как joined и cut → добавить cut к joined
+
+тотальная функция «Past row»
+  принимает cuts: список «Cut», row: число
+  возвращает список «Cut»
+  обеспечивает «dropping the cuts of earlier rows does not add cuts» (длина результат) не больше (длина cuts)
+  пример «Cuts of the rows already written are dropped»
+    дано cuts равно [(запись «Cut» с line равным 2 и start равным 1 и stop равным 1 и put равным "" и guard равным ""),
+      (запись «Cut» с line равным 5 и start равным 1 и stop равным 1 и put равным "" и guard равным "")]
+    дано row равно 2
+    ожидается [(запись «Cut» с line равным 5 и start равным 1 и stop равным 1 и put равным "" и guard равным "")]
+  разбор cuts
+    случай пусто
+      то []
+    случай голова cut и хвост others
+      то если cut.line не больше row то «Past row» от others и row иначе cuts
+
+тотальная функция «Carved by»
+  принимает carving: «Carving», sign: строка, cut: «Cut», others: список «Cut»
+  возвращает «Carving»
+  пусть opening равно carving.index равен cut.start
+  пусть refused равно (cut.guard не равен "") и притом (sign не равен cut.guard)
+  пусть removed равно (carving.index не больше cut.stop) и притом (не refused)
+  пусть shown равно соединить (если opening и притом (не refused) то cut.put иначе "") с (если removed то "" иначе sign)
+  пусть left равно если (carving.index не меньше cut.stop) или refused то others иначе carving.cuts
+  (запись «Carving» с index равным (carving.index плюс 1) и cuts равным left и
+    pieces равным (добавить shown к carving.pieces))
+
+тотальная функция «Carve»
+  принимает carving: «Carving», sign: строка, row: число
+  возвращает «Carving»
+  пусть plain равно (запись «Carving» с index равным (carving.index плюс 1) и cuts равным carving.cuts и
+    pieces равным (добавить sign к carving.pieces))
+  разбор carving.cuts
+    случай пусто
+      то plain
+    случай голова cut и хвост others
+      то если (cut.line равен row) и притом (carving.index не меньше cut.start)
+        то «Carved by» от carving и sign и cut и others
+        иначе plain
+
+тотальная функция «Carved row»
+  принимает text: строка, row: число, cuts: список «Cut»
+  возвращает «Carving»
+  пример «Two guillemets are taken away and the rest stays»
+    дано text равно "  «цена»: число"
+    дано row равно 3
+    дано cuts равно [(запись «Cut» с line равным 3 и start равным 3 и stop равным 3 и put равным "" и guard равным "«"),
+      (запись «Cut» с line равным 3 и start равным 8 и stop равным 8 и put равным "" и guard равным "»")]
+    ожидается (запись «Carving» с index равным 16 и cuts равным [] и
+        pieces равным [" ", " ", "", "ц", "е", "н", "а", "", ":", " ", "ч", "и", "с", "л", "о"])
+  пример «A cut whose guard does not stand there changes nothing»
+    дано text равно "аб"
+    дано row равно 1
+    дано cuts равно [(запись «Cut» с line равным 1 и start равным 1 и stop равным 1 и put равным "" и guard равным "«")]
+    ожидается запись «Carving» с index равным 3 и cuts равным [] и pieces равным ["а", "б"]
+  пусть start равно запись «Carving» с index равным 1 и cuts равным cuts и pieces равным []
+  свёртка (разложить text на символы) начиная с start как carving и sign → «Carve» от carving и sign и row
+
+тотальная функция «Write row»
+  принимает writing: «Writing», text: строка
+  возвращает «Writing»
+  пусть row равно writing.row плюс 1
+  пусть carved равно «Carved row» от text и row и writing.cuts
+  пусть touched равно (длина («Past row» от writing.cuts и row)) меньше (длина writing.cuts)
+  если touched
+    то (запись «Writing» с row равным row и cuts равным («Past row» от carved.cuts и row) и
+      rows равным (добавить (соединить carved.pieces по "") к writing.rows))
+    иначе запись «Writing» с row равным row и cuts равным writing.cuts и rows равным (добавить text к writing.rows)
+
+тотальная функция «Rewritten»
+  принимает source: строка, cuts: список «Cut»
+  возвращает строка
+  пример «Cuts on two rows»
+    дано source равно "а «б»\nв «г»\n"
+    дано cuts равно [(запись «Cut» с line равным 1 и start равным 3 и stop равным 3 и put равным "" и guard равным "«"),
+      (запись «Cut» с line равным 1 и start равным 5 и stop равным 5 и put равным "" и guard равным "»"),
+      (запись «Cut» с line равным 2 и start равным 3 и stop равным 5 и put равным "[]" и guard равным "")]
+    ожидается "а б\nв []\n"
+  пример «No cuts leave the text as it is»
+    дано source равно "а\n\nб"
+    дано cuts равно []
+    ожидается "а\n\nб"
+  пусть start равно запись «Writing» с row равным 0 и cuts равным cuts и rows равным []
+  пусть rows равно разделить source по "\n"
+  пусть written равно свёртка rows начиная с start как writing и text → «Write row» от writing и text
+  соединить written.rows по "\n"
+
+тотальная функция «Respelled»
+  принимает source: строка, tokens: список «Token», kept: список строки, level: число
+  возвращает строка
+  «Rewritten» от source и («Cuts of» от («Sites of» от tokens и kept и level))
+
+объект «Opening»
+  line: число
+  depth: число
+
+объект «Shield»
+  start: число
+  stop: число
+
+объект «Outline»
+  depth: число
+  open: число
+  fresh: признак
+  held: «Token»
+  openings: список «Opening»
+  shields: список «Shield»
+
+объект «Laying»
+  row: число
+  openings: список «Opening»
+  shields: список «Shield»
+  shift: число
+  blanks: число
+  written: признак
+  remark: признак
+  rows: список строки
+
+тотальная функция «Bracket step»
+  принимает token: «Token»
+  возвращает число
+  пример «An opening bracket adds one»
+    дано token равно (запись «Token» с line равным 1 и column равным 1 и kind равным "punct" и value равным "[" и
+        spelled равным "" и quoted равным нет)
+    ожидается 1
+  пример «A closing bracket takes one away»
+    дано token равно (запись «Token» с line равным 1 и column равным 1 и kind равным "punct" и value равным ")" и
+        spelled равным "" и quoted равным нет)
+    ожидается -1
+  пример «A bracket inside a text is not a bracket»
+    дано token равно (запись «Token» с line равным 1 и column равным 1 и kind равным "string" и value равным "[" и
+        spelled равным "" и quoted равным да)
+    ожидается 0
+  пусть opening равно (token.kind равен "punct") и притом (["(", "[", "{"] содержит token.value)
+  пусть closing равно (token.kind равен "punct") и притом ([")", "]", "}"] содержит token.value)
+  если opening то 1 иначе (если closing то -1 иначе 0)
+
+тотальная функция «Outline on»
+  принимает outline: «Outline», after: «Token»
+  возвращает «Outline»
+  пусть token равно outline.held
+  пусть layout равно «Is layout» от token
+  пусть step равно если token.kind равен "indent" то 1 иначе (если token.kind равен "dedent" то -1 иначе 0)
+  пусть openings равно если outline.fresh и притом (не layout)
+    то добавить (запись «Opening» с line равным token.line и depth равным outline.depth) к outline.openings
+    иначе outline.openings
+  пусть shields равно если (token.kind равен "string") и притом (after.line больше token.line)
+    то добавить (запись «Shield» с start равным (token.line плюс 1) и stop равным after.line) к outline.shields
+    иначе outline.shields
+  пусть fresh равно layout и притом ((outline.open равен 0) или outline.fresh)
+  (запись «Outline» с depth равным (outline.depth плюс step) и
+    open равным (outline.open плюс («Bracket step» от token)) и
+    fresh равным fresh и held равным after и openings равным openings и shields равным shields)
+
+тотальная функция «Outline of»
+  принимает tokens: список «Token»
+  возвращает «Outline»
+  пусть start равно (запись «Outline» с depth равным 0 и open равным 0 и fresh равным да и held равным («No token») и
+    openings равным [] и shields равным [])
+  свёртка tokens начиная с start как outline и token → «Outline on» от outline и token
+
+тотальная функция «Without leading blanks»
+  принимает parts: список строки
+  возвращает список строки
+  обеспечивает «dropping leading blanks does not add parts» (длина результат) не больше (длина parts)
+  пример «Two leading blanks are dropped, the inner one stays»
+    дано parts равно ["", "", "а", "", "б"]
+    ожидается ["а", "", "б"]
+  разбор parts
+    случай пусто
+      то []
+    случай голова part и хвост others
+      то если part равен "" то «Without leading blanks» от others иначе parts
+
+тотальная функция «Indent of»
+  принимает text: строка
+  возвращает число
+  пример «Four spaces before the first word»
+    дано text равно "    то 0"
+    ожидается 4
+  пример «A row at the left edge»
+    дано text равно "модуль «А»"
+    ожидается 0
+  пусть parts равно разделить text по " "
+  (длина parts) минус (длина («Without leading blanks» от parts))
+
+тотальная функция «Without indent»
+  принимает text: строка
+  возвращает строка
+  пример «The row from its first word»
+    дано text равно "    то  0"
+    ожидается "то  0"
+  соединить («Without leading blanks» от (разделить text по " ")) по " "
+
+объект «Padding»
+  left: число
+  made: строка
+
+тотальная функция «Spaces»
+  принимает count: число
+  возвращает строка
+  пример «Three spaces»
+    дано count равно 3
+    ожидается "   "
+  пример «No spaces for a negative count»
+    дано count равно -2
+    ожидается ""
+  пусть half равно разложить "0123456789012345678901234567890123456789012345678901234567890123456789" на символы
+  пусть ruler равно свёртка half начиная с half как doubled и mark → добавить mark к doubled
+  пусть start равно запись «Padding» с left равным count и made равным ""
+  пусть padded равно свёртка ruler начиная с start как padding и mark
+    если padding.left больше 0
+      то запись «Padding» с left равным (padding.left минус 1) и made равным (соединить padding.made с " ")
+      иначе padding
+  padded.made
+
+объект «Trimming»
+  solid: строка
+  loose: строка
+
+тотальная функция «Trim sign»
+  принимает trimming: «Trimming», sign: строка
+  возвращает «Trimming»
+  если (sign равен " ") или (sign равен "\t")
+    то запись «Trimming» с solid равным trimming.solid и loose равным (соединить trimming.loose с sign)
+    иначе запись «Trimming» с solid равным (соединить [trimming.solid, trimming.loose, sign] по "") и loose равным ""
+
+тотальная функция «Ends with blank»
+  принимает text: строка
+  возвращает признак
+  пример «A space at the end»
+    дано text равно "а б "
+    ожидается да
+  пример «No blank at the end»
+    дано text равно " а б"
+    ожидается нет
+  пример «A tab somewhere is looked at sign by sign»
+    дано text равно "а\tб"
+    ожидается да
+  пусть final равно свёртка (разделить text по " ") начиная с "x" как seen и part → part
+  (final равен "") или (text содержит "\t")
+
+тотальная функция «Without trailing blanks»
+  принимает text: строка
+  возвращает строка
+  пример «Spaces and tabs at the end are dropped, inner ones stay»
+    дано text равно "  а \tб \t "
+    ожидается "  а \tб"
+  пример «A row of blanks becomes empty»
+    дано text равно "   "
+    ожидается ""
+  пример «A row without trailing blanks stays»
+    дано text равно "  а б"
+    ожидается "  а б"
+  пусть start равно запись «Trimming» с solid равным "" и loose равным ""
+  пусть signs равно разложить text на символы
+  пусть trimmed равно свёртка signs начиная с start как trimming и sign → «Trim sign» от trimming и sign
+  если «Ends with blank» от text то trimmed.solid иначе text
+
+тотальная функция «Past openings»
+  принимает openings: список «Opening», row: число
+  возвращает список «Opening»
+  обеспечивает «dropping earlier openings does not add openings» (длина результат) не больше (длина openings)
+  разбор openings
+    случай пусто
+      то []
+    случай голова opening и хвост others
+      то если opening.line не больше row то «Past openings» от others и row иначе openings
+
+тотальная функция «Past shields»
+  принимает shields: список «Shield», row: число
+  возвращает список «Shield»
+  обеспечивает «dropping earlier shields does not add shields» (длина результат) не больше (длина shields)
+  разбор shields
+    случай пусто
+      то []
+    случай голова shield и хвост others
+      то если shield.stop не больше row то «Past shields» от others и row иначе shields
+
+тотальная функция «Opening depth»
+  принимает openings: список «Opening», row: число
+  возвращает число
+  пример «The row opens a declaration at the left edge»
+    дано openings равно [запись «Opening» с line равным 3 и depth равным 0]
+    дано row равно 3
+    ожидается 0
+  пример «The row continues the row above»
+    дано openings равно [запись «Opening» с line равным 5 и depth равным 1]
+    дано row равно 4
+    ожидается -1
+  разбор openings
+    случай пусто
+      то -1
+    случай голова opening и хвост others
+      то если opening.line равен row то opening.depth иначе -1
+
+тотальная функция «Is shielded»
+  принимает shields: список «Shield», row: число
+  возвращает признак
+  пример «A row inside a text block»
+    дано shields равно [запись «Shield» с start равным 4 и stop равным 6]
+    дано row равно 5
+    ожидается да
+  пример «A row above the text block»
+    дано shields равно [запись «Shield» с start равным 4 и stop равным 6]
+    дано row равно 3
+    ожидается нет
+  разбор shields
+    случай пусто
+      то нет
+    случай голова shield и хвост others
+      то (shield.start не больше row) и притом (row не больше shield.stop)
+
+тотальная функция «Shifted»
+  принимает text: строка, shift: число
+  возвращает строка
+  пример «Two spaces are added»
+    дано text равно "  то 0"
+    дано shift равно 2
+    ожидается "    то 0"
+  пример «More spaces are asked away than there are»
+    дано text равно "  то 0"
+    дано shift равно -6
+    ожидается "то 0"
+  пример «No shift leaves the row as it is»
+    дано text равно "  то 0 "
+    дано shift равно 0
+    ожидается "  то 0 "
+  если shift равен 0
+    то text
+    иначе соединить («Spaces» от ((«Indent of» от text) плюс shift)) с («Without indent» от text)
+
+тотальная функция «Gap before»
+  принимает laying: «Laying», depth: число
+  возвращает число
+  пусть forced равно (depth равен 0) и притом (не laying.remark)
+  если не laying.written
+    то 0
+    иначе (если forced или (laying.blanks больше 0) то 1 иначе 0)
+
+тотальная функция «Lay solid»
+  принимает laying: «Laying», bare: строка, depth: число, shielded: признак
+  возвращает «Laying»
+  пусть row равно laying.row плюс 1
+  пусть core равно «Without indent» от bare
+  пусть tabbed равно core начинается с "\t"
+  пусть opening равно (depth не меньше 0) и притом (не tabbed)
+  пусть shift равно если opening
+    то (depth умножить на 2) минус («Indent of» от bare)
+    иначе (если depth не меньше 0 то 0 иначе laying.shift)
+  пусть gap равно если shielded то 0 иначе «Gap before» от laying и depth
+  пусть remark равно (depth меньше 0) и притом (не shielded) и притом (bare начинается с "//")
+  пусть spaced равно если gap больше 0 то добавить "" к laying.rows иначе laying.rows
+  (запись «Laying» с row равным row и openings равным («Past openings» от laying.openings и row) и
+    shields равным («Past shields» от laying.shields и row) и shift равным shift и blanks равным 0 и
+    written равным да и remark равным remark и rows равным (добавить («Shifted» от bare и shift) к spaced))
+
+тотальная функция «Lay row»
+  принимает laying: «Laying», text: строка
+  возвращает «Laying»
+  пусть row равно laying.row плюс 1
+  пусть shielded равно «Is shielded» от laying.shields и row
+  пусть bare равно если shielded то text иначе «Without trailing blanks» от text
+  если (bare равен "") и притом (не shielded)
+    то (запись «Laying» с row равным row и openings равным laying.openings и shields равным laying.shields и
+      shift равным laying.shift и blanks равным (laying.blanks плюс 1) и written равным laying.written и
+      remark равным laying.remark и rows равным laying.rows)
+    иначе «Lay solid» от laying и bare и («Opening depth» от laying.openings и row) и shielded
+
+тотальная функция «Lined»
+  принимает source: строка, tokens: список «Token»
+  возвращает строка
+  пусть outline равно «Outline of» от tokens
+  пусть start равно (запись «Laying» с row равным 0 и openings равным outline.openings и
+    shields равным outline.shields и shift равным 0 и blanks равным 0 и written равным нет и remark равным нет и
+    rows равным [])
+  пусть laid равно свёртка (разделить source по "\n") начиная с start как laying и text → «Lay row» от laying и text
+  если пусто laid.rows то "" иначе соединить [(соединить laid.rows по "\n"), "\n"] по ""
+
+объект «Break»
+  line: число
+  stop: число
+  resume: число
+  indent: число
+
+объект «Seeking»
+  open: список строки
+  fresh: признак
+  indent: число
+  binding: признак
+  held: «Token»
+  breaks: список «Break»
+
+объект «Fitting»
+  origin: число
+  base: число
+  good: список «Break»
+  cuts: список «Cut»
+
+объект «Wrapping»
+  row: число
+  breaks: список «Break»
+  rows: список строки
+
+тотальная функция «Open after»
+  принимает open: список строки, token: «Token»
+  возвращает список строки
+  пример «An opening bracket is put on top»
+    дано open равно ["("]
+    дано token равно (запись «Token» с line равным 1 и column равным 1 и kind равным "punct" и value равным "[" и
+        spelled равным "" и quoted равным нет)
+    ожидается ["[", "("]
+  пример «A closing bracket takes the top away»
+    дано open равно ["[", "("]
+    дано token равно (запись «Token» с line равным 1 и column равным 1 и kind равным "punct" и value равным "]" и
+        spelled равным "" и quoted равным нет)
+    ожидается ["("]
+  пусть opening равно (token.kind равен "punct") и притом (["(", "[", "{"] содержит token.value)
+  пусть closing равно (token.kind равен "punct") и притом ([")", "]", "}"] содержит token.value)
+  если opening то приписать token.value к open иначе (если closing то «Following parts» от open иначе open)
+
+тотальная функция «Break after»
+  принимает seeking: «Seeking», token: «Token», after: «Token»
+  возвращает список «Break»
+  пусть top равно «Leading part» от seeking.open
+  пусть comma равно («Is sign» от token и ",") и притом (["(", "["] содержит top)
+  пусть joining равно («Is word» от token и ["and"]) и притом (top равен "(")
+  пусть followed равно (after.line равен token.line) и притом (не («Is layout» от after))
+  пусть width равно если comma то 1 иначе длина token.spelled
+  если (comma или joining) и притом followed и притом (не seeking.binding)
+    то [(запись «Break» с line равным token.line и stop равным (token.column плюс width минус 1) и
+      resume равным after.column и indent равным (seeking.indent плюс 4))]
+    иначе []
+
+тотальная функция «Seek on»
+  принимает seeking: «Seeking», after: «Token»
+  возвращает «Seeking»
+  пусть token равно seeking.held
+  пусть layout равно «Is layout» от token
+  пусть closed равно layout и притом (пусто seeking.open)
+  пусть indent равно если seeking.fresh и притом (не layout) то token.column минус 1 иначе seeking.indent
+  пусть opening равно «Is word» от token и ["as", "where"]
+  пусть binding равно opening или (seeking.binding и притом (не layout) и притом (token.kind не равен "arrow"))
+  пусть leaning равно (запись «Seeking» с open равным seeking.open и fresh равным seeking.fresh и indent равным indent и
+    binding равным binding и held равным token и breaks равным [])
+  пусть breaks равно свёртка («Break after» от leaning и token и after) начиная с seeking.breaks как joined и found
+    добавить found к joined
+  (запись «Seeking» с open равным («Open after» от seeking.open и token) и
+    fresh равным (closed или (seeking.fresh и притом layout)) и indent равным indent и binding равным binding и
+    held равным after и breaks равным breaks)
+
+тотальная функция «Breaks of»
+  принимает tokens: список «Token»
+  возвращает список «Break»
+  пусть start равно (запись «Seeking» с open равным [] и fresh равным да и indent равным 0 и binding равным нет и
+    held равным («No token») и breaks равным [])
+  пусть sought равно свёртка tokens начиная с start как seeking и token → «Seek on» от seeking и token
+  sought.breaks
+
+тотальная функция «Past breaks»
+  принимает breaks: список «Break», row: число
+  возвращает список «Break»
+  обеспечивает «dropping earlier breaks does not add breaks» (длина результат) не больше (длина breaks)
+  разбор breaks
+    случай пусто
+      то []
+    случай голова found и хвост others
+      то если found.line не больше row то «Past breaks» от others и row иначе breaks
+
+тотальная функция «Breaks on row»
+  принимает breaks: список «Break», row: число
+  возвращает список «Break»
+  разбор breaks
+    случай пусто
+      то []
+    случай голова found и хвост others
+      то если found.line равен row то приписать found к («Breaks on row» от others и row) иначе []
+
+тотальная функция «Committed»
+  принимает fitting: «Fitting», row: число
+  возвращает «Fitting»
+  разбор fitting.good
+    случай пусто
+      то fitting
+    случай голова chosen и хвост others
+      то (запись «Fitting» с origin равным chosen.resume и base равным (chosen.indent плюс 1) и good равным [] и
+        cuts равным (добавить (запись «Cut» с line равным row и start равным (chosen.stop плюс 1) и
+        stop равным (chosen.resume минус 1) и put равным (соединить "\n" с («Spaces» от chosen.indent)) и
+        guard равным "") к fitting.cuts))
+
+тотальная функция «Take break»
+  принимает fitting: «Fitting», found: «Break», limit: число
+  возвращает «Fitting»
+  если ((found.stop минус fitting.origin) плюс fitting.base) не больше limit
+    то (запись «Fitting» с origin равным fitting.origin и base равным fitting.base и good равным [found] и
+      cuts равным fitting.cuts)
+    иначе fitting
+
+тотальная функция «Fit break»
+  принимает fitting: «Fitting», found: «Break», row: число, limit: число
+  возвращает «Fitting»
+  если ((found.stop минус fitting.origin) плюс fitting.base) не больше limit
+    то «Take break» от fitting и found и limit
+    иначе «Take break» от («Committed» от fitting и row) и found и limit
+
+тотальная функция «Cuts to fit»
+  принимает text: строка, row: число, breaks: список «Break», limit: число
+  возвращает список «Cut»
+  пример «The row is broken after the last comma that still fits»
+    дано text равно "  (а, б, в)"
+    дано row равно 7
+    дано breaks равно [(запись «Break» с line равным 7 и stop равным 5 и resume равным 7 и indent равным 6),
+      (запись «Break» с line равным 7 и stop равным 8 и resume равным 10 и indent равным 6)]
+    дано limit равно 9
+    ожидается [(запись «Cut» с line равным 7 и start равным 9 и stop равным 9 и put равным "\n      " и
+        guard равным "")]
+  пример «A row that fits is not cut»
+    дано text равно "  (а, б)"
+    дано row равно 7
+    дано breaks равно [(запись «Break» с line равным 7 и stop равным 5 и resume равным 7 и indent равным 6)]
+    дано limit равно 9
+    ожидается []
+  пример «A row with no place to break before the limit is left»
+    дано text равно "  (абвгдежз, и)"
+    дано row равно 7
+    дано breaks равно [(запись «Break» с line равным 7 и stop равным 12 и resume равным 14 и indent равным 6)]
+    дано limit равно 9
+    ожидается []
+  пусть start равно запись «Fitting» с origin равным 1 и base равным 1 и good равным [] и cuts равным []
+  пусть fitted равно свёртка breaks начиная с start как fitting и found → «Fit break» от fitting и found и row и limit
+  пусть wide равно (((длина text) минус fitted.origin) плюс fitted.base) больше limit
+  если wide то («Committed» от fitted и row).cuts иначе fitted.cuts
+
+тотальная функция «Wrap row»
+  принимает wrapping: «Wrapping», text: строка, limit: число
+  возвращает «Wrapping»
+  пусть row равно wrapping.row плюс 1
+  пусть current равно «Past breaks» от wrapping.breaks и (row минус 1)
+  пусть cuts равно если (длина text) больше limit
+    то «Cuts to fit» от text и row и («Breaks on row» от current и row) и limit
+    иначе []
+  пусть placed равно если пусто cuts то text иначе соединить («Carved row» от text и row и cuts).pieces по ""
+  запись «Wrapping» с row равным row и breaks равным current и rows равным (добавить placed к wrapping.rows)
+
+тотальная функция «Wrapped»
+  принимает source: строка, tokens: список «Token», limit: число
+  возвращает строка
+  пусть start равно запись «Wrapping» с row равным 0 и breaks равным («Breaks of» от tokens) и rows равным []
+  пусть wrapped равно свёртка (разделить source по "\n") начиная с start как wrapping и text
+    «Wrap row» от wrapping и text и limit
+  соединить wrapped.rows по "\n"
+
+объект «Streaming»
+  open: число
+  entries: список строки
+
+тотальная функция «Stream on»
+  принимает streaming: «Streaming», token: «Token»
+  возвращает «Streaming»
+  пусть open равно streaming.open плюс («Bracket step» от token)
+  пусть inner равно (token.kind равен "newline") и притом (streaming.open больше 0)
+  пусть entry равно соединить [token.kind, " ", token.value] по ""
+  пусть entries равно если «Is word» от token и ["emptyList"]
+    то добавить "punct ]" к (добавить "punct [" к streaming.entries)
+    иначе (если inner то streaming.entries иначе добавить entry к streaming.entries)
+  запись «Streaming» с open равным open и entries равным entries
+
+тотальная функция «Stream of»
+  принимает tokens: список «Token»
+  возвращает список строки
+  пусть start равно запись «Streaming» с open равным 0 и entries равным []
+  (свёртка tokens начиная с start как streaming и token → «Stream on» от streaming и token).entries
+
+объект «Matching»
+  index: число
+  others: список строки
+  found: строка
+
+тотальная функция «Match entry»
+  принимает matching: «Matching», entry: строка
+  возвращает «Matching»
+  пусть index равно matching.index плюс 1
+  пусть other равно «Leading part» от matching.others
+  пусть differs равно (matching.found равен "") и притом (entry не равен other)
+  пусть found равно если differs
+    то соединить ["token ", (к строке index), ": was '", entry, "', became '", other, "'"] по ""
+    иначе matching.found
+  запись «Matching» с index равным index и others равным («Following parts» от matching.others) и found равным found
+
+тотальная функция «Stream difference»
+  принимает before: список строки, after: список строки
+  возвращает строка
+  пример «Equal streams have no difference»
+    дано before равно ["name а", "newline \n"]
+    дано after равно ["name а", "newline \n"]
+    ожидается ""
+  пример «A name that became a keyword is named with its place in the stream»
+    дано before равно ["keyword let", "name тип"]
+    дано after равно ["keyword let", "keyword type"]
+    ожидается "token 2: was 'name тип', became 'keyword type'"
+  пример «Tokens that appeared at the end are a difference»
+    дано before равно ["name а"]
+    дано after равно ["name а", "name б"]
+    ожидается "token 2: was '', became 'name б'"
+  пусть start равно запись «Matching» с index равным 0 и others равным after и found равным ""
+  пусть matched равно свёртка before начиная с start как matching и entry → «Match entry» от matching и entry
+  пусть extra равно «Leading part» от matched.others
+  если (matched.found равен "") и притом (не (пусто matched.others))
+    то соединить ["token ", (к строке (matched.index плюс 1)), ": was '', became '", extra, "'"] по ""
+    иначе matched.found
+
+тотальная функция «Wide rows»
+  принимает source: строка, limit: число
+  возвращает число
+  пример «One row of three is wider than the limit»
+    дано source равно "аб\nабвгд\nа\n"
+    дано limit равно 3
+    ожидается 1
+  длина (отфильтровать (разделить source по "\n") где text → (длина text) больше limit)
+
+тотальная функция «Piece line»
+  принимает piece: строка
+  возвращает число
+  пример «The row a token stands on»
+    дано piece равно соединить ["keyword\",\"value\":\"let\",\"text\":\"пусть\",\"quoted\":false,\"span",
+      "\":{\"line\":12,\"column\":3"] по ""
+    ожидается 12
+  «Count of» от («Before mark» от («After mark» от piece и ",\"span\":{\"line\":") и ",\"column\":")
+
+тотальная функция «Opens declaration»
+  принимает piece: строка
+  возвращает признак
+  пример «A word at the left edge opens a declaration»
+    дано piece равно соединить ["keyword\",\"value\":\"total\",\"text\":\"тотальная\",\"quoted\":false,",
+        "\"span\":{\"line\":9,\"column\":1}"] по ""
+    ожидается да
+  пример «The end of an indented block at the left edge does not»
+    дано piece равно "dedent\",\"value\":\"\",\"text\":\"\",\"quoted\":false,\"span\":{\"line\":9,\"column\":1}"
+    ожидается нет
+  пример «A word further right does not»
+    дано piece равно соединить ["keyword\",\"value\":\"let\",\"text\":\"пусть\",\"quoted\":false,\"span",
+      "\":{\"line\":9,\"column\":13}"] по ""
+    ожидается нет
+  пусть ending равно (piece начинается с "dedent") или (piece начинается с "eof")
+  пусть layout равно (piece начинается с "newline") или (piece начинается с "indent") или ending
+  (piece содержит ",\"column\":1}") и притом (не layout)
+
+объект «Chunk»
+  offset: число
+  rows: список строки
+  pieces: список строки
+
+объект «Cutting»
+  row: число
+  offset: число
+  rows: список строки
+  pending: список строки
+  starts: список число
+  done: список «Chunk»
+
+тотальная функция «Leading number»
+  принимает numbers: список число
+  возвращает число
+  разбор numbers
+    случай пусто
+      то 0
+    случай голова found и хвост others
+      то found
+
+тотальная функция «Following numbers»
+  принимает numbers: список число
+  возвращает список число
+  обеспечивает «dropping the first number does not add numbers» (длина результат) не больше (длина numbers)
+  разбор numbers
+    случай пусто
+      то []
+    случай голова found и хвост others
+      то others
+
+тотальная функция «Joined rows»
+  принимает rows: список строки, more: список строки
+  возвращает список строки
+  пример «Rows follow rows»
+    дано rows равно ["а"]
+    дано more равно ["б", "в"]
+    ожидается ["а", "б", "в"]
+  свёртка more начиная с rows как joined и text → добавить text к joined
+
+тотальная функция «Cut on»
+  принимает cutting: «Cutting», text: строка
+  возвращает «Cutting»
+  пусть row равно cutting.row плюс 1
+  пусть boundary равно (не (пусто cutting.starts)) и притом ((«Leading number» от cutting.starts) равен row)
+  пусть remark равно text начинается с "//"
+  пусть closed равно запись «Chunk» с offset равным cutting.offset и rows равным cutting.rows и pieces равным []
+  если boundary
+    то (запись «Cutting» с row равным row и offset равным (row минус 1 минус (длина cutting.pending)) и
+      rows равным (добавить text к cutting.pending) и pending равным [] и
+      starts равным («Following numbers» от cutting.starts) и
+      done равным (добавить closed к cutting.done))
+    иначе (если remark
+      то (запись «Cutting» с row равным row и offset равным cutting.offset и rows равным cutting.rows и
+        pending равным (добавить text к cutting.pending) и starts равным cutting.starts и done равным cutting.done)
+      иначе (запись «Cutting» с row равным row и offset равным cutting.offset и
+        rows равным (добавить text к («Joined rows» от cutting.rows и cutting.pending)) и pending равным [] и
+        starts равным cutting.starts и done равным cutting.done))
+
+тотальная функция «Chunks of»
+  принимает source: строка, pieces: список строки
+  возвращает список «Chunk»
+  пример «Two declarations, the remark above the second goes with it»
+    дано source равно "модуль «А»\n\n// о функции\nфункция «Б»\n"
+    дано pieces равно ["keyword\",\"span\":{\"line\":1,\"column\":1}", "keyword\",\"span\":{\"line\":4,\"column\":1}"]
+    ожидается [(запись «Chunk» с offset равным 0 и rows равным ["модуль «А»", ""] и pieces равным []),
+      (запись «Chunk» с offset равным 2 и rows равным ["// о функции", "функция «Б»", ""] и pieces равным [])]
+  пусть openings равно отфильтровать («Following parts» от pieces) где piece → «Opens declaration» от piece
+  пусть start равно (запись «Cutting» с row равным 0 и offset равным 0 и rows равным [] и pending равным [] и
+    starts равным (отобразить openings как piece → «Piece line» от piece) и done равным [])
+  пусть cut равно свёртка (разделить source по "\n") начиная с start как cutting и text → «Cut on» от cutting и text
+  (добавить (запись «Chunk» с offset равным cut.offset и rows равным («Joined rows» от cut.rows и cut.pending) и
+    pieces равным []) к cut.done)
+
+тотальная функция «Moved token»
+  принимает token: «Token», offset: число
+  возвращает «Token»
+  (запись «Token» с line равным (token.line минус offset) и column равным token.column и kind равным token.kind и
+    value равным token.value и spelled равным token.spelled и quoted равным token.quoted)
+
+тотальная функция «Chunk tokens»
+  принимает chunk: «Chunk»
+  возвращает список «Token»
+  отобразить chunk.pieces как piece → «Moved token» от («Token of» от piece) и chunk.offset
+
+тотальная функция «Chunk text»
+  принимает chunk: «Chunk»
+  возвращает строка
+  соединить chunk.rows по "\n"
+
+тотальная функция «Chunk done»
+  принимает stage: строка, chunk: «Chunk», kept: список строки, level: число, width: число
+  возвращает строка
+  пусть text равно «Chunk text» от chunk
+  пусть tokens равно «Chunk tokens» от chunk
+  если stage равен "spell"
+    то «Respelled» от text и tokens и kept и level
+    иначе (если stage равен "line" то «Lined» от text и tokens иначе «Wrapped» от text и tokens и width)
+
+тотальная функция «Width limit»
+  возвращает число
+  пример «The limit of the commit hooks»
+    ожидается 120
+  120
+
+тотальная функция «Pass joined»
+  принимает stage: строка, done: список строки
+  возвращает строка
+  пример «Declarations laid out are kept one blank row apart»
+    дано stage равно "line"
+    дано done равно ["модуль «А»\n", "", "функция «Б»\n"]
+    ожидается "модуль «А»\n\nфункция «Б»\n"
+  пример «Other passes give the rows back as they were cut»
+    дано stage равно "spell"
+    дано done равно ["модуль «А»", "", "функция «Б»", ""]
+    ожидается "модуль «А»\n\nфункция «Б»\n"
+  если stage равен "line"
+    то соединить (отфильтровать done где text → text не равен "") по "\n"
+    иначе соединить done по "\n"
+
+объект «Grouping»
+  current: список строки
+  groups: список «Chunk»
+
+тотальная функция «Group on»
+  принимает grouping: «Grouping», piece: строка
+  возвращает «Grouping»
+  пусть opens равно («Opens declaration» от piece) и притом (не (пусто grouping.current))
+  пусть closed равно запись «Chunk» с offset равным 0 и rows равным [] и pieces равным grouping.current
+  если opens
+    то запись «Grouping» с current равным [piece] и groups равным (добавить closed к grouping.groups)
+    иначе запись «Grouping» с current равным (добавить piece к grouping.current) и groups равным grouping.groups
+
+тотальная функция «Groups of»
+  принимает pieces: список строки
+  возвращает список «Chunk»
+  пример «A new group begins at each declaration»
+    дано pieces равно ["name\",\"span\":{\"line\":1,\"column\":1}", "dedent\",\"span\":{\"line\":2,\"column\":1}",
+      "name\",\"span\":{\"line\":2,\"column\":1}"]
+    ожидается [(запись «Chunk» с offset равным 0 и rows равным [] и
+        pieces равным ["name\",\"span\":{\"line\":1,\"column\":1}", "dedent\",\"span\":{\"line\":2,\"column\":1}"]),
+      (запись «Chunk» с offset равным 0 и rows равным [] и pieces равным ["name\",\"span\":{\"line\":2,\"column\":1}"])]
+  пусть start равно запись «Grouping» с current равным [] и groups равным []
+  пусть grouped равно свёртка pieces начиная с start как grouping и piece → «Group on» от grouping и piece
+  добавить (запись «Chunk» с offset равным 0 и rows равным [] и pieces равным grouped.current) к grouped.groups
+
+объект «Pairing»
+  left: список «Chunk»
+  paired: список «Chunk»
+
+тотальная функция «Pair on»
+  принимает pairing: «Pairing», chunk: «Chunk»
+  возвращает «Pairing»
+  пусть group равно разбор pairing.left
+    случай пусто
+      то chunk
+    случай голова found и хвост others
+      то found
+  (запись «Pairing» с left равным («Following chunks» от pairing.left) и
+    paired равным (добавить (запись «Chunk» с offset равным chunk.offset и rows равным chunk.rows и
+      pieces равным group.pieces) к pairing.paired))
+
+тотальная функция «Following chunks»
+  принимает chunks: список «Chunk»
+  возвращает список «Chunk»
+  разбор chunks
+    случай пусто
+      то []
+    случай голова found и хвост others
+      то others
+
+тотальная функция «Filled chunks»
+  принимает source: строка, pieces: список строки
+  возвращает список «Chunk»
+  пусть start равно запись «Pairing» с left равным («Groups of» от pieces) и paired равным []
+  (свёртка («Chunks of» от source и pieces) начиная с start как pairing и chunk → «Pair on» от pairing и chunk).paired

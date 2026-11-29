@@ -58,13 +58,16 @@ jobs:
         env:
           LC_ALL: C.UTF-8
           FLANG_TMP: ${{ runner.temp }}
+        # 29 → 26: a0fe23dc4 перевёл «судитьТотальности» в «нет модели», 3 блока вида
+        # «тотальность-вне-модели» больше не судятся теоремой; вернуть 29, когда у пути
+        # будет модель (задача 5126).
         run: |
-          bootstrap/flang run-script lean-model:blocks -- --ceiling 39 --judged-floor 29
+          bootstrap/flang run-script lean-model:blocks -- --ceiling 39 --judged-floor 26
           if bootstrap/flang run-script lean-model:blocks -- --ceiling 38; then
             echo "the census kept silent at a ceiling below the fact" >&2
             exit 1
           fi
-          if bootstrap/flang run-script lean-model:blocks -- --judged-floor 30; then
+          if bootstrap/flang run-script lean-model:blocks -- --judged-floor 27; then
             echo "the census kept silent at a floor above the fact" >&2
             exit 1
           fi

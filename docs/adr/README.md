@@ -203,13 +203,13 @@
 | 0267 | [Доказанное утверждение входит в посылку индукции как «дано» и переписывает цель](0267-a-proved-statement-enters-an-induction-premise-as-a-given-and-rewrites-the-goal.md) | принято | нет |  |
 | 0268 | [Инвариант цикла — предусловие порождённой функции витка](0268-a-loop-invariant-is-a-precondition-of-the-generated-step-function.md) | принято | нет |  |
 | 0269 | [Объявленный тип-отрезок — это предусловие и постусловие, а целая арифметика замкнута под обязательством](0269-a-declared-range-type-is-a-precondition-and-a-postcondition-and-integer-arithmetic-is-closed.md) | предложено | нет |  |
-| 0270 | [Утверждение над параметром типа переигрывается сверщиком, а его экземпляр — записанный ход](0270-a-statement-over-a-type-parameter-is-replayed-and-its-instance-is-a-recorded-step.md) | предложено | нет |  |
+| 0270 | [Утверждение над параметром типа переигрывается сверщиком, а его экземпляр — записанный ход](0270-a-statement-over-a-type-parameter-is-replayed-and-its-instance-is-a-recorded-step.md) | принято | нет |  |
 | 0271 | [Что план вправе поручить — постусловие его обработчика; логики разделения не будет](0271-what-a-plan-may-order-is-a-postcondition-of-its-handler-and-there-is-no-separation-logic.md) | принято | нет |  |
 | 0272 | [Функция только для спецификации проверяется и доказывается, но не печатается](0272-a-specification-only-function-is-checked-and-proved-and-not-emitted.md) | принято | нет |  |
 | 0273 | [Язык доказательств получает шаг разбора случаев и шаг развёртки; тактик и термов доказательства не будет](0273-the-proof-language-gets-a-case-split-step-and-an-unfold-step-and-no-tactics.md) | предложено | нет |  |
 | 0274 | [Профиль «проверенное ядро»: каждое обязательство доказано и переиграно, проверок при работе нет, C сверен](0274-the-verified-core-profile-every-obligation-proved-and-replayed-no-runtime-check-validated-c.md) | предложено | нет |  |
-| 0275 | [Потолок программы проверки на C поднимается на 683 строки: точное чтение термов и чтение развёрнутого текста](0275-the-c-checker-ceiling-grows-by-the-term-reader-and-the-expansion-reader.md) | предложено | да |  |
-| 0276 | [Числа точны по умолчанию: целое и натуральное без потолка, дробь точна, двоичная плавающая точка — только своим словом](0276-numbers-are-exact-by-default-and-floating-point-is-an-explicit-word.md) | предложено | нет |  |
+| 0275 | [Потолок программы проверки на C поднимается на 683 строки: точное чтение термов и чтение развёрнутого текста](0275-the-c-checker-ceiling-grows-by-the-term-reader-and-the-expansion-reader.md) | принято | да |  |
+| 0276 | [Числа точны по умолчанию: целое и натуральное без потолка, дробь точна, двоичная плавающая точка — только своим словом](0276-numbers-are-exact-by-default-and-floating-point-is-an-explicit-word.md) | принято | нет |  |
 
 ## Команды старых решений, которых больше нет
 

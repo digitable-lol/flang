@@ -209,6 +209,7 @@
 | 0273 | [Язык доказательств получает шаг разбора случаев и шаг развёртки; тактик и термов доказательства не будет](0273-the-proof-language-gets-a-case-split-step-and-an-unfold-step-and-no-tactics.md) | предложено | нет |  |
 | 0274 | [Профиль «проверенное ядро»: каждое обязательство доказано и переиграно, проверок при работе нет, C сверен](0274-the-verified-core-profile-every-obligation-proved-and-replayed-no-runtime-check-validated-c.md) | предложено | нет |  |
 | 0275 | [Потолок программы проверки на C поднимается на 806 строк: точное чтение термов и чтение развёрнутого текста](0275-the-c-checker-ceiling-grows-by-the-term-reader-and-the-expansion-reader.md) | предложено | да |  |
+| 0276 | [Числа точны по умолчанию: целое и натуральное без потолка, дробь точна, двоичная плавающая точка — только своим словом](0276-numbers-are-exact-by-default-and-floating-point-is-an-explicit-word.md) | предложено | нет |  |
 
 ## Команды старых решений, которых больше нет
 

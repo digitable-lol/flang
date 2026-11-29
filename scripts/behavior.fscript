@@ -413,7 +413,69 @@
   пусть was равно (отобразить («Blocks» от older) как block → «Named block» от block)
   пусть blocks равно («Blocks» от newer)
   пусть now равно (отобразить blocks как block → «Named block» от block)
-  отобразить (отфильтровать now где entry → «Rule changed» от was и entry и blocks) как entry → entry.«name»
+  пусть scan равно (свёртка now начиная с (запись «Rule scan» с «rest» равным was и «names» равным (пустой список))
+    как done и entry → «Rule scan step» от done и was и entry и blocks)
+  scan.«names»
+
+объект «Rule scan»
+  «rest»: список «Named block»
+  «names»: список строки
+
+тотальная функция «Same named ahead»
+  принимает rest: список «Named block», name: строка
+  возвращает список «Named block»
+  пример «The next old block of the same name is found without a search»
+    дано rest равно [запись «Named block» с «name» равным "Ф" и «lines» равным ["функция «Ф»"]]
+    дано name равно "Ф"
+    ожидается [запись «Named block» с «name» равным "Ф" и «lines» равным ["функция «Ф»"]]
+  разбор rest
+    случай пусто
+      то пустой список
+    случай голова first и хвост others
+      то (если (first.«name») равен name то [first] иначе пустой список)
+
+тотальная функция «Old blocks past»
+  принимает rest: список «Named block», name: строка
+  возвращает список «Named block»
+  пример «The old blocks past the one just paired»
+    дано rest равно [запись «Named block» с «name» равным "Ф" и «lines» равным ["функция «Ф»"]]
+    дано name равно "Ф"
+    ожидается пустой список
+  разбор rest
+    случай пусто
+      то пустой список
+    случай голова first и хвост others
+      то (если (first.«name») равен name то others иначе «Old blocks past second» от others и name и rest)
+
+тотальная функция «Old blocks past second»
+  принимает others: список «Named block», name: строка, rest: список «Named block»
+  возвращает список «Named block»
+  пример «An old block that left the file is stepped over»
+    дано others равно [запись «Named block» с «name» равным "Г" и «lines» равным ["функция «Г»"]]
+    дано name равно "Г"
+    дано rest равно пустой список
+    ожидается пустой список
+  разбор others
+    случай пусто
+      то rest
+    случай голова second и хвост past
+      то (если (second.«name») равен name то past иначе rest)
+
+тотальная функция «Rule scan step»
+  принимает done: «Rule scan», was: список «Named block», entry: «Named block», blocks: список список строки
+  возвращает «Rule scan»
+  пример «An unchanged block is paired by its place and is no change»
+    дано done равно (запись «Rule scan» с «rest» равным [(запись «Named block» с «name» равным "Ф"
+      и «lines» равным ["функция «Ф»", "  1"])] и «names» равным пустой список)
+    дано was равно [запись «Named block» с «name» равным "Ф" и «lines» равным ["функция «Ф»", "  1"]]
+    дано entry равно запись «Named block» с «name» равным "Ф" и «lines» равным ["функция «Ф»", "  1"]
+    дано blocks равно [["функция «Ф»", "  1"]]
+    ожидается запись «Rule scan» с «rest» равным пустой список и «names» равным пустой список
+  пусть ahead равно («Same named ahead» от (done.«rest») и (entry.«name»))
+  пусть olds равно (если пусто ahead то (отфильтровать was где old → (old.«name») равен (entry.«name»)) иначе ahead)
+  пусть changed равно «Rule changed among» от olds и entry и blocks
+  (запись «Rule scan» с «rest» равным («Old blocks past» от (done.«rest») и (entry.«name»))
+    и «names» равным (если changed то добавить (entry.«name») к (done.«names») иначе (done.«names»)))
 
 объект «Named block»
   «name»: строка
@@ -436,10 +498,21 @@
     дано entry равно запись «Named block» с «name» равным "" и «lines» равным ["модуль «М»"]
     дано blocks равно пустой список
     ожидается нет
-  пусть shape равно («Shape from block» от (entry.«lines») и (entry.«name»))
-  если (не (пусто (entry.«name»))) и притом («Is rule» от blocks и shape)
-    то «Block changed» от (отфильтровать was где old → (old.«name») равен (entry.«name»)) и entry
-    иначе нет
+  «Rule changed among» от (отфильтровать was где old → (old.«name») равен (entry.«name»)) и entry и blocks
+
+тотальная функция «Rule changed among»
+  принимает olds: список «Named block», entry: «Named block», blocks: список список строки
+  возвращает признак
+  пример «A rule is no change when its old text is the same»
+    дано olds равно [запись «Named block» с «name» равным "Ф" и «lines» равным ["функция «Ф»"]]
+    дано entry равно запись «Named block» с «name» равным "Ф" и «lines» равным ["функция «Ф»"]
+    дано blocks равно [["функция «Ф»"]]
+    ожидается нет
+  если пусто (entry.«name»)
+    то нет
+    иначе (если «Block changed» от olds и entry
+      то «Is rule» от blocks и («Shape from block» от (entry.«lines») и (entry.«name»))
+      иначе нет)
 
 тотальная функция «Block changed»
   принимает earlier: список «Named block», later: «Named block»
@@ -509,11 +582,13 @@
     ожидается пустой список
   разбор («Step of» от stages)
     случай «Write step»
-      то «With places» от answers
+      то «With places» от («With sources» от answers)
     случай «Run step»
       то добавить (запись «Answer» с «name» равным "probed" и «reply» равным
         (вариант «Доводы» с доводы равным (отобразить («Found probe entries» от answers) как entry →
           «Entry words» от entry))) к answers
+    случай «Remove step»
+      то «Соединить списки» от answers и («Run replies» от answers)
     случай любое
       то answers
 
@@ -760,36 +835,91 @@
       запись «Answer» с «name» равным "root" и «reply» равным (вариант «Процесс завершён» с код равным 0
       и вывод равным "/srv/дерево\n" и ошибки равным "")])
     ожидается пустой список
-  если («Mode» от answers) равен "review"
-    то («Gathered questions» от (отобразить («Changed paths» от answers) как path → «Source pair» от answers и path))
+  пусть paths равно («Changed paths» от answers)
+  если ((«Mode» от answers) равен "review") и притом (не (пусто paths))
+    то [(«Run from» от "bundle:old" и («Root») и "sh" и («Соединить списки» от ["-c", («Old sources script»),
+        "sources", («Bundle path» от answers и "old"), («Review base» от answers)] и paths)),
+      («Read» от "sources:old" и («Bundle path» от answers и "old")),
+      («Remove» от "unbundle:old" и («Bundle path» от answers и "old")),
+      («Run from» от "bundle:new" и («Root») и "sh" и («Соединить списки» от ["-c", («New sources script»), "sources",
+        («Bundle path» от answers и "new")] и paths)),
+      («Read» от "sources:new" и («Bundle path» от answers и "new")),
+      («Remove» от "unbundle:new" и («Bundle path» от answers и "new")),
+      («Run from» от "basebin" и («Root») и "sh" и ["-c", («Base binary script»), "seed", («Review base» от answers)])]
     иначе пустой список
 
-тотальная функция «Gathered questions»
-  принимает parts: список список «Question»
-  возвращает список «Question»
-  пример «No parts ask nothing»
-    дано parts равно пустой список
-    ожидается пустой список
-  свёртка parts начиная с (пустой список) как asked и part → «Соединить списки» от asked и part
+тотальная функция «Bundle path»
+  принимает answers: список «Answer», side: строка
+  возвращает строка
+  пример «The bundle lies next to the probes, at the root of the tree»
+    дано answers равно [запись «Answer» с «name» равным "root" и «reply» равным (вариант
+      «Процесс завершён» с код равным 0 и вывод равным "/srv/дерево\n" и ошибки равным "")]
+    дано side равно "old"
+    ожидается "/srv/дерево/.behavior-sources-old.txt"
+  соединить [(«Root path» от answers), "/.behavior-sources-", side, ".txt"] по ""
 
-тотальная функция «Source pair»
-  принимает answers: список «Answer», path: строка
-  возвращает список «Question»
-  пример «Both versions of a changed file»
-    дано answers равно [запись «Answer» с «name» равным "mode" и «reply» равным (вариант
-      «Доводы» с доводы равным ["review"]), запись «Answer» с «name» равным "arguments" и «reply» равным (вариант
-      «Доводы» с доводы равным ["gh/dev"]), запись «Answer» с «name» равным "root" и «reply» равным (вариант
-      «Процесс завершён» с код равным 0 и вывод равным "/srv/дерево\n"
-      и ошибки равным ""), запись «Answer» с «name» равным "changed" и «reply» равным (вариант
-      «Процесс завершён» с код равным 0 и вывод равным "а.flang\n" и ошибки равным "")]
-    дано path равно "а.flang"
-    ожидается [(запись «Question» с «name» равным "new:а.flang"
-      и «order» равным (вариант «Прочитать файл» с путь равным "/srv/дерево/а.flang")), (запись
-      «Question» с «name» равным "old:а.flang" и «order» равным (вариант «Запустить процесс» с программа равным "sh"
-      и аргументы равным ["-c", "cd \"$0\" && exec \"$@\"", "..", "git", "show", "gh/dev:а.flang"]))]
-  [(«Read» от (соединить ["new:", path] по "") и (соединить [(«Root path» от answers), "/", path] по "")),
-    («Run from» от (соединить ["old:", path] по "") и («Root») и "git" и ["show",
-      (соединить [(«Review base» от answers), ":", path] по "")])]
+тотальная функция «Old sources script»
+  возвращает строка
+  пример «One shell shows every changed file at the base»
+    ожидается «Old sources script»
+  соединить ["d=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/behavior-sources.XXXXXX\") || exit 2; ",
+    "o=$1; b=$2; shift 2; ",
+    "for p in \"$@\"; do git show \"$b:$p\" >\"$d/o\" 2>\"$d/e\"; c=$?; printf '⁂file⁂\\t%s\\t%s\\n' \"$p\" \"$c\"; ",
+    "cat \"$d/o\"; printf '⁂errs⁂\\n'; cat \"$d/e\"; done >\"$o\"; rm -rf \"$d\""] по ""
+
+тотальная функция «New sources script»
+  возвращает строка
+  пример «One shell prints every changed file of the branch»
+    ожидается «New sources script»
+  соединить ["o=$1; shift; for p in \"$@\"; do printf '⁂file⁂\\t%s\\t0\\n' \"$p\"; cat \"$p\"; printf '⁂errs⁂\\n'; ",
+    "done >\"$o\""] по ""
+
+объект «Source piece»
+  «path»: строка
+  «code»: число
+  «text»: строка
+  «errors»: строка
+
+тотальная функция «Source piece of»
+  принимает piece: строка
+  возвращает «Source piece»
+  пример «A piece of the bundle names its file, code, text and errors»
+    дано piece равно "а.flang\t0\nмодуль «М»\n⁂errs⁂\n"
+    ожидается (запись «Source piece» с «path» равным "а.flang" и «code» равным 0 и «text» равным "модуль «М»\n"
+      и «errors» равным "")
+  пусть lines равно (разделить piece по "\n")
+  пусть head равно (разделить («Первая строка» от lines) по "\t")
+  пусть parts равно (разделить (соединить («Items after the first» от lines) по "\n") по "⁂errs⁂\n")
+  пусть code равно («Код прогона» от (если (длина head) не меньше 2 то (элемент 2 в head) иначе ""))
+  пусть errors равно (если (длина parts) не меньше 2 то (элемент 2 в parts) иначе "")
+  (запись «Source piece» с «path» равным (голова head) и «code» равным code и «text» равным (голова parts)
+    и «errors» равным errors)
+
+тотальная функция «Source pieces»
+  принимает bundle: строка
+  возвращает список «Source piece»
+  пример «Two files in one bundle»
+    дано bundle равно "⁂file⁂\tа.flang\t0\nА\n⁂errs⁂\n⁂file⁂\tб.flang\t128\n⁂errs⁂\nнет\n"
+    ожидается [(запись «Source piece» с «path» равным "а.flang" и «code» равным 0 и «text» равным "А\n"
+      и «errors» равным ""), (запись «Source piece» с «path» равным "б.flang" и «code» равным 128 и «text» равным ""
+      и «errors» равным "нет\n")]
+  пусть pieces равно (отфильтровать («Items after the first» от (разделить bundle по "⁂file⁂\t")) где piece →
+    не (пусто piece))
+  отобразить pieces как piece → «Source piece of» от piece
+
+тотальная функция «With sources»
+  принимает answers: список «Answer»
+  возвращает список «Answer»
+  пример «Without bundles the answers stay»
+    дано answers равно пустой список
+    ожидается пустой список
+  пусть olds равно (отобразить («Source pieces» от («Output of» от "sources:old" и answers)) как piece →
+    (запись «Answer» с «name» равным (соединить ["old:", (piece.«path»)] по "") и «reply» равным (вариант
+      «Процесс завершён» с код равным (piece.«code») и вывод равным (piece.«text») и ошибки равным (piece.«errors»))))
+  пусть news равно (отобразить («Source pieces» от («Output of» от "sources:new" и answers)) как piece →
+    (запись «Answer» с «name» равным (соединить ["new:", (piece.«path»)] по "") и «reply» равным (вариант
+      «Прочитано» с содержимое равным (piece.«text»))))
+  «Соединить списки» от answers и («Соединить списки» от olds и news)
 
 тотальная функция «Probe writes»
   принимает answers: список «Answer»
@@ -821,24 +951,171 @@
   («Run from» от name и («Root») и "bootstrap/flang" и ["run", probe, "--function", («In guillemets» от called),
     "--на-веру"])
 
+тотальная функция «Parallel runs»
+  возвращает число
+  пример «Eight probes at a time: one probe of a big module takes up to 25 GB»
+    ожидается 8
+  8
+
+тотальная функция «Runs script»
+  возвращает строка
+  пример «The script starts with its temporary directory»
+    ожидается «Runs script»
+  соединить ["o=$1; shift; d=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/behavior-runs.XXXXXX\") || exit 2; ",
+    "export D=\"$d\"; export FLANG_MODULE_DIR=\"${FLANG_MODULE_DIR:-$PWD/flang/stdlib:$PWD/flang/core}\"; ",
+    "( while :; do sleep 10; echo .; done ) & t=$!; ",
+    "for a in \"$@\"; do printf '%s\\0' \"$a\"; done | xargs -0 -n 4 -P ", (к строке («Parallel runs»)),
+    " sh -c '\"$1\" run \"$2\" --function \"$3\" --на-веру >\"$D/$0.out\" 2>\"$D/$0.err\"; ",
+    "echo $? >\"$D/$0.rc\"'; kill \"$t\"; ",
+    "while [ $# -ge 4 ]; do printf '⁂run\\t%s\\t%s\\n' \"$1\" \"$(cat \"$D/$1.rc\")\"; cat \"$D/$1.out\"; ",
+    "printf '\\n⁂err\\n'; cat \"$D/$1.err\"; printf '\\n'; shift 4; done >\"$o\"; rm -rf \"$d\""] по ""
+
+тотальная функция «Runs path»
+  принимает answers: список «Answer»
+  возвращает строка
+  пример «The answers of the probes lie next to the probes»
+    дано answers равно [запись «Answer» с «name» равным "root" и «reply» равным (вариант
+      «Процесс завершён» с код равным 0 и вывод равным "/srv/дерево\n" и ошибки равным "")]
+    ожидается "/srv/дерево/.behavior-runs.txt"
+  соединить [(«Root path» от answers), "/.behavior-runs.txt"] по ""
+
+тотальная функция «Probe calls»
+  принимает answers: список «Answer»
+  возвращает список строки
+  пример «A gated entry is called twice, the new side by the binary of the branch»
+    дано answers равно [запись «Answer» с «name» равным "probed" и «reply» равным (вариант
+      «Доводы» с доводы равным ["new\t/а/.п\tgate"])]
+    ожидается ["run:new", "bootstrap/flang", "/а/.п", "«Behavior probe»", "gate:new", "bootstrap/flang", "/а/.п",
+      "«Behavior probe gates»"]
+  (свёртка («Probe entries» от answers) начиная с (пустой список) как asked и entry → «Соединить списки» от asked и
+    («Соединить списки» от [(соединить ["run:", (entry.«key»)] по ""), («Binary for» от (entry.«key») и answers),
+      (entry.«probe»), («In guillemets» от («Probe name»))]
+      и (если entry.«gated» то [(соединить ["gate:", (entry.«key»)] по ""), («Binary for» от (entry.«key») и answers),
+        (entry.«probe»), («In guillemets» от («Gate name»))] иначе (пустой список))))
+
+тотальная функция «Binary for»
+  принимает key: строка, answers: список «Answer»
+  возвращает строка
+  пример «The old side runs on the binary of the base»
+    дано key равно "r0-old"
+    дано answers равно [запись «Answer» с «name» равным "basebin" и «reply» равным (вариант «Процесс завершён»
+      с код равным 0 и вывод равным "/т/семя/bootstrap/flang\n" и ошибки равным "")]
+    ожидается "/т/семя/bootstrap/flang"
+  пример «The new side runs on the binary of the branch»
+    дано key равно "r0-new"
+    дано answers равно пустой список
+    ожидается "bootstrap/flang"
+  пример «No binary of the base makes the old side fail loudly, not quietly»
+    дано key равно "r0-old"
+    дано answers равно пустой список
+    ожидается "двоичный-базы-не-собран"
+  если key содержит "-old"
+    то (если пусто («First line» от («Output of» от "basebin" и answers)) то "двоичный-базы-не-собран"
+      иначе «First line» от («Output of» от "basebin" и answers))
+    иначе "bootstrap/flang"
+
+тотальная функция «Base binary script»
+  возвращает строка
+  пример «The binary of the base is built once per seed and kept»
+    ожидается «Base binary script»
+  соединить ["b=$1; k=$(git rev-parse \"$b:bootstrap\") || exit 2; r=\"${FLANG_TMP:-${TMPDIR:-/tmp}}\"; ",
+    "c=\"$r/behavior-seed-$k\"; if [ ! -x \"$c/bootstrap/flang\" ]; then ",
+    "t=$(mktemp -d \"$r/behavior-seed-build.XXXXXX\") || exit 2; ( while :; do sleep 10; echo . >&2; done ) & p=$!; ",
+    "git archive \"$b\" bootstrap | tar -x -C \"$t\" && make -s -C \"$t/bootstrap\" -j16 >\"$t/make.log\" 2>&1; ",
+    "s=$?; kill \"$p\"; if [ \"$s\" != 0 ]; then tail -5 \"$t/make.log\" >&2; rm -rf \"$t\"; exit 3; fi; ",
+    "mv \"$t\" \"$c\" 2>/dev/null || rm -rf \"$t\"; fi; printf '%s\\n' \"$c/bootstrap/flang\""] по ""
+
 тотальная функция «Probe runs»
   принимает answers: список «Answer»
   возвращает список «Question»
-  пример «A gated entry runs twice»
+  пример «All probes run in one shell, eight at a time»
     дано answers равно [запись «Answer» с «name» равным "probed" и «reply» равным (вариант
-      «Доводы» с доводы равным ["new\t/а/.п\tgate"])]
-    ожидается [(запись «Question» с «name» равным "run:new"
+      «Доводы» с доводы равным ["new\t/а/.п\t"])]
+    ожидается [(запись «Question» с «name» равным "runs"
       и «order» равным (вариант «Запустить процесс» с программа равным "sh" и аргументы равным ["-c",
-      "cd \"$0\" && exec \"$@\"", "..", "bootstrap/flang", "run", "/а/.п", "--function", "«Behavior probe»",
-      "--на-веру"])), (запись «Question» с «name» равным "gate:new"
-      и «order» равным (вариант «Запустить процесс» с программа равным "sh" и аргументы равным ["-c",
-      "cd \"$0\" && exec \"$@\"", "..", "bootstrap/flang", "run", "/а/.п", "--function", "«Behavior probe gates»",
-      "--на-веру"]))]
-  (свёртка («Probe entries» от answers) начиная с (пустой список) как asked и entry → «Соединить списки» от asked и
-    («Соединить списки» от [(«Probe call» от (соединить ["run:", (entry.«key»)] по "") и (entry.«probe»)
-      и («Probe name»))]
-      и (если entry.«gated» то [(«Probe call» от (соединить ["gate:", (entry.«key»)] по "") и (entry.«probe»)
-        и («Gate name»))] иначе (пустой список))))
+      "cd \"$0\" && exec \"$@\"", "..", "sh", "-c", («Runs script»), "runs", "/.behavior-runs.txt", "run:new",
+      "bootstrap/flang", "/а/.п", "«Behavior probe»"])), (запись «Question» с «name» равным "runs:out"
+      и «order» равным (вариант «Прочитать файл» с путь равным "/.behavior-runs.txt")), (запись «Question»
+      с «name» равным "runs:gone" и «order» равным (вариант «Удалить файл» с путь равным "/.behavior-runs.txt"))]
+  пример «Nothing to run asks nothing»
+    дано answers равно [запись «Answer» с «name» равным "probed" и «reply» равным (вариант
+      «Доводы» с доводы равным пустой список)]
+    ожидается пустой список
+  пусть calls равно («Probe calls» от answers)
+  если пусто calls
+    то пустой список
+    иначе [(«Run from» от "runs" и («Root») и "sh" и («Соединить списки» от ["-c", («Runs script»), "runs",
+      («Runs path» от answers)] и calls)), («Read» от "runs:out" и («Runs path» от answers)),
+      («Remove» от "runs:gone" и («Runs path» от answers))]
+
+тотальная функция «Run reply»
+  принимает piece: строка
+  возвращает «Answer»
+  пример «A piece of the shell output becomes the answer of one probe»
+    дано piece равно "run:new\t0\n[1]\n\n⁂err\n\n"
+    ожидается запись «Answer» с «name» равным "run:new" и «reply» равным (вариант «Процесс завершён» с код равным 0
+      и вывод равным "[1]\n" и ошибки равным "")
+  пусть lines равно (разделить piece по "\n")
+  пусть head равно (разделить («Первая строка» от lines) по "\t")
+  пусть rest равно (соединить («Items after the first» от lines) по "\n")
+  пусть parts равно (разделить rest по "\n⁂err\n")
+  пусть out равно (если (длина parts) не меньше 1 то (голова parts) иначе "")
+  пусть err равно (если (длина parts) не меньше 2 то («Без одного перевода» от (элемент 2 в parts)) иначе "")
+  пусть code равно («Код прогона» от (если (длина head) не меньше 2 то (элемент 2 в head) иначе ""))
+  запись «Answer» с «name» равным (голова head) и «reply» равным (вариант «Процесс завершён» с код равным code
+    и вывод равным out и ошибки равным err)
+
+тотальная функция «Код прогона»
+  принимает text: строка
+  возвращает число
+  пример «The exit code the shell printed»
+    дано text равно "3"
+    ожидается 3
+  пример «A missing code counts as a failure»
+    дано text равно ""
+    ожидается 1
+  разбор (к числу или беда text)
+    случай вариант «Разобрано» с значение как n
+      то n
+    случай любое
+      то 1
+
+тотальная функция «Первая строка»
+  принимает lines: список строки
+  возвращает строка
+  пример «The first line of the piece»
+    дано lines равно ["а", "б"]
+    ожидается "а"
+  разбор lines
+    случай пусто
+      то ""
+    случай голова first и хвост rest
+      то first
+
+тотальная функция «Без одного перевода»
+  принимает text: строка
+  возвращает строка
+  пример «The line feed the shell added is dropped»
+    дано text равно "[1]\n\n"
+    ожидается "[1]\n"
+  пример «A text without a final line feed stays»
+    дано text равно "x"
+    ожидается "x"
+  если ((длина text) не меньше 1) и притом ((подстрока text с (длина text) по (длина text)) равен "\n")
+    то (если (длина text) не меньше 2 то подстрока text с 1 по ((длина text) минус 1) иначе "")
+    иначе text
+
+тотальная функция «Run replies»
+  принимает answers: список «Answer»
+  возвращает список «Answer»
+  пример «Two probes in one output»
+    дано answers равно [запись «Answer» с «name» равным "runs:out" и «reply» равным (вариант «Процесс завершён»
+      с код равным 0 и вывод равным "⁂run\trun:a\t0\nА\n\n⁂err\n\n⁂run\tgate:a\t1\n\n⁂err\nбеда\n" и ошибки равным "")]
+    ожидается [запись «Answer» с «name» равным "run:a" и «reply» равным (вариант «Процесс завершён» с код равным 0
+      и вывод равным "А\n" и ошибки равным ""), запись «Answer» с «name» равным "gate:a" и «reply» равным (вариант
+      «Процесс завершён» с код равным 1 и вывод равным "" и ошибки равным "беда")]
+  отобразить (отфильтровать («Items after the first» от (разделить («Output of» от "runs:out" и answers) по "⁂run\t"))
+    где piece → не (пусто piece)) как piece → «Run reply» от piece
 
 тотальная функция «Probe removals»
   принимает answers: список «Answer»
@@ -1207,7 +1484,132 @@
       и «flipped» равным [запись «Flip» с «input» равным "а = да" и «before» равным "нет" и «after» равным "да"]
       и «appeared» равным пустой список и «vanished» равным пустой список и «same» равным 0)
     ожидается да
-  (не (пусто (change.«flipped»))) или (не (пусто (change.«vanished»)))
+  ((не (пусто (change.«flipped»))) или (не (пусто (change.«vanished»)))) или («Refusal became value» от change)
+
+тотальная функция «Limit problem»
+  принимает problem: строка
+  возвращает признак
+  пример «A sample over its ceiling is a limit, the same for both sides»
+    дано problem равно "строк было бы 5500 при пределе 256; поднимите предел ключом --limit"
+    ожидается да
+  пример «A refusal of the compiler is no limit»
+    дано problem равно "пробный прогон не удался: FLANG_NOT_TOTAL в файле а.flang"
+    ожидается нет
+  (problem начинается с "строк было бы") или ((problem содержит "FLANG_STEP_LIMIT")
+    или ((problem содержит "FLANG_RECURSION_LIMIT") или (problem содержит "FLANG_BUDGET_EXHAUSTED")))
+
+тотальная функция «Run refusal»
+  принимает problem: строка
+  возвращает признак
+  пример «A builtin that refused at run time is a refusal of the rule itself»
+    дано problem равно "пробный прогон не удался: FLANG_BUILTIN_ARGS: «подстрока»: начало 0 вне строки длиной 0"
+    ожидается да
+  пример «A refusal of the compiler is not»
+    дано problem равно "пробный прогон не удался: FLANG_NOT_TOTAL в файле а.flang"
+    ожидается нет
+  ((problem начинается с "пробный прогон не удался: FLANG_BUILTIN_ARGS")
+    или (problem начинается с "пробный прогон не удался: FLANG_OVERFLOW"))
+
+тотальная функция «Refusal became value»
+  принимает change: «Change»
+  возвращает признак
+  пример «The old side refused at run time, the new one answers»
+    дано change равно (запись «Change» с «before» равным (запись «Table» с «function» равным "Ф" и «file» равным "а"
+      и «names» равным пустой список и «complete» равным да и «size» равным 0 и «rows» равным пустой список
+      и «outcomes» равным пустой список и «problem» равным "пробный прогон не удался: FLANG_OVERFLOW: 1 «div» 0")
+      и «after» равным (запись «Table» с «function» равным "Ф" и «file» равным "а" и «names» равным пустой список
+      и «complete» равным да и «size» равным 0 и «rows» равным пустой список и «outcomes» равным пустой список
+      и «problem» равным "") и «flipped» равным пустой список и «appeared» равным пустой список
+      и «vanished» равным пустой список и «same» равным 0)
+    ожидается да
+  («Run refusal» от ((change.«before»).«problem»)) и притом (пусто ((change.«after»).«problem»))
+
+тотальная функция «Both built»
+  принимает change: «Change»
+  возвращает признак
+  пример «Two empty problems are a comparison»
+    дано change равно (запись «Change» с «before» равным (запись «Table» с «function» равным "Ф" и «file» равным "а"
+      и «names» равным пустой список и «complete» равным да и «size» равным 0 и «rows» равным пустой список
+      и «outcomes» равным пустой список и «problem» равным "") и «after» равным (запись «Table» с «function» равным "Ф"
+      и «file» равным "а" и «names» равным пустой список и «complete» равным да и «size» равным 0
+      и «rows» равным пустой список и «outcomes» равным пустой список и «problem» равным "")
+      и «flipped» равным пустой список и «appeared» равным пустой список и «vanished» равным пустой список
+      и «same» равным 0)
+    ожидается да
+  (пусто ((change.«before»).«problem»)) и притом (пусто ((change.«after»).«problem»))
+
+тотальная функция «Comparison broken»
+  принимает change: «Change»
+  возвращает признак
+  пример «An old side refused by the compiler breaks the comparison»
+    дано change равно (запись «Change» с «before» равным (запись «Table» с «function» равным "Ф" и «file» равным "а"
+      и «names» равным пустой список и «complete» равным да и «size» равным 0 и «rows» равным пустой список
+      и «outcomes» равным пустой список и «problem» равным "пробный прогон не удался: FLANG_NOT_TOTAL")
+      и «after» равным (запись «Table» с «function» равным "Ф" и «file» равным "а" и «names» равным пустой список
+      и «complete» равным да и «size» равным 0 и «rows» равным пустой список и «outcomes» равным пустой список
+      и «problem» равным "") и «flipped» равным пустой список и «appeared» равным пустой список
+      и «vanished» равным пустой список и «same» равным 0)
+    ожидается да
+  пусть earlier равно ((change.«before»).«problem»)
+  пусть later равно ((change.«after»).«problem»)
+  пусть two равно (не (пусто earlier)) и притом (не (пусто later))
+  пусть limits равно («Limit problem» от earlier) и притом («Limit problem» от later)
+  пусть excused равно («Limit problem» от earlier) или («Run refusal» от earlier)
+  пусть alone равно (пусто later) и притом (не excused)
+  (не («Both built» от change)) и притом (если two то (не limits) иначе alone)
+
+тотальная функция «Uncompared lines»
+  принимает change: «Change»
+  возвращает список строки
+  пример «A comparison has no extra line»
+    дано change равно (запись «Change» с «before» равным (запись «Table» с «function» равным "Ф" и «file» равным "а"
+      и «names» равным пустой список и «complete» равным да и «size» равным 0 и «rows» равным пустой список
+      и «outcomes» равным пустой список и «problem» равным "") и «after» равным (запись «Table» с «function» равным "Ф"
+      и «file» равным "а" и «names» равным пустой список и «complete» равным да и «size» равным 0
+      и «rows» равным пустой список и «outcomes» равным пустой список и «problem» равным "")
+      и «flipped» равным пустой список и «appeared» равным пустой список и «vanished» равным пустой список
+      и «same» равным 0)
+    ожидается пустой список
+  пусть earlier равно ((change.«before»).«problem»)
+  пусть later равно ((change.«after»).«problem»)
+  пусть said равно (если пусто earlier то later иначе earlier)
+  пусть changed равно (соединить ["поведение изменилось: раньше функция отказывала при работе на входе выборки, ",
+    "теперь отвечает значением"] по "")
+  пусть line равно (если «Refusal became value» от change то changed иначе (соединить ["не сравнимо: ", said] по ""))
+  если «Both built» от change то пустой список иначе [line]
+
+тотальная функция «Uncounted lines»
+  принимает places: список «Rule place», counted: число
+  возвращает список строки
+  пример «All rules counted leave nothing to say»
+    дано places равно [запись «Rule place» с «path» равным "а.flang" и «name» равным "Ф"]
+    дано counted равно 1
+    ожидается пустой список
+  пример «Rules past the ceiling are named»
+    дано places равно [(запись «Rule place» с «path» равным "а.flang" и «name» равным "Ф"),
+      (запись «Rule place» с «path» равным "б.flang" и «name» равным "Г")]
+    дано counted равно 1
+    ожидается ["не просчитаны (потолок 1): «Г» в б.flang"]
+  пусть rest равно («Places after» от places и counted)
+  если пусто rest
+    то пустой список
+    иначе [(соединить ["не просчитаны (потолок ", (к строке counted), "): ",
+      (соединить (отобразить rest как place → соединить [(«In guillemets» от (place.«name»)), " в ", (place.«path»)]
+        по "") по ", ")] по "")]
+
+тотальная функция «Places after»
+  принимает places: список «Rule place», counted: число
+  возвращает список «Rule place»
+  пример «The places past the first ones»
+    дано places равно [(запись «Rule place» с «path» равным "а.flang" и «name» равным "Ф"),
+      (запись «Rule place» с «path» равным "б.flang" и «name» равным "Г")]
+    дано counted равно 1
+    ожидается [запись «Rule place» с «path» равным "б.flang" и «name» равным "Г"]
+  разбор places
+    случай пусто
+      то пустой список
+    случай голова first и хвост rest
+      то (если counted больше 0 то «Places after» от rest и (counted минус 1) иначе places)
 
 тотальная функция «Review verdict»
   принимает answers: список «Answer»
@@ -1220,16 +1622,23 @@
       и ошибки равным ""), запись «Answer» с «name» равным "changed" и «reply» равным (вариант
       «Процесс завершён» с код равным 0 и вывод равным "а.flang\n" и ошибки равным "")]
     ожидается (вариант
-      «Конец работы» с значение равным "поведение правил против gh/dev: правил с изменённым текстом 0, просчитано 0")
+      «Конец работы» с значение равным (соединить ["поведение правил против gh/dev: правил с изменённым текстом 0, ",
+      "просчитано 0, сравнено 0 из 0"] по ""))
   пусть jobs равно («Review jobs» от answers)
   пусть marked равно («Acknowledged» от («Output of» от "log" и answers))
   пусть unmarked равно (отфильтровать jobs где job → («Flipped» от («Job change» от job и answers))
     и притом (пусто (отфильтровать marked где path → path равен (job.«path»))))
+  пусть changes равно (отобразить jobs как job → «Job change» от job и answers)
+  пусть compared равно (длина (отфильтровать changes где change → «Both built» от change))
+  пусть broken равно (отфильтровать changes где change → «Comparison broken» от change)
+  пусть places равно («Rule places» от answers)
   пусть heading равно (соединить ["поведение правил против ", («Review base» от answers),
-    ": правил с изменённым текстом ", (к строке (длина («Rule places» от answers))),
-    ", просчитано ", (к строке (длина jobs))] по "")
-  пусть body равно (свёртка jobs начиная с [heading] как told и job → «Соединить списки» от told
-    и (приписать "" к («Change lines» от («Job change» от job и answers))))
+    ": правил с изменённым текстом ", (к строке (длина places)),
+    ", просчитано ", (к строке (длина jobs)), ", сравнено ", (к строке compared), " из ",
+    (к строке (длина jobs))] по "")
+  пусть told равно (свёртка changes начиная с [heading] как lines и change → «Соединить списки» от lines
+    и (приписать "" к («Соединить списки» от («Change lines» от change) и («Uncompared lines» от change))))
+  пусть body равно («Соединить списки» от told и («Uncounted lines» от places и (длина jobs)))
   пусть text равно (если «Has flag» от («Arguments of» от answers) и "--markdown"
     то соединить ["### Таблица поведения правил", "", "```text", (соединить body по "\n"), "```"] по "\n"
     иначе соединить body по "\n")
@@ -1240,6 +1649,11 @@
     («When» от (не ((«Exit code of» от "changed" и answers) равен 0))
       и (вариант «Провал» с код равным "FLANG_BEHAVIOR_SOURCE" и сообщение равным
       (соединить ["список изменённых файлов не получен: ", («Errors of» от "changed" и answers)] по ""))),
+    («When» от (не (пусто broken)) и (вариант «Провал» с код равным "FLANG_BEHAVIOR_UNCOMPARED"
+      и сообщение равным (соединить [text, "", (соединить ["СРАВНЕНИЕ НЕ ПОСТРОЕНО у правил: ",
+        (соединить (отобразить broken как change → «In guillemets» от ((change.«after»).«function»)) по ", ")] по ""),
+        "Одна из сторон не собралась не по пределу, а отказом компилятора или прогона; прибор сломан, а не правило."]
+        по "\n"))),
     («When» от (не (пусто unmarked)) и (вариант «Провал» с код равным "FLANG_BEHAVIOR_FLIPPED"
       и сообщение равным (соединить [text, "",
       (соединить ["ПОВЕДЕНИЕ ПЕРЕВЕРНУЛОСЬ без отметки в файлах: ",

@@ -845,7 +845,8 @@
         («Bundle path» от answers и "new")] и paths)),
       («Read» от "sources:new" и («Bundle path» от answers и "new")),
       («Remove» от "unbundle:new" и («Bundle path» от answers и "new")),
-      («Run from» от "basebin" и («Root») и "sh" и ["-c", («Base binary script»), "seed", («Review base» от answers)])]
+      («Run from» от "basebin" и («Root») и "sh" и ["-c", («Base binary script»), "seed", («Review base» от answers),
+        (если «Has flag» от («Arguments of» от answers) и "--build-base" то "build" иначе "look")])]
     иначе пустой список
 
 тотальная функция «Bundle path»
@@ -964,7 +965,8 @@
   соединить ["o=$1; shift; d=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/behavior-runs.XXXXXX\") || exit 2; ",
     "export D=\"$d\"; export FLANG_MODULE_DIR=\"${FLANG_MODULE_DIR:-$PWD/flang/stdlib:$PWD/flang/core}\"; ",
     "( while :; do sleep 10; echo .; done ) & t=$!; ",
-    "for a in \"$@\"; do printf '%s\\0' \"$a\"; done | xargs -0 -n 4 -P ", (к строке («Parallel runs»)),
+    "for a in \"$@\"; do printf '%s\\0' \"$a\"; done | xargs -0 -n 4 -P \"${BEHAVIOR_PARALLEL:-",
+    (к строке («Parallel runs»)), "}\"",
     " sh -c '\"$1\" run \"$2\" --function \"$3\" --на-веру >\"$D/$0.out\" 2>\"$D/$0.err\"; ",
     "echo $? >\"$D/$0.rc\"'; kill \"$t\"; ",
     "while [ $# -ge 4 ]; do printf '⁂run\\t%s\\t%s\\n' \"$1\" \"$(cat \"$D/$1.rc\")\"; cat \"$D/$1.out\"; ",
@@ -1018,14 +1020,26 @@
 
 тотальная функция «Base binary script»
   возвращает строка
-  пример «The binary of the base is built once per seed and kept»
+  пример «The binary of the base is kept under the git directory, built only when asked»
     ожидается «Base binary script»
-  соединить ["b=$1; k=$(git rev-parse \"$b:bootstrap\") || exit 2; r=\"${FLANG_TMP:-${TMPDIR:-/tmp}}\"; ",
-    "c=\"$r/behavior-seed-$k\"; if [ ! -x \"$c/bootstrap/flang\" ]; then ",
+  соединить ["b=$1; m=$2; k=$(git rev-parse \"$b:bootstrap\") || exit 2; ",
+    "r=\"$(git rev-parse --path-format=absolute --git-common-dir)\" || exit 2; ",
+    "c=\"$r/behavior-seed-$k\"; if [ ! -x \"$c/bootstrap/flang\" ]; then [ \"$m\" = build ] || exit 0; ",
     "t=$(mktemp -d \"$r/behavior-seed-build.XXXXXX\") || exit 2; ( while :; do sleep 10; echo . >&2; done ) & p=$!; ",
     "git archive \"$b\" bootstrap | tar -x -C \"$t\" && make -s -C \"$t/bootstrap\" -j16 >\"$t/make.log\" 2>&1; ",
     "s=$?; kill \"$p\"; if [ \"$s\" != 0 ]; then tail -5 \"$t/make.log\" >&2; rm -rf \"$t\"; exit 3; fi; ",
     "mv \"$t\" \"$c\" 2>/dev/null || rm -rf \"$t\"; fi; printf '%s\\n' \"$c/bootstrap/flang\""] по ""
+
+тотальная функция «Base deferred»
+  принимает answers: список «Answer»
+  возвращает признак
+  пример «A review without the binary of the base and without leave to build it defers»
+    дано answers равно [(запись «Answer» с «name» равным "mode" и «reply» равным (вариант «Доводы» с доводы равным
+      ["review"])), (запись «Answer» с «name» равным "basebin" и «reply» равным (вариант «Процесс завершён»
+      с код равным 0 и вывод равным "" и ошибки равным ""))]
+    ожидается да
+  пусть review равно ((«Mode» от answers) равен "review") и притом ((«Exit code of» от "basebin" и answers) равен 0)
+  review и притом (пусто («First line» от («Output of» от "basebin" и answers)))
 
 тотальная функция «Probe runs»
   принимает answers: список «Answer»
@@ -1043,7 +1057,7 @@
     дано answers равно [запись «Answer» с «name» равным "probed" и «reply» равным (вариант
       «Доводы» с доводы равным пустой список)]
     ожидается пустой список
-  пусть calls равно («Probe calls» от answers)
+  пусть calls равно (если «Base deferred» от answers то (пустой список) иначе («Probe calls» от answers))
   если пусто calls
     то пустой список
     иначе [(«Run from» от "runs" и («Root») и "sh" и («Соединить списки» от ["-c", («Runs script»), "runs",
@@ -1644,6 +1658,9 @@
   пусть text равно (если «Has flag» от («Arguments of» от answers) и "--markdown"
     то соединить ["### Таблица поведения правил", "", "```text", (соединить body по "\n"), "```"] по "\n"
     иначе соединить body по "\n")
+  пусть deferred равно (соединить [(соединить ["поведение правил против ", («Review base» от answers),
+    ": правил с изменённым текстом ", (к строке (длина places)), "; база не собрана, сравнение отложено в CI"] по ""),
+    "собрать её и сравнить здесь: bootstrap/flang run-script behavior:review -- --build-base"] по "\n")
   «Chosen» от [(«When» от (пусто («Review base» от answers)) и (вариант «Провал» с код равным "FLANG_BEHAVIOR_USAGE"
     и сообщение равным
       (соединить ["звать: bootstrap/flang run-script behavior:review [<база>] [--markdown] [--out <файл>];",
@@ -1651,6 +1668,7 @@
     («When» от (не ((«Exit code of» от "changed" и answers) равен 0))
       и (вариант «Провал» с код равным "FLANG_BEHAVIOR_SOURCE" и сообщение равным
       (соединить ["список изменённых файлов не получен: ", («Errors of» от "changed" и answers)] по ""))),
+    («When» от («Base deferred» от answers) и (вариант «Конец работы» с значение равным deferred)),
     («When» от (не (пусто broken)) и (вариант «Провал» с код равным "FLANG_BEHAVIOR_UNCOMPARED"
       и сообщение равным (соединить [text, "", (соединить ["СРАВНЕНИЕ НЕ ПОСТРОЕНО у правил: ",
         (соединить (отобразить broken как change → «In guillemets» от ((change.«after»).«function»)) по ", ")] по ""),

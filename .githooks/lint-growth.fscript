@@ -8,6 +8,10 @@
   вариант «Awaiting diff» содержит rev: строка
   вариант «Measuring» содержит rev: строка, hunks: список «Hunk», rest: список строки, notes: список строки
   вариант «Comparing» содержит rev: строка, hunks: список «Hunk», rest: список строки, was: строка, notes: список строки
+  вариант «Awaiting lints» содержит hunks: список «Hunk», paths: список строки
+  вариант «Awaiting bundle» содержит hunks: список «Hunk», paths: список строки, bundle: строка
+  вариант «Awaiting cleanup» содержит verdict: «Продолжение»
+  вариант «Judging» содержит hunks: список «Hunk», pieces: список «Lint of file», done: «Lint verdict», bundle: строка
 
 объект «Hunk»
   «path»: строка
@@ -650,7 +654,240 @@
     случай пусто
       то вариант «Конец работы» с значение равным "no added lines"
     случай голова и хвост
-      то «Measure next» от rev и hunks и («Paths of hunks» от hunks) и пустой список
+      то «Measure all» от rev и hunks
+
+тотальная функция «Measure all»
+  принимает rev: строка, hunks: список «Hunk»
+  возвращает «Продолжение»
+  пусть paths равно («Paths of hunks» от hunks)
+  «Run» от («Process» от "sh" и («Lints arguments» от rev и hunks и paths)) и (вариант «Awaiting lints» с hunks
+    равным hunks и paths равным paths)
+
+тотальная функция «Parallel lints»
+  возвращает число
+  пример «sixteen linters at a time: the memory of the machine is shared»
+    ожидается 16
+  16
+
+тотальная функция «Lints script»
+  возвращает строка
+  обеспечивает «the old side lives in this worktree» результат содержит "--git-path flang-lint-growth"
+  пример «the script lints both sides of every file in one shell»
+    ожидается «Lints script»
+  соединить [
+    "cd .. || exit; r=$1; shift; o=$(git rev-parse --path-format=absolute --git-path flang-lint-growth) || exit; ",
+    "mkdir -p \"$o\" || exit; W=$(mktemp -d \"$o/run.XXXXXX\") || exit; export W R=\"$r\"; ",
+    "( while :; do sleep 10; echo . >&2; done ) & t=$!; n=$(($# / 2)); ",
+    "i=0; while [ $# -ge 2 ]; do i=$((i+1)); printf '%s\\0%s\\0%s\\0' \"$i\" \"$1\" \"$2\"; shift 2; done | ",
+    "xargs -0 -n 3 -P ", (к строке («Parallel lints»)), " sh -c '",
+    "mkdir -p \"$W/$0\"; bootstrap/flang lint --tsv --warn \"$1\" >\"$W/$0/f.out\" 2>\"$W/$0/f.err\"; ",
+    "echo $? >\"$W/$0/f.rc\"; : >\"$W/$0/b.out\"; : >\"$W/$0/b.err\"; ",
+    "if git cat-file -e \"$R:$2\" 2>/dev/null; then x=\"$W/$0/${2##*/}\"; ",
+    "if git show \"$R:$2\" >\"$x\" 2>\"$W/$0/b.err\"; then ",
+    "bootstrap/flang lint --tsv --warn \"$x\" >\"$W/$0/b.out\" 2>\"$W/$0/b.err\"; echo $? >\"$W/$0/b.rc\"; ",
+    "else echo 1 >\"$W/$0/b.rc\"; fi; else echo 0 >\"$W/$0/b.rc\"; fi'; kill \"$t\"; ",
+    "b=\"$o/bundle.$$\"; i=1; while [ \"$i\" -le \"$n\" ]; do ",
+    "printf '⁂lint\\t%s\\t%s\\n' \"$(cat \"$W/$i/f.rc\")\" \"$(cat \"$W/$i/b.rc\")\"; cat \"$W/$i/f.out\"; ",
+    "printf '⁂ferr\\n'; cat \"$W/$i/f.err\"; printf '⁂before\\n'; cat \"$W/$i/b.out\"; printf '⁂berr\\n'; ",
+    "cat \"$W/$i/b.err\"; i=$((i+1)); done >\"$b\"; rm -rf \"$W\"; printf '%s\\n' \"$b\""] по ""
+
+тотальная функция «Lints arguments»
+  принимает rev: строка, hunks: список «Hunk», paths: список строки
+  возвращает список строки
+  пример «every path goes with its old name»
+    дано rev равно "HEAD"
+    дано hunks равно пустой список
+    дано paths равно ["a.flang"]
+    ожидается ["-c", («Lints script»), "lints", "HEAD", "a.flang", "a.flang"]
+  пусть pairs равно (свёртка paths начиная с (пустой список) как args и path →
+    «Joined» от args и [path, («Was of» от hunks и path)])
+  «Joined» от ["-c", («Lints script»), "lints", rev] и pairs
+
+объект «Lint of file»
+  «fresh code»: строка
+  «before code»: строка
+  «fresh»: строка
+  «fresh errors»: строка
+  «before»: строка
+  «before errors»: строка
+
+тотальная функция «Lint piece»
+  принимает piece: строка
+  возвращает «Lint of file»
+  пример «a piece of the bundle names both codes and both outputs»
+    дано piece равно "0\t3\nlength\ta\n⁂ferr\n⁂before\nlength\tb\n⁂berr\n"
+    ожидается (запись «Lint of file» с «fresh code» равным "0" и «before code» равным "3"
+      и «fresh» равным "length\ta\n" и «fresh errors» равным "" и «before» равным "length\tb\n"
+      и «before errors» равным "")
+  пусть head равно («First of» от (разделить piece по "\n"))
+  пусть codes равно (разделить head по "\t")
+  пусть body равно («After first line» от piece)
+  пусть fresh равно (разделить body по "⁂ferr\n")
+  пусть rest равно («Part after» от fresh)
+  пусть before равно (разделить rest по "⁂before\n")
+  пусть rest2 равно («Part after» от before)
+  пусть berr равно (разделить rest2 по "⁂berr\n")
+  (запись «Lint of file» с «fresh code» равным («First of» от codes) и «before code» равным («Second» от codes)
+    и «fresh» равным («First of» от fresh) и «fresh errors» равным («First of» от before)
+    и «before» равным («First of» от berr) и «before errors» равным («Part after» от berr))
+
+тотальная функция «After first line»
+  принимает text: строка
+  возвращает строка
+  пример «the head line leaves»
+    дано text равно "0\t0\nbody\n"
+    ожидается "body\n"
+  соединить («Without head» от (разделить text по "\n")) по "\n"
+
+тотальная функция «Without head»
+  принимает parts: список строки
+  возвращает список строки
+  пример «the first part leaves»
+    дано parts равно ["а", "б"]
+    ожидается ["б"]
+  разбор parts
+    случай пусто
+      то пустой список
+    случай голова first и хвост others
+      то others
+
+тотальная функция «Part after»
+  принимает parts: список строки
+  возвращает строка
+  пример «the text past the first mark»
+    дано parts равно ["а", "б"]
+    ожидается "б"
+  соединить («Without head» от parts) по ""
+
+тотальная функция «Lint pieces»
+  принимает bundle: строка
+  возвращает список «Lint of file»
+  пример «two files in one bundle»
+    дано bundle равно "⁂lint\t0\t0\n⁂ferr\n⁂before\n⁂berr\n⁂lint\t1\t0\n⁂ferr\nbad\n⁂before\n⁂berr\n"
+    ожидается [(запись «Lint of file» с «fresh code» равным "0" и «before code» равным "0" и «fresh» равным ""
+      и «fresh errors» равным "" и «before» равным "" и «before errors» равным ""), (запись «Lint of file»
+      с «fresh code» равным "1" и «before code» равным "0" и «fresh» равным "" и «fresh errors» равным "bad\n"
+      и «before» равным "" и «before errors» равным "")]
+  отобразить («Without head» от (разделить bundle по "⁂lint\t")) как piece → «Lint piece» от piece
+
+тотальная функция «Lint code fine»
+  принимает code: строка
+  возвращает признак
+  пример «zero and three are a finished lint»
+    дано code равно "3"
+    ожидается да
+  (code равен "0") или (code равен "3")
+
+объект «Lint verdict»
+  «refused»: список строки
+  «notes»: список строки
+
+тотальная функция «Lint step»
+  принимает done: «Lint verdict», lint: «Lint of file», hunks: список «Hunk»
+  возвращает «Lint verdict»
+  пример «the first failure stays the refusal»
+    дано done равно запись «Lint verdict» с «refused» равным ["first"] и «notes» равным пустой список
+    дано lint равно (запись «Lint of file» с «fresh code» равным "1" и «before code» равным "0" и «fresh» равным ""
+      и «fresh errors» равным "second" и «before» равным "" и «before errors» равным "")
+    дано hunks равно пустой список
+    ожидается запись «Lint verdict» с «refused» равным ["first"] и «notes» равным пустой список
+  пусть failure равно (если «Lint code fine» от (lint.«fresh code»)
+    то (если «Lint code fine» от (lint.«before code») то "" иначе (lint.«before errors»)) иначе (lint.«fresh errors»))
+  если не (пусто (done.«refused»))
+    то done
+    иначе (если («Lint code fine» от (lint.«fresh code»)) и притом («Lint code fine» от (lint.«before code»))
+      то запись «Lint verdict» с «refused» равным пустой список и «notes» равным («Joined» от (done.«notes»)
+        и («Of file» от (lint.«fresh») и (lint.«before») и hunks))
+      иначе запись «Lint verdict» с «refused» равным ["flang lint failed: ", failure] и «notes» равным (done.«notes»))
+
+тотальная функция «Lints verdict»
+  принимает bundle: строка, hunks: список «Hunk»
+  возвращает «Продолжение»
+  пример «an empty bundle has nothing to say»
+    дано bundle равно ""
+    дано hunks равно пустой список
+    ожидается вариант «Конец работы» с значение равным "no line crossed the limits and no touched function got deeper"
+  пусть judged равно (свёртка («Lint pieces» от bundle) начиная с (запись «Lint verdict» с «refused» равным
+    (пустой список) и «notes» равным (пустой список)) как done и lint → «Lint step» от done и lint и hunks)
+  если пусто (judged.«refused») то «Verdict» от (judged.«notes») иначе «Refusal» от (judged.«refused»)
+
+тотальная функция «After lints»
+  принимает hunks: список «Hunk», paths: список строки, отклик: «Отклик»
+  возвращает «Продолжение»
+  пример «the shell could not run»
+    дано hunks равно пустой список
+    дано paths равно пустой список
+    дано отклик равно вариант «Пока ничего»
+    ожидается вариант «Провал» с код равным "FLANG_IO_ORDER" и сообщение равным "expected the linters to finish"
+  разбор отклик
+    случай вариант «Процесс завершён» с код как код и вывод как вывод и ошибки как ошибки
+      то если код равен 0
+        то вариант «Сделать» с поручение равным (вариант «Прочитать файл» с путь равным («First of» от
+          (разделить вывод по "\n"))) и потом равным (вариант «Awaiting bundle» с hunks равным hunks
+          и paths равным paths
+          и bundle равным («First of» от (разделить вывод по "\n")))
+        иначе «Refusal» от ["the linters did not run: ", ошибки]
+    случай любое
+      то «Process trouble» от "the linters" и отклик
+
+тотальная функция «After bundle»
+  принимает hunks: список «Hunk», bundle: строка, отклик: «Отклик»
+  возвращает «Продолжение»
+  пример «an unread bundle is trouble»
+    дано hunks равно пустой список
+    дано bundle равно "/x"
+    дано отклик равно вариант «Пока ничего»
+    ожидается (вариант «Сделать» с поручение равным (вариант «Удалить файл» с путь равным "/x") и потом равным (вариант
+      «Awaiting cleanup» с verdict равным (вариант «Провал» с код равным "FLANG_IO_ORDER" и сообщение равным
+      "expected the bundle of the linters to finish")))
+  разбор отклик
+    случай вариант «Прочитано» с содержимое как text
+      то «Judge next» от hunks и («Lint pieces» от text) и (запись «Lint verdict» с «refused» равным (пустой список)
+        и «notes» равным (пустой список)) и bundle
+    случай любое
+      то вариант «Сделать» с поручение равным (вариант «Удалить файл» с путь равным bundle) и потом равным (вариант
+        «Awaiting cleanup» с verdict равным («Bundle verdict» от hunks и отклик))
+
+тотальная функция «Judge next»
+  принимает hunks: список «Hunk», pieces: список «Lint of file», done: «Lint verdict», bundle: строка
+  возвращает «Продолжение»
+  пример «with every file judged the bundle is removed and the verdict waits for it»
+    дано hunks равно пустой список
+    дано pieces равно пустой список
+    дано done равно запись «Lint verdict» с «refused» равным пустой список и «notes» равным пустой список
+    дано bundle равно "/x"
+    ожидается вариант «Сделать» с поручение равным (вариант «Удалить файл» с путь равным "/x") и потом равным (вариант
+      «Awaiting cleanup» с verdict равным (вариант «Конец работы» с значение равным
+      "no line crossed the limits and no touched function got deeper"))
+  разбор pieces
+    случай пусто
+      то вариант «Сделать» с поручение равным (вариант «Удалить файл» с путь равным bundle) и потом равным (вариант
+        «Awaiting cleanup» с verdict равным («Judged verdict» от done))
+    случай голова lint и хвост others
+      то вариант «Сделать» с поручение равным (вариант «Текущее время») и потом равным (вариант «Judging» с hunks
+        равным hunks и pieces равным others и done равным («Lint step» от done и lint и hunks) и bundle равным bundle)
+
+тотальная функция «Judged verdict»
+  принимает done: «Lint verdict»
+  возвращает «Продолжение»
+  пример «no notes, no refusal»
+    дано done равно запись «Lint verdict» с «refused» равным пустой список и «notes» равным пустой список
+    ожидается вариант «Конец работы» с значение равным "no line crossed the limits and no touched function got deeper"
+  если пусто (done.«refused») то «Verdict» от (done.«notes») иначе «Refusal» от (done.«refused»)
+
+тотальная функция «Bundle verdict»
+  принимает hunks: список «Hunk», отклик: «Отклик»
+  возвращает «Продолжение»
+  пример «an unread bundle is trouble»
+    дано hunks равно пустой список
+    дано отклик равно вариант «Пока ничего»
+    ожидается (вариант «Провал» с код равным "FLANG_IO_ORDER" и сообщение равным
+      "expected the bundle of the linters to finish")
+  разбор отклик
+    случай вариант «Прочитано» с содержимое как text
+      то «Lints verdict» от text и hunks
+    случай любое
+      то «Process trouble» от "the bundle of the linters" и отклик
 
 тотальная функция «Debt note»
   принимает debt: список строки
@@ -857,6 +1094,14 @@
       то «After fresh» от rev и hunks и rest и notes и отклик
     случай вариант «Comparing» с rev как rev и hunks как hunks и rest как rest и was как was и notes как notes
       то «After before» от rev и hunks и rest и was и notes и отклик
+    случай вариант «Awaiting lints» с hunks как hunks и paths как paths
+      то «After lints» от hunks и paths и отклик
+    случай вариант «Awaiting bundle» с hunks как hunks и paths как paths и bundle как bundle
+      то «After bundle» от hunks и bundle и отклик
+    случай вариант «Awaiting cleanup» с verdict как verdict
+      то verdict
+    случай вариант «Judging» с hunks как hunks и pieces как pieces и done как done и bundle как bundle
+      то «Judge next» от hunks и pieces и done и bundle
 
 план «Staged»
   состояние «Step»

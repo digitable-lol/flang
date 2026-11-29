@@ -13,6 +13,8 @@
   вариант «Awaiting finish time» содержит directory: строка, started: число, answers: список строки
   вариант «Awaiting output» содержит check: «Check», remaining: список «Check», details: список строки, directory: строка, summary: строка
   вариант «Awaiting removal» содержит remaining: список строки, report: строка, red: число
+  вариант «Awaiting kept» содержит remaining: список строки, report: строка, red: число
+  вариант «Awaiting kept table» содержит what: строка
 
 тотальная функция «Checks»
   возвращает список «Check»
@@ -64,9 +66,12 @@
   пример «a job keeps its output in a file and prints its name with the exit code»
     дано directory равно "/srv/tmp/pre-push-a"
     дано check равно запись «Check» с «name» равным "version" и «command» равным "bootstrap/flang run-script version:check"
-    ожидается "( bootstrap/flang run-script version:check >\"/srv/tmp/pre-push-a/version.out\" 2>&1; echo \"version $?\" ) &"
-  соединить ["( ", (check.«command»), " >\"", («Output path» от directory и check), "\" 2>&1; echo \"", (check.«name»),
-    " $?\" ) &"] по ""
+    ожидается (соединить ["( s=$(date +%s); bootstrap/flang run-script version:check >\"/srv/tmp/pre-push-a/version.out\"",
+      " 2>&1; r=$?; e=$(( $(date +%s) - s )); echo \"version $r $e\"; echo \"version $r $e\"",
+      " >>\"/srv/tmp/pre-push-a/summary.txt\" ) &"] по "")
+  соединить ["( s=$(date +%s); ", (check.«command»), " >\"", («Output path» от directory и check),
+    "\" 2>&1; r=$?; e=$(( $(date +%s) - s )); echo \"", (check.«name»), " $r $e\"; echo \"", (check.«name»),
+    " $r $e\" >>\"", directory, "/summary.txt\" ) &"] по ""
 
 тотальная функция «Launch line»
   принимает directory: строка, checks: список «Check»
@@ -76,7 +81,10 @@
     дано checks равно [
       запись «Check» с «name» равным "version" и «command» равным "bootstrap/flang run-script version:check",
       запись «Check» с «name» равным "licenses" и «command» равным "bootstrap/flang run-script licenses:check"]
-    ожидается "cd .. && { ( bootstrap/flang run-script version:check >\"/srv/tmp/pre-push-a/version.out\" 2>&1; echo \"version $?\" ) & ( bootstrap/flang run-script licenses:check >\"/srv/tmp/pre-push-a/licenses.out\" 2>&1; echo \"licenses $?\" ) & wait; }"
+    ожидается (соединить ["cd .. && { ", («Job» от "/srv/tmp/pre-push-a" и (запись «Check» с «name» равным "version"
+      и «command» равным "bootstrap/flang run-script version:check")), " ", («Job» от "/srv/tmp/pre-push-a"
+      и (запись «Check» с «name» равным "licenses" и «command» равным "bootstrap/flang run-script licenses:check")),
+      " wait; }"] по "")
   соединить ["cd .. && { ", (соединить (отобразить checks как check → («Job» от directory и check)) по " "),
     " wait; }"] по ""
 
@@ -137,11 +145,35 @@
     дано answers равно пустой список
     ожидается "  КРАСЕН  version (ответа нет)"
   пусть code равно («Exit code» от (check.«name») и answers)
+  пусть took равно («Took» от (check.«name») и answers)
   если code равен "0"
-    то соединить ["  зелен   ", (check.«name»)] по ""
+    то соединить ["  зелен   ", (check.«name»), took] по ""
     иначе если code равен ""
       то соединить ["  КРАСЕН  ", (check.«name»), " (ответа нет)"] по ""
-      иначе соединить ["  КРАСЕН  ", (check.«name»), " (код ", code, ")"] по ""
+      иначе соединить ["  КРАСЕН  ", (check.«name»), " (код ", code, ")", took] по ""
+
+тотальная функция «Took»
+  принимает name: строка, answers: список строки
+  возвращает строка
+  пример «the seconds of a check stand after its code»
+    дано name равно "version"
+    дано answers равно ["version 0 12"]
+    ожидается ", 12 с"
+  пример «an answer without seconds says nothing about time»
+    дано name равно "version"
+    дано answers равно ["version 0"]
+    ожидается ""
+  свёртка answers начиная с "" как found и answer → (если (answer начинается с (соединить [name, " "] по ""))
+    то («Seconds words» от answer) иначе found)
+
+тотальная функция «Seconds words»
+  принимает answer: строка
+  возвращает строка
+  пример «the third word is the time»
+    дано answer равно "version 0 12"
+    ожидается ", 12 с"
+  пусть words равно (разделить answer по " ")
+  если (длина words) не меньше 3 то соединить [", ", (элемент 3 в words), " с"] по "" иначе ""
 
 тотальная функция «Seconds»
   принимает started: число, finished: число
@@ -336,14 +368,75 @@
       то «Ask finish time» от directory и started и output
     случай вариант «Процесс убит» с сигнал как signal и вывод как output и ошибки как errors
       то «Ask finish time» от directory и started и output
+    случай вариант «Сбой» с код как code и сообщение как message
+      то «Order» от («Keep order» от directory) и (вариант «Awaiting kept table» с what равным
+        (соединить ["проверки оборваны (", code, "): ", message] по ""))
     случай любое
       то «Cannot look» от "проверки не запущены" и answer
+
+тотальная функция «Keep script»
+  возвращает строка
+  пример «a red or cut hook keeps its outputs in the repository and prints its table»
+    ожидается «Keep script»
+  соединить ["d=\"$(git rev-parse --path-format=absolute --git-common-dir)/pre-push-last\" || exit; ",
+    "rm -rf \"$d\"; cp -r \"$1\" \"$d\" || exit; cat \"$d/summary.txt\" 2>/dev/null; exit 0"] по ""
+
+тотальная функция «Keep order»
+  принимает directory: строка
+  возвращает «Поручение»
+  пример «the order copies the directory of the outputs»
+    дано directory равно "/srv/tmp/pre-push-a"
+    ожидается вариант «Запустить процесс» с программа равным "sh" и аргументы равным ["-c", («Keep script»), "keep",
+      "/srv/tmp/pre-push-a"]
+  вариант «Запустить процесс» с программа равным "sh" и аргументы равным ["-c", («Keep script»), "keep", directory]
+
+тотальная функция «Names past version»
+  возвращает список строки
+  пусть left равно (отфильтровать («Checks») где check → не ((check.«name») равен "version"))
+  отобразить left как check → check.«name»
+
+тотальная функция «Unfinished»
+  принимает answers: список строки
+  возвращает список строки
+  пример «a check without a line in the table did not finish»
+    дано answers равно ["version 0 3"]
+    ожидается («Names past version»)
+  пусть left равно (отфильтровать («Checks») где check → пусто («Exit code» от (check.«name») и answers))
+  отобразить left как check → check.«name»
+
+тотальная функция «Kept lines»
+  принимает answer: «Отклик»
+  возвращает список строки
+  пример «the table of the finished checks»
+    дано answer равно вариант «Процесс завершён» с код равным 0 и вывод равным "version 0 3\n" и ошибки равным ""
+    ожидается ["version 0 3"]
+  разбор answer
+    случай вариант «Процесс завершён» с код как code и вывод как output и ошибки как errors
+      то (отфильтровать (разделить output по "\n") где line → не (пусто line))
+    случай любое
+      то пустой список
+
+тотальная функция «Cut table»
+  принимает what: строка, answer: «Отклик»
+  возвращает «Продолжение»
+  пример «the checks that did not finish are named»
+    дано what равно "проверки оборваны"
+    дано answer равно вариант «Процесс завершён» с код равным 0 и вывод равным "" и ошибки равным ""
+    ожидается вариант «Не проверено» с код равным "FLANG_PRE_PUSH_BLIND" и сообщение равным (соединить ["проверки оборваны",
+      "\nкончились (имя, код, секунды): нет\nне кончились: ", (соединить («Unfinished» от пустой список) по ", "),
+      "\nвыводы лежат в pre-push-last под каталогом git"] по "")
+  пусть lines равно («Kept lines» от answer)
+  вариант «Не проверено» с код равным "FLANG_PRE_PUSH_BLIND" и сообщение равным (соединить [what,
+    "\nкончились (имя, код, секунды): ", (если пусто lines то "нет" иначе соединить lines по "; "),
+    "\nне кончились: ", (соединить («Unfinished» от lines) по ", "),
+    "\nвыводы лежат в pre-push-last под каталогом git"] по "")
 
 тотальная функция «Leftovers»
   принимает directory: строка
   возвращает список строки
-  обеспечивает «one file for every check and the directory itself» (длина результат) равен 32
-  добавить directory к (отобразить («Checks») как check → («Output path» от directory и check))
+  обеспечивает «one file for every check, the table and the directory itself» (длина результат) равен 33
+  добавить directory к (добавить (соединить [directory, "/summary.txt"] по "") к (отобразить («Checks») как check →
+    («Output path» от directory и check)))
 
 тотальная функция «Remove files»
   принимает remaining: список строки, report: строка, red: число
@@ -364,7 +457,10 @@
   возвращает «Продолжение»
   разбор remaining
     случай пусто
-      то «Remove files» от («Leftovers» от directory) и («Report» от summary и details) и (длина details)
+      то (если пусто details
+        то «Remove files» от («Leftovers» от directory) и («Report» от summary и details) и (длина details)
+        иначе «Order» от («Keep order» от directory) и (вариант «Awaiting kept» с remaining равным («Leftovers» от
+          directory) и report равным («Report» от summary и details) и red равным (длина details)))
     случай голова и хвост
       то «Order» от (вариант «Прочитать файл» с путь равным («Output path» от directory и голова)) и (вариант «Awaiting output» с check равным голова и remaining равным хвост и details равным details и directory равным directory и summary равным summary)
 
@@ -424,6 +520,11 @@
       то «Read outputs» от remaining и (добавить («Detail» от check и («Output text» от answer)) к details) и directory и summary
     случай вариант «Awaiting removal» с remaining как remaining и report как report и red как red
       то «Remove files» от remaining и report и red
+    случай вариант «Awaiting kept» с remaining как remaining и report как report и red как red
+      то «Remove files» от remaining и (соединить [report, "", "выводы сохранены в pre-push-last под каталогом git"]
+        по "\n") и red
+    случай вариант «Awaiting kept table» с what как what
+      то «Cut table» от what и answer
 
 план «Pre push»
   состояние «Stage»

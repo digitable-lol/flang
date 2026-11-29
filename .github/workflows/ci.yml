@@ -1928,6 +1928,25 @@ jobs:
   # корпусе flang/foreign/python/corpus. План краснеет, если перевод не прошёл
   # flang check, если хоть один ответ разошёлся, если завершение функции не то,
   # что ждёт corpus/expected.tsv, и если хоть одна лживая версия перевода прошла.
+  # ПОВЕДЕНИЕ ПРАВИЛ ПРОТИВ dev, С ДВОИЧНЫМ БАЗЫ. Хук перед пушем сравнивает
+  # «было» и «стало» только тогда, когда двоичный базы уже собран и лежит под
+  # каталогом git; на холодном кэше он пишет «сравнение отложено в CI» и не
+  # краснеет. Здесь сравнение не откладывается: семя базы собирается из её
+  # bootstrap/ ключом --build-base. Две пробы за раз: память раннера.
+  behavior-review:
+    name: behavior-review
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - run: make -C bootstrap -j"$(nproc)"
+      - name: Rule behavior against dev, the old side on the binary of the base
+        run: bootstrap/flang run-script behavior:review -- origin/dev --build-base
+        env:
+          FLANG_TMP: ${{ runner.temp }}
+          BEHAVIOR_PARALLEL: "2"
+
   python-in:
     name: python-enters-flang
     runs-on: ubuntu-latest

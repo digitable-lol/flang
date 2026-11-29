@@ -185,7 +185,7 @@ Without an English spelling: это, история, хочу, чтобы.
   A keyword cannot be a name. The declaration `accepts first: list number` is accepted; the error comes at the first use. Rename, or check a word with `flang tokens --keyword first`.
 
 ✗ item 0 in items
-  FLANG_EXAMPLE: FLANG_BUILTIN_ARGS: «элемент»: индекс 0 вне списка длиной 3
+  FLANG_NOT_TOTAL: «элемент» может отказать при работе: номер может выйти за список
 ✓ item 1 in items
   Indexes start at 1. `items[1]` is not flang.
 

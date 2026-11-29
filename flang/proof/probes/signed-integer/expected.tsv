@@ -8,5 +8,5 @@ floor-division-forged.flang	check	1	получено "18446744073709551617"
 refusals.flang	check	1	точное целое со знаком и число не смешиваются, нужен перевод
 refusals.flang	check	1	над точное целое со знаком «bitAnd» не определено
 refusals.flang	check	1	получено точное целое со знаком
-zero-divisor.flang	check	1	точное целое со знаком: «div» на ноль не определено
+zero-divisor-at-run-time.flang	check	1	точное целое со знаком: «div» на ноль не определено
 zero-divisor.flang	check	1	встроенная операция «остаток от» может отказать при работе

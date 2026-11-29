@@ -13,7 +13,7 @@
 - **предложено** — слова владельца о принятии в записи нет;
 - **принято** — владелец принял, его слова или дата стоят в строке «Состояние»;
 - **заменено** — действует другое решение, оно названо в последнем столбце;
-- **снято** — отменено без замены. Таких сейчас нет.
+- **снято** — отменено без замены (ADR-0262).
 
 **Исполнено** — есть ли решённое в дереве выпуска 0.7.34 (сверено 10 ноября 2026):
 
@@ -195,17 +195,17 @@
 | 0255 | [Ни один естественный язык не главный: файл называет свой язык, словарь один, формулы в записи доказательства пишутся знаками](0255-no-natural-language-is-the-main-one-a-file-names-its-language-and-the-proof-record-uses-signs.md) | принято | нет |  |
 | 0257 | [Счётчик, который растёт к границе, — мера, спуск которой выводит ядро](0257-a-counter-that-grows-toward-a-bound-is-a-measure-the-kernel-proves.md) | предложено | да |  |
 | 0258 | [Целое со знаком без потолка — слово без ширины, а деление над ним округляет вниз](0258-a-signed-integer-without-a-ceiling-is-a-word-without-width.md) | предложено | да |  |
-| 0260 | [Функция-литерал — это объявленная функция, которой имя дал компилятор](0260-a-function-literal-is-a-declared-function-the-compiler-names.md) | предложено | нет |  |
+| 0260 | [Функция-литерал — это объявленная функция, которой имя дал компилятор](0260-a-function-literal-is-a-declared-function-the-compiler-names.md) | принято | нет |  |
 | 0261 | [Функция с параметрами типа становится значением там, где место называет её тип](0261-a-function-with-type-parameters-becomes-a-value-where-the-place-names-its-type.md) | предложено | нет |  |
-| 0262 | [Десять знаков заменяют слова-действия английской записи; отдельной записи знаками нет](0262-ten-signs-replace-the-word-operators-of-the-english-surface-and-no-symbolic-surface-is-added.md) | предложено | нет |  |
-| 0263 | [Пример пишется одной строкой, запись строится из другого значения, а имя объявления остаётся в ёлочках](0263-an-example-is-one-line-a-record-is-built-from-a-value-and-a-declared-name-keeps-its-guillemets.md) | предложено | нет |  |
+| 0262 | [Десять знаков заменяют слова-действия английской записи; отдельной записи знаками нет](0262-ten-signs-replace-the-word-operators-of-the-english-surface-and-no-symbolic-surface-is-added.md) | снято | нет |  |
+| 0263 | [Пример пишется одной строкой, запись строится из другого значения, а имя объявления остаётся в ёлочках](0263-an-example-is-one-line-a-record-is-built-from-a-value-and-a-declared-name-keeps-its-guillemets.md) | принято | нет |  |
 | 0265 | [Строка со вставками пишется шаблоном, а четыре других сокращения выражений не вводятся](0265-a-string-with-insertions-is-written-as-a-template-and-four-other-shorthands-are-not-added.md) | предложено | нет |  |
-| 0267 | [Доказанное утверждение входит в посылку индукции как «дано» и переписывает цель](0267-a-proved-statement-enters-an-induction-premise-as-a-given-and-rewrites-the-goal.md) | предложено | нет |  |
-| 0268 | [Инвариант цикла — предусловие порождённой функции витка](0268-a-loop-invariant-is-a-precondition-of-the-generated-step-function.md) | предложено | нет |  |
+| 0267 | [Доказанное утверждение входит в посылку индукции как «дано» и переписывает цель](0267-a-proved-statement-enters-an-induction-premise-as-a-given-and-rewrites-the-goal.md) | принято | нет |  |
+| 0268 | [Инвариант цикла — предусловие порождённой функции витка](0268-a-loop-invariant-is-a-precondition-of-the-generated-step-function.md) | принято | нет |  |
 | 0269 | [Объявленный тип-отрезок — это предусловие и постусловие, а целая арифметика замкнута под обязательством](0269-a-declared-range-type-is-a-precondition-and-a-postcondition-and-integer-arithmetic-is-closed.md) | предложено | нет |  |
 | 0270 | [Утверждение над параметром типа переигрывается сверщиком, а его экземпляр — записанный ход](0270-a-statement-over-a-type-parameter-is-replayed-and-its-instance-is-a-recorded-step.md) | предложено | нет |  |
-| 0271 | [Что план вправе поручить — постусловие его обработчика; логики разделения не будет](0271-what-a-plan-may-order-is-a-postcondition-of-its-handler-and-there-is-no-separation-logic.md) | предложено | нет |  |
-| 0272 | [Функция только для спецификации проверяется и доказывается, но не печатается](0272-a-specification-only-function-is-checked-and-proved-and-not-emitted.md) | предложено | нет |  |
+| 0271 | [Что план вправе поручить — постусловие его обработчика; логики разделения не будет](0271-what-a-plan-may-order-is-a-postcondition-of-its-handler-and-there-is-no-separation-logic.md) | принято | нет |  |
+| 0272 | [Функция только для спецификации проверяется и доказывается, но не печатается](0272-a-specification-only-function-is-checked-and-proved-and-not-emitted.md) | принято | нет |  |
 | 0273 | [Язык доказательств получает шаг разбора случаев и шаг развёртки; тактик и термов доказательства не будет](0273-the-proof-language-gets-a-case-split-step-and-an-unfold-step-and-no-tactics.md) | предложено | нет |  |
 | 0274 | [Профиль «проверенное ядро»: каждое обязательство доказано и переиграно, проверок при работе нет, C сверен](0274-the-verified-core-profile-every-obligation-proved-and-replayed-no-runtime-check-validated-c.md) | предложено | нет |  |
 | 0275 | [Потолок программы проверки на C поднимается на 806 строк: точное чтение термов и чтение развёрнутого текста](0275-the-c-checker-ceiling-grows-by-the-term-reader-and-the-expansion-reader.md) | предложено | да |  |

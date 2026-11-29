@@ -2555,3 +2555,16 @@ c9b6d01714923d706e306ff2b297dd87|1|×|×|×|0|flang/proof/checker/tests/families
 d1ca9110e6146cbb96783ff667316695|1|×|×|×|0|flang/proof/checker/tests/families/moves-by-construction/false-fine-at-green.flang
 37d331ffc86272e32f5550286f262d8b|7|×|×|×|0|flang/proof/checker/tests/families/moves-by-construction/false-identities.flang
 23f694a5362e14753ec42d9424707cc5|7|×|×|×|0|flang/proof/checker/tests/families/moves-by-construction/identities.flang
+db3302d1eb16d4a67186861b66440e1c|1|×|×|×|0|flang/proof/checker/tests/families/desugared-text/loop.flang
+114db314e5c7131e7915fa547d61c4d6|1|×|×|×|0|flang/proof/checker/tests/families/desugared-text/plain-lie.flang
+209fedc30e18304118e8434a81e9968c|1|×|×|×|0|flang/proof/checker/tests/families/desugared-text/plain.flang
+c108c3dde9106863e5e2d90500082530|2|×|×|×|0|flang/proof/checker/tests/families/type-parameter/conjunction.flang
+b32b7fd4b2edd9187f3352abd8e07a38|2|×|×|×|0|flang/proof/checker/tests/families/type-parameter/generic-fact-at-one-type.flang
+39615c09d8e58fb6090e03b14a19919b|2|×|×|×|0|flang/proof/checker/tests/families/type-parameter/generic-fact-at-two-types.flang
+e713946627d83b1add52265b200504ba|1|×|×|×|0|flang/proof/checker/tests/families/type-parameter/induction-over-list.flang
+bbc579a2d5829860ff7d3322d1e25a6c|2|×|×|×|0|flang/proof/checker/tests/families/type-parameter/law-of-numbers.flang
+9ce63d059e6934477736128faaba6862|1|×|×|×|0|flang/proof/checker/tests/families/type-parameter/number-step-twin.flang
+fa3035a339eebc96d775a5f4504d5cf4|1|×|×|×|0|flang/proof/checker/tests/families/type-parameter/number-step.flang
+7c787323060fe9ea9a82acd818de40ae|2|×|×|×|0|flang/proof/checker/tests/families/type-parameter/opaque-equality.flang
+7ef5a08e00ee3419d3628b863b7fd751|1|×|×|×|0|flang/proof/checker/tests/families/type-parameter/sum-under-conjunction-twin.flang
+95b2d5117a66f882f166c5e760ccb753|1|×|×|×|0|flang/proof/checker/tests/families/type-parameter/sum-under-conjunction.flang

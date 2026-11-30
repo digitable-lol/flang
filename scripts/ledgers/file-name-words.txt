@@ -4,6 +4,7 @@ about
 above
 absent
 absolute
+absorbs
 abyss
 accept
 acceptance
@@ -19,6 +20,7 @@ across
 action
 actionlint
 actions
+add
 added
 addend
 adding
@@ -305,6 +307,7 @@ collisions
 colon
 come
 comes
+comm
 command
 commands
 commented
@@ -484,6 +487,7 @@ disguised
 disjunction
 disjunctive
 distinction
+distrib
 distribution
 distributivity
 diverge
@@ -1081,6 +1085,7 @@ move
 moved
 moves
 msi
+mul
 multiplier
 multiplies
 multiply
@@ -1611,6 +1616,7 @@ showed
 shown
 shows
 shut
+si
 side
 sides
 sign

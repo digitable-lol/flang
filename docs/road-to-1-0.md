@@ -237,14 +237,14 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Доказанных путей осталось 31.
 
 **Размеры.** Ядро решений — `flang/self/proof-kernel.flang`,
-<!-- СНЯТО 2026-11-28 строк flang/self/proof-kernel.flang = 10140 (print batch 17) --> 10 140 строк.
+<!-- СНЯТО 2026-11-30 строк flang/self/proof-kernel.flang = 10275 (the ring rule over the signed exact integer, task 6760) --> 10 275 строк.
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
-<!-- СНЯТО 2026-11-26 строк flang/proof/tables/inference-rules.tsv = 171 (counter measure descent, ADR-0257) --> 171 строка
+<!-- СНЯТО 2026-11-30 строк flang/proof/tables/inference-rules.tsv = 181 (rule names of ADR-0276, tasks 1139 and 6760) --> 181 строка
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-11-29 строк flang/proof/checker/checker.c = 17653 (the C checker loses 123 lines to shared helpers) --> 17 653 строки;
+<!-- СНЯТО 2026-11-30 строк flang/proof/checker/checker.c = 17640 (shared helpers, duplicates removed) --> 17 640 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-11-28 файлов flang/proof/lean/*.lean = 39 (the model reads move blocks by acceptors with theorems) --> 39 файлов,
-<!-- СНЯТО 2026-11-29 строк-в flang/proof/lean/*.lean = 33221 (the checkers read expansion blocks and generic claims) --> 33 221 строка.
+<!-- СНЯТО 2026-11-30 строк-в flang/proof/lean/*.lean = 33316 (lemma Кол9 and the reserved rule names) --> 33 316 строк.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 

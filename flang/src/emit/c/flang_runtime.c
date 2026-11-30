@@ -5741,6 +5741,13 @@ static fl_status fl_signed_from_word(fl_ctx *ctx, fl_value value,
 
 fl_status fl_b_signed(fl_ctx *ctx, fl_value value, fl_value *out,
                       fl_error *error) {
+  /* Литерал и целое число в пределе 2^53 - 1 — сразу малое значение. */
+  if (value.tag == FL_NUMBER && value.as.number <= 9007199254740991.0 &&
+      value.as.number >= -9007199254740991.0 &&
+      (double)(int64_t)value.as.number == value.as.number) {
+    *out = fl_signed_of_int((int64_t)value.as.number);
+    return FL_OK;
+  }
   if (value.tag == FL_NUMBER) {
     return fl_signed_from_number(ctx, value.as.number, out, error);
   }
@@ -6047,30 +6054,53 @@ static fl_status fl_signed_divide(fl_ctx *ctx, const char *op, fl_value left,
  * __builtin_*_overflow, и код остаётся C99. Деление округляет вниз, как и
  * медленный путь. Отвечает false, если действие уходит в разряды.
  */
-static bool fl_signed_small_arith(const char *op, fl_value left,
-                                  fl_value right, fl_value *out) {
+typedef enum fl_small_op {
+  FL_SMALL_ADD,
+  FL_SMALL_SUB,
+  FL_SMALL_MUL,
+  FL_SMALL_DIV,
+  FL_SMALL_MOD,
+  FL_SMALL_NONE
+} fl_small_op;
+
+static bool fl_signed_small_do(fl_small_op op, fl_value left, fl_value right,
+                               fl_value *out) {
   const int64_t a = fl_signed_small_int(left);
   const int64_t b = fl_signed_small_int(right);
   int64_t result = 0;
-  if (strcmp(op, "add") == 0) {
+  switch (op) {
+  case FL_SMALL_ADD:
     result = a + b;
-  } else if (strcmp(op, "sub") == 0) {
+    break;
+  case FL_SMALL_SUB:
     result = a - b;
-  } else if (strcmp(op, "mul") == 0) {
+    break;
+  case FL_SMALL_MUL: {
     const double product = (double)a * (double)b;
     if (product > 9007199254740991.0 || product < -9007199254740991.0) {
       return false;
     }
     result = a * b;
-  } else if ((strcmp(op, "div") == 0 || strcmp(op, "mod") == 0) && b != 0) {
-    int64_t quotient = a / b;
-    int64_t rest = a % b;
+    break;
+  }
+  case FL_SMALL_DIV:
+  case FL_SMALL_MOD: {
+    int64_t quotient = 0;
+    int64_t rest = 0;
+    if (b == 0) {
+      return false;
+    }
+    quotient = a / b;
+    rest = a % b;
     if (rest != 0 && ((rest < 0) != (b < 0))) {
       quotient -= 1;
       rest += b;
     }
-    result = op[0] == 'd' ? quotient : rest;
-  } else {
+    result = op == FL_SMALL_DIV ? quotient : rest;
+    break;
+  }
+  case FL_SMALL_NONE:
+  default:
     return false;
   }
   if (!fl_signed_int_small(result)) {
@@ -6078,6 +6108,31 @@ static bool fl_signed_small_arith(const char *op, fl_value left,
   }
   *out = fl_signed_of_int(result);
   return true;
+}
+
+static bool fl_signed_small_arith(const char *op, fl_value left,
+                                  fl_value right, fl_value *out) {
+  fl_small_op code = FL_SMALL_NONE;
+  if (strcmp(op, "add") == 0) {
+    code = FL_SMALL_ADD;
+  } else if (strcmp(op, "sub") == 0) {
+    code = FL_SMALL_SUB;
+  } else if (strcmp(op, "mul") == 0) {
+    code = FL_SMALL_MUL;
+  } else if (strcmp(op, "div") == 0) {
+    code = FL_SMALL_DIV;
+  } else if (strcmp(op, "mod") == 0) {
+    code = FL_SMALL_MOD;
+  }
+  return fl_signed_small_do(code, left, right, out);
+}
+
+/* Оба значения — малые точные целые со знаком: действие идёт сразу, без
+   разбора имени действия и без цепочки вызовов через слова. */
+static bool fl_signed_small_pair(fl_value left, fl_value right) {
+  return left.tag == FL_WORD && right.tag == FL_WORD &&
+         left.as.word.width == 0u && right.as.word.width == 0u &&
+         left.as.word.digits == NULL && right.as.word.digits == NULL;
 }
 
 static fl_status fl_signed_arith(fl_ctx *ctx, const char *op, fl_value left,
@@ -6337,6 +6392,10 @@ static fl_status fl_frac_compare(fl_ctx *ctx, fl_value left, fl_value right,
 static fl_status fl_exact_order(fl_ctx *ctx, fl_value left, fl_value right,
                                 bool *exact, int *out, fl_error *error) {
   *exact = true;
+  if (fl_signed_small_pair(left, right)) {
+    *out = fl_signed_order(left, right);
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_ordered(ctx, left, right, out, error);
   }
@@ -6369,6 +6428,10 @@ fl_status fl_b_integer_part(fl_ctx *ctx, fl_value value, fl_value *out,
 
 fl_status fl_add(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_ADD, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "add", left, right, out, error);
   }
@@ -6385,6 +6448,10 @@ fl_status fl_add(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_sub(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_SUB, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "sub", left, right, out, error);
   }
@@ -6401,6 +6468,10 @@ fl_status fl_sub(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_mul(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_MUL, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "mul", left, right, out, error);
   }
@@ -6419,6 +6490,10 @@ fl_status fl_mul(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_div(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_DIV, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "div", left, right, out, error);
   }
@@ -6432,6 +6507,10 @@ fl_status fl_div(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_mod(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_MOD, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "mod", left, right, out, error);
   }

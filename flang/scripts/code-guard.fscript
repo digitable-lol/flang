@@ -762,15 +762,17 @@
 
 тотальная функция «Доводы исходников»
   возвращает список строки
-  обеспечивает «доводы исходников: длина постоянного списка» (длина результат) равен 22
-  пример «Всё дерево, кроме страниц, проверок, самого сторожа и его подлога»
+  обеспечивает «доводы исходников: длина постоянного списка» (длина результат) равен 23
+  пример «Всё дерево, кроме страниц, заметок о выпусках, проверок, самого сторожа и его подлога»
     ожидается ["-C", "../..", "-c", "core.quotepath=false", "grep", "-h", "-a", "-o", "-E", "-e",
         "getenv\\(\"FLANG_[A-Z0-9_]+\"|FLANG_[A-Z0-9_]+", "--", ".", ":!*.md", ":!test/*", ":!*/test/*", ":!tests/*",
-        ":!*/tests/*", ":!*/__tests__/*", ":!*.test.*", ":!flang/scripts/code-guard.fscript",
+        ":!*/tests/*", ":!*/__tests__/*", ":!*.test.*", ":!docs/release-notes.json",
+        ":!flang/scripts/code-guard.fscript",
         ":!flang/scripts/code-forgery.fscript"]
   ["-C", "../..", "-c", "core.quotepath=false", "grep", "-h", "-a", "-o", "-E", "-e",
       "getenv\\(\"FLANG_[A-Z0-9_]+\"|FLANG_[A-Z0-9_]+", "--", ".", ":!*.md", ":!test/*", ":!*/test/*", ":!tests/*",
-      ":!*/tests/*", ":!*/__tests__/*", ":!*.test.*", ":!flang/scripts/code-guard.fscript",
+      ":!*/tests/*", ":!*/__tests__/*", ":!*.test.*", ":!docs/release-notes.json",
+      ":!flang/scripts/code-guard.fscript",
       ":!flang/scripts/code-forgery.fscript"]
 
 тип «Ход»

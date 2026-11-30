@@ -711,6 +711,11 @@ body {
 .content .pg-action.pg-primary:hover { filter: brightness(1.12); color: var(--on-accent); }
 .content .pg-action:disabled { opacity: .6; cursor: progress; }
 .content .playground-examples { min-width: 0; max-width: 11rem; text-overflow: ellipsis; }
+/* Какая ступень лестницы стоит в редакторе и на что в ней смотреть. */
+.content .pg-ladder-note {
+  flex: none; margin: 0; padding: .35rem .75rem; background: var(--surface); border-bottom: 1px solid var(--rule-soft);
+}
+.content .pg-ladder-note[data-level] { color: var(--ink); }
 /* Что запускать: имя функции и аргументы. */
 .content .playground-call {
   display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; flex: none;

@@ -20,7 +20,7 @@ text, a main button and the tabs on the right. Each setup has its own section be
 | Reasoning in Russian | checks whether the conclusion follows from the premises | `#setup=reasoning` |
 | Formula | translates a formula with ∀ and ∃ to flang and checks it | `#setup=formula` |
 | Your own text | reads a Russian text and looks for mistakes in its reasoning | `#setup=prose` |
-| Your own language (DSL) | opens three languages from the page [Your own language in 30 minutes](dsl.html) | `#setup=dsl` |
+| Your own language (DSL) | leads from a language of three commands to the three languages of the page [Your own language in 30 minutes](dsl.html) | `#setup=dsl` |
 | C → flang | translates a C function and checks the translation | `#setup=c` |
 | Python → flang | translates a Python function and checks the translation | `#setup=python` |
 
@@ -32,9 +32,13 @@ text".
 - Ctrl+Enter presses the main button of the setup.
 - Half a second after an edit the playground checks the text by itself. In the setups
   "Your own text", "C → flang" and "Python → flang" only the button starts the check.
-- The "Example…" list opens the starter programs and the examples of this page.
+- The "Example…" list holds the ladder of the open setup: examples from the simplest to the
+  hardest, with the step number before each name. Below, in the same list, are the examples
+  of this page.
+- The line under the buttons says which step is open and what to look at in the answer.
+  After the text is edited, a hint about the ladder takes its place.
 - "Share" copies a link that holds the setup and the text from the editor.
-- "Reset" restores the starter text of the setup.
+- "Reset" restores the first step of the ladder of the setup.
 - The text of every setup is saved in the browser and comes back after a page reload.
 - The "Terminal" tab shows the compiler output as in a terminal. The setups that
   translate from C and Python do not have it.
@@ -100,7 +104,7 @@ names.
 | `:test` | runs the tests |
 | `:run`, `:run Удвоить {"н": 2}` | computes a function; the name and the arguments may follow |
 | `:emit go` | generates code in the named language |
-| `:setup proof`, `:example hello` | opens a setup or a starter program |
+| `:setup proof`, `:example hello` | opens a setup or a step of a ladder by its name |
 | `:set nu`, `:set nonu`, `:set rnu` | line numbers: plain, none, counted from the cursor line |
 | `:set ic`, `:set noic` | a search that ignores letter case, and one that does not |
 | `:help` | opens this section |
@@ -126,6 +130,15 @@ are used.
 `flang run` does not run a program that is not fully proved. The button "Run without the
 proof (--trust)" appears then.
 
+The ladder of examples, from simple to complex:
+
+1. One function and one test
+2. A choice: if, then, else
+3. A list: head and tail
+4. Your own type with variants
+5. A loop that keeps values
+6. A class, a method and an interface
+
 ## Proofs
 
 "Check" shows one row for every postcondition (`обеспечивает`) and statement. A click on
@@ -144,11 +157,28 @@ has no independent check.
 The "Formulas" tab shows the statements written with ∀ and ∃. The "Pictures" tab draws a
 proof tree, the arrows of a category, monoid laws and circles for sets.
 
+The ladder of examples, from simple to complex:
+
+1. A postcondition proved for all numbers
+2. A false postcondition and a counterexample
+3. A condition on the input: «требует»
+4. A list: a postcondition for every length
+5. A theorem by induction on your own type
+6. A monad and its laws
+
 ## Tests
 
 A test in flang is an `пример` inside a function: `дано` names the arguments, `ожидается`
 the result. The table shows the input, the expected and the actual value of every test. A
 failed test marks its line in the editor.
+
+The ladder of examples, from simple to complex:
+
+1. One test: given and expected
+2. Three tests: a usual case and two edge cases
+3. A test that fails
+4. Tests with lists
+5. The answer is a variant of your own type
 
 ## Code generation
 
@@ -159,6 +189,14 @@ Python and C#. Buttons above the code choose the language and the file.
 Code is generated only for a program that passes the check. Runtime library files are not
 shown; only their names are listed.
 
+The ladder of examples, from simple to complex:
+
+1. One function in C
+2. A branch in Go
+3. A list and recursion in Python
+4. Your own type in Rust
+5. A condition on the input in TypeScript
+
 ## Reasoning in Russian
 
 The text consists of a dictionary (`Понятие:`, `Свойство:`, `Имя:`), premises and a
@@ -166,11 +204,28 @@ conclusion after the word «Следовательно». The answer is "Follows
 with a counterexample. A text without a dictionary is checked by the "Your own text"
 setup.
 
+The ladder of examples, from simple to complex:
+
+1. All, all, therefore all
+2. A name instead of «все» (all)
+3. A denial: «ни один» (no one)
+4. A part: «некоторые» (some)
+5. A conclusion that does not follow
+
 ## Formula
 
 The first line starts with `∀`, `∃`, `\forall`, `\exists`, `forall` or `exists`. A
 translator turns the formula into a flang statement, and the kernel checks it. If the
 formula cannot be read, the reason is named, for example "there is no ℝ in flang".
+
+The ladder of examples, from simple to complex:
+
+1. An equality for any two integers
+2. LaTeX notation and three numbers
+3. A condition: if, then
+4. The sign ∃: «there is such a number»
+5. A formula about a list
+6. A false formula and a counterexample
 
 ## Your own text
 
@@ -184,9 +239,9 @@ A conclusion is a sentence that starts with «следовательно», «з
 «итак» (therefore, so, hence, thus). Its premises are the sentences starting from the
 previous conclusion.
 
-The "Example…" list above the answer puts one of ten texts into the editor: a correct
-chain, a conclusion that does not follow, a contradiction, sentences that are not
-understood and others. The line under the list says what to look at in the chosen example.
+The "Example…" list puts one of the ten texts of the ladder into the editor: from a correct
+chain to a text where some lines are not read. The line under the buttons says what to
+look at in the chosen example.
 
 Every sentence in the answer gets a coloured mark:
 
@@ -218,12 +273,33 @@ CC BY-SA 3.0; the playground downloads only the dictionary files that the words 
 text need. A longer text is checked by the command `flang run-script argue:article`; see
 the page [Check the reasoning in a text](argue.html).
 
+The ladder of examples, from simple to complex:
+
+1. A correct chain
+2. An everyday argument
+3. A conclusion that does not follow
+4. A contradiction
+5. Two mistakes in one text
+6. A textbook definition
+7. A request among statements
+8. Sentences that are not understood
+9. A text with a list of references
+10. A nominal and an over-long sentence
+
 ## Your own language (DSL)
 
-Three small languages from the page [Your own language in 30 minutes](dsl.html): discount
-rules, an expression calculator and an order automaton. The discount rules open first; the
-other two are in the "Example…" list. "Check" shows what is proved, "Run" computes a
-function, "Tests" runs the tests.
+The ladder starts with a language of three commands and reaches the three languages of the
+page [Your own language in 30 minutes](dsl.html): discount rules, an expression calculator
+and an order automaton. "Check" shows what is proved, "Run" computes a function, "Tests"
+runs the tests.
+
+The ladder of examples, from simple to complex:
+
+1. A language of three commands
+2. Words that read as a phrase
+3. A rule inside a rule and a property of every rule
+4. Its own notation: the program comes as text
+5. A description that checks itself
 
 ## C → flang
 
@@ -239,6 +315,15 @@ line it did not take.
 If flang did not prove that a loop ends, the answer says so. What is proved then holds on
 the condition that the loop ends.
 
+The ladder of examples, from simple to complex:
+
+1. One function with one branch
+2. Three branches
+3. Division: a zero is found
+4. An int overflow
+5. One function calls another
+6. A loop and a mistake inside it
+
 ## Python → flang
 
 The translator understands functions with `int` and `bool`, `if`/`elif`/`else`, `while`,
@@ -246,6 +331,15 @@ The translator understands functions with `int` and `bool`, `if`/`elif`/`else`, 
 `and`, `or`, `not` and calls of your own functions. A parameter without a type is read as
 `int`. Whole numbers in Python have no limit, so the translation adds no bounds. A
 division by zero becomes a condition that the kernel checks.
+
+The ladder of examples, from simple to complex:
+
+1. One function with one branch
+2. A loop over a list
+3. Lists in one line
+4. Division: a zero is found
+5. Recursion on the tail of a list
+6. Recursion whose end the translator does not see
 
 ## Examples
 

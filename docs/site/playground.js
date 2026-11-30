@@ -25,19 +25,19 @@
      работает сразу. `playground:starters` гонит каждую через три кнопки. */
   var STARTERS = [
     { key: 'hello', fn: 'Удвоить', args: '{"н": 21}', text: [
-      'модуль «Привет»', '',
+      'модуль «Hello»', '',
       'тотальная функция «Удвоить»', '  принимает н: неотрицательное', '  возвращает число',
       '  обеспечивает «удвоенное не меньше исходного» результат не меньше н',
       '  пример «дважды два»', '    дано н равно 2', '    ожидается 4', '  н плюс н', ''].join('\n') },
     { key: 'proof', fn: 'Сумма', args: '{"числа": [1, 2, 3]}', text: [
-      'модуль «Сумма списка»', '',
+      'модуль «List sum»', '',
       'тотальная функция «Сумма»', '  принимает числа: список неотрицательное', '  возвращает число',
       '  обеспечивает «сумма не отрицательна» результат не меньше 0',
       '  пример «один, два, три»', '    дано числа равно [1, 2, 3]', '    ожидается 6',
       '  разбор числа', '    случай пусто', '      то 0', '    случай голова и хвост',
       '      то голова плюс («Сумма» от хвост)', ''].join('\n') },
     { key: 'monad', fn: 'Обернуть', args: '{"значение": 7}', text: [
-      'модуль «Монада»', '',
+      'модуль «Monad»', '',
       'тип «Возможно» от «А»', '  вариант «Есть» содержит значение: «А»', '  вариант «Нет»', '',
       'монада «Возможно» от «А»', '  возврат «Обернуть»', '  соединение «Сплющить»', '',
       'тотальная функция «Обернуть» от «А»', '  принимает значение: «А»', '  возвращает «Возможно» от «А»',
@@ -51,7 +51,7 @@
       '  разбор вложенное', '    случай вариант «Есть» с значение как внутри', '      то внутри',
       '    случай «Нет»', '      то вариант «Нет»', ''].join('\n') },
     { key: 'loop', fn: 'Лучшая прибыль', args: '{"голова": 7, "хвост": [1, 5, 3, 6, 4]}', text: [
-      'модуль «Сделка»', '',
+      'модуль «Deal»', '',
       'тотальная функция «Лучшая прибыль»', '  принимает голова: число, хвост: список числа', '  возвращает число',
       '  пример «купить за 1, продать за 6»', '    дано голова равно 7', '    дано хвост равно [1, 5, 3, 6, 4]',
       '    ожидается 5',
@@ -61,7 +61,7 @@
       '    пусть лучше равно если (цена минус ниже) больше прибыль то (цена минус ниже) иначе прибыль',
       '    дальше: минимум станет ниже, прибыль станет лучше', ''].join('\n') },
     { key: 'klass', slug: 'class', fn: 'После вклада', args: '{}', text: [
-      'модуль «Банк»', '',
+      'модуль «Bank»', '',
       'класс «Счёт»', '  владелец: строка', '  остаток: число',
       '  всегда «остаток не отрицателен» остаток не меньше 0', '',
       '  метод «Положить» принимает сумма: число', '    требует «сумма не отрицательна» сумма не меньше 0',
@@ -256,7 +256,6 @@
 
        key      имя в адресе
        name     название на плитке; note — строка под ним
-       starter  стартовая программа: ключ из STARTERS; либо text — свой текст
        lang     язык редактора слева, если это не flang
        views    что справа, вкладками; первая открыта сразу
        enter    что делает Ctrl+Enter и главная кнопка:
@@ -266,119 +265,631 @@
        passes   как узнать, что стартовая программа прошла главную кнопку
                 (сверяет `playground:page`)
 
-     Новый сетап — новая строка этой таблицы: плитка, адрес, проверка страницы
-     и черновик появляются сами. */
-  /* Примеры сетапа «Свой текст». Каждый показывает одно: `look` говорит, на что
-     смотреть в ответе. Первый стоит в редакторе при первом открытии сетапа.
-     Что из каждого обязано выйти, сверяют `playground:page` (первый) и
-     `playground:probe` (все, по ключу `key`). */
+     Стартовый текст сетапа — первая ступень его лестницы (таблица LADDERS).
+     Новый сетап — новая строка этой таблицы и лестница в LADDERS: плитка,
+     адрес, проверка страницы и черновик появляются сами. */
+  /* Лестница сетапа «Свой текст»: от верной цепочки к тексту, где часть строк
+     не читается. Каждая ступень показывает одно: `look` говорит, на что
+     смотреть в ответе. Что из каждой обязано выйти, сверяют `playground:page`
+     (текст `PROSE_EXAMPLE`) и `playground:probe` (все, по ключу `key`). */
   var PROSE_EXAMPLE = ['Все киты — млекопитающие. Все млекопитающие дышат. Следовательно, все киты дышат.',
     'Дельфин — млекопитающее. Следовательно, дельфин — кит.', 'Некоторые киты не дышат.',
     'Об этом писали ещё в прошлом веке.', ''].join('\n');
   var PROSE_EXAMPLES = [
-    { key: 'mistakes', text: PROSE_EXAMPLE,
-      name: { ru: 'Две ошибки в одном тексте', en: 'Two mistakes in one text' },
-      look: { ru: 'Дельфина назвали китом только потому, что он млекопитающее. А «Некоторые киты не дышат» противоречит выводу «все киты дышат».',
-        en: 'The dolphin is called a whale only because it is a mammal. And «Некоторые киты не дышат» (some whales do not breathe) contradicts the conclusion that all whales breathe.' } },
-    { key: 'chain',
+    { level: 1, key: 'chain', source: 'docs/examples/playground/prose/1-chain.txt',
       text: 'Все птицы — животные. Все воробьи — птицы. Следовательно, все воробьи — животные. Все животные дышат. Следовательно, все воробьи дышат.\n',
       name: { ru: 'Верная цепочка', en: 'A correct chain' },
       look: { ru: 'Два вывода подряд, и оба следуют: все предложения зелёные, ошибок нет.',
         en: 'Two conclusions in a row, and both follow: every sentence is green, no mistakes.' } },
-    { key: 'fallacy',
+    { level: 2, key: 'everyday', source: 'docs/examples/playground/prose/2-if-then.txt',
+      text: 'Если идёт дождь, то дорога мокрая. Если дорога мокрая, то машины едут медленно. Идёт дождь. Следовательно, машины едут медленно.\n',
+      name: { ru: 'Бытовое рассуждение', en: 'An everyday argument' },
+      look: { ru: 'Два «если…, то…» и один факт: вывод о машинах следует.',
+        en: 'Two «если…, то…» (if… then…) and one fact: the conclusion about the cars follows.' } },
+    { level: 3, key: 'fallacy', source: 'docs/examples/playground/prose/3-does-not-follow.txt',
       text: 'Все врачи носят белый халат. Анна носит белый халат. Значит, Анна — врач.\n',
       name: { ru: 'Вывод не следует', en: 'A conclusion that does not follow' },
       look: { ru: 'Анна носит халат, как врачи, но из этого не следует, что она врач. Ошибка названа в разделе «Что найдено».',
         en: 'Anna wears a white coat, as doctors do, but that does not make her a doctor. The mistake is named under «What is found».' } },
-    { key: 'contradiction',
+    { level: 4, key: 'contradiction', source: 'docs/examples/playground/prose/4-contradiction.txt',
       text: 'Все металлы проводят ток. Медь — металл. Следовательно, медь проводит ток. Некоторые металлы не проводят ток.\n',
       name: { ru: 'Противоречие', en: 'A contradiction' },
       look: { ru: 'Вывод о меди следует. Но первое и последнее предложения не могут быть верны вместе.',
         en: 'The conclusion about copper follows. But the first and the last sentence cannot both be true.' } },
-    { key: 'unread',
-      text: 'Все студенты сдают экзамены. Почему экзамены такие трудные? Олег — студент. Как же хочется на каникулы! Следовательно, Олег сдаёт экзамены.\n',
-      name: { ru: 'Непонятые предложения', en: 'Sentences that are not understood' },
-      look: { ru: 'Вопрос и восклицание песочница не поняла; рядом с каждым сказано почему. Вывод проверен по остальным предложениям и следует.',
-        en: 'The question and the exclamation are not understood; the reason stands next to each. The conclusion is checked from the other sentences and follows.' } },
-    { key: 'imperative',
-      text: 'Все рыбы дышат жабрами. Запомните это правило. Карп — рыба. Следовательно, карп дышит жабрами.\n',
-      name: { ru: 'Просьба среди утверждений', en: 'A request among statements' },
-      look: { ru: '«Запомните это правило.» понято, но это просьба: она ничего не утверждает и в проверку не входит. Вывод о карпе следует из двух других предложений.',
-        en: '«Запомните это правило.» (remember this rule) is understood, but it is a request: it states nothing and takes no part in the check. The conclusion about the carp follows from the other two sentences.' } },
-    { key: 'references',
-      text: 'Все киты — млекопитающие. Кашалот — кит. Следовательно, кашалот — млекопитающее. Литература: Иванов И. И. Жизнь китов. Москва, 1998.\n',
-      name: { ru: 'Текст со списком литературы', en: 'A text with a list of references' },
-      look: { ru: 'Две последние строки — запись списка литературы: они пропущены, причина названа рядом. Вывод о кашалоте следует.',
-        en: 'The last two lines are an entry of a list of references: they are skipped, and the reason stands next to them. The conclusion about the sperm whale follows.' } },
-    { key: 'long',
-      text: 'Все автобусы ходят по расписанию. Раннее утро. Экспресс — автобус. Вчера экспресс пришёл позже обычного, и пассажиры на остановке долго обсуждали работу городского транспорта, плохие дороги, новые тарифы, старые машины, холодную погоду, дорогие билеты, длинные очереди и свои планы на ближайшие выходные дни. Следовательно, экспресс ходит по расписанию.\n',
-      name: { ru: 'Назывное и слишком длинное', en: 'A nominal and an over-long sentence' },
-      look: { ru: '«Раннее утро.» ничего не утверждает, а в четвёртом предложении больше 30 слов. Остальные три проверены, вывод следует.',
-        en: '«Раннее утро.» (early morning) states nothing, and the fourth sentence has more than 30 words. The other three are checked, and the conclusion follows.' } },
-    { key: 'definition',
+    { level: 5, key: 'mistakes', source: 'docs/examples/playground/prose/5-two-mistakes.txt', text: PROSE_EXAMPLE,
+      name: { ru: 'Две ошибки в одном тексте', en: 'Two mistakes in one text' },
+      look: { ru: 'Дельфина назвали китом только потому, что он млекопитающее. А «Некоторые киты не дышат» противоречит выводу «все киты дышат».',
+        en: 'The dolphin is called a whale only because it is a mammal. And «Некоторые киты не дышат» (some whales do not breathe) contradicts the conclusion that all whales breathe.' } },
+    { level: 6, key: 'definition', source: 'docs/examples/playground/prose/6-definition.txt',
       text: 'Хищник — это животное, которое питается другими животными. К хищникам относятся волк, лиса и рысь. Волк — хищник. Все хищники охотятся. Следовательно, волк охотится.\n',
       name: { ru: 'Определение из учебника', en: 'A textbook definition' },
       look: { ru: 'Определение «X — это Y» и перечисление «К X относятся…» поняты; под каждым показано, как записан смысл. Вывод следует.',
         en: 'The definition «X — это Y» and the list «К X относятся…» are understood; the recorded meaning is shown under each. The conclusion follows.' } },
-    { key: 'everyday',
-      text: 'Если идёт дождь, то дорога мокрая. Если дорога мокрая, то машины едут медленно. Идёт дождь. Следовательно, машины едут медленно.\n',
-      name: { ru: 'Бытовое рассуждение', en: 'An everyday argument' },
-      look: { ru: 'Два «если…, то…» и один факт: вывод о машинах следует.',
-        en: 'Two «если…, то…» (if… then…) and one fact: the conclusion about the cars follows.' } }
+    { level: 7, key: 'imperative', source: 'docs/examples/playground/prose/7-request.txt',
+      text: 'Все рыбы дышат жабрами. Запомните это правило. Карп — рыба. Следовательно, карп дышит жабрами.\n',
+      name: { ru: 'Просьба среди утверждений', en: 'A request among statements' },
+      look: { ru: '«Запомните это правило.» понято, но это просьба: она ничего не утверждает и в проверку не входит. Вывод о карпе следует из двух других предложений.',
+        en: '«Запомните это правило.» (remember this rule) is understood, but it is a request: it states nothing and takes no part in the check. The conclusion about the carp follows from the other two sentences.' } },
+    { level: 8, key: 'unread', source: 'docs/examples/playground/prose/8-not-understood.txt',
+      text: 'Все студенты сдают экзамены. Почему экзамены такие трудные? Олег — студент. Как же хочется на каникулы! Следовательно, Олег сдаёт экзамены.\n',
+      name: { ru: 'Непонятые предложения', en: 'Sentences that are not understood' },
+      look: { ru: 'Вопрос и восклицание песочница не поняла; рядом с каждым сказано почему. Вывод проверен по остальным предложениям и следует.',
+        en: 'The question and the exclamation are not understood; the reason stands next to each. The conclusion is checked from the other sentences and follows.' } },
+    { level: 9, key: 'references', source: 'docs/examples/playground/prose/9-references.txt',
+      text: 'Все киты — млекопитающие. Кашалот — кит. Следовательно, кашалот — млекопитающее. Литература: Иванов И. И. Жизнь китов. Москва, 1998.\n',
+      name: { ru: 'Текст со списком литературы', en: 'A text with a list of references' },
+      look: { ru: 'Две последние строки — запись списка литературы: они пропущены, причина названа рядом. Вывод о кашалоте следует.',
+        en: 'The last two lines are an entry of a list of references: they are skipped, and the reason stands next to them. The conclusion about the sperm whale follows.' } },
+    { level: 10, key: 'long', source: 'docs/examples/playground/prose/10-too-long.txt',
+      text: 'Все автобусы ходят по расписанию. Раннее утро. Экспресс — автобус. Вчера экспресс пришёл позже обычного, и пассажиры на остановке долго обсуждали работу городского транспорта, плохие дороги, новые тарифы, старые машины, холодную погоду, дорогие билеты, длинные очереди и свои планы на ближайшие выходные дни. Следовательно, экспресс ходит по расписанию.\n',
+      name: { ru: 'Назывное и слишком длинное', en: 'A nominal and an over-long sentence' },
+      look: { ru: '«Раннее утро.» ничего не утверждает, а в четвёртом предложении больше 30 слов. Остальные три проверены, вывод следует.',
+        en: '«Раннее утро.» (early morning) states nothing, and the fourth sentence has more than 30 words. The other three are checked, and the conclusion follows.' } }
   ];
   var SETUPS = [
-    { key: 'first', starter: 'hello', views: ['run', 'result', 'terminal'], enter: 'run', buttons: ['run', 'check'], call: true,
+    { key: 'first', views: ['run', 'result', 'terminal'], enter: 'run', buttons: ['run', 'check'], call: true,
       name: { ru: 'Первая программа', en: 'First program' },
       note: { ru: 'функция и её тесты', en: 'a function and its tests' } },
-    { key: 'proof', starter: 'proof', views: ['result', 'formula', 'picture', 'terminal'], enter: 'check', buttons: ['check'],
+    { key: 'proof', views: ['result', 'formula', 'picture', 'terminal'], enter: 'check', buttons: ['check'],
       labels: { result: { ru: 'Доказательства', en: 'Proofs' } },
       name: { ru: 'Доказательства', en: 'Proofs' },
       note: { ru: 'что доказано, что нет', en: 'what is proved, what is not' } },
     { key: 'tests', views: ['tests', 'terminal'], enter: 'test', buttons: ['test', 'check'],
       name: { ru: 'Тесты', en: 'Tests' },
-      note: { ru: 'вход, ожидалось, получено', en: 'input, expected, actual' },
-      text: [
-        'модуль «Скидка»', '',
-        'тотальная функция «Цена со скидкой»', '  принимает цена: неотрицательное, скидка: неотрицательное',
-        '  возвращает число',
-        '  пример «без скидки»', '    дано цена равно 200', '    дано скидка равно 0', '    ожидается 200',
-        '  пример «четверть»', '    дано цена равно 200', '    дано скидка равно 25', '    ожидается 150',
-        '  пример «даром»', '    дано цена равно 80', '    дано скидка равно 100', '    ожидается 0',
-        '  цена минус ((цена умножить на скидка) делить на 100)', ''].join('\n') },
-    { key: 'emit', starter: 'emit-c', views: ['emit', 'terminal'], enter: 'emit', buttons: ['emit', 'check'],
+      note: { ru: 'вход, ожидалось, получено', en: 'input, expected, actual' } },
+    { key: 'emit', views: ['emit', 'terminal'], enter: 'emit', buttons: ['emit', 'check'],
       name: { ru: 'Генерация кода', en: 'Code generation' },
       note: { ru: 'C, Go, Rust, JS и другие', en: 'C, Go, Rust, JS and more' } },
     { key: 'reasoning', views: ['result', 'terminal'], enter: 'check', buttons: ['check'],
       labels: { result: { ru: 'Вывод', en: 'Verdict' } },
       name: { ru: 'Рассуждение по-русски', en: 'Reasoning in Russian' },
-      note: { ru: 'следует или нет', en: 'follows or not' },
-      text: [
-        'Понятие: человек, люди.', 'Понятие: грек, греки.', 'Свойство: смертен, смертны.', '',
-        'Все люди смертны. Все греки — люди. Следовательно, все греки смертны.', ''].join('\n') },
+      note: { ru: 'следует или нет', en: 'follows or not' } },
     { key: 'formula', views: ['result', 'formula', 'terminal'], enter: 'check', buttons: ['check'],
       labels: { result: { ru: 'Проверка', en: 'Check' } },
       name: { ru: 'Формула', en: 'Formula' },
-      note: { ru: '∀ и ∃ → проверка', en: '∀ and ∃ → check' },
-      text: '∀ x ∈ ℤ, ∀ y ∈ ℤ, x + y = y + x\n' },
+      note: { ru: '∀ и ∃ → проверка', en: '∀ and ∃ → check' } },
     { key: 'prose', views: ['argue', 'terminal'], enter: 'argue', buttons: ['argue'],
       name: { ru: 'Свой текст', en: 'Your own text' },
-      note: { ru: 'что прочитано, где ошибки', en: 'what is read, where it goes wrong' },
-      text: PROSE_EXAMPLE },
-    { key: 'dsl', starter: 'dslDiscount', views: ['result', 'run', 'tests', 'terminal'], enter: 'check', buttons: ['check', 'run', 'test'], call: true,
+      note: { ru: 'что прочитано, где ошибки', en: 'what is read, where it goes wrong' } },
+    { key: 'dsl', views: ['result', 'run', 'tests', 'terminal'], enter: 'check', buttons: ['check', 'run', 'test'], call: true,
       labels: { result: { ru: 'Доказательства', en: 'Proofs' } },
       name: { ru: 'Свой язык (DSL)', en: 'Your own language (DSL)' },
       note: { ru: 'скидки, калькулятор, автомат заказа', en: 'discounts, a calculator, an order automaton' } },
     { key: 'c', lang: 'c', views: ['foreign'], enter: 'translate', buttons: ['translate'],
       name: { ru: 'C → flang', en: 'C → flang' },
-      note: { ru: 'перевод и проверка', en: 'translate and check' },
-      text: ['int max(int a, int b) {', '  if (a > b) return a;', '  return b;', '}', ''].join('\n') },
+      note: { ru: 'перевод и проверка', en: 'translate and check' } },
     { key: 'python', lang: 'python', views: ['foreign'], enter: 'translate', buttons: ['translate'],
       name: { ru: 'Python → flang', en: 'Python → flang' },
-      note: { ru: 'перевод и проверка', en: 'translate and check' },
-      text: ['def max_of_two(a: int, b: int) -> int:', '    if a > b:', '        return a', '    return b', ''].join('\n') }
+      note: { ru: 'перевод и проверка', en: 'translate and check' } }
   ];
+  /* ── Лестницы примеров ──────────────────────────────────────────────────
+     У каждого сетапа своя лестница: ступени от самой простой к самой сложной,
+     каждая добавляет одну новую мысль. Первая ступень — стартовый текст сетапа.
+
+       level    номер ступени, с единицы, по порядку
+       key      имя ступени: `#example=<key>`, команда `:example <key>`
+       source   файл в дереве, с которым текст совпадает знак в знак
+       starter  взять текст, функцию и аргументы у стартовой программы
+       text     сам текст, если стартовой программы нет
+       fn, args что вычисляет «Запустить»; emit — язык для «Сгенерировать»
+       name     что на этой ступени нового; look — на что смотреть в ответе
+       want     что обязан ответить компилятор: код возврата, куски ответа
+
+     Подпись обещает только то, что записано в `want`: `playground:ladders`
+     гонит каждую ступень через главную кнопку её сетапа и сверяет ответ. */
+  var LADDERS = {
+    first: [
+      { level: 1, key: 'hello', starter: 'hello', source: 'docs/examples/playground/first/1-double.flang',
+        name: { ru: 'Одна функция и один тест', en: 'One function and one test' },
+        look: { ru: 'Функция «Удвоить» складывает число с самим собой. «Запустить» считает её для н = 21 и запускает тест.',
+          en: 'The function «Удвоить» (double) adds a number to itself. «Run» computes it for н = 21 and runs its test.' },
+        want: { code: 0, value: '42' } },
+      { level: 2, key: 'first-branch', source: 'docs/examples/playground/first/2-branch.flang',
+        fn: 'Цена билета', args: '{"возраст": 12}',
+        name: { ru: 'Выбор: если, то, иначе', en: 'A choice: if, then, else' },
+        look: { ru: 'Цена билета зависит от возраста. В функции три ветки, и на каждую есть свой тест.',
+          en: 'The ticket price depends on the age. The function has three branches, and each has its own test.' },
+        want: { code: 0, value: '200' },
+        text: [
+          'модуль «Ticket»', '', 'тотальная функция «Цена билета»', '  принимает возраст: неотрицательное',
+          '  возвращает число', '  пример «малыш идёт бесплатно»', '    дано возраст равно 5', '    ожидается 0',
+          '  пример «школьнику полцены»', '    дано возраст равно 12', '    ожидается 200',
+          '  пример «взрослый платит всё»', '    дано возраст равно 30', '    ожидается 400',
+          '  если возраст меньше 7', '    то 0', '    иначе если возраст меньше 18', '      то 200',
+          '      иначе 400', ''].join('\n') },
+      { level: 3, key: 'first-list', source: 'docs/examples/playground/first/3-list.flang',
+        fn: 'Самая дорогая', args: '{"цены": [100, 250, 50]}',
+        name: { ru: 'Список: голова и хвост', en: 'A list: head and tail' },
+        look: { ru: 'Функция берёт первую цену и вызывает себя для остальных. Пустой список — отдельный случай.',
+          en: 'The function takes the first price and calls itself for the rest. The empty list is a case of its own.' },
+        want: { code: 0, value: '250' },
+        text: [
+          'модуль «Purchases»', '', 'тотальная функция «Самая дорогая»', '  принимает цены: список числа',
+          '  возвращает число', '  пример «из трёх»', '    дано цены равно [100, 250, 50]', '    ожидается 250',
+          '  пример «в пустом списке — ноль»', '    дано цены равно []', '    ожидается 0', '  разбор цены',
+          '    случай пусто', '      то 0', '    случай голова и хвост',
+          '      пусть остальные равно «Самая дорогая» от хвост',
+          '      если голова больше остальные то голова иначе остальные', ''].join('\n') },
+      { level: 4, key: 'first-own-type', source: 'docs/examples/playground/first/4-own-type.flang',
+        fn: 'Площадь', args: '{"фигура": {"variant": "Квадрат", "fields": {"сторона": 3}}}',
+        name: { ru: 'Свой тип с вариантами', en: 'Your own type with variants' },
+        look: { ru: 'Фигура — квадрат или прямоугольник. «разбор» считает площадь отдельно для каждого варианта.',
+          en: 'A shape is a square or a rectangle. «разбор» (match) computes the area for each variant separately.' },
+        want: { code: 0, value: '9' },
+        text: [
+          'модуль «Shapes»', '', 'тип «Фигура»', '  вариант «Квадрат» содержит сторона: число',
+          '  вариант «Прямоугольник» содержит ширина: число, высота: число', '', 'тотальная функция «Площадь»',
+          '  принимает фигура: «Фигура»', '  возвращает число', '  пример «квадрат три на три»',
+          '    дано фигура равно вариант «Квадрат» с сторона равным 3', '    ожидается 9',
+          '  пример «прямоугольник два на пять»',
+          '    дано фигура равно вариант «Прямоугольник» с ширина равным 2 и высота равным 5', '    ожидается 10',
+          '  разбор фигура', '    случай вариант «Квадрат» с сторона как сторона',
+          '      то сторона умножить на сторона',
+          '    случай вариант «Прямоугольник» с ширина как ширина и высота как высота',
+          '      то ширина умножить на высота', ''].join('\n') },
+      { level: 5, key: 'loop', starter: 'loop', source: 'docs/examples/playground/first/5-loop.flang',
+        name: { ru: 'Цикл, который помнит значения', en: 'A loop that keeps values' },
+        look: { ru: 'Цикл идёт по ценам и помнит две вещи: самую низкую цену и лучшую прибыль.',
+          en: 'The loop walks the prices and keeps two things: the lowest price and the best profit.' },
+        want: { code: 0, value: '5' } },
+      { level: 6, key: 'class', starter: 'klass', source: 'docs/examples/playground/first/6-class.flang',
+        name: { ru: 'Класс, метод и интерфейс', en: 'A class, a method and an interface' },
+        look: { ru: 'У счёта есть правило «остаток не отрицателен» и метод «Положить». «Запустить» кладёт 30 на счёт, где было 10.',
+          en: 'The account has the rule «остаток не отрицателен» (the balance is not negative) and the method «Положить» (deposit). «Run» puts 30 into an account that held 10.' },
+        want: { code: 0, value: '40' } }
+    ],
+    proof: [
+      { level: 1, key: 'proof-postcondition', source: 'docs/examples/playground/proof/1-postcondition.flang',
+        name: { ru: 'Постусловие, доказанное для всех чисел', en: 'A postcondition proved for all numbers' },
+        look: { ru: 'Строка «обеспечивает» — постусловие: что верно для результата. Оно доказано для любого числа, а не только для теста.',
+          en: 'The line «обеспечивает» (ensures) is a postcondition: what holds for the result. It is proved for every number, not only for the test.' },
+        want: { code: 0, present: ['постусловие «следующее больше исходного» функции «Следующее» — доказано'] },
+        text: [
+          'модуль «Postcondition»', '', 'тотальная функция «Следующее»', '  принимает н: неотрицательное',
+          '  возвращает число', '  обеспечивает «следующее больше исходного» результат больше н',
+          '  пример «после двух идёт три»', '    дано н равно 2', '    ожидается 3', '  н плюс 1', ''].join('\n') },
+      { level: 2, key: 'proof-counterexample', source: 'docs/examples/playground/proof/2-counterexample.flang',
+        name: { ru: 'Ложное постусловие и контрпример', en: 'A false postcondition and a counterexample' },
+        look: { ru: 'Тест проходит, но постусловие неверно. Компилятор называет число, на котором оно нарушено: н = 0.',
+          en: 'The test passes, but the postcondition is wrong. The compiler names the number that breaks it: н = 0.' },
+        want: { code: 1, present: ['нарушено на входе н = 0'] },
+        text: [
+          'модуль «Counterexample»', '', 'тотальная функция «Удвоить»', '  принимает н: неотрицательное',
+          '  возвращает число', '  обеспечивает «удвоенное больше исходного» результат больше н',
+          '  пример «дважды два»', '    дано н равно 2', '    ожидается 4', '  н плюс н', ''].join('\n') },
+      { level: 3, key: 'proof-precondition', source: 'docs/examples/playground/proof/3-precondition.flang',
+        name: { ru: 'Условие на вход: «требует»', en: 'A condition on the input: «требует»' },
+        look: { ru: 'Сдача не отрицательна, только если денег хватает. Это условие записано строкой «требует», и с ним постусловие доказано.',
+          en: 'The change is not negative only when the money is enough. The line «требует» (requires) states this condition, and with it the postcondition is proved.' },
+        want: { code: 0, present: ['постусловие «сдача не отрицательна» функции «Сдача» — доказано'] },
+        text: [
+          'модуль «Precondition»', '', 'тотальная функция «Сдача»',
+          '  принимает внесено: неотрицательное, цена: неотрицательное',
+          '  требует «денег хватает» цена не больше внесено', '  возвращает число',
+          '  обеспечивает «сдача не отрицательна» результат не меньше 0', '  пример «сто за девяносто»',
+          '    дано внесено равно 100', '    дано цена равно 90', '    ожидается 10', '  внесено минус цена', ''].join('\n') },
+      { level: 4, key: 'proof', starter: 'proof', source: 'docs/examples/playground/proof/4-list-induction.flang',
+        name: { ru: 'Список: постусловие для любой длины', en: 'A list: a postcondition for every length' },
+        look: { ru: 'Функция вызывает себя для хвоста списка. Постусловие «сумма не отрицательна» доказано для списков любой длины.',
+          en: 'The function calls itself for the tail of the list. The postcondition «сумма не отрицательна» (the sum is not negative) is proved for lists of every length.' },
+        want: { code: 0, present: ['постусловие «сумма не отрицательна» функции «Сумма» — доказано'] } },
+      { level: 5, key: 'proof-theorem', source: 'docs/examples/playground/proof/5-theorem.flang',
+        name: { ru: 'Теорема с индукцией по своему типу', en: 'A theorem by induction on your own type' },
+        look: { ru: 'Утверждение сказано обо всех значениях типа «Счёт». Теорема под ним доказывает его индукцией: шаг ссылается на предположение.',
+          en: 'The statement speaks about every value of the type «Счёт» (count). The theorem below proves it by induction: the step refers to the hypothesis.' },
+        want: { code: 0, present: ['утверждение «счёт не отрицателен» — доказано индукцией'] },
+        text: [
+          'модуль «Theorem»', '', 'тип «Счёт»', '  вариант «Ноль»', '  вариант «Следующий» содержит прежний: «Счёт»',
+          '', 'тотальная функция «К числу»', '  принимает счёт: «Счёт»', '  возвращает число',
+          '  пример «два шага от нуля»',
+          '    дано счёт равно вариант «Следующий» с прежний равным (вариант «Следующий» с прежний равным (вариант «Ноль»))',
+          '    ожидается 2', '  разбор счёт', '    случай вариант «Ноль»', '      то 0',
+          '    случай вариант «Следующий» с прежний как прежний', '      то («К числу» от прежний) плюс 1', '',
+          'утверждение «счёт не отрицателен»', '  для всех счёт: «Счёт»',
+          '  утверждаем («К числу» от счёт) не меньше 0', '', 'теорема «счёт не отрицателен»', '  дано счёт: «Счёт»',
+          '  утверждаем («К числу» от счёт) не меньше 0', '  индукция по счёт',
+          '    случай вариант «Следующий» с прежний как прежний', '      то по предположению',
+          '  следовательно доказано', ''].join('\n') },
+      { level: 6, key: 'monad', starter: 'monad', source: 'docs/examples/playground/proof/6-monad.flang',
+        name: { ru: 'Монада и её законы', en: 'A monad and its laws' },
+        look: { ru: 'Объявление «монада» называет две функции. Три закона монады проверены на наборе значений, нарушений нет.',
+          en: 'The declaration «монада» (monad) names two functions. The three monad laws are checked on a set of values, and none is broken.' },
+        want: { code: 0, present: ['троек 3, нарушений 0'] } }
+    ],
+    tests: [
+      { level: 1, key: 'tests-one', source: 'docs/examples/playground/tests/1-one-test.flang',
+        name: { ru: 'Один тест: дано и ожидается', en: 'One test: given and expected' },
+        look: { ru: 'Тест — это «пример» внутри функции. В таблице одна строка: вход, ожидаемое и полученное значение.',
+          en: 'A test is an «пример» (example) inside a function. The table has one row: the input, the expected and the actual value.' },
+        want: { code: 0, present: ['примеров 1, прошло 1, не прошло 0'] },
+        text: [
+          'модуль «One test»', '', 'тотальная функция «Стоимость»', '  принимает цена: число, штук: число',
+          '  возвращает число', '  пример «три по сорок»', '    дано цена равно 40', '    дано штук равно 3',
+          '    ожидается 120', '  цена умножить на штук', ''].join('\n') },
+      { level: 2, key: 'tests-edge-cases', source: 'docs/examples/playground/tests/2-edge-cases.flang',
+        name: { ru: 'Три теста: обычный случай и два крайних', en: 'Three tests: a usual case and two edge cases' },
+        look: { ru: 'У одной функции три теста: без скидки, скидка в четверть и скидка сто процентов.',
+          en: 'One function has three tests: no discount, a quarter off and a hundred percent off.' },
+        want: { code: 0, present: ['примеров 3, прошло 3, не прошло 0'] },
+        text: [
+          'модуль «Discount»', '', 'тотальная функция «Цена со скидкой»',
+          '  принимает цена: неотрицательное, скидка: неотрицательное', '  возвращает число',
+          '  пример «без скидки»', '    дано цена равно 200', '    дано скидка равно 0', '    ожидается 200',
+          '  пример «четверть»', '    дано цена равно 200', '    дано скидка равно 25', '    ожидается 150',
+          '  пример «даром»', '    дано цена равно 80', '    дано скидка равно 100', '    ожидается 0',
+          '  цена минус ((цена умножить на скидка) делить на 100)', ''].join('\n') },
+      { level: 3, key: 'tests-failing', source: 'docs/examples/playground/tests/3-failing-test.flang',
+        name: { ru: 'Тест, который не сошёлся', en: 'A test that fails' },
+        look: { ru: 'Во втором тесте ожидалось 3, а получено 4: в формуле на два делится только б. Строка теста отмечена в редакторе.',
+          en: 'The second test expected 3 and got 4: the formula divides only б by two. The line of the test is marked in the editor.' },
+        want: { code: 1, present: ['ожидалось 3, получено 4', 'примеров 2, прошло 1, не прошло 1'] },
+        text: [
+          'модуль «Failing test»', '', 'тотальная функция «Середина»', '  принимает а: число, б: число',
+          '  возвращает число', '  пример «между нулём и десятью»', '    дано а равно 0', '    дано б равно 10',
+          '    ожидается 5', '  пример «между двумя и четырьмя»', '    дано а равно 2', '    дано б равно 4',
+          '    ожидается 3', '  а плюс (б делить на 2)', ''].join('\n') },
+      { level: 4, key: 'tests-lists', source: 'docs/examples/playground/tests/4-lists.flang',
+        name: { ru: 'Тесты со списками', en: 'Tests with lists' },
+        look: { ru: 'На входе и на выходе списки. Свои тесты есть для пустого списка и для случая, когда не подошла ни одна цена.',
+          en: 'Lists come in and go out. The empty list and the case where no price fits have tests of their own.' },
+        want: { code: 0, present: ['примеров 3, прошло 3, не прошло 0'] },
+        text: [
+          'модуль «Tests with lists»', '', 'тотальная функция «Дороже порога»',
+          '  принимает цены: список числа, порог: число', '  возвращает список числа', '  пример «две из четырёх»',
+          '    дано цены равно [100, 900, 250, 700]', '    дано порог равно 500', '    ожидается [900, 700]',
+          '  пример «ни одной»', '    дано цены равно [100, 250]', '    дано порог равно 500', '    ожидается []',
+          '  пример «пустой список»', '    дано цены равно []', '    дано порог равно 500', '    ожидается []',
+          '  отфильтровать цены где цена → цена больше порог', ''].join('\n') },
+      { level: 5, key: 'tests-variants', source: 'docs/examples/playground/tests/5-variants.flang',
+        name: { ru: 'Ответ — вариант своего типа', en: 'The answer is a variant of your own type' },
+        look: { ru: 'Функция отвечает «Сдал» или «Не сдал» с числом внутри, и тест сравнивает ответ целиком. Тесты второй функции стоят в той же таблице.',
+          en: 'The function answers «Сдал» (passed) or «Не сдал» (failed) with a number inside, and the test compares the whole answer. The tests of the second function stand in the same table.' },
+        want: { code: 0, present: ['примеров 4, прошло 4, не прошло 0'] },
+        text: [
+          'модуль «Tests with variants»', '', 'тип «Итог»', '  вариант «Сдал» содержит баллы: число',
+          '  вариант «Не сдал» содержит недобор: число', '', 'тотальная функция «Зачёт»',
+          '  принимает баллы: неотрицательное', '  возвращает «Итог»', '  пример «ровно на пороге»',
+          '    дано баллы равно 60', '    ожидается вариант «Сдал» с баллы равным 60', '  пример «чуть ниже порога»',
+          '    дано баллы равно 55', '    ожидается вариант «Не сдал» с недобор равным 5',
+          '  если баллы не меньше 60', '    то вариант «Сдал» с баллы равным баллы',
+          '    иначе вариант «Не сдал» с недобор равным (60 минус баллы)', '', 'тотальная функция «Сколько сдали»',
+          '  принимает оценки: список неотрицательное', '  возвращает число', '  пример «двое из трёх»',
+          '    дано оценки равно [90, 40, 60]', '    ожидается 2', '  пример «никто не пришёл»',
+          '    дано оценки равно []', '    ожидается 0',
+          '  длина (отфильтровать оценки где баллы → баллы не меньше 60)', ''].join('\n') }
+    ],
+    emit: [
+      { level: 1, key: 'emit-function', source: 'docs/examples/playground/emit/1-function.flang', emit: 'c',
+        fn: 'Периметр', args: '{"ширина": 3, "высота": 4}',
+        name: { ru: 'Одна функция на C', en: 'One function in C' },
+        look: { ru: 'Функция «Периметр» напечатана на C: имя и оба аргумента записаны латинскими буквами. Другой язык выбирается кнопками над кодом.',
+          en: 'The function «Периметр» (perimeter) is printed in C: its name and both arguments are written in Latin letters. The buttons above the code choose another language.' },
+        want: { present: ['fl_status frame_perimetr(fl_ctx *ctx, fl_value shirina, fl_value vysota,'] },
+        text: [
+          'модуль «Frame»', '', 'тотальная функция «Периметр»', '  принимает ширина: число, высота: число',
+          '  возвращает число', '  пример «три на четыре»', '    дано ширина равно 3', '    дано высота равно 4',
+          '    ожидается 14', '  (ширина плюс высота) умножить на 2', ''].join('\n') },
+      { level: 2, key: 'emit-branch', source: 'docs/examples/playground/emit/2-branch.flang', emit: 'go',
+        fn: 'Цена доставки', args: '{"сумма": 500}',
+        name: { ru: 'Ветвление на Go', en: 'A branch in Go' },
+        look: { ru: '«если, то, иначе» стало в Go обычными if и else.',
+          en: '«если, то, иначе» (if, then, else) became a plain if and else in Go.' },
+        want: { present: ['if t3 {', '} else {'] },
+        text: [
+          'модуль «Delivery»', '', 'тотальная функция «Цена доставки»', '  принимает сумма: неотрицательное',
+          '  возвращает число', '  пример «дешёвый заказ»', '    дано сумма равно 500', '    ожидается 300',
+          '  пример «дорогой заказ везём бесплатно»', '    дано сумма равно 3000', '    ожидается 0',
+          '  если сумма не меньше 3000', '    то 0', '    иначе 300', ''].join('\n') },
+      { level: 3, key: 'emit-list', source: 'docs/examples/playground/emit/3-list.flang', emit: 'python',
+        fn: 'Итог', args: '{"цены": [120, 80, 300]}',
+        name: { ru: 'Список и рекурсия на Python', en: 'A list and recursion in Python' },
+        look: { ru: '«разбор» списка стал цепочкой if и elif, а вызов для хвоста — вызовом той же функции.',
+          en: '«разбор» (match) on the list became a chain of if and elif, and the call for the tail became a call of the same function.' },
+        want: { present: ['elif rt.chain_cons(ceny):', 'fn_itog(ctx, hvost)'] },
+        text: [
+          'модуль «Receipt»', '', 'тотальная функция «Итог»', '  принимает цены: список числа', '  возвращает число',
+          '  пример «три покупки»', '    дано цены равно [120, 80, 300]', '    ожидается 500',
+          '  пример «пустой чек»', '    дано цены равно []', '    ожидается 0', '  разбор цены', '    случай пусто',
+          '      то 0', '    случай голова и хвост', '      то голова плюс («Итог» от хвост)', ''].join('\n') },
+      { level: 4, key: 'emit-own-type', source: 'docs/examples/playground/emit/4-own-type.flang', emit: 'rust',
+        fn: 'К оплате', args: '{"сумма": 1000, "способ": {"variant": "Карта", "fields": {"комиссия": 20}}}',
+        name: { ru: 'Свой тип на Rust', en: 'Your own type in Rust' },
+        look: { ru: 'У каждого варианта типа появилась своя функция, которая его строит. «разбор» стал проверкой имени варианта.',
+          en: 'Each variant of the type got a function that builds it. «разбор» (match) became a check of the variant name.' },
+        want: { present: ['pub fn variant_karta(', 'rt::variant_is('] },
+        text: [
+          'модуль «Payment»', '', 'тип «Способ»', '  вариант «Наличные»',
+          '  вариант «Карта» содержит комиссия: число', '', 'тотальная функция «К оплате»',
+          '  принимает сумма: число, способ: «Способ»', '  возвращает число', '  пример «наличными без комиссии»',
+          '    дано сумма равно 1000', '    дано способ равно вариант «Наличные»', '    ожидается 1000',
+          '  пример «картой с комиссией»', '    дано сумма равно 1000',
+          '    дано способ равно вариант «Карта» с комиссия равным 20', '    ожидается 1020', '  разбор способ',
+          '    случай вариант «Наличные»', '      то сумма', '    случай вариант «Карта» с комиссия как комиссия',
+          '      то сумма плюс комиссия', ''].join('\n') },
+      { level: 5, key: 'emit-requires', source: 'docs/examples/playground/emit/5-requires.flang', emit: 'ts',
+        fn: 'Снять', args: '{"остаток": 100, "сумма": 30}',
+        name: { ru: 'Условие на вход на TypeScript', en: 'A condition on the input in TypeScript' },
+        look: { ru: 'Строка «требует» стала отдельной функцией: она проверяет аргументы до вызова. Доказанное постусловие в код не попало: проверять его при работе незачем.',
+          en: 'The line «требует» (requires) became a function of its own: it checks the arguments before the call. The proved postcondition did not get into the code: there is no need to check it at run time.' },
+        want: { present: ['FLANG_PRECONDITION', 'денег хватает'], absent: ['остаток не ушёл в минус'] },
+        text: [
+          'модуль «Balance»', '', 'тотальная функция «Снять»',
+          '  принимает остаток: неотрицательное, сумма: неотрицательное',
+          '  требует «денег хватает» сумма не больше остаток', '  возвращает число',
+          '  обеспечивает «остаток не ушёл в минус» результат не меньше 0', '  пример «сто минус тридцать»',
+          '    дано остаток равно 100', '    дано сумма равно 30', '    ожидается 70', '  остаток минус сумма', ''].join('\n') }
+    ],
+    reasoning: [
+      { level: 1, key: 'reasoning-all', source: 'docs/examples/playground/reasoning/1-all-are.txt',
+        name: { ru: 'Все, все — значит, все', en: 'All, all, therefore all' },
+        look: { ru: 'Три строки словаря, две посылки и вывод после слова «Следовательно». Ответ: следует.',
+          en: 'Three dictionary lines, two premises and a conclusion after «Следовательно» (therefore). The answer: it follows.' },
+        want: { code: 0, present: ['СЛЕДУЕТ: предложение 3 выведено из посылок 1, 2'], absent: ['НЕ СЛЕДУЕТ'] },
+        text: [
+          'Понятие: человек, люди.', 'Понятие: грек, греки.', 'Свойство: смертен, смертны.', '',
+          'Все люди смертны. Все греки — люди. Следовательно, все греки смертны.', ''].join('\n') },
+      { level: 2, key: 'reasoning-name', source: 'docs/examples/playground/reasoning/2-a-name.txt',
+        name: { ru: 'Имя вместо «все»', en: 'A name instead of «все» (all)' },
+        look: { ru: 'Вторая посылка говорит об одном Сократе, а не обо всех людях. Вывод о нём следует.',
+          en: 'The second premise speaks about Socrates alone, not about all people. The conclusion about him follows.' },
+        want: { code: 0, present: ['СЛЕДУЕТ: предложение 3 выведено из посылок 1, 2'], absent: ['НЕ СЛЕДУЕТ'] },
+        text: [
+          'Понятие: человек, люди.', 'Свойство: смертен, смертны.', '',
+          'Все люди смертны. Сократ — человек. Следовательно, Сократ смертен.', ''].join('\n') },
+      { level: 3, key: 'reasoning-none', source: 'docs/examples/playground/reasoning/3-none-are.txt',
+        name: { ru: 'Отрицание: «ни один»', en: 'A denial: «ни один» (no one)' },
+        look: { ru: 'Первая посылка отрицает: ни один кит не рыба. Вывод тоже отрицает, и он следует.',
+          en: 'The first premise denies: no whale is a fish. The conclusion denies too, and it follows.' },
+        want: { code: 0, present: ['СЛЕДУЕТ: предложение 3 выведено из посылок 1, 2'], absent: ['НЕ СЛЕДУЕТ'] },
+        text: [
+          'Понятие: кит, киты.', 'Понятие: кашалот, кашалоты.', 'Понятие: рыба, рыбы; она.', '',
+          'Ни один кит не рыба. Все кашалоты — киты. Следовательно, ни один кашалот не рыба.', ''].join('\n') },
+      { level: 4, key: 'reasoning-some', source: 'docs/examples/playground/reasoning/4-some-are.txt',
+        name: { ru: 'Часть: «некоторые»', en: 'A part: «некоторые» (some)' },
+        look: { ru: 'Вторая посылка говорит только о некоторых морских животных, и вывод сделан тоже о некоторых. Он следует.',
+          en: 'The second premise speaks only about some sea animals, and the conclusion is about some of them too. It follows.' },
+        want: { code: 0, present: ['СЛЕДУЕТ: предложение 3 выведено из посылок 1, 2'], absent: ['НЕ СЛЕДУЕТ'] },
+        text: [
+          'Понятие: кит, киты.', 'Понятие: морское животное, морские животные; оно.', 'Понятие: рыба, рыбы; она.',
+          '',
+          'Ни один кит не рыба. Некоторые морские животные — киты. Следовательно, некоторые морские животные — не рыбы.',
+          ''].join('\n') },
+      { level: 5, key: 'reasoning-does-not-follow', source: 'docs/examples/playground/reasoning/5-does-not-follow.txt',
+        name: { ru: 'Вывод, который не следует', en: 'A conclusion that does not follow' },
+        look: { ru: 'И люди, и кошки смертны, но из этого не следует, что кошки — люди. В ответе названа ошибка и показан пример против.',
+          en: 'Both people and cats are mortal, but that does not make cats people. The answer names the mistake and shows an example against.' },
+        want: { code: 1, present: ['FLANG_REASONING_DOES_NOT_FOLLOW', 'НЕ СЛЕДУЕТ: предложение 3', 'пример против'] },
+        text: [
+          'Понятие: человек, люди.', 'Понятие: кошка, кошки; она.', 'Свойство: смертен, смертны.', '',
+          'Все люди смертны. Все кошки смертны. Следовательно, все кошки — люди.', ''].join('\n') }
+    ],
+    formula: [
+      { level: 1, key: 'formula-two-numbers', source: 'docs/examples/playground/formula/1-two-numbers.txt',
+        name: { ru: 'Равенство для любых двух целых', en: 'An equality for any two integers' },
+        look: { ru: 'Формула говорит: от перестановки слагаемых сумма не меняется. Она переведена на flang и доказана.',
+          en: 'The formula says: swapping the terms does not change the sum. It is translated to flang and proved.' },
+        want: { code: 0, present: ['утверждаем («x» плюс «y») равен («y» плюс «x»)', '"verdict":"proved"'] },
+        text: [
+          '∀ x ∈ ℤ, ∀ y ∈ ℤ, x + y = y + x', ''].join('\n') },
+      { level: 2, key: 'formula-latex', source: 'docs/examples/playground/formula/2-latex.txt',
+        name: { ru: 'Запись LaTeX и три числа', en: 'LaTeX notation and three numbers' },
+        look: { ru: 'Та же проверка для формулы, набранной в LaTeX: умножение раскрывает скобки. Доказано.',
+          en: 'The same check for a formula typed in LaTeX: multiplication opens the brackets. Proved.' },
+        want: { code: 0, present: ['"verdict":"proved"'] },
+        text: [
+          '\\forall a \\in \\mathbb{N},\\ \\forall b \\in \\mathbb{N},\\ \\forall c \\in \\mathbb{N},\\ a \\cdot (b + c) = a \\cdot b + a \\cdot c',
+          ''].join('\n') },
+      { level: 3, key: 'formula-condition', source: 'docs/examples/playground/formula/3-condition.txt',
+        name: { ru: 'Условие: «если, то»', en: 'A condition: if, then' },
+        look: { ru: 'Стрелка → читается «если, то»: сумма двух положительных чисел положительна. Доказано.',
+          en: 'The arrow → reads «if, then»: the sum of two positive numbers is positive. Proved.' },
+        want: { code: 0, present: ['"verdict":"proved"'] },
+        text: [
+          '∀ x ∈ ℤ, ∀ y ∈ ℤ, (x > 0 ∧ y > 0) → x + y > 0', ''].join('\n') },
+      { level: 4, key: 'formula-exists', source: 'docs/examples/playground/formula/4-exists.txt',
+        name: { ru: 'Знак ∃: «есть такое число»', en: 'The sign ∃: «there is such a number»' },
+        look: { ru: '∃ читается «есть такой»: для любого a есть m, равное ему. Доказано.',
+          en: '∃ reads «there is»: for every a there is an m equal to it. Proved.' },
+        want: { code: 0, present: ['есть такой «m»', '"verdict":"proved"'] },
+        text: [
+          '∀ a ∈ ℕ, ∃ m, m = a', ''].join('\n') },
+      { level: 5, key: 'formula-list', source: 'docs/examples/playground/formula/5-list.txt',
+        name: { ru: 'Формула о списке', en: 'A formula about a list' },
+        look: { ru: 'Переменная может быть не числом, а списком: длина любого списка не меньше нуля. Доказано.',
+          en: 'A variable can be a list instead of a number: the length of any list is not less than zero. Proved.' },
+        want: { code: 0, present: ['утверждаем (длина «л») не меньше 0', '"verdict":"proved"'] },
+        text: [
+          '∀ л : список число, длина(л) ≥ 0', ''].join('\n') },
+      { level: 6, key: 'formula-false', source: 'docs/examples/playground/formula/6-false.txt',
+        name: { ru: 'Ложная формула и контрпример', en: 'A false formula and a counterexample' },
+        look: { ru: 'Разность зависит от порядка чисел, так что формула неверна. В ответе названы числа, на которых она нарушена: x = 0, y = 1.',
+          en: 'A difference depends on the order of the numbers, so the formula is wrong. The answer names the numbers that break it: x = 0, y = 1.' },
+        want: { code: 1, present: ['опровергнуто на входе x = 0, y = 1'] },
+        text: [
+          '∀ x ∈ ℤ, ∀ y ∈ ℤ, x − y = y − x', ''].join('\n') }
+    ],
+    dsl: [
+      { level: 1, key: 'dsl-commands', source: 'docs/examples/playground/dsl/1-commands.flang',
+        fn: 'Программа', args: '{"команды": [{"variant": "Прибавить", "fields": {"сколько": 3}}, {"variant": "Удвоить", "fields": {}}]}',
+        name: { ru: 'Язык из трёх команд', en: 'A language of three commands' },
+        look: { ru: 'Тип «Команда» перечисляет слова языка, а функция «Выполнить» говорит, что делает каждое. Программа на этом языке — список команд.',
+          en: 'The type «Команда» (command) lists the words of the language, and the function «Выполнить» (execute) says what each one does. A program in this language is a list of commands.' },
+        want: { code: 0, value: '6' },
+        text: [
+          'модуль «Counter commands»', '', 'тип «Команда»', '  вариант «Прибавить» содержит сколько: число',
+          '  вариант «Удвоить»', '  вариант «Обнулить»', '', 'тотальная функция «Выполнить»',
+          '  принимает счёт: число, команда: «Команда»', '  возвращает число', '  разбор команда',
+          '    случай вариант «Прибавить» с сколько как сколько', '      то счёт плюс сколько',
+          '    случай вариант «Удвоить»', '      то счёт умножить на 2', '    случай вариант «Обнулить»',
+          '      то 0', '', 'тотальная функция «Программа»', '  принимает команды: список «Команда»',
+          '  возвращает число', '  пример «прибавить три, удвоить, прибавить один»',
+          '    дано команды равно [(вариант «Прибавить» с сколько равным 3), (вариант «Удвоить»),',
+          '      (вариант «Прибавить» с сколько равным 1)]', '    ожидается 7',
+          '  пример «после обнуления счёт идёт с нуля»',
+          '    дано команды равно [(вариант «Прибавить» с сколько равным 9), (вариант «Обнулить»),',
+          '      (вариант «Прибавить» с сколько равным 2)]', '    ожидается 2',
+          '  свёртка команды начиная с 0 как счёт и команда → «Выполнить» от счёт и команда', ''].join('\n') },
+      { level: 2, key: 'dsl-words', source: 'docs/examples/playground/dsl/2-words.flang',
+        fn: 'Прогулка', args: '{}',
+        name: { ru: 'Слова, которые читаются как фраза', en: 'Words that read as a phrase' },
+        look: { ru: 'Функции «вперёд на» и «назад на» строят шаги, поэтому программа читается словами: вперёд на 5, назад на 2, вперёд на 1.',
+          en: 'The functions «вперёд на» (forward by) and «назад на» (back by) build steps, so a program reads in words: forward by 5, back by 2, forward by 1.' },
+        want: { code: 0, value: '4' },
+        text: [
+          'модуль «Words of a language»', '', 'тип «Шаг»', '  вариант «Вперёд» содержит шагов: неотрицательное',
+          '  вариант «Назад» содержит шагов: неотрицательное', '', 'тотальная функция «вперёд на»',
+          '  принимает шагов: неотрицательное', '  возвращает «Шаг»', '  вариант «Вперёд» с шагов равным шагов', '',
+          'тотальная функция «назад на»', '  принимает шагов: неотрицательное', '  возвращает «Шаг»',
+          '  вариант «Назад» с шагов равным шагов', '', 'тотальная функция «Сделать шаг»',
+          '  принимает место: число, шаг: «Шаг»', '  возвращает число', '  разбор шаг',
+          '    случай вариант «Вперёд» с шагов как шагов', '      то место плюс шагов',
+          '    случай вариант «Назад» с шагов как шагов',
+          '      то если шагов больше место то 0 иначе место минус шагов', '', 'тотальная функция «Пройти»',
+          '  принимает шаги: список «Шаг»', '  возвращает число',
+          '  свёртка шаги начиная с 0 как место и шаг → «Сделать шаг» от место и шаг', '',
+          'тотальная функция «Прогулка»', '  возвращает число',
+          '  пример «пять вперёд, два назад и ещё один вперёд»', '    ожидается 4',
+          '  «Пройти» от [(«вперёд на» от 5), («назад на» от 2), («вперёд на» от 1)]', '',
+          'тотальная функция «Прогулка от стены»', '  возвращает число', '  пример «назад от стены идти некуда»',
+          '    ожидается 3', '  «Пройти» от [(«назад на» от 7), («вперёд на» от 3)]', ''].join('\n') },
+      { level: 3, key: 'dsl-discount', starter: 'dslDiscount', source: 'docs/examples/dsl/discount-rules.flang',
+        name: { ru: 'Правило внутри правила и свойство всех правил', en: 'A rule inside a rule and a property of every rule' },
+        look: { ru: 'Правило скидки может содержать другое правило. «Скидка не больше цены» доказано для любого правила, а не только для осенней акции.',
+          en: 'A discount rule can hold another rule. «скидка не больше цены» (the discount is not above the price) is proved for every rule, not only for the autumn offer.' },
+        want: { code: 0, value: '600', present: ['постусловие «скидка не больше цены» функции «Скидка» — доказано индукцией'] } },
+      { level: 4, key: 'dsl-calculator', starter: 'dslCalculator', source: 'docs/examples/dsl/calculator.flang',
+        name: { ru: 'Своя запись: программа приходит текстом', en: 'Its own notation: the program comes as text' },
+        look: { ru: 'Программа — строка «(1 + 2) * 3»: её разбирает модуль «Parsing». Ошибка в тексте названа строкой и столбцом.',
+          en: 'The program is the string «(1 + 2) * 3», read by the module «Parsing». A mistake in the text is named by its line and column.' },
+        want: { code: 0, value: '"9"' } },
+      { level: 5, key: 'dsl-order', starter: 'dslOrder', source: 'docs/examples/dsl/order-automaton.flang',
+        name: { ru: 'Описание, которое проверяет само себя', en: 'A description that checks itself' },
+        look: { ru: 'Состояния и переходы заказа записаны данными. Три утверждения внизу проверяют само описание: нет недостижимых состояний, чужих имён и двух переходов по одному событию.',
+          en: 'The states and transitions of an order are written as data. The three statements at the bottom check the description itself: no unreachable states, no foreign names and no two transitions on one event.' },
+        want: { code: 0, value: '{"вариант":"Перешли","текущее":"доставлен"}', present: ['утверждение «у заказа нет недостижимых состояний» — доказано', 'утверждение «у заказа нет переходов с чужими именами» — доказано', 'утверждение «у заказа нет двух переходов по одному событию» — доказано'] } }
+    ],
+    c: [
+      { level: 1, key: 'c-max', source: 'docs/examples/playground/c/1-max.c',
+        name: { ru: 'Одна функция с одной веткой', en: 'One function with one branch' },
+        look: { ru: 'Функция переведена на flang и проверена: для любых двух значений int она не делает ничего запрещённого.',
+          en: 'The function is translated to flang and checked: for any two int values it does nothing forbidden.' },
+        want: { code: 0, verdicts: { max: 0 } },
+        text: [
+          'int max(int a, int b) {', '  if (a > b) return a;', '  return b;', '}', ''].join('\n') },
+      { level: 2, key: 'c-branches', source: 'docs/examples/playground/c/2-branches.c',
+        name: { ru: 'Три ветки', en: 'Three branches' },
+        look: { ru: 'Два if подряд стали вложенным «если, то, иначе». Функция проверена.',
+          en: 'Two if statements in a row became a nested «если, то, иначе» (if, then, else). The function is checked.' },
+        want: { code: 0, verdicts: { sign: 0 } },
+        text: [
+          'int sign(int x)', '{', '    if (x > 0)', '        return 1;', '    if (x < 0)', '        return -1;',
+          '    return 0;', '}', ''].join('\n') },
+      { level: 3, key: 'c-division', source: 'docs/examples/playground/c/3-division.c',
+        name: { ru: 'Деление: найден ноль', en: 'Division: a zero is found' },
+        look: { ru: 'Делитель может оказаться нулём. Песочница называет вход, на котором это случится: count = 0.',
+          en: 'The divisor can turn out to be zero. The playground names the input where it happens: count = 0.' },
+        want: { code: 1, verdicts: { average: 1 }, present: ['контрпример: «total» = 0, «count» = 0', 'делитель в (total / count) не ноль'] },
+        text: [
+          'int average(int total, int count)', '{', '    return total / count;', '}', ''].join('\n') },
+      { level: 4, key: 'c-overflow', source: 'docs/examples/playground/c/4-overflow.c',
+        name: { ru: 'Переполнение int', en: 'An int overflow' },
+        look: { ru: 'У самого маленького значения int нет положительной пары: −x для него не помещается в int. Песочница называет это значение.',
+          en: 'The smallest int value has no positive pair: −x does not fit into an int for it. The playground names this value.' },
+        want: { code: 1, verdicts: { absolute: 1 }, present: ['-x не выше INT_MAX', '-2147483648'] },
+        text: [
+          'int absolute(int x)', '{', '    if (x < 0)', '        return -x;', '    return x;', '}', ''].join('\n') },
+      { level: 5, key: 'c-call', source: 'docs/examples/playground/c/5-call.c',
+        name: { ru: 'Одна функция зовёт другую', en: 'One function calls another' },
+        look: { ru: 'Переведены обе функции, и каждая проверена отдельно: вызов larger(x, 0) ничего не нарушает.',
+          en: 'Both functions are translated, and each is checked on its own: the call larger(x, 0) breaks nothing.' },
+        want: { code: 0, verdicts: { larger: 0, at_least_zero: 0 } },
+        text: [
+          'int larger(int a, int b)', '{', '    return a > b ? a : b;', '}', '', 'int at_least_zero(int x)', '{',
+          '    return larger(x, 0);', '}', ''].join('\n') },
+      { level: 6, key: 'c-loop', source: 'docs/examples/playground/c/6-loop.c',
+        name: { ru: 'Цикл и ошибка внутри него', en: 'A loop and a mistake inside it' },
+        look: { ru: 'Цикл while переведён, а в его теле найдена ошибка: остаток от деления на step, когда step равен нулю.',
+          en: 'The while loop is translated, and a mistake is found in its body: the remainder of a division by step when step is zero.' },
+        want: { code: 1, verdicts: { count_multiples: 1 }, present: ['делитель в (i % step) не ноль'] },
+        text: [
+          'int count_multiples(int limit, int step)', '{', '    int count = 0;', '    int i = 0;',
+          '    while (i < limit) {', '        if (i % step == 0)', '            count++;', '        i++;', '    }',
+          '    return count;', '}', ''].join('\n') }
+    ],
+    python: [
+      { level: 1, key: 'python-max', source: 'docs/examples/playground/python/1-max.py',
+        name: { ru: 'Одна функция с одной веткой', en: 'One function with one branch' },
+        look: { ru: 'Функция переведена на flang и проверена. В переводе она «тотальная»: заканчивается на любом входе.',
+          en: 'The function is translated to flang and checked. The translation calls it «тотальная» (total): it finishes on every input.' },
+        want: { code: 0, verdicts: { max_of_two: 0 }, present: ['тотальная функция «max_of_two»'] },
+        text: [
+          'def max_of_two(a: int, b: int) -> int:', '    if a > b:', '        return a', '    return b', ''].join('\n') },
+      { level: 2, key: 'python-loop', source: 'docs/examples/playground/python/2-loop.py',
+        name: { ru: 'Цикл по списку', en: 'A loop over a list' },
+        look: { ru: 'Цикл for стал «свёрткой»: она идёт по списку и несёт с собой сумму.',
+          en: 'The for loop became a «свёртка» (fold): it walks the list and carries the sum along.' },
+        want: { code: 0, verdicts: { total: 0 }, present: ['свёртка «xs» начиная с'] },
+        text: [
+          'def total(xs: list[int]) -> int:', '    s = 0', '    for x in xs:', '        s += x', '    return s', ''].join('\n') },
+      { level: 3, key: 'python-comprehension', source: 'docs/examples/playground/python/3-comprehension.py',
+        name: { ru: 'Списки в одну строку', en: 'Lists in one line' },
+        look: { ru: 'Запись [x for x in xs if …] стала «отфильтровать», а [x * x for x in xs] — «отобразить».',
+          en: 'The form [x for x in xs if …] became «отфильтровать» (filter), and [x * x for x in xs] became «отобразить» (map).' },
+        want: { code: 0, verdicts: { evens: 0, squares: 0 }, present: ['отфильтровать', 'отобразить'] },
+        text: [
+          'def evens(xs: list[int]) -> list[int]:', '    return [x for x in xs if x % 2 == 0]', '', '',
+          'def squares(xs: list[int]) -> list[int]:', '    return [x * x for x in xs]', ''].join('\n') },
+      { level: 4, key: 'python-division', source: 'docs/examples/playground/python/4-division.py',
+        name: { ru: 'Деление: найден ноль', en: 'Division: a zero is found' },
+        look: { ru: 'Python на таком вызове бросит ZeroDivisionError. Песочница называет вход, на котором это случится: whole = 0.',
+          en: 'Python raises ZeroDivisionError on such a call. The playground names the input where it happens: whole = 0.' },
+        want: { code: 1, verdicts: { share: 1 }, present: ['«whole» = 0'] },
+        text: [
+          'def share(part: int, whole: int) -> float:', '    return part / whole', ''].join('\n') },
+      { level: 5, key: 'python-recursion', source: 'docs/examples/playground/python/5-recursion.py',
+        name: { ru: 'Рекурсия по хвосту списка', en: 'Recursion on the tail of a list' },
+        look: { ru: 'insert вызывает себя для xs[1:], то есть для более короткого списка. Поэтому в переводе она «тотальная»: завершение доказано.',
+          en: 'insert calls itself for xs[1:], a shorter list. So the translation calls it «тотальная» (total): termination is proved.' },
+        want: { code: 0, verdicts: { insert: 0, sort: 0 }, present: ['тотальная функция «insert»', 'тотальная функция «sort»'] },
+        text: [
+          'def insert(x: int, xs: list[int]) -> list[int]:', '    if not xs:', '        return [x]',
+          '    if x <= xs[0]:', '        return [x] + xs', '    return [xs[0]] + insert(x, xs[1:])', '', '',
+          'def sort(xs: list[int]) -> list[int]:', '    result: list[int] = []', '    for x in xs:',
+          '        result = insert(x, result)', '    return result', ''].join('\n') },
+      { level: 6, key: 'python-binary-search', source: 'docs/examples/playground/python/6-binary-search.py',
+        name: { ru: 'Рекурсия, конца которой переводчик не видит', en: 'Recursion whose end the translator does not see' },
+        look: { ru: 'Поиск верен, но границы low и high сходятся так, что переводчик этого не видит. В переводе стоит «функция» без слова «тотальная», и рядом сказано почему.',
+          en: 'The search is correct, but low and high close in a way the translator does not see. The translation says «функция» without «тотальная» (total), and the reason stands next to it.' },
+        want: { code: 0, verdicts: { search: 0, find: 0 }, present: ['Без «тотальная»: вызов на строке 8 не уменьшает ни один параметр'] },
+        text: [
+          'def search(xs: list[int], target: int, low: int, high: int) -> int:', '    if low > high:',
+          '        return -1', '    middle = (low + high) // 2', '    if xs[middle] == target:',
+          '        return middle', '    if xs[middle] < target:',
+          '        return search(xs, target, middle + 1, high)', '    return search(xs, target, low, middle - 1)',
+          '', '', 'def find(xs: list[int], target: int) -> int:', '    return search(xs, target, 0, len(xs) - 1)', ''].join('\n') }
+    ],
+    prose: PROSE_EXAMPLES
+  };
+  /* Каждая ступень знает свой сетап; ступень со `starter` берёт текст, функцию
+     и аргументы у стартовой программы. */
+  SETUPS.forEach(function (s) {
+    (LADDERS[s.key] || []).forEach(function (r) {
+      var st = r.starter ? starterOf(r.starter) : null;
+      r.setup = s.key;
+      if (st) { r.text = st.text; r.fn = st.fn; r.args = st.args; }
+    });
+  });
+  function ladderOf(key) { return LADDERS[key] || []; }
+  /* Ступень по имени из адреса или из команды `:example`. */
+  function rungOf(word) {
+    var found = null;
+    SETUPS.forEach(function (s) { ladderOf(s.key).forEach(function (r) { if (!found && r.key === word) found = r; }); });
+    return found;
+  }
+  /* Ступень, чей текст стоит в редакторе знак в знак; иначе null. */
+  function rungAt(key, text) { return ladderOf(key).filter(function (r) { return r.text === text; })[0] || null; }
   function setupOf(key) { return SETUPS.filter(function (s) { return s.key === key; })[0] || null; }
-  function setupText(s) { return s.starter ? starterOf(s.starter).text : s.text; }
+  function setupText(s) { return ladderOf(s.key)[0].text; }
 
   /* ── Слова интерфейса ───────────────────────────────────────────────────── */
   function inputs(map) { return Object.keys(map || {}).map(function (k) { return k + ' = ' + map[k]; }).join(', '); }
@@ -386,15 +897,16 @@
     example: 'Example', check: 'Check', share: 'Share', reset: 'Reset', checking: 'checking…',
     runGo: 'Run', testGo: 'Tests', running: 'running…', fnLabel: 'function', argsLabel: 'arguments, JSON', fnHint: 'name without « »',
     version: function (v) { return 'flang ' + v + ', runs in this tab'; }, versionUnknown: 'the compiler is not loaded yet',
-    done: 'Done', notDone: 'Not done', exitCode: 'exit code ', starters: 'Starters', pageExamples: 'Examples on this page',
+    done: 'Done', notDone: 'Not done', exitCode: 'exit code ', pageExamples: 'Examples on this page',
+    ladder: { group: 'Ladder of this section: from simple to complex',
+      step: function (level, of) { return 'Step ' + level + ' of ' + of; },
+      hint: function (of) { return 'The list «Example…» holds the ladder of this section: ' + of + ' steps from the simplest to the hardest.'; } },
     limitTitle: 'Stopped: the step limit', timeoutTitle: 'Stopped: took too long',
     timeoutLead: function (sec) { return 'The run took more than ' + sec + ' seconds and was stopped. Check that your functions terminate, or run the program in a terminal.'; },
     unprovenLead: '«flang run» does not run a program that is not fully proved. Fix the proof, or run it without one.', trustGo: 'Run without the proof (--trust)',
     noFunction: 'There is no function in the text to run.', badArgs: 'The arguments are not a JSON object, for example {"н": 21}.',
     needProgram: 'This button works with a flang program: the first line is «модуль …».',
     workerDown: 'The compiler did not load. Check the connection and reload the page; without WebAssembly the playground does not work.',
-    starterNames: { hello: 'First program', proof: 'Proof by induction', monad: 'Monad: three laws proved', loop: 'Loop with kept values', klass: 'Class and interface', emitC: 'Code generation: C',
-      dslDiscount: 'Your own language: discount rules', dslCalculator: 'Your own language: a calculator', dslOrder: 'Your own language: an order automaton' },
     linkCopied: 'link copied; the text is inside the link', ms: 'ms',
     tabs: { run: 'Result', result: 'Check', tests: 'Tests', formula: 'Formulas', emit: 'Code', foreign: 'Translation', picture: 'Pictures', terminal: 'Terminal' },
     loading: function (pct) { return 'downloading the compiler: ' + pct + ' %'; }, ready: 'compiler loaded', preparing: 'preparing the compiler…',
@@ -487,15 +999,16 @@
     example: 'Пример', check: 'Проверить', share: 'Поделиться', reset: 'Сбросить', checking: 'проверяю…',
     runGo: 'Запустить', testGo: 'Тесты', running: 'считаю…', fnLabel: 'функция', argsLabel: 'аргументы, JSON', fnHint: 'имя без ёлочек',
     version: function (v) { return 'flang ' + v + ', работает в этой вкладке'; }, versionUnknown: 'компилятор ещё не загружен',
-    done: 'Выполнено', notDone: 'Не выполнено', exitCode: 'код возврата ', starters: 'Стартовые программы', pageExamples: 'Примеры этой страницы',
+    done: 'Выполнено', notDone: 'Не выполнено', exitCode: 'код возврата ', pageExamples: 'Примеры этой страницы',
+    ladder: { group: 'Лестница раздела: от простого к сложному',
+      step: function (level, of) { return 'Ступень ' + level + ' из ' + of; },
+      hint: function (of) { return 'В списке «Пример…» — лестница раздела: ступеней ' + of + ', от самой простой к самой сложной.'; } },
     limitTitle: 'Остановлено: предел шагов', timeoutTitle: 'Остановлено: слишком долго',
     timeoutLead: function (sec) { return 'Запуск шёл дольше ' + sec + ' секунд и остановлен. Проверьте, что функции завершаются, или запустите программу в терминале.'; },
     unprovenLead: '«flang run» не запускает программу, в которой доказано не всё. Исправьте доказательство или запустите без него.', trustGo: 'Запустить без доказательства (--trust)',
     noFunction: 'В тексте нет функции, которую можно запустить.', badArgs: 'Аргументы — не объект JSON; пример: {"н": 21}.',
     needProgram: 'Эта кнопка работает с программой на flang: первая строка — «модуль …».',
     workerDown: 'Компилятор не загрузился. Проверьте связь и обновите страницу; без WebAssembly песочница не работает.',
-    starterNames: { hello: 'Первая программа', proof: 'Доказательство индукцией', monad: 'Монада: три закона доказаны', loop: 'Цикл с хранимыми значениями', klass: 'Класс и интерфейс', emitC: 'Генерация кода на C',
-      dslDiscount: 'Свой язык: правила скидок', dslCalculator: 'Свой язык: калькулятор', dslOrder: 'Свой язык: автомат заказа' },
     linkCopied: 'ссылка скопирована; текст записан в ней самой', ms: 'мс',
     tabs: { run: 'Результат', result: 'Проверка', tests: 'Тесты', formula: 'Формулы', emit: 'Код', foreign: 'Перевод', picture: 'Рисунки', terminal: 'Терминал' },
     loading: function (pct) { return 'загружаю компилятор: ' + pct + ' %'; }, ready: 'компилятор загружен', preparing: 'готовлю компилятор…',
@@ -588,9 +1101,8 @@
   WORDS.en.tabs.argue = 'Reasoning';
   WORDS.ru.tabs.argue = 'Рассуждение';
   WORDS.en.prose = {
-    go: 'Check the reasoning', checking: 'reading the text…', example: 'Example', exampleTitle: 'Example texts',
+    go: 'Check the reasoning', checking: 'reading the text…',
     lead: 'Paste a text in Russian. The playground checks whether each conclusion follows from what was said before it and whether any statements contradict each other. The text is read with a dictionary and grammar rules, so some sentences may stay not understood.',
-    exampleNote: 'Pick an example from the list or paste your own text, then press «Check the reasoning».',
     legendTitle: 'What the colours mean',
     legend: [
       ['proved', 'understood', 'the sentence takes part in the check.'],
@@ -622,9 +1134,8 @@
     dictionary: function (d) { return d.файлов ? 'dictionary files read: ' + d.файлов : 'the dictionary did not load: only the built-in words and guesses by word endings are used'; }
   };
   WORDS.ru.prose = {
-    go: 'Проверить рассуждение', checking: 'читаю текст…', example: 'Пример', exampleTitle: 'Примеры текстов',
+    go: 'Проверить рассуждение', checking: 'читаю текст…',
     lead: 'Вставьте текст на русском. Песочница проверит, следует ли каждый вывод из сказанного до него и нет ли в тексте противоречий. Текст читают словарь и правила грамматики, поэтому часть предложений может остаться непонятой.',
-    exampleNote: 'Выберите пример из списка или вставьте свой текст, затем нажмите «Проверить рассуждение».',
     legendTitle: 'Что значат цвета',
     legend: [
       ['proved', 'понято', 'предложение участвует в проверке.'],
@@ -682,7 +1193,14 @@
     }
     return 'flang';
   }
+  /* Пример из адреса: ступень лестницы по её имени; прежние имена стартовых
+     программ (`emit-c`, `klass`) открываются там же, где раньше. */
   var STARTER_SETUP = { hello: 'first', proof: 'proof', monad: 'proof', loop: 'first', klass: 'first', emitC: 'emit', dslDiscount: 'dsl', dslCalculator: 'dsl', dslOrder: 'dsl' };
+  function exampleNamed(word) {
+    var rung = rungOf(word), st = rung ? null : starterOf(word);
+    if (rung) return { setup: rung.setup, text: rung.text, fn: rung.fn || '', args: rung.args || '', emit: rung.emit || '' };
+    return st ? { setup: STARTER_SETUP[st.key], text: st.text, fn: st.fn || '', args: st.args || '', emit: st.emit || '' } : null;
+  }
   var TODO_SETUP = { check: 'proof', test: 'tests', run: 'first', emit: 'emit' };
   /* Что открыть по адресу. Поля прежних ссылок (`code`, `text`, `example`,
      `do`, `fn`, `args`, `target`, флаг `run`) читаются как раньше; `setup`
@@ -691,7 +1209,7 @@
   function planOf(fields, text) {
     var f = fields || {};
     var todo = f.do !== undefined ? f.do : f.run !== undefined ? 'check' : '';
-    var starter = f.example ? starterOf(f.example) : null;
+    var starter = f.example ? exampleNamed(f.example) : null;
     var named = f.setup ? setupOf(f.setup) : null;
     var hasText = text !== null && text !== undefined;
     if (!named && !hasText && !starter) return null;
@@ -701,7 +1219,7 @@
       key = kind === 'рассуждение' ? 'reasoning' : kind === 'формула' ? 'formula' : todo ? 'proof' : 'first';
     }
     if (!key && TODO_SETUP[todo]) key = TODO_SETUP[todo];
-    if (!key && starter) key = STARTER_SETUP[starter.key];
+    if (!key && starter) key = starter.setup;
     var setup = setupOf(key || 'first');
     return {
       setup: setup.key,
@@ -2290,6 +2808,7 @@
     addressFields: addressFields, guessKind: guessKind, planOf: planOf, present: present, summarize: summarize, proofRows: proofRows,
     testRows: testRows, problemsOf: problemsOf, callOf: callOf, wordAt: wordAt, libraryHint: libraryHint, usesLibrary: usesLibrary,
     firstFunction: firstFunction, argueView: argueView, mdBlocks: mdBlocks, proseExample: PROSE_EXAMPLE, proseExamples: PROSE_EXAMPLES,
+    ladders: LADDERS, ladderOf: ladderOf, rungOf: rungOf, rungAt: rungAt, exampleNamed: exampleNamed,
     vim: { make: makeVim, key: vimKey, keys: vimKeys, run: vimRun, definitionOf: definitionOf, describeOf: describeOf, nameAt: nameAt }
   };
   if (typeof globalThis !== 'undefined') { globalThis.флангЗаготовки = STARTERS; globalThis.флангСтраница = PAGE; }
@@ -2670,8 +3189,11 @@
   /* Слово вкладки перевода для выбранного языка: у Python свои, у C — общие. */
   function foreignWord(key) { return (foreignState.lang === 'python' && T.python[key]) || T[key]; }
   var examples = [];
-  STARTERS.forEach(function (st) {
-    examples.push({ name: T.starterNames[st.key], text: st.text, lang: 'flang', starter: st.slug || st.key, fn: st.fn || '', args: st.args || '', emit: st.emit || '' });
+  SETUPS.forEach(function (s) {
+    ladderOf(s.key).forEach(function (r) {
+      examples.push({ name: r.name[LANG], text: r.text, lang: s.lang || 'flang', starter: r.key, setup: s.key, level: r.level,
+        fn: r.fn || '', args: r.args || '', emit: r.emit || '' });
+    });
   });
   var blocks = document.querySelectorAll('main pre');
   for (var b = 0; b < blocks.length; b++) {
@@ -2713,17 +3235,34 @@
   });
   var select = el('select', 'playground-examples');
   select.setAttribute('aria-label', T.example);
-  var groups = { starter: el('optgroup'), page: el('optgroup') };
-  groups.starter.label = T.starters; groups.page.label = T.pageExamples;
-  var placeholder = el('option', null, T.example + '…'); placeholder.value = ''; placeholder.disabled = true;
-  select.appendChild(placeholder);
-  examples.forEach(function (ex, j) {
-    var o = el('option', null, ex.name); o.value = String(j);
-    groups[ex.starter ? 'starter' : 'page'].appendChild(o);
-  });
-  select.appendChild(groups.starter);
-  if (groups.page.children.length) select.appendChild(groups.page);
-  select.value = '';
+  /* В списке — лестница открытого сетапа: ступени по порядку, перед названием
+     номер ступени. Ниже — примеры этой страницы. Список собирается заново при
+     каждом открытии сетапа. */
+  function fillExamples(setupKey) {
+    var groups = { starter: el('optgroup'), page: el('optgroup') };
+    groups.starter.label = T.ladder.group; groups.page.label = T.pageExamples;
+    var placeholder = el('option', null, T.example + '…'); placeholder.value = ''; placeholder.disabled = true;
+    select.textContent = ''; select.appendChild(placeholder);
+    examples.forEach(function (ex, j) {
+      if (ex.starter && ex.setup !== setupKey) return;
+      var o = el('option', null, ex.starter ? ex.level + '. ' + ex.name : ex.name); o.value = String(j);
+      if (ex.starter) o.setAttribute('data-level', String(ex.level));
+      groups[ex.starter ? 'starter' : 'page'].appendChild(o);
+    });
+    select.appendChild(groups.starter);
+    if (groups.page.children.length) select.appendChild(groups.page);
+    select.value = '';
+  }
+  /* Строка под кнопками: какая ступень стоит в редакторе и на что в ней
+     смотреть. Стоит тексту разойтись со ступенью — строка возвращается к
+     подсказке про лестницу. */
+  var ladderNote = el('p', 'pg-hint pg-ladder-note');
+  function updateLadderNote() {
+    var rungs = ladderOf(current.key), r = rungAt(current.key, editorOf(current).input.value);
+    ladderNote.textContent = r ? T.ladder.step(r.level, rungs.length) + ' · ' + r.name[LANG] + '. ' + r.look[LANG] : T.ladder.hint(rungs.length);
+    if (r) { ladderNote.setAttribute('data-example', r.key); ladderNote.setAttribute('data-level', String(r.level)); }
+    else { ladderNote.removeAttribute('data-example'); ladderNote.removeAttribute('data-level'); }
+  }
   var shareButton = el('button', 'pg-tool playground-share', T.share); shareButton.type = 'button';
   var resetButton = el('button', 'pg-tool playground-reset', T.reset); resetButton.type = 'button';
   var tools = el('div', 'pg-tools');
@@ -2936,7 +3475,7 @@
   loader.appendChild(loaderText); loader.appendChild(loaderBar); loader.appendChild(el('p', 'pg-hint', T.loadNote));
 
   var left = el('section', 'pg-left'), right = el('section', 'pg-right'), work = el('div', 'pg-work');
-  left.appendChild(bar); left.appendChild(callBar); left.appendChild(editors); left.appendChild(statusBar);
+  left.appendChild(bar); left.appendChild(ladderNote); left.appendChild(callBar); left.appendChild(editors); left.appendChild(statusBar);
   right.appendChild(tabs); right.appendChild(loader);
   var panelBox = el('div', 'pg-panels');
   Object.keys(panels).forEach(function (k) { panelBox.appendChild(panels[k]); });
@@ -3043,8 +3582,9 @@
   }
   function starting(list) { return function (p) { return list().filter(function (w) { return w.indexOf(p) === 0; }); }; }
   function exampleKeys() {
-    var keys = examples.filter(function (ex) { return ex.starter; }).map(function (ex) { return ex.starter; });
-    return current.key === 'prose' ? PROSE_EXAMPLES.map(function (ex) { return ex.key; }) : keys;
+    var rungs = examples.filter(function (ex) { return ex.starter; });
+    return rungs.filter(function (ex) { return ex.setup === current.key; }).concat(rungs.filter(function (ex) { return ex.setup !== current.key; }))
+      .map(function (ex) { return ex.starter; });
   }
   function focusEditor() { editorOf(current).input.focus(); }
   /* Команды строки `:`, которые делают то же, что кнопки страницы. */
@@ -3083,12 +3623,8 @@
       var keys = exampleKeys(), j;
       if (!a) return T.vim.need('example', keys.join(' '));
       if (keys.indexOf(a) < 0) return T.vim.noSuch(a);
-      if (current.key === 'prose') {
-        setText(PROSE_EXAMPLES.filter(function (ex) { return ex.key === a; })[0].text); saveDraft(); argueState.reset();
-      } else {
-        for (j = 0; j < examples.length && examples[j].starter !== a; j++);
-        chooseExample(j);
-      }
+      for (j = 0; j < examples.length && examples[j].starter !== a; j++);
+      chooseExample(j);
       focusEditor();
       return '';
     }, complete: starting(exampleKeys) },
@@ -3291,7 +3827,7 @@
       doAction(current.enter, true);
     }, 500);
   }
-  main.onEdit = function () { saveDraft(); emitStale(); kindSoon(); liveSoon(); };
+  main.onEdit = function () { saveDraft(); emitStale(); kindSoon(); liveSoon(); updateLadderNote(); };
   /* Вид текста для подсветки спрашивается у потока с компилятором — там то же
      правило, что выбирает проверку. Пока ответа нет (или песочница не
      собрана), текст красится по первой строке. */
@@ -3683,32 +4219,12 @@
   (function buildArgue() {
     var P = T.prose, p = panels.argue;
     var tools = el('div', 'pg-prose-tools');
-    /* Список примеров; строка под ним говорит, на что смотреть в выбранном.
-       Стоит тексту в редакторе разойтись с примером — строка возвращается к подсказке. */
-    var exampleSelect = el('select', 'pg-tool pg-prose-examples'); exampleSelect.setAttribute('aria-label', P.exampleTitle);
-    var exampleHead = el('option', null, P.example + '…'); exampleHead.value = ''; exampleHead.disabled = true;
-    exampleSelect.appendChild(exampleHead);
-    PROSE_EXAMPLES.forEach(function (ex, j) { var o = el('option', null, ex.name[LANG]); o.value = String(j); exampleSelect.appendChild(o); });
-    exampleSelect.value = '';
-    var exampleNote = el('p', 'pg-hint pg-prose-look');
-    function updateNote() {
-      var ex = PROSE_EXAMPLES.filter(function (e) { return e.text === input.value; })[0];
-      exampleNote.textContent = ex ? ex.name[LANG] + '. ' + ex.look[LANG] : P.exampleNote;
-      if (ex) exampleNote.setAttribute('data-example', ex.key); else exampleNote.removeAttribute('data-example');
-    }
-    exampleSelect.addEventListener('change', function () {
-      var ex = PROSE_EXAMPLES[Number(exampleSelect.value)];
-      exampleSelect.value = '';
-      if (!ex) return;
-      setText(ex.text); saveDraft(); argueState.reset();
-    });
     var count = el('span', 'pg-hint pg-prose-count');
     var more = el('a', null, P.more); more.href = ROOT + (EN ? 'en/' : '') + 'argue.html';
-    tools.appendChild(exampleSelect); tools.appendChild(count); tools.appendChild(more);
+    tools.appendChild(count); tools.appendChild(more);
     var out = el('div', 'pg-prose-out');
     p.appendChild(tools);
     p.appendChild(el('p', 'pg-hint', P.lead));
-    p.appendChild(exampleNote);
     var legend = el('details', 'pg-details pg-prose-legend');
     legend.appendChild(el('summary', null, P.legendTitle));
     var legendList = el('ul', 'pg-prose-list');
@@ -3730,7 +4246,6 @@
       var n = input.value.length;
       count.textContent = P.count(n, PROSE_LIMIT);
       count.classList.toggle('pg-error', n > PROSE_LIMIT);
-      updateNote();
     }
     input.addEventListener('input', function () { if (current.enter === 'argue') updateCount(); });
     function inline(text) {
@@ -3853,7 +4368,7 @@
     var buttons = {};
     var ed = makeEditor('c', T.foreignLabel, function () { doAction('translate', false); }, false);
     ed.root.hidden = true;
-    ed.onEdit = function () { saveDraft(); };
+    ed.onEdit = function () { saveDraft(); updateLadderNote(); };
     editors.appendChild(ed.root);
     foreignState.editor = ed;
     attachVim(ed); applyOptions(false);
@@ -4484,16 +4999,16 @@
     if (s.lang) foreignState.choose(s.lang);
     var hasText = given.text !== null && given.text !== undefined;
     var draft = hasText ? null : readDraft(s.key);
-    var starter = s.starter ? starterOf(s.starter) : null;
     var text = hasText ? given.text : draft ? draft.text : setupText(s);
+    var starter = rungAt(s.key, text) || ladderOf(s.key)[0];
     var fn = typeof given.fn === 'string' ? given.fn : draft ? draft.fn || '' : '';
     var args = typeof given.args === 'string' ? given.args : draft ? draft.args || '' : '';
     fnInput.value = fn; argsInput.value = args;
     fnInput.removeAttribute('data-auto'); argsInput.removeAttribute('data-auto');
-    /* Функция и аргументы стартовой программы стоят в полях как подсказка:
-       стоит переписать программу — и они уступят её первой функции. */
+    /* Функция и аргументы ступени стоят в полях как подсказка: стоит
+       переписать программу — и они уступят её первой функции. */
     autoFor = text;
-    if (starter && text === starter.text) {
+    if (text === starter.text) {
       if (!fn) { fnInput.value = starter.fn || ''; fnInput.setAttribute('data-auto', fnInput.value); }
       if (!args) { argsInput.value = starter.args || ''; argsInput.setAttribute('data-auto', argsInput.value); }
     }
@@ -4508,9 +5023,10 @@
     renderTerminal('');
     emitState.reset(); foreignState.reset(); argueState.reset();
     if (given.target) emitState.target = given.target;
-    else if (starter && starter.emit && !draft && !hasText) emitState.target = starter.emit;
+    else if (starter.emit && !draft && !hasText) emitState.target = starter.emit;
     status.textContent = ''; hintLine.textContent = '';
     root.removeAttribute('data-playground-verdict');
+    fillExamples(s.key); updateLadderNote();
     showTab(s.views[0]);
     store.set(LAST, s.key);
     /* Компилятор уже загружен — результат показан сразу, без нажатия. */
@@ -4526,9 +5042,9 @@
     if (!ex) return;
     root.setAttribute('data-example-lang', ex.lang);
     var kind = guessKind(ex.text);
-    var away = !!current.lang || current.key === 'reasoning' || current.key === 'formula';
-    var key = ex.lang !== 'flang' ? ex.lang : ex.emit ? 'emit' : kind === 'рассуждение' ? 'reasoning' : kind === 'формула' ? 'formula'
-      : away ? (ex.starter ? STARTER_SETUP[starterOf(ex.starter).key] : 'proof') : current.key;
+    var away = !!current.lang || current.enter === 'argue' || current.key === 'reasoning' || current.key === 'formula';
+    var key = ex.setup ? ex.setup : ex.lang !== 'flang' ? ex.lang : kind === 'рассуждение' ? 'reasoning' : kind === 'формула' ? 'formula'
+      : away ? 'proof' : current.key;
     openSetup(key, { text: ex.text, fn: ex.fn || '', args: ex.args || '', target: ex.emit || '' });
     saveDraft();
     select.value = '';

@@ -1,0 +1,1 @@
+\forall a \in \mathbb{N},\ \forall b \in \mathbb{N},\ \forall c \in \mathbb{N},\ a \cdot (b + c) = a \cdot b + a \cdot c

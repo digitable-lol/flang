@@ -189,10 +189,14 @@
   пример «программа на входе переводчика с Python и ответ оригинала для сверки»
     дано путь равно "flang/foreign/python/corpus/gcd.py"
     ожидается да
+  пример «ступень лестницы песочницы на входе переводчика с Python»
+    дано путь равно "docs/examples/playground/python/2-loop.py"
+    ожидается да
   пример «оснастка на Python — нельзя»
     дано путь равно "flang/proof/binding/cycle.py"
     ожидается нет
-  (путь начинается с "flang/src/emit/") или (путь начинается с "flang/foreign/python/")
+  ((путь начинается с "flang/src/emit/") или (путь начинается с "flang/foreign/python/")
+    или (путь начинается с "docs/examples/playground/python/"))
 
 тотальная функция «Нарушения по виду»
   принимает правка: «Правка»

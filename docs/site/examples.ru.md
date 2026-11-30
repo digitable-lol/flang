@@ -1,12 +1,12 @@
 # Каталог примеров
 
 Какие готовые программы на flang есть и как их запустить? Все они лежат в
-каталоге `docs/examples/` репозитория: <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 437 (print batch 17) --> 437 файлов `.flang`.
+каталоге `docs/examples/` репозитория: <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 461 (the example ladders of the playground) --> 461 файлов `.flang`.
 Чтобы запускать их у себя, склонируйте репозиторий и поставьте `flang`
 ([Установка](install.html)).
 
 Число файлов считает команда
-`git -c core.quotepath=false ls-files docs/examples | grep -c '\.flang$'` → <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 437 (print batch 17) --> 437.
+`git -c core.quotepath=false ls-files docs/examples | grep -c '\.flang$'` → <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 461 (the example ladders of the playground) --> 461.
 
 ## Как запускать
 
@@ -74,6 +74,7 @@ docs/examples/dsl/shipping.flang: примеров 8, прошло 8, не пр�
 | [`proofs/`](docs/examples/proofs) | 38 | раздел «Доказательства» |
 | [`guide/`](docs/examples/guide) | 33 | [Какую конструкцию когда брать](which-construct.html), [Команды](cli.html) |
 | [`tour/`](docs/examples/tour) | 24 | [тур по языку](tour-functions.html): примеры страниц и задания с решениями |
+| [`playground/`](docs/examples/playground) | 24 | лестницы примеров [песочницы](playground.html): от простого к сложному в каждом сетапе. Тексты для переводчиков с C и Python, рассуждения и формулы лежат там же |
 | [`diagnostics/`](docs/examples/diagnostics) | 18 | [Коды ошибок](diagnostics.html) |
 | [`usage/`](docs/examples/usage) | 7 | руководства из каталога `docs/guide/` |
 | [`first-proof/`](docs/examples/first-proof) | 5 | пять шагов страницы [Первое доказательство](first-proof.html) |

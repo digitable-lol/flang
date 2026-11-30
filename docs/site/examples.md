@@ -1,12 +1,12 @@
 # The catalogue of examples
 
 What ready-made flang programs are there, and how do you run them? They are all
-in the `docs/examples/` directory of the repository: <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 437 (print batch 17) --> 437 `.flang` files.
+in the `docs/examples/` directory of the repository: <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 461 (the example ladders of the playground) --> 461 `.flang` files.
 To run them yourself, clone the repository and install `flang`
 ([Installation](install.html)).
 
 The number of files comes from the command
-`git -c core.quotepath=false ls-files docs/examples | grep -c '\.flang$'` → <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 437 (print batch 17) --> 437.
+`git -c core.quotepath=false ls-files docs/examples | grep -c '\.flang$'` → <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 461 (the example ladders of the playground) --> 461.
 
 ## How to run them
 
@@ -75,6 +75,7 @@ is a separate file, so you can run it without copying it from the browser.
 | [`proofs/`](docs/examples/proofs) | 38 | the Proofs section |
 | [`guide/`](docs/examples/guide) | 33 | [Which construct to use when](which-construct.html), [Command reference](cli.html) |
 | [`tour/`](docs/examples/tour) | 24 | the [language tour](tour-functions.html): page examples and exercises with solutions |
+| [`playground/`](docs/examples/playground) | 24 | the example ladders of the [playground](playground.html): from simple to complex in every setup. The texts for the C and Python translators, the arguments and the formulas lie there too |
 | [`diagnostics/`](docs/examples/diagnostics) | 18 | [Diagnostics reference](diagnostics.html) |
 | [`usage/`](docs/examples/usage) | 7 | the guides in the `docs/guide/` directory |
 | [`first-proof/`](docs/examples/first-proof) | 5 | the five steps of [Your first proof](first-proof.html) |

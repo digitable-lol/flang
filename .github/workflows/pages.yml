@@ -351,6 +351,45 @@ jobs:
       - name: The starter programs of the playground pass
         run: LC_ALL=C.UTF-8 bootstrap/flang run-script playground:starters
 
+      # Every setup has a ladder of examples, from the simplest to the hardest.
+      # The check reads the table first (at least four steps, levels in order,
+      # the text equal to its source file), then sends every step through the
+      # main button of its setup and compares the answer with what the caption
+      # of the step promises.
+      - name: The example ladders of the playground hold
+        run: LC_ALL=C.UTF-8 bootstrap/flang run-script playground:ladders
+
+      # Negative controls: a step out of order and a step whose text differs
+      # from its source file by one character must each turn the check red.
+      # The forged copy lies beside the page script: the check reads the
+      # playground pages from the same directory.
+      - name: The ladder check sees a step out of order and a changed character
+        run: |
+          forged=docs/site/playground-forged.js
+          sed "s/level: 2, key: 'tests-edge-cases'/level: 3, key: 'tests-edge-cases'/" docs/site/playground.js > "$forged"
+          if cmp -s docs/site/playground.js "$forged"; then
+            echo "the forgery changed nothing: the step is gone from playground.js" >&2
+            exit 1
+          fi
+          if LC_ALL=C.UTF-8 node flang/src/emit/js/flang_host_browser.js docs/site/out/playground --лестницы "$forged" > "$RUNNER_TEMP/ladder-order.out" 2>&1; then
+            echo "THE CHECK KEPT SILENT: a step out of order passed" >&2
+            tail -20 "$RUNNER_TEMP/ladder-order.out" >&2
+            exit 1
+          fi
+          grep -F 'номер ступени 3, а по порядку она 2' "$RUNNER_TEMP/ladder-order.out"
+          sed "s/'    ожидается 120'/'    ожидается 121'/" docs/site/playground.js > "$forged"
+          if cmp -s docs/site/playground.js "$forged"; then
+            echo "the forgery changed nothing: the line is gone from playground.js" >&2
+            exit 1
+          fi
+          if LC_ALL=C.UTF-8 node flang/src/emit/js/flang_host_browser.js docs/site/out/playground --лестницы "$forged" > "$RUNNER_TEMP/ladder-text.out" 2>&1; then
+            echo "THE CHECK KEPT SILENT: a text that differs from its source file passed" >&2
+            tail -20 "$RUNNER_TEMP/ladder-text.out" >&2
+            exit 1
+          fi
+          grep -F 'РАЗОШЁЛСЯ с файлом docs/examples/playground/tests/1-one-test.flang' "$RUNNER_TEMP/ladder-text.out"
+          rm -f "$forged"
+
       # The page script has a pure half (compiler answer -> title, messages,
       # line marks, table rows) that Node can run. Real compiler answers go
       # through it; an exception, an empty title or a title stuck on the

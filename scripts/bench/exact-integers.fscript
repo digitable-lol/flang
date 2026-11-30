@@ -1,0 +1,542 @@
+модуль «Exact integers bench»
+  использует «Rules» из "../rules.fscript"
+  использует «Inquiry» из "../inquiry.fscript"
+  использует «Reading» из "../reading.fscript"
+  использует «Lists» только «Соединить списки»
+
+тотальная функция «Root»
+  возвращает строка
+  "../.."
+
+тотальная функция «Sources»
+  возвращает строка
+  "scripts/bench/exact-integers"
+
+тотальная функция «Kinds»
+  возвращает список строки
+  ["number", "exact"]
+
+тотальная функция «Rounds»
+  возвращает список число
+  [1, 2, 3]
+
+тотальная функция «Requests»
+  возвращает неотрицательное
+  400
+
+тотальная функция «Run call»
+  возвращает строка
+  "bootstrap/flang io scripts/bench/exact-integers.fscript --plan Run --timeout 3600000"
+
+тотальная функция «Usage»
+  возвращает строка
+  соединить ["exact-integers.fscript: доводов нет; звать: ", («Run call»)] по ""
+
+тотальная функция «Tree»
+  принимает answers: список «Answer»
+  возвращает строка
+  «First line» от («Output of» от "tree" и answers)
+
+тотальная функция «Binary»
+  принимает answers: список «Answer»
+  возвращает строка
+  «Setting of» от "binary" и (соединить [(«Tree» от answers), "/bootstrap/flang"] по "") и answers
+
+тотальная функция «Temporary»
+  принимает answers: список «Answer»
+  возвращает строка
+  «Setting of» от "temporary" и («Setting of» от "system temporary" и "/tmp" и answers) и answers
+
+тотальная функция «Work»
+  принимает answers: список «Answer»
+  возвращает строка
+  «Made of» от "work" и answers
+
+тотальная функция «Program name»
+  принимает file: строка
+  возвращает строка
+  пример «The extension is dropped»
+    дано file равно "509-fibonacci-number.flang"
+    ожидается "509-fibonacci-number"
+  пример «A name without the extension is no program»
+    дано file равно "README"
+    ожидается ""
+  если «Ends with» от file и ".flang"
+    то «Bounded piece» от file и 1 и ((длина file) минус 6)
+    иначе ""
+
+тотальная функция «Programs»
+  принимает answers: список «Answer»
+  возвращает список строки
+  пусть names равно (отобразить («Listed of» от "programs" и answers) как file → «Program name» от file)
+  отфильтровать names где name → не (пусто name)
+
+тотальная функция «Source»
+  принимает answers: список «Answer», target: строка, kind: строка, name: строка
+  возвращает строка
+  соединить [(«Tree» от answers), "/", («Sources»), "/", target, "/", kind, "/", name, ".flang"] по ""
+
+тотальная функция «Question name»
+  принимает what: строка, kind: строка, name: строка, round: число
+  возвращает строка
+  пример «A question is named by what, kind, program and round»
+    дано what равно "run"
+    дано kind равно "exact"
+    дано name равно "factorial"
+    дано round равно 2
+    ожидается "run exact factorial 2"
+  соединить [what, " ", kind, " ", name, " ", (к строке round)] по ""
+
+тотальная функция «Build directory»
+  принимает answers: список «Answer», kind: строка, name: строка
+  возвращает строка
+  соединить [(«Work» от answers), "/c-", kind, "-", name] по ""
+
+тотальная функция «Requests file»
+  принимает answers: список «Answer»
+  возвращает строка
+  соединить [(«Work» от answers), "/requests.txt"] по ""
+
+тотальная функция «Request lines»
+  принимает count: неотрицательное
+  возвращает строка
+  пример «Two requests are two lines»
+    дано count равно 2
+    ожидается "{\"fn\":\"Замер\",\"args\":[]}\n{\"fn\":\"Замер\",\"args\":[]}\n"
+  «Repeated» от "{\"fn\":\"Замер\",\"args\":[]}\n" и count и ""
+
+тотальная функция «Repeated»
+  принимает text: строка, count: неотрицательное, gathered: строка
+  возвращает строка
+  пример «Three times»
+    дано text равно "ab"
+    дано count равно 3
+    дано gathered равно ""
+    ожидается "ababab"
+  если count не больше 0
+    то gathered
+    иначе «Repeated» от text и (count минус 1) и (соединить [gathered, text] по "")
+
+тотальная функция «Every program»
+  принимает answers: список «Answer», ask: «Program question»
+  возвращает список «Question»
+  «Gathered» от (отобразить («Programs» от answers) как name → «Both kinds» от ask и answers и name)
+
+тотальная функция «Both kinds»
+  принимает ask: «Program question», answers: список «Answer», name: строка
+  возвращает список «Question»
+  «Gathered» от (отобразить («Kinds») как kind → «Asked of» от ask и answers и kind и name)
+
+тип «Program question»
+  вариант «Evaluator runs»
+  вариант «Printing»
+  вариант «Building»
+  вариант «Timed runs»
+
+тотальная функция «Asked of»
+  принимает ask: «Program question», answers: список «Answer», kind: строка, name: строка
+  возвращает список «Question»
+  разбор ask
+    случай «Evaluator runs»
+      то отобразить («Rounds») как round → «Evaluator run» от answers и kind и name и round
+    случай «Printing»
+      то [(«Run from» от («Question name» от "emit" и kind и name и 0) и («Tree» от answers) и («Binary» от answers) и
+          ["emit", («Source» от answers и "c" и kind и name), "--target", "c", "--out",
+          («Build directory» от answers и kind и name)])]
+    случай «Building»
+      то [(«Run from» от («Question name» от "make" и kind и name и 0) и («Build directory» от answers и kind и name) и
+          "make" и пустой список)]
+    случай «Timed runs»
+      то отобразить («Rounds») как round → «Timed run» от answers и kind и name и round
+
+тотальная функция «Evaluator run»
+  принимает answers: список «Answer», kind: строка, name: строка, round: число
+  возвращает «Question»
+  «Run from» от («Question name» от "run" и kind и name и round) и («Tree» от answers) и («Binary» от answers) и ["run",
+    («Source» от answers и "run" и kind и name), "«Замер»", "--trust", "--cost"]
+
+тотальная функция «Timed run»
+  принимает answers: список «Answer», kind: строка, name: строка, round: число
+  возвращает «Question»
+  пусть directory равно («Build directory» от answers и kind и name)
+  пусть program равно (соединить [directory, "/flang_cli"] по "")
+  пусть said равно (соединить [directory, "/answers.txt"] по "")
+  «Run» от («Question name» от "time" и kind и name и round) и "sh" и ["-c", («Timing script»), program,
+    («Requests file» от answers), said]
+
+тотальная функция «Timing script»
+  возвращает строка
+  соединить ["a=$(date +%s%N); \"$0\" < \"$1\" > \"$2\"; c=$?; b=$(date +%s%N); ",
+    "printf '%s %s %s\\n' $((b - a)) $c $(grep -c '\"ok\":true' \"$2\"); head -n 1 \"$2\""] по ""
+
+тотальная функция «Setup»
+  возвращает список «Question»
+  [(«Arguments» от "arguments"), («Environment» от "binary" и "FLANG"), («Environment» от "temporary" и "FLANG_TMP"),
+    («Environment» от "system temporary" и "TMPDIR"), («Run from» от "tree" и («Root») и "pwd" и ["-P"])]
+
+тотальная функция «Preparation»
+  принимает answers: список «Answer»
+  возвращает список «Question»
+  [(«Temporary directory» от "work" и (соединить [(«Temporary» от answers), "/flang-exact-integers."] по "")),
+    («List» от "programs" и (соединить [(«Tree» от answers), "/", («Sources»), "/c/number"] по ""))]
+
+тотальная функция «Requests written»
+  принимает answers: список «Answer»
+  возвращает список «Question»
+  [(«Write» от "requests" и («Requests file» от answers) и («Request lines» от («Requests»)))]
+
+тотальная функция «Cleanup»
+  принимает answers: список «Answer»
+  возвращает список «Question»
+  если пусто («Work» от answers)
+    то пустой список
+    иначе [(«Run» от "cleanup" и "rm" и ["-rf", («Work» от answers)])]
+
+тотальная функция «Obstacles»
+  принимает answers: список «Answer»
+  возвращает список строки
+  «Applying» от [(«When» от ((длина («Given of» от "arguments" и answers)) больше 0) и («Usage»)),
+    («When» от ((«Answered» от "work" и answers) и притом (пусто («Work» от answers))) и
+      (соединить ["exact-integers.fscript: не создался каталог в ", («Temporary» от answers)] по "")),
+    («When» от ((«Answered» от "programs" и answers) и притом (пусто («Programs» от answers))) и
+      (соединить ["exact-integers.fscript: нет программ замера в ", («Sources»), "/c/number"] по ""))]
+
+тотальная функция «Is clear»
+  принимает answers: список «Answer»
+  возвращает признак
+  пусто («Obstacles» от answers)
+
+тотальная функция «Work stage»
+  принимает stages: число, answers: список «Answer»
+  возвращает список «Question»
+  пусть steps равно [(«Preparation» от answers), («Requests written» от answers),
+    («Every program» от answers и (вариант «Evaluator runs»)), («Every program» от answers и (вариант «Printing»)),
+    («Every program» от answers и (вариант «Building»)), («Every program» от answers и (вариант «Timed runs»))]
+  пусть place равно (7 минус stages)
+  если (place не меньше 1) и притом ((place остаток от 1) равен 0) и притом (place не больше (длина steps))
+    то элемент place в steps
+    иначе пустой список
+
+тотальная функция «Stage»
+  принимает stages: число, answers: список «Answer»
+  возвращает список «Question»
+  «Chosen» от [(«When» от (stages равен 7) и («Setup»)),
+    («When» от (stages равен 0) и («Cleanup» от answers)),
+    («When» от («Is clear» от answers) и («Work stage» от stages и answers))] и (пустой список)
+
+тотальная функция «Parsed number»
+  принимает text: строка
+  возвращает число
+  пример «Seconds with a fraction»
+    дано text равно "1.509744"
+    ожидается 1.509744
+  пример «Anything else counts as nothing»
+    дано text равно "?"
+    ожидается 0
+  разбор (к числу или беда text)
+    случай вариант «Разобрано» с значение как value
+      то value
+    случай любое
+      то 0
+
+тотальная функция «Last piece»
+  принимает text: строка, mark: строка
+  возвращает строка
+  пример «The text after the last mark»
+    дано text равно "цена прогона: шагов 805614, пик памяти 19030016 байт, секунд 1.509744"
+    дано mark равно "секунд "
+    ожидается "1.509744"
+  пример «No mark gives nothing»
+    дано text равно "отказ"
+    дано mark равно "секунд "
+    ожидается ""
+  если (text содержит mark) и притом (не (пусто mark))
+    то свёртка (разделить text по mark) начиная с "" как last и part → part
+    иначе ""
+
+тотальная функция «Cost seconds»
+  принимает errors: строка
+  возвращает число
+  пример «Seconds are read from the cost line»
+    дано errors равно "на веру\nцена прогона: шагов 805614, пик памяти 19030016 байт, секунд 1.509744\n"
+    ожидается 1.509744
+  «Parsed number» от («Word» от 1 и («Last piece» от («Holding» от "цена прогона" и («Lines» от errors)) и "секунд "))
+
+тотальная функция «Cost steps»
+  принимает errors: строка
+  возвращает строка
+  пример «Steps are read from the cost line»
+    дано errors равно "цена прогона: шагов 805614, пик памяти 19030016 байт, секунд 1.509744\n"
+    ожидается "805614"
+  «Leading digits» от («Last piece» от («Holding» от "цена прогона" и («Lines» от errors)) и "шагов ")
+
+тотальная функция «Median»
+  принимает values: список число
+  возвращает число
+  пример «The middle of three»
+    дано values равно [3, 1, 2]
+    ожидается 2
+  пример «Only three values have a middle here»
+    дано values равно пустой список
+    ожидается 0
+  пусть total равно (свёртка values начиная с 0 как sum и value → sum плюс value)
+  пусть largest равно (свёртка values начиная с 0 как top и value → если value больше top то value иначе top)
+  пусть smallest равно (свёртка values начиная с largest как bottom и value → если value меньше bottom то value иначе
+      bottom)
+  если (длина values) равен 3
+    то (total минус largest) минус smallest
+    иначе 0
+
+тотальная функция «Evaluator seconds»
+  принимает answers: список «Answer», kind: строка, name: строка
+  возвращает число
+  «Median» от (отобразить («Rounds») как round → «Cost seconds» от («Errors of» от («Question name» от "run" и kind
+      и name и round) и answers))
+
+тотальная функция «Timing line»
+  принимает answers: список «Answer», kind: строка, name: строка, round: число
+  возвращает строка
+  «First line» от («Output of» от («Question name» от "time" и kind и name и round) и answers)
+
+тотальная функция «C seconds»
+  принимает answers: список «Answer», kind: строка, name: строка
+  возвращает число
+  «Median» от (отобразить («Rounds») как round → («Parsed number» от («Word» от 1 и («Timing line» от answers и kind и
+      name и round))) делить на 1000000000)
+
+тотальная функция «Whole»
+  принимает value: число
+  возвращает число
+  пример «The fraction is dropped»
+    дано value равно 7.75
+    ожидается 7
+  value минус (value остаток от 1)
+
+тотальная функция «With places»
+  принимает value: число, places: число
+  возвращает строка
+  пример «Two places with a decimal comma»
+    дано value равно 2.466
+    дано places равно 2
+    ожидается "2,47"
+  пример «A whole number keeps its zeros»
+    дано value равно 12
+    дано places равно 1
+    ожидается "12,0"
+  пример «A small fraction keeps its leading zero»
+    дано value равно 0.05
+    дано places равно 2
+    ожидается "0,05"
+  пусть scale равно (если places больше 1 то 100 иначе 10)
+  пусть scaled равно («Whole» от ((value умножить на scale) плюс 0.5))
+  пусть fraction равно (scaled остаток от scale)
+  пусть shown равно (к строке fraction)
+  пусть padded равно (если (places больше 1) и притом (fraction меньше 10) то (соединить ["0", shown] по "")
+      иначе shown)
+  соединить [(к строке ((scaled минус fraction) делить на scale)), ",", padded] по ""
+
+тотальная функция «Ratio»
+  принимает slow: число, fast: число
+  возвращает число
+  пример «No time on the fast side gives no ratio»
+    дано slow равно 2
+    дано fast равно 0
+    ожидается 0
+  если fast больше 0 то slow делить на fast иначе 0
+
+тотальная функция «Power»
+  принимает base: число, exponent: неотрицательное
+  возвращает число
+  пример «Two to the third»
+    дано base равно 2
+    дано exponent равно 3
+    ожидается 8
+  если exponent не больше 0
+    то 1
+    иначе base умножить на («Power» от base и (exponent минус 1))
+
+объект «Bracket»
+  «low»: число
+  «high»: число
+
+тотальная функция «Narrowed»
+  принимает bracket: «Bracket», target: число, exponent: неотрицательное
+  возвращает «Bracket»
+  пусть middle равно ((bracket.«low») плюс (bracket.«high»)) делить на 2
+  если («Power» от middle и exponent) больше target
+    то запись «Bracket» с «low» равным (bracket.«low») и «high» равным middle
+    иначе запись «Bracket» с «low» равным middle и «high» равным (bracket.«high»)
+
+тотальная функция «Narrowed times»
+  принимает bracket: «Bracket», target: число, exponent: неотрицательное, times: неотрицательное
+  возвращает «Bracket»
+  если times не больше 0
+    то bracket
+    иначе «Narrowed times» от («Narrowed» от bracket и target и exponent) и target и exponent и (times минус 1)
+
+тотальная функция «Geometric mean»
+  принимает values: список число
+  возвращает число
+  пример «The mean of one and four is two»
+    дано values равно [1, 4]
+    ожидается 2
+  пример «No values give nothing»
+    дано values равно пустой список
+    ожидается 0
+  пусть product равно (свёртка values начиная с 1 как acc и value → acc умножить на value)
+  пусть start равно (запись «Bracket» с «low» равным 0 и «high» равным (если product больше 1 то product иначе 1))
+  пусть found равно («Narrowed times» от start и product и (длина values) и 200)
+  если пусто values
+    то 0
+    иначе «Whole» от ((found.«high») умножить на 1000000 плюс 0.5) делить на 1000000
+
+объект «Row»
+  «name»: строка
+  «evaluator number»: число
+  «evaluator exact»: число
+  «c number»: число
+  «c exact»: число
+
+тотальная функция «Measured row»
+  принимает answers: список «Answer», name: строка
+  возвращает «Row»
+  (запись «Row» с «name» равным name и «evaluator number» равным («Evaluator seconds» от answers и "number" и name) и
+    «evaluator exact» равным («Evaluator seconds» от answers и "exact" и name) и «c number» равным («C seconds» от
+    answers и "number" и name) и «c exact» равным («C seconds» от answers и "exact" и name))
+
+тотальная функция «Evaluator ratio»
+  принимает row: «Row»
+  возвращает число
+  «Ratio» от (row.«evaluator exact») и (row.«evaluator number»)
+
+тотальная функция «C ratio»
+  принимает row: «Row»
+  возвращает число
+  «Ratio» от (row.«c exact») и (row.«c number»)
+
+тотальная функция «Table line»
+  принимает row: «Row»
+  возвращает строка
+  соединить ["| ", (row.«name»), " | ", («With places» от (row.«evaluator number») и 2), " | ",
+    («With places» от (row.«evaluator exact») и 2), " | ", («With places» от («Evaluator ratio» от row) и 1), " | ",
+    («With places» от (row.«c number») и 2), " | ", («With places» от (row.«c exact») и 2), " | ",
+    («With places» от («C ratio» от row) и 1), " |"] по ""
+
+тотальная функция «Table»
+  принимает rows: список «Row»
+  возвращает список строки
+  пусть evaluator равно («Geometric mean» от (отобразить rows как row → «Evaluator ratio» от row))
+  пусть printed равно («Geometric mean» от (отобразить rows как row → «C ratio» от row))
+  «Gathered words» от [["| пример | вычислитель, число | точное | раз | C, число | точное | раз |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"], (отобразить rows как row → «Table line» от row),
+    [(соединить ["| **среднее геометрическое** | | | **", («With places» от evaluator и 1), "** | | | **",
+    («With places» от printed и 1), "** |"] по "")]]
+
+тотальная функция «Answer line»
+  принимает answers: список «Answer», name: строка
+  возвращает строка
+  соединить [name, ": вычислитель число ", («First line» от («Output of» от («Question name» от "run" и "number" и
+      name и 1) и answers)), ", точное ", («First line» от («Output of» от («Question name» от "run" и "exact" и name
+      и 1) и answers)), "; шагов ", («Cost steps» от («Errors of» от («Question name» от "run" и "number" и name и 1)
+      и answers)), " и ", («Cost steps» от («Errors of» от («Question name» от "run" и "exact" и name и 1) и
+      answers)), "; C число ", («Line after timing» от answers и "number" и name), ", точное ",
+      («Line after timing» от answers и "exact" и name)] по ""
+
+тотальная функция «Line after timing»
+  принимает answers: список «Answer», kind: строка, name: строка
+  возвращает строка
+  «Item or fallback» от («Lines» от («Output of» от («Question name» от "time" и kind и name и 1) и answers)) и 2 и ""
+
+тотальная функция «Failed question»
+  принимает answers: список «Answer», question: строка
+  возвращает признак
+  («Answered» от question и answers) и притом (не ((«Exit code of» от question и answers) равен 0))
+
+тотальная функция «Failure lines»
+  принимает answers: список «Answer», name: строка
+  возвращает список строки
+  пусть asked равно («Gathered words» от (отобразить («Kinds») как kind → «Process questions» от kind и name))
+  пусть failed равно (отфильтровать asked где question → «Failed question» от answers и question)
+  отобразить failed как question → «Failure line» от question и («Errors of» от question и answers)
+
+тотальная функция «Process questions»
+  принимает kind: строка, name: строка
+  возвращает список строки
+  пусть runs равно (отобразить («Rounds») как round → «Question name» от "run" и kind и name и round)
+  пусть built равно [(«Question name» от "emit" и kind и name и 0), («Question name» от "make" и kind и name и 0)]
+  «Соединить списки» от built и runs
+
+тотальная функция «Timing questions»
+  принимает kind: строка, name: строка
+  возвращает список строки
+  отобразить («Rounds») как round → «Question name» от "time" и kind и name и round
+
+тотальная функция «Failure line»
+  принимает question: строка, said: строка
+  возвращает строка
+  пример «A failure names the question and the first line said»
+    дано question равно "make exact factorial 0"
+    дано said равно "cc: error\nmore"
+    ожидается "  отказ: make exact factorial 0 — cc: error"
+  соединить ["  отказ: ", question, " — ", («First line» от said)] по ""
+
+тотальная функция «Timed well»
+  принимает answers: список «Answer», question: строка
+  возвращает признак
+  («Word» от 2 и («First line» от («Output of» от question и answers))) равен "0"
+
+тотальная функция «Timing failures»
+  принимает answers: список «Answer», name: строка
+  возвращает список строки
+  пусть asked равно («Gathered words» от (отобразить («Kinds») как kind → «Timing questions» от kind и name))
+  пусть failed равно (отфильтровать asked где question → не («Timed well» от answers и question))
+  отобразить failed как question → «Failure line» от question и («Output of» от question и answers)
+
+тотальная функция «Failures of»
+  принимает answers: список «Answer», name: строка
+  возвращает список строки
+  «Соединить списки» от («Failure lines» от answers и name) и («Timing failures» от answers и name)
+
+тотальная функция «Verdict»
+  принимает answers: список «Answer»
+  возвращает «Продолжение»
+  пусть names равно («Programs» от answers)
+  пусть failures равно («Gathered words» от (отобразить names как name → «Failures of» от answers и name))
+  пусть report равно («Gathered words» от [(«Table» от (отобразить names как name → «Measured row» от answers и name)),
+    ["", "ответы и шаги (первый прогон):"], (отобразить names как name → «Answer line» от answers и name),
+    [(соединить ["двоичный: ", («Binary» от answers), "; запросов C одной трубой: ", (к строке («Requests»)),
+    "; медиана трёх прогонов"] по "")]])
+  разбор («Obstacles» от answers)
+    случай голова и хвост
+      то вариант «Не проверено» с код равным "FLANG_BENCH_NOT_RUN" и сообщение равным (соединить («Obstacles» от
+          answers) по "\n")
+    случай пусто
+      то если пусто failures
+        то вариант «Конец работы» с значение равным (соединить report по "\n")
+        иначе вариант «Провал» с код равным "FLANG_BENCH_FAILED" и сообщение равным (соединить («Соединить списки» от
+            report и failures) по "\n")
+
+тотальная функция «Proceed»
+  принимает queue: список «Question», stages: число, answers: список «Answer»
+  возвращает «Продолжение»
+  разбор queue
+    случай голова и хвост
+      то «Ask» от (голова) и (хвост) и stages и answers
+    случай пусто
+      то если stages не больше 0
+        то «Verdict» от answers
+        иначе «Proceed» от («Stage» от (stages минус 1) и answers) и (stages минус 1) и answers
+
+тотальная функция «Begin run»
+  возвращает «Inquiry»
+  «Begin with» от 8
+
+тотальная функция «Next»
+  принимает inquiry: «Inquiry», reply: «Отклик»
+  возвращает «Продолжение»
+  «Proceed» от (inquiry.«queue») и (inquiry.«stages») и («Heard» от inquiry и reply)
+
+план «Run»
+  состояние «Inquiry»
+  начинает с «Begin run»
+  обрабатывает «Next»

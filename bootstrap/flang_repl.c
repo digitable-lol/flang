@@ -13166,6 +13166,84 @@ static void run_print_word(fl_value value) {
   printf("%" PRIu64, bits);
 }
 
+/* Точное целое со знаком: знак и разряды по 2^22, младший первым. Ответ — тем же
+ * правилом, что у «Целое значением» вычислителя: до 2^53 − 1 по модулю — числом,
+ * дальше — строкой цифр, как его и принимает «--args». */
+static void run_print_signed(fl_value value) {
+  const double base = 4194304.0;
+  fl_value minus = fl_nothing();
+  fl_value digits = fl_nothing();
+  uint32_t *work = NULL;
+  char *text = NULL;
+  size_t count = 0;
+  size_t index = 0;
+  size_t length = 0;
+  if (!val_field(value, "минус", &minus) || minus.tag != FL_FLAG || !val_field(value, "разряды", &digits) ||
+      digits.tag != FL_LIST) {
+    fputs("null", stdout);
+    return;
+  }
+  count = digits.as.list.count;
+  for (index = 0; index < count; index += 1) {
+    const fl_value digit = digits.as.list.items[index];
+    if (digit.tag != FL_NUMBER || digit.as.number < 0 || digit.as.number >= base ||
+        digit.as.number != floor(digit.as.number)) {
+      fputs("null", stdout);
+      return;
+    }
+  }
+  while (count > 0 && digits.as.list.items[count - 1].as.number == 0) {
+    count -= 1;
+  }
+  if (count == 0) {
+    fputs("0", stdout);
+    return;
+  }
+  if (count < 3 || (count == 3 && digits.as.list.items[2].as.number <= 511)) {
+    uint64_t magnitude = 0;
+    for (index = count; index > 0; index -= 1) {
+      magnitude = (magnitude << 22) | (uint64_t)digits.as.list.items[index - 1].as.number;
+    }
+    printf("%s%" PRIu64, minus.as.flag ? "-" : "", magnitude);
+    return;
+  }
+  work = malloc(count * sizeof *work);
+  text = malloc(count * 7 + 2);
+  if (work == NULL || text == NULL) {
+    free(work);
+    free(text);
+    fputs("null", stdout);
+    return;
+  }
+  for (index = 0; index < count; index += 1) {
+    work[index] = (uint32_t)digits.as.list.items[index].as.number;
+  }
+  while (count > 0) {
+    uint64_t rest = 0;
+    for (index = count; index > 0; index -= 1) {
+      const uint64_t current = (rest << 22) | work[index - 1];
+      work[index - 1] = (uint32_t)(current / 10u);
+      rest = current % 10u;
+    }
+    text[length] = (char)('0' + (int)rest);
+    length += 1;
+    while (count > 0 && work[count - 1] == 0) {
+      count -= 1;
+    }
+  }
+  fputc('"', stdout);
+  if (minus.as.flag) {
+    fputc('-', stdout);
+  }
+  while (length > 0) {
+    length -= 1;
+    fputc(text[length], stdout);
+  }
+  fputc('"', stdout);
+  free(work);
+  free(text);
+}
+
 static void run_print(fl_value value) {
   fl_value inner = fl_nothing();
   const char *text = NULL;
@@ -13186,6 +13264,10 @@ static void run_print(fl_value value) {
   }
   if (val_is(value, "Знач слово")) {
     run_print_word(value);
+    return;
+  }
+  if (val_is(value, "Знач целое")) {
+    run_print_signed(value);
     return;
   }
   if (val_is(value, "Знач признак") && val_field(value, "признак", &inner)) {

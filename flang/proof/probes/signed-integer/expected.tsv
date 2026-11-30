@@ -1,4 +1,4 @@
-program	surface	code	word	ADR-0258: точное целое со знаком. Слова и коды сняты 27 ноября 2026 двоичным печати 16 (семя b1f4eea92, первое, которое знает тип) обычным `flang check` по каждой программе; floor-division-forged — отрицательный контроль: ожидания подделаны, проверка обязана отвергнуть
+program	surface	code	word	ADR-0258: точное целое со знаком. Слова и коды сняты 27 ноября 2026 двоичным печати 16 (семя b1f4eea92, первое, которое знает тип) обычным `flang check` по каждой программе; floor-division-forged — отрицательный контроль: ожидания подделаны, проверка обязана отвергнуть; run-prints-the-value — ответ `flang run`: до 2^53 − 1 по модулю числом, дальше строкой цифр (на двоичном 0.8.0 печатался null)
 floor-division.flang	check	0	функций 6, из них с доказанным завершением 6
 floor-division.flang	check	0	замечаний нет
 floor-division-forged.flang	check	1	пример «минус семь на два — минус четыре» функции «Частное»: значение не совпало с ожидаемым
@@ -10,3 +10,7 @@ refusals.flang	check	1	над точное целое со знаком «bitAnd
 refusals.flang	check	1	получено точное целое со знаком
 zero-divisor-at-run-time.flang	check	1	точное целое со знаком: «div» на ноль не определено
 zero-divisor.flang	check	1	встроенная операция «остаток от» может отказать при работе
+run-prints-the-value.flang	run-small	0	-4
+run-prints-the-value.flang	run-boundary	0	-9007199254740991
+run-prints-the-value.flang	run-past-boundary	0	"9007199254740992"
+run-prints-the-value.flang	run-big	0	"-590295810358705651712"

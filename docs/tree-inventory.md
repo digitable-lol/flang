@@ -1,19 +1,23 @@
-# Опись дерева по языкам: 252 файла вне flang, долг вне JavaScript — 46 при потолке 63
-<!-- СНЯТО 2026-11-26 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 252 (python in the playground: five programs of flang/foreign/python/corpus) -->
+# Опись дерева по языкам: 264 файла вне flang, долг вне JavaScript — 46 при потолке 63
+<!-- СНЯТО 2026-11-30 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 264 (the example ladders of the playground: six C and six Python inputs of the translators) -->
 
 Страница считает всё, что в дереве написано не на flang, по языкам и отделяет
 долг — файлы, которые можно и нужно перевести на flang, — от остального.
 
-Запуск 27 ноября 2026 на коммите `ef0fecdac`:
+Запуск 30 ноября 2026 на ветке с лестницами примеров песочницы, поверх коммита `698aeeac7`:
 
 ```
 $ bootstrap/flang run-script inventory:languages
-опись дерева по языкам: файлов вне flang 252, строк 1590897
+опись дерева по языкам: файлов вне flang 264, строк 1599811
 …
 ДОЛГ ВНЕ JavaScript: файлов 46, строк 4434, потолок файлов 63
 ```
 
-Код возврата 0: долг ниже потолка. Запуск занял 145 с и 482 МБ на машине,
+Двенадцать новых файлов — ступени лестниц песочницы на C и Python в
+`docs/examples/playground/`. Их переводит во flang сама песочница, поэтому долгом они не
+считаются, как и файлы `flang/foreign/c/corpus/` и `flang/foreign/python/corpus/`.
+
+Код возврата 0: долг ниже потолка. Запуск занял 113 с и 482 МБ на машине,
 занятой другими запусками. После строки о долге команда печатает каждый файл
 долга с языком и числом строк. Ту же проверку ведёт на каждый пуш работа `build`
 в `.github/workflows/binary.yml` (шаги «Check tree inventory» и «Check inventory
@@ -31,14 +35,14 @@ table»).
 | язык | файлов | строк | долг файлов | долг строк |
 |---|---:|---:|---:|---:|
 | оболочка | 49 | 8 703 | 39 | 3 863 <!-- СНЯТО 2026-11-17 долг файлов/строк оболочки = 39/3863 (the published guard tells a release in preparation from a drift and lost two lines of history) --><!-- СНЯТО 2026-11-17 файлов *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 49 (packaging/prebuilt/publish-tap.sh puts the formula of a published release into the tap) --><!-- СНЯТО 2026-11-17 строк-в *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 8703 (publish-tap.sh is new, install.sh checks provenance on request, the published guard lost two lines) --> |
-| C | 67 | 1 528 250 | 1 | 105 <!-- СНЯТО 2026-11-24 файлов *.c,*.h = 67 (print batch 15: the libc-free generator brings fifteen C files of its probe) --><!-- СНЯТО 2026-11-29 строк-в *.c,*.h = 1528250 (print batch 17 over the C checker loses 123 lines) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
+| C | 73 | 1 528 292 | 1 | 105 <!-- СНЯТО 2026-11-30 файлов *.c,*.h = 73 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-11-30 строк-в *.c,*.h = 1528292 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
 | C++ | 2 | 527 | 1 | 105 <!-- СНЯТО 2026-10-04 файлов *.cpp,*.cc,*.hpp,*.hh = 2 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-10-11 строк-в *.cpp,*.cc,*.hpp,*.hh = 527 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp, 107 строк) --><!-- СНЯТО 2026-10-04 долг файлов/строк C++ = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C++ до него не было, снято 2026-10-04) --> |
-| Python | 41 | 4 220 | 0 | 0 <!-- СНЯТО 2026-11-26 файлов *.py = 41 (python in the playground: the three examples of the tab and two programs refused before — while and a parameter without a type) --><!-- СНЯТО 2026-11-26 строк-в *.py = 4220 (exact signed integer, ADR-0258) --> |
+| Python | 47 | 4 263 | 0 | 0 <!-- СНЯТО 2026-11-30 файлов *.py = 47 (the example ladders of the playground: six Python inputs of the translator) --><!-- СНЯТО 2026-11-30 строк-в *.py = 4263 (the example ladders of the playground: six Python inputs of the translator) --> |
 | HTML | 6 | 412 | 0 | 0 <!-- СНЯТО 2026-10-08 файлов *.html = 6 --><!-- СНЯТО 2026-10-08 строк-в *.html = 412 --> |
-| CSS | 2 | 1 026 | 0 | 0 <!-- СНЯТО 2026-10-24 файлов *.css = 2 (site playground: KaTeX vendored under docs/site/vendor/katex (katex.min.js, katex.min.css), the text kind rule text-kind.flang, the shell .text command in flang_repl.c and its seed copy) --><!-- СНЯТО 2026-11-29 строк-в *.css = 1026 (a vim mode in the playground editor) --> |
+| CSS | 2 | 1 031 | 0 | 0 <!-- СНЯТО 2026-10-24 файлов *.css = 2 (site playground: KaTeX vendored under docs/site/vendor/katex (katex.min.js, katex.min.css), the text kind rule text-kind.flang, the shell .text command in flang_repl.c and its seed copy) --><!-- СНЯТО 2026-11-30 строк-в *.css = 1031 (the example ladders of the playground: the line that names the step in the editor) --> |
 | awk | 1 | 76 | 1 | 76 <!-- СНЯТО 2026-08-31 файлов *.awk = 1 --><!-- СНЯТО 2026-10-11 строк-в *.awk = 76 --> |
 | Erlang | 1 | 69 | 0 | 0 <!-- СНЯТО 2026-08-31 файлов *.erl = 1 --><!-- СНЯТО 2026-08-31 строк-в *.erl = 69 --> |
-| JavaScript | 43 | 28 883 | считает [`javascript-inventory.md`](javascript-inventory.md) <!-- СНЯТО 2026-11-17 файлов *.js,*.mjs = 43 (library module pages: docs/site/library-pages.mjs and library-catalog.mjs printed by the site build) --><!-- СНЯТО 2026-11-29 строк-в *.js,*.mjs = 28883 (the calculator starter of the playground follows the parsing variants) --> ||
+| JavaScript | 43 | 29 532 | считает [`javascript-inventory.md`](javascript-inventory.md) <!-- СНЯТО 2026-11-17 файлов *.js,*.mjs = 43 (library module pages: docs/site/library-pages.mjs and library-catalog.mjs printed by the site build) --><!-- СНЯТО 2026-11-30 строк-в *.js,*.mjs = 29532 (the example ladders of the playground: the table of steps and the check that reads it) --> ||
 | Java | 8 | 4 972 | 1 | 66 <!-- СНЯТО 2026-10-04 файлов *.java = 8 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.java — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-11-26 строк-в *.java = 4972 (exact signed integer, ADR-0258) --><!-- СНЯТО 2026-10-04 долг файлов/строк Java = 1/69 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.java — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в Java до него не было, снято 2026-10-04) --> |
 | C# | 8 | 5 565 | 1 | 74 <!-- СНЯТО 2026-10-04 файлов *.cs = 8 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.cs — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-11-26 строк-в *.cs = 5565 (exact signed integer, ADR-0258) --><!-- СНЯТО 2026-10-04 долг файлов/строк C# = 1/77 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.cs — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C# до него не было, снято 2026-10-04) --> |
 | Elixir | 4 | 5 345 | 0 | 0 <!-- СНЯТО 2026-10-04 файлов *.ex = 4 (мера сужена с *.ex,*.exs до *.ex: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.exs опись языком Elixir не считает — правило «Язык пути» знает только *.ex; само число то же) --><!-- СНЯТО 2026-11-26 строк-в *.ex = 5345 (exact signed integer, ADR-0258) --> |
@@ -73,7 +77,7 @@ table»).
 пришлось бы читать первую строку файла.
 
 Долг вне JavaScript — 46 файлов, 4434 строки. JavaScript опись считает (43
-файла, 28 883 строки), но по родам не раскладывает: это делает
+файла, 29 532 строки), но по родам не раскладывает: это делает
 [`javascript-inventory.md`](javascript-inventory.md).
 
 Больше миллиона строк C — не долг: 1 157 380 из

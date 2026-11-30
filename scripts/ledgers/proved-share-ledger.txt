@@ -2572,3 +2572,13 @@ d270372aaef61ca4f0a69455ec0218a7|1|×|×|×|0|flang/proof/checker/tests/families
 4a5bdf07d90d8465cd3b8aafe6d9a1a5|0|0|0|0|1|flang/proof/probes/c-without-libc/programs/refused/narrowing.flang
 dfd6c5d75925356abd2cb74c791dc74d|0|0|0|0|21|flang/proof/probes/c-without-libc/programs/words.flang
 2c2c722bcec1bd1c7b991d6dc1ddd9a6|0|0|0|0|1|flang/proof/probes/c-without-libc/programs/wrap.flang
+// ────────── 29 ноября 2026: лестницы примеров песочницы, семь файлов с обязательствами ──────────
+// Приговор снят командой flang check --proof на каждом файле. У ложного обещания
+// (proof/2-counterexample.flang) ведомости быть не может: это ступень с контрпримером.
+09dd15b671f25adcacac4c0d6bea6e08|1|1|0|0|1|docs/examples/playground/emit/5-requires.flang
+b48110c0d296516ccf4aff5551b07733|1|1|0|0|0|docs/examples/playground/first/1-double.flang
+1399a0c0104e5f67bc52bc9181c680fd|1|1|0|0|0|docs/examples/playground/proof/1-postcondition.flang
+f0d084814b2e663ff46f15a9cb9408bc|1|×|×|×|0|docs/examples/playground/proof/2-counterexample.flang
+0344dd141431cd9b17e8bdfc002e9fb0|1|1|0|0|1|docs/examples/playground/proof/3-precondition.flang
+da6104984112a52c1462eb6c4bd2ef05|1|1|0|0|0|docs/examples/playground/proof/4-list-induction.flang
+1e47388872ab3f80fafb5fda851c19a6|1|1|0|0|0|docs/examples/playground/proof/5-theorem.flang

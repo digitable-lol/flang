@@ -704,9 +704,9 @@ jobs:
   # Шаги «Run kernel examples» и «Run stdlib examples» выше зовут `flang test`
   # на двух
   # каталогах, и `flang/self/` среди них нет. Каталог при этом не пустой: 69
-  # файлов и 6971 пример, объявленный внутри функций.
+  # файлов и 6993 примера, объявленных внутри функций.
   # СНЯТО 2026-11-26 файлов flang/self/*.flang = 69 (print batch 15)
-  # СНЯТО 2026-11-30 примеров-в flang/self/*.flang = 6971 (the ring rule over the signed exact integer, task 6760)
+  # СНЯТО 2026-11-30 примеров-в flang/self/*.flang = 6993 (the exact-numbers batch: ring rule and small exact integer)
   #
   # Единственная работа, которая до них добралась бы, — `korpus` ниже
   # (`flang test . --ledger` внутри `обход-примеров.sh`). Она закрыта условием

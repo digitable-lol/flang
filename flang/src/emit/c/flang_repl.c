@@ -13262,6 +13262,13 @@ static void run_print(fl_value value) {
     run_print_signed(value);
     return;
   }
+  /* Малое точное целое (задача 8619): модуль не больше 2^53 − 1, ответ — числом,
+   * как у малого значения в разрядах выше. */
+  if (val_is(value, "Знач малое целое") && val_field(value, "число", &inner) && inner.tag == FL_NUMBER &&
+      inner.as.number == floor(inner.as.number) && fabs(inner.as.number) <= 9007199254740991.0) {
+    printf("%" PRId64, (int64_t)inner.as.number);
+    return;
+  }
   if (val_is(value, "Знач признак") && val_field(value, "признак", &inner)) {
     fputs(inner.as.flag ? "true" : "false", stdout);
     return;

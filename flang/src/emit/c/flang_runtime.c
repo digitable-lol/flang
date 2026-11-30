@@ -5562,24 +5562,85 @@ static const char *fl_nat_text(fl_ctx *ctx, fl_nat nat) {
  * остаток несёт знак делителя.
  */
 
-static fl_value fl_signed_value(const double *digits, size_t count,
-                                bool negative) {
+/*
+ * Две записи одного вида (задача 8619). МАЛОЕ значение — модуль не больше
+ * 2^53 - 1: digits == NULL, модуль в bits, знак в sign (ноль — bits == 0 без
+ * знака). БОЛЬШОЕ — модуль больше 2^53 - 1: разряды в digits, их число в bits.
+ * Запись однозначна: каждое действие кладёт итог в малую запись, если он туда
+ * помещается, поэтому равенство, хеш и печать сравнивают записи, а не значения.
+ */
+#define FL_SIGNED_SMALL_MAX UINT64_C(9007199254740991)
+
+static bool fl_signed_small(fl_value value) {
+  return value.as.word.digits == NULL;
+}
+
+static fl_value fl_signed_of_small(bool negative, uint64_t magnitude) {
   fl_value value;
   memset(&value, 0, sizeof value);
   value.tag = FL_WORD;
   value.as.word.width = 0u;
-  value.as.word.bits = (uint64_t)count;
-  value.as.word.sign = negative && count > 0u;
-  value.as.word.digits = count > 0u ? digits : NULL;
+  value.as.word.bits = magnitude;
+  value.as.word.sign = negative && magnitude > 0u;
+  value.as.word.digits = NULL;
   return value;
 }
 
-static fl_value fl_signed_of_nat(fl_nat nat, bool negative) {
-  return fl_signed_value(nat.d, nat.n, negative);
+/* Малое значение со знаком; модуль не больше 2^53 - 1, поэтому влезает в
+   int64_t и в double без потерь. */
+static int64_t fl_signed_small_int(fl_value value) {
+  const int64_t magnitude = (int64_t)value.as.word.bits;
+  return value.as.word.sign ? -magnitude : magnitude;
 }
 
-static fl_nat fl_signed_nat(fl_value value) {
+static fl_value fl_signed_of_int(int64_t number) {
+  return number < 0 ? fl_signed_of_small(true, (uint64_t)(-number))
+                    : fl_signed_of_small(false, (uint64_t)number);
+}
+
+static bool fl_signed_int_small(int64_t number) {
+  return number <= (int64_t)FL_SIGNED_SMALL_MAX &&
+         number >= -(int64_t)FL_SIGNED_SMALL_MAX;
+}
+
+static fl_value fl_signed_of_nat(fl_nat nat, bool negative) {
+  fl_value value;
+  /* Три разряда по 22 бита — до 2^66; 2^53 = 512 * 2^44, поэтому при
+     старшем разряде от 512 значение заведомо большое. */
+  if (nat.n < 3u || (nat.n == 3u && nat.d[2] < 512.0)) {
+    uint64_t magnitude = 0u;
+    size_t index = 0;
+    for (index = nat.n; index > 0u; index -= 1u) {
+      magnitude = (magnitude << 22) | (uint64_t)nat.d[index - 1u];
+    }
+    if (magnitude <= FL_SIGNED_SMALL_MAX) {
+      return fl_signed_of_small(negative, magnitude);
+    }
+  }
+  memset(&value, 0, sizeof value);
+  value.tag = FL_WORD;
+  value.as.word.width = 0u;
+  value.as.word.bits = (uint64_t)nat.n;
+  value.as.word.sign = negative;
+  value.as.word.digits = nat.d;
+  return value;
+}
+
+/* Разряды значения. У малого их нет в памяти — они раскладываются в room
+   (три ячейки: 2^53 - 1 — это три разряда по 22 бита). */
+static fl_nat fl_signed_nat(fl_value value, double *room) {
   fl_nat nat;
+  if (fl_signed_small(value)) {
+    uint64_t magnitude = value.as.word.bits;
+    nat.d = room;
+    nat.n = 0u;
+    while (magnitude > 0u) {
+      room[nat.n] = (double)(magnitude & UINT64_C(4194303));
+      nat.n += 1u;
+      magnitude >>= 22;
+    }
+    return nat;
+  }
   /* Разряды неизменяемы: fl_nat_* читают входы и пишут только в выход. */
   nat.d = (double *)value.as.word.digits;
   nat.n = (size_t)value.as.word.bits;
@@ -5607,6 +5668,10 @@ static fl_status fl_signed_from_number(fl_ctx *ctx, double number,
     fl_number_text(number, text);
     return fl_fail(ctx, error, FL_CODE_OVERFLOW,
                    "%s не целое и в " FL_SIGNED_NAME " не переводится", text);
+  }
+  if (number <= 9007199254740991.0 && number >= -9007199254740991.0) {
+    *out = fl_signed_of_int((int64_t)number);
+    return FL_OK;
   }
   FL_TRY(fl_nat_room(ctx, 48u, &nat, error));
   nat.n = fl_signed_number_digits(number < 0.0 ? -number : number, nat.d);
@@ -5660,6 +5725,10 @@ static fl_status fl_signed_from_word(fl_ctx *ctx, fl_value value,
                                      fl_value *out, fl_error *error) {
   uint64_t magnitude = fl_word_magnitude(value);
   fl_nat nat;
+  if (magnitude <= FL_SIGNED_SMALL_MAX) {
+    *out = fl_signed_of_small(fl_word_negative(value), magnitude);
+    return FL_OK;
+  }
   FL_TRY(fl_nat_room(ctx, 3u, &nat, error));
   while (magnitude > 0u) {
     nat.d[nat.n] = (double)(magnitude % UINT64_C(4194304));
@@ -5672,6 +5741,13 @@ static fl_status fl_signed_from_word(fl_ctx *ctx, fl_value value,
 
 fl_status fl_b_signed(fl_ctx *ctx, fl_value value, fl_value *out,
                       fl_error *error) {
+  /* Литерал и целое число в пределе 2^53 - 1 — сразу малое значение. */
+  if (value.tag == FL_NUMBER && value.as.number <= 9007199254740991.0 &&
+      value.as.number >= -9007199254740991.0 &&
+      (double)(int64_t)value.as.number == value.as.number) {
+    *out = fl_signed_of_int((int64_t)value.as.number);
+    return FL_OK;
+  }
   if (value.tag == FL_NUMBER) {
     return fl_signed_from_number(ctx, value.as.number, out, error);
   }
@@ -5734,11 +5810,27 @@ static void fl_signed_render(fl_value value, char *text, double *work) {
   }
 }
 
+/* Под малое значение: знак, шестнадцать цифр 2^53 - 1 и ноль в конце. */
+#define FL_SIGNED_SMALL_TEXT 24u
+
+static void fl_signed_small_render(fl_value value, char *text) {
+  snprintf(text, FL_SIGNED_SMALL_TEXT, "%s%" PRIu64,
+           value.as.word.sign ? "-" : "", value.as.word.bits);
+}
+
 /* Десятичная запись в арене; без памяти — "0", как и прочие описания. */
 static const char *fl_signed_text(fl_ctx *ctx, fl_value value) {
   const size_t count = (size_t)value.as.word.bits;
   char *text = NULL;
   double *work = NULL;
+  if (fl_signed_small(value)) {
+    text = (char *)fl_arena_alloc(ctx->arena, FL_SIGNED_SMALL_TEXT);
+    if (text == NULL) {
+      return "0";
+    }
+    fl_signed_small_render(value, text);
+    return text;
+  }
   if (count > ((size_t)-1) / (4u * sizeof(double)) - 1u) {
     return "0";
   }
@@ -5756,6 +5848,13 @@ char *fl_signed_decimal(fl_value value) {
   const size_t count = (size_t)value.as.word.bits;
   char *text = NULL;
   double *work = NULL;
+  if (fl_signed_small(value)) {
+    text = (char *)malloc(FL_SIGNED_SMALL_TEXT);
+    if (text != NULL) {
+      fl_signed_small_render(value, text);
+    }
+    return text;
+  }
   if (count > ((size_t)-1) / (4u * sizeof(double)) - 1u) {
     return NULL;
   }
@@ -5775,6 +5874,10 @@ char *fl_signed_decimal(fl_value value) {
 static bool fl_signed_exact(fl_value value, double *out) {
   const size_t count = (size_t)value.as.word.bits;
   double total = 0.0;
+  if (fl_signed_small(value)) {
+    *out = (double)fl_signed_small_int(value);
+    return true;
+  }
   if (count > 3u) {
     return false;
   }
@@ -5800,6 +5903,10 @@ static bool fl_signed_magnitude(fl_value value, uint64_t *out) {
   const size_t count = (size_t)value.as.word.bits;
   uint64_t total = 0u;
   size_t index = 0;
+  if (fl_signed_small(value)) {
+    *out = value.as.word.bits;
+    return true;
+  }
   if (count > 3u || (count == 3u && value.as.word.digits[2] >= 1048576.0)) {
     return false;
   }
@@ -5863,19 +5970,29 @@ static fl_status fl_signed_pair(fl_ctx *ctx, fl_value *left, fl_value *right,
 }
 
 static int fl_signed_order(fl_value left, fl_value right) {
+  double left_room[3];
+  double right_room[3];
   const bool a_negative = left.as.word.sign;
   int order = 0;
+  if (fl_signed_small(left) && fl_signed_small(right)) {
+    const int64_t a = fl_signed_small_int(left);
+    const int64_t b = fl_signed_small_int(right);
+    return a < b ? -1 : (a > b ? 1 : 0);
+  }
   if (a_negative != right.as.word.sign) {
     return a_negative ? -1 : 1;
   }
-  order = fl_nat_cmp(fl_signed_nat(left), fl_signed_nat(right));
+  order = fl_nat_cmp(fl_signed_nat(left, left_room),
+                     fl_signed_nat(right, right_room));
   return a_negative ? -order : order;
 }
 
 static fl_status fl_signed_sum(fl_ctx *ctx, fl_value left, fl_value right,
                                bool subtract, fl_value *out, fl_error *error) {
-  const fl_nat a = fl_signed_nat(left);
-  const fl_nat b = fl_signed_nat(right);
+  double left_room[3];
+  double right_room[3];
+  const fl_nat a = fl_signed_nat(left, left_room);
+  const fl_nat b = fl_signed_nat(right, right_room);
   const bool a_negative = left.as.word.sign;
   const bool b_negative = right.as.word.sign != subtract;
   fl_nat result;
@@ -5897,7 +6014,9 @@ static fl_status fl_signed_sum(fl_ctx *ctx, fl_value left, fl_value right,
 static fl_status fl_signed_divide(fl_ctx *ctx, const char *op, fl_value left,
                                   fl_value right, bool remainder,
                                   fl_value *out, fl_error *error) {
-  const fl_nat b = fl_signed_nat(right);
+  double left_room[3];
+  double right_room[3];
+  const fl_nat b = fl_signed_nat(right, right_room);
   const bool a_negative = left.as.word.sign;
   const bool b_negative = right.as.word.sign;
   fl_nat quotient;
@@ -5907,7 +6026,8 @@ static fl_status fl_signed_divide(fl_ctx *ctx, const char *op, fl_value left,
     return fl_fail(ctx, error, FL_CODE_PROPERTY,
                    FL_SIGNED_NAME ": «%s» на ноль не определено", op);
   }
-  FL_TRY(fl_nat_divmod(ctx, fl_signed_nat(left), b, &quotient, &rest, error));
+  FL_TRY(fl_nat_divmod(ctx, fl_signed_nat(left, left_room), b, &quotient,
+                       &rest, error));
   /* Частное усечено к нулю; при разных знаках и ненулевом остатке пол на
      единицу дальше от нуля, а остаток — дополнение до делителя. */
   if (rest.n > 0u && a_negative != b_negative) {
@@ -5925,11 +6045,107 @@ static fl_status fl_signed_divide(fl_ctx *ctx, const char *op, fl_value left,
   return FL_OK;
 }
 
+/*
+ * Быстрый путь: оба значения малые. Модули не больше 2^53 - 1, поэтому сумма и
+ * разность считаются в int64_t без переполнения. Произведение сначала
+ * считается в double: если точное произведение не больше 2^53 - 1, double
+ * его не округляет, а если больше — округлённое тоже больше 2^53 - 1 (округление
+ * монотонно, 2^53 представимо). Так выход за предел виден без
+ * __builtin_*_overflow, и код остаётся C99. Деление округляет вниз, как и
+ * медленный путь. Отвечает false, если действие уходит в разряды.
+ */
+typedef enum fl_small_op {
+  FL_SMALL_ADD,
+  FL_SMALL_SUB,
+  FL_SMALL_MUL,
+  FL_SMALL_DIV,
+  FL_SMALL_MOD,
+  FL_SMALL_NONE
+} fl_small_op;
+
+static bool fl_signed_small_do(fl_small_op op, fl_value left, fl_value right,
+                               fl_value *out) {
+  const int64_t a = fl_signed_small_int(left);
+  const int64_t b = fl_signed_small_int(right);
+  int64_t result = 0;
+  switch (op) {
+  case FL_SMALL_ADD:
+    result = a + b;
+    break;
+  case FL_SMALL_SUB:
+    result = a - b;
+    break;
+  case FL_SMALL_MUL: {
+    const double product = (double)a * (double)b;
+    if (product > 9007199254740991.0 || product < -9007199254740991.0) {
+      return false;
+    }
+    result = a * b;
+    break;
+  }
+  case FL_SMALL_DIV:
+  case FL_SMALL_MOD: {
+    int64_t quotient = 0;
+    int64_t rest = 0;
+    if (b == 0) {
+      return false;
+    }
+    quotient = a / b;
+    rest = a % b;
+    if (rest != 0 && ((rest < 0) != (b < 0))) {
+      quotient -= 1;
+      rest += b;
+    }
+    result = op == FL_SMALL_DIV ? quotient : rest;
+    break;
+  }
+  case FL_SMALL_NONE:
+  default:
+    return false;
+  }
+  if (!fl_signed_int_small(result)) {
+    return false;
+  }
+  *out = fl_signed_of_int(result);
+  return true;
+}
+
+static bool fl_signed_small_arith(const char *op, fl_value left,
+                                  fl_value right, fl_value *out) {
+  fl_small_op code = FL_SMALL_NONE;
+  if (strcmp(op, "add") == 0) {
+    code = FL_SMALL_ADD;
+  } else if (strcmp(op, "sub") == 0) {
+    code = FL_SMALL_SUB;
+  } else if (strcmp(op, "mul") == 0) {
+    code = FL_SMALL_MUL;
+  } else if (strcmp(op, "div") == 0) {
+    code = FL_SMALL_DIV;
+  } else if (strcmp(op, "mod") == 0) {
+    code = FL_SMALL_MOD;
+  }
+  return fl_signed_small_do(code, left, right, out);
+}
+
+/* Оба значения — малые точные целые со знаком: действие идёт сразу, без
+   разбора имени действия и без цепочки вызовов через слова. */
+static bool fl_signed_small_pair(fl_value left, fl_value right) {
+  return left.tag == FL_WORD && right.tag == FL_WORD &&
+         left.as.word.width == 0u && right.as.word.width == 0u &&
+         left.as.word.digits == NULL && right.as.word.digits == NULL;
+}
+
 static fl_status fl_signed_arith(fl_ctx *ctx, const char *op, fl_value left,
                                  fl_value right, fl_value *out,
                                  fl_error *error) {
+  double left_room[3];
+  double right_room[3];
   fl_nat product;
   FL_TRY(fl_signed_pair(ctx, &left, &right, error));
+  if (fl_signed_small(left) && fl_signed_small(right) &&
+      fl_signed_small_arith(op, left, right, out)) {
+    return FL_OK;
+  }
   if (strcmp(op, "add") == 0) {
     return fl_signed_sum(ctx, left, right, false, out, error);
   }
@@ -5937,8 +6153,8 @@ static fl_status fl_signed_arith(fl_ctx *ctx, const char *op, fl_value left,
     return fl_signed_sum(ctx, left, right, true, out, error);
   }
   if (strcmp(op, "mul") == 0) {
-    FL_TRY(fl_nat_mul(ctx, fl_signed_nat(left), fl_signed_nat(right), &product,
-                      error));
+    FL_TRY(fl_nat_mul(ctx, fl_signed_nat(left, left_room),
+                      fl_signed_nat(right, right_room), &product, error));
     *out = fl_signed_of_nat(product, left.as.word.sign != right.as.word.sign);
     return FL_OK;
   }
@@ -5960,14 +6176,19 @@ static fl_status fl_signed_ordered(fl_ctx *ctx, fl_value left, fl_value right,
 }
 
 /* Равенство как у слов: с точным целым со знаком — по значению, с числом —
-   только в пределах потолка точных чисел, с прочим — ложь. */
+   только в пределах потолка точных чисел, с прочим — ложь. Запись однозначна:
+   малое большому не равно никогда. */
 static bool fl_signed_equal(fl_value left, fl_value right) {
   double number = 0.0;
   if (fl_signed_is(left) && fl_signed_is(right)) {
     size_t index = 0;
     if (left.as.word.sign != right.as.word.sign ||
-        left.as.word.bits != right.as.word.bits) {
+        left.as.word.bits != right.as.word.bits ||
+        fl_signed_small(left) != fl_signed_small(right)) {
       return false;
+    }
+    if (fl_signed_small(left)) {
+      return true;
     }
     for (index = 0; index < (size_t)left.as.word.bits; index += 1u) {
       if (left.as.word.digits[index] != right.as.word.digits[index]) {
@@ -6171,6 +6392,10 @@ static fl_status fl_frac_compare(fl_ctx *ctx, fl_value left, fl_value right,
 static fl_status fl_exact_order(fl_ctx *ctx, fl_value left, fl_value right,
                                 bool *exact, int *out, fl_error *error) {
   *exact = true;
+  if (fl_signed_small_pair(left, right)) {
+    *out = fl_signed_order(left, right);
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_ordered(ctx, left, right, out, error);
   }
@@ -6203,6 +6428,10 @@ fl_status fl_b_integer_part(fl_ctx *ctx, fl_value value, fl_value *out,
 
 fl_status fl_add(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_ADD, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "add", left, right, out, error);
   }
@@ -6219,6 +6448,10 @@ fl_status fl_add(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_sub(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_SUB, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "sub", left, right, out, error);
   }
@@ -6235,6 +6468,10 @@ fl_status fl_sub(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_mul(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_MUL, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "mul", left, right, out, error);
   }
@@ -6253,6 +6490,10 @@ fl_status fl_mul(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_div(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_DIV, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "div", left, right, out, error);
   }
@@ -6266,6 +6507,10 @@ fl_status fl_div(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
 
 fl_status fl_mod(fl_ctx *ctx, fl_value left, fl_value right, fl_value *out,
                  fl_error *error) {
+  if (fl_signed_small_pair(left, right) &&
+      fl_signed_small_do(FL_SMALL_MOD, left, right, out)) {
+    return FL_OK;
+  }
   if (fl_word_any(left, right)) {
     return fl_word_arith(ctx, "mod", left, right, out, error);
   }
@@ -7947,12 +8192,20 @@ static void fl_memo_write(fl_memo_buffer *buffer, fl_value value) {
   case FL_WORD:
     fl_memo_put_byte(buffer, value.as.word.width);
     fl_memo_put_byte(buffer, value.as.word.sign ? 1u : 0u);
-    fl_memo_put(buffer, &value.as.word.bits, sizeof value.as.word.bits);
-    if (value.as.word.width == 0u && value.as.word.bits > 0u) {
-      /* Точное целое со знаком: за числом разрядов — сами разряды. */
-      fl_memo_put(buffer, value.as.word.digits,
-                  (size_t)value.as.word.bits * sizeof(double));
+    if (value.as.word.width == 0u) {
+      /* Точное целое со знаком: число разрядов, за ним сами разряды. Малое
+         значение пишется теми же разрядами, что и до быстрого пути: ключ
+         кеша и запись на диске от записи значения в памяти не зависят. */
+      double room[3];
+      const fl_nat nat = fl_signed_nat(value, room);
+      const uint64_t count = (uint64_t)nat.n;
+      fl_memo_put(buffer, &count, sizeof count);
+      if (nat.n > 0u) {
+        fl_memo_put(buffer, nat.d, nat.n * sizeof(double));
+      }
+      break;
     }
+    fl_memo_put(buffer, &value.as.word.bits, sizeof value.as.word.bits);
     break;
   case FL_NOTHING:
   default:
@@ -8558,7 +8811,7 @@ static bool fl_memo_copy(fl_value value, fl_value *out) {
   }
   case FL_WORD: {
     double *digits = NULL;
-    if (value.as.word.width != 0u || value.as.word.bits == 0u) {
+    if (value.as.word.width != 0u || fl_signed_small(value)) {
       return true;
     }
     /* Разряды точного целого со знаком — в память кеша, как строки. */
@@ -8761,6 +9014,28 @@ static bool fl_memo_read_raw(fl_memo_reader *reader, void *out, size_t size) {
   return true;
 }
 
+/* Разряды точного целого со знаком из записи кеша. Разряд вне [0, 2^22) или
+   дробный — порча записи. Значение, которое помещается в малую запись,
+   кладётся малым: запись однозначна. */
+static bool fl_memo_read_signed(fl_memo_reader *reader, fl_value *out) {
+  fl_nat nat;
+  size_t index = 0;
+  nat.d = (double *)out->as.word.digits;
+  nat.n = (size_t)out->as.word.bits;
+  if (!fl_memo_read_raw(reader, nat.d, nat.n * sizeof(double))) {
+    return false;
+  }
+  for (index = 0; index < nat.n; index += 1u) {
+    if (!(nat.d[index] >= 0.0 && nat.d[index] < FL_EXACT_BASE) ||
+        nat.d[index] != floor(nat.d[index])) {
+      reader->failed = true;
+      return false;
+    }
+  }
+  *out = fl_signed_of_nat(nat, out->as.word.sign);
+  return true;
+}
+
 static bool fl_memo_read_size(fl_memo_reader *reader, size_t *out) {
   unsigned long long wide = 0;
   if (!fl_memo_read_raw(reader, &wide, sizeof wide)) {
@@ -8941,8 +9216,7 @@ static bool fl_memo_read_value(fl_memo_reader *reader, fl_value *out,
         return false;
       }
       out->as.word.digits = digits;
-      return fl_memo_read_raw(reader, digits,
-                              (size_t)out->as.word.bits * sizeof(double));
+      return fl_memo_read_signed(reader, out);
     }
     return true;
   }
@@ -9628,7 +9902,7 @@ static bool fl_par_copy(fl_ctx *ctx, fl_ctx *probe, fl_value value,
     return true;
   case FL_WORD:
     *out = value;
-    if (value.as.word.width == 0u && value.as.word.bits > 0u) {
+    if (value.as.word.width == 0u && !fl_signed_small(value)) {
       /* Разряды точного целого со знаком живут в арене — копируются. */
       const size_t size = (size_t)value.as.word.bits * sizeof(double);
       double *digits = (double *)fl_arena_alloc(ctx->arena, size);
@@ -10525,8 +10799,7 @@ static bool fl_spread_take(fl_ctx *ctx, fl_memo_reader *reader, fl_value *out,
         return false;
       }
       out->as.word.digits = digits;
-      return fl_memo_read_raw(reader, digits,
-                              (size_t)out->as.word.bits * sizeof(double));
+      return fl_memo_read_signed(reader, out);
     }
     return true;
   }

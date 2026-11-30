@@ -13,7 +13,7 @@
 ## Состав каталога
 
 <!-- СНЯТО 2026-11-24 файлов flang/self/*.flang = 69 (print batch 15) --> 69 файлов `.flang`,
-<!-- СНЯТО 2026-11-30 строк-в flang/self/*.flang = 157572 (the ring rule over the signed exact integer, task 6760) --> 157 572 строки
+<!-- СНЯТО 2026-11-30 строк-в flang/self/*.flang = 157822 (the exact-numbers batch: ring rule and small exact integer) --> 157 822 строки
 Имя модуля — первая строка файла; здесь оно повторено, чтобы читать
 `использует «…»` в других файлах без поиска.
 

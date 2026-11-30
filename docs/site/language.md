@@ -1220,6 +1220,8 @@ total function «Ordinate»
 | `добавить` | `add` | `aldoni` | `添加` |
 | `приписать` | `prepend` | `antaŭmeti` | `前置` |
 | `любое` | `any` | `ajna` | `任意` |
+| `точно` | `exactly` | `ekzakte` | `转精确` |
+| `к плавающей` | `to floating` | `al glitkoma` | `转浮点` |
 <!-- end insert -->
 
 ## Functions as values

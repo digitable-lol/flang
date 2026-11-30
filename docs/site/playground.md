@@ -366,7 +366,7 @@ input.
 A false statement: for `н = 0` the doubled value is not greater than the original. The
 answer is "refuted on the input н = 0".
 
-```flang playground False statement — refuted
+```flang refused playground False statement — refuted
 модуль «Ложное»
 
 утверждение «удвоение всегда больше»

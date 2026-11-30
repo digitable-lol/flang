@@ -129,8 +129,8 @@ HTML, CSS, awk, Erlang, Java, C#, Elixir, Go, Rust, Lua, vimscript, Ruby —
 долг вне JavaScript — **46 файлов, 4 442 строки при потолке 63**: храповик
 зелён, запас 17 файлов, разбор прежней красноты — задачи 4838 и 7405). Там же названы 569 строк
 JavaScript, лежащих ВНУТРИ файлов `.html`: счёт по именам файлов их не видит, и
-29 532 строки этой описи — нижняя оценка.
-<!-- СНЯТО 2026-11-30 строк-в *.js,*.mjs = 29532 (the example ladders of the playground: the table of steps and the check that reads it) -->
+29 534 строки этой описи — нижняя оценка.
+<!-- СНЯТО 2026-11-30 строк-в *.js,*.mjs = 29534 (the playground block title is read past the word refused: two comment lines in markdown.mjs) -->
 (29 августа здесь стояло 25 527: за два дня прибавилось 2 313 строк. Ещё 64
 строки прибавились 2 сентября: `scripts/latin-collision-guard.mjs` сравнивает
 теперь ПРОСЬБЫ печати, а не объявленные имена, и довод к этому записан там же.)

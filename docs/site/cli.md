@@ -1204,7 +1204,7 @@ is built and compared with it on every check. The help is written in Russian.
 
 ```text insert output: --help
 $ flang --help
-flang 0.8.0 — язык, проверяемый до запуска: типы и доказанное завершение.
+flang 0.9.0 — язык, проверяемый до запуска: типы и доказанное завершение.
 
   flang                              оболочка: объявляй и считай сразу
   flang check <файл>                 разбор, типы, завершаемость, доказательства

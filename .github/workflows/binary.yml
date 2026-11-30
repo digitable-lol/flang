@@ -704,9 +704,9 @@ jobs:
   # Шаги «Run kernel examples» и «Run stdlib examples» выше зовут `flang test`
   # на двух
   # каталогах, и `flang/self/` среди них нет. Каталог при этом не пустой: 69
-  # файлов и 6967 примеров, объявленных внутри функций.
+  # файлов и 6989 примеров, объявленных внутри функций.
   # СНЯТО 2026-11-26 файлов flang/self/*.flang = 69 (print batch 15)
-  # СНЯТО 2026-11-28 примеров-в flang/self/*.flang = 6967 (print batch 17)
+  # СНЯТО 2026-11-30 примеров-в flang/self/*.flang = 6989 (the small exact integer of the evaluator, task 8619)
   #
   # Единственная работа, которая до них добралась бы, — `korpus` ниже
   # (`flang test . --ledger` внутри `обход-примеров.sh`). Она закрыта условием

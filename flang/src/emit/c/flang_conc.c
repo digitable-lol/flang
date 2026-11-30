@@ -251,7 +251,7 @@ static fl_status fl_conc_clone(fl_ctx *ctx, fl_value value, fl_value *out,
     break;
   case FL_WORD:
     *out = value;
-    if (value.as.word.width == 0u && value.as.word.bits > 0u) {
+    if (value.as.word.width == 0u && value.as.word.digits != NULL) {
       /* Разряды точного целого со знаком живут в арене — копируются. */
       const size_t size = (size_t)value.as.word.bits * sizeof(double);
       double *digits = (double *)fl_arena_alloc(ctx->arena, size);

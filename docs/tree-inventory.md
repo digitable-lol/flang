@@ -38,7 +38,7 @@ table»).
 | CSS | 2 | 1 026 | 0 | 0 <!-- СНЯТО 2026-10-24 файлов *.css = 2 (site playground: KaTeX vendored under docs/site/vendor/katex (katex.min.js, katex.min.css), the text kind rule text-kind.flang, the shell .text command in flang_repl.c and its seed copy) --><!-- СНЯТО 2026-11-29 строк-в *.css = 1026 (a vim mode in the playground editor) --> |
 | awk | 1 | 76 | 1 | 76 <!-- СНЯТО 2026-08-31 файлов *.awk = 1 --><!-- СНЯТО 2026-10-11 строк-в *.awk = 76 --> |
 | Erlang | 1 | 69 | 0 | 0 <!-- СНЯТО 2026-08-31 файлов *.erl = 1 --><!-- СНЯТО 2026-08-31 строк-в *.erl = 69 --> |
-| JavaScript | 43 | 28 884 | считает [`javascript-inventory.md`](javascript-inventory.md) <!-- СНЯТО 2026-11-17 файлов *.js,*.mjs = 43 (library module pages: docs/site/library-pages.mjs and library-catalog.mjs printed by the site build) --><!-- СНЯТО 2026-11-29 строк-в *.js,*.mjs = 28884 (the site copies the card for models) --> ||
+| JavaScript | 43 | 28 883 | считает [`javascript-inventory.md`](javascript-inventory.md) <!-- СНЯТО 2026-11-17 файлов *.js,*.mjs = 43 (library module pages: docs/site/library-pages.mjs and library-catalog.mjs printed by the site build) --><!-- СНЯТО 2026-11-29 строк-в *.js,*.mjs = 28883 (the calculator starter of the playground follows the parsing variants) --> ||
 | Java | 8 | 4 972 | 1 | 66 <!-- СНЯТО 2026-10-04 файлов *.java = 8 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.java — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-11-26 строк-в *.java = 4972 (exact signed integer, ADR-0258) --><!-- СНЯТО 2026-10-04 долг файлов/строк Java = 1/69 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.java — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в Java до него не было, снято 2026-10-04) --> |
 | C# | 8 | 5 565 | 1 | 74 <!-- СНЯТО 2026-10-04 файлов *.cs = 8 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.cs — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-11-26 строк-в *.cs = 5565 (exact signed integer, ADR-0258) --><!-- СНЯТО 2026-10-04 долг файлов/строк C# = 1/77 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.cs — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C# до него не было, снято 2026-10-04) --> |
 | Elixir | 4 | 5 345 | 0 | 0 <!-- СНЯТО 2026-10-04 файлов *.ex = 4 (мера сужена с *.ex,*.exs до *.ex: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.exs опись языком Elixir не считает — правило «Язык пути» знает только *.ex; само число то же) --><!-- СНЯТО 2026-11-26 строк-в *.ex = 5345 (exact signed integer, ADR-0258) --> |
@@ -73,7 +73,7 @@ table»).
 пришлось бы читать первую строку файла.
 
 Долг вне JavaScript — 46 файлов, 4434 строки. JavaScript опись считает (43
-файла, 28 884 строки), но по родам не раскладывает: это делает
+файла, 28 883 строки), но по родам не раскладывает: это делает
 [`javascript-inventory.md`](javascript-inventory.md).
 
 Больше миллиона строк C — не долг: 1 157 380 из

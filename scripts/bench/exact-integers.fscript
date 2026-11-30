@@ -10,7 +10,7 @@
 
 тотальная функция «Sources»
   возвращает строка
-  "scripts/bench/exact-integers"
+  "scripts/bench/exact-integers.txt"
 
 тотальная функция «Kinds»
   возвращает список строки
@@ -65,16 +65,64 @@
     то «Bounded piece» от file и 1 и ((длина file) минус 6)
     иначе ""
 
+объект «Part»
+  «path»: строка
+  «text»: строка
+
+тотальная функция «Part of»
+  принимает chunk: строка
+  возвращает «Part»
+  пример «The first line names the part, the rest is its text»
+    дано chunk равно "c/number/euclid.flang\nмодуль «Euclid»\n\nфункция"
+    ожидается запись «Part» с «path» равным "c/number/euclid.flang" и «text» равным "модуль «Euclid»\n\nфункция"
+  разбор (разделить chunk по "\n")
+    случай пусто
+      то запись «Part» с «path» равным "" и «text» равным ""
+    случай голова и хвост
+      то запись «Part» с «path» равным голова и «text» равным (соединить хвост по "\n")
+
+тотальная функция «Parts of»
+  принимает bundle: строка
+  возвращает список «Part»
+  пример «The header before the first mark is no part»
+    дано bundle равно "header\n## file: run/exact/a.flang\nтекст\n"
+    ожидается [запись «Part» с «path» равным "run/exact/a.flang" и «text» равным "текст\n"]
+  разбор (разделить bundle по "\n## file: ")
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то отобразить хвост как chunk → «Part of» от chunk
+
+тотальная функция «Parts»
+  принимает answers: список «Answer»
+  возвращает список «Part»
+  «Parts of» от («Output of» от "bundle" и answers)
+
 тотальная функция «Programs»
   принимает answers: список «Answer»
   возвращает список строки
-  пусть names равно (отобразить («Listed of» от "programs" и answers) как file → «Program name» от file)
+  пусть printed равно (отфильтровать («Parts» от answers) где part → (part.«path») начинается с "c/number/")
+  пусть names равно (отобразить printed как part → «Program name» от («After» от "c/number/" и (part.«path»)))
   отфильтровать names где name → не (пусто name)
+
+тотальная функция «Flat name»
+  принимает path: строка
+  возвращает строка
+  пример «Folders become dashes»
+    дано path равно "run/exact/euclid.flang"
+    ожидается "run-exact-euclid.flang"
+  соединить (разделить path по "/") по "-"
 
 тотальная функция «Source»
   принимает answers: список «Answer», target: строка, kind: строка, name: строка
   возвращает строка
-  соединить [(«Tree» от answers), "/", («Sources»), "/", target, "/", kind, "/", name, ".flang"] по ""
+  соединить [(«Work» от answers), "/", target, "-", kind, "-", name, ".flang"] по ""
+
+тотальная функция «Source written»
+  принимает answers: список «Answer», part: «Part»
+  возвращает «Question»
+  пусть place равно (соединить [(«Work» от answers), "/", («Flat name» от (part.«path»))] по "")
+  «Write» от (соединить ["source ", (part.«path»)] по "") и place и (part.«text»)
 
 тотальная функция «Question name»
   принимает what: строка, kind: строка, name: строка, round: число
@@ -172,18 +220,19 @@
 тотальная функция «Setup»
   возвращает список «Question»
   [(«Arguments» от "arguments"), («Environment» от "binary" и "FLANG"), («Environment» от "temporary" и "FLANG_TMP"),
-    («Environment» от "system temporary" и "TMPDIR"), («Run from» от "tree" и («Root») и "pwd" и ["-P"])]
+    («Environment» от "system temporary" и "TMPDIR"), («Run from» от "tree" и («Root») и "pwd" и ["-P"]),
+    («Read from» от "bundle" и («Root») и («Sources»))]
 
 тотальная функция «Preparation»
   принимает answers: список «Answer»
   возвращает список «Question»
-  [(«Temporary directory» от "work" и (соединить [(«Temporary» от answers), "/flang-exact-integers."] по "")),
-    («List» от "programs" и (соединить [(«Tree» от answers), "/", («Sources»), "/c/number"] по ""))]
+  [(«Temporary directory» от "work" и (соединить [(«Temporary» от answers), "/flang-exact-integers."] по ""))]
 
 тотальная функция «Requests written»
   принимает answers: список «Answer»
   возвращает список «Question»
-  [(«Write» от "requests" и («Requests file» от answers) и («Request lines» от («Requests»)))]
+  пусть sources равно (отобразить («Parts» от answers) как part → «Source written» от answers и part)
+  приписать («Write» от "requests" и («Requests file» от answers) и («Request lines» от («Requests»))) к sources
 
 тотальная функция «Cleanup»
   принимает answers: список «Answer»
@@ -198,8 +247,8 @@
   «Applying» от [(«When» от ((длина («Given of» от "arguments" и answers)) больше 0) и («Usage»)),
     («When» от ((«Answered» от "work" и answers) и притом (пусто («Work» от answers))) и
       (соединить ["exact-integers.fscript: не создался каталог в ", («Temporary» от answers)] по "")),
-    («When» от ((«Answered» от "programs" и answers) и притом (пусто («Programs» от answers))) и
-      (соединить ["exact-integers.fscript: нет программ замера в ", («Sources»), "/c/number"] по ""))]
+    («When» от ((«Answered» от "bundle" и answers) и притом (пусто («Programs» от answers))) и
+      (соединить ["exact-integers.fscript: нет программ замера в ", («Sources»)] по ""))]
 
 тотальная функция «Is clear»
   принимает answers: список «Answer»

@@ -229,6 +229,7 @@ $ echo $?
 | `FLANG_INFINITY` | an operation takes a value out of the range of its type: `вес минус вес` can become negative | declare the result as `число` |
 | `FLANG_NOT_A_NUMBER` | the result of an operation is always NaN: a remainder of division by zero, or zero divided by zero | fix the divisor |
 | `FLANG_EXAMPLE` | a test failed: the value differs from the expected one, the input of the test does not satisfy `требует`, or an input was found on which a postcondition is violated | fix the body, the expectation or the postcondition; remove a test whose input does not satisfy the precondition |
+| `FLANG_DEPRECATED` | a warning, not an error: the meaning of this place will change. `число` in a type position will become an exact fraction; `делить на` over integers will give an exact fraction. The exit code does not change, with `--proof --strict` either; `flang check` prints how many such places there are, `--explain` prints the places, `--silence FLANG_DEPRECATED` silences them | to keep the binary number, write `число с плавающей точкой`; for the integer quotient, `делить нацело` |
 
 The first case of `FLANG_TYPE` is shown at the top of the page. The others:
 
@@ -728,6 +729,7 @@ status are recorded: stable, new or removed.
 | `FLANG_CHECKER` | `flang_repl.c` | — |
 | `FLANG_CLI` | `cli.flang`, `repl.flang`, `flang_repl.c` | — |
 | `FLANG_COMPOSE_MISMATCH` | `compiler.flang` | — |
+| `FLANG_DEPRECATED` | `types.flang`, `flang_repl.c` | — |
 | `FLANG_DUPLICATE_NAME` | `link.flang`, `sets.flang`, `flang_repl.c` | in file {file}: function «{name}» is declared in two modules: {first} and {second} · function «{name}» is declared in two modules: {first} and {second} · in file {file}: type «{name}» is declared in two modules: {first} and {second} · type «{name}» is declared in two modules: {first} and {second} |
 | `FLANG_EMBED_NOT_INJECTIVE` | `sets.flang` | — |
 | `FLANG_EMBED_SHAPE` | `sets.flang` | — |

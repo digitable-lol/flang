@@ -562,6 +562,16 @@ static const char HELP_CHECK_2[] =
     "Полного списка несосчитанного в этой справке нет: бинарник называет его сам,\n"
     "на каждой программе поимённо, в потоке ошибок и рядом с кодом 2.";
 
+/* Третья половина справки `check`: та же граница C99 в 4095 байт литерала. */
+static const char HELP_CHECK_3[] =
+    "\n\n"
+    "ПРЕДУПРЕЖДЕНИЯ FLANG_DEPRECATED — места, смысл которых изменится: «число» в\n"
+    "позиции типа станет точной дробью (сохранить двоичное — «число с плавающей\n"
+    "точкой»), «делить на» над целыми даст точную дробь (целое частное — «делить\n"
+    "нацело»). Код возврата они не меняют, и с --proof --strict тоже. check\n"
+    "печатает их число, --explain — места.\n"
+    "  --silence FLANG_DEPRECATED   не печатать их вовсе. Кириллицей: --заглушить";
+
 static const char HELP_TEST[] =
     "flang test <файл.flang | каталог | маска> [--no-check] [--json]\n"
     "                                          [--max-steps N] [--max-depth N]\n"
@@ -1157,7 +1167,7 @@ static void human_help(const char *topic) {
   if (topic == NULL) {
     printf("%s%s%s\n", FLANG_HELP, FLANG_HELP_LIMITS, FLANG_HELP_2);
   } else if (strcmp(topic, "check") == 0) {
-    printf("%s%s\n", HELP_CHECK, HELP_CHECK_2);
+    printf("%s%s%s\n", HELP_CHECK, HELP_CHECK_2, HELP_CHECK_3);
   } else if (strcmp(topic, "test") == 0) {
     printf("%s\n", HELP_TEST);
   } else if (strcmp(topic, "run") == 0) {
@@ -3056,6 +3066,18 @@ static void bads_take(repl_bads *list, fl_value bad) {
  * «Проверить типы» отдавал такие места отдельным полем «предупреждения»; теперь
  * они в «диагностиках» наравне с прочими, и `check` кончается кодом 1.
  */
+
+/*
+ * Предупреждение об устаревании (ADR-0242, код FLANG_DEPRECATED; ADR-0276 §5):
+ * место, смысл которого сменит выпуск, объявивший смену смысла чисел. «Проверить
+ * типы» отдаёт их отдельным полем «предупреждения» («делить на» над целыми);
+ * слово «число» в позиции типа находит «Предупреждения о числе в позиции типа»
+ * по токенам входного файла. Код возврата они не меняют ни у `check`, ни у
+ * `check --proof --strict`; `check` печатает их число, `--explain` — места,
+ * `--silence FLANG_DEPRECATED` глушит их поимённо.
+ */
+static repl_bads repl_warnings = {0};
+static bool repl_warnings_silenced = false;
 
 /** «Диагностика анализа» тотальности → «Беда»; предупреждения не едут. */
 static void bads_take_analysis(repl_bads *list, fl_value bad) {
@@ -6439,6 +6461,12 @@ static bool repl_check_sources(fl_value sources, const char *entry, repl_bads *b
   if (val_field(typed, "диагностики", &diagnostics) && diagnostics.tag == FL_LIST) {
     for (index = 0; index < diagnostics.as.list.count; index += 1) {
       bads_take(bads, diagnostics.as.list.items[index]);
+    }
+  }
+  bads_free(&repl_warnings);
+  if (val_field(typed, "предупреждения", &diagnostics) && diagnostics.tag == FL_LIST) {
+    for (index = 0; index < diagnostics.as.list.count; index += 1) {
+      bads_take(&repl_warnings, diagnostics.as.list.items[index]);
     }
   }
   if (repl_call("Проверить тотальность", program, 1, &total) != FL_OK) {
@@ -10770,6 +10798,36 @@ static void check_say_verified(const char *path, const check_tally *tally) {
              path);
 }
 
+/* Warnings of the entry file: the count always, the places under `--explain`. */
+static void check_say_warnings(const char *path, size_t sources, const char *text, size_t bytes) {
+  repl_bads words;
+  fl_value argument = fl_nothing();
+  fl_value found = fl_nothing();
+  size_t index = 0;
+  bads_init(&words);
+  if (!repl_warnings_silenced && repl_has_function("Предупреждения о числе в позиции типа")) {
+    argument = repl_value_text(text, bytes);
+    if (repl_call("Предупреждения о числе в позиции типа", &argument, 1, &found) == FL_OK && found.tag == FL_LIST) {
+      for (index = 0; index < found.as.list.count; index += 1) {
+        bads_take(&words, found.as.list.items[index]);
+      }
+    }
+  }
+  if (!repl_warnings_silenced && words.count + repl_warnings.count > 0) {
+    fflush(stdout);
+    msg_printf(stderr, "check.deprecated-warnings",
+               "предупреждений FLANG_DEPRECATED: %lu — смысл этих мест изменится в выпуске, который сменит смысл "
+               "чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»\n",
+               (unsigned long)(words.count + repl_warnings.count));
+    if (check_explain) {
+      check_print_bads(&words, path, 1);
+      check_print_bads(&repl_warnings, path, sources);
+    }
+  }
+  bads_free(&words);
+  bads_free(&repl_warnings);
+}
+
 static int check_file(const char *path, bool fast, bool strict) {
   repl_bads bads;
   repl_strings paths;
@@ -10924,6 +10982,7 @@ static int check_file(const char *path, bool fast, bool strict) {
      этой строки замечания приезжали бы раньше того, к чему относятся. */
   fflush(stdout);
   check_print_bads(&bads, path, paths.count);
+  check_say_warnings(path, paths.count, text, bytes);
   /*
    * ПРЕПЯТСТВИЕ — ШЕСТЫМ ШАГОМ, И ЭТО ТА ЖЕ ДЫРА, ЧТО БЫЛА С ЯДРОМ И ПРИМЕРАМИ.
    *
@@ -12413,6 +12472,7 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
       return 1;
     }
     bads_free(&bads);
+    check_say_warnings(path, paths.count, text, bytes);
     /*
      * ДВЕ НЕДОСТАЮЩИЕ ФРАЗЫ. Оба вызова — тотальные функции, возвращающие
      * строку, и оба берут те же два довода, что у `check`: связанную программу
@@ -17539,6 +17599,13 @@ static int check_command(int argc, char **argv) {
       fast = true;
     } else if (strcmp(argv[index], "--подробно") == 0 || strcmp(argv[index], "--explain") == 0) {
       check_explain = true;
+    } else if (strcmp(argv[index], "--заглушить") == 0 || strcmp(argv[index], "--silence") == 0) {
+      index += 1;
+      if (index >= argc || strcmp(argv[index], "FLANG_DEPRECATED") != 0) {
+        fputs("flang check --silence: заглушить можно только предупреждения FLANG_DEPRECATED\n", stderr);
+        return 2;
+      }
+      repl_warnings_silenced = true;
     } else if (strcmp(argv[index], "--независимо") == 0 || strcmp(argv[index], "--independent") == 0) {
       proof_independent = true;
     } else if (strcmp(argv[index], "--записать") == 0 || strcmp(argv[index], "--record") == 0) {

@@ -2277,3 +2277,4 @@ palindrome
 reversed
 translated
 divisor
+average

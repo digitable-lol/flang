@@ -157,6 +157,14 @@ fl_status compiler_flang_sozdat_hod_skobok_perenosa(fl_ctx *ctx,
                                                     fl_value *out,
                                                     fl_error *error);
 
+/* Запись FTS «Ход позиции типа»: «в позиции типа», «найдены». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_hod_pozicii_tipa(fl_ctx *ctx,
+                                                 fl_value v_pozicii_tipa,
+                                                 fl_value naydeny,
+                                                 fl_value *out,
+                                                 fl_error *error);
+
 /* Запись FTS «Поле значения»: «ключ», «значение». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_pole_znacheniya(fl_ctx *ctx, fl_value klyuch,
@@ -3515,10 +3523,11 @@ fl_status compiler_flang_sozdat_dokazannoe_mesto(fl_ctx *ctx, fl_value forma,
                                                  fl_value *out,
                                                  fl_error *error);
 
-/* Запись FTS «Итог проверки»: «годно», «диагностики», «сигнатуры», «доказаны», «числа». */
+/* Запись FTS «Итог проверки»: «годно», «диагностики», «предупреждения», «сигнатуры», «доказаны», «числа». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_itog_proverki(fl_ctx *ctx, fl_value godno,
                                               fl_value diagnostiki,
+                                              fl_value preduprezhdeniya,
                                               fl_value signatury,
                                               fl_value dokazany,
                                               fl_value chisla, fl_value *out,
@@ -4424,6 +4433,14 @@ fl_status compiler_flang_sozdat_schyot_listov(fl_ctx *ctx, fl_value godno,
                                               fl_value imena, fl_value summa,
                                               fl_value shtuk, fl_value *out,
                                               fl_error *error);
+
+/* Запись FTS «Многочлен со знаком»: «плюсы», «минусы». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_mnogochlen_so_znakom(fl_ctx *ctx,
+                                                     fl_value plyusy,
+                                                     fl_value minusy,
+                                                     fl_value *out,
+                                                     fl_error *error);
 
 /* Запись FTS «Член линейной формы»: «одночлен», «множитель». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
@@ -8734,7 +8751,7 @@ fl_status compiler_flang_variant_chetvyorka(fl_ctx *ctx, fl_value nol,
                                             fl_value tri, fl_value *out,
                                             fl_error *error);
 
-/* Сумма типов FTS «Знач»: «Знач число» | «Знач строка» | «Знач признак» | «Знач ничто» | «Знач список» | «Знач запись» | «Знач вариант» | «Знач слово» | «Знач целое». */
+/* Сумма типов FTS «Знач»: «Знач число» | «Знач строка» | «Знач признак» | «Знач ничто» | «Знач список» | «Знач запись» | «Знач вариант» | «Знач слово» | «Знач целое» | «Знач малое целое». */
 /* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
 fl_status compiler_flang_variant_znach_chislo(fl_ctx *ctx, fl_value chislo,
                                               fl_value *out, fl_error *error);
@@ -8757,6 +8774,9 @@ fl_status compiler_flang_variant_znach_slovo(fl_ctx *ctx, fl_value vid,
 fl_status compiler_flang_variant_znach_celoe(fl_ctx *ctx, fl_value minus,
                                              fl_value razryady, fl_value *out,
                                              fl_error *error);
+fl_status compiler_flang_variant_znach_maloe_celoe(fl_ctx *ctx, fl_value chislo,
+                                                   fl_value *out,
+                                                   fl_error *error);
 
 /* Сумма типов FTS «Может быть знач»: «Есть знач» | «Нет знач». */
 /* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
@@ -8945,6 +8965,14 @@ fl_status compiler_flang_variant_forma_dala(fl_ctx *ctx, fl_value znach,
 fl_status compiler_flang_variant_forma_otkaz(fl_ctx *ctx, fl_value kod,
                                              fl_value soobschenie,
                                              fl_value *out, fl_error *error);
+
+/* Сумма типов FTS «Может быть пара малых»: «Есть пара малых» | «Нет пары малых». */
+/* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
+fl_status compiler_flang_variant_est_para_malyh(fl_ctx *ctx, fl_value levoe,
+                                                fl_value pravoe, fl_value *out,
+                                                fl_error *error);
+fl_status compiler_flang_variant_net_pary_malyh(fl_ctx *ctx, fl_value *out,
+                                                fl_error *error);
 
 /* Сумма типов FTS «Случаи допущения»: «Дизъюнкции нет» | «Есть дизъюнкция». */
 /* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
@@ -11848,6 +11876,40 @@ fl_status compiler_flang_razobrat_na_vseh_yazykah(fl_ctx *ctx,
                                                   fl_value ishodnik,
                                                   fl_value *result,
                                                   fl_error *error);
+
+/*
+ * Функция flang «Открывает позицию типа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param token — «токен»: «Токен»
+ * @return значение
+ */
+fl_status compiler_flang_otkryvaet_poziciyu_tipa(fl_ctx *ctx, fl_value token,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Шаг позиции типа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param hod — «ход»: «Ход позиции типа»
+ * @param token — «токен»: «Токен»
+ * @return значение: «Ход позиции типа»
+ */
+fl_status compiler_flang_shag_pozicii_tipa(fl_ctx *ctx, fl_value hod,
+                                           fl_value token, fl_value *result,
+                                           fl_error *error);
+
+/*
+ * Функция flang «Числа в позиции типа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param ishodnik — «исходник»: строка
+ * @return значение: список: «Токен»
+ */
+fl_status compiler_flang_chisla_v_pozicii_tipa(fl_ctx *ctx, fl_value ishodnik,
+                                               fl_value *result,
+                                               fl_error *error);
 
 /*
  * Функция flang «Токены».
@@ -17912,6 +17974,67 @@ fl_status compiler_flang_hvost_umnozheniya(fl_ctx *ctx, fl_value r,
                                            fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Слово умножения впереди».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param r — «р»: «Разборщик»
+ * @return значение
+ */
+fl_status compiler_flang_slovo_umnozheniya_vperedi(fl_ctx *ctx, fl_value r,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Слова умножения».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_slova_umnozheniya(fl_ctx *ctx, fl_value *result,
+                                           fl_error *error);
+
+/*
+ * Функция flang «Узел умножения».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param token — «токен»: «Токен»
+ * @param sleva — «слева»: «Значение»
+ * @param sprava — «справа»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_uzel_umnozheniya(fl_ctx *ctx, fl_value token,
+                                          fl_value sleva, fl_value sprava,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Двуместный узел».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param sleva — «слева»: «Значение»
+ * @param sprava — «справа»: «Значение»
+ * @param mesto — «место»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_dvumestnyy_uzel(fl_ctx *ctx, fl_value op,
+                                         fl_value sleva, fl_value sprava,
+                                         fl_value mesto, fl_value *result,
+                                         fl_error *error);
+
+/*
+ * Функция flang «Частное нацело».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param delimoe — «делимое»: «Значение»
+ * @param delitel — «делитель»: «Значение»
+ * @param mesto — «место»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_chastnoe_nacelo(fl_ctx *ctx, fl_value delimoe,
+                                         fl_value delitel, fl_value mesto,
+                                         fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Хвост процента».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -18605,6 +18728,17 @@ fl_status compiler_flang_slovo_formoy(fl_ctx *ctx, fl_value r, fl_value token,
 fl_status compiler_flang_slovo_vnutri_formuly(fl_ctx *ctx, fl_value r,
                                               fl_value token, fl_value *result,
                                               fl_error *error);
+
+/*
+ * Функция flang «Отказ перевода чисел».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param slovo — «слово»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_otkaz_perevoda_chisel(fl_ctx *ctx, fl_value slovo,
+                                               fl_value *result,
+                                               fl_error *error);
 
 /*
  * Функция flang «Разложить слова образца».
@@ -24189,6 +24323,30 @@ fl_status compiler_flang_pole_zapisi_iz_struktury(fl_ctx *ctx, fl_value pole,
  */
 fl_status compiler_flang_tip_tochnym_drobnym(fl_ctx *ctx, fl_value r,
                                              fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Тип дробным или плавающим».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param r — «р»: «Разборщик»
+ * @return значение: «Шаг»
+ */
+fl_status compiler_flang_tip_drobnym_ili_plavayuschim(fl_ctx *ctx, fl_value r,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Шаг вида».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param r — «р»: «Разборщик»
+ * @param vid — «вид»: строка
+ * @return значение: «Шаг»
+ */
+fl_status compiler_flang_shag_vida(fl_ctx *ctx, fl_value r, fl_value vid,
+                                   fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Шаг точного дробного».
@@ -73287,6 +73445,17 @@ fl_status compiler_flang_neizvestnyy_vid_tipa(fl_ctx *ctx, fl_value uzel,
                                               fl_error *error);
 
 /*
+ * Функция flang «Слово о неизвестном виде».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param vid — «вид»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_slovo_o_neizvestnom_vide(fl_ctx *ctx, fl_value vid,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
  * Функция flang «Имя или скаляр».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -76073,6 +76242,151 @@ fl_status compiler_flang_tip_arifmetiki(fl_ctx *ctx, fl_value uzel, fl_value op,
                                         fl_error *error);
 
 /*
+ * Функция flang «Код устаревания».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_kod_ustarevaniya(fl_ctx *ctx, fl_value *result,
+                                          fl_error *error);
+
+/*
+ * Функция flang «Предупредить».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param bedy — «беды»: список: «Беда»
+ * @param soobschenie — «сообщение»: строка
+ * @param uzel — «узел»: «Значение»
+ * @return значение: список: «Беда»
+ */
+fl_status compiler_flang_predupredit(fl_ctx *ctx, fl_value bedy,
+                                     fl_value soobschenie, fl_value uzel,
+                                     fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Слово о делении целых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_slovo_o_delenii_celyh(fl_ctx *ctx, fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Слово о числе в позиции типа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_slovo_o_chisle_v_pozicii_tipa(fl_ctx *ctx,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Целый вид».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tip — «тип»: «Тип»
+ * @return значение
+ */
+fl_status compiler_flang_celyy_vid(fl_ctx *ctx, fl_value tip, fl_value *result,
+                                   fl_error *error);
+
+/*
+ * Функция flang «Деление целых меняет смысл».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param op — «оп»: строка
+ * @param imena — «имена»: «Имена»
+ * @param tablicy — «таблицы»: «Таблицы»
+ * @return значение
+ */
+fl_status compiler_flang_delenie_celyh_menyaet_smysl(fl_ctx *ctx, fl_value uzel,
+                                                     fl_value op,
+                                                     fl_value imena,
+                                                     fl_value tablicy,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Целый операнд».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Целые части»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param imena — «имена»: «Имена»
+ * @param tablicy — «таблицы»: «Таблицы»
+ * @return значение
+ */
+fl_status compiler_flang_celyy_operand(fl_ctx *ctx, fl_value uzel,
+                                       fl_value imena, fl_value tablicy,
+                                       fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Целые части».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Целый операнд»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param imena — «имена»: «Имена»
+ * @param tablicy — «таблицы»: «Таблицы»
+ * @return значение
+ */
+fl_status compiler_flang_celye_chasti(fl_ctx *ctx, fl_value uzel,
+                                      fl_value imena, fl_value tablicy,
+                                      fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Это частное нацело».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param uzel — «узел»: «Значение»
+ * @param op — «оп»: строка
+ * @return значение
+ */
+fl_status compiler_flang_eto_chastnoe_nacelo(fl_ctx *ctx, fl_value uzel,
+                                             fl_value op, fl_value *result,
+                                             fl_error *error);
+
+/*
+ * Функция flang «Вычитание остатка вниз».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param raznost — «разность»: «Значение»
+ * @param delitel — «делитель»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_vychitanie_ostatka_vniz(fl_ctx *ctx, fl_value raznost,
+                                                 fl_value delitel,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Делители совпали».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param deliteli — «делители»: список: «Значение»
+ * @param delitel — «делитель»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_deliteli_sovpali(fl_ctx *ctx, fl_value deliteli,
+                                          fl_value delitel, fl_value *result,
+                                          fl_error *error);
+
+/*
  * Функция flang «Счёт с делителем».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -76483,6 +76797,47 @@ fl_status compiler_flang_poryadok_dayot_dno(fl_ctx *ctx, fl_value op,
 fl_status compiler_flang_vychet_pod_poryadkom(fl_ctx *ctx, fl_value uzel,
                                               fl_value op, fl_value pravyy,
                                               fl_value itog, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Частное нацело или».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param op — «оп»: строка
+ * @param pravyy — «правый»: «Тип»
+ * @param imena — «имена»: «Имена»
+ * @param tablicy — «таблицы»: «Таблицы»
+ * @param prezhniy — «прежний»: «Тип»
+ * @return значение: «Тип»
+ */
+fl_status compiler_flang_chastnoe_nacelo_ili(fl_ctx *ctx, fl_value uzel,
+                                             fl_value op, fl_value pravyy,
+                                             fl_value imena, fl_value tablicy,
+                                             fl_value prezhniy,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Отрезок без нуля».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tip — «тип»: «Тип»
+ * @return значение
+ */
+fl_status compiler_flang_otrezok_bez_nulya(fl_ctx *ctx, fl_value tip,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Тип частного нацело».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param levyy — «левый»: «Тип»
+ * @return значение: «Тип»
+ */
+fl_status compiler_flang_tip_chastnogo_nacelo(fl_ctx *ctx, fl_value levyy,
+                                              fl_value *result,
                                               fl_error *error);
 
 /*
@@ -81010,6 +81365,41 @@ compiler_flang_proverit_lishnie_argumenty(fl_ctx *ctx, fl_value dannye,
                                           fl_value signatura, fl_value primer,
                                           fl_value bedy, fl_value *result,
                                           fl_error *error);
+
+/*
+ * Функция flang «Предупреждение ли».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param beda — «беда»: «Беда»
+ * @return значение
+ */
+fl_status compiler_flang_preduprezhdenie_li(fl_ctx *ctx, fl_value beda,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Беды по предупреждению».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param bedy — «беды»: список: «Беда»
+ * @param kakie — «какие»
+ * @return значение: список: «Беда»
+ */
+fl_status compiler_flang_bedy_po_preduprezhdeniyu(fl_ctx *ctx, fl_value bedy,
+                                                  fl_value kakie,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Число бед без предупреждений».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param bedy — «беды»: список: «Беда»
+ * @return значение: число
+ */
+fl_status compiler_flang_chislo_bed_bez_preduprezhdeniy(fl_ctx *ctx,
+                                                        fl_value bedy,
+                                                        fl_value *result,
+                                                        fl_error *error);
 
 /*
  * Функция flang «Только диагностики».
@@ -98121,6 +98511,27 @@ fl_status compiler_flang_celoe_znach(fl_ctx *ctx, fl_value minus,
                                      fl_error *error);
 
 /*
+ * Функция flang «Малое целое знач».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chislo — «число»: число
+ * @return значение: «Знач»
+ */
+fl_status compiler_flang_maloe_celoe_znach(fl_ctx *ctx, fl_value chislo,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «В пределе малого целого».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chislo — «число»: число
+ * @return значение
+ */
+fl_status compiler_flang_v_predele_malogo_celogo(fl_ctx *ctx, fl_value chislo,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
  * Функция flang «Минус целого».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -98178,6 +98589,31 @@ fl_status compiler_flang_poryadok_celyh_so_znakom(fl_ctx *ctx, fl_value levoe,
                                                   fl_error *error);
 
 /*
+ * Функция flang «Пара малых целых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param levoe — «левое»: «Знач»
+ * @param pravoe — «правое»: «Знач»
+ * @return значение: «Может быть пара малых»
+ */
+fl_status compiler_flang_para_malyh_celyh(fl_ctx *ctx, fl_value levoe,
+                                          fl_value pravoe, fl_value *result,
+                                          fl_error *error);
+
+/*
+ * Функция flang «Порядок больших целых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param levoe — «левое»: «Знач»
+ * @param pravoe — «правое»: «Знач»
+ * @return значение: число
+ */
+fl_status compiler_flang_poryadok_bolshih_celyh(fl_ctx *ctx, fl_value levoe,
+                                                fl_value pravoe,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
  * Функция flang «Признак порядка целых».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -98231,6 +98667,100 @@ fl_status compiler_flang_schyot_celyh_so_znakom(fl_ctx *ctx, fl_value op,
                                                 fl_error *error);
 
 /*
+ * Функция flang «Счёт малых или больших».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param levoe — «левое»: «Знач»
+ * @param pravoe — «правое»: «Знач»
+ * @param malyy — «малый»: «Может быть знач»
+ * @return значение: «Итог формы»
+ */
+fl_status compiler_flang_schyot_malyh_ili_bolshih(fl_ctx *ctx, fl_value op,
+                                                  fl_value levoe,
+                                                  fl_value pravoe,
+                                                  fl_value malyy,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Малое или ничего».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param itog — «итог»: число
+ * @return значение: «Может быть знач»
+ */
+fl_status compiler_flang_maloe_ili_nichego(fl_ctx *ctx, fl_value itog,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Счёт малых целых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param l — «л»: число
+ * @param p — «п»: число
+ * @return значение: «Может быть знач»
+ */
+fl_status compiler_flang_schyot_malyh_celyh(fl_ctx *ctx, fl_value op,
+                                            fl_value l, fl_value p,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Деление малых целых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param l — «л»: число
+ * @param p — «п»: число
+ * @return значение: «Может быть знач»
+ */
+fl_status compiler_flang_delenie_malyh_celyh(fl_ctx *ctx, fl_value op,
+                                             fl_value l, fl_value p,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Деление малых вниз».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param l — «л»: число
+ * @param p — «п»: число
+ * @return значение: число
+ */
+fl_status compiler_flang_delenie_malyh_vniz(fl_ctx *ctx, fl_value op,
+                                            fl_value l, fl_value p,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Сравнение малых целых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param l — «л»: число
+ * @param p — «п»: число
+ * @return значение: «Может быть знач»
+ */
+fl_status compiler_flang_sravnenie_malyh_celyh(fl_ctx *ctx, fl_value op,
+                                               fl_value l, fl_value p,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Счёт больших целых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param levoe — «левое»: «Знач»
+ * @param pravoe — «правое»: «Знач»
+ * @return значение: «Итог формы»
+ */
+fl_status compiler_flang_schyot_bolshih_celyh(fl_ctx *ctx, fl_value op,
+                                              fl_value levoe, fl_value pravoe,
+                                              fl_value *result,
+                                              fl_error *error);
+
+/*
  * Функция flang «Сравнение целых со знаком».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -98263,6 +98793,19 @@ fl_status compiler_flang_est_v_perechne_celyh(fl_ctx *ctx, fl_value op,
  */
 fl_status compiler_flang_celoe_iz_chisla(fl_ctx *ctx, fl_value chislo,
                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Целое из большого числа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chislo — «число»: число
+ * @param modul — «модуль»: число
+ * @return значение: «Итог формы»
+ */
+fl_status compiler_flang_celoe_iz_bolshogo_chisla(fl_ctx *ctx, fl_value chislo,
+                                                  fl_value modul,
+                                                  fl_value *result,
+                                                  fl_error *error);
 
 /*
  * Функция flang «Шаг разрядов числа».
@@ -98364,6 +98907,17 @@ fl_status compiler_flang_zapis_celogo_so_znakom(fl_ctx *ctx, fl_value zn,
                                                 fl_error *error);
 
 /*
+ * Функция flang «Запись большого целого».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zn — «зн»: «Знач»
+ * @return значение: строка
+ */
+fl_status compiler_flang_zapis_bolshogo_celogo(fl_ctx *ctx, fl_value zn,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
  * Функция flang «Целое точно в числе».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -98395,6 +98949,17 @@ fl_status compiler_flang_chislo_modulya_celogo(fl_ctx *ctx, fl_value razryady,
 fl_status compiler_flang_chislo_celogo_so_znakom(fl_ctx *ctx, fl_value zn,
                                                  fl_value *result,
                                                  fl_error *error);
+
+/*
+ * Функция flang «Число большого целого».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zn — «зн»: «Знач»
+ * @return значение: число
+ */
+fl_status compiler_flang_chislo_bolshogo_celogo(fl_ctx *ctx, fl_value zn,
+                                                fl_value *result,
+                                                fl_error *error);
 
 /*
  * Функция flang «Целое к числу».
@@ -111154,6 +111719,167 @@ fl_status compiler_flang_kolco_tochnyh_ili_summa_nad_otrezkom(fl_ctx *ctx,
                                                               fl_value obyavleniya,
                                                               fl_value *result,
                                                               fl_error *error);
+
+/*
+ * Функция flang «Правило кольца целого».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_pravilo_kolca_celogo(fl_ctx *ctx, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Имя целого со знаком ядра».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_imya_celogo_so_znakom_yadra(fl_ctx *ctx,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Это тип целого со знаком».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tip — «тип»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_eto_tip_celogo_so_znakom(fl_ctx *ctx, fl_value tip,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Объявлено целым со знаком».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param obyavlenie — «объявление»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_obyavleno_celym_so_znakom(fl_ctx *ctx,
+                                                   fl_value obyavlenie,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Со знаком по типу».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param obyavleniya — «объявления»: список: «Значение»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_so_znakom_po_tipu(fl_ctx *ctx, fl_value obyavleniya,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Доводы формы со знаком».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_dovody_formy_so_znakom(fl_ctx *ctx, fl_value uzel,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Литерал целого равен».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param chislo — «число»: число
+ * @return значение
+ */
+fl_status compiler_flang_literal_celogo_raven(fl_ctx *ctx, fl_value uzel,
+                                              fl_value chislo, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Литерал кольца со значением».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param chislo — «число»: число
+ * @return значение
+ */
+fl_status compiler_flang_literal_kolca_so_znacheniem(fl_ctx *ctx, fl_value uzel,
+                                                     fl_value chislo,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Лист со знаком».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: «Многочлен со знаком»
+ */
+fl_status compiler_flang_list_so_znakom(fl_ctx *ctx, fl_value uzel,
+                                        fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Сумма со знаком».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param l — «л»: «Многочлен со знаком»
+ * @param p — «п»: «Многочлен со знаком»
+ * @param vychest — «вычесть»
+ * @return значение: «Многочлен со знаком»
+ */
+fl_status compiler_flang_summa_so_znakom(fl_ctx *ctx, fl_value l, fl_value p,
+                                         fl_value vychest, fl_value *result,
+                                         fl_error *error);
+
+/*
+ * Функция flang «Произведение со знаком».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param l — «л»: «Многочлен со знаком»
+ * @param p — «п»: «Многочлен со знаком»
+ * @return значение: «Многочлен со знаком»
+ */
+fl_status compiler_flang_proizvedenie_so_znakom(fl_ctx *ctx, fl_value l,
+                                                fl_value p, fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Одночлены со знаком».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @return значение: «Многочлен со знаком»
+ */
+fl_status compiler_flang_odnochleny_so_znakom(fl_ctx *ctx, fl_value uzel,
+                                              fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Кольцо целых сошлось».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param sleva — «слева»: «Значение»
+ * @param sprava — «справа»: «Значение»
+ * @param celye — «целые»: список: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_kolco_celyh_soshlos(fl_ctx *ctx, fl_value sleva,
+                                             fl_value sprava, fl_value celye,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Кольцо целых».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param cel — «цель»: «Значение»
+ * @param obyavleniya — «объявления»: список: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_kolco_celyh(fl_ctx *ctx, fl_value cel,
+                                     fl_value obyavleniya, fl_value *result,
+                                     fl_error *error);
 
 /*
  * Функция flang «Отказ названного свидетеля».
@@ -172110,6 +172836,30 @@ fl_status compiler_flang_schyot_po_itogam_utverzhdeniy(fl_ctx *ctx,
                                                        fl_error *error);
 
 /*
+ * Функция flang «Предупреждения о числе в позиции типа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param ishodnik — «исходник»: строка
+ * @return значение: список: «Беда»
+ */
+fl_status compiler_flang_preduprezhdeniya_o_chisle_v_pozicii_tipa(fl_ctx *ctx,
+                                                                  fl_value ishodnik,
+                                                                  fl_value *result,
+                                                                  fl_error *error);
+
+/*
+ * Функция flang «Предупреждение о слове числа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param token — «токен»: «Токен»
+ * @return значение: «Беда»
+ */
+fl_status compiler_flang_preduprezhdenie_o_slove_chisla(fl_ctx *ctx,
+                                                        fl_value token,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
  * Функция flang «Счёт доказанного проверкой».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -181339,6 +182089,73 @@ fl_status compiler_flang_hvost_umnozheniya_bez_proverok(fl_ctx *ctx, fl_value r,
                                                         fl_error *error);
 
 /*
+ * Функция flang «Слово умножения впереди без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param r — «р»: «Разборщик»
+ * @return значение
+ */
+fl_status compiler_flang_slovo_umnozheniya_vperedi_bez_proverok(fl_ctx *ctx,
+                                                                fl_value r,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Слова умножения без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_slova_umnozheniya_bez_proverok(fl_ctx *ctx,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Узел умножения без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param token — «токен»: «Токен»
+ * @param sleva — «слева»: «Значение»
+ * @param sprava — «справа»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status
+compiler_flang_uzel_umnozheniya_bez_proverok(fl_ctx *ctx, fl_value token,
+                                             fl_value sleva, fl_value sprava,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Двуместный узел без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param sleva — «слева»: «Значение»
+ * @param sprava — «справа»: «Значение»
+ * @param mesto — «место»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_dvumestnyy_uzel_bez_proverok(fl_ctx *ctx, fl_value op,
+                                                      fl_value sleva,
+                                                      fl_value sprava,
+                                                      fl_value mesto,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Частное нацело без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param delimoe — «делимое»: «Значение»
+ * @param delitel — «делитель»: «Значение»
+ * @param mesto — «место»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status
+compiler_flang_chastnoe_nacelo_bez_proverok(fl_ctx *ctx, fl_value delimoe,
+                                            fl_value delitel, fl_value mesto,
+                                            fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Хвост процента без проверок».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -182180,6 +182997,18 @@ fl_status compiler_flang_slovo_vnutri_formuly_bez_proverok(fl_ctx *ctx,
                                                            fl_value token,
                                                            fl_value *result,
                                                            fl_error *error);
+
+/*
+ * Функция flang «Отказ перевода чисел без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param slovo — «слово»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_otkaz_perevoda_chisel_bez_proverok(fl_ctx *ctx,
+                                                            fl_value slovo,
+                                                            fl_value *result,
+                                                            fl_error *error);
 
 /*
  * Функция flang «Разложить слова образца без проверок».
@@ -187238,6 +188067,32 @@ fl_status compiler_flang_tip_tochnym_drobnym_bez_proverok(fl_ctx *ctx,
                                                           fl_value r,
                                                           fl_value *result,
                                                           fl_error *error);
+
+/*
+ * Функция flang «Тип дробным или плавающим без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param r — «р»: «Разборщик»
+ * @return значение: «Шаг»
+ */
+fl_status compiler_flang_tip_drobnym_ili_plavayuschim_bez_proverok(fl_ctx *ctx,
+                                                                   fl_value r,
+                                                                   fl_value *result,
+                                                                   fl_error *error);
+
+/*
+ * Функция flang «Шаг вида без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param r — «р»: «Разборщик»
+ * @param vid — «вид»: строка
+ * @return значение: «Шаг»
+ */
+fl_status compiler_flang_shag_vida_bez_proverok(fl_ctx *ctx, fl_value r,
+                                                fl_value vid, fl_value *result,
+                                                fl_error *error);
 
 /*
  * Функция flang «Шаг точного дробного без проверок».

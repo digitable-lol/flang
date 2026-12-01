@@ -448,6 +448,7 @@ as well. A parameter or a field cannot be called that:
 ```text insert output: check docs/examples/dsl/refused/reserved-word.flang
 $ flang check docs/examples/dsl/refused/reserved-word.flang
 FLANG_PARSE в файле docs/examples/dsl/refused/reserved-word.flang, строка 10, столбец 66: не разобрана конструкция: неожиданное 'правило' — это слово занято языком, именем оно быть не может: напишите имя в ёлочках («правило») или переименуйте; а если слово попало в форму лишним — уберите его
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/dsl/refused/reserved-word.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -469,6 +470,7 @@ $ flang check docs/examples/dsl/refused/descent-without-fuel.flang
 модуль «Descent without fuel»: функций 3, из них с доказанным завершением 1; типов 1
 без доказанного завершения: «Скобки» «Закрыть»
 FLANG_NOT_TOTAL в файле docs/examples/dsl/refused/descent-without-fuel.flang, строка 21, столбец 12: тотальная функция «Скобки»: вызов «Закрыть» в цикле «Скобки» → «Закрыть» не убывает — аргумент 1 («Скобки» от «хвост») не выведен ни из одного параметра. Передавайте часть аргумента: хвост списка из образца «голова и хвост», поле варианта из образца, поле записи или элемент коллекции
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/dsl/refused/descent-without-fuel.flang: не проверено — замечаний 1
 $ echo $?
 1

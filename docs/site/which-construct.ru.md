@@ -151,6 +151,7 @@ flowchart TD
 ```text insert output: check docs/examples/guide/ladder-before.flang
 $ flang check docs/examples/guide/ladder-before.flang
 модуль «Ladder before»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/ladder-before.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
 ```
 
@@ -193,6 +194,7 @@ docs/examples/guide/ladder-before.flang: проверено — доказано
 
 ```text insert output: check docs/examples/guide/ladder-as-match.flang --proof
 $ flang check docs/examples/guide/ladder-as-match.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Ladder as match»: функций 1, завершение доказано у 1
 постусловие «цена доставки положительна» функции «Цена доставки» — доказано индукцией
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -246,6 +248,7 @@ docs/examples/guide/ladder-as-match.flang: проверено — доказан
 ```text insert output: check docs/examples/guide/ladder-as-table.flang
 $ flang check docs/examples/guide/ladder-as-table.flang
 модуль «Ladder as table»: функций 2, из них с доказанным завершением 2; типов 2
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/ladder-as-table.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
 ```
 
@@ -277,6 +280,7 @@ docs/examples/guide/ladder-as-table.flang: проверено — доказан
 
 ```text insert output: check docs/examples/guide/two-outcomes.flang --proof
 $ flang check docs/examples/guide/two-outcomes.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Two outcomes»: функций 1, завершение доказано у 1
 постусловие «результат не ниже порога» функции «Не ниже порога» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -307,6 +311,7 @@ docs/examples/guide/two-outcomes.flang: проверено — доказано 
 
 ```text insert output: check docs/examples/guide/flag-match-unproved.flang --proof
 $ flang check docs/examples/guide/flag-match-unproved.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Flag match unproved»: функций 1, завершение доказано у 1
 постусловие «результат не ниже порога» функции «Не ниже порога» — проверено только на тестах (примеров 2)
 итог: постусловий и утверждений 1 — доказано 0, проверено только на тестах 1, не доказано 0
@@ -435,6 +440,7 @@ $ echo $?
 
 ```text insert output: check docs/examples/guide/promise-without-examples.flang --proof
 $ flang check docs/examples/guide/promise-without-examples.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Promise without examples»: функций 1, завершение доказано у 1
 постусловие «результат не ниже порога» функции «Не ниже порога» — не доказано
 итог: постусловий и утверждений 1 — доказано 0, проверено только на тестах 0, не доказано 1
@@ -498,6 +504,7 @@ $ echo $?
 
 ```text insert output: check docs/examples/guide/choose-by-variant.flang --proof
 $ flang check docs/examples/guide/choose-by-variant.flang --proof
+предупреждений FLANG_DEPRECATED: 7 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Choose by variant»: функций 2, завершение доказано у 2
 постусловие «углов не больше четырёх» функции «Углов» — доказано индукцией
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -538,6 +545,7 @@ docs/examples/guide/choose-by-variant.flang: проверено — доказа
 ```text insert output: check docs/examples/guide/absent-value.flang
 $ flang check docs/examples/guide/absent-value.flang
 модуль «Absent value»: функций 1, из них с доказанным завершением 1; типов 1
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/absent-value.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -589,6 +597,7 @@ docs/examples/guide/absent-value.flang: проверено — доказано 
 ```text insert output: check docs/examples/guide/refusal.flang
 $ flang check docs/examples/guide/refusal.flang
 модуль «Refusal»: функций 2, из них с доказанным завершением 2; типов 1
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/refusal.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -624,6 +633,7 @@ docs/examples/guide/refusal.flang: проверено — доказано 0, п
 ```text insert output: check docs/examples/guide/parse-number.flang
 $ flang check docs/examples/guide/parse-number.flang
 модуль «Parse number»: функций 1, из них с доказанным завершением 1; типов 2
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/parse-number.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -708,6 +718,7 @@ docs/examples/guide/parse-number.flang: проверено — доказано 
 
 ```text insert output: check docs/examples/guide/chain-of-steps.flang --proof
 $ flang check docs/examples/guide/chain-of-steps.flang --proof
+предупреждений FLANG_DEPRECATED: 7 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Chain of steps»: функций 5, завершение доказано у 5
 постусловие «позиций две» функции «Каталог» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -782,6 +793,7 @@ docs/examples/guide/walk-list.flang: проверено — доказано 1, 
 
 ```text insert output: check docs/examples/guide/walk-tree.flang --proof
 $ flang check docs/examples/guide/walk-tree.flang --proof
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Walk tree»: функций 1, завершение доказано у 1
 постусловие «узлов не меньше нуля» функции «Узлов» — доказано индукцией
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -810,6 +822,7 @@ docs/examples/guide/walk-tree.flang: проверено — доказано 1, 
 
 ```text insert output: check docs/examples/guide/fold-total.flang --proof
 $ flang check docs/examples/guide/fold-total.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Fold total»: функций 1, завершение доказано у 1
 постусловие «сумма длин не отрицательна» функции «Сумма длин» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -851,6 +864,7 @@ docs/examples/guide/fold-total.flang: проверено — доказано 1,
 ```text insert output: check docs/examples/guide/fold-record.flang
 $ flang check docs/examples/guide/fold-record.flang
 модуль «Fold record»: функций 2, из них с доказанным завершением 2; типов 1
+предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/fold-record.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -873,6 +887,7 @@ docs/examples/guide/fold-record.flang: проверено — доказано 0
 
 ```text insert output: check docs/examples/guide/map-each.flang --proof
 $ flang check docs/examples/guide/map-each.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Map each»: функций 1, завершение доказано у 1
 постусловие «длин столько же, сколько слов» функции «Длины слов» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -898,6 +913,7 @@ docs/examples/guide/map-each.flang: проверено — доказано 1, �
 
 ```text insert output: check docs/examples/guide/keep-matching.flang --proof
 $ flang check docs/examples/guide/keep-matching.flang --proof
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Keep matching»: функций 1, завершение доказано у 1
 постусловие «отбор список не удлиняет» функции «Положительные» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -1109,6 +1125,7 @@ docs/examples/guide/rule-list.flang: проверено — доказано 3, 
 
 ```text insert output: check docs/examples/guide/count-down.flang --proof
 $ flang check docs/examples/guide/count-down.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Count down»: функций 1, завершение доказано у 1
 постусловие «сумма до неотрицательна» функции «Сумма до» — доказано индукцией
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -1140,6 +1157,7 @@ docs/examples/guide/count-down.flang: проверено — доказано 1,
 ```text insert output: check docs/examples/guide/bind-name.flang
 $ flang check docs/examples/guide/bind-name.flang
 модуль «Bind name»: функций 1, из них с доказанным завершением 1; типов 1
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/bind-name.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -1169,6 +1187,7 @@ docs/examples/guide/bind-name.flang: проверено — доказано 0, 
 
 ```text insert output: check docs/examples/guide/build-record.flang --proof
 $ flang check docs/examples/guide/build-record.flang --proof
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Build record»: функций 1, завершение доказано у 1
 постусловие «название не тронуто» функции «С новой ценой» — доказано
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
@@ -1222,6 +1241,7 @@ docs/examples/guide/split-text.flang: проверено — доказано 1,
 ```text insert output: check docs/examples/guide/exact-money.flang
 $ flang check docs/examples/guide/exact-money.flang
 модуль «Exact money»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/exact-money.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -1265,6 +1285,7 @@ docs/examples/guide/exact-money.flang: проверено — доказано 0
 ```text insert output: check docs/examples/guide/function-value.flang
 $ flang check docs/examples/guide/function-value.flang
 модуль «Function value»: функций 5, из них с доказанным завершением 5; типов 0
+предупреждений FLANG_DEPRECATED: 9 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/guide/function-value.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -1289,6 +1310,7 @@ docs/examples/guide/function-value.flang: проверено — доказан�
 
 ```text insert output: check docs/examples/guide/promise.flang --proof
 $ flang check docs/examples/guide/promise.flang --proof
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Promise»: функций 1, завершение доказано у 1
 постусловие «все положительны» функции «Только положительные» — доказано
 постусловие «отбор список не удлиняет» функции «Только положительные» — доказано
@@ -1327,6 +1349,7 @@ docs/examples/guide/promise.flang: проверено — доказано 2, п
 
 ```text insert output: check docs/examples/guide/precondition.flang --proof
 $ flang check docs/examples/guide/precondition.flang --proof
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Precondition»: функций 2, завершение доказано у 2
 постусловие «цена не ушла в минус» функции «Цена со скидкой» — доказано
 постусловие «цена без скидки не ушла в минус» функции «Цена без скидки» — доказано
@@ -1376,6 +1399,7 @@ docs/examples/guide/precondition.flang: проверено — доказано 
 
 ```text insert output: check docs/examples/guide/theorem.flang --proof
 $ flang check docs/examples/guide/theorem.flang --proof
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Theorem»: функций 1, завершение доказано у 1
 утверждение «шаг растит счёт на один» — доказано индукцией
 итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0

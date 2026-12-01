@@ -10,6 +10,7 @@ Every error line starts with a code:
 $ flang check docs/examples/diagnostics/type.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_TYPE в файле docs/examples/diagnostics/type.flang, строка 6, столбец 3: функция «Удвоить» объявлена как число, а тело даёт строка
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/type.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -61,6 +62,7 @@ nor refute is not an error:
 ```text insert output: check docs/examples/diagnostics/core.flang
 $ flang check docs/examples/diagnostics/core.flang
 модуль «Core»: функций 2, из них с доказанным завершением 2; типов 0
+предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/core.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 1 (постусловий и утверждений 1)
 не доказано: 1 — подробности: flang check docs/examples/diagnostics/core.flang --proof
 ```
@@ -108,6 +110,7 @@ everything is proved.
 ```text insert output: check docs/examples/diagnostics/parse.flang
 $ flang check docs/examples/diagnostics/parse.flang
 FLANG_PARSE в файле docs/examples/diagnostics/parse.flang, строка 7, столбец 1: у 'если' нет ветки 'иначе'
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/parse.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -194,6 +197,7 @@ $ flang check docs/examples/diagnostics/unknown.flang
 без доказанного завершения: «Удвоить»
 FLANG_UNKNOWN_NAME в файле docs/examples/diagnostics/unknown.flang, строка 6, столбец 3: неизвестная функция «Утроить»
 FLANG_NOT_TOTAL в файле docs/examples/diagnostics/unknown.flang, строка 6, столбец 3: тотальная функция «Удвоить» вызывает неизвестную функцию «Утроить»: завершение доказать нельзя
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/unknown.flang: не проверено — замечаний 2
 $ echo $?
 1
@@ -208,6 +212,7 @@ the message shows the right form:
 ```text insert output: check docs/examples/diagnostics/operator-order.flang
 $ flang check docs/examples/diagnostics/operator-order.flang
 FLANG_UNKNOWN_NAME в файле docs/examples/diagnostics/operator-order.flang, строка 10, столбец 3: имя «умножить» не связано: имя вводят 'принимает', 'пусть' или образец 'случай'; а действия языка ('плюс', 'минус', 'умножить на', 'делить на', 'остаток от') пишутся МЕЖДУ значениями — «3.14 умножить на р», а не «умножить 3.14 на р»
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/operator-order.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -237,6 +242,7 @@ The first case of `FLANG_TYPE` is shown at the top of the page. The others:
 $ flang check docs/examples/diagnostics/duplicate.flang
 модуль «Probe»: функций 2, из них с доказанным завершением 2; типов 0
 FLANG_TYPE в файле docs/examples/diagnostics/duplicate.flang, строка 8, столбец 1: функция «Удвоить» объявлена дважды
+предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/duplicate.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -246,6 +252,7 @@ $ echo $?
 $ flang check docs/examples/diagnostics/match.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_MATCH_NOT_EXHAUSTIVE в файле docs/examples/diagnostics/match.flang, строка 6, столбец 3: разбор списка не покрывает «пусто»
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/match.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -255,6 +262,7 @@ $ echo $?
 $ flang check docs/examples/diagnostics/example.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_EXAMPLE: пример «Двойка» функции «Удвоить»: значение не совпало с ожидаемым: ожидалось 5, получено 4
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/example.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -320,6 +328,7 @@ $ flang check docs/examples/diagnostics/total.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 0; типов 0
 без доказанного завершения: «Считать»
 FLANG_NOT_TOTAL в файле docs/examples/diagnostics/total.flang, строка 6, столбец 30: тотальная функция «Считать»: рекурсивный вызов «Считать» не убывает — аргумент 1 («н» add 1) увеличивает параметр «н». Передавайте часть аргумента: хвост списка из образца «голова и хвост», поле варианта из образца, поле записи или элемент коллекции
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/total.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -384,6 +393,7 @@ $ echo $?
 $ flang check docs/examples/diagnostics/no-steps.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_PROOF_STEP: теорема «удвоенное неотрицательно»: ни одного шага
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/no-steps.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -393,6 +403,7 @@ $ echo $?
 $ flang check docs/examples/diagnostics/no-goal.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_PROOF_NO_GOAL в файле docs/examples/diagnostics/no-goal.flang, строка 8, столбец 1: теорема «удвоенное неотрицательно» ничего не закрывает: постусловия «удвоенное неотрицательно» нет ни у одной функции модуля. Теорема доказывает названное утверждение, а не утверждение вообще — назовите её так же, как постусловие, которое она закрывает
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/no-goal.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -402,6 +413,7 @@ $ echo $?
 $ flang check docs/examples/diagnostics/ambiguous.flang
 модуль «Probe»: функций 2, из них с доказанным завершением 2; типов 0
 FLANG_PROOF_AMBIGUOUS в файле docs/examples/diagnostics/ambiguous.flang, строка 15, столбец 1: теорема «неотрицательно» закрывала бы сразу 2 постусловия («Удвоить», «Утроить»), и выбрать нельзя. Дайте постусловиям разные имена
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/ambiguous.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -411,6 +423,7 @@ $ echo $?
 $ flang check docs/examples/diagnostics/mismatch.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_PROOF_CLAIM_MISMATCH в файле docs/examples/diagnostics/mismatch.flang, строка 11, столбец 3: теорема «неотрицательно» утверждает не то, что обещает функция «Удвоить»: утверждение теоремы и постусловие обязаны совпадать слово в слово. Ядро не решает, что два разных утверждения означают одно и то же
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/mismatch.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -484,6 +497,7 @@ The postcondition looks true, and the kernel answers with a counterexample:
 $ flang check docs/examples/diagnostics/nan.flang
 модуль «Probe»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_BOUND_ON_NAN в файле docs/examples/diagnostics/nan.flang, строка 6, столбец 3: постусловие «результат больше довода» функции «Прибавить один» ЛОЖНО, и контрпример назван: «н» объявлен типом «число», а «не число» живёт в этом типе и стоит ВНЕ ПОРЯДКА — оно не больше и не меньше ничего, включая самоё себя. Тело собрано только из арифметики над «н», а всякая арифметическая операция «не число» переносит, значит результат есть «не число», и сравнение с ним ложно… Полный текст: тот же вызов с ключом --explain.
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/diagnostics/nan.flang: не проверено — замечаний 1
 $ echo $?
 1

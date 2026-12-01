@@ -60,6 +60,7 @@ kilometre. The file `delivery-cost.flang`:
 ```text insert output: check docs/examples/tour/compare/delivery-cost.flang
 $ flang check docs/examples/tour/compare/delivery-cost.flang
 модуль «Comparison»: функций 1, из них с доказанным завершением 1; типов 1
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/compare/delivery-cost.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
 ```
 

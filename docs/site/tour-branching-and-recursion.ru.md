@@ -67,6 +67,7 @@
 ```text insert output: check docs/examples/tour/branching/delivery.flang
 $ flang check docs/examples/tour/branching/delivery.flang
 модуль «Delivery»: функций 3, из них с доказанным завершением 3; типов 0
+предупреждений FLANG_DEPRECATED: 5 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/branching/delivery.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -165,6 +166,7 @@ $ flang run docs/examples/tour/branching/delivery.flang --function "Цена д�
 $ flang check docs/examples/tour/exercises/3-count-above/stub/count-above.flang
 модуль «Exercise 3»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_EXAMPLE: пример «две цены выше ста» функции «Сколько дороже»: значение не совпало с ожидаемым: ожидалось 2, получено 0
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/3-count-above/stub/count-above.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -198,6 +200,7 @@ $ echo $?
 ```text insert output: check docs/examples/tour/exercises/3-count-above/solution/count-above.flang
 $ flang check docs/examples/tour/exercises/3-count-above/solution/count-above.flang
 модуль «Exercise 3»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/3-count-above/solution/count-above.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 

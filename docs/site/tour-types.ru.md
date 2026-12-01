@@ -88,6 +88,7 @@
 ```text insert output: check docs/examples/tour/types/order.flang
 $ flang check docs/examples/tour/types/order.flang
 модуль «Orders»: функций 4, из них с доказанным завершением 4; типов 3
+предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/types/order.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -143,6 +144,7 @@ docs/examples/tour/types/order.flang: проверено — доказано 0,
 $ flang check docs/examples/tour/types/refused/payment.flang
 модуль «Payments»: функций 1, из них с доказанным завершением 1; типов 1
 FLANG_MATCH_NOT_EXHAUSTIVE в файле docs/examples/tour/types/refused/payment.flang, строка 11, столбец 3: разбор «Оплата» не покрывает «В рассрочку»
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/types/refused/payment.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -231,6 +233,7 @@ $ echo $?
 $ flang check docs/examples/tour/exercises/5-order-status/stub/order-status.flang
 модуль «Exercise 5»: функций 1, из них с доказанным завершением 1; типов 1
 FLANG_MATCH_NOT_EXHAUSTIVE в файле docs/examples/tour/exercises/5-order-status/stub/order-status.flang, строка 20, столбец 3: разбор «Статус» не покрывает «Отменён»
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/5-order-status/stub/order-status.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -271,6 +274,7 @@ $ echo $?
 ```text insert output: check docs/examples/tour/exercises/5-order-status/solution/order-status.flang
 $ flang check docs/examples/tour/exercises/5-order-status/solution/order-status.flang
 модуль «Exercise 5»: функций 1, из них с доказанным завершением 1; типов 1
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/5-order-status/solution/order-status.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 

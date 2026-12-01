@@ -163,6 +163,7 @@ Save this as `shop.flang`:
 ```text insert output: check docs/examples/tour/loops/shop.flang
 $ flang check docs/examples/tour/loops/shop.flang
 модуль «Shop»: функций 8, из них с доказанным завершением 8; типов 4
+предупреждений FLANG_DEPRECATED: 12 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/loops/shop.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
 ```
 
@@ -236,6 +237,7 @@ starting file `price-rises.flang`:
 $ flang check docs/examples/tour/exercises/6-price-rises/stub/price-rises.flang
 модуль «Exercise 6»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_EXAMPLE: пример «два роста из четырёх изменений» функции «Сколько раз подорожало»: значение не совпало с ожидаемым: ожидалось 2, получено 0
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/6-price-rises/stub/price-rises.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -275,6 +277,7 @@ the previous price.
 ```text insert output: check docs/examples/tour/exercises/6-price-rises/solution/price-rises.flang
 $ flang check docs/examples/tour/exercises/6-price-rises/solution/price-rises.flang
 модуль «Exercise 6»: функций 1, из них с доказанным завершением 1; типов 1
+предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/6-price-rises/solution/price-rises.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 

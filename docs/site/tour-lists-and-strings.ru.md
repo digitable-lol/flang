@@ -179,6 +179,7 @@ $ flang run docs/examples/tour/lists/receipt.flang --function Чек --args '{"�
 $ flang check docs/examples/tour/exercises/2-long-words/stub/long-words.flang
 модуль «Exercise 2»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_EXAMPLE: пример «два слова длиннее трёх букв» функции «Сколько длинных слов»: значение не совпало с ожидаемым: ожидалось 2, получено 0
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/2-long-words/stub/long-words.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -209,6 +210,7 @@ $ echo $?
 ```text insert output: check docs/examples/tour/exercises/2-long-words/solution/long-words.flang
 $ flang check docs/examples/tour/exercises/2-long-words/solution/long-words.flang
 модуль «Exercise 2»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/2-long-words/solution/long-words.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 

@@ -34,6 +34,7 @@ $ flang check docs/examples/tour/termination/refused/countdown.flang
 модуль «Countdown»: функций 1, из них с доказанным завершением 0; типов 0
 без доказанного завершения: «Сумма до»
 FLANG_NOT_TOTAL в файле docs/examples/tour/termination/refused/countdown.flang, строка 11, столбец 19: тотальная функция «Сумма до»: рекурсивный вызов «Сумма до» не убывает — аргумент 1 («н» sub 1) уменьшает параметр «н», но снизу «н» ничем не ограничен: добавьте проверку вида «если н не больше 0». Передавайте часть аргумента: хвост списка из образца «голова и хвост», поле варианта из образца, поле записи или элемент коллекции
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/termination/refused/countdown.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -67,6 +68,7 @@ $ echo $?
 ```text insert output: check docs/examples/tour/termination/countdown.flang
 $ flang check docs/examples/tour/termination/countdown.flang
 модуль «Countdown»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/termination/countdown.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -128,6 +130,7 @@ $ echo $?
 $ flang check docs/examples/tour/termination/steps.flang
 модуль «Steps»: функций 2, из них с доказанным завершением 1; типов 0
 без доказанного завершения: «Шагов до единицы»
+предупреждений FLANG_DEPRECATED: 5 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/termination/steps.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
@@ -213,6 +216,7 @@ $ flang check docs/examples/tour/exercises/4-digits/stub/digits.flang
 модуль «Exercise 4»: функций 1, из них с доказанным завершением 0; типов 0
 без доказанного завершения: «Цифр в числе»
 FLANG_NOT_TOTAL в файле docs/examples/tour/exercises/4-digits/stub/digits.flang, строка 14, столбец 19: тотальная функция «Цифр в числе»: рекурсивный вызов «Цифр в числе» не убывает — аргумент 1 («н» sub «н» mod 10 div 10) не выведен ни из одного параметра. Передавайте часть аргумента: хвост списка из образца «голова и хвост», поле варианта из образца, поле записи или элемент коллекции
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/4-digits/stub/digits.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -245,6 +249,7 @@ $ echo $?
 ```text insert output: check docs/examples/tour/exercises/4-digits/solution/digits.flang
 $ flang check docs/examples/tour/exercises/4-digits/solution/digits.flang
 модуль «Exercise 4»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/tour/exercises/4-digits/solution/digits.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 

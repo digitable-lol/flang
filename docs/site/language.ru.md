@@ -667,11 +667,13 @@ Rust. Типов восемь: беззнаковые `u8`, `u16`, `u32`, `u64` 
 ```text insert output: check docs/examples/reference/ru/machine-words.flang
 $ flang check docs/examples/reference/ru/machine-words.flang
 модуль «Machine words»: функций 7, из них с доказанным завершением 7; типов 0
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/reference/ru/machine-words.flang: проверено — доказано 1, проверено только на тестах 1, не доказано 0 (постусловий и утверждений 2); замечаний нет
 ```
 
 ```text insert output: check docs/examples/reference/ru/machine-words.flang --proof
 $ flang check docs/examples/reference/ru/machine-words.flang --proof
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 модуль «Machine words»: функций 7, завершение доказано у 7
 постусловие «не больше шестидесяти байтов» функции «Длина заголовка в байтах» — проверено только на тестах (примеров 1)
 постусловие «помещается в байт» функции «Байт числом» — доказано
@@ -1619,6 +1621,7 @@ from number to number` — ошибка `FLANG_PARSE`: `to number` занято 
 $ flang check docs/examples/reference/refused/circular-property.flang
 модуль «Circle»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_PROOF_STEP в файле docs/examples/reference/refused/circular-property.flang, строка 12, столбец 3: шаг 1, теорема «длина сохраняется»: «по свойству «длина сохраняется»» ссылается на то самое постусловие, которое сейчас доказывается — это круг. Часть значения обосновывает «по предположению», а не ссылка на саму цель. к этому месту не известно ничего, кроме гипотез «дано»
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/reference/refused/circular-property.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -1636,6 +1639,7 @@ $ echo $?
 $ flang check docs/examples/reference/refused/missing-hypothesis.flang
 модуль «Without a hypothesis»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_PROOF_INDUCTION_STEP в файле docs/examples/reference/refused/missing-hypothesis.flang, строка 12, столбец 3: шаг 1, теорема «половина неотрицательна»: «по предположению» стоит вне индукции, а допущений у этой цели нет ни одного: ни посылки индукции (её даёт `индукция по`), ни предусловия функции (его даёт `требует`). Предполагать не о чем. к этому месту не известно ничего, кроме гипотез «дано»
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/reference/refused/missing-hypothesis.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -1661,6 +1665,7 @@ $ echo $?
 $ flang check docs/examples/reference/refused/unknown-law.flang
 модуль «Without a law»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_PROOF_STEP в файле docs/examples/reference/refused/unknown-law.flang, строка 12, столбец 3: теорема «то же»: шаг 1 (чего не бывает, без основания): правило «чего не бывает» ведомости ядро пока не проверяет; проверяет шесть: Н1, Н3, Н5, О1, О10, Разв2
+предупреждений FLANG_DEPRECATED: 3 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/reference/refused/unknown-law.flang: не проверено — замечаний 1
 $ echo $?
 1
@@ -1867,6 +1872,7 @@ $ flang check docs/examples/reference/ru/monoids.flang
 моноид «Сумма чисел»: сетка 5 значений, троек 125, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
 свойство «коммутативность» у «Сложить числа»: сетка 3 значений, пар 9, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
 модуль «Monoids»: функций 6, из них с доказанным завершением 6; типов 0
+предупреждений FLANG_DEPRECATED: 9 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 моноид «Сумма точных»: сочетательность и единица доказаны ядром — свёртка операцией «Сложить точные» считается кусками на всех потоках
 моноид «Сумма чисел»: сочетательность и единица ядром НЕ доказаны — свёртка операцией «Сложить числа» идёт по порядку на одном потоке
 docs/examples/reference/ru/monoids.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
@@ -2114,6 +2120,7 @@ flang/ct/order-shipment.flang: проверено — доказано 0, про
 ```text insert output: check docs/examples/reference/refused/mixed-theorem-forms.flang
 $ flang check docs/examples/reference/refused/mixed-theorem-forms.flang
 FLANG_PARSE в файле docs/examples/reference/refused/mixed-theorem-forms.flang, строка 11, столбец 1: теорема «цена та же» смешала две формы: дано «Объект» имеет «поле» — из старой, а рядом стоят слова доказательства. Выберите одну форму
+предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 docs/examples/reference/refused/mixed-theorem-forms.flang: не проверено — замечаний 1
 $ echo $?
 1

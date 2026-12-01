@@ -166,7 +166,7 @@ Proofs: proposition = утверждение, for all = для всех, such th
 Also accepted, do not write: structure → object; nested structure → nested object; into, in, onto → to; multiplied by → times; percents → percent; equal to → equals; not equals → is not equal to; greater than → is greater than; less than → is less than; at most → is at most; at least → is at least; yes → true; no → false; flag → boolean; statement → proposition; then by morphism, apply morphism, then apply morphism → by morphism; map to → maps to; map to morphism → maps to morphism.
 The exception: the concept `to` is written `in` in `item … in …` and `char … in …`.
 
-Reserved for constructs this card does not cover (categories, processes, plans, monads, fixed-width words); never use one as a name: category, nested object, at, to number, hash256, list of, null, money, date, state, is, may be, utility, rule, property, starts with, field, morphism, after, chain, first, next, identity, gives, law, isomorphism, forward morphism, inverse morphism, embedding, intersection, monoid, carrier, operation, inverse element, monad, return, flatten, in monad, follows, functor, bifunctor, objects, morphisms, has, in data, find where, by morphism, therefore, under law, maps to, maps to field, maps to morphism, there is, namely, process, handles, with budget, exact integer, integer part, with overflow, bitwise and, bitwise or, bitwise xor, bitwise not, shifted left by, shifted right by, rotated left by, rotated right by, with double width, with mailbox, supervision, strategy, failure threshold, run, seed, plan.
+Reserved for constructs this card does not cover (categories, processes, plans, monads, fixed-width words); never use one as a name: category, nested object, at, to number, hash256, list of, null, money, date, state, is, may be, utility, rule, property, starts with, field, morphism, after, chain, first, next, identity, gives, law, isomorphism, forward morphism, inverse morphism, embedding, intersection, monoid, carrier, operation, inverse element, monad, return, flatten, in monad, follows, functor, bifunctor, objects, morphisms, has, in data, find where, by morphism, therefore, under law, maps to, maps to field, maps to morphism, there is, namely, process, handles, with budget, exact integer, integer part, floating-point number, fraction, divided whole by, exactly, to floating, with overflow, bitwise and, bitwise or, bitwise xor, bitwise not, shifted left by, shifted right by, rotated left by, rotated right by, with double width, with mailbox, supervision, strategy, failure threshold, run, seed, plan.
 
 Without an English spelling: это, история, хочу, чтобы.
 
@@ -290,7 +290,7 @@ An error line is `FLANG_CODE in file F, line L, column C: text`. Fix the first o
 - `FLANG_PROOF_STEP`: a step of a `theorem` does not follow
 - `FLANG_OVERFLOW`: a literal or a result does not fit its exact type
 
-The compiler's table has 211 codes; these 14 are the ones an ordinary program meets.
+The compiler's table has 212 codes; these 14 are the ones an ordinary program meets.
 
 ## 6. The loop
 

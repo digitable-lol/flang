@@ -148,8 +148,8 @@ export const РАЗДЕЛЫ = [
       { адрес: 'single-source.html', имя: 'Один источник правды', из: 'docs/guide/single-source.ru.md' },
       { адрес: 'c-into-flang.html', имя: 'Код на C в flang', из: 'docs/guide/c-into-flang.ru.md' },
       /* Контракты: рабочие документы с кодами отказа и границами обещаний.
-         Спецификация языка — контракт на 2224 строк.
-         СНЯТО 2026-11-30 строк docs/flang/SPEC.md = 2224 (how the exact signed integer is stored, task 8619) */
+         Спецификация языка — контракт на 2255 строк.
+         СНЯТО 2026-11-30 строк docs/flang/SPEC.md = 2255 (the exact-numbers batch: ring rule, small exact integer, number words) */
       { адрес: 'spec.html', имя: 'Спецификация языка — контракт', из: 'docs/flang/SPEC.md', безПары: 'английской редакции ещё нет — долг задачи 7660' },
       { адрес: 'spec-proof.html', имя: 'Ядро доказательств — контракт', из: 'docs/flang/proof/SPEC.md', безПары: 'английской редакции ещё нет — долг задачи 7660' },
       { адрес: 'spec-cat.html', имя: 'Категории и функторы — контракт', из: 'docs/ct/spec.md', безПары: 'английской редакции ещё нет — долг задачи 7660' },

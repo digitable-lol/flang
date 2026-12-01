@@ -1,0 +1,11 @@
+module «Floating»
+
+total function «Half»
+  accepts a: floating-point number, b: list of floating-point number
+  returns floating-point number
+  a divided by 2
+
+total function «Whole half»
+  accepts a: integer
+  returns floating-point number
+  a divided whole by 2

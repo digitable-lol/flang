@@ -1,0 +1,16 @@
+program	surface	code	word	ADR-0276 §5, задачи 3369 и 4290: слова точных и плавающих чисел и предупреждение FLANG_DEPRECATED. Строки записаны 30 ноября 2026 по сборке компилятора из ветки m/exact-words-warning без проверок (emit --no-check); двоичный bootstrap/flang 0.8.0 до перепечатки семени слов не знает, и набор на нём красен. count — число строк с FLANG_DEPRECATED в выводе с --explain (строка счёта плюс места); silenced — то же с --silence
+average.flang	check	0	предупреждений FLANG_DEPRECATED: 2
+average.flang	strict	-	предупреждений FLANG_DEPRECATED: 2
+average.flang	explain	0	«число» будет точной дробью
+average.flang	explain	0	целое частное — «делить нацело»
+average.flang	count	-	deprecated=3
+average.flang	silenced	-	deprecated=0
+average-kept-binary.flang	count	-	deprecated=0
+average-kept-binary.flang	check	0	замечаний нет
+floating-english.flang	count	-	deprecated=0
+floating-english.flang	check	0	замечаний нет
+floor-division.flang	check	0	замечаний нет
+floor-division.flang	count	-	deprecated=0
+signed-fraction-as-name.flang	check	0	замечаний нет
+signed-fraction-word.flang	check	1	дробь со знаком («дробное») в этой версии ещё не считается
+conversion-words.flang	check	1	«точно» — слово перевода между точной дробью и числом с плавающей точкой

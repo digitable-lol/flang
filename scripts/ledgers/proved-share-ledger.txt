@@ -668,6 +668,9 @@
 // ⚑ 26 ноября 2026: у flang/self/emit-js.flang, interpret.flang и types.flang пересчитано только
 // «написано»: 178 → 179, 302 → 304, 478 → 479 (точное целое со знаком, ADR-0258); md5 и числитель
 // НЕ ТРОНУТЫ — их переснимет перепечатка семени.
+// ⚑ 30 ноября 2026: у flang/self/bootstrap/compiler.flang, parser.flang и types.flang пересчитано
+// только «написано»: 53 → 54, 817 → 819, 479 → 482 (слова точных и плавающих чисел и предупреждение
+// FLANG_DEPRECATED, ADR-0276); md5 и числитель НЕ ТРОНУТЫ — их переснимет перепечатка семени.
 // Задача 4722 завела семью `flang/proof/checker/tests/families/rewrite/`: законы склейки
 // строк формой и переписка по доказанному утверждению (Переп1). Записи рукотворные,
 // ведомости у проб нет — «×», как у соседних семей сверщика.
@@ -1394,7 +1397,7 @@ ed9c9b6a5de7aca5154692ab88afd44c|1|1|0|0|0|flang/scripts/link-collision-guard.fs
 c11ba770f0c6597164e5e6034a986a38|4|4|0|0|0|flang/scripts/tempdir-guard.fscript
 e1ed0b5724f4d71811890773fd6a6e22|1|0|1|0|0|flang/scripts/jargon-samples.flang
 75e5509c0a7221fce5fd27570780e56a|4|4|0|0|0|flang/scripts/generate-atom-table.fscript
-af296a5839d250342ca4c8cf67e66060|53|×|×|×|0|flang/self/bootstrap/compiler.flang
+af296a5839d250342ca4c8cf67e66060|54|×|×|×|0|flang/self/bootstrap/compiler.flang
 fb6ad03307c7a5f4850301c8984c4f10|1|×|×|×|0|flang/self/bootstrap/emit-from-source.flang
 d8426638d0554e78b048fd19e9cd63da|153|81|26|27|0|flang/self/bounded.flang
 81def025878dbf7d4983ba958afcf0dd|98|48|22|28|0|flang/self/builtins.flang
@@ -1439,7 +1442,7 @@ cf6d0a7707cbdf98c6925930ff62657c|32|32|0|0|0|flang/self/monoid.flang
 72a97dbf214a6c37b7de0e3b1e144702|3|0|2|0|0|flang/self/obligations-and-kernel-examples.flang
 ae4a09dbb07b1a09883e02f77f6bf477|60|49|2|4|0|flang/self/obligations.flang
 3fb5f67a4d501c8151dfad34ef625bab|43|14|0|29|0|flang/self/oracle.flang
-506667c0ec1bdf3d22ae3dc0bec56907|817|344|19|454|0|flang/self/parser.flang
+506667c0ec1bdf3d22ae3dc0bec56907|819|344|19|454|0|flang/self/parser.flang
 dd54b4608df88bb6e83f770f150e092b|22|22|0|0|0|flang/self/partialorder.flang
 1b603ded000a8f6aa20d5409467eec9b|21|18|3|0|0|flang/self/processes.flang
 363ec5cac2a8982045aade91db9dca34|100|75|5|8|0|flang/self/proof-initial.flang
@@ -1456,7 +1459,7 @@ f69ea100fd1ae6208cd3234e634b8f33|42|42|0|0|0|flang/self/sets.flang
 712e5a5c5953044d28bf18434a6ad128|3|0|2|1|0|flang/self/totality-refusals.flang
 1a96c9b2191b5dde896fd1ab7661bf95|328|233|19|68|8|flang/self/totality.flang
 8509cc8c9dfe76c9cb6a3785f09d02ed|1|0|1|0|0|flang/self/type-refusals.flang
-50ad000f4a556bcf161cf7f6ea3bef73|479|164|7|307|0|flang/self/types.flang
+50ad000f4a556bcf161cf7f6ea3bef73|482|164|7|307|0|flang/self/types.flang
 a6ed04b3a3ba2adffb5023069e58fc58|218|129|81|8|0|flang/stdlib/aes.flang
 d5440f13050122ce575f030be02331e5|132|129|3|0|0|flang/stdlib/automaton.flang
 080b569eb585c3fa4af1830e83294823|105|81|24|0|0|flang/stdlib/base64.flang

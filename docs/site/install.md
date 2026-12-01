@@ -144,12 +144,14 @@ flang check two.flang
 
 ```text
 модуль «Hello»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 two.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-Exit code 0. The second line ends with "no errors". For a file with errors the
+Exit code 0. The last line ends with "no errors". For a file with errors the
 last line is `не проверено — замечаний N` ("not checked — N errors") and the
-exit code is 1.
+exit code is 1. The middle line warns that the meaning of `number` changes in
+a coming release; the exit code stays the same.
 
 ```bash
 flang run two.flang --function Two

@@ -43,13 +43,16 @@ flang check hello.flang
 
 ```text
 модуль «Hello»: функций 1, из них с доказанным завершением 1; типов 0
+предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
 hello.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
 ```
 
 Exit code 0. The compiler writes its messages in Russian with either keyword
 spelling. The first line reads "module «Hello»: 1 function, 1 of them proved to
-terminate; 0 types". The second reads "checked — proved 1, tested only 0, not
+terminate; 0 types". The last reads "checked — proved 1, tested only 0, not
 proved 0 (1 postcondition); no errors".
+The middle line warns that the meaning of `number` changes in a coming
+release; the exit code stays the same.
 
 ### Why the parameter has the type `nat`
 

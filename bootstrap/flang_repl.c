@@ -10827,8 +10827,8 @@ static void check_say_warnings(const char *path, size_t sources, const char *tex
   if (!repl_warnings_silenced && words.count + repl_warnings.count > 0) {
     fflush(stdout);
     msg_printf(stderr, "check.deprecated-warnings",
-               "предупреждений FLANG_DEPRECATED: %lu — смысл этих мест изменится в выпуске, который сменит смысл "
-               "чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»\n",
+               "предупреждений FLANG_DEPRECATED: %lu "
+               "— смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»\n",
                (unsigned long)(words.count + repl_warnings.count));
     if (check_explain) {
       check_print_bads(&words, path, 1);

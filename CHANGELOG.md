@@ -13,6 +13,7 @@
 
 ## Не выпущено
 
+- chore(release): the tap and the pages follow 0.9.0 (`52536e1`)
 - fix(messages): the deprecation count matches its catalog line (`2dc8c36`)
 - chore(seed): the seed carries the exact-numbers batch (`5e5d01b`)
 - chore(tree): counts, ledgers and line marks follow the number words (`e6dc12f`)

@@ -23,7 +23,7 @@ The entries below are about the language, not about the work on it. What has lan
 - This covers dividing a word by zero, the head of an empty list, `element` outside a list, `substring` past the end and others
 - Example: the body `substring word from 1 to 1` of `total function «First letter»` with `word: string` no longer passes `flang check`
 - Way 1, check before the call: `if (length word) is greater than 0 then substring word from 1 to 1 else ""`
-- Way 2, a condition on the arguments: `requires «word is not empty» (length word) is greater than 0`. A call with an empty word gives FLANG_PRECONDITION
+- Way 2, a condition on the arguments: `requires «word is not empty» (length word) is greater than 0`. A call with an empty word gives `FLANG_PRECONDITION`
 - Way 3, the error as a value: a type with variants `«Letter» contains letter: string` and `«Empty word»`, and the branch `else variant «Empty word»`
 - Way 4, drop the mark: `function «First letter»` instead of `total function «First letter»`. Termination of such a function is not checked
 - A file is written in one language: only its keywords count. In a Russian file `н plus н` gives FLANG_FILE_LANGUAGE with a hint how to write it

@@ -16247,6 +16247,10 @@
   "unreleased": {
     "entries": [
       {
+        "text": "chore(release): the tap and the pages follow 0.9.0",
+        "commit": "52536e1"
+      },
+      {
         "text": "fix(messages): the deprecation count matches its catalog line",
         "commit": "2dc8c36"
       },

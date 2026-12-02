@@ -186,12 +186,12 @@ flang check --proof --строго monoid.flang
   тот же отрезок с меткой масштаба. Постусловие в самом файле говорит прямо:
   «тип числа помечен меткой number», и в комментарии рядом — «носитель у них один
   и тот же double. Разойдись метки — и `неотрицательное` перестал бы…».
-- **Ядро доказательств** — `flang/self/proof-kernel.flang`, 10275 строк. <!-- СНЯТО 2026-11-30 строк flang/self/proof-kernel.flang = 10275 (the ring rule over the signed exact integer, task 6760) -->
+- **Ядро доказательств** — `flang/self/proof-kernel.flang`, 10432 строк. <!-- СНЯТО 2026-12-02 строк flang/self/proof-kernel.flang = 10432 (linear arithmetic over the signed exact integer, task 7320) -->
   Тридцать пять доводов внутри него — это СЧЁТ IEEE-754, шаг за шагом: почему
   «Е не больше Е» не теорема, почему `0 × ∞` даёт не число, почему переставлять
   через скобки нельзя. Эти доводы не украшение: на них стоят посылки правил.
 - **Независимая проверяющая программа** — `flang/proof/checker/checker.c`,
-  17640 строк. <!-- СНЯТО 2026-11-30 строк flang/proof/checker/checker.c = 17640 (shared helpers, duplicates removed) -->
+  17649 строк. <!-- СНЯТО 2026-12-02 строк flang/proof/checker/checker.c = 17649 (linear arithmetic over the signed exact integer, task 7320) -->
   Она переигрывает записи и о новом виде значения не знает ничего.
 
 **И встречное число, которое меняет разговор о втором варианте.** Тип `целое`

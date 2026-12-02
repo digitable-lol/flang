@@ -4533,6 +4533,14 @@ fl_status compiler_flang_sozdat_lineynye_bloki(fl_ctx *ctx, fl_value naydeny,
                                                fl_value opora, fl_value *out,
                                                fl_error *error);
 
+/* Запись FTS «Значение листа линейно»: «лист», «значение». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_znachenie_lista_lineyno(fl_ctx *ctx,
+                                                        fl_value list,
+                                                        fl_value znachenie,
+                                                        fl_value *out,
+                                                        fl_error *error);
+
 /* Запись FTS «Замена терма»: «имя», «узел», «переименовать». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_zamena_terma(fl_ctx *ctx, fl_value imya,
@@ -107552,6 +107560,30 @@ fl_status compiler_flang_fakty_s_poryadkom_iz_otricaniy(fl_ctx *ctx,
                                                         fl_error *error);
 
 /*
+ * Функция flang «Тип точного вида без не-числа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tip — «тип»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_tip_tochnogo_vida_bez_ne_chisla(fl_ctx *ctx,
+                                                         fl_value tip,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Точное по виду без не-числа».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param obyavleniya — «объявления»: список: «Значение»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_tochnoe_po_vidu_bez_ne_chisla(fl_ctx *ctx,
+                                                       fl_value obyavleniya,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
  * Функция flang «Зеркало цели».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -112721,6 +112753,42 @@ fl_status compiler_flang_pravilo_lineynoy_arifmetiki(fl_ctx *ctx,
                                                      fl_error *error);
 
 /*
+ * Функция flang «Правило линейной арифметики целого».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_pravilo_lineynoy_arifmetiki_celogo(fl_ctx *ctx,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Это правило линейной арифметики».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pravilo — «правило»: строка
+ * @return значение
+ */
+fl_status compiler_flang_eto_pravilo_lineynoy_arifmetiki(fl_ctx *ctx,
+                                                         fl_value pravilo,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Принято линейной арифметикой».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param rezhim — «режим»: строка
+ * @param hody — «ходы»: список: строка
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_prinyato_lineynoy_arifmetikoy(fl_ctx *ctx,
+                                                       fl_value rezhim,
+                                                       fl_value hody,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
  * Функция flang «Точный потолок линейно».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -113199,6 +113267,22 @@ fl_status compiler_flang_rezhim_listev_lineyno(fl_ctx *ctx, fl_value listya,
                                                fl_value opredeleniya,
                                                fl_value *result,
                                                fl_error *error);
+
+/*
+ * Функция flang «Режим листьев без точного линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param listya — «листья»: список: «Значение»
+ * @param obyavleniya — «объявления»: список: «Значение»
+ * @param opredeleniya — «определения»: список: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_rezhim_listev_bez_tochnogo_lineyno(fl_ctx *ctx,
+                                                            fl_value listya,
+                                                            fl_value obyavleniya,
+                                                            fl_value opredeleniya,
+                                                            fl_value *result,
+                                                            fl_error *error);
 
 /*
  * Функция flang «Листья в режиме линейно».
@@ -114570,6 +114654,152 @@ fl_status compiler_flang_itog_lineynoy_arifmetiki(fl_ctx *ctx, fl_value itog,
                                                   fl_value svedenie,
                                                   fl_value *result,
                                                   fl_error *error);
+
+/*
+ * Функция flang «С контрпримером целого».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param kontrprimer — «контрпример»: строка
+ * @param svedenie — «сведение»: «Сведение»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_s_kontrprimerom_celogo(fl_ctx *ctx,
+                                                fl_value kontrprimer,
+                                                fl_value svedenie,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Причина с контрпримером».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param svedenie — «сведение»: «Сведение»
+ * @param kontrprimer — «контрпример»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_s_kontrprimerom(fl_ctx *ctx,
+                                                  fl_value svedenie,
+                                                  fl_value kontrprimer,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Пробные значения линейно».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: число
+ */
+fl_status compiler_flang_probnye_znacheniya_lineyno(fl_ctx *ctx,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Расширить наборы линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param nabory — «наборы»: список: список: «Значение листа линейно»
+ * @param list — «лист»: «Значение»
+ * @return значение: список: список: «Значение листа линейно»
+ */
+fl_status compiler_flang_rasshirit_nabory_lineyno(fl_ctx *ctx, fl_value nabory,
+                                                  fl_value list,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Наборы листьев линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param listya — «листья»: список: «Значение»
+ * @return значение: список: список: «Значение листа линейно»
+ */
+fl_status compiler_flang_nabory_listev_lineyno(fl_ctx *ctx, fl_value listya,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Значение листа в наборе линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param list — «лист»: «Значение»
+ * @param nabor — «набор»: список: «Значение листа линейно»
+ * @return значение: число
+ */
+fl_status compiler_flang_znachenie_lista_v_nabore_lineyno(fl_ctx *ctx,
+                                                          fl_value list,
+                                                          fl_value nabor,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Значение формы в наборе линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param forma — «форма»: «Линейная форма»
+ * @param nabor — «набор»: список: «Значение листа линейно»
+ * @return значение: число
+ */
+fl_status compiler_flang_znachenie_formy_v_nabore_lineyno(fl_ctx *ctx,
+                                                          fl_value forma,
+                                                          fl_value nabor,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Звенья верны в наборе линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param zvenya — «звенья»: список: «Линейное звено»
+ * @param nabor — «набор»: список: «Значение листа линейно»
+ * @return значение
+ */
+fl_status compiler_flang_zvenya_verny_v_nabore_lineyno(fl_ctx *ctx,
+                                                       fl_value zvenya,
+                                                       fl_value nabor,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Контрпример целого линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param cel — «цель»: «Значение»
+ * @param fakty — «факты»: список: «Значение»
+ * @param rezhim — «режим»: строка
+ * @param obyavleniya — «объявления»: список: «Значение»
+ * @param opredeleniya — «определения»: список: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_kontrprimer_celogo_lineyno(fl_ctx *ctx, fl_value cel,
+                                                    fl_value fakty,
+                                                    fl_value rezhim,
+                                                    fl_value obyavleniya,
+                                                    fl_value opredeleniya,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Текст контрпримера линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param nabor — «набор»: список: «Значение листа линейно»
+ * @return значение: строка
+ */
+fl_status compiler_flang_tekst_kontrprimera_lineyno(fl_ctx *ctx, fl_value nabor,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Целое со знаком словами линейно».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param ch — «ч»: число
+ * @return значение: строка
+ */
+fl_status compiler_flang_celoe_so_znakom_slovami_lineyno(fl_ctx *ctx,
+                                                         fl_value ch,
+                                                         fl_value *result,
+                                                         fl_error *error);
 
 /*
  * Функция flang «Свидетель строгого дна».

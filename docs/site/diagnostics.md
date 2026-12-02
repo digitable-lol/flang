@@ -356,6 +356,7 @@ $ echo $?
 | `FLANG_PRECONDITION` | the input does not satisfy `требует`: an argument of `flang run` or the input of a test | pass an input that satisfies the precondition |
 | `FLANG_PRECONDITION_CALL` | a call did not establish the precondition of the called function; the same when a function with `требует` is passed as a value | check the condition before the call, narrow the argument type, or repeat `требует` on the calling function |
 | `FLANG_BOUND_ON_NAN` | a postcondition about order is false because of NaN | see [below](#flang-bound-on-nan-the-type-число-contains-nan) |
+| `FLANG_COUNTEREXAMPLE` | a postcondition about order over `точное целое со знаком` is false: the kernel put the body in place of the result, took `требует` as assumptions and found values of the arguments that break it | add a precondition that rules these values out, or fix the postcondition |
 | `FLANG_UNPROVED` | `flang run` or `flang io` did not run the program: something in it is not proved. Exit code `3` | prove the postconditions or run with `--trust` |
 | `FLANG_PROOF` | a declaration or a step of a proof was not read or was not accepted by the kernel | fix the step the message names |
 | `FLANG_PROOF_NO_GOAL` | the theorem proves nothing: there is no postcondition with this name | name the theorem exactly as the postcondition |
@@ -743,6 +744,7 @@ status are recorded: stable, new or removed.
 | `FLANG_CHECKER` | `flang_repl.c` | — |
 | `FLANG_CLI` | `cli.flang`, `repl.flang`, `flang_repl.c` | — |
 | `FLANG_COMPOSE_MISMATCH` | `compiler.flang` | — |
+| `FLANG_COUNTEREXAMPLE` | `obligations.flang` | postcondition «{claim}» of function «{function}» is false, and a counterexample is named: {reason} |
 | `FLANG_DEPRECATED` | `types.flang`, `flang_repl.c` | — |
 | `FLANG_DUPLICATE_NAME` | `link.flang`, `sets.flang`, `flang_repl.c` | in file {file}: function «{name}» is declared in two modules: {first} and {second} · function «{name}» is declared in two modules: {first} and {second} · in file {file}: type «{name}» is declared in two modules: {first} and {second} · type «{name}» is declared in two modules: {first} and {second} |
 | `FLANG_EMBED_NOT_INJECTIVE` | `sets.flang` | — |

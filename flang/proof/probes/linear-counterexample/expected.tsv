@@ -1,0 +1,10 @@
+program	surface	code	word	Задача 7320: ложный закон над «точное целое со знаком» — отказ FLANG_COUNTEREXAMPLE с названными значениями (flang/self/obligations.flang, «Беды контрпримеров»); верный закон, закон, верный только при своём «требует», и тот же закон над «точное целое» — ни одного такого отказа. Строки записаны 2 декабря 2026 по прогону проверки исходным компилятором ветки m/exact-counterexample (flang/self/bootstrap/check-with-source-compiler.flang): двоичный bootstrap/flang 0.9.0 до перепечатки семени отказа не знает, и набор на нём красен. count — число строк с FLANG_COUNTEREXAMPLE в выводе check --proof
+false-sum.flang	check	1	FLANG_COUNTEREXAMPLE
+false-sum.flang	proof	1	контрпример: б = −1
+false-difference.flang	check	1	контрпример: а = 1, б = 0
+true-with-precondition.flang	check	0	доказано 1
+true-with-precondition.flang	count	-	counterexample=0
+true-with-strict-precondition.flang	check	0	доказано 1
+true-with-strict-precondition.flang	count	-	counterexample=0
+natural-twin.flang	check	0	доказано 1
+natural-twin.flang	count	-	counterexample=0

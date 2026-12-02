@@ -166,3 +166,4 @@ FLANG_PROOF_INDUCTION_STEP	шаг {step}, база «{case}» теоремы «{
 FLANG_PROOF_INDUCTION_BRANCH	шаг {step}, шаг «{case}» теоремы «{theorem}»: {reason}	step {step}, inductive case «{case}» of theorem «{theorem}»: {reason}
 FLANG_PROOF_INDUCTION_BRANCH	шаг {step}, база «{case}» теоремы «{theorem}»: {reason}	step {step}, base case «{case}» of theorem «{theorem}»: {reason}
 FLANG_BOUND_ON_NAN	постусловие «{claim}» функции «{function}» ЛОЖНО, и контрпример назван: {reason}	postcondition «{claim}» of function «{function}» is FALSE, and a counterexample is named: {reason}
+FLANG_COUNTEREXAMPLE	постусловие «{claim}» функции «{function}» ложно, и контрпример назван: {reason}	postcondition «{claim}» of function «{function}» is false, and a counterexample is named: {reason}

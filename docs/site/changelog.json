@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "голова": "f5d0e8b34854641bf647a39c8b7afd0ab852b208",
-  "головаКоротко": "f5d0e8b34",
-  "головаДата": "2026-11-25",
-  "шаговСтвола": 5142,
-  "всегоКоммитов": 10390,
+  "голова": "18ce8cf00532968c603776e3fce4c23b64e105a6",
+  "головаКоротко": "18ce8cf00",
+  "головаДата": "2026-12-01",
+  "шаговСтвола": 5281,
+  "всегоКоммитов": 10545,
   "измерители": [
     {
       "ключ": "js",
@@ -49,18 +49,18 @@
   ],
   "сейчас": {
     "js": 0,
-    "bliznec": 146484,
-    "programm": 1487,
-    "totalnyh": 19032,
-    "obychnyh": 3868,
-    "teorem": 419,
+    "bliznec": 149198,
+    "programm": 1709,
+    "totalnyh": 19604,
+    "obychnyh": 3953,
+    "teorem": 423,
     "proverok": 0,
     "zametok": 0
   },
   "неизвестныеКорни": [
     {
       "корень": "flang/foreign",
-      "путей": 56
+      "путей": 63
     },
     {
       "корень": "flang/experimental",
@@ -69,6 +69,10 @@
     {
       "корень": "flang/translation",
       "путей": 26
+    },
+    {
+      "корень": "flang/format",
+      "путей": 9
     },
     {
       "корень": "flang/services",
@@ -100,14 +104,20 @@
     }
   ],
   "дни": [
+    "2026-12-01",
+    "2026-11-30",
+    "2026-11-29",
+    "2026-11-28",
+    "2026-11-27",
+    "2026-11-22",
+    "2026-11-26",
+    "2026-11-21",
     "2026-11-25",
     "2026-11-24",
-    "2026-11-22",
     "2026-11-23",
     "2026-11-17",
     "2026-11-16",
     "2026-11-18",
-    "2026-11-21",
     "2026-11-19",
     "2026-11-15",
     "2026-11-14",
@@ -204,6 +214,156 @@
     "2026-08-01"
   ],
   "вливания": [
+    {
+      "коммит": "6d9d8c407",
+      "дата": "2026-12-01",
+      "заголовок": "chore(merge): the exact and floating number words join the batch",
+      "ветка": null,
+      "приехало": 7,
+      "записи": [
+        {
+          "текст": "chore(tree): counts, ledgers and line marks follow the number words",
+          "коммит": "e6dc12f77"
+        },
+        {
+          "текст": "fix(types): a sum of integers divided by an integer also warns",
+          "коммит": "9ecd0010f"
+        },
+        {
+          "текст": "feat(numbers): exact and floating number words exist and warn",
+          "коммит": "e0a571559"
+        }
+      ],
+      "скрыто": 3,
+      "числа": {
+        "js": 0,
+        "bliznec": 149198,
+        "programm": 1709,
+        "totalnyh": 19604,
+        "obychnyh": 3953,
+        "teorem": 423,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 148892,
+          "стало": 149198
+        },
+        "programm": {
+          "было": 1702,
+          "стало": 1709
+        },
+        "totalnyh": {
+          "было": 19573,
+          "стало": 19604
+        },
+        "obychnyh": {
+          "было": 3944,
+          "стало": 3953
+        }
+      }
+    },
+    {
+      "коммит": "e037a11cf",
+      "дата": "2026-11-30",
+      "заголовок": "chore(merge): the small exact integer fast path joins the batch",
+      "ветка": null,
+      "приехало": 9,
+      "записи": [
+        {
+          "текст": "fix(run): flang run prints a small exact signed integer",
+          "коммит": "b2d92be3f"
+        },
+        {
+          "текст": "perf(runtime-c): arithmetic on two small signed integers goes direct",
+          "коммит": "a47f1ebf1"
+        },
+        {
+          "текст": "perf(interpret): small exact signed integers skip the digit path",
+          "коммит": "36be1d4f0"
+        },
+        {
+          "текст": "perf(runtime-c): small exact signed integers skip the digit path",
+          "коммит": "1336414d4"
+        }
+      ],
+      "скрыто": 4,
+      "числа": {
+        "js": 0,
+        "bliznec": 148892,
+        "programm": 1702,
+        "totalnyh": 19573,
+        "obychnyh": 3944,
+        "teorem": 423,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 148646,
+          "стало": 148892
+        },
+        "totalnyh": {
+          "было": 19559,
+          "стало": 19573
+        }
+      }
+    },
+    {
+      "коммит": "766746487",
+      "дата": "2026-11-30",
+      "заголовок": "chore(merge): the ring rule over signed exact integers joins the batch",
+      "ветка": null,
+      "приехало": 3,
+      "записи": [
+        {
+          "текст": "refactor(checker): shared helpers bring checker.c under its ceiling",
+          "коммит": "5fe676c22"
+        },
+        {
+          "текст": "feat(proof): the ring rule proves laws over the signed exact integer",
+          "коммит": "4723e33da"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 148646,
+        "programm": 1702,
+        "totalnyh": 19559,
+        "obychnyh": 3944,
+        "teorem": 423,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 133640,
+          "стало": 148646
+        },
+        "programm": {
+          "было": 1152,
+          "стало": 1702
+        },
+        "totalnyh": {
+          "было": 16154,
+          "стало": 19559
+        },
+        "obychnyh": {
+          "было": 3453,
+          "стало": 3944
+        },
+        "teorem": {
+          "было": 404,
+          "стало": 423
+        },
+        "proverok": {
+          "было": 3,
+          "стало": 0
+        }
+      }
+    },
     {
       "коммит": "55b5df366",
       "дата": "2026-11-02",
@@ -41623,120 +41783,194 @@
   ],
   "прямые": [
     {
-      "дата": "2026-11-25",
+      "дата": "2026-12-01",
       "записи": [
         {
-          "текст": "docs(codes): the code of 0.8.0 becomes stable",
-          "коммит": "a7719b8bd"
+          "текст": "fix(messages): the deprecation count matches its catalog line",
+          "коммит": "2dc8c36ce"
         },
         {
-          "текст": "chore(release): sha256 of the 0.8.0 archive",
-          "коммит": "04cf8d1f1"
-        },
-        {
-          "текст": "chore(release): version 0.8.0 and its release notes",
-          "коммит": "5e1cc1768"
-        },
-        {
-          "текст": "fix(playground): the playground passes --explain to the checker",
-          "коммит": "95e267ba2"
+          "текст": "chore(seed): the seed carries the exact-numbers batch",
+          "коммит": "5e5d01b74"
         }
       ],
-      "скрыто": 2
+      "скрыто": 8
     },
     {
-      "дата": "2026-11-24",
+      "дата": "2026-11-30",
       "записи": [
         {
-          "текст": "fix(guards): the single refusal forgery forgets the whole list",
-          "коммит": "cd5f07e73"
+          "текст": "chore(release): sha256 of the 0.9.0 archive",
+          "коммит": "19a3987c4"
         },
         {
-          "текст": "fix(guards): forgeries, refusals and codes follow the cycle rule",
-          "коммит": "3fb236b79"
+          "текст": "chore(release): version 0.9.0 and its release notes",
+          "коммит": "0dd34a31a"
         },
         {
-          "текст": "test(probes): two probe sets ask the detailed proof report",
-          "коммит": "a5c0368b0"
+          "текст": "fix(run): flang run prints the value of an exact signed integer",
+          "коммит": "618320400"
         },
         {
-          "текст": "fix(russian): plans over the Russian modules are called with consent",
-          "коммит": "677f4cfd7"
-        },
-        {
-          "текст": "fix(guards): three guards read the answers of the rebuilt binary",
-          "коммит": "35275bc34"
-        },
-        {
-          "текст": "fix(packaging): install probes read the short proof report",
-          "коммит": "374986bd4"
-        },
-        {
-          "текст": "chore(numbers): the count marks follow print batch 15",
-          "коммит": "6eebf26d7"
-        },
-        {
-          "текст": "refactor(stdlib): two claims that closed a call cycle are dropped",
-          "коммит": "8366aba60"
-        },
-        {
-          "текст": "test(probes): the expectations follow the rebuilt binary",
-          "коммит": "16db86179"
-        },
-        {
-          "текст": "test(measure): the probes hold the answers of the rebuilt binary",
-          "коммит": "15bbf3e5f"
-        },
-        {
-          "текст": "chore(seed): the seed carries print batch 15",
-          "коммит": "bda313d0f"
-        },
-        {
-          "текст": "refactor(lsp): the server node readers leave their call cycles",
-          "коммит": "c8d153dc8"
-        },
-        {
-          "текст": "refactor(monad-expand): drop claims that call around their own cycle",
-          "коммит": "025946ea4"
-        },
-        {
-          "текст": "refactor(setoid-oracle): the scalar true claim compares the scalar",
-          "коммит": "ccfb38d48"
-        },
-        {
-          "текст": "refactor(functor-oracle): the scalar true claim compares the scalar",
-          "коммит": "05a049b79"
-        },
-        {
-          "текст": "refactor(interpret): the variant and record claims are stated once",
-          "коммит": "d5241e5b5"
-        },
-        {
-          "текст": "refactor(factcheck): the literal claim is stated once, by the reader",
-          "коммит": "e40f4dfab"
-        },
-        {
-          "текст": "refactor(emit-java): the label lookup claim reads the labels directly",
-          "коммит": "913a9454f"
-        },
-        {
-          "текст": "refactor(emit-elixir): node reader claims leave their call cycle",
-          "коммит": "9d5a70f08"
-        },
-        {
-          "текст": "refactor(builtins): scalar equality claims leave their call cycle",
-          "коммит": "73fb7fbdc"
-        },
-        {
-          "текст": "feat(playground): own text forms come from the meaning of the new parses",
-          "коммит": "47fb27e23"
+          "текст": "feat(playground): every setup has a ladder of examples, simple to hard",
+          "коммит": "13fa5f4de"
         }
       ],
-      "скрыто": 14
+      "скрыто": 13
+    },
+    {
+      "дата": "2026-11-29",
+      "записи": [
+        {
+          "текст": "fix(tree): the checks CI runs follow the builtin error",
+          "коммит": "ec78f2df7"
+        },
+        {
+          "текст": "refactor(russian): two merged places keep within the lint limits",
+          "коммит": "854cdf4a8"
+        },
+        {
+          "текст": "chore(numbers): the marks, names and ceilings follow the rebase",
+          "коммит": "aad44a2c5"
+        },
+        {
+          "текст": "fix(tree): the code that came to dev with the batch checks its builtins",
+          "коммит": "1669494d9"
+        },
+        {
+          "текст": "chore(numbers): the records and ledgers follow print batch 17",
+          "коммит": "8a3d6092b"
+        },
+        {
+          "текст": "chore(checker): the ceiling follows the refactored checker, 14 362",
+          "коммит": "e1407e358"
+        },
+        {
+          "текст": "refactor(checker): shared helpers remove 123 lines of the C checker",
+          "коммит": "2089bb2e2"
+        },
+        {
+          "текст": "docs(adr): the owner decides seven proposals and the totality path",
+          "коммит": "a0fe23dc4"
+        },
+        {
+          "текст": "test(argue): the article probe counts fourteen pieces in with-sources",
+          "коммит": "6888df2de"
+        },
+        {
+          "текст": "test(llm-card): the proofs grammar probe states a proposition checked",
+          "коммит": "9768f5729"
+        },
+        {
+          "текст": "fix(checker): both checkers read expansion blocks and generic claims",
+          "коммит": "afe20515e"
+        }
+      ],
+      "скрыто": 25
+    },
+    {
+      "дата": "2026-11-28",
+      "записи": [
+        {
+          "текст": "chore(seed): the seed carries print batch 17",
+          "коммит": "4f8cac798"
+        },
+        {
+          "текст": "fix(tree): total functions check the condition of each builtin call",
+          "коммит": "bbc169081"
+        },
+        {
+          "текст": "fix(types)!: a builtin that may fail in a total function is an error",
+          "коммит": "c9fe0602d"
+        },
+        {
+          "текст": "chore(checker): the trusted checker ceiling grows by the term reader",
+          "коммит": "89cbd10fb"
+        },
+        {
+          "текст": "docs(site): a reference card lets a model write flang",
+          "коммит": "7074cdb79"
+        },
+        {
+          "текст": "feat(playground): own text says why a sentence states nothing",
+          "коммит": "e9a7fc20e"
+        },
+        {
+          "текст": "fix(argue): the meaning reader takes the sentences the page counts",
+          "коммит": "357447e0f"
+        },
+        {
+          "текст": "feat(russian): own text skips bibliography and reads stressed words",
+          "коммит": "8e28fc4bf"
+        },
+        {
+          "текст": "feat(russian): the grammar reads imperatives and colons",
+          "коммит": "ddadab780"
+        },
+        {
+          "текст": "chore(tables): four typing holes are closed, links and tasks follow",
+          "коммит": "0a5268634"
+        },
+        {
+          "текст": "test(checker): the new probes pass the bracket and file name guards",
+          "коммит": "bc5b747a9"
+        },
+        {
+          "текст": "fix(lean): the second checker enters field values and lists",
+          "коммит": "48c1eac47"
+        },
+        {
+          "текст": "fix(checker): a field value is a term, a leaf row is parsed whole",
+          "коммит": "99c2eb492"
+        },
+        {
+          "текст": "fix(lean): the second checker reads terms as trees, refuses forgeries",
+          "коммит": "d5508aefe"
+        },
+        {
+          "текст": "fix(checker): the C checker refuses six classes of forged records",
+          "коммит": "28753f647"
+        },
+        {
+          "текст": "feat(lean): the model reads 564 of 603 blocks of the corpus",
+          "коммит": "e63416df9"
+        },
+        {
+          "текст": "docs(parity): the Lean comparison carries the numbers of 0.8.0",
+          "коммит": "e55e1906e"
+        }
+      ],
+      "скрыто": 18
+    },
+    {
+      "дата": "2026-11-27",
+      "записи": [
+        {
+          "текст": "chore(seed): the seed carries the lexer speed fix of print batch 16",
+          "коммит": "583687c60"
+        },
+        {
+          "текст": "perf(lexer): the language of a file asks the surface table once per word",
+          "коммит": "d95f47083"
+        },
+        {
+          "текст": "test(probes): the signed integer probes are judged by the printed binary",
+          "коммит": "a22ee5e75"
+        },
+        {
+          "текст": "chore(seed): the seed carries print batch 16",
+          "коммит": "b1f4eea92"
+        }
+      ],
+      "скрыто": 8
     },
     {
       "дата": "2026-11-22",
       "записи": [
+        {
+          "текст": "fix(lean): the model reads an empty list in brackets as the empty list",
+          "коммит": "aeff9f317"
+        },
         {
           "текст": "fix(checker): the doubling forgery names its own source file",
           "коммит": "473e40aa3"
@@ -41961,6 +42195,234 @@
       "скрыто": 46
     },
     {
+      "дата": "2026-11-26",
+      "записи": [
+        {
+          "текст": "chore(checker): the trusted checker ceiling grows by the v2 reader",
+          "коммит": "6ca0872f9"
+        },
+        {
+          "текст": "chore(tree): guards, ledgers and counts follow the one-language change",
+          "коммит": "32ea29818"
+        },
+        {
+          "текст": "feat(record): proof record version 2 in keys and signs, read by checker",
+          "коммит": "7f3811927"
+        },
+        {
+          "текст": "feat(lexer)!: a file is written in one language and may name it",
+          "коммит": "eb252f56e"
+        },
+        {
+          "текст": "refactor(tree): keywords of another language used as names get quotes",
+          "коммит": "3c9a57133"
+        },
+        {
+          "текст": "fix(codes)!: six transliterated codes get English names",
+          "коммит": "a230309d7"
+        },
+        {
+          "текст": "test(probes): signed integer programs judged by the compiler sources",
+          "коммит": "f8e288b96"
+        },
+        {
+          "текст": "feat(emit): every target runtime computes the exact signed integer",
+          "коммит": "de1914437"
+        },
+        {
+          "текст": "feat(self): a signed integer without a ceiling divides rounding down",
+          "коммит": "b3933f3d5"
+        },
+        {
+          "текст": "fix(tables): the rule table counts 127 rules from decisions",
+          "коммит": "7459f85c2"
+        },
+        {
+          "текст": "feat(kernel): a counter measure n - i descends by a derived rule, Mer2",
+          "коммит": "776589f3d"
+        },
+        {
+          "текст": "feat(playground): bool in C translates, the DSL examples get a tile",
+          "коммит": "2647dcb3b"
+        },
+        {
+          "текст": "feat(playground): the playground translates Python into flang",
+          "коммит": "41eb0d329"
+        }
+      ],
+      "скрыто": 10
+    },
+    {
+      "дата": "2026-11-21",
+      "записи": [
+        {
+          "текст": "refactor(emit-c): a list is not a record becomes a free statement",
+          "коммит": "b53db6439"
+        },
+        {
+          "текст": "fix(totality): every postcondition call joins the termination graph",
+          "коммит": "2739cc165"
+        },
+        {
+          "текст": "fix(kernel): an imported measure taken on trust is counted",
+          "коммит": "8c5402cbd"
+        },
+        {
+          "текст": "perf(emit-c): the traced literal print is rechecked with one print",
+          "коммит": "04b7d626f"
+        },
+        {
+          "текст": "perf(emit-c): a list literal joins its element lines in pieces",
+          "коммит": "97ced1111"
+        },
+        {
+          "текст": "perf(emit-c): the key table lookup stops at the first match",
+          "коммит": "aa2070cc0"
+        },
+        {
+          "текст": "fix(translation): function witnesses match the declared function type",
+          "коммит": "228e4a6be"
+        },
+        {
+          "текст": "fix(translation): reference reads the step mark from the linked tree",
+          "коммит": "998f957b4"
+        },
+        {
+          "текст": "feat(translation): unfold type aliases in translation validation",
+          "коммит": "bd35313e0"
+        },
+        {
+          "текст": "fix(translation): function witnesses include functions named in examples",
+          "коммит": "da1f595e7"
+        },
+        {
+          "текст": "fix(translation): reference guards constant steps, typed fn witnesses",
+          "коммит": "f614d7772"
+        },
+        {
+          "текст": "feat(lean): the model reads a claim closed by the known prefix rule",
+          "коммит": "1d52baf1a"
+        }
+      ],
+      "скрыто": 28
+    },
+    {
+      "дата": "2026-11-25",
+      "записи": [
+        {
+          "текст": "chore(release): the tap and the pages follow 0.8.0",
+          "коммит": "c0cd28345"
+        },
+        {
+          "текст": "docs(codes): the code of 0.8.0 becomes stable",
+          "коммит": "a7719b8bd"
+        },
+        {
+          "текст": "chore(release): sha256 of the 0.8.0 archive",
+          "коммит": "04cf8d1f1"
+        },
+        {
+          "текст": "chore(release): version 0.8.0 and its release notes",
+          "коммит": "5e1cc1768"
+        },
+        {
+          "текст": "fix(playground): the playground passes --explain to the checker",
+          "коммит": "95e267ba2"
+        }
+      ],
+      "скрыто": 2
+    },
+    {
+      "дата": "2026-11-24",
+      "записи": [
+        {
+          "текст": "fix(guards): the single refusal forgery forgets the whole list",
+          "коммит": "cd5f07e73"
+        },
+        {
+          "текст": "fix(guards): forgeries, refusals and codes follow the cycle rule",
+          "коммит": "3fb236b79"
+        },
+        {
+          "текст": "test(probes): two probe sets ask the detailed proof report",
+          "коммит": "a5c0368b0"
+        },
+        {
+          "текст": "fix(russian): plans over the Russian modules are called with consent",
+          "коммит": "677f4cfd7"
+        },
+        {
+          "текст": "fix(guards): three guards read the answers of the rebuilt binary",
+          "коммит": "35275bc34"
+        },
+        {
+          "текст": "fix(packaging): install probes read the short proof report",
+          "коммит": "374986bd4"
+        },
+        {
+          "текст": "chore(numbers): the count marks follow print batch 15",
+          "коммит": "6eebf26d7"
+        },
+        {
+          "текст": "refactor(stdlib): two claims that closed a call cycle are dropped",
+          "коммит": "8366aba60"
+        },
+        {
+          "текст": "test(probes): the expectations follow the rebuilt binary",
+          "коммит": "16db86179"
+        },
+        {
+          "текст": "test(measure): the probes hold the answers of the rebuilt binary",
+          "коммит": "15bbf3e5f"
+        },
+        {
+          "текст": "chore(seed): the seed carries print batch 15",
+          "коммит": "bda313d0f"
+        },
+        {
+          "текст": "refactor(lsp): the server node readers leave their call cycles",
+          "коммит": "c8d153dc8"
+        },
+        {
+          "текст": "refactor(monad-expand): drop claims that call around their own cycle",
+          "коммит": "025946ea4"
+        },
+        {
+          "текст": "refactor(setoid-oracle): the scalar true claim compares the scalar",
+          "коммит": "ccfb38d48"
+        },
+        {
+          "текст": "refactor(functor-oracle): the scalar true claim compares the scalar",
+          "коммит": "05a049b79"
+        },
+        {
+          "текст": "refactor(interpret): the variant and record claims are stated once",
+          "коммит": "d5241e5b5"
+        },
+        {
+          "текст": "refactor(factcheck): the literal claim is stated once, by the reader",
+          "коммит": "e40f4dfab"
+        },
+        {
+          "текст": "refactor(emit-java): the label lookup claim reads the labels directly",
+          "коммит": "913a9454f"
+        },
+        {
+          "текст": "refactor(emit-elixir): node reader claims leave their call cycle",
+          "коммит": "9d5a70f08"
+        },
+        {
+          "текст": "refactor(builtins): scalar equality claims leave their call cycle",
+          "коммит": "73fb7fbdc"
+        },
+        {
+          "текст": "feat(playground): own text forms come from the meaning of the new parses",
+          "коммит": "47fb27e23"
+        }
+      ],
+      "скрыто": 14
+    },
+    {
       "дата": "2026-11-23",
       "записи": [
         {
@@ -42144,60 +42606,6 @@
         {
           "текст": "docs(adr): the checker code ceiling rises with two refuted forgeries",
           "коммит": "5db7e7847"
-        }
-      ],
-      "скрыто": 27
-    },
-    {
-      "дата": "2026-11-21",
-      "записи": [
-        {
-          "текст": "refactor(emit-c): a list is not a record becomes a free statement",
-          "коммит": "b53db6439"
-        },
-        {
-          "текст": "fix(totality): every postcondition call joins the termination graph",
-          "коммит": "2739cc165"
-        },
-        {
-          "текст": "fix(kernel): an imported measure taken on trust is counted",
-          "коммит": "8c5402cbd"
-        },
-        {
-          "текст": "perf(emit-c): the traced literal print is rechecked with one print",
-          "коммит": "04b7d626f"
-        },
-        {
-          "текст": "perf(emit-c): a list literal joins its element lines in pieces",
-          "коммит": "97ced1111"
-        },
-        {
-          "текст": "perf(emit-c): the key table lookup stops at the first match",
-          "коммит": "aa2070cc0"
-        },
-        {
-          "текст": "fix(translation): function witnesses match the declared function type",
-          "коммит": "228e4a6be"
-        },
-        {
-          "текст": "fix(translation): reference reads the step mark from the linked tree",
-          "коммит": "998f957b4"
-        },
-        {
-          "текст": "feat(translation): unfold type aliases in translation validation",
-          "коммит": "bd35313e0"
-        },
-        {
-          "текст": "fix(translation): function witnesses include functions named in examples",
-          "коммит": "da1f595e7"
-        },
-        {
-          "текст": "fix(translation): reference guards constant steps, typed fn witnesses",
-          "коммит": "f614d7772"
-        },
-        {
-          "текст": "feat(lean): the model reads a claim closed by the known prefix rule",
-          "коммит": "1d52baf1a"
         }
       ],
       "скрыто": 27

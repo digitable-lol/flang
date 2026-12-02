@@ -6,6 +6,69 @@ An entry has four lists: **Soundness fixes**, **Breaking changes**, **Improvemen
 
 The entries below are about the language, not about the work on it. What has landed on the trunk since the last release is shown by the [merge journal](../changelog.html) (in Russian); every commit subject is in the [commit journal](../journal.html).
 
+## 0.9.0 — 30 November 2026
+
+**A total function can no longer fail on a builtin, a signed integer without a ceiling, the kernel proves counters terminate by itself.**
+
+### Soundness fixes
+
+- [proof checking] The independent check in C refuses six more kinds of forged proof records
+- [proof checking] The second independent check reads formulas as trees and no longer accepts forgeries it used to pass
+- [proof checking] Both checks read field values of records and lists in a proof record
+- [Lean] The Lean model reads 564 of 603 example blocks (was 511); three forged blocks are now refuted
+
+### Breaking changes
+
+- A builtin that can fail at run time inside a total function is now the error FLANG_NOT_TOTAL with code 1. In 0.8.0 it was a warning
+- This covers dividing a word by zero, the head of an empty list, `element` outside a list, `substring` past the end and others
+- Example: the body `substring word from 1 to 1` of `total function «First letter»` with `word: string` no longer passes `flang check`
+- Way 1, check before the call: `if (length word) is greater than 0 then substring word from 1 to 1 else ""`
+- Way 2, a condition on the arguments: `requires «word is not empty» (length word) is greater than 0`. A call with an empty word gives FLANG_PRECONDITION
+- Way 3, the error as a value: a type with variants `«Letter» contains letter: string` and `«Empty word»`, and the branch `else variant «Empty word»`
+- Way 4, drop the mark: `function «First letter»` instead of `total function «First letter»`. Termination of such a function is not checked
+- A file is written in one language: only its keywords count. In a Russian file `н plus н` gives FLANG_FILE_LANGUAGE with a hint how to write it
+- The line `// surface: en` (or ru, eo, zh) before the first line of the program names the language; without it the majority of keywords wins
+- A word of another language is now a name: in a Russian file a parameter may be called `result`
+- Six codes made of Russian words got English names, the old names are gone
+- FLANG_PECHAT_OTKAZ → FLANG_PRINT_REFUSED, FLANG_PECHAT_BEDY → FLANG_PRINT_DIAGNOSTICS, FLANG_ZAKAZ → FLANG_EMPTY_ORDER
+- FLANG_FACTCHECK_НЕТ_ОТВЕТА → FLANG_FACTCHECK_NO_ANSWER, the environment variable FLANG_VITKI → FLANG_TICKS
+- FLANG_KESH_PRIGOVOROV → FLANG_VERDICT_CACHE; this code was already withdrawn and is not printed
+- Scripts that look for the old codes in the output or set FLANG_VITKI need the new names
+
+### Improvements
+
+- [types] A new type `exact signed integer`: an integer with no upper or lower bound, like `int` in Python
+- [types] A value is written `exact signed integer -7`, a big one as a string of digits: `exact signed integer "-1180591620717411303424"`
+- [types] Division and remainder round down: `-7` divided by `2` is `-4`, `7` modulo `-2` is `-1`; a zero divisor gives FLANG_PROPERTY
+- [types] The type does not mix with `number` or the words `u8`…`u64` without an explicit conversion, and has no bitwise operations
+- [code generation] Every target (C, C++, Go, Rust, Java, C#, Python, Elixir, JavaScript) computes this type exactly
+- [termination] The kernel derives by itself that the measure `limit minus place` of a counter growing to a bound decreases; no `--trust` needed
+- [termination] Example: `decreases limit minus place`, the branch `if place is at least limit then total`
+- [termination] and the call `«Sum from to» of (place plus 1) and limit and (total plus place)` in the other branch
+- [types] Under the condition `place is less than limit` the value `place plus 1` has the type `nat` again
+- [proofs] `flang check --proof --record file --record-version 2` writes a proof record with keys shared by all languages of the source
+- [playground] Python to flang translation: the «Python → flang» tab, the kernel checks every translated function
+- [playground] The C translation reads `bool` and `_Bool` and skips `stdbool.h`, `stdint.h`, `limits.h`, `stddef.h` silently
+- [playground] A vim mode in the editor, off by default; commands `:check`, `:proof`, `:run`, `:emit`, `:test`
+- [playground] «Your own text»: eight example texts; a sentence that states nothing is shown with the reason
+- [playground] The «Your own language (DSL)» tile with discount rules, a calculator and an order state machine
+- [playground] Each of the 10 setups has a ladder of 5–10 examples from simple to hard, 60 in all; each step adds one idea
+- [site] A reference card a language model can use to write flang programs
+- [tools] A clone of the repository has a formatter, `flang/format`: it drops extra «guillemets» around local names and wraps lines at 120
+
+### Known issues
+
+- The proof kernel does not know the type `exact signed integer`: claims about it stay declared, not proved
+- The divisor `(exact signed integer -2)` in a total function counts as a possible zero and gives FLANG_NOT_TOTAL; a literal divisor `2` passes
+- The kernel derives a counter's measure only when the call is the whole branch; `place plus («Sum» of …)` stays without a termination proof
+- A counter's measure is derived only over `nat`: over `number`, past 2^53 adding one does not change the value
+- Without `--proof`, the termination line of `flang check` counts a function whose measure was not derived as terminating; the exact count is in `--proof`
+- The text of FLANG_NOT_TOTAL is printed in Russian even with English messages
+- The Python translation keeps integers as `number` (double precision), not as `exact signed integer`
+- The Lean model must check at least 26 blocks by a theorem instead of 29: it has no model of the termination check yet
+- The full count of what you have to trust from source to binary is not run by CI; the count grew and is over its recorded limits
+- For example, the decision kernel grew by 0.7 %, the run-time code in C by 3.6 %; the C compiler is not measured
+
 ## 0.8.0 — 25 November 2026
 
 **A short `flang check` report, an honest count of unproved termination, C without libc and Russian text analysis in the playground.**

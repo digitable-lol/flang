@@ -12,7 +12,7 @@
 
 Под вливанием перечислены заголовки его коммитов — но не все. Правка, от которой язык снаружи не меняется (план, спецификация, проверка, скрипт), сосчитана и не названа: правило то же самое, что у журнала коммитов, и взято из него же, а не написано заново. Числа рядом с вливанием считаются по ВСЕМУ дереву и никакой правки не теряют.
 
-Правило видимости не знает корней: `flang/foreign` (путей 56), `flang/experimental` (путей 32), `flang/translation` (путей 26), `flang/services` (путей 3), `flang/sugar` (путей 3), `.flangrc` (путей 1), `"docs` (путей 1), `flang/messages` (путей 1), `flangtutor` (путей 1), `install.sh` (путей 1). Коммит, у которого все пути таковы, здесь спрятан. Это каталоги проекта, увезённого из репозитория: в истории они есть, в дереве их нет.
+Правило видимости не знает корней: `flang/foreign` (путей 63), `flang/experimental` (путей 32), `flang/translation` (путей 26), `flang/format` (путей 9), `flang/services` (путей 3), `flang/sugar` (путей 3), `.flangrc` (путей 1), `"docs` (путей 1), `flang/messages` (путей 1), `flangtutor` (путей 1), `install.sh` (путей 1). Коммит, у которого все пути таковы, здесь спрятан. Это каталоги проекта, увезённого из репозитория: в истории они есть, в дереве их нет.
 
 ## Чем считано
 
@@ -33,64 +33,133 @@
 
 ## Где дерево сейчас
 
-Дерево на коммите `f5d0e8b34` от 25 ноября 2026. Шагов ствола 5142, из них вливаний 1220; коммитов в истории 10390.
+Дерево на коммите `18ce8cf00` от 1 декабря 2026. Шагов ствола 5281, из них вливаний 1223; коммитов в истории 10545.
 
 | Число | Сейчас | За последнее вливание | За десять последних |
 |---|---:|---:|---:|
 | Компилятор на JavaScript | 0 | 0 | 0 |
-| Эталон компилятора на flang | 146484 | 0 | +12853 |
-| Программ на flang | 1487 | +2 | +863 |
-| Объявлений `тотальная функция` | 19032 | +67 | +7088 |
-| Объявлений `функция` | 3868 | 0 | +1371 |
-| Объявлений `теорема` | 419 | 0 | +131 |
+| Эталон компилятора на flang | 149198 | +306 | +24851 |
+| Программ на flang | 1709 | +7 | +684 |
+| Объявлений `тотальная функция` | 19604 | +31 | +4432 |
+| Объявлений `функция` | 3953 | +9 | +678 |
+| Объявлений `теорема` | 423 | 0 | +38 |
 | Файлов проверок | 0 | 0 | −3 |
-| Заметок базы знаний | 0 | 0 | −720 |
+| Заметок базы знаний | 0 | 0 | 0 |
 
 «За десять последних» считается от дерева на десятом снизу вливании этого списка до сегодняшнего — то есть ровно то, что видно ниже в первых десяти записях.
 
-## 25 ноября 2026
+## 1 декабря 2026
+
+**chore(merge): the exact and floating number words join the batch**
+
+`6d9d8c407` · коммитов 7
+
+Сдвинулось: эталон компилятора на flang 148892 → 149198 (+306); программ на flang 1702 → 1709 (+7); объявлений `тотальная функция` 19573 → 19604 (+31); объявлений `функция` 3944 → 3953 (+9).
+
+- chore(tree): counts, ledgers and line marks follow the number words (`e6dc12f77`)
+- fix(types): a sum of integers divided by an integer also warns (`9ecd0010f`)
+- feat(numbers): exact and floating number words exist and warn (`e0a571559`)
+
+Ещё 3 правки языка снаружи не меняют.
 
 Приехало прямо в ствол, мимо ветки:
 
-- docs(codes): the code of 0.8.0 becomes stable (`a7719b8bd`)
-- chore(release): sha256 of the 0.8.0 archive (`04cf8d1f1`)
-- chore(release): version 0.8.0 and its release notes (`5e1cc1768`)
-- fix(playground): the playground passes --explain to the checker (`95e267ba2`)
+- fix(messages): the deprecation count matches its catalog line (`2dc8c36ce`)
+- chore(seed): the seed carries the exact-numbers batch (`5e5d01b74`)
 
-Ещё 2 правки языка снаружи не меняют.
+Ещё 8 правок языка снаружи не меняют.
 
-## 24 ноября 2026
+## 30 ноября 2026
+
+**chore(merge): the small exact integer fast path joins the batch**
+
+`e037a11cf` · коммитов 9
+
+Сдвинулось: эталон компилятора на flang 148646 → 148892 (+246); объявлений `тотальная функция` 19559 → 19573 (+14).
+
+- fix(run): flang run prints a small exact signed integer (`b2d92be3f`)
+- perf(runtime-c): arithmetic on two small signed integers goes direct (`a47f1ebf1`)
+- perf(interpret): small exact signed integers skip the digit path (`36be1d4f0`)
+- perf(runtime-c): small exact signed integers skip the digit path (`1336414d4`)
+
+Ещё 4 правки языка снаружи не меняют.
+
+**chore(merge): the ring rule over signed exact integers joins the batch**
+
+`766746487` · коммитов 3
+
+Сдвинулось: эталон компилятора на flang 133640 → 148646 (+15006); программ на flang 1152 → 1702 (+550); объявлений `тотальная функция` 16154 → 19559 (+3405); объявлений `функция` 3453 → 3944 (+491); объявлений `теорема` 404 → 423 (+19); файлов проверок 3 → 0 (−3).
+
+- refactor(checker): shared helpers bring checker.c under its ceiling (`5fe676c22`)
+- feat(proof): the ring rule proves laws over the signed exact integer (`4723e33da`)
 
 Приехало прямо в ствол, мимо ветки:
 
-- fix(guards): the single refusal forgery forgets the whole list (`cd5f07e73`)
-- fix(guards): forgeries, refusals and codes follow the cycle rule (`3fb236b79`)
-- test(probes): two probe sets ask the detailed proof report (`a5c0368b0`)
-- fix(russian): plans over the Russian modules are called with consent (`677f4cfd7`)
-- fix(guards): three guards read the answers of the rebuilt binary (`35275bc34`)
-- fix(packaging): install probes read the short proof report (`374986bd4`)
-- chore(numbers): the count marks follow print batch 15 (`6eebf26d7`)
-- refactor(stdlib): two claims that closed a call cycle are dropped (`8366aba60`)
-- test(probes): the expectations follow the rebuilt binary (`16db86179`)
-- test(measure): the probes hold the answers of the rebuilt binary (`15bbf3e5f`)
-- chore(seed): the seed carries print batch 15 (`bda313d0f`)
-- refactor(lsp): the server node readers leave their call cycles (`c8d153dc8`)
-- refactor(monad-expand): drop claims that call around their own cycle (`025946ea4`)
-- refactor(setoid-oracle): the scalar true claim compares the scalar (`ccfb38d48`)
-- refactor(functor-oracle): the scalar true claim compares the scalar (`05a049b79`)
-- refactor(interpret): the variant and record claims are stated once (`d5241e5b5`)
-- refactor(factcheck): the literal claim is stated once, by the reader (`e40f4dfab`)
-- refactor(emit-java): the label lookup claim reads the labels directly (`913a9454f`)
-- refactor(emit-elixir): node reader claims leave their call cycle (`9d5a70f08`)
-- refactor(builtins): scalar equality claims leave their call cycle (`73fb7fbdc`)
-- feat(playground): own text forms come from the meaning of the new parses (`47fb27e23`)
+- chore(release): sha256 of the 0.9.0 archive (`19a3987c4`)
+- chore(release): version 0.9.0 and its release notes (`0dd34a31a`)
+- fix(run): flang run prints the value of an exact signed integer (`618320400`)
+- feat(playground): every setup has a ladder of examples, simple to hard (`13fa5f4de`)
 
-Ещё 14 правок языка снаружи не меняют.
+Ещё 13 правок языка снаружи не меняют.
+
+## 29 ноября 2026
+
+Приехало прямо в ствол, мимо ветки:
+
+- fix(tree): the checks CI runs follow the builtin error (`ec78f2df7`)
+- refactor(russian): two merged places keep within the lint limits (`854cdf4a8`)
+- chore(numbers): the marks, names and ceilings follow the rebase (`aad44a2c5`)
+- fix(tree): the code that came to dev with the batch checks its builtins (`1669494d9`)
+- chore(numbers): the records and ledgers follow print batch 17 (`8a3d6092b`)
+- chore(checker): the ceiling follows the refactored checker, 14 362 (`e1407e358`)
+- refactor(checker): shared helpers remove 123 lines of the C checker (`2089bb2e2`)
+- docs(adr): the owner decides seven proposals and the totality path (`a0fe23dc4`)
+- test(argue): the article probe counts fourteen pieces in with-sources (`6888df2de`)
+- test(llm-card): the proofs grammar probe states a proposition checked (`9768f5729`)
+- fix(checker): both checkers read expansion blocks and generic claims (`afe20515e`)
+
+Ещё 25 правок языка снаружи не меняют.
+
+## 28 ноября 2026
+
+Приехало прямо в ствол, мимо ветки:
+
+- chore(seed): the seed carries print batch 17 (`4f8cac798`)
+- fix(tree): total functions check the condition of each builtin call (`bbc169081`)
+- fix(types)!: a builtin that may fail in a total function is an error (`c9fe0602d`)
+- chore(checker): the trusted checker ceiling grows by the term reader (`89cbd10fb`)
+- docs(site): a reference card lets a model write flang (`7074cdb79`)
+- feat(playground): own text says why a sentence states nothing (`e9a7fc20e`)
+- fix(argue): the meaning reader takes the sentences the page counts (`357447e0f`)
+- feat(russian): own text skips bibliography and reads stressed words (`8e28fc4bf`)
+- feat(russian): the grammar reads imperatives and colons (`ddadab780`)
+- chore(tables): four typing holes are closed, links and tasks follow (`0a5268634`)
+- test(checker): the new probes pass the bracket and file name guards (`bc5b747a9`)
+- fix(lean): the second checker enters field values and lists (`48c1eac47`)
+- fix(checker): a field value is a term, a leaf row is parsed whole (`99c2eb492`)
+- fix(lean): the second checker reads terms as trees, refuses forgeries (`d5508aefe`)
+- fix(checker): the C checker refuses six classes of forged records (`28753f647`)
+- feat(lean): the model reads 564 of 603 blocks of the corpus (`e63416df9`)
+- docs(parity): the Lean comparison carries the numbers of 0.8.0 (`e55e1906e`)
+
+Ещё 18 правок языка снаружи не меняют.
+
+## 27 ноября 2026
+
+Приехало прямо в ствол, мимо ветки:
+
+- chore(seed): the seed carries the lexer speed fix of print batch 16 (`583687c60`)
+- perf(lexer): the language of a file asks the surface table once per word (`d95f47083`)
+- test(probes): the signed integer probes are judged by the printed binary (`a22ee5e75`)
+- chore(seed): the seed carries print batch 16 (`b1f4eea92`)
+
+Ещё 8 правок языка снаружи не меняют.
 
 ## 22 ноября 2026
 
 Приехало прямо в ствол, мимо ветки:
 
+- fix(lean): the model reads an empty list in brackets as the empty list (`aeff9f317`)
 - fix(checker): the doubling forgery names its own source file (`473e40aa3`)
 - chore(numbers): the marks follow the new probes and the longer sources (`e9b4b2926`)
 - fix(lean): the rewrite move of the second checker takes both equalities (`47a90d934`)
@@ -148,6 +217,85 @@
 - fix(kernel): an existence is not decided by computing it (`8710a8153`)
 
 Ещё 46 правок языка снаружи не меняют.
+
+## 26 ноября 2026
+
+Приехало прямо в ствол, мимо ветки:
+
+- chore(checker): the trusted checker ceiling grows by the v2 reader (`6ca0872f9`)
+- chore(tree): guards, ledgers and counts follow the one-language change (`32ea29818`)
+- feat(record): proof record version 2 in keys and signs, read by checker (`7f3811927`)
+- feat(lexer)!: a file is written in one language and may name it (`eb252f56e`)
+- refactor(tree): keywords of another language used as names get quotes (`3c9a57133`)
+- fix(codes)!: six transliterated codes get English names (`a230309d7`)
+- test(probes): signed integer programs judged by the compiler sources (`f8e288b96`)
+- feat(emit): every target runtime computes the exact signed integer (`de1914437`)
+- feat(self): a signed integer without a ceiling divides rounding down (`b3933f3d5`)
+- fix(tables): the rule table counts 127 rules from decisions (`7459f85c2`)
+- feat(kernel): a counter measure n - i descends by a derived rule, Mer2 (`776589f3d`)
+- feat(playground): bool in C translates, the DSL examples get a tile (`2647dcb3b`)
+- feat(playground): the playground translates Python into flang (`41eb0d329`)
+
+Ещё 10 правок языка снаружи не меняют.
+
+## 21 ноября 2026
+
+Приехало прямо в ствол, мимо ветки:
+
+- refactor(emit-c): a list is not a record becomes a free statement (`b53db6439`)
+- fix(totality): every postcondition call joins the termination graph (`2739cc165`)
+- fix(kernel): an imported measure taken on trust is counted (`8c5402cbd`)
+- perf(emit-c): the traced literal print is rechecked with one print (`04b7d626f`)
+- perf(emit-c): a list literal joins its element lines in pieces (`97ced1111`)
+- perf(emit-c): the key table lookup stops at the first match (`aa2070cc0`)
+- fix(translation): function witnesses match the declared function type (`228e4a6be`)
+- fix(translation): reference reads the step mark from the linked tree (`998f957b4`)
+- feat(translation): unfold type aliases in translation validation (`bd35313e0`)
+- fix(translation): function witnesses include functions named in examples (`da1f595e7`)
+- fix(translation): reference guards constant steps, typed fn witnesses (`f614d7772`)
+- feat(lean): the model reads a claim closed by the known prefix rule (`1d52baf1a`)
+
+Ещё 28 правок языка снаружи не меняют.
+
+## 25 ноября 2026
+
+Приехало прямо в ствол, мимо ветки:
+
+- chore(release): the tap and the pages follow 0.8.0 (`c0cd28345`)
+- docs(codes): the code of 0.8.0 becomes stable (`a7719b8bd`)
+- chore(release): sha256 of the 0.8.0 archive (`04cf8d1f1`)
+- chore(release): version 0.8.0 and its release notes (`5e1cc1768`)
+- fix(playground): the playground passes --explain to the checker (`95e267ba2`)
+
+Ещё 2 правки языка снаружи не меняют.
+
+## 24 ноября 2026
+
+Приехало прямо в ствол, мимо ветки:
+
+- fix(guards): the single refusal forgery forgets the whole list (`cd5f07e73`)
+- fix(guards): forgeries, refusals and codes follow the cycle rule (`3fb236b79`)
+- test(probes): two probe sets ask the detailed proof report (`a5c0368b0`)
+- fix(russian): plans over the Russian modules are called with consent (`677f4cfd7`)
+- fix(guards): three guards read the answers of the rebuilt binary (`35275bc34`)
+- fix(packaging): install probes read the short proof report (`374986bd4`)
+- chore(numbers): the count marks follow print batch 15 (`6eebf26d7`)
+- refactor(stdlib): two claims that closed a call cycle are dropped (`8366aba60`)
+- test(probes): the expectations follow the rebuilt binary (`16db86179`)
+- test(measure): the probes hold the answers of the rebuilt binary (`15bbf3e5f`)
+- chore(seed): the seed carries print batch 15 (`bda313d0f`)
+- refactor(lsp): the server node readers leave their call cycles (`c8d153dc8`)
+- refactor(monad-expand): drop claims that call around their own cycle (`025946ea4`)
+- refactor(setoid-oracle): the scalar true claim compares the scalar (`ccfb38d48`)
+- refactor(functor-oracle): the scalar true claim compares the scalar (`05a049b79`)
+- refactor(interpret): the variant and record claims are stated once (`d5241e5b5`)
+- refactor(factcheck): the literal claim is stated once, by the reader (`e40f4dfab`)
+- refactor(emit-java): the label lookup claim reads the labels directly (`913a9454f`)
+- refactor(emit-elixir): node reader claims leave their call cycle (`9d5a70f08`)
+- refactor(builtins): scalar equality claims leave their call cycle (`73fb7fbdc`)
+- feat(playground): own text forms come from the meaning of the new parses (`47fb27e23`)
+
+Ещё 14 правок языка снаружи не меняют.
 
 ## 23 ноября 2026
 
@@ -215,25 +363,6 @@
 - feat(example): an example takes a closed expression as a value (`0f4a27464`)
 - docs(adr): a claim over a non-terminating callee is proved on condition (`d39c0b467`)
 - docs(adr): the checker code ceiling rises with two refuted forgeries (`5db7e7847`)
-
-Ещё 27 правок языка снаружи не меняют.
-
-## 21 ноября 2026
-
-Приехало прямо в ствол, мимо ветки:
-
-- refactor(emit-c): a list is not a record becomes a free statement (`b53db6439`)
-- fix(totality): every postcondition call joins the termination graph (`2739cc165`)
-- fix(kernel): an imported measure taken on trust is counted (`8c5402cbd`)
-- perf(emit-c): the traced literal print is rechecked with one print (`04b7d626f`)
-- perf(emit-c): a list literal joins its element lines in pieces (`97ced1111`)
-- perf(emit-c): the key table lookup stops at the first match (`aa2070cc0`)
-- fix(translation): function witnesses match the declared function type (`228e4a6be`)
-- fix(translation): reference reads the step mark from the linked tree (`998f957b4`)
-- feat(translation): unfold type aliases in translation validation (`bd35313e0`)
-- fix(translation): function witnesses include functions named in examples (`da1f595e7`)
-- fix(translation): reference guards constant steps, typed fn witnesses (`f614d7772`)
-- feat(lean): the model reads a claim closed by the known prefix rule (`1d52baf1a`)
 
 Ещё 27 правок языка снаружи не меняют.
 

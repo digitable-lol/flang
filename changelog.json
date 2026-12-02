@@ -2,17 +2,234 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.8.0",
-  "latest": "0.8.0",
+  "declared": "0.9.0",
+  "latest": "0.9.0",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
+    "flang/format",
     "flang/messages",
     "flang/services",
     "flang/sugar",
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.0",
+      "tag": "v0.9.0",
+      "date": "2026-12-02",
+      "human": "2 декабря 2026",
+      "commit": "8a93881",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.0 archive",
+          "commit": "19a3987"
+        },
+        {
+          "text": "chore(release): version 0.9.0 and its release notes",
+          "commit": "0dd34a3"
+        },
+        {
+          "text": "fix(run): flang run prints the value of an exact signed integer",
+          "commit": "6183204"
+        },
+        {
+          "text": "feat(playground): every setup has a ladder of examples, simple to hard",
+          "commit": "13fa5f4"
+        },
+        {
+          "text": "fix(tree): the checks CI runs follow the builtin error",
+          "commit": "ec78f2d"
+        },
+        {
+          "text": "refactor(russian): two merged places keep within the lint limits",
+          "commit": "854cdf4"
+        },
+        {
+          "text": "chore(numbers): the marks, names and ceilings follow the rebase",
+          "commit": "aad44a2"
+        },
+        {
+          "text": "fix(tree): the code that came to dev with the batch checks its builtins",
+          "commit": "1669494"
+        },
+        {
+          "text": "chore(numbers): the records and ledgers follow print batch 17",
+          "commit": "8a3d609"
+        },
+        {
+          "text": "chore(seed): the seed carries print batch 17",
+          "commit": "4f8cac7"
+        },
+        {
+          "text": "fix(tree): total functions check the condition of each builtin call",
+          "commit": "bbc1690"
+        },
+        {
+          "text": "fix(types)!: a builtin that may fail in a total function is an error",
+          "commit": "c9fe060"
+        },
+        {
+          "text": "chore(checker): the ceiling follows the refactored checker, 14 362",
+          "commit": "e1407e3"
+        },
+        {
+          "text": "refactor(checker): shared helpers remove 123 lines of the C checker",
+          "commit": "2089bb2"
+        },
+        {
+          "text": "docs(adr): the owner decides seven proposals and the totality path",
+          "commit": "a0fe23d"
+        },
+        {
+          "text": "test(argue): the article probe counts fourteen pieces in with-sources",
+          "commit": "6888df2"
+        },
+        {
+          "text": "test(llm-card): the proofs grammar probe states a proposition checked",
+          "commit": "9768f57"
+        },
+        {
+          "text": "chore(checker): the trusted checker ceiling grows by the term reader",
+          "commit": "89cbd10"
+        },
+        {
+          "text": "fix(checker): both checkers read expansion blocks and generic claims",
+          "commit": "afe2051"
+        },
+        {
+          "text": "docs(site): a reference card lets a model write flang",
+          "commit": "7074cdb"
+        },
+        {
+          "text": "feat(playground): own text says why a sentence states nothing",
+          "commit": "e9a7fc2"
+        },
+        {
+          "text": "fix(argue): the meaning reader takes the sentences the page counts",
+          "commit": "357447e"
+        },
+        {
+          "text": "feat(russian): own text skips bibliography and reads stressed words",
+          "commit": "8e28fc4"
+        },
+        {
+          "text": "feat(russian): the grammar reads imperatives and colons",
+          "commit": "ddadab7"
+        },
+        {
+          "text": "chore(tables): four typing holes are closed, links and tasks follow",
+          "commit": "0a52686"
+        },
+        {
+          "text": "test(checker): the new probes pass the bracket and file name guards",
+          "commit": "bc5b747"
+        },
+        {
+          "text": "fix(lean): the second checker enters field values and lists",
+          "commit": "48c1eac"
+        },
+        {
+          "text": "fix(checker): a field value is a term, a leaf row is parsed whole",
+          "commit": "99c2eb4"
+        },
+        {
+          "text": "fix(lean): the second checker reads terms as trees, refuses forgeries",
+          "commit": "d5508ae"
+        },
+        {
+          "text": "fix(checker): the C checker refuses six classes of forged records",
+          "commit": "28753f6"
+        },
+        {
+          "text": "feat(lean): the model reads 564 of 603 blocks of the corpus",
+          "commit": "e63416d"
+        },
+        {
+          "text": "docs(parity): the Lean comparison carries the numbers of 0.8.0",
+          "commit": "e55e190"
+        },
+        {
+          "text": "chore(seed): the seed carries the lexer speed fix of print batch 16",
+          "commit": "583687c"
+        },
+        {
+          "text": "perf(lexer): the language of a file asks the surface table once per word",
+          "commit": "d95f470"
+        },
+        {
+          "text": "test(probes): the signed integer probes are judged by the printed binary",
+          "commit": "a22ee5e"
+        },
+        {
+          "text": "chore(seed): the seed carries print batch 16",
+          "commit": "b1f4eea"
+        },
+        {
+          "text": "fix(lean): the model reads an empty list in brackets as the empty list",
+          "commit": "aeff9f3"
+        },
+        {
+          "text": "chore(checker): the trusted checker ceiling grows by the v2 reader",
+          "commit": "6ca0872"
+        },
+        {
+          "text": "chore(tree): guards, ledgers and counts follow the one-language change",
+          "commit": "32ea298"
+        },
+        {
+          "text": "feat(record): proof record version 2 in keys and signs, read by checker",
+          "commit": "7f38119"
+        },
+        {
+          "text": "feat(lexer)!: a file is written in one language and may name it",
+          "commit": "eb252f5"
+        },
+        {
+          "text": "refactor(tree): keywords of another language used as names get quotes",
+          "commit": "3c9a571"
+        },
+        {
+          "text": "fix(codes)!: six transliterated codes get English names",
+          "commit": "a230309"
+        },
+        {
+          "text": "test(probes): signed integer programs judged by the compiler sources",
+          "commit": "f8e288b"
+        },
+        {
+          "text": "feat(emit): every target runtime computes the exact signed integer",
+          "commit": "de19144"
+        },
+        {
+          "text": "feat(self): a signed integer without a ceiling divides rounding down",
+          "commit": "b3933f3"
+        },
+        {
+          "text": "fix(tables): the rule table counts 127 rules from decisions",
+          "commit": "7459f85"
+        },
+        {
+          "text": "feat(kernel): a counter measure n - i descends by a derived rule, Mer2",
+          "commit": "776589f"
+        },
+        {
+          "text": "feat(playground): bool in C translates, the DSL examples get a tile",
+          "commit": "2647dcb"
+        },
+        {
+          "text": "feat(playground): the playground translates Python into flang",
+          "commit": "41eb0d3"
+        },
+        {
+          "text": "chore(release): the tap and the pages follow 0.8.0",
+          "commit": "c0cd283"
+        }
+      ],
+      "hidden": 75
+    },
     {
       "version": "0.8.0",
       "tag": "v0.8.0",
@@ -16028,6 +16245,51 @@
     }
   ],
   "unreleased": {
-    "entries": []
+    "entries": [
+      {
+        "text": "fix(messages): the deprecation count matches its catalog line",
+        "commit": "2dc8c36"
+      },
+      {
+        "text": "chore(seed): the seed carries the exact-numbers batch",
+        "commit": "5e5d01b"
+      },
+      {
+        "text": "chore(tree): counts, ledgers and line marks follow the number words",
+        "commit": "e6dc12f"
+      },
+      {
+        "text": "fix(types): a sum of integers divided by an integer also warns",
+        "commit": "9ecd001"
+      },
+      {
+        "text": "fix(run): flang run prints a small exact signed integer",
+        "commit": "b2d92be"
+      },
+      {
+        "text": "refactor(checker): shared helpers bring checker.c under its ceiling",
+        "commit": "5fe676c"
+      },
+      {
+        "text": "feat(proof): the ring rule proves laws over the signed exact integer",
+        "commit": "4723e33"
+      },
+      {
+        "text": "feat(numbers): exact and floating number words exist and warn",
+        "commit": "e0a5715"
+      },
+      {
+        "text": "perf(runtime-c): arithmetic on two small signed integers goes direct",
+        "commit": "a47f1eb"
+      },
+      {
+        "text": "perf(interpret): small exact signed integers skip the digit path",
+        "commit": "36be1d4"
+      },
+      {
+        "text": "perf(runtime-c): small exact signed integers skip the digit path",
+        "commit": "1336414"
+      }
+    ]
   }
 }

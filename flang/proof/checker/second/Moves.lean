@@ -1094,7 +1094,8 @@ def «литералКонечный» (t : String) : Bool :=
 
 def «типБезНеЧисла» («тип» : String) : Bool :=
   ["целое", "integer", "entjero", "整数", "неотрицательное", "нат", "натуральное", "nat", "naturo", "自然数",
-   "сотых", "hundredths", "centonoj", "分", "тысячных", "thousandths", "milonoj"].contains («ужатьТ» «тип»)
+   "сотых", "hundredths", "centonoj", "分", "тысячных", "thousandths", "milonoj",
+   "точное целое", "точное целое со знаком", "точное дробное", "дробное"].contains («ужатьТ» «тип»)
 
 def «безНеЧисла» (o : «Обст») («сырой» : String) : Bool := Id.run do
   let x := «т» «сырой»

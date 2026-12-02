@@ -133,25 +133,30 @@ theorem «одинЛист-неотрицателен» (v : String → Int) (hv
   simp only [Bool.and_eq_true] at h
   exact «листья-неотрицательны» v hv f h.1.1 h.2
 
+/-- Носители сертификата: «точное целое», «неотрицательное» и «точное целое со знаком». -/
+def «режимЛинейный» (r : String) : Prop := r = "exact" ∨ r = "nat" ∨ r = "integer"
+
 /-- Толкование правила над исходником `s`: миры — значения имён; у монома (листа либо
     произведения листьев) в мире целое значение, у формулы — истинность. Посылки — законы
-    носителя и чтения текста. Законы чтения говорят только о носителях «точное целое» и
-    «неотрицательное» (режимы `exact` и `nat`) и только о сравнениях, которые сверщик
-    допустил к правилу: над «неотрицательное» — без выхода за 2⁵³ и без спора о знаке нуля,
-    над «точное целое» — с доказанным каждым вычитанием. -/
+    носителя и чтения текста. Законы чтения говорят только о носителях «точное целое»,
+    «неотрицательное» и «точное целое со знаком» (режимы `exact`, `nat`, `integer`) и только о
+    сравнениях, которые сверщик допустил к правилу: над «неотрицательное» — без выхода за 2⁵³
+    и без спора о знаке нуля, над «точное целое» — с доказанным каждым вычитанием. Дно листа
+    (моном не меньше нуля) — закон только носителей `exact` и `nat`: у целого со знаком его нет. -/
 structure «ТолкованиеЛинейной» (s : «Исх») where
   «Мир» : Type
   «моном» : «Мир» → String → Int
   «верно» : «Мир» → String → Prop
-  «моном-неотрицателен» : ∀ w m, 0 ≤ «моном» w m
-  «сравнение-верно» : ∀ w (k : «ЛК») t op l r f sub, k.«исх» = s → (k.«режим» = "exact" ∨ k.«режим» = "nat") →
+  «дно-листа» : ∀ w (k : «ЛК») t a sub, k.«исх» = s → (k.«режим» = "exact" ∨ k.«режим» = "nat") →
+    «лаФорма» k t = some (a, sub) → «одинЛист» a = true → 0 ≤ «значениеФормы» («моном» w) a
+  «сравнение-верно» : ∀ w (k : «ЛК») t op l r f sub, k.«исх» = s → «режимЛинейный» k.«режим» →
     «лаСравнение» k t false = some (op, l, r, f, sub) →
     (k.«режим» = "nat" → «лаОтказНосителя» k op l r t = none) →
     (k.«режим» ≠ "nat" → «лаВычитаниеУВызова» t l r = false) →
     (∀ g ∈ sub, 0 ≤ «значениеФормы» («моном» w) g) →
     (op ≠ "eq" → 0 ≤ «значениеФормы» («моном» w) f) →
     (op = "eq" → «значениеФормы» («моном» w) f = 0) → «верно» w t
-  «допущение-читается» : ∀ w (k : «ЛК») d o op l r g sub, k.«исх» = s → (k.«режим» = "exact" ∨ k.«режим» = "nat") →
+  «допущение-читается» : ∀ w (k : «ЛК») d o op l r g sub, k.«исх» = s → «режимЛинейный» k.«режим» →
     «верно» w d → «лаСравнение» k d o = some (op, l, r, g, sub) → «допущениеГодно» k l r = true →
     0 ≤ «значениеФормы» («моном» w) g
   «потолок-листа» : ∀ w (k : «ЛК») t a sub, k.«исх» = s → k.«режим» = "nat" → «лаЛист» k («ужатьТ» t) = true →
@@ -192,7 +197,7 @@ theorem «лаМножитель-неотрицателен» (x : String) (m : 
 /-- Форма хода, кроме отрицания цели, не меньше нуля: допущение — потому что верно и
     читается, граница — потому что лист носителя лежит в своём отрезке. -/
 theorem «форма-хода-неотрицательна» {s : «Исх»} (I : «ТолкованиеЛинейной» s) (w : I.«Мир») (k : «ЛК»)
-    (hs : k.«исх» = s) (hm : k.«режим» = "exact" ∨ k.«режим» = "nat") («допущения» : List String)
+    (hs : k.«исх» = s) (hm : «режимЛинейный» k.«режим») («допущения» : List String)
     (hd : ∀ d ∈ «допущения», I.«верно» w d) (g0 : «ЛФ») (x kind text : String) (f : «ЛФ»)
     (hk : kind ≠ "отрицание") (h : «лаФормаХода» k «допущения» g0 x kind text = .ok f) :
     0 ≤ «значениеФормы» (I.«моном» w) f := by
@@ -230,9 +235,15 @@ theorem «форма-хода-неотрицательна» {s : «Исх»} (I
           have hone : «одинЛист» a = true := by
             cases ho : «одинЛист» a <;> simp [ho] at hcond ⊢
           split at h
-          · simp only [pure, Except.pure, Except.ok.injEq] at h
+          · rename_i hbot
+            simp only [pure, Except.pure, Except.ok.injEq] at h
             subst h
-            exact «одинЛист-неотрицателен» _ (I.«моном-неотрицателен» w) a hone
+            have hni : k.«режим» = "exact" ∨ k.«режим» = "nat" := by
+              rcases hm with hm | hm | hm
+              · exact Or.inl hm
+              · exact Or.inr hm
+              · simp [hm, hbot] at hcond
+            exact I.«дно-листа» w k text a _ hs hni hform hone
           · rename_i hkinds _ hbottom
             simp only [pure, Except.pure, Except.ok.injEq] at h
             subst h
@@ -398,6 +409,19 @@ theorem «режимЦели-носитель» (k0 : «ЛК») (g : String) (h 
     · rename_i h1 h2
       simp [h1, h2] at h
 
+theorem «режимЦелиЛинейный-носитель» (k0 : «ЛК») (g : String) (h : «режимЦелиЛинейный» k0 g ≠ "") :
+    «режимЛинейный» («режимЦелиЛинейный» k0 g) := by
+  unfold «режимЦелиЛинейный» at h ⊢
+  split
+  · rename_i h1
+    rcases «режимЦели-носитель» k0 g h1 with e | e
+    · exact Or.inl e
+    · exact Or.inr (Or.inl e)
+  · split
+    · exact Or.inr (Or.inr rfl)
+    · rename_i h1 h2
+      simp [h1, h2] at h
+
 theorem «допущения-верны» {s : «Исх»} (I : «ТолкованиеЛинейной» s) (w : I.«Мир») (f place : String)
     (hp : ∀ p ∈ «лаПосылки» s f place, I.«верно» w p) : ∀ d ∈ «лаДопущения» s f place, I.«верно» w d := by
   intro d hd
@@ -424,7 +448,7 @@ theorem «лаСертификат-состоятелен» {s : «Исх»} (I 
   split at h
   · simp [pure, Except.pure] at h
   rename_i _ hmode
-  have hm := «режимЦели-носитель» k0 g hmode
+  have hm := «режимЦелиЛинейный-носитель» k0 g hmode
   split at h
   · simp [throw, throwThe, MonadExceptOf.throw] at h
   split at h
@@ -443,7 +467,7 @@ theorem «лаСертификат-состоятелен» {s : «Исх»} (I 
   · simp [pure, Except.pure] at h
   rename_i hall
   have hall : («лаОбязательные» op f sub).all (fun o => proved.any («лфРавны» o)) = true := by simpa using hall
-  have hk : ({ k0 with «режим» := «режимЦели» k0 g } : «ЛК»).«исх» = s := hs
+  have hk : ({ k0 with «режим» := «режимЦелиЛинейный» k0 g } : «ЛК»).«исх» = s := hs
   have hproved := «лаБлоки-верны» (I.«моном» w) _ «свои» «допущения»
     (fun g0 x kind text f hkind hform =>
       «форма-хода-неотрицательна» I w _ hk hm «допущения» hd g0 x kind text f hkind hform)
@@ -457,10 +481,10 @@ theorem «лаСертификат-состоятелен» {s : «Исх»} (I 
     omega
   apply I.«сравнение-верно» w _ g op l r f sub hk hm hcmp
   · intro hn
-    have hn' : «режимЦели» k0 g = "nat" := hn
+    have hn' : «режимЦелиЛинейный» k0 g = "nat" := hn
     simpa [hn'] using hcarrier
   · intro hn
-    have hn' : «режимЦели» k0 g ≠ "nat" := hn
+    have hn' : «режимЦелиЛинейный» k0 g ≠ "nat" := hn
     simpa [hn'] using hminus
   · intro q hq
     exact hob q (by unfold «лаОбязательные»; simp [hq])
@@ -521,7 +545,8 @@ theorem «лаПроизведениеВРежиме-состоятельно» 
     have hmk : k.«режим» = "exact" ∨ k.«режим» = "nat" := hm
     have hproved := «лаБлоки-верны» (I.«моном» w) k «свои» «допущения»
       (fun g0 x kind text f hkind hform =>
-        «форма-хода-неотрицательна» I w k hk hmk «допущения» hd g0 x kind text f hkind hform)
+        «форма-хода-неотрицательна» I w k hk (hmk.elim Or.inl (fun e => Or.inr (Or.inl e))) «допущения» hd g0 x kind
+          text f hkind hform)
       proved pos hblocks
     have hxe : «стороныТочны» k x true = true := by
       simpa [k] using hexact

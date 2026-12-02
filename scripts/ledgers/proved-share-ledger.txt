@@ -2604,6 +2604,14 @@ eb867f26eb06ef7e99bbf2fa427ea7f2|1|×|×|×|0|flang/proof/probes/exact-number-la
 e2f86126e20027dcef9c816a97470b16|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-12-sub-self.flang
 476dc7b4da1b300717a19fbd731f73c9|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-13-add-sub.flang
 f567dcc49b96819b07205ff9b36b17ba|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-14-add-inverse.flang
+75f39c3d0834b398f9871e7aad3f3b52|3|×|×|×|0|flang/proof/checker/tests/families/signed-linear/order-laws.flang
+b1af22bec697cc04faac20f7c8273891|1|×|×|×|0|flang/proof/checker/tests/families/signed-linear/forged/sum-not-below-summand.flang
+e9f11b04920aa4de1bfd7f42501a557e|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-09-sum-not-below-summand.flang
+41a9d53a4d01ec08c0bb3d57282d74b8|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-10-nonnegative.flang
+e787fd131a8ce53ebc0be62129f6f6f8|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-11-maximum-not-below.flang
+e28974f94b470dd60681d57edef4bf5c|1|×|×|×|2|flang/proof/probes/exact-number-laws/SI-19-order-transitivity.flang
+1bc7449da42c1eb91b082df2465dfb87|1|×|×|×|1|flang/proof/probes/exact-number-laws/SI-20-addition-keeps-order.flang
+c663b3650ab22576fee11c152f61d579|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-21-order-total.flang
 7d8bc58b795d34e9f55eb86bdba1df72|1|×|×|×|0|flang/proof/probes/exact-number-laws/controls/floating-03-add-assoc.flang
 1a450358f9729f6ea4139a6c9858c6fd|1|×|×|×|0|flang/proof/probes/exact-number-laws/controls/number-03-add-assoc.flang
 b619893e46d00314f89523023f2efadf|1|×|×|×|0|flang/proof/probes/exact-number-laws/controls/SI-false-add.flang

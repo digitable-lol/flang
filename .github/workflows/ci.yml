@@ -144,8 +144,8 @@ permissions:
 
 jobs:
   # ДИСЦИПЛИНА СЕМЕНИ идёт ПЕРВОЙ. Она читает `.flang` дерева и `bootstrap/*.c`
-  # планом на flang — 2310 файлов; разбор в задаче 5821.
-  # СНЯТО 2026-11-30 файлов *.flang = 2310 (the exact-numbers batch: ring rule, small exact integer, number words)
+  # планом на flang — 2318 файлов; разбор в задаче 5821.
+  # СНЯТО 2026-12-02 файлов *.flang = 2318 (linear arithmetic over the signed exact integer, task 7320)
   #
   # Первой она стоит потому, что нарушение этого правила обесценивает ВСЕ
   # остальные работы разом. 24 августа 2026 имя типа «неотрицательное» ввели в

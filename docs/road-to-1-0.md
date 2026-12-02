@@ -244,7 +244,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 <!-- СНЯТО 2026-12-02 строк flang/proof/checker/checker.c = 17649 (linear arithmetic over the signed exact integer, task 7320) --> 17 649 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-11-28 файлов flang/proof/lean/*.lean = 39 (the model reads move blocks by acceptors with theorems) --> 39 файлов,
-<!-- СНЯТО 2026-11-30 строк-в flang/proof/lean/*.lean = 33316 (lemma Кол9 and the reserved rule names) --> 33 316 строк.
+<!-- СНЯТО 2026-12-02 строк-в flang/proof/lean/*.lean = 33341 (linear arithmetic over the signed exact integer, task 7320) --> 33 341 строка.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 

@@ -22,11 +22,11 @@
 ## Шаги воспроизведения
 
 1. Пробы — как в задаче 6760, тело и постусловие меняются:
-   - закон 19 (`SI-19-le-trans`): `требует а не больше б`, `требует б не больше в`,
+   - закон 19 (`SI-19-order-transitivity`): `требует а не больше б`, `требует б не больше в`,
      `обеспечивает «закон» а не больше в`;
-   - закон 20 (`SI-20-add-mono`): при `а не больше б` — `(а плюс в) не больше (б плюс в)`;
-   - закон 9 (`SI-09-sum-ge`, ложен над ℤ): тело `а плюс б`, `обеспечивает «закон» результат не меньше а`;
-   - закон 11 (`SI-11-max-ge`): `если а не меньше б то а иначе б`, `результат не меньше а`.
+   - закон 20 (`SI-20-addition-keeps-order`): при `а не больше б` — `(а плюс в) не больше (б плюс в)`;
+   - закон 9 (`SI-09-sum-not-below-summand`, ложен над ℤ): тело `а плюс б`, `обеспечивает «закон» результат не меньше а`;
+   - закон 11 (`SI-11-maximum-not-below`): `если а не меньше б то а иначе б`, `результат не меньше а`.
 2. `FLANG_CHECKER=<checker> bootstrap/flang check <проба> --proof --strict --independent; echo $?`
 
 ## Что происходит
@@ -34,9 +34,9 @@
 `bootstrap/flang` 0.8.0, дерево `dev` `428a56378`, 29 ноября 2026:
 
 ```
-$ bootstrap/flang check SI-19-le-trans.flang --proof --strict --independent
-SI-19-le-trans.flang: НЕ УДАЛОСЬ ДОКАЗАТЬ — ОБЪЯВЛЕНО, НЕ ДОКАЗАНО — утверждений 1: доказано 0, … — код возврата 3
-$ bootstrap/flang check SI-09-sum-ge.flang --proof --explain
+$ bootstrap/flang check SI-19-order-transitivity.flang --proof --strict --independent
+SI-19-order-transitivity.flang: НЕ УДАЛОСЬ ДОКАЗАТЬ — ОБЪЯВЛЕНО, НЕ ДОКАЗАНО — утверждений 1: доказано 0, … — код возврата 3
+$ bootstrap/flang check SI-09-sum-not-below-summand.flang --proof --explain
   постусловие «закон» функции «Ф» — объявлено, не доказано: ни теоремы, ни примеров. Его считает
   рантайм после каждого возврата — на тех входах, которые придут
                                                                                    код 3
@@ -77,10 +77,10 @@ $ bootstrap/flang check SI-09-sum-ge.flang --proof --explain
 ## Когда задача сделана
 
 ```sh
-for n in 11-max-ge 19-le-trans 20-add-mono 21-le-total; do
+for n in 11-maximum-not-below 19-order-transitivity 20-addition-keeps-order 21-order-total; do
   FLANG_CHECKER=flang/proof/checker/сверщик bootstrap/flang check flang/proof/probes/exact-number-laws/SI-$n.flang --proof --strict --independent; echo "$n $?"
 done                       # каждый 0
-bootstrap/flang check flang/proof/probes/exact-number-laws/SI-09-sum-ge.flang --proof; echo $?
+bootstrap/flang check flang/proof/probes/exact-number-laws/SI-09-sum-not-below-summand.flang --proof; echo $?
                            # 1 или 3 с контрпримером «б = −1» в тексте отказа; не 0
 bootstrap/flang run-script proven:check; echo $?   # 0: доля доказанного не ниже записанной
 ```

@@ -2616,3 +2616,8 @@ c663b3650ab22576fee11c152f61d579|1|×|×|×|0|flang/proof/probes/exact-number-la
 1a450358f9729f6ea4139a6c9858c6fd|1|×|×|×|0|flang/proof/probes/exact-number-laws/controls/number-03-add-assoc.flang
 b619893e46d00314f89523023f2efadf|1|×|×|×|0|flang/proof/probes/exact-number-laws/controls/SI-false-add.flang
 ff23c1861ab0b5150569a45eac71d212|1|×|×|×|0|flang/proof/probes/exact-number-laws/controls/SI-false-sub-comm.flang
+7682b2df03fe32e7f4bc8b7bde8ac3ed|1|×|×|×|0|flang/proof/probes/linear-counterexample/programs/false-difference.flang
+bf3d8360d66a88203a9e7eb1b587c3d7|1|×|×|×|0|flang/proof/probes/linear-counterexample/programs/false-sum.flang
+20406eec82034dffc19e231260a66b0f|1|1|0|0|0|flang/proof/probes/linear-counterexample/programs/natural-twin.flang
+b763acb3de42e5f8aeed6f5396e10b2a|1|1|0|0|0|flang/proof/probes/linear-counterexample/programs/true-with-precondition.flang
+f2978996fca0c12ac8dcf140a2aa60aa|1|1|0|0|0|flang/proof/probes/linear-counterexample/programs/true-with-strict-precondition.flang

@@ -744,7 +744,7 @@ status are recorded: stable, new or removed.
 | `FLANG_CHECKER` | `flang_repl.c` | — |
 | `FLANG_CLI` | `cli.flang`, `repl.flang`, `flang_repl.c` | — |
 | `FLANG_COMPOSE_MISMATCH` | `compiler.flang` | — |
-| `FLANG_COUNTEREXAMPLE` | `obligations.flang` | postcondition «{claim}» of function «{function}» is FALSE, and a counterexample is named: {reason} |
+| `FLANG_COUNTEREXAMPLE` | `obligations.flang` | postcondition «{claim}» of function «{function}» is false, and a counterexample is named: {reason} |
 | `FLANG_DEPRECATED` | `types.flang`, `flang_repl.c` | — |
 | `FLANG_DUPLICATE_NAME` | `link.flang`, `sets.flang`, `flang_repl.c` | in file {file}: function «{name}» is declared in two modules: {first} and {second} · function «{name}» is declared in two modules: {first} and {second} · in file {file}: type «{name}» is declared in two modules: {first} and {second} · type «{name}» is declared in two modules: {first} and {second} |
 | `FLANG_EMBED_NOT_INJECTIVE` | `sets.flang` | — |

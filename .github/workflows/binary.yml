@@ -2374,6 +2374,12 @@ jobs:
       - name: Check the exact signed integer
         run: bootstrap/flang run-script signed-integer:probe
 
+      # КОНТРПРИМЕР К ЛОЖНОМУ ЗАКОНУ НАД ЦЕЛЫМ СО ЗНАКОМ (задача 7320): ложный
+      # закон — FLANG_COUNTEREXAMPLE с названными значениями; верный закон и
+      # закон, верный только при своём «требует», — ни одного такого отказа.
+      - name: Check the counterexample over the signed integer
+        run: bootstrap/flang run-script linear-counterexample:probe
+
       # ЯЗЫК ФАЙЛА (ADR-0255): слово чужого языка — отказ FLANG_FILE_LANGUAGE,
       # пометка языка, ничья большинства, запись доказательства второй версии.
       - name: Check the file language

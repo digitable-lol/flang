@@ -13,7 +13,7 @@
 ## Состав каталога
 
 <!-- СНЯТО 2026-11-24 файлов flang/self/*.flang = 69 (print batch 15) --> 69 файлов `.flang`,
-<!-- СНЯТО 2026-12-02 строк-в flang/self/*.flang = 158301 (linear arithmetic over the signed exact integer, task 7320) --> 158 301 строка
+<!-- СНЯТО 2026-12-03 строк-в flang/self/*.flang = 158547 (cases by membership in a string literal, rule R9) --> 158 547 строк
 Имя модуля — первая строка файла; здесь оно повторено, чтобы читать
 `использует «…»` в других файлах без поиска.
 

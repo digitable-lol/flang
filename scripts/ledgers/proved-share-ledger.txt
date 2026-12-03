@@ -1446,7 +1446,7 @@ ae4a09dbb07b1a09883e02f77f6bf477|60|49|2|4|0|flang/self/obligations.flang
 dd54b4608df88bb6e83f770f150e092b|22|22|0|0|0|flang/self/partialorder.flang
 1b603ded000a8f6aa20d5409467eec9b|21|18|3|0|0|flang/self/processes.flang
 363ec5cac2a8982045aade91db9dca34|100|75|5|8|0|flang/self/proof-initial.flang
-1c6a9c5515859adbf6343ba9306370ee|139|111|5|23|0|flang/self/proof-kernel.flang
+1c6a9c5515859adbf6343ba9306370ee|140|111|5|23|0|flang/self/proof-kernel.flang
 8f3a4f0f07bf5a2fd324ec16afa555e5|263|148|103|8|0|flang/self/proof-record.flang
 938eecf9fb4989e6e5abd4af8e22fe91|357|289|37|31|0|flang/self/proof.flang
 2bc266e3b91ee4f4ca6ac73a7066ffd4|198|46|1|91|0|flang/self/proofterm.flang
@@ -2606,6 +2606,10 @@ e2f86126e20027dcef9c816a97470b16|1|×|×|×|0|flang/proof/probes/exact-number-la
 f567dcc49b96819b07205ff9b36b17ba|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-14-add-inverse.flang
 75f39c3d0834b398f9871e7aad3f3b52|3|×|×|×|0|flang/proof/checker/tests/families/signed-linear/order-laws.flang
 b1af22bec697cc04faac20f7c8273891|1|×|×|×|0|flang/proof/checker/tests/families/signed-linear/forged/sum-not-below-summand.flang
+60809e8a5562c846834dfbc0b5b005e1|3|×|×|×|0|flang/proof/checker/tests/families/literal-membership/digits.flang
+de3528912160990a103d7d126c69000e|1|×|×|×|0|flang/proof/checker/tests/families/literal-membership/forged/missing-digit.flang
+d8cc595f8439a08676ed86b8ee59c013|1|×|×|×|0|flang/proof/checker/tests/families/literal-membership/forged/off-by-one.flang
+346513e6e317362798e667ec6cdb53b4|1|×|×|×|0|flang/proof/checker/tests/families/literal-membership/forged/no-length-guard.flang
 e9f11b04920aa4de1bfd7f42501a557e|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-09-sum-not-below-summand.flang
 41a9d53a4d01ec08c0bb3d57282d74b8|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-10-nonnegative.flang
 e787fd131a8ce53ebc0be62129f6f6f8|1|×|×|×|0|flang/proof/probes/exact-number-laws/SI-11-maximum-not-below.flang

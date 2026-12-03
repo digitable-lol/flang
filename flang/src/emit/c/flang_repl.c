@@ -11622,6 +11622,7 @@ static const record2_word RECORD2_WORDS[] = {
   { "rule", "переписка цели выписанными шагами", "goal-rewriting-by-written-steps" },
   { "rule", "линейная арифметика", "linear-arithmetic" }, { "rule", "кольцо целого", "integer-ring" },
   { "rule", "линейная арифметика целого", "integer-linear-arithmetic" },
+  { "rule", "разбор случаев по членству в строке", "cases-by-membership-in-string" },
   { "rule", "деление с остатком", "division-with-remainder" }, { "rule", "поле дробей", "fraction-field" },
   { "rule", "спуск целой меры", "integer-measure-descent" }, { "family", "Разв", "Unfold" },
   { "family", "ГипО", "HypOrder" }, { "family", "ГипД", "HypFloor" }, { "family", "Выч", "Eval" },

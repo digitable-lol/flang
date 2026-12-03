@@ -651,6 +651,17 @@ partial def «оценить» (c : «Счёт») (e : «Среда») («сыр
       | .«длн» k => .«чис» k.toFloat
       | .«стр» s => .«чис» s.length.toFloat
       | _ => .«нет»
+  -- `код символа` одного знака ASCII и `к числу` записи из одних цифр (до 15) — точно; иное «не берусь»
+  if t.startsWith "код символа " || t.startsWith "к числу " then
+    let a ← «оценить» c e (t.«сн» (if t.startsWith "код символа " then 12 else 8)) («гл» + 1)
+    return match a with
+      | .«стр» x =>
+        if t.startsWith "код символа " then
+          (match x.toList with
+           | [ch] => if ch.toNat < 128 then .«чис» ch.toNat.toFloat else .«нет»
+           | _ => .«нет»)
+        else if x.length > 0 && x.length < 16 && x.toList.all Char.isDigit then .«чис» x.toNat!.toFloat else .«нет»
+      | _ => .«нет»
   if t.startsWith "соединить " then
     if let some (l, r) := «делСв» (t.«сн» 10) " по " then
       let sp ← «оценить» c e l («гл» + 1)

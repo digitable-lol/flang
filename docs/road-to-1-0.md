@@ -237,14 +237,14 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Доказанных путей осталось 31.
 
 **Размеры.** Ядро решений — `flang/self/proof-kernel.flang`,
-<!-- СНЯТО 2026-12-02 строк flang/self/proof-kernel.flang = 10432 (linear arithmetic over the signed exact integer, task 7320) --> 10 432 строк.
+<!-- СНЯТО 2026-12-03 строк flang/self/proof-kernel.flang = 10678 (cases by membership in a string literal, rule R9) --> 10 678 строк.
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
-<!-- СНЯТО 2026-11-30 строк flang/proof/tables/inference-rules.tsv = 181 (rule names of ADR-0276, tasks 1139 and 6760) --> 181 строка
+<!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-12-02 строк flang/proof/checker/checker.c = 17649 (linear arithmetic over the signed exact integer, task 7320) --> 17 649 строк;
+<!-- СНЯТО 2026-12-03 строк flang/proof/checker/checker.c = 17677 (cases by membership in a string literal, rule R9) --> 17 677 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-11-28 файлов flang/proof/lean/*.lean = 39 (the model reads move blocks by acceptors with theorems) --> 39 файлов,
-<!-- СНЯТО 2026-12-02 строк-в flang/proof/lean/*.lean = 33341 (linear arithmetic over the signed exact integer, task 7320) --> 33 341 строка.
+<!-- СНЯТО 2026-12-03 строк-в flang/proof/lean/*.lean = 33367 (cases by membership in a string literal, rule R9) --> 33 367 строк.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 
@@ -442,7 +442,7 @@ SHA-256. Номер версии формата — первая строка ш
 ([ADR-0214](adr/0214-a-package-is-a-link-with-a-hash-and-there-is-no-registry.md)).
 Профили в `.flangrc` выбирают модули библиотеки
 ([ADR-0054](adr/0054-a-profile-in-the-settings-file-selects-library-modules.md)).
-Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-11-28 строк-в flang/stdlib/*.flang = 65552 (print batch 17) --> 65 552 строк.
+Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-12-03 строк-в flang/stdlib/*.flang = 65557 (cases by membership in a string literal, rule R9) --> 65 557 строк.
 
 `link-import:check` собирает программу с импортом по ссылке на чистом HOME. Первая сборка
 скачивает модуль и его соседа и пишет замок. Вторая, без сети и без исходников, даёт тот

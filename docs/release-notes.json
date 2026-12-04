@@ -14,10 +14,12 @@
           "`flang check` выводит строку с числом предупреждений; сценарии, которые сравнивают вывод целиком, нужно поправить"
         ],
         "улучшения": [
-          "[числа] Новые слова: `число с плавающей точкой` (то же, что сегодняшнее `число`), `дробное`, `делить нацело`, `точно`, `к плавающей`; на английском `floating-point number`, `fraction`, `divided whole by`, `exactly`, `to floating`",
+          "[числа] Новые слова: `число с плавающей точкой` (то же, что сегодняшнее `число`), `дробное`, `делить нацело`, `точно`, `к плавающей`",
+          "[числа] Те же слова на английском: `floating-point number`, `fraction`, `divided whole by`, `exactly`, `to floating`",
           "[числа] `а делить нацело б` округляет вниз, как `//` в Python: −7 нацело на 2 даёт −4",
           "[числа] `дробное`, `точно` и `к плавающей` пока заняты: компилятор называет их и отказывает с понятным сообщением, считать их будет следующий выпуск",
-          "[числа] Предупреждение FLANG_DEPRECATED: `число` в позиции типа и деление двух целых изменят смысл, когда числа станут точными. Код возврата не меняется; `--explain` называет места, `--silence FLANG_DEPRECATED` выключает",
+          "[числа] Предупреждение FLANG_DEPRECATED: `число` в позиции типа и деление двух целых изменят смысл, когда числа станут точными",
+          "[числа] Предупреждение не меняет код возврата; `--explain` называет места, `--silence FLANG_DEPRECATED` его выключает",
           "[скорость] Малое `точное целое со знаком` считается без длинной арифметики: медленнее `число` в 1,9 раза в вычислителе и в 2,1 раза в C (было в 4,8 и 11,7 раза)",
           "[доказательства] Ядро доказывает законы кольца над `точное целое со знаком`: перестановку и сочетание сложения и умножения, распределение, вычитание",
           "[доказательства] Ядро доказывает порядок над `точное целое со знаком`: «а ≤ б и б ≤ в, значит а ≤ в», «а ≤ б, значит а + в ≤ б + в», выбор большего из двух",
@@ -41,10 +43,12 @@
           "`flang check` prints a line with the warning count; scripts that compare the whole output need fixing"
         ],
         "улучшения": [
-          "[numbers] New words: `floating-point number` (the same as today's `number`), `fraction`, `divided whole by`, `exactly`, `to floating`; in Russian `число с плавающей точкой`, `дробное`, `делить нацело`, `точно`, `к плавающей`",
+          "[numbers] New words: `floating-point number` (the same as today's `number`), `fraction`, `divided whole by`, `exactly`, `to floating`",
+          "[numbers] The same words in Russian: `число с плавающей точкой`, `дробное`, `делить нацело`, `точно`, `к плавающей`",
           "[numbers] `a divided whole by b` rounds down, like `//` in Python: −7 whole by 2 gives −4",
           "[numbers] `fraction`, `exactly` and `to floating` are reserved for now: the compiler names them and refuses with a clear message; the next release computes them",
-          "[numbers] The FLANG_DEPRECATED warning: `number` in a type position and the division of two integers change meaning when numbers become exact. The exit code does not change; `--explain` names the places, `--silence FLANG_DEPRECATED` turns it off",
+          "[numbers] The FLANG_DEPRECATED warning: `number` in a type position and the division of two integers change meaning once numbers become exact",
+          "[numbers] The warning does not change the exit code; `--explain` names the places, `--silence FLANG_DEPRECATED` turns it off",
           "[speed] A small `exact signed integer` skips long arithmetic: 1.9 times slower than `number` in the evaluator, 2.1 in C (was 4.8 and 11.7)",
           "[proofs] The kernel proves the ring laws over `exact signed integer`: commutativity and associativity of addition and multiplication, distribution, subtraction",
           "[proofs] The kernel proves order over `exact signed integer`: «a ≤ b and b ≤ c, so a ≤ c», «a ≤ b, so a + c ≤ b + c», the larger of two",

@@ -6,6 +6,40 @@ An entry has four lists: **Soundness fixes**, **Breaking changes**, **Improvemen
 
 The entries below are about the language, not about the work on it. What has landed on the trunk since the last release is shown by the [merge journal](../changelog.html) (in Russian); every commit subject is in the [commit journal](../journal.html).
 
+## 0.9.1 — 4 December 2026
+
+**Words for exact and floating numbers and a warning that `number` will change meaning, fast small integers, the kernel proves order over the signed integer.**
+
+### Soundness fixes
+
+- [proof checking] The proved-share check reads the `check --proof` summary again: the compiler no longer prints «— доказано» lines
+- [run] `flang run` prints a small `exact signed integer` as a number
+- [pages] The releases page may name the codes renamed in 0.9.0
+
+### Breaking changes
+
+- `exactly` and `to floating` are now keywords: as a name they need guillemets, `«exactly»`
+- `flang check` prints a line with the warning count; scripts that compare the whole output need fixing
+
+### Improvements
+
+- [numbers] New words: `floating-point number` (the same as today's `number`), `fraction`, `divided whole by`, `exactly`, `to floating`
+- [numbers] The same words in Russian: `число с плавающей точкой`, `дробное`, `делить нацело`, `точно`, `к плавающей`
+- [numbers] `a divided whole by b` rounds down, like `//` in Python: −7 whole by 2 gives −4
+- [numbers] `fraction`, `exactly` and `to floating` are reserved for now: the compiler names them and refuses with a clear message; the next release computes them
+- [numbers] The FLANG_DEPRECATED warning: `number` in a type position and the division of two integers change meaning once numbers become exact
+- [numbers] The warning does not change the exit code; `--explain` names the places, `--silence FLANG_DEPRECATED` turns it off
+- [speed] A small `exact signed integer` skips long arithmetic: 1.9 times slower than `number` in the evaluator, 2.1 in C (was 4.8 and 11.7)
+- [proofs] The kernel proves the ring laws over `exact signed integer`: commutativity and associativity of addition and multiplication, distribution, subtraction
+- [proofs] The kernel proves order over `exact signed integer`: «a ≤ b and b ≤ c, so a ≤ c», «a ≤ b, so a + c ≤ b + c», the larger of two
+- [proofs] Both independent checkers, in C and in Lean, replay the new rules; forged records using them are refused
+
+### Known issues
+
+- For a false law over the signed integer (say «a + b ≥ a») the compiler says «not proved» without the counterexample «b = −1»; that comes in 0.9.2
+- The law «a ≤ b or b ≤ a» over the signed integer is not proved yet
+- `number` is still a floating-point number; the meaning changes in later releases
+
 ## 0.9.0 — 30 November 2026
 
 **A total function can no longer fail on a builtin, a signed integer without a ceiling, the kernel proves counters terminate by itself.**

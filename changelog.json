@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.0",
-  "latest": "0.9.0",
+  "declared": "0.9.1",
+  "latest": "0.9.1",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -14,6 +14,90 @@
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.1",
+      "tag": "v0.9.1",
+      "date": "2026-12-04",
+      "human": "4 декабря 2026",
+      "commit": "b8d1685",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): the deprecation warning code is stable once 0.9.1 is out",
+          "commit": "8f4a62d"
+        },
+        {
+          "text": "chore(release): sha256 of the 0.9.1 archive",
+          "commit": "8e931fb"
+        },
+        {
+          "text": "chore(release): version 0.9.1 and its release notes",
+          "commit": "9efed65"
+        },
+        {
+          "text": "chore(release): the tap and the pages follow 0.9.0",
+          "commit": "16eaaea"
+        },
+        {
+          "text": "chore(seed): the seed carries linear arithmetic over the signed integer",
+          "commit": "1cbea1f"
+        },
+        {
+          "text": "chore(proof): probe names, share rows and counted numbers follow 7320",
+          "commit": "83a1327"
+        },
+        {
+          "text": "feat(proof): linear arithmetic reads the signed exact integer",
+          "commit": "00e9c66"
+        },
+        {
+          "text": "fix(messages): the deprecation count matches its catalog line",
+          "commit": "2dc8c36"
+        },
+        {
+          "text": "chore(seed): the seed carries the exact-numbers batch",
+          "commit": "5e5d01b"
+        },
+        {
+          "text": "chore(tree): counts, ledgers and line marks follow the number words",
+          "commit": "e6dc12f"
+        },
+        {
+          "text": "fix(types): a sum of integers divided by an integer also warns",
+          "commit": "9ecd001"
+        },
+        {
+          "text": "fix(run): flang run prints a small exact signed integer",
+          "commit": "b2d92be"
+        },
+        {
+          "text": "refactor(checker): shared helpers bring checker.c under its ceiling",
+          "commit": "5fe676c"
+        },
+        {
+          "text": "feat(proof): the ring rule proves laws over the signed exact integer",
+          "commit": "4723e33"
+        },
+        {
+          "text": "feat(numbers): exact and floating number words exist and warn",
+          "commit": "e0a5715"
+        },
+        {
+          "text": "perf(runtime-c): arithmetic on two small signed integers goes direct",
+          "commit": "a47f1eb"
+        },
+        {
+          "text": "perf(interpret): small exact signed integers skip the digit path",
+          "commit": "36be1d4"
+        },
+        {
+          "text": "perf(runtime-c): small exact signed integers skip the digit path",
+          "commit": "1336414"
+        }
+      ],
+      "hidden": 25
+    },
     {
       "version": "0.9.0",
       "tag": "v0.9.0",
@@ -16247,52 +16331,8 @@
   "unreleased": {
     "entries": [
       {
-        "text": "chore(release): the tap and the pages follow 0.9.0",
-        "commit": "52536e1"
-      },
-      {
-        "text": "fix(messages): the deprecation count matches its catalog line",
-        "commit": "2dc8c36"
-      },
-      {
-        "text": "chore(seed): the seed carries the exact-numbers batch",
-        "commit": "5e5d01b"
-      },
-      {
-        "text": "chore(tree): counts, ledgers and line marks follow the number words",
-        "commit": "e6dc12f"
-      },
-      {
-        "text": "fix(types): a sum of integers divided by an integer also warns",
-        "commit": "9ecd001"
-      },
-      {
-        "text": "fix(run): flang run prints a small exact signed integer",
-        "commit": "b2d92be"
-      },
-      {
-        "text": "refactor(checker): shared helpers bring checker.c under its ceiling",
-        "commit": "5fe676c"
-      },
-      {
-        "text": "feat(proof): the ring rule proves laws over the signed exact integer",
-        "commit": "4723e33"
-      },
-      {
-        "text": "feat(numbers): exact and floating number words exist and warn",
-        "commit": "e0a5715"
-      },
-      {
-        "text": "perf(runtime-c): arithmetic on two small signed integers goes direct",
-        "commit": "a47f1eb"
-      },
-      {
-        "text": "perf(interpret): small exact signed integers skip the digit path",
-        "commit": "36be1d4"
-      },
-      {
-        "text": "perf(runtime-c): small exact signed integers skip the digit path",
-        "commit": "1336414"
+        "text": "chore(release): the tap and the pages follow 0.9.1",
+        "commit": "0ebf7c2"
       }
     ]
   }

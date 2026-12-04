@@ -13,7 +13,17 @@
 
 ## Не выпущено
 
-- chore(release): the tap and the pages follow 0.9.0 (`52536e1`)
+- chore(release): the tap and the pages follow 0.9.1 (`0ebf7c2`)
+
+## 0.9.1 — 4 декабря 2026
+
+- chore(release): the deprecation warning code is stable once 0.9.1 is out (`8f4a62d`)
+- chore(release): sha256 of the 0.9.1 archive (`8e931fb`)
+- chore(release): version 0.9.1 and its release notes (`9efed65`)
+- chore(release): the tap and the pages follow 0.9.0 (`16eaaea`)
+- chore(seed): the seed carries linear arithmetic over the signed integer (`1cbea1f`)
+- chore(proof): probe names, share rows and counted numbers follow 7320 (`83a1327`)
+- feat(proof): linear arithmetic reads the signed exact integer (`00e9c66`)
 - fix(messages): the deprecation count matches its catalog line (`2dc8c36`)
 - chore(seed): the seed carries the exact-numbers batch (`5e5d01b`)
 - chore(tree): counts, ledgers and line marks follow the number words (`e6dc12f`)
@@ -25,6 +35,8 @@
 - perf(runtime-c): arithmetic on two small signed integers goes direct (`a47f1eb`)
 - perf(interpret): small exact signed integers skip the digit path (`36be1d4`)
 - perf(runtime-c): small exact signed integers skip the digit path (`1336414`)
+
+Ещё 25 правок языка снаружи не меняют.
 
 ## 0.9.0 — 2 декабря 2026
 

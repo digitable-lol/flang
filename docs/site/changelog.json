@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "голова": "52536e1b871e82955e4263fe8cdf236aaec24861",
-  "головаКоротко": "52536e1b8",
-  "головаДата": "2026-12-02",
-  "шаговСтвола": 5282,
-  "всегоКоммитов": 10546,
+  "голова": "0ebf7c226437f34a0b630a67027ac30e513cd724",
+  "головаКоротко": "0ebf7c226",
+  "головаДата": "2026-12-04",
+  "шаговСтвола": 5299,
+  "всегоКоммитов": 10563,
   "измерители": [
     {
       "ключ": "js",
@@ -49,10 +49,10 @@
   ],
   "сейчас": {
     "js": 0,
-    "bliznec": 149198,
-    "programm": 1709,
-    "totalnyh": 19604,
-    "obychnyh": 3953,
+    "bliznec": 149356,
+    "programm": 1717,
+    "totalnyh": 19630,
+    "obychnyh": 3962,
     "teorem": 423,
     "proverok": 0,
     "zametok": 0
@@ -104,6 +104,8 @@
     }
   ],
   "дни": [
+    "2026-12-04",
+    "2026-12-03",
     "2026-12-02",
     "2026-12-01",
     "2026-11-30",
@@ -41784,14 +41786,54 @@
   ],
   "прямые": [
     {
+      "дата": "2026-12-04",
+      "записи": [
+        {
+          "текст": "chore(release): the tap and the pages follow 0.9.1",
+          "коммит": "0ebf7c226"
+        },
+        {
+          "текст": "chore(release): the deprecation warning code is stable once 0.9.1 is out",
+          "коммит": "8f4a62dc6"
+        }
+      ],
+      "скрыто": 3
+    },
+    {
+      "дата": "2026-12-03",
+      "записи": [
+        {
+          "текст": "chore(release): sha256 of the 0.9.1 archive",
+          "коммит": "8e931fbfe"
+        },
+        {
+          "текст": "chore(release): version 0.9.1 and its release notes",
+          "коммит": "9efed6547"
+        }
+      ],
+      "скрыто": 2
+    },
+    {
       "дата": "2026-12-02",
       "записи": [
         {
           "текст": "chore(release): the tap and the pages follow 0.9.0",
-          "коммит": "52536e1b8"
+          "коммит": "16eaaea04"
+        },
+        {
+          "текст": "chore(seed): the seed carries linear arithmetic over the signed integer",
+          "коммит": "1cbea1f2e"
+        },
+        {
+          "текст": "chore(proof): probe names, share rows and counted numbers follow 7320",
+          "коммит": "83a1327cb"
+        },
+        {
+          "текст": "feat(proof): linear arithmetic reads the signed exact integer",
+          "коммит": "00e9c66e5"
         }
       ],
-      "скрыто": 0
+      "скрыто": 5
     },
     {
       "дата": "2026-12-01",

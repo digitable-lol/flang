@@ -1,0 +1,403 @@
+axiom-001-a	принято	
+axiom-001-b	принято	
+axiom-001-c	принято	
+axiom-001-d	отказ	kernel:appTypeMismatch
+axiom-002-a	принято	
+axiom-002-b	принято	
+axiom-002-c	отказ	kernel:other
+axiom-003-a	принято	
+axiom-003-b	принято	
+axiom-003-c	принято	
+axiom-003-d	отказ	kernel:appTypeMismatch
+axiom-004-a	принято	
+axiom-004-b	принято	
+axiom-004-c	принято	
+axiom-004-d	отказ	reader:аксиома cheat: не входит в три разрешённые (propext, Quot.so
+axiom-004-e	отказ	reader:аксиома Classical.em: не входит в три разрешённые (propext, 
+axiom-004-f	отказ	reader:аксиома propext.extra: не входит в три разрешённые (propext,
+axiom-005-a	принято	
+axiom-005-b	отказ	kernel:typeExpected
+axiom-005-c	отказ	kernel:funExpected
+axiom-005-d	принято	
+axiom-006-a	принято	
+axiom-006-b	отказ	kernel:alreadyDeclared
+axiom-007-a	принято	
+axiom-007-b	отказ	kernel:declTypeMismatch
+binder-001-a	принято	
+binder-001-b	принято	
+binder-001-c	отказ	kernel:declTypeMismatch
+binder-001-d	отказ	kernel:other
+binder-002-a	принято	
+binder-002-b	принято	
+binder-002-c	отказ	kernel:declTypeMismatch
+binder-002-d	отказ	kernel:declTypeMismatch
+binder-003-a	принято	
+binder-003-b	принято	
+binder-003-c	отказ	kernel:declTypeMismatch
+binder-003-d	принято	
+binder-004-a	принято	
+binder-004-b	отказ	kernel:declTypeMismatch
+binder-005-a	принято	
+binder-005-b	отказ	kernel:declTypeMismatch
+binder-005-c	отказ	kernel:declTypeMismatch
+binder-006-a	принято	
+binder-006-b	отказ	kernel:declTypeMismatch
+binder-006-c	отказ	kernel:declTypeMismatch
+binder-007-a	принято	
+binder-007-b	отказ	kernel:declTypeMismatch
+binder-008-a	принято	
+binder-008-b	отказ	kernel:declTypeMismatch
+binder-009-a	принято	
+binder-009-b	отказ	kernel:declTypeMismatch
+binder-010-a	принято	
+binder-010-b	отказ	kernel:declTypeMismatch
+binder-011-a	принято	
+binder-011-b	принято	
+binder-011-c	отказ	kernel:declTypeMismatch
+binder-011-d	отказ	kernel:other
+binder-012-a	принято	
+binder-012-b	принято	
+binder-012-c	отказ	kernel:declTypeMismatch
+binder-013-a	принято	
+binder-013-b	принято	
+binder-014-a	принято	
+binder-014-b	отказ	kernel:declTypeMismatch
+binder-015-a	принято	
+binder-015-b	отказ	kernel:declTypeMismatch
+binder-016-a	принято	
+binder-016-b	принято	
+binder-016-c	отказ	kernel:appTypeMismatch
+binder-017-a	принято	
+binder-017-b	отказ	kernel:declTypeMismatch
+binder-017-c	отказ	kernel:declTypeMismatch
+binder-018-a	принято	
+binder-018-b	принято	
+binder-018-c	отказ	kernel:declTypeMismatch
+elimination-001-a	принято	
+elimination-001-b	отказ	kernel:other
+elimination-001-c	отказ	kernel:other
+elimination-002-a	принято	
+elimination-002-b	отказ	kernel:appTypeMismatch
+elimination-003-a	принято	
+elimination-003-b	отказ	kernel:other
+elimination-003-c	отказ	kernel:other
+elimination-004-a	принято	
+elimination-004-b	отказ	kernel:appTypeMismatch
+elimination-005-a	отказ	kernel:other
+elimination-006-a	принято	
+elimination-006-b	отказ	kernel:other
+elimination-007-a	принято	
+elimination-007-b	отказ	kernel:other
+elimination-008-a	принято	
+elimination-008-b	принято	
+elimination-009-a	принято	
+elimination-009-b	отказ	kernel:other
+elimination-010-a	принято	
+elimination-010-b	отказ	kernel:appTypeMismatch
+elimination-011-a	принято	
+elimination-011-b	отказ	kernel:other
+elimination-012-a	принято	
+elimination-012-b	отказ	kernel:appTypeMismatch
+elimination-012-c	отказ	kernel:other
+eta-001-a	принято	
+eta-001-b	отказ	kernel:declTypeMismatch
+eta-002-a	принято	
+eta-002-b	отказ	kernel:declTypeMismatch
+eta-003-a	принято	
+eta-003-b	отказ	kernel:declTypeMismatch
+eta-004-a	принято	
+eta-004-b	отказ	kernel:declTypeMismatch
+eta-005-a	принято	
+eta-005-b	отказ	kernel:declTypeMismatch
+eta-006-a	принято	
+eta-006-b	отказ	kernel:appTypeMismatch
+eta-007-a	принято	
+eta-007-b	отказ	kernel:declTypeMismatch
+eta-008-a	принято	
+eta-008-b	принято	
+eta-009-a	принято	
+eta-009-b	отказ	kernel:declTypeMismatch
+eta-010-a	принято	
+eta-011-a	отказ	kernel:declTypeMismatch
+eta-012-a	отказ	kernel:declTypeMismatch
+eta-013-a	отказ	kernel:declTypeMismatch
+eta-014-a	принято	
+eta-014-b	отказ	kernel:declTypeMismatch
+inductive-001-a	принято	
+inductive-001-b	принято	
+inductive-001-c	принято	
+inductive-002-a	принято	
+inductive-002-b	отказ	kernel:typeExpected
+inductive-002-c	отказ	kernel:typeExpected
+inductive-002-d	отказ	kernel:typeExpected
+inductive-003-a	принято	
+inductive-003-b	отказ	kernel:other
+inductive-003-c	принято	
+inductive-004-a	принято	
+inductive-004-b	отказ	kernel:other
+inductive-004-c	отказ	kernel:alreadyDeclared
+inductive-004-d	отказ	kernel:alreadyDeclared
+inductive-005-a	принято	
+inductive-005-b	отказ	kernel:other
+inductive-005-c	отказ	kernel:unknownConstant
+inductive-006-a	принято	
+inductive-006-b	отказ	kernel:other
+inductive-007-a	принято	
+inductive-007-b	отказ	kernel:other
+inductive-007-c	отказ	kernel:other
+inductive-008-a	принято	
+inductive-008-b	отказ	kernel:other
+inductive-008-c	отказ	kernel:other
+inductive-009-a	принято	
+inductive-009-b	отказ	kernel:other
+inductive-010-a	принято	
+inductive-010-b	отказ	kernel:appTypeMismatch
+inductive-010-c	отказ	kernel:appTypeMismatch
+inductive-011-a	принято	
+inductive-011-b	принято	
+inductive-011-c	отказ	kernel:other
+inductive-011-d	принято	
+inductive-012-a	принято	
+inductive-012-b	отказ	kernel:other
+inductive-012-c	отказ	kernel:other
+inductive-012-d	отказ	kernel:other
+inductive-013-a	принято	
+inductive-013-b	отказ	kernel:other
+inductive-013-c	отказ	kernel:other
+inductive-014-a	принято	
+inductive-014-b	отказ	kernel:typeExpected
+inductive-014-c	отказ	kernel:funExpected
+inductive-014-d	отказ	kernel:other
+inductive-015-a	принято	
+inductive-015-b	принято	
+inductive-015-c	отказ	kernel:other
+inductive-015-d	отказ	kernel:other
+inductive-015-e	принято	
+inductive-016-a	принято	
+inductive-016-b	принято	
+inductive-016-c	принято	
+inductive-016-d	принято	
+inductive-017-a	принято	
+inductive-017-b	отказ	kernel:other
+inductive-017-c	принято	
+inductive-018-a	принято	
+inductive-018-b	отказ	kernel:other
+inductive-018-c	отказ	kernel:other
+inductive-019-a	принято	
+inductive-019-b	отказ	kernel:other
+inductive-019-c	отказ	kernel:typeExpected
+inductive-020-a	принято	
+inductive-021-a	принято	
+inductive-021-b	отказ	kernel:other
+inductive-021-c	отказ	kernel:alreadyDeclared
+inductive-022-a	принято	
+inductive-022-b	отказ	kernel:other
+inductive-022-c	принято	
+inductive-022-d	принято	
+inductive-023-a	принято	
+inductive-023-b	принято	
+inductive-023-c	отказ	kernel:other
+inductive-023-d	отказ	kernel:other
+inductive-023-e	отказ	kernel:other
+inductive-024-a	принято	
+inductive-024-b	принято	
+inductive-024-c	принято	
+inductive-024-d	принято	
+inductive-025-a	принято	
+inductive-025-b	принято	
+inductive-026-a	принято	
+inductive-026-b	отказ	kernel:alreadyDeclared
+inductive-026-c	отказ	kernel:alreadyDeclared
+inductive-026-d	отказ	kernel:alreadyDeclared
+inductive-027-a	принято	
+inductive-027-b	отказ	kernel:alreadyDeclared
+inductive-027-c	отказ	kernel:alreadyDeclared
+inductive-027-d	отказ	kernel:alreadyDeclared
+inductive-028-a	принято	
+inductive-028-b	отказ	kernel:other
+inductive-029-a	принято	
+inductive-029-b	отказ	kernel:other
+inductive-030-a	принято	
+inductive-030-b	отказ	kernel:other
+inductive-031-a	принято	
+inductive-031-b	принято	
+inductive-032-a	принято	
+inductive-032-b	отказ	kernel:other
+iota-001-a	принято	
+iota-001-b	отказ	kernel:declTypeMismatch
+iota-001-c	отказ	kernel:declTypeMismatch
+iota-002-a	принято	
+iota-002-b	отказ	kernel:declTypeMismatch
+iota-003-a	принято	
+iota-003-b	отказ	kernel:declTypeMismatch
+iota-003-c	отказ	kernel:declTypeMismatch
+iota-004-a	принято	
+iota-004-b	отказ	kernel:declTypeMismatch
+iota-005-a	принято	
+iota-005-b	отказ	kernel:declTypeMismatch
+iota-006-a	принято	
+iota-006-b	отказ	kernel:declTypeMismatch
+iota-007-a	принято	
+iota-007-b	отказ	kernel:declTypeMismatch
+iota-008-a	принято	
+iota-008-b	отказ	kernel:declTypeMismatch
+iota-009-a	принято	
+iota-009-b	отказ	kernel:declTypeMismatch
+iota-010-a	принято	
+iota-010-b	отказ	kernel:declTypeMismatch
+iota-011-a	принято	
+iota-011-b	отказ	kernel:declTypeMismatch
+iota-012-a	принято	
+iota-012-b	отказ	kernel:declTypeMismatch
+iota-013-a	отказ	kernel:declTypeMismatch
+iota-013-b	принято	
+iota-013-c	отказ	kernel:declTypeMismatch
+irrelevance-001-a	принято	
+irrelevance-001-b	принято	
+irrelevance-001-c	отказ	kernel:appTypeMismatch
+irrelevance-002-a	принято	
+irrelevance-002-b	отказ	kernel:declTypeMismatch
+irrelevance-003-a	принято	
+irrelevance-003-b	принято	
+irrelevance-004-a	принято	
+irrelevance-004-b	отказ	kernel:declTypeMismatch
+irrelevance-005-a	принято	
+irrelevance-005-b	отказ	kernel:declTypeMismatch
+irrelevance-006-a	принято	
+irrelevance-006-b	отказ	kernel:thmTypeIsNotProp
+k-rule-001-a	принято	
+k-rule-001-b	отказ	kernel:declTypeMismatch
+k-rule-002-a	принято	
+k-rule-002-b	отказ	kernel:declTypeMismatch
+k-rule-003-a	принято	
+k-rule-003-b	отказ	kernel:declTypeMismatch
+k-rule-004-a	принято	
+k-rule-004-b	отказ	kernel:declTypeMismatch
+k-rule-005-a	отказ	kernel:declTypeMismatch
+k-rule-005-b	отказ	kernel:declTypeMismatch
+k-rule-006-a	принято	
+k-rule-006-b	отказ	kernel:declTypeMismatch
+positivity-001-a	принято	
+positivity-001-b	принято	
+positivity-001-c	отказ	kernel:other
+positivity-001-d	отказ	kernel:other
+positivity-001-e	принято	
+positivity-001-f	отказ	kernel:other
+positivity-002-a	принято	
+positivity-002-b	отказ	kernel:other
+positivity-003-a	принято	
+positivity-003-b	отказ	kernel:other
+positivity-003-c	отказ	kernel:other
+positivity-004-a	принято	
+positivity-004-b	отказ	kernel:other
+positivity-005-a	принято	
+positivity-005-b	принято	
+positivity-006-a	принято	
+positivity-006-b	отказ	kernel:other
+projection-001-a	принято	
+projection-001-b	принято	
+projection-001-c	отказ	kernel:declTypeMismatch
+projection-001-d	отказ	kernel:invalidProj
+projection-002-a	принято	
+projection-002-b	отказ	kernel:declTypeMismatch
+projection-003-a	принято	
+projection-003-b	отказ	kernel:declTypeMismatch
+projection-004-a	принято	
+projection-004-b	отказ	kernel:invalidProj
+projection-004-c	отказ	kernel:invalidProj
+projection-004-d	отказ	kernel:invalidProj
+projection-004-e	отказ	kernel:invalidProj
+projection-005-a	принято	
+projection-005-b	отказ	kernel:invalidProj
+projection-005-c	отказ	kernel:invalidProj
+projection-005-d	отказ	kernel:invalidProj
+projection-006-a	принято	
+projection-006-b	отказ	kernel:invalidProj
+projection-006-c	отказ	kernel:invalidProj
+projection-007-a	принято	
+projection-007-b	принято	
+projection-007-c	отказ	kernel:declTypeMismatch
+projection-008-a	принято	
+projection-008-b	отказ	kernel:invalidProj
+projection-009-a	принято	
+projection-009-b	отказ	kernel:invalidProj
+projection-010-a	принято	
+projection-010-b	отказ	kernel:invalidProj
+projection-011-a	принято	
+projection-011-b	принято	
+projection-011-c	отказ	kernel:declTypeMismatch
+projection-012-a	принято	
+projection-012-b	отказ	kernel:invalidProj
+quotient-001-a	принято	
+quotient-001-b	отказ	kernel:unknownConstant
+quotient-001-c	принято	
+quotient-001-d	отказ	kernel:other
+quotient-001-e	принято	
+quotient-001-f	отказ	kernel:other
+quotient-002-a	принято	
+quotient-002-b	принято	
+quotient-002-c	отказ	kernel:declTypeMismatch
+quotient-002-d	отказ	kernel:declTypeMismatch
+quotient-003-a	принято	
+quotient-003-b	отказ	kernel:declTypeMismatch
+quotient-003-c	отказ	kernel:declTypeMismatch
+quotient-004-a	принято	
+quotient-004-b	отказ	kernel:declTypeMismatch
+quotient-005-a	принято	
+quotient-005-b	отказ	kernel:declTypeMismatch
+quotient-006-a	принято	
+quotient-006-b	отказ	kernel:appTypeMismatch
+quotient-007-a	принято	
+quotient-007-b	отказ	kernel:appTypeMismatch
+quotient-008-a	принято	
+quotient-008-b	отказ	kernel:declTypeMismatch
+quotient-008-c	отказ	kernel:appTypeMismatch
+quotient-009-a	принято	
+quotient-009-b	отказ	kernel:declTypeMismatch
+recursor-001-a	принято	
+recursor-001-b	отказ	kernel:other
+recursor-001-c	отказ	kernel:other
+recursor-001-d	отказ	kernel:appTypeMismatch
+recursor-002-a	принято	
+recursor-002-b	отказ	kernel:appTypeMismatch
+recursor-003-a	принято	
+recursor-003-b	принято	
+recursor-003-c	отказ	kernel:appTypeMismatch
+recursor-004-a	принято	
+recursor-004-b	принято	
+recursor-004-c	отказ	kernel:appTypeMismatch
+recursor-005-a	принято	
+recursor-005-b	отказ	kernel:appTypeMismatch
+recursor-005-c	отказ	kernel:appTypeMismatch
+recursor-005-d	принято	
+recursor-006-a	принято	
+recursor-006-b	отказ	kernel:appTypeMismatch
+recursor-007-a	принято	
+recursor-007-b	отказ	kernel:appTypeMismatch
+recursor-007-c	отказ	kernel:appTypeMismatch
+recursor-008-a	принято	
+recursor-008-b	отказ	kernel:appTypeMismatch
+recursor-008-c	отказ	kernel:appTypeMismatch
+recursor-009-a	принято	
+recursor-009-b	отказ	kernel:appTypeMismatch
+recursor-009-c	отказ	kernel:appTypeMismatch
+recursor-009-d	отказ	kernel:appTypeMismatch
+recursor-010-a	принято	
+recursor-010-b	отказ	kernel:appTypeMismatch
+recursor-011-a	принято	
+recursor-011-b	отказ	kernel:appTypeMismatch
+recursor-011-c	отказ	kernel:appTypeMismatch
+recursor-012-a	принято	
+recursor-012-b	отказ	kernel:appTypeMismatch
+recursor-013-a	принято	
+recursor-013-b	отказ	kernel:appTypeMismatch
+recursor-013-c	отказ	kernel:appTypeMismatch
+recursor-014-a	принято	
+recursor-014-b	отказ	kernel:appTypeMismatch
+recursor-014-c	отказ	kernel:other
+timing-001-a	принято	
+timing-001-b	отказ	kernel:declTypeMismatch
+timing-002-a	принято	
+timing-002-b	отказ	kernel:declTypeMismatch
+timing-003-a	принято	
+timing-003-b	отказ	kernel:deepRecursion

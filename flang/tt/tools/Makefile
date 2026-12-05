@@ -1,12 +1,13 @@
-# Differential corpus of the type-theory checker (stage T1).
-#   make corpus    regenerate flang/tt/tests/corpus/t1/*.ttr from t1.terms (byte for byte)
+# Differential corpus of the type-theory checker (stages T1 and T2: `make check STAGE=t2`).
+#   make corpus    regenerate flang/tt/tests/corpus/$(STAGE)/*.ttr from $(STAGE).terms (byte for byte)
 #   make verdicts  ask the Lean kernel for every verdict, store them, regenerate
 #   make check     run the Lean reader over the corpus and compare with `ожидается`
 #   make check CHECKER='cmd {record}'   also run a second checker and compare
 # The Lean reader is built by `make second-tt` in flang/proof/checker.
-SOURCE = ../tests/corpus/t1.terms
-OUT = ../tests/corpus/t1
-VERDICTS = ../tests/corpus/t1-lean-verdicts.tsv
+STAGE = t1
+SOURCE = ../tests/corpus/$(STAGE).terms
+OUT = ../tests/corpus/$(STAGE)
+VERDICTS = ../tests/corpus/$(STAGE)-lean-verdicts.tsv
 SEED = 1
 CHECKER =
 

@@ -1211,6 +1211,33 @@ P	категории: подмена функтора в законе	flang/proo
 P	категории: функториальность под видом ассоциативности	flang/proof/checker/tests/families/category/stage-one.flang	flang/proof/checker/tests/families/category/stage-one.record	-	s/шаг 3 строка 14 законы категории/шаг 3 строка 14 ассоциативность/	-	-	1	не переигран	-	-
 C	категории: восемь подделок ядра записаны отвергнутыми (честная, доказанного нет)	flang/proof/checker/tests/families/category/forgeries.flang	flang/proof/checker/tests/families/category/forgeries.record	-	-	-	-	3	-	-	-
 P	категории: ложная коммутативность и гипотеза в обратном порядке записаны доказанными	flang/proof/checker/tests/families/category/forgeries.flang	flang/proof/checker/tests/families/category/corrupt/false-steps-proved.record	-	-	-	-	1	Ложная коммутативность ⋯ не переигран	-	-
+say	── модуль теорем о категориях flang/ct/theorems: 26 файлов, 156 теорем, каждая проиграна целиком ──	-	-	-	-	-	-	-	-	-	-
+C	теоремы о категориях: adjunction-hom-bijection, теорем 6 (честная, проиграна целиком)	flang/ct/theorems/adjunction-hom-bijection.flang	flang/ct/theorems/adjunction-hom-bijection.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: adjunctions-compose, теорем 4 (честная, проиграна целиком)	flang/ct/theorems/adjunctions-compose.flang	flang/ct/theorems/adjunctions-compose.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: adjunctions-more, теорем 6 (честная, проиграна целиком)	flang/ct/theorems/adjunctions-more.flang	flang/ct/theorems/adjunctions-more.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: colimits-coproducts, теорем 8 (честная, проиграна целиком)	flang/ct/theorems/colimits-coproducts.flang	flang/ct/theorems/colimits-coproducts.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: eilenberg-moore, теорем 9 (честная, проиграна целиком)	flang/ct/theorems/eilenberg-moore.flang	flang/ct/theorems/eilenberg-moore.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: equivalences, теорем 8 (честная, проиграна целиком)	flang/ct/theorems/equivalences.flang	flang/ct/theorems/equivalences.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: functor-category, теорем 8 (честная, проиграна целиком)	flang/ct/theorems/functor-category.flang	flang/ct/theorems/functor-category.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: functor-composition, теорем 2 (честная, проиграна целиком)	flang/ct/theorems/functor-composition.flang	flang/ct/theorems/functor-composition.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: functor-preserves-isomorphism, теорем 2 (честная, проиграна целиком)	flang/ct/theorems/functor-preserves-isomorphism.flang	flang/ct/theorems/functor-preserves-isomorphism.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: horizontal-composition, теорем 2 (честная, проиграна целиком)	flang/ct/theorems/horizontal-composition.flang	flang/ct/theorems/horizontal-composition.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: identity-functor, теорем 3 (честная, проиграна целиком)	flang/ct/theorems/identity-functor.flang	flang/ct/theorems/identity-functor.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: interchange-law, теорем 1 (честная, проиграна целиком)	flang/ct/theorems/interchange-law.flang	flang/ct/theorems/interchange-law.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: inverse-is-unique, теорем 2 (честная, проиграна целиком)	flang/ct/theorems/inverse-is-unique.flang	flang/ct/theorems/inverse-is-unique.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: isomorphisms-compose, теорем 2 (честная, проиграна целиком)	flang/ct/theorems/isomorphisms-compose.flang	flang/ct/theorems/isomorphisms-compose.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: isomorphisms-more, теорем 13 (честная, проиграна целиком)	flang/ct/theorems/isomorphisms-more.flang	flang/ct/theorems/isomorphisms-more.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: kan-extensions-and-ends, теорем 7 (честная, проиграна целиком)	flang/ct/theorems/kan-extensions-and-ends.flang	flang/ct/theorems/kan-extensions-and-ends.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: kleisli-category, теорем 5 (честная, проиграна целиком)	flang/ct/theorems/kleisli-category.flang	flang/ct/theorems/kleisli-category.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: limits-products, теорем 8 (честная, проиграна целиком)	flang/ct/theorems/limits-products.flang	flang/ct/theorems/limits-products.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: limits-terminal-equalizer-pullback, теорем 9 (честная, проиграна целиком)	flang/ct/theorems/limits-terminal-equalizer-pullback.flang	flang/ct/theorems/limits-terminal-equalizer-pullback.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: monad-from-adjunction, теорем 4 (честная, проиграна целиком)	flang/ct/theorems/monad-from-adjunction.flang	flang/ct/theorems/monad-from-adjunction.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: monoidal-and-monoids, теорем 15 (честная, проиграна целиком)	flang/ct/theorems/monoidal-and-monoids.flang	flang/ct/theorems/monoidal-and-monoids.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: natural-isomorphism-inverse, теорем 1 (честная, проиграна целиком)	flang/ct/theorems/natural-isomorphism-inverse.flang	flang/ct/theorems/natural-isomorphism-inverse.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: representables-and-yoneda, теорем 12 (честная, проиграна целиком)	flang/ct/theorems/representables-and-yoneda.flang	flang/ct/theorems/representables-and-yoneda.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: slice-and-comma, теорем 12 (честная, проиграна целиком)	flang/ct/theorems/slice-and-comma.flang	flang/ct/theorems/slice-and-comma.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: squares-paste, теорем 2 (честная, проиграна целиком)	flang/ct/theorems/squares-paste.flang	flang/ct/theorems/squares-paste.record	-	-	-	-	0	-	-	-
+C	теоремы о категориях: vertical-composition, теорем 5 (честная, проиграна целиком)	flang/ct/theorems/vertical-composition.flang	flang/ct/theorems/vertical-composition.record	-	-	-	-	0	-	-	-
 say	── семья «слова фиксированной ширины» (ADR-0112): Сл1, Сл2 — «к числу» беззнакового слова в [0, 2^w − 1] ──	-	-	-	-	-	-	-	-	-	-
 C	слова: «к числу» над u8 неотрицательно и не больше 255, над u32 — под точным потолком	flang/proof/checker/tests/families/fixed-width-words/unsigned-bounds.flang	flang/proof/checker/tests/families/fixed-width-words/unsigned-bounds.record	-	-	-	-	0	-	-	-
 P	слова: потолок ниже 2^w − 1 — 254 у u8	flang/proof/checker/tests/families/fixed-width-words/unsigned-bounds.flang	flang/proof/checker/tests/families/fixed-width-words/unsigned-bounds.record	-	s|не больше 255⟩ строка 4|не больше 254⟩ строка 4|	-	-	1	потолок «254» ниже	-	-

@@ -145,6 +145,8 @@ def «строка» («слова» : List String) : «Ход» Unit := do
     «новыйТерм» n (.lam (← «имяПо» x) (← «термПо» t) (← «термПо» b) .default)
   | ["терм", n, "пи", x, t, b] => do
     «новыйТерм» n (.forallE (← «имяПо» x) (← «термПо» t) (← «термПо» b) .default)
+  | ["терм", n, "проекция", x, i, t] => do
+    «новыйТерм» n (.proj (← «имяПо» x) (← «число» i) (← «термПо» t))
   | ["терм", n, "пусть", x, t, v, b] => do
     «новыйТерм» n (.letE (← «имяПо» x) (← «термПо» t) (← «термПо» v) (← «термПо» b) false)
   | "определение" :: n :: «хвост» => do
@@ -187,7 +189,61 @@ def «строка» («слова» : List String) : «Ход» Unit := do
     set { s with «закрыта» := true }
   | _ => throw "строка не распознана"
 
-def «сверить» («текст» : String) («среда» : Kernel.Environment) : Except String Nat := do
+/-- Печать терма ядра в записи генератора проб: `(lam (x T) B)`, `(pi (x T) B)`, `(F A …)`. -/
+partial def «показатьТерм» («связки» : List String) : Expr → String
+  | .bvar i => match «связки»[i]? with
+    | some x => x
+    | none => s!"(bvar {i})"
+  | .sort .zero => "Prop"
+  | .sort l => s!"(Sort {l})"
+  | .const n [] => toString n
+  | .const n ls => s!"(const {n} {" ".intercalate (ls.map toString)})"
+  | e@(.app ..) =>
+    let «части» := (e.getAppFn :: e.getAppArgs.toList).map («показатьТерм» «связки»)
+    s!"({" ".intercalate «части»})"
+  | .lam x t b _ => «связка» "lam" «связки» x t b
+  | .forallE x t b _ => «связка» "pi" «связки» x t b
+  | .letE x t v b _ =>
+    let x := «свежее» «связки» x
+    s!"(let ({x} {«показатьТерм» «связки» t} {«показатьТерм» «связки» v}) {«показатьТерм» (x :: «связки») b})"
+  | .proj s i e => s!"(proj {s} {i} {«показатьТерм» «связки» e})"
+  | e => s!"?{e}"
+where
+  «свежее» («связки» : List String) (x : Name) : String :=
+    let s := toString x
+    if «связки».contains s then s!"{s}~{«связки».length}" else s
+  «связка» («слово» : String) («связки» : List String) (x : Name) (t b : Expr) : String :=
+    let x := «свежее» «связки» x
+    s!"({«слово»} ({x} {«показатьТерм» «связки» t}) {«показатьТерм» (x :: «связки») b})"
+
+def «показатьКонстанту» (c : ConstantInfo) : List String :=
+  let «ур» := " ".intercalate (c.levelParams.map toString)
+  let «шапка» («вид» : String) := s!"{«вид»} {c.name} уровни ({«ур»})"
+  let «тип» := s!"  тип {«показатьТерм» [] c.type}"
+  match c with
+  | .axiomInfo _ => [«шапка» "аксиома", «тип»]
+  | .defnInfo v => [«шапка» "определение", «тип», s!"  значение {«показатьТерм» [] v.value}"]
+  | .thmInfo _ => [«шапка» "теорема", «тип»]
+  | .opaqueInfo _ => [«шапка» "непрозрачное", «тип»]
+  | .quotInfo _ => [«шапка» "квот", «тип»]
+  | .inductInfo v =>
+    [«шапка» "индуктив", «тип»,
+     s!"  параметров {v.numParams} индексов {v.numIndices} рекурсивен {v.isRec} конструкторы {v.ctors}"]
+  | .ctorInfo v =>
+    [«шапка» "конструктор", «тип»,
+     s!"  тип-владелец {v.induct} номер {v.cidx} параметров {v.numParams} полей {v.numFields}"]
+  | .recInfo v =>
+    [«шапка» "рекурсор", «тип»,
+     s!"  параметров {v.numParams} индексов {v.numIndices} мотивов {v.numMotives} посылок {v.numMinors} правило-K {v.k}"]
+    ++ v.rules.map fun r =>
+      s!"  правило {r.ctor} полей {r.nfields} правая-часть {«показатьТерм» [] r.rhs}"
+
+def «показатьСреду» («среда» : Kernel.Environment) : List String :=
+  let «все» := «среда».constants.fold (fun acc _ c => c :: acc) ([] : List ConstantInfo)
+  let «по» := «все».toArray.qsort (fun a b => toString a.name < toString b.name)
+  «по».toList.flatMap «показатьКонстанту»
+
+def «сверить» («текст» : String) («среда» : Kernel.Environment) : Except String (Nat × Kernel.Environment) := do
   let mut s : «Состояние» := { «среда» }
   let mut «номер» := 0
   for «стр» in «текст».splitOn "\n" do
@@ -198,16 +254,21 @@ def «сверить» («текст» : String) («среда» : Kernel.Enviro
     | .ok (_, «новое») => s := «новое»
     | .error e => throw s!"строка {«номер»}: {e}"
   if !s.«закрыта» then throw "нет строки «конец записи объявлений N»"
-  pure s.«объявлений»
+  pure (s.«объявлений», s.«среда»)
 
 end «ТеорияТипов»
 
 def main (args : List String) : IO UInt32 := do
-  match args with
+  let «показ» := args.contains "--показать"
+  match args.filter (· != "--показать") with
   | [«путь»] =>
     let «текст» ← IO.FS.readFile «путь»
     let «среда» ← Lean.mkEmptyEnvironment
     match «ТеорияТипов».«сверить» «текст» «среда».toKernelEnv with
-    | .ok n => IO.println s!"ПРОВЕРЕНО — объявлений {n}"; pure 0
+    | .ok (n, «итог») =>
+      IO.println s!"ПРОВЕРЕНО — объявлений {n}"
+      if «показ» then
+        for «стр» in «ТеорияТипов».«показатьСреду» «итог» do IO.println «стр»
+      pure 0
     | .error e => IO.println s!"ОТКАЗ — {e}"; pure 1
-  | _ => IO.eprintln "вызов: сверка-теории-типов <запись.ttr>"; pure 2
+  | _ => IO.eprintln "вызов: сверка-теории-типов <запись.ttr> [--показать]"; pure 2

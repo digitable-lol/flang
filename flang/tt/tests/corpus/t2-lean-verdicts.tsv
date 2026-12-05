@@ -1,28 +1,61 @@
 axiom-001-a	принято	
-axiom-001-b	принято	
-axiom-001-c	принято	
-axiom-001-d	отказ	kernel:appTypeMismatch
+axiom-001-b	отказ	reader:аксиома propext: формулировка не совпала с закреплённой
+axiom-001-c	отказ	reader:аксиома propext: формулировка не совпала с закреплённой
+axiom-001-d	отказ	reader:аксиома propext: формулировка не совпала с закреплённой
 axiom-002-a	принято	
-axiom-002-b	принято	
-axiom-002-c	отказ	kernel:other
+axiom-002-b	отказ	reader:аксиома Classical.choice: формулировка не совпала с закреплё
+axiom-002-c	отказ	reader:аксиома Classical.choice: формулировка не совпала с закреплё
 axiom-003-a	принято	
-axiom-003-b	принято	
-axiom-003-c	принято	
-axiom-003-d	отказ	kernel:appTypeMismatch
-axiom-004-a	принято	
-axiom-004-b	принято	
-axiom-004-c	принято	
+axiom-003-b	отказ	reader:аксиома Quot.sound: формулировка не совпала с закреплённой
+axiom-003-c	отказ	reader:аксиома Quot.sound: формулировка не совпала с закреплённой
+axiom-003-d	отказ	reader:аксиома Quot.sound: формулировка не совпала с закреплённой
+axiom-004-a	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-004-b	отказ	reader:аксиома Classical.choice: тип Nonempty не объявлен в закрепл
+axiom-004-c	отказ	reader:аксиома Quot.sound: тип Eq не объявлен в закреплённом виде
 axiom-004-d	отказ	reader:аксиома cheat: не входит в три разрешённые (propext, Quot.so
 axiom-004-e	отказ	reader:аксиома Classical.em: не входит в три разрешённые (propext, 
 axiom-004-f	отказ	reader:аксиома propext.extra: не входит в три разрешённые (propext,
-axiom-005-a	принято	
-axiom-005-b	отказ	kernel:typeExpected
-axiom-005-c	отказ	kernel:funExpected
-axiom-005-d	принято	
-axiom-006-a	принято	
-axiom-006-b	отказ	kernel:alreadyDeclared
-axiom-007-a	принято	
-axiom-007-b	отказ	kernel:declTypeMismatch
+axiom-005-a	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-005-b	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-005-c	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-005-d	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-006-a	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-006-b	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-007-a	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-007-b	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-008-a	принято	
+axiom-008-b	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-008-c	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-008-d	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-008-e	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-008-f	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-009-a	принято	
+axiom-009-b	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-009-c	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-009-d	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-009-e	отказ	reader:аксиома propext: тип Iff не объявлен в закреплённом виде
+axiom-010-a	принято	
+axiom-010-b	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-010-c	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-010-d	отказ	reader:аксиома propext: тип Eq не объявлен в закреплённом виде
+axiom-011-a	принято	
+axiom-011-b	отказ	reader:аксиома Classical.choice: тип Nonempty не объявлен в закрепл
+axiom-011-c	отказ	reader:аксиома Classical.choice: тип Nonempty не объявлен в закрепл
+axiom-011-d	отказ	reader:аксиома Classical.choice: тип Nonempty не объявлен в закрепл
+axiom-011-e	отказ	reader:аксиома Classical.choice: тип Nonempty не объявлен в закрепл
+axiom-012-a	принято	
+axiom-012-b	отказ	reader:аксиома Classical.choice: параметров уровней должно быть 1
+axiom-012-c	отказ	reader:аксиома Classical.choice: параметров уровней должно быть 1
+axiom-012-d	отказ	reader:аксиома Classical.choice: формулировка не совпала с закреплё
+axiom-013-a	принято	
+axiom-013-b	отказ	reader:аксиома Quot.sound: Quot (строка «квот») не объявлен в закре
+axiom-014-a	принято	
+axiom-014-b	отказ	reader:аксиома Quot.sound: формулировка не совпала с закреплённой
+axiom-014-c	отказ	reader:аксиома Quot.sound: формулировка не совпала с закреплённой
+axiom-015-a	принято	
+axiom-015-b	отказ	reader:аксиома propext: формулировка не совпала с закреплённой
+axiom-016-a	принято	
+axiom-016-b	отказ	kernel:other
 binder-001-a	принято	
 binder-001-b	принято	
 binder-001-c	отказ	kernel:declTypeMismatch
@@ -330,12 +363,12 @@ projection-012-a	принято
 projection-012-b	отказ	kernel:invalidProj
 quotient-001-a	принято	
 quotient-001-b	отказ	kernel:unknownConstant
-quotient-001-c	принято	
-quotient-001-d	отказ	kernel:other
-quotient-001-e	принято	
-quotient-001-f	отказ	kernel:other
+quotient-001-c	отказ	reader:квот: тип Eq объявлен не в закреплённом виде (два параметра,
+quotient-001-d	отказ	reader:квот: тип Eq объявлен не в закреплённом виде (два параметра,
+quotient-001-e	отказ	reader:квот: тип Eq объявлен не в закреплённом виде (два параметра,
+quotient-001-f	отказ	reader:квот: тип Eq объявлен не в закреплённом виде (два параметра,
 quotient-002-a	принято	
-quotient-002-b	принято	
+quotient-002-b	отказ	reader:квот: Quot уже объявлен
 quotient-002-c	отказ	kernel:declTypeMismatch
 quotient-002-d	отказ	kernel:declTypeMismatch
 quotient-003-a	принято	

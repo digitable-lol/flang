@@ -607,6 +607,7 @@ exampled
 examples
 except
 excluded
+exclusive
 execute
 executes
 executor
@@ -750,6 +751,7 @@ gaps
 garbage
 gate
 gave
+gender
 general
 generated
 generation
@@ -1431,6 +1433,7 @@ promising
 proof
 proofs
 proofterm
+properties
 property
 proposition
 prose

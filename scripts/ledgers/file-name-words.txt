@@ -828,6 +828,7 @@ ind1
 independent
 index
 induction
+inductive
 inequality
 inference
 infinity

@@ -211,6 +211,7 @@
 | 0275 | [Потолок программы проверки на C поднимается на 683 строки: точное чтение термов и чтение развёрнутого текста](0275-the-c-checker-ceiling-grows-by-the-term-reader-and-the-expansion-reader.md) | принято | да |  |
 | 0276 | [Числа точны по умолчанию: целое и натуральное без потолка, дробь точна, двоичная плавающая точка — только своим словом](0276-numbers-are-exact-by-default-and-floating-point-is-an-explicit-word.md) | принято | нет |  |
 | 0277 | [Цель делится на случаи по вхождению имени в строку-литерал](0277-a-goal-splits-by-membership-in-a-string-literal.md) | принято | да |  |
+| 0278 | [Теория зависимых типов — отдельное ядро, которое перепроверяет ядро Lean](0278-a-dependent-type-theory-is-a-separate-kernel-checked-by-the-lean-kernel.md) | предложено | нет |  |
 
 ## Команды старых решений, которых больше нет
 

@@ -428,6 +428,7 @@ decoy
 decrease
 decreases
 decreasing
+deep
 default
 deferred
 degenerates
@@ -945,6 +946,7 @@ less
 lesson
 let
 letters
+level
 lexer
 liar
 libc
@@ -1855,6 +1857,7 @@ told
 too
 tool
 toolchain
+tools
 torn
 total
 totality

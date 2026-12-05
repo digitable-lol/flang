@@ -517,6 +517,96 @@
     ожидается ["в начале предложения без «Все», «Ни один» и «Некоторые» ждали имя, а «человек» объявлено как понятие"]
   «Соединить списки» от («Predicate faults» от predicate) и («Chosen» от [(«When» от ((opening.«pattern») равен "all") и («Соединить списки» от («Соединить списки» от («Wanted kind» от "после «Все»" и "notion" и subject) и («Wanted form» от "после «Все»" и (subject.«plural») и (parting.«subject»))) и («Соединить списки» от («Applying» от [(«When» от (parting.«denied») и "образца «Все S не P» нет, он читается двояко: пишите «Ни один S не P» или «Некоторые S не P»")]) и («Wanted form» от "в сказуемом при «Все»" и (predicate.«plural») и (parting.«predicate»))))), («When» от ((opening.«pattern») равен "some") и («Соединить списки» от («Соединить списки» от («Wanted kind» от "после «Некоторые»" и "notion" и subject) и («Wanted form» от "после «Некоторые»" и (subject.«plural») и (parting.«subject»))) и («Wanted form» от "в сказуемом при «Некоторые»" и (predicate.«plural») и (parting.«predicate»)))), («When» от ((opening.«pattern») равен "none") и («Соединить списки» от («Соединить списки» от («Wanted kind» от "после «Ни один»" и "notion" и subject) и («Wanted form» от "после «Ни один»" и (subject.«singular») и (parting.«subject»))) и («Соединить списки» от («Applying» от [(«When» от (не ((opening.«gender») равен (subject.«gender»))) и (соединить ["перед «", (subject.«singular»), "» ждали «", («Numeral for» от (subject.«gender») и да), "»: слово объявлено как «", (subject.«gender»), "»"] по "")), («When» от (не (parting.«denied»)) и "после «Ни один S» ждали «не»")]) и («Wanted form» от (соединить ["в сказуемом при «", (subject.«singular»), "» (", (subject.«gender»), ")"] по "") и («Singular for» от predicate и (subject.«gender»)) и (parting.«predicate»)))))] и («Соединить списки» от («Wanted kind» от "в начале предложения без «Все», «Ни один» и «Некоторые»" и "name" и subject) и («Wanted form» от (соединить ["в сказуемом при «", (subject.«singular»), "» (", (subject.«gender»), ")"] по "") и («Singular for» от predicate и (subject.«gender»)) и (parting.«predicate»))))
 
+тотальная функция «Numeral gender»
+  принимает opening: «Opening», subject: «Word»
+  возвращает строка
+  пример «A word with no declared gender takes the gender of the numeral»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "она" и «rest» равным пустой список
+    дано subject равно «Declared word» от "Понятие: ворона, вороны"
+    ожидается "она"
+  пример «A declared gender is kept»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "он" и «rest» равным пустой список
+    дано subject равно «Declared word» от "Понятие: рыба, рыбы; она"
+    ожидается "она"
+  если ((opening.«pattern») равен "none") и притом ((subject.«gender») равен "он")
+    то opening.«gender»
+    иначе subject.«gender»
+
+тотальная функция «Form or singular»
+  принимает form: строка, word: «Word»
+  возвращает строка
+  пример «A form that was not declared falls back to the first one»
+    дано form равно ""
+    дано word равно «Declared word» от "Свойство: белая, белые"
+    ожидается "белая"
+  если пусто form то word.«singular» иначе form
+
+тотальная функция «Agreed subject»
+  принимает opening: «Opening», subject: «Word»
+  возвращает «Word»
+  пример «A property after the numeral stands as the subject in the form the numeral asks for»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "она" и «rest» равным пустой список
+    дано subject равно «Declared word» от "Свойство: черный, черные; она черная"
+    ожидается (запись «Word» с «kind» равным "notion" и «singular» равным "черная" и «plural» равным "черные"
+        и «feminine» равным "черная" и «neuter» равным "" и «gender» равным "она")
+  пример «A notion with a declared gender is left as it is»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "он" и «rest» равным пустой список
+    дано subject равно «Declared word» от "Понятие: рыба, рыбы; она"
+    ожидается «Declared word» от "Понятие: рыба, рыбы; она"
+  если не ((opening.«pattern») равен "none")
+    то subject
+    иначе (запись «Word»
+        с «kind» равным (если (subject.«kind») равен "property" то "notion" иначе (subject.«kind»))
+        и «singular» равным («Form or singular» от («Singular for» от subject и (opening.«gender»)) и subject)
+        и «plural» равным (subject.«plural») и «feminine» равным (subject.«feminine»)
+        и «neuter» равным (subject.«neuter») и «gender» равным («Numeral gender» от opening и subject))
+
+тотальная функция «Agreed predicate»
+  принимает opening: «Opening», subject: «Word», predicate: «Word»
+  возвращает «Word»
+  пример «With no declared gender of the subject the first form of the predicate serves every numeral»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "она" и «rest» равным пустой список
+    дано subject равно «Declared word» от "Понятие: ворона, вороны"
+    дано predicate равно «Declared word» от "Свойство: белая, белые"
+    ожидается (запись «Word» с «kind» равным "property" и «singular» равным "белая" и «plural» равным "белые"
+        и «feminine» равным "белая" и «neuter» равным "белая" и «gender» равным "он")
+  пример «With a declared gender of the subject the predicate is left as it is»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "она" и «rest» равным пустой список
+    дано subject равно «Declared word» от "Понятие: рыба, рыбы; она"
+    дано predicate равно «Declared word» от "Свойство: смертен, смертны"
+    ожидается «Declared word» от "Свойство: смертен, смертны"
+  если (не ((opening.«pattern») равен "none")) или (не ((subject.«gender») равен "он"))
+    то predicate
+    иначе (запись «Word» с «kind» равным (predicate.«kind») и «singular» равным (predicate.«singular»)
+        и «plural» равным (predicate.«plural»)
+        и «feminine» равным («Form or singular» от (predicate.«feminine») и predicate)
+        и «neuter» равным («Form or singular» от (predicate.«neuter») и predicate)
+        и «gender» равным (predicate.«gender»))
+
+тотальная функция «Agreed faults»
+  принимает opening: «Opening», parting: «Split», subject: «Word», predicate: «Word»
+  возвращает список строки
+  пример «A feminine numeral before a word with no declared gender raises no fault»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "она" и «rest» равным пустой список
+    дано parting равно запись «Split» с «subject» равным "ворона" и «denied» равным да и «predicate» равным "белая"
+    дано subject равно «Declared word» от "Понятие: ворона, вороны"
+    дано predicate равно «Declared word» от "Свойство: белая, белые"
+    ожидается пустой список
+  пример «A property is denied of a property»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "она" и «rest» равным пустой список
+    дано parting равно запись «Split» с «subject» равным "черная" и «denied» равным да и «predicate» равным "белая"
+    дано subject равно «Declared word» от "Свойство: черная, черные"
+    дано predicate равно «Declared word» от "Свойство: белая, белые"
+    ожидается пустой список
+  пример «A numeral against the declared gender is still named»
+    дано opening равно запись «Opening» с «pattern» равным "none" и «gender» равным "он" и «rest» равным пустой список
+    дано parting равно запись «Split» с «subject» равным "рыба" и «denied» равным да и «predicate» равным "кит"
+    дано subject равно «Declared word» от "Понятие: рыба, рыбы; она"
+    дано predicate равно «Declared word» от "Понятие: кит, киты"
+    ожидается ["перед «рыба» ждали «Ни одна»: слово объявлено как «она»"]
+  («Parting faults» от opening и parting и («Agreed subject» от opening и subject)
+      и («Agreed predicate» от opening и subject и predicate))
+
 тотальная функция «Form for»
   принимает pattern: строка, denied: признак
   возвращает «Form»
@@ -545,7 +635,8 @@
     ожидается вариант «Misread» с weight равным 0 и message равным ""
   если (пусто ((«Word of» от words и (parting.«subject»)).«kind»)) или (пусто ((«Word of» от words и (parting.«predicate»)).«kind»))
     то вариант «Misread» с weight равным 0 и message равным ""
-    иначе разбор («Parting faults» от opening и parting и («Word of» от words и (parting.«subject»)) и («Word of» от words и (parting.«predicate»)))
+    иначе разбор («Agreed faults» от opening и parting и («Word of» от words и (parting.«subject»))
+        и («Word of» от words и (parting.«predicate»)))
       случай пусто
         то вариант «Understood» с judgment равным (запись «Judgment» с «form» равным («Form for» от (opening.«pattern») и (parting.«denied»)) и «subject» равным ((«Word of» от words и (parting.«subject»)).«singular») и «predicate» равным ((«Word of» от words и (parting.«predicate»)).«singular»))
       случай голова и хвост

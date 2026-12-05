@@ -29,8 +29,22 @@ $(OUT)/второй-сверщик: $(wildcard second/*.lean) $(wildcard ../lean
 	cd $(OUT) && for p in $(MODULES) $(SECOND); do m=$${p##*:}; \
 	  LEAN_PATH=. $(LEAN) --root=. -o $$m.olean -c $$m.c $$m.lean || exit 1; done
 	cd $(OUT) && $(LEANC) -O2 -o второй-сверщик *.c
+# Сверка записи теории типов ядром Lean (docs/flang/type-theory-record.ru.md). Отдельная
+# программа: ей нужна библиотека Lean (import Lean.Environment), второму сверщику — нет.
+TT_OUT ?= second/out-tt
+TT_RECORDS ?= ../../tt/tests/records
+second-tt: $(TT_OUT)/сверка-теории-типов
+$(TT_OUT)/сверка-теории-типов: second/TypeTheory.lean | lean-pinned
+	mkdir -p $(TT_OUT) && cp second/TypeTheory.lean $(TT_OUT)/TypeTheory.lean
+	cd $(TT_OUT) && $(LEAN) -o TypeTheory.olean -c TypeTheory.c TypeTheory.lean
+	cd $(TT_OUT) && $(LEANC) -O2 -o сверка-теории-типов TypeTheory.c
+пробы-tt: second-tt
+	@bad=0; for f in $(TT_RECORDS)/*.ttr; do \
+	  want=$$(sed -n 's/^ожидается //p' $$f); out=$$($(TT_OUT)/сверка-теории-типов $$f); code=$$?; \
+	  case "$$want:$$code" in принято:0|отказ:1) mark=ok;; *) mark=РАСХОЖДЕНИЕ; bad=1;; esac; \
+	  echo "$$mark $$(basename $$f): $$out"; done; exit $$bad
 пробы: сверщик
 	../../../bootstrap/flang io tests/run.fscript --max-steps 4000000000 --timeout 600000
 clean:
 	rm -rf сверщик сверщик-san $(OUT)
-.PHONY: all second lean-pinned пробы clean
+.PHONY: all second second-tt lean-pinned пробы пробы-tt clean

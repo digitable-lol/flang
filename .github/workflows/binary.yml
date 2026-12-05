@@ -2261,11 +2261,8 @@ jobs:
       - name: Build proof checker
         run: make -C flang/proof/checker
 
-      - name: Check the russian pregroup grammar on its probe sentences
-        # ADR-0109: 75 sentences, each answered by flang run on flang/ct/russian/parse.flang.
-        run: bootstrap/flang io flang/proof/probes/russian-grammar/run.fscript --plan Binary --timeout 900000
-        env:
-          LC_ALL: C.UTF-8
+      # Проба русской прегрупповой грамматики (ADR-0109) отсюда уехала в работу
+      # `storozha-3` ниже: причина и замер — над ней.
 
       - name: Check the russian dictionary on its probe word forms
         # ADR-0249: each word form is answered by flang run on flang/ct/russian/dictionary/features.flang,
@@ -2444,6 +2441,54 @@ jobs:
           git checkout -- "$g"
         env:
           FLANG_BIN: ${{ github.workspace }}/bootstrap/flang
+
+  # Третья часть сторожей: одна проба русской прегрупповой грамматики. До
+  # 5 декабря 2026 она шла первым шагом `storozha-2` и одна занимала больше
+  # половины её срока: 820 с, 947 с и 1050 с в трёх заходах (47519377475,
+  # вторая попытка; 47519372000 и 47519377475, первые попытки). Оба первых
+  # захода сняты потолком на 30-й минуте — один на шаге вложенного объекта,
+  # другой на шаге памяти ядра, — а повтор прошёл за 1486 с: брака в коде нет,
+  # не было запаса. Шаг один и на части не делится, поэтому он вынесен целиком.
+  # Худший случай здесь: сборка двоичного без кеша 258 с, чекер 15 с, проба
+  # 1050 с — около 22,5 мин; потолок 45 минут, как у `storozha`. У `storozha-2`
+  # без этой пробы худший случай — около 19 мин (остальные шаги самого
+  # медленного захода и та же сборка без кеша) при потолке 30. Двоичный и
+  # чекер берутся тем же путём, что в двух соседних работах.
+  storozha-3:
+    name: guards-selftest-3
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check verdict cache
+        uses: ./.github/actions/release-without-cache
+      - name: Restore binary cache
+        id: kesh-dvoichnogo
+        uses: actions/cache@v4
+        with:
+          path: |
+            bootstrap/flang
+            bootstrap/libcompiler_flang.a
+          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
+      - name: Build bootstrap
+        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
+        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+      - name: Verify cached binary
+        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
+        run: |
+          set -u
+          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
+            echo "::warning::двоичный из кеша не запускается — собираю заново"
+            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+          fi
+      - name: Build proof checker
+        run: make -C flang/proof/checker
+
+      - name: Check the russian pregroup grammar on its probe sentences
+        # ADR-0109: 75 sentences, each answered by flang run on flang/ct/russian/parse.flang.
+        run: bootstrap/flang io flang/proof/probes/russian-grammar/run.fscript --plan Binary --timeout 900000
+        env:
+          LC_ALL: C.UTF-8
 
   # ── СТОРОЖА, КОТОРЫХ НЕ ЗВАЛ НИКТО (issue 488) ───────────────────────────────
   #

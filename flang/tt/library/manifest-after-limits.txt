@@ -47,4 +47,4 @@ flang/tt/library/category/monoidal/coherence-tail.ttsrc    185
 flang/tt/library/category/monoidal/coherence-transport.ttsrc    156
 flang/tt/library/category/monoidal/coherence-tail-cases.ttsrc    190
 flang/tt/library/category/monoidal/coherence-tail-inverse.ttsrc    196
-flang/tt/library/category/monoidal/coherence-tail-composite.ttsrc    192
+flang/tt/library/category/monoidal/coherence-tail-composite.ttsrc    195

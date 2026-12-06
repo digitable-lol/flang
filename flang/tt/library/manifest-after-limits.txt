@@ -13,4 +13,4 @@ flang/tt/library/category/big/adjoint-lifting.ttsrc    221
 flang/tt/library/category/monoidal/basic.ttsrc    110
 flang/tt/library/category/monoidal/coherence.ttsrc    125
 flang/tt/library/category/elements-initial.ttsrc    184
-flang/tt/library/category/big/lifting-free.ttsrc    85
+flang/tt/library/category/big/lifting-free.ttsrc    101

@@ -44,3 +44,4 @@ flang/tt/library/algebra/free-module-rank-one.ttsrc    111
 flang/tt/library/algebra/module-abelian.ttsrc    500
 flang/tt/library/algebra/module-generator.ttsrc    512
 flang/tt/library/algebra/abelian-pullback.ttsrc    263
+flang/tt/library/algebra/abelian-pushout.ttsrc    258

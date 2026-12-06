@@ -49,3 +49,4 @@ flang/tt/library/algebra/additive-functor-category.ttsrc    236
 flang/tt/library/algebra/additive-hom-functor.ttsrc    240
 flang/tt/library/algebra/pointwise-kernel.ttsrc    210
 flang/tt/library/algebra/pointwise-cokernel.ttsrc    169
+flang/tt/library/algebra/pointwise-preadditive.ttsrc    269

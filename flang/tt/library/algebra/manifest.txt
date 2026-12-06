@@ -3,7 +3,7 @@ flang/tt/library/algebra/group.ttsrc    66
 flang/tt/library/algebra/abelian-group.ttsrc    52
 flang/tt/library/algebra/ring.ttsrc    81
 flang/tt/library/algebra/module.ttsrc    109
-flang/tt/library/algebra/linear-map.ttsrc    115
+flang/tt/library/algebra/linear-map.ttsrc    117
 flang/tt/library/algebra/subobjects.ttsrc    138
 flang/tt/library/algebra/quotient-group.ttsrc    164
 flang/tt/library/algebra/preadditive.ttsrc    129

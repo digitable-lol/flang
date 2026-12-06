@@ -53,3 +53,4 @@ flang/tt/library/category/gabriel-ulmer/free-cocompletion.ttsrc    254
 flang/tt/library/category/gabriel-ulmer/free-cocompletion-functor.ttsrc    301
 flang/tt/library/category/types/diagram-equalizer.ttsrc    281
 flang/tt/library/category/types/diagram-equalizer-colimit.ttsrc    475
+flang/tt/library/category/types/colimit-left-exact-value.ttsrc    486

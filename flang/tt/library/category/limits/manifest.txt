@@ -3,3 +3,4 @@ flang/tt/library/category/limits/limit.ttsrc 117
 flang/tt/library/category/limits/shapes.ttsrc 94
 flang/tt/library/category/limits/colimit.ttsrc 97
 flang/tt/library/category/limits/preserves.ttsrc 109
+flang/tt/library/category/limits/discrete.ttsrc 58

@@ -26,3 +26,4 @@ flang/tt/library/algebra/number/fraction-group.ttsrc    188
 flang/tt/library/algebra/number/fraction-laws.ttsrc    196
 flang/tt/library/algebra/number/fraction-divisible.ttsrc    202
 flang/tt/library/algebra/number/fraction-quotient.ttsrc    402
+flang/tt/library/algebra/number/integer-multiples.ttsrc    404

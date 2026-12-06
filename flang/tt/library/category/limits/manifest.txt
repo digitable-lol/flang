@@ -15,3 +15,4 @@ flang/tt/library/category/comma.ttsrc 60
 flang/tt/library/category/limits/weakly-initial.ttsrc 177
 flang/tt/library/category/big/universal-arrow.ttsrc 52
 flang/tt/library/category/big/left-adjoint.ttsrc 68
+flang/tt/library/category/big/comma-initial.ttsrc 115

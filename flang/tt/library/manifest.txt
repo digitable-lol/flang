@@ -30,3 +30,6 @@ flang/tt/library/category/monad/adjunction.ttsrc    99
 flang/tt/library/category/monad/comparison.ttsrc    125
 flang/tt/library/category/monad/eilenberg-moore.ttsrc    120
 flang/tt/library/category/big/monadic-functor.ttsrc    150
+flang/tt/library/category/product-category.ttsrc    91
+flang/tt/library/category/hom-functor.ttsrc    106
+flang/tt/library/category/elements.ttsrc    154

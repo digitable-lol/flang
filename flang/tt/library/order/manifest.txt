@@ -118,3 +118,4 @@ flang/tt/library/algebra/lex-lift-sum.ttsrc    376
 flang/tt/library/algebra/lex-lift-pair.ttsrc    385
 flang/tt/library/algebra/lex-lift-action.ttsrc    403
 flang/tt/library/algebra/lex-lift-group.ttsrc    408
+flang/tt/library/algebra/lex-lift-ab-functor.ttsrc    413

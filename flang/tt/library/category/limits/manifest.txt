@@ -50,3 +50,4 @@ flang/tt/library/category/limits/equalizer-from-limit.ttsrc 327
 flang/tt/library/category/limits/preserves-equalizer.ttsrc 337
 flang/tt/library/category/big/adjoint-functor-corollary.ttsrc 426
 flang/tt/library/category/kan/ends-product.ttsrc 121
+flang/tt/library/category/isbell/basic.ttsrc 154

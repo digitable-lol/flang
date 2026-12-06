@@ -24,3 +24,5 @@ flang/tt/library/category/monad/algebra.ttsrc    75
 flang/tt/library/category/monad/kleisli.ttsrc    66
 flang/tt/library/category/monad/adjunction.ttsrc    99
 flang/tt/library/category/monad/comparison.ttsrc    125
+flang/tt/library/category/monad/eilenberg-moore.ttsrc    120
+flang/tt/library/category/big/monadic-functor.ttsrc    150

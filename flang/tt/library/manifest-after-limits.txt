@@ -5,3 +5,7 @@ flang/tt/library/category/monad/coequalizer-property.ttsrc    88
 flang/tt/library/category/monad/comparison-adjoint.ttsrc    122
 flang/tt/library/category/monad/algebra-isomorphism.ttsrc    92
 flang/tt/library/category/big/monadicity.ttsrc    208
+flang/tt/library/category/monad/forgetful-reflects.ttsrc    188
+flang/tt/library/category/monad/forgetful-preserves.ttsrc    187
+flang/tt/library/category/big/monadicity-converse.ttsrc    237
+flang/tt/library/category/big/monadicity-theorem.ttsrc    254

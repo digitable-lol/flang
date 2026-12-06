@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано девять модулей (1248 строк); они помечены словом «сдано».
+Сдано десять модулей (1346 строк); они помечены словом «сдано».
 
 ### 2.1 Основание
 
@@ -129,7 +129,7 @@
 | `category/limits/limit` | cone | `Limits/IsLimit`, `Limits/HasLimits` | 450 |
 | `category/limits/terminal` | isomorphism | `Limits/Shapes/Terminal` | 61 сдано, ещё 150 |
 | `category/limits/binary-product` | isomorphism | `Limits/Shapes/BinaryProducts` | 115 сдано, ещё 250 |
-| `category/limits/equalizer` | limit | `Limits/Shapes/Equalizers` | 350 |
+| `category/limits/equalizer` | mono-epi | `Limits/Shapes/Equalizers` | 98 сдано, ещё 250 |
 | `category/limits/pullback` | limit | `Limits/Shapes/Pullback` | 400 |
 | `category/limits/products-equalizers` | binary-product, equalizer | `Limits/Constructions` | 500 |
 | `category/limits/preserves` | limit | `Limits/Preserves/Basic`, `Limits/Creates` | 350 |
@@ -214,6 +214,9 @@
   произведений». Пока подключает только `isomorphism`; связь с общим пределом — позже.
 - `category/limits/terminal` — «Терминальный объект», «Начальный объект», равенство любых
   двух стрелок в терминальный (из начального), изоморфизм двух таких объектов.
+- `category/limits/equalizer` — «Уравнитель» как структура с данными (вершина, вложение,
+  «подъём», три закона); «Вложение уравнителя моно»; «Сравнение уравнителей» и
+  «Изоморфизм уравнителей».
 
 ## 4. Чего элаборатор пока не умеет (найдено при написании)
 

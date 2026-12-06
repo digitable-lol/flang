@@ -565,6 +565,7 @@ environments
 epi
 equal
 equality
+equalizer
 equals
 errand
 escapes

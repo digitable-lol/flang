@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано 85 модулей (12 292 строки); они помечены словом «сдано» (строки дорожек пределов и
+Сдано 89 модулей (12 789 строк); они помечены словом «сдано» (строки дорожек пределов и
 алгебры в таблицах ниже обновляют их авторы). Точный перечень
 файлов в порядке зависимостей — раздел 7.
 
@@ -117,7 +117,9 @@
 | `category/whiskering` | natural-transformation | `Whiskering`, `Functor/Category` | 115 сдано |
 | `category/mono-epi` | isomorphism | `EpiMono` | 165 сдано |
 | `category/opposite` | isomorphism | `Opposites` | 31 сдано, ещё 170 |
-| `category/product-category` | functor | `Products/Basic` | 250 |
+| `category/product-category` | functor | `Products/Basic` | 175 сдано, ещё 100 |
+| `category/hom-functor` | product-category, types | `Functor/Hom` | 88 сдано |
+| `category/elements` | yoneda | `Elements` | 163 сдано, ещё 150 |
 | `category/functor-category` | natural-transformation, logic/equality | `Functor/Category` | 115 сдано, ещё 130 |
 | `category/types` | basic | `Types` | 122 сдано, ещё 80 |
 | `category/equivalence` | natural-transformation, full-faithful | `Equivalence` | 92 сдано, ещё 300 |
@@ -164,7 +166,8 @@
 | `category/monad/forgetful-preserves` | creates, coequalizer-property | `Monad/Monadicity` | 102 сдано |
 | `category/big/monadicity-converse` | monadicity, forgetful-reflects, forgetful-preserves | `Monad/Monadicity` | 49 сдано |
 | `category/big/monadic-functor` | monad/comparison | `Monad/Adjunction` (`MonadicRightAdjoint`) | 25 сдано |
-| `category/big/monadicity-theorem` | monadicity, equivalence | `Monad/Monadicity` (`monadicOfHasPreservesReflects…`) | 116 сдано |
+| `category/big/monadicity-theorem` | monadicity, equivalence, monadic-functor | `Monad/Monadicity` (`monadicOfHasPreservesReflects…`) | 133 сдано |
+| `category/big/adjoint-lifting` | monadic-functor, creates | `Adjunction/Lifting/Right` | 54 сдано (формулировка), ещё 800 |
 | `category/monad/creates` | split-coequalizer, monad/algebra | `Monad/Monadicity` (создание коуравнителей), `Limits/Creates` | 354 сдано |
 | `category/yoneda` | types, functor-category, full-faithful | `Yoneda` | 306 сдано, ещё 150 |
 | `category/representable` | yoneda | `Yoneda` (представимые, универсальный элемент) | 48 сдано, ещё 250 |
@@ -464,6 +467,9 @@ flang/tt/library/category/monad/adjunction.ttsrc    99
 flang/tt/library/category/monad/comparison.ttsrc    125
 flang/tt/library/category/monad/eilenberg-moore.ttsrc    120
 flang/tt/library/category/big/monadic-functor.ttsrc    150
+flang/tt/library/category/product-category.ttsrc    91
+flang/tt/library/category/hom-functor.ttsrc    106
+flang/tt/library/category/elements.ttsrc    154
 ```
 
 Модули, подключающие пределы, идут после перечня пределов и лежат во втором файле
@@ -480,7 +486,8 @@ flang/tt/library/category/big/monadicity.ttsrc    208
 flang/tt/library/category/monad/forgetful-reflects.ttsrc    188
 flang/tt/library/category/monad/forgetful-preserves.ttsrc    187
 flang/tt/library/category/big/monadicity-converse.ttsrc    237
-flang/tt/library/category/big/monadicity-theorem.ttsrc    254
+flang/tt/library/category/big/monadicity-theorem.ttsrc    261
+flang/tt/library/category/big/adjoint-lifting.ttsrc    221
 ```
 
 Дорожка пределов (место её автора; сейчас — по её `category/limits/manifest.txt`, в общем
@@ -522,16 +529,16 @@ stdlib копировать нельзя — имена станут двусм�
 
 | | сделано | в плане |
 |---|---|---|
-| модули | 85 | около 90 |
-| строки исходника | 12 292 | около 33 000 |
-| теоремы | 365 | — |
-| определения и структуры | 351 | — |
+| модули | 89 | около 90 |
+| строки исходника | 12 789 | около 33 000 |
+| теоремы | 380 | — |
+| определения и структуры | 373 | — |
 
 По дорожкам (файлы в дереве на правке 104f62f32 и четыре новых модуля):
 
 | дорожка | модули | строки | теоремы | определения и структуры |
 |---|---|---|---|---|
-| основание, сопряжения, монады, эквивалентности, Йонеда, монадичность (`logic`, `category/*.ttsrc`, `adjunction`, `monad`, `big/monadicity`) | 39 | 5097 | 158 | 138 |
+| основание, сопряжения, монады, эквивалентности, Йонеда, монадичность (`logic`, `category/*.ttsrc`, `adjunction`, `monad`, `big/monadicity`) | 43 | 5594 | 173 | 160 |
 | пределы (`category/limits`, `category/comma`, `big` кроме монадичности) | 30 | 3769 | 87 | 126 |
 | алгебра (`algebra`) | 16 | 3426 | 120 | 87 |
 
@@ -645,7 +652,21 @@ stdlib копировать нельзя — имена станут двусм�
 направление: «Сопряжение Эйленберга — Мура» (`monad/eilenberg-moore`); забывающий функтор
 алгебр сохраняет, отражает и имеет коуравнители пар с расщеплённым образом
 (`big/monadicity-converse`). Структура «Монадический функтор» (`big/monadic-functor`).
-Впереди: значение «Монадический функтор» из теоремы Бека и для забывающего функтора
+Девятый заход: «Монадический функтор по теореме Бека» (значение структуры, в
+`big/monadicity-theorem`); произведение категорий («Произведение категорий» C D, проекции,
+«Спаривание функторов» — бифунктор есть функтор из него; обозначения `C на D` нет);
+«Функтор стрелок двух переменных» из произведения двойственной и C в типы; «Категория
+элементов» функтора в типы и её проекция; формулировка теоремы о подъёме сопряжённого
+(`big/adjoint-lifting`): структура-условие «Квадрат подъёма сопряжённого» (квадрат с точностью
+до естественного изоморфизма, U и V монадичны, Q имеет левый сопряжённый, коуравнители
+рефлексивных пар вверху — всё как данные) и НЕ доказанное определение-утверждение «Теорема о
+подъёме сопряжённого» в `Утв` («Населён» («Левый сопряжённый функтор» R)).
+
+25. Структура `в Утв` с полями-данными: элаборатор порождает проекции, оба ядра отказывают
+    («Обладает_левым_сопряжённым.левый: тип довода не совпадает с областью функции»).
+    Обход: структура данных и обёртка «Населён» (индуктивный тип в `Утв`).
+
+Впереди: «Монадический функтор» для забывающего функтора
 (сравнение для сопряжения Эйленберга — Мура — тождественное с точностью до очевидного
 изоморфизма: нужна лемма «алгебра над монадой сопряжения Эйленберга — Мура есть алгебра над
 M»); грубая монадичность (рефлексивные пары); сравнение из категории Клейсли полно и строго.

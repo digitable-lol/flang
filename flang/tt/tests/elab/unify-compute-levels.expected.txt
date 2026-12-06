@@ -1,0 +1,7 @@
+flang/tt/library/logic/basic.ttsrc: ПРОВЕРЕНО — объявлений 19; аксиомы: Quot.sound (оба ядра)
+flang/tt/library/category/basic.ttsrc: ПРОВЕРЕНО — объявлений 42; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/recursor-every-constructor.ttsrc: ПРОВЕРЕНО — объявлений 26; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/level-under-successor.ttsrc: ПРОВЕРЕНО — объявлений 46; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/field-of-computed-type.ttsrc: ПРОВЕРЕНО — объявлений 48; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/pattern-family.ttsrc: ПРОВЕРЕНО — объявлений 22; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/field-after-parenthesis-and-level-offset.ttsrc: ПРОВЕРЕНО — объявлений 28; аксиомы: Quot.sound (оба ядра)

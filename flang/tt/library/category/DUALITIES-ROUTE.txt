@@ -1,0 +1,82 @@
+Routes to two dualities in the type-theory library (flang/tt/library), written 2026-12-06.
+Line estimates are .ttsrc lines, judged from what similar files took here: the Isbell files came to ~860 lines,
+the end of the hom functor to ~280, Freyd's theorem with its supports to ~2500.
+
+WHAT THE LIBRARY ALREADY HAS (relevant parts)
+- categories, functors, transformations, the category of functors, the opposite category, the category of types
+  (one universe level per category), the product category, hom functors in one and two variables;
+- Yoneda's lemma and the full faithful Yoneda embedding, representable functors, the category of elements and
+  "representable iff the category of elements has an initial object";
+- cones, limits, colimits (as limits in the opposite), preservation of limits, products of families, equalizers,
+  pullbacks, completeness, limits from products and equalizers, filtered categories (the definition, and directed
+  preorders as an example), finite shapes: terminal, binary products, equalizers, pullbacks;
+- adjunctions, adjunctions from universal arrows and from a natural hom bijection, Freyd's adjoint functor theorem,
+  monads, Eilenberg-Moore, monadicity;
+- Kan extensions with the pointwise formula, ends (over the product category), natural transformations as an end,
+  Isbell's functors O and Spec with the hom bijection (the adjunction value itself still stops the flang kernel);
+- algebra: monoids, groups, modules, abelian categories; quotient types (the only axiom is Quot.sound).
+
+WHAT IS MISSING FOR BOTH ROUTES
+- colimits in the category of types: there are no concrete coproducts or coequalizers in types, and no filtered
+  colimit built as a quotient;
+- "finitely complete" as a structure (terminal plus pullbacks, or finite limits over finite shapes): only the
+  individual shapes exist;
+- finiteness of an index category: there is no notion of a finite type or a finite category yet.
+
+ROUTE 1. TANNAKA RECONSTRUCTION, the form provable here (cheaper; do this first)
+Statement chosen: for a monoid M in types, let M-Set be the category of M-actions and U : M-Set -> Types the
+forgetful functor. Then the monoid of natural endomorphisms of U is isomorphic to M (and for a group M the
+natural automorphisms form a group isomorphic to M).
+Why this form: it is Tannaka-Krein reconstruction for monoids and groups in Set. It needs only Yoneda,
+representability of U (U is represented by M acting on itself), and monoids. Here "representations" means
+actions on types, not linear representations. The linear version (Hopf algebras or affine group schemes from a
+rigid tensor category of comodules with a fibre functor) needs tensor categories, rigidity, comodules and
+coalgebra theory. None of that exists here. It would cost a full new library layer, about 8000-15000 lines.
+Modules, in dependency order:
+  T1 category/tannaka/monoid-action.ttsrc: actions, equivariant maps, the category M-Set, the forgetful U (~250)
+  T2 category/tannaka/regular-action.ttsrc: M acting on itself, U represented by it (natural iso Hom(M,-) = U) (~200)
+  T3 category/tannaka/endomorphism-monoid.ttsrc: natural endomorphisms of a functor as a monoid
+     (vertical composition) (~150)
+  T4 category/tannaka/reconstruction.ttsrc: End(U) = U(M) = M through the Yoneda lemma; the iso preserves
+     multiplication and unit (the order of multiplication is reversed and must be fixed by acting on the right
+     or by taking the opposite monoid) (~300)
+  T5 category/tannaka/group.ttsrc: for a group, natural automorphisms of U = M (~150)
+Total: about 1050 lines, 3-5 slots.
+Hardest: the reversal of multiplication in T4, and the universe levels (End(U) quantifies over all M-sets, which
+is one level up). Restating End(U) as the ends or as natural transformations of a representable functor keeps it
+at level v through Yoneda, but that has to be shown, not assumed.
+
+ROUTE 2. GABRIEL-ULMER DUALITY (expensive)
+Statement: the 2-category of small finitely complete categories and finite-limit-preserving functors is
+dually equivalent to the 2-category of locally finitely presentable categories and right adjoints that
+preserve filtered colimits; at the level of objects, every lfp category K is equivalent to Lex(C, Types) for
+C = (K_fp) opposite, and Lex(C, Types) is lfp.
+Proving the 2-categorical duality is out of reach for now. The object-level form above is the target.
+Modules, in dependency order:
+  G1 category/finite.ttsrc: finite types, finite categories (finitely many objects and arrows) (~400)
+  G2 category/limits/finite-complete.ttsrc: finitely complete categories, finite limits from terminal and
+     pullbacks (~600)
+  G3 category/types-colimits.ttsrc: coproducts and coequalizers in types through quotients; colimits of all
+     small diagrams in types (~700)
+  G4 category/types-filtered.ttsrc: filtered colimits in types, the explicit quotient description (~600)
+  G5 category/types-filtered-finite.ttsrc: finite limits commute with filtered colimits in types; this is the
+     key lemma, choice-free if done by hand (~900)
+  G6 category/lex-functors.ttsrc: Lex(C, Types) as a full subcategory of the category of functors; closed under
+     limits and filtered colimits (uses G5) (~600)
+  G7 category/finitely-presentable.ttsrc: finitely presentable objects (Hom preserves filtered colimits),
+     locally finitely presentable categories (~500)
+  G8 category/flat.ttsrc: for finitely complete C, a presheaf is lex iff its category of elements is
+     filtered, i.e. it is a filtered colimit of representables (uses the category of elements and Yoneda)
+     (~1200)
+  G9 category/gabriel-ulmer/lex-is-lfp.ttsrc: Lex(C, Types) is lfp, the representables are the finitely
+     presentable objects up to retracts (~800)
+  G10 category/gabriel-ulmer/lfp-is-lex.ttsrc: K is equivalent to Lex((K_fp) opposite, Types) through the
+     restricted Yoneda functor and the density of K_fp (~1200)
+Total: about 7500 lines, 25-40 slots, before any 2-categorical statement.
+Hardest: G5 and G8 (heavy quotient reasoning and choice-free arguments); size issues in G10 (K_fp must be
+essentially small, which needs a smallness hypothesis carried as data); the elaborator's step limit on files
+that import this much (the corollary file alone needs the 1e12 runner setting today).
+
+RECOMMENDATION
+Do Route 1 first (about 1050 lines). Start Route 2 at G3-G5 only once colimits in types are wanted for other
+reasons as well. Those three modules also serve filtered colimits in general.

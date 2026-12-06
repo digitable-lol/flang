@@ -315,6 +315,7 @@ cogenerator
 coherence
 coincided
 cokernel
+colimit
 collector
 collects
 collides
@@ -1581,6 +1582,7 @@ restriction
 result
 results
 retakes
+retract
 retry
 return
 returns

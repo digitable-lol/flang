@@ -1,6 +1,9 @@
 flang/tt/library/logic/basic.ttsrc    19
 flang/tt/library/logic/equality.ttsrc    25
 flang/tt/library/logic/unique.ttsrc    27
+flang/tt/library/logic/disjunction.ttsrc    26
+flang/tt/library/logic/subset.ttsrc    31
+flang/tt/library/logic/choice.ttsrc    53
 flang/tt/library/category/basic.ttsrc    42
 flang/tt/library/category/isomorphism.ttsrc    56
 flang/tt/library/category/functor.ttsrc    66

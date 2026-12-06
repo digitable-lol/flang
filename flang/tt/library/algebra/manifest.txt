@@ -16,7 +16,7 @@ flang/tt/library/algebra/exact.ttsrc    244
 flang/tt/library/algebra/image-factorization.ttsrc    240
 flang/tt/library/logic/subtype.ttsrc    34
 flang/tt/library/algebra/subgroup-as-group.ttsrc    200
-flang/tt/library/algebra/group-isomorphism.ttsrc    216
+flang/tt/library/algebra/group-isomorphism.ttsrc    233
 flang/tt/library/algebra/coimage-image.ttsrc    249
 flang/tt/library/algebra/cokernel-iso.ttsrc    238
 flang/tt/library/algebra/exact-middle.ttsrc    257
@@ -25,10 +25,10 @@ flang/tt/library/algebra/category-of-abelian-groups.ttsrc    131
 flang/tt/library/algebra/ab-kernels.ttsrc    320
 flang/tt/library/algebra/quotient-exactness.ttsrc    168
 flang/tt/library/algebra/ab-mono-epi.ttsrc    400
-flang/tt/library/algebra/ab-mono-normal.ttsrc    421
-flang/tt/library/algebra/ab-epi-normal.ttsrc    427
+flang/tt/library/algebra/ab-mono-normal.ttsrc    437
+flang/tt/library/algebra/ab-epi-normal.ttsrc    443
 flang/tt/library/algebra/ab-zero-sum.ttsrc    76
-flang/tt/library/algebra/ab-abelian.ttsrc    460
+flang/tt/library/algebra/ab-abelian.ttsrc    476
 flang/tt/library/algebra/module-category.ttsrc    194
 flang/tt/library/algebra/exact-middle-converse.ttsrc    259
 flang/tt/library/algebra/split-exact.ttsrc    367

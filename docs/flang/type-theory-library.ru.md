@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано двенадцать модулей (1460 строк); они помечены словом «сдано».
+Сдано тринадцать модулей (1538 строк); они помечены словом «сдано».
 
 ### 2.1 Основание
 
@@ -131,7 +131,7 @@
 | `category/limits/binary-product` | isomorphism | `Limits/Shapes/BinaryProducts` | 115 сдано, ещё 250 |
 | `category/limits/equalizer` | mono-epi | `Limits/Shapes/Equalizers` | 95 сдано, ещё 250 |
 | `category/limits/binary-coproduct` | category/basic | `Limits/Shapes/BinaryProducts` | 36 сдано, ещё 150 |
-| `category/limits/pullback` | limit | `Limits/Shapes/Pullback` | 400 |
+| `category/limits/pullback` | mono-epi | `Limits/Shapes/Pullback` | 78 сдано, ещё 300 |
 | `category/limits/products-equalizers` | binary-product, equalizer | `Limits/Constructions` | 500 |
 | `category/limits/preserves` | limit | `Limits/Preserves/Basic`, `Limits/Creates` | 350 |
 | `category/limits/colimit` | limit, opposite | `Limits/IsLimit` (двойственно) | 400 |
@@ -222,6 +222,8 @@
   «Стрелки из копроизведения равны по вложениям».
 - `category/adjunction/limits` — «Образ копроизведения при левом сопряжённом»: левый
   сопряжённый переводит копроизведение в копроизведение (построение значения структуры).
+- `category/limits/pullback` — «Декартов квадрат» как структура с данными; «Стрелки в
+  декартов квадрат равны по проекциям»; «Обратный образ моно есть моно».
 
 ## 4. Чего элаборатор пока не умеет (найдено при написании)
 
@@ -252,7 +254,10 @@
 К пункту 2: тот же недостаток закрывает модуль `opposite`. Определение со строкой
 `в «Категория».«Стр» («Двойственная» C) Б А` и телом `f` даёт «типы не сошлись: C и
 «Категория».«создать» …»: построение раскрыто, но проекция от конструктора не вычислена.
-От пункта 2 зависят `opposite`, `functor-category`, `equivalence`, `yoneda`, `kan`, единица
+Он же мешает общим пределам: конус «через стрелку» — построение, и его вершина
+(проекция от построения) не сличается с объектом, из которого идёт стрелка; поэтому
+единственность подъёма в «Предельный конус» пока не применить к такой стрелке.
+От пункта 2 зависят `limits/cone`, `limits/limit`, `opposite`, `functor-category`, `equivalence`, `yoneda`, `kan`, единица
 и коединица сопряжения как значения «Преобразование», монады.
 
 Что пока нельзя оценить: выбор строки обозначения по типу между модулями (общее слово

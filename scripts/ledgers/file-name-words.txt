@@ -676,6 +676,7 @@ finds
 fine
 fingerprint
 finite2
+finitely
 fires
 first
 fits
@@ -1380,6 +1381,7 @@ premises
 preorder
 prepend
 prepended
+presentable
 preserved
 press
 presses

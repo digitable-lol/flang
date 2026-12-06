@@ -32,3 +32,5 @@ flang/tt/library/category/big/comma-products.ttsrc 178
 flang/tt/library/category/big/comma-equalizers.ttsrc 174
 flang/tt/library/category/big/weakly-initial-comma.ttsrc 240
 flang/tt/library/category/big/adjoint-functor-theorem.ttsrc 301
+flang/tt/library/category/kan/left-extension.ttsrc 110
+flang/tt/library/category/kan/adjoint-as-kan.ttsrc 135

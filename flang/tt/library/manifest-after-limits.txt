@@ -35,4 +35,4 @@ flang/tt/library/category/monoidal/structural-inverse.ttsrc    136
 flang/tt/library/category/monoidal/kelly.ttsrc    140
 flang/tt/library/category/gabriel-ulmer/density.ttsrc    236
 flang/tt/library/category/monoidal/normal-form.ttsrc    131
-flang/tt/library/category/factorization/basic.ttsrc    80
+flang/tt/library/category/factorization/basic.ttsrc    84

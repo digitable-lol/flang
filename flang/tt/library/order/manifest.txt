@@ -33,3 +33,4 @@ flang/tt/library/algebra/number/fraction-whole.ttsrc    267
 flang/tt/library/algebra/number/fraction-unit.ttsrc    271
 flang/tt/library/algebra/number/fraction-quotient-unit.ttsrc    440
 flang/tt/library/algebra/number/fraction-separating.ttsrc    595
+flang/tt/library/algebra/number/fraction-lifting.ttsrc    352

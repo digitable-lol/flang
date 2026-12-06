@@ -592,6 +592,7 @@ example
 exampled
 examples
 except
+excluded
 execute
 executes
 executor
@@ -783,6 +784,7 @@ harness
 has
 hash
 hashes
+hausdorff
 have
 having
 head

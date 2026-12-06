@@ -55,3 +55,4 @@ flang/tt/library/category/types/diagram-equalizer.ttsrc    281
 flang/tt/library/category/types/diagram-equalizer-colimit.ttsrc    475
 flang/tt/library/category/types/colimit-left-exact-value.ttsrc    486
 flang/tt/library/category/gabriel-ulmer/representable-presentable.ttsrc    423
+flang/tt/library/category/types/pointwise-product.ttsrc    307

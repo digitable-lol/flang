@@ -130,3 +130,4 @@ flang/tt/library/category/types/generators-finitely-complete.ttsrc    720
 flang/tt/library/category/types/restricted-yoneda-surjective.ttsrc    735
 flang/tt/library/category/types/restricted-yoneda-equivalence.ttsrc    768
 flang/tt/library/category/types/presentable-representable.ttsrc    531
+flang/tt/library/algebra/lex-lift-functor.ttsrc    473

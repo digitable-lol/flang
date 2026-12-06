@@ -93,3 +93,4 @@ flang/tt/library/category/gabriel-ulmer/left-exact-presentable.ttsrc    665
 flang/tt/library/category/types/presentable-coproduct.ttsrc    78
 flang/tt/library/algebra/hom-dual-functor.ttsrc    425
 flang/tt/library/algebra/hom-dual-yoneda.ttsrc    431
+flang/tt/library/algebra/hom-dual-injective.ttsrc    499

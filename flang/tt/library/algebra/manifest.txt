@@ -37,3 +37,4 @@ flang/tt/library/algebra/module-kernels.ttsrc    334
 flang/tt/library/algebra/quotient-module.ttsrc    169
 flang/tt/library/algebra/module-cokernels.ttsrc    349
 flang/tt/library/algebra/module-zero.ttsrc    262
+flang/tt/library/algebra/module-mono-epi.ttsrc    429

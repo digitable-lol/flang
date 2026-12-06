@@ -1,0 +1,4 @@
+flang/tt/library/category/adjunction/limits.ttsrc    110
+flang/tt/library/category/monad/split-coequalizer.ttsrc    139
+flang/tt/library/category/monad/creates.ttsrc    176
+flang/tt/library/category/big/monadicity.ttsrc    162

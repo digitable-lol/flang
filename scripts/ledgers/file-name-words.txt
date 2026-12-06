@@ -1103,6 +1103,7 @@ module
 modules
 modus
 monad
+monadicity
 mono
 monoid
 more

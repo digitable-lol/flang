@@ -35,3 +35,4 @@ flang/tt/library/algebra/number/fraction-quotient-unit.ttsrc    440
 flang/tt/library/algebra/number/fraction-separating.ttsrc    595
 flang/tt/library/algebra/number/fraction-lifting.ttsrc    352
 flang/tt/library/algebra/number/fraction-separating-lifting.ttsrc    608
+flang/tt/library/category/types/coproduct-coequalizer.ttsrc    110

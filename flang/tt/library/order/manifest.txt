@@ -47,4 +47,4 @@ flang/tt/library/category/types/colimit-equalizer.ttsrc    214
 flang/tt/library/category/types/colimit-terminal.ttsrc    187
 flang/tt/library/category/types/colimit-functor.ttsrc    251
 flang/tt/library/category/types/colimit-left-exact.ttsrc    432
-flang/tt/library/category/types/diagram-product.ttsrc    270
+flang/tt/library/category/types/diagram-product.ttsrc    271

@@ -65,3 +65,4 @@ flang/tt/library/algebra/ab-injective-object.ttsrc    836
 flang/tt/library/algebra/ab-cogenerator.ttsrc    832
 flang/tt/library/algebra/additive-functor-kernel.ttsrc    421
 flang/tt/library/algebra/additive-functor-cokernel.ttsrc    422
+flang/tt/library/algebra/pointwise-normal-mono.ttsrc    320

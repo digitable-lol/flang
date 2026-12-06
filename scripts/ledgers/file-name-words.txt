@@ -119,6 +119,7 @@ bare
 barely
 base
 baseline
+basic
 batch
 be
 beam
@@ -875,6 +876,7 @@ invoices
 io
 is
 iso
+isomorphism
 it
 its
 itself

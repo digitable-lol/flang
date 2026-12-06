@@ -39,3 +39,4 @@ flang/tt/library/category/types/coproduct-coequalizer.ttsrc    110
 flang/tt/library/category/types/colimit.ttsrc    125
 flang/tt/library/category/types/finite.ttsrc    139
 flang/tt/library/category/types/colimit-relation.ttsrc    159
+flang/tt/library/category/types/colimit-exactness.ttsrc    164

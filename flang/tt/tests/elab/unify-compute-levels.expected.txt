@@ -13,3 +13,4 @@ flang/tt/tests/elab/quotient-descent-on-class.ttsrc: ПРОВЕРЕНО — об
 flang/tt/tests/elab/recursor-into-function.ttsrc: ПРОВЕРЕНО — объявлений 21; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/lambda-under-projection.ttsrc: ПРОВЕРЕНО — объявлений 25; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/level-refusal.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 13: строка 13, столбец 39: здесь ждали уровень
+flang/tt/tests/elab/proposition-structure-data-field.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 5: структура «Свидетель» объявлена в Утв, а поле «точка» — не утверждение: такое поле из доказательства не достать; объявите структуру в Тип или сделайте поле утверждением

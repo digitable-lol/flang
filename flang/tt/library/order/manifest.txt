@@ -110,3 +110,4 @@ flang/tt/library/category/gabriel-ulmer/cocomplete-from-limits.ttsrc    249
 flang/tt/library/category/gabriel-ulmer/filtered-product.ttsrc    123
 flang/tt/library/category/gabriel-ulmer/product-functorial.ttsrc    87
 flang/tt/library/category/gabriel-ulmer/left-exact-coproduct.ttsrc    617
+flang/tt/library/algebra/opposite-preadditive.ttsrc    385

@@ -83,7 +83,7 @@ flang/tt/library/category/types/density-left-exact.ttsrc    432
 flang/tt/library/category/gabriel-ulmer/left-exact-composition.ttsrc    309
 flang/tt/library/category/gabriel-ulmer/pointwise-left-exact.ttsrc    541
 flang/tt/library/category/types/presentable-retract-general.ttsrc    183
-flang/tt/library/category/types/presentable-retract-converse.ttsrc    435
+flang/tt/library/category/types/presentable-retract-converse.ttsrc    601
 flang/tt/library/category/types/restricted-yoneda.ttsrc    435
 flang/tt/library/category/types/restricted-yoneda-full.ttsrc    455
 flang/tt/library/category/gabriel-ulmer/pointwise-colimit.ttsrc    551

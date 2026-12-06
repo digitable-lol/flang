@@ -431,6 +431,7 @@ decreasing
 deep
 default
 deferred
+definition
 degenerates
 delete
 deleted
@@ -1306,6 +1307,7 @@ plus
 point
 pointer
 points
+pointwise
 polynomial
 ponens
 poorest

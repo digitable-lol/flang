@@ -98,15 +98,16 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано тринадцать модулей (1538 строк); они помечены словом «сдано».
+Сдано 26 модулей из 63 (3218 строк); они помечены словом «сдано». Точный перечень
+файлов в порядке зависимостей — раздел 7.
 
 ### 2.1 Основание
 
 | файл | подключает | mathlib | строк |
 |---|---|---|---|
 | `logic/basic` | — | `Init/Core`, `Logic/Basic` | 143 сдано |
-| `logic/equality` | basic | `Logic/Basic` (перенос, равенство пар и структур) | 150 |
-| `logic/unique` | basic | `Logic/ExistsUnique`, `Logic/Unique` | 100 |
+| `logic/equality` | basic | `Logic/Basic` (перенос, равенство пар и структур) | 65 сдано, ещё 100 |
+| `logic/unique` | basic | `Logic/ExistsUnique`, `Logic/Unique` | 60 сдано |
 | `logic/sets` | basic | `Data/Set/Basic` (подмножества как предикаты) | 200 |
 | `category/basic` | logic | `Category/Basic`, `Functor/Basic`, `NatTrans` | 146 сдано |
 | `category/isomorphism` | basic | `Iso` | 145 сдано |
@@ -118,7 +119,7 @@
 | `category/functor-category` | natural-transformation | `Functor/Category` | 250 |
 | `category/types` | functor | `Types` | 200 |
 | `category/equivalence` | natural-transformation | `Equivalence` | 400 |
-| `category/full-faithful` | equivalence | `Functor/FullyFaithful`, `EssentiallySmall` | 300 |
+| `category/full-faithful` | isomorphism | `Functor/FullyFaithful`, `EssentiallySmall` | 85 сдано, ещё 200 |
 | `category/comma` | functor-category | `Comma/Basic`, `Comma/Over` | 350 |
 
 ### 2.2 Пределы, сопряжения, монады
@@ -127,23 +128,28 @@
 |---|---|---|---|
 | `category/limits/cone` | functor-category | `Limits/Cones` | 300 |
 | `category/limits/limit` | cone | `Limits/IsLimit`, `Limits/HasLimits` | 450 |
-| `category/limits/terminal` | isomorphism | `Limits/Shapes/Terminal` | 69 сдано, ещё 150 |
-| `category/limits/binary-product` | isomorphism | `Limits/Shapes/BinaryProducts` | 115 сдано, ещё 250 |
-| `category/limits/equalizer` | mono-epi | `Limits/Shapes/Equalizers` | 95 сдано, ещё 250 |
-| `category/limits/binary-coproduct` | category/basic | `Limits/Shapes/BinaryProducts` | 36 сдано, ещё 150 |
-| `category/limits/pullback` | mono-epi | `Limits/Shapes/Pullback` | 78 сдано, ещё 300 |
+| `category/limits/terminal` | isomorphism | `Limits/Shapes/Terminal` | 69 сдано |
+| `category/limits/binary-product` | isomorphism | `Limits/Shapes/BinaryProducts` | 182 сдано, ещё 150 |
+| `category/limits/equalizer` | mono-epi | `Limits/Shapes/Equalizers` | 95 сдано, ещё 150 |
+| `category/limits/binary-coproduct` | isomorphism | `Limits/Shapes/BinaryProducts` | 117 сдано, ещё 100 |
+| `category/limits/pullback` | mono-epi | `Limits/Shapes/Pullback` | 158 сдано, ещё 150 |
+| `category/limits/pullback-pasting` | pullback | `Limits/Shapes/Pullback/Pasting` | 170 сдано |
+| `category/limits/pushout` | mono-epi | `Limits/Shapes/Pullback` (двойственно) | 78 сдано, ещё 150 |
+| `category/limits/coequalizer` | mono-epi | `Limits/Shapes/Equalizers` (двойственно) | 96 сдано |
+| `category/limits/product-associativity` | binary-product | `Limits/Shapes/BinaryProducts` | 321 сдано |
+| `category/limits/product-unit` | binary-product, terminal | `Limits/Shapes/BinaryProducts` | 47 сдано |
 | `category/limits/products-equalizers` | binary-product, equalizer | `Limits/Constructions` | 500 |
 | `category/limits/preserves` | limit | `Limits/Preserves/Basic`, `Limits/Creates` | 350 |
 | `category/limits/colimit` | limit, opposite | `Limits/IsLimit` (двойственно) | 400 |
 | `category/limits/filtered` | colimit | `Filtered/Basic` | 400 |
-| `category/adjunction/basic` | category/basic | `Adjunction/Basic` | 115 сдано, ещё 300 |
-| `category/adjunction/hom-equivalence` | basic, types | `Adjunction/Basic` (биекция на стрелках) | 350 |
-| `category/adjunction/unique` | hom-equivalence | `Adjunction/Unique`, `Adjunction/Mates` | 300 |
-| `category/adjunction/limits` | adjunction/basic, binary-coproduct | `Adjunction/Limits` | 73 сдано, ещё 300 |
+| `category/adjunction/basic` | category/basic | `Adjunction/Basic` | 115 сдано, ещё 200 |
+| `category/adjunction/hom-equivalence` | adjunction/basic | `Adjunction/Basic` (биекция на стрелках) | 101 сдано, ещё 250 |
+| `category/adjunction/unique` | hom-equivalence, natural-transformation | `Adjunction/Unique`, `Adjunction/Mates` | 193 сдано, ещё 100 |
+| `category/adjunction/limits` | hom-equivalence, binary-product, binary-coproduct | `Adjunction/Limits` | 130 сдано, ещё 250 |
 | `category/adjunction/reflective` | basic, full-faithful | `Adjunction/Reflective` | 250 |
-| `category/monad/basic` | natural-transformation | `Monad/Basic` | 250 |
-| `category/monad/algebra` | basic | `Monad/Algebra` (Эйленберг — Мур) | 400 |
-| `category/monad/kleisli` | basic | `Monad/Kleisli` | 250 |
+| `category/monad/basic` | category/basic | `Monad/Basic` | 41 сдано, ещё 200 |
+| `category/monad/algebra` | monad/basic | `Monad/Algebra` (Эйленберг — Мур) | 43 сдано, ещё 350 |
+| `category/monad/kleisli` | monad/basic | `Monad/Kleisli` | 100 сдано, ещё 150 |
 | `category/monad/adjunction` | algebra, adjunction/basic | `Monad/Adjunction` | 350 |
 | `category/yoneda` | types, functor-category, opposite | `Yoneda` | 500 |
 | `category/representable` | yoneda | `Yoneda` (представимые, универсальный элемент) | 300 |
@@ -179,7 +185,7 @@
 | `category/gabriel-ulmer` | filtered, kan, yoneda | нет (nLab «Gabriel–Ulmer duality») | 2500 |
 
 Итого: основание около 3 400 строк, пределы — монады — Йонеда около 8 900, большие теоремы
-около 7 400, алгебра около 12 400; всего около 32 000 строк исходника в 57 модулях.
+около 7 400, алгебра около 12 400; всего около 33 000 строк исходника в 63 модулях.
 
 ## 3. Что сдано
 
@@ -225,6 +231,36 @@
 - `category/limits/pullback` — «Декартов квадрат» как структура с данными; «Стрелки в
   декартов квадрат равны по проекциям»; «Обратный образ моно есть моно».
 
+Во втором заходе добавлено:
+
+- `logic/equality` — равенство под двумя доводами, равные функции равны в точке, евклидовость,
+  перенос утверждения вдоль равенства в обе стороны.
+- `logic/unique` — «Единственный» (структура: свидетель, «подходит», «единственность»),
+  «Подходящие равны», «Существует единственный» (в `Утв`) и переход от структуры к нему.
+- `limits/binary-product` — «Произведение перестановочно» (изоморфизм А×Б и Б×А).
+- `limits/product-associativity` — ассоциатор, обратный ассоциатор, «Произведение ассоциативно».
+- `limits/binary-coproduct` — «Сравнение копроизведений», «Изоморфизм копроизведений».
+- `limits/coequalizer` — «Коуравнитель», «Проекция коуравнителя эпи», «Изоморфизм коуравнителей».
+- `limits/pullback` — «Сравнение декартовых квадратов», «Изоморфизм декартовых квадратов».
+- `limits/pullback-pasting` — «Склейка декартовых квадратов»: два соседних декартовых
+  квадрата дают декартов квадрат.
+- `limits/pushout` — «Кодекартов квадрат», равенство стрелок по вложениям, «Кообратный образ
+  эпи есть эпи».
+- `adjunction/hom-equivalence` — естественность транспонирования влево по обоим объектам;
+  единица и коединица как транспонированные тождественные стрелки; обратимость.
+- `adjunction/unique` — два правых (и два левых) сопряжённых одного функтора естественно
+  изоморфны: значения «Преобразование» и «Естественный изоморфизм».
+- `adjunction/limits` — «Образ произведения при правом сопряжённом».
+- `monad/basic` — «Монада» (функтор, эта, мю, пять законов), «Алгебра над монадой»,
+  «Свободная алгебра».
+- `monad/algebra` — «Морфизм алгебр», тождественный морфизм, композиция морфизмов.
+- `monad/kleisli` — «Композиция Клейсли», её единицы и ассоциативность, «Категория Клейсли»
+  как значение «Категория».
+
+- `full-faithful` — «Строгий», «Полный и строгий» (с полем «прообраз»), «Прообраз сохраняет
+  композицию», «Прообраз изоморфизма»: полный и строгий функтор отражает изоморфизмы.
+- `limits/product-unit` — «Терминальный объект есть единица произведения».
+
 ## 4. Чего элаборатор пока не умеет (найдено при написании)
 
 1. Точка после скобки: `(«обратны» Б).«слева»`, `(«Образ изоморфизма» F i).«прямая»` —
@@ -251,12 +287,28 @@
    (или без рекурсора с явным мотивом) не доказать «Преобразования с равными компонентами
    равны» и вообще равенство двух значений структуры.
 
+6. Шаг цепочки, где различается голова применения: `f x` и `равно g x по «функции равны»`
+   (и с `под функция k из (T → S) => k x`) — «типы не сошлись: (для всякого _ из T, S) и T».
+   Обход: `итак по «Равенство под функцией» (функция k из (T → S) => k x) «функции равны»`.
+7. `получим z с «hz» по h`, когда тип `h` — определение, раскрывающееся в `существует`:
+   «неизвестное имя «Существует единственный».rec». Обход: сначала `имеем` с развёрнутым
+   утверждением `по h`, затем `получим` по нему.
+8. Тело определения — применение с доводами-функциями без типов параметров на строках
+   продолжения (`есть «Естественный изоморфизм из покомпонентно обратных» (…) (функция Б =>
+   …) (функция Б => …)`): «эта форма терма пока не уточняется». Обход: `есть структура`.
+9. Под строкой `равно … по «лемма»` доводы леммы на строках продолжения должны быть
+   сдвинуты глубже слова `по`; иначе «под строкой «равно» вложенных строк не бывает».
+
 К пункту 2: тот же недостаток закрывает модуль `opposite`. Определение со строкой
 `в «Категория».«Стр» («Двойственная» C) Б А` и телом `f` даёт «типы не сошлись: C и
 «Категория».«создать» …»: построение раскрыто, но проекция от конструктора не вычислена.
 Он же мешает общим пределам: конус «через стрелку» — построение, и его вершина
 (проекция от построения) не сличается с объектом, из которого идёт стрелка; поэтому
 единственность подъёма в «Предельный конус» пока не применить к такой стрелке.
+Он же закрывает монаду сопряжения (тип `C.«Стр» А ((«Композиция функторов» G F) от А)` с
+телом `s.«эта» А` — «уровни вселенных не сошлись: l_1 и l_3»), функторы в категорию
+Клейсли и из неё, свободный морфизм алгебр. Категория алгебр Эйленберга — Мура ждёт
+пункта 5 (равенство морфизмов алгебр).
 От пункта 2 зависят `limits/cone`, `limits/limit`, `opposite`, `functor-category`,
 `equivalence`, `yoneda`, `kan`, единица и коединица сопряжения как значения
 «Преобразование», монады.
@@ -290,3 +342,59 @@
 3. `mono-epi`, `opposite`, `functor-category`, `types`, затем `equivalence` и
    `adjunction/basic` (из примера `adjunction-coproduct`), `limits/cone`, `limits/limit`,
    `limits/binary-product` (из примера `binary-product`).
+
+## 7. Перечень файлов и проверка
+
+Файлы в порядке зависимостей; число справа — сколько объявлений оба ядра должны принять
+для этого файла вместе с подключёнными модулями (в аргументы идёт только путь).
+
+```
+flang/tt/library/logic/basic.ttsrc    19
+flang/tt/library/logic/equality.ttsrc    24
+flang/tt/library/logic/unique.ttsrc    27
+flang/tt/library/category/basic.ttsrc    42
+flang/tt/library/category/isomorphism.ttsrc    56
+flang/tt/library/category/functor.ttsrc    66
+flang/tt/library/category/natural-transformation.ttsrc    85
+flang/tt/library/category/mono-epi.ttsrc    68
+flang/tt/library/category/full-faithful.ttsrc    65
+flang/tt/library/category/limits/terminal.ttsrc    68
+flang/tt/library/category/limits/binary-product.ttsrc    74
+flang/tt/library/category/limits/product-associativity.ttsrc    87
+flang/tt/library/category/limits/product-unit.ttsrc    88
+flang/tt/library/category/limits/binary-coproduct.ttsrc    71
+flang/tt/library/category/limits/equalizer.ttsrc    80
+flang/tt/library/category/limits/coequalizer.ttsrc    80
+flang/tt/library/category/limits/pullback.ttsrc    84
+flang/tt/library/category/limits/pullback-pasting.ttsrc    91
+flang/tt/library/category/limits/pushout.ttsrc    79
+flang/tt/library/category/adjunction/basic.ttsrc    55
+flang/tt/library/category/adjunction/hom-equivalence.ttsrc    61
+flang/tt/library/category/adjunction/limits.ttsrc    110
+flang/tt/library/category/adjunction/unique.ttsrc    115
+flang/tt/library/category/monad/basic.ttsrc    57
+flang/tt/library/category/monad/algebra.ttsrc    62
+flang/tt/library/category/monad/kleisli.ttsrc    62
+```
+
+Проверка (переменные `TT_ELABORATOR`, `TT_KERNEL`, `TT_LEAN` задают исполняемые файлы;
+нужны `ELAN_HOME` и `PATH`):
+
+```
+bootstrap/flang io flang/tt/tools/check-library.fscript --plan Проверка -- <пути из перечня>
+```
+
+Для каждого файла ожидается строка `ПРОВЕРЕНО — объявлений N; аксиомы: Quot.sound (оба
+ядра)`. Полный прогон 24 файлов занял 184 секунды.
+
+## 8. Состояние
+
+| | сделано | в плане |
+|---|---|---|
+| модули | 26 | 63 |
+| строки исходника | 3218 | около 33 000 |
+| теоремы | 107 | — |
+| определения и структуры | 81 | — |
+
+Из 26 сданных модулей 14 сданы частично: в них есть только то, что не требует
+вычисления при сличении (раздел 4, пункт 2). Большие теоремы и алгебра не начаты.

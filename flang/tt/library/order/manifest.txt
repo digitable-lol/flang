@@ -106,3 +106,7 @@ flang/tt/library/algebra/coproduct-projective.ttsrc    570
 flang/tt/library/algebra/hom-module-full.ttsrc    548
 flang/tt/library/algebra/mitchell-embedding.ttsrc    700
 flang/tt/library/algebra/opposite-projective.ttsrc    387
+flang/tt/library/category/gabriel-ulmer/cocomplete-from-limits.ttsrc    249
+flang/tt/library/category/gabriel-ulmer/filtered-product.ttsrc    123
+flang/tt/library/category/gabriel-ulmer/product-functorial.ttsrc    87
+flang/tt/library/category/gabriel-ulmer/left-exact-coproduct.ttsrc    617

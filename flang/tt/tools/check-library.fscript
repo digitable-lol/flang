@@ -114,16 +114,26 @@
     "if [ $j -ne 0 ] || ! [ -s \"$d/ans\" ]; then bad \"$1 $2\" \"$c, разбор её ответа jq — с ",
     "кодом $j\" > \"$d/ans\"; fi; }; "] по ""
 
+тотальная функция «Начало проверки из кэша»
+  возвращает строка
+  соединить [
+    "printf '%s' \"$1\" > \"$d/merge.awk\"; printf '%s' \"$2\" > \"$d/prune.awk\"; shift 2; main=$1; shift; el=${",
+    "TT_ELABORATOR:-output/tmp-e/c/flang_cli}; cache=${TT_CACHE:-${TMPDIR:-${FLANG_TMP:-/tmp}}/tt-module-cache}; ",
+    "eh=$(sha256sum \"$el\" 2> /dev/null | cut -c1-64); : > \"$d/names\"; i=0; segs=''; whole=1; for f in \"$@\" ",
+    "\"$main\"; do i=$((i + 1)); name=$(sed -n 's/^модуль «\\(.*\\)».*/\\1/p' \"$f\" | head -1); keys=$(sed -n 's",
+    "/^подключить «\\(.*\\)».*/\\1/p' \"$f\" | while read -r m; do awk -F'\\t' -v m=\"$m\" '$2 == m {print $3}' ",
+    "\"$d/names\"; done); key=$( { echo \"$eh\"; cat \"$f\"; echo \"$keys\"; } | sha256sum | cut -c1-64); printf ",
+    "'%s\\t%s\\t%s\\n' \"$i\" \"$name\" \"$key\" >> \"$d/names\"; segs=\"$segs $cache/$key.seg\"; [ -s \"$cache/$",
+    "key.seg\" ] || whole=''; done; if [ -n \"$whole\" ] && [ -n \"$eh\" ]; then awk -v drop=\"$(awk -f \"$d/prun",
+    "e.awk\" $segs | tr '\\n' ' ')\" -f \"$d/merge.awk\" $segs > \"$d/rec\" 2> \"$d/err\" || whole=''; fi; if [ -",
+    "z \"$whole\" ]; then : > \"$d/deps\"; for f in \"$@\"; do jq -Rs '{s:.}' \"$f\" >> \"$d/deps\" 2> \"$d/err\"",
+    " || { bad \"jq -Rs $f\" $?; exit 1; }; done; jq -nc --rawfile m \"$main\" --slurpfile l \"$d/deps\" '{fn:\"У",
+    "точнить в запись\",args:[{s:$m},{l:$l}],depth:\"1000000\",steps:\"10000000000000\"}' > \"$d/req\" 2> \"$d/er",
+    "r\" || { bad \"jq --rawfile $main\" $?; exit 1; }; ask уточнитель \"$el\"; mv \"$d/ans\" \"$d/rec\"; fi; "] по ""
+
 тотальная функция «Команда проверки библиотеки»
   возвращает строка
-  соединить [«Начало команды библиотеки», соединить [
-    "main=$1; shift; : > \"$d/deps\"; ",
-    "for f in \"$@\"; do jq -Rs '{s:.}' \"$f\" >> \"$d/deps\" 2> \"$d/err\" || ",
-    "{ bad \"jq -Rs $f\" $?; exit 1; }; done; ",
-    "jq -nc --rawfile m \"$main\" --slurpfile l \"$d/deps\" '{fn:\"Уточнить в запись\",args:[{s:$m},{l:$l}],",
-    "depth:\"1000000\",steps:\"10000000000000\"}' > \"$d/req\" 2> \"$d/err\" || { bad \"jq ",
-    "--rawfile $main\" $?; exit 1; }; ",
-    "ask уточнитель \"${TT_ELABORATOR:-output/tmp-e/c/flang_cli}\"; mv \"$d/ans\" \"$d/rec\"; ",
+  соединить [«Начало команды библиотеки», «Начало проверки из кэша», соединить [
     "if head -1 \"$d/rec\" | grep -q '^запись теории типов'; then ",
     "jq -Rsc '{fn:\"Проверить запись\",args:[{s:.}],depth:\"1000000\",steps:\"10000000000000\"}' ",
     "\"$d/rec\" > \"$d/req\" ",
@@ -216,7 +226,8 @@
   возвращает «Поручение»
   вариант «Запустить процесс» с программа равным "sh" и аргументы равным (
     свёртка («Подключённые пути библиотеки» от свой и прежние) начиная с [
-    "-c", «Команда проверки библиотеки», "sh", свой.путь] как доводы и путь → добавить путь к доводы)
+    "-c", «Команда проверки библиотеки», "sh", «Программа слияния записей», «Программа отбора постулатов», (
+    свой.путь)] как доводы и путь → добавить путь к доводы)
 
 тотальная функция «Проверять дальше библиотеку»
   принимает осталось: список «Модуль библиотеки», прежние: список «Модуль библиотеки», строки: (
@@ -294,42 +305,103 @@
     случай любое
       то вариант «Провал» с код равным "FLANG_TT_LIBRARY" и сообщение равным "доводы не прочитаны"
 
+тотальная функция «Программа слияния записей»
+  возвращает строка
+  соединить [
+    "BEGIN { gn = 0; gl = 0; gt = 0; decls = 0; out[0] = \"запись теории типов 1\"; no = 0\n  ns = split(silent, ",
+    "sl, \" \"); for (i = 1; i <= ns; i++) quiet[sl[i]] = 1\n  nd = split(drop, dl, \" \"); for (i = 1; i <= nd; ",
+    "i++) DONE[dl[i]] = 1 }\nFNR == 1 { fileno++; delete N; delete L; delete T; delete ML; delete MT; inind = 0 }",
+    "\nfunction emit(s) { out[++no] = s }\nfunction gname(id,   s) { s = N[id]; if (s == \"\") { print \"merge: н",
+    "ет имени \" id \" в \" FILENAME > \"/dev/stderr\"; exit 2 }\n  if (!(s in GN)) { GN[s] = ++gn; emit(\"имя \"",
+    " gn \" \" s) } return GN[s] }\nfunction hl(key) { if (!(key in GL)) { GL[key] = ++gl; emit(\"уровень \" gl ",
+    "\" \" key) } return GL[key] }\nfunction ht(key) { if (!(key in GT)) { GT[key] = ++gt; emit(\"терм \" gt \" ",
+    "\" key) } return GT[key] }\nfunction glevel(id) { if (!(id in ML)) ML[id] = glevel1(id); return ML[id] }\nfu",
+    "nction glevel1(id,   f, n, a, b) { n = split(L[id], f, \" \")\n  if (f[1] == \"ноль\" || f[1] == \"сбой\") r",
+    "eturn hl(f[1])\n  if (f[1] == \"след\") { a = glevel(f[2]); return hl(\"след \" a) }\n  if (f[1] == \"параме",
+    "тр\") { a = gname(f[2]); return hl(\"параметр \" a) }\n  a = glevel(f[2]); b = glevel(f[3]); return hl(f[1] ",
+    "\" \" a \" \" b) }\nfunction gterm(id) { if (!(id in MT)) MT[id] = gterm1(id); return MT[id] }\nfunction gte",
+    "rm1(id,   f, n, a, b, c, i, k) { n = split(T[id], f, \" \")\n  if (f[1] == \"сорт\") { a = glevel(f[2]); ret",
+    "urn ht(\"сорт \" a) }\n  if (f[1] == \"перем\" || f[1] == \"сбой\") return ht(T[id])\n  if (f[1] == \"конст",
+    "\") { a = gname(f[2]); k = \"\"\n    for (i = 3; i <= n; i++) { b = glevel(f[i]); k = (i == 3 ? b : k \" \" ",
+    "b) }\n    return ht(\"конст \" a \" \" k) }\n  if (f[1] == \"прил\") { a = gterm(f[2]); b = gterm(f[3]); ret",
+    "urn ht(\"прил \" a \" \" b) }\n  a = gname(f[2]); b = gterm(f[3]); c = gterm(f[4]); return ht(f[1] \" \" a ",
+    "\" \" b \" \" c) }\nfunction rest(   i, s) { s = $3; for (i = 4; i <= NF; i++) s = s \" \" $i; return s }\nf",
+    "unction gdecl(line,   f, n, i, s, m, j) { n = split(line, f, \" \"); s = f[1] \" \" gname(f[2])\n  for (i = ",
+    "3; i <= n; i++) {\n    if (f[i] == \"уровней\") { m = f[i + 1]; s = s \" уровней \" m\n      for (j = 1; j <",
+    "= m; j++) s = s \" \" gname(f[i + 1 + j]); i += 1 + m }\n    else if (f[i] == \"тип\" || f[i] == \"значение",
+    "\") { s = s \" \" f[i] \" \" gterm(f[i + 1]); i++ }\n    else { s = s \" \" f[i] \" \" f[i + 1]; i++ } }\n  ",
+    "return s }\nNF == 0 { next }\n$1 == \"запись\" && $2 == \"теории\" { next }\n$1 == \"конец\" && $2 == \"запи",
+    "си\" { next }\n$1 == \"примечание\" { next }\n$1 == \"имя\" { N[$2] = rest(); next }\n$1 == \"уровень\" { L[",
+    "$2] = rest(); next }\n$1 == \"терм\" { T[$2] = rest(); next }\n$1 == \"квот\" { if (!(\"|квот\" in DONE)) { ",
+    "DONE[\"|квот\"] = 1; if (!(fileno in quiet)) { emit(\"квот\"); decls++ } } next }\n$1 == \"индуктив\" { inin",
+    "d = 1; hdr = $0; nc = 0; next }\n$1 == \"конструктор\" && inind { con[++nc] = $0; next }\n$1 == \"конец\" &&",
+    " $2 == \"индуктива\" { inind = 0; key = N[(split(hdr, hf, \" \") ? hf[2] : 0)]\n  if (key in DONE) next; DON",
+    "E[key] = 1; if (fileno in quiet) next\n  h = gdecl(hdr); for (i = 1; i <= nc; i++) { split(con[i], cf, \" \"",
+    "); a = gname(cf[2]); b = gterm(cf[4]); cs[i] = \"конструктор \" a \" тип \" b }\n  emit(h); for (i = 1; i <=",
+    " nc; i++) emit(cs[i]); emit(\"конец индуктива\"); decls++; next }\n{ key = N[$2]; if (key in DONE) next; DON",
+    "E[key] = 1; if (fileno in quiet) next\n  emit(gdecl($0)); decls++ }\nEND { for (i = 0; i <= no; i++) print o",
+    "ut[i]; print \"конец записи объявлений \" decls }\n"] по ""
+
+тотальная функция «Программа отбора постулатов»
+  возвращает строка
+  соединить [
+    "function key(s) { return (s ~ /^Quot/) ? \"Quot\" : s }\nfunction walk(id,   f, n, i) { if (id in SEEN) retu",
+    "rn; SEEN[id] = 1; n = split(T[id], f, \" \")\n  if (f[1] == \"конст\") REF[key(N[f[2]])] = 1\n  else if (f[1",
+    "] == \"прил\") { walk(f[2]); walk(f[3]) }\n  else if (f[1] == \"лямбда\" || f[1] == \"пи\") { walk(f[3]); wa",
+    "lk(f[4]) } }\nfunction terms(line,   f, n, i) { n = split(line, f, \" \")\n  for (i = 3; i < n; i++) if (f[i",
+    "] == \"тип\" || f[i] == \"значение\") walk(f[i + 1]) }\nFNR == 1 { delete N; delete T; delete SEEN }\nNF == ",
+    "0 { next }\n$1 == \"имя\" { s = $3; for (i = 4; i <= NF; i++) s = s \" \" $i; N[$2] = s; next }\n$1 == \"тер",
+    "м\" { s = $3; for (i = 4; i <= NF; i++) s = s \" \" $i; T[$2] = s; next }\n$1 == \"квот\" { POST[\"|квот\"] ",
+    "= \"Quot\"; next }\n$1 == \"аксиома\" { POST[N[$2]] = key(N[$2]); next }\n$1 == \"уровень\" || $1 == \"запис",
+    "ь\" || $1 == \"конец\" || $1 == \"примечание\" { next }\n{ terms($0) }\nEND { for (p in POST) if (!(POST[p] ",
+    "in REF)) print p }\n"] по ""
+
 тотальная функция «Команда всей библиотеки»
   возвращает строка
   соединить [«Начало команды библиотеки», соединить [
-    "cat \"$@\" > \"$d/lists\" 2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad 'cat ",
-    "перечней' $?)\"; exit 1; }; ",
-    "awk '$1 ~ /[.]ttsrc$/ && !seen[$1]++ {print $1}' \"$d/lists\" > \"$d/files\"; ",
-    "[ -s \"$d/files\" ] || { echo 'БИБЛИОТЕКА НЕ ПРИНЯТА — в перечнях нет ни одного файла .ttsrc'; exit 1; }; ",
-    "t0=$(date +%s.%N); : > \"$d/texts\"; while read -r f; do jq -Rs '{s:.}' \"$f\" >> \"$d/texts\" 2> \"$d/err\" || ",
-    "{ echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad \"jq -Rs $f\" $?)\"; exit 1; }; done < \"$d/files\"; ",
-    "jq -sc '{fn:\"Уточнить ",
-    "библиотеку\",args:[{l:.}],depth:\"1000000\",steps:\"10000000000000\"}' \"$d/texts\" > \"$d/req\" ",
-    "2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad 'jq -sc текстов' $?)\"; exit 1; }; ",
-    "ask уточнитель \"${TT_ELABORATOR:-output/tmp-e/c/flang_cli}\"; ",
-    "grep '^примечание модуль ' \"$d/ans\" > \"$d/notes\"; grep -v '^примечание модуль ' \"$d/ans\" > \"$d/rec\"; ",
-    "t1=$(date +%s.%N); if head -1 \"$d/rec\" | grep -q '^запись теории типов'; then ",
-    "awk 'NR == FNR {f[NR] = $1; next} {i++; c=$3; $1=$2=$3=\"\"; sub(/^ +/,\"\"); ",
-    "print f[i] \": объявлений \" c-p \" (модуль «\" $0 \"»)\"; p=c}' \"$d/files\" \"$d/notes\"; ",
-    "jq -Rsc '{fn:\"Проверить запись\",args:[{s:.}],depth:\"1000000\",steps:\"10000000000000\"}' ",
-    "\"$d/rec\" > \"$d/req\" ",
-    "2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad 'jq -Rsc записи' $?)\"; exit 1; }; ",
-    "ask 'ядро flang' \"${TT_KERNEL:-output/tmp-k/c/flang_cli}\"; k=$(tail -1 \"$d/ans\"); ",
-    "t2=$(date +%s.%N); lean=${TT_LEAN:-flang/proof/checker/second/out-tt/сверка-теории-типов}; ",
-    "\"$lean\" \"$d/rec\" > \"$d/raw\" 2> \"$d/err\"; c=$?; ",
-    "if [ -s \"$d/raw\" ]; then n=$(tail -1 \"$d/raw\"); else n=$(bad \"ядро Lean $lean\" $c); fi; ",
-    "t3=$(date +%s.%N); d() { awk \"BEGIN{printf \\\"%.1f\\\", $1 - $2}\"; }; ",
-    "echo \"времена: уточнение $(d $t1 $t0) с, ядро flang $(d $t2 $t1) с, ядро Lean $(d $t3 $t2) с; ",
-    "запись $(wc -c < \"$d/rec\") байт; файлов $(wc -l < \"$d/files\")\"; ",
-    "if [ \"$k\" = \"$n\" ]; then echo \"БИБЛИОТЕКА: $k (оба ядра)\"; ",
-    "else echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — ядро flang: $k | ядро Lean: $n\"; fi; ",
-    "else echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(head -1 \"$d/rec\")\"; fi"] по ""] по ""
+    "printf '%s' \"$1\" > \"$d/merge.awk\"; printf '%s' \"$2\" > \"$d/prune.awk\"; shift 2; merge=\"$d/merge.awk",
+    "\"; prune=\"$d/prune.awk\"; el=${TT_ELABORATOR:-output/tmp-e/c/flang_cli}; ker=${TT_KERNEL:-output/tmp-k/c/f",
+    "lang_cli}; lean=${TT_LEAN:-flang/proof/checker/second/out-tt/сверка-теории-типов}; cache=${TT_CACHE:-${TMPDI",
+    "R:-${FLANG_TMP:-/tmp}}/tt-module-cache}; mkdir -p \"$cache\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — каталог кэш",
+    "а $cache не создан\"; exit 1; }; eh=$(sha256sum \"$el\" | cut -c1-64) || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — не",
+    "т уточнителя $el\"; exit 1; }; cat \"$@\" > \"$d/lists\" 2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $",
+    "(bad 'cat перечней' $?)\"; exit 1; }; awk '$1 ~ /[.]ttsrc$/ && !seen[$1]++ {print $1}' \"$d/lists\" > \"$d/f",
+    "iles\"; [ -s \"$d/files\" ] || { echo 'БИБЛИОТЕКА НЕ ПРИНЯТА — в перечнях нет ни одного файла .ttsrc'; exit ",
+    "1; }; : > \"$d/names\"; i=0; hits=0; miss=0; t0=$(date +%s); while read -r f; do i=$((i + 1)); name=$(sed -n",
+    " 's/^модуль «\\(.*\\)».*/\\1/p' \"$f\" | head -1); direct=$(sed -n 's/^подключить «\\(.*\\)».*/\\1/p' \"$f\"",
+    " | while read -r m; do awk -F'\\t' -v m=\"$m\" '$2 == m {print $1}' \"$d/names\"; done); for j in $direct; d",
+    "o echo \"$j\"; cat \"$d/need.$j\"; done | sort -n -u > \"$d/need.$i\"; keys=$(for j in $direct; do cat \"$d/",
+    "key.$j\"; done); key=$( { echo \"$eh\"; cat \"$f\"; echo \"$keys\"; } | sha256sum | cut -c1-64); echo \"$key",
+    "\" > \"$d/key.$i\"; printf '%s\\t%s\\t%s\\n' \"$i\" \"$name\" \"$f\" >> \"$d/names\"; seg=\"$cache/$key.seg",
+    "\"; mark=' кэш'; if [ -s \"$seg\" ]; then hits=$((hits + 1)); else miss=$((miss + 1)); mark=''; : > \"$d/dep",
+    "s\"; for j in $(cat \"$d/need.$i\"); do p=$(awk -F'\\t' -v j=\"$j\" '$1 == j {print $3}' \"$d/names\"); jq -",
+    "Rs '{s:.}' \"$p\" >> \"$d/deps\"; done; jq -nc --arg fn 'Уточнить в запись со всеми постулатами' --rawfile m",
+    " \"$f\" --slurpfile l \"$d/deps\" '{fn:$fn,args:[{s:$m},{l:$l}],depth:\"1000000\",steps:\"10000000000000\"}'",
+    " > \"$d/req\" 2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad \"jq $f\" $?)\"; exit 1; }; ask уточни",
+    "тель \"$el\"; mv \"$d/ans\" \"$d/rec\"; if ! head -1 \"$d/rec\" | grep -q '^запись теории типов'; then echo ",
+    "\"$f: НЕ ПРИНЯТО — $(head -1 \"$d/rec\")\"; echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — модуль «$name»\"; exit 1; fi; imp",
+    "s=$(for j in $(cat \"$d/need.$i\"); do echo \"$cache/$(cat \"$d/key.$j\").seg\"; done); quiet=$(seq 1 $(echo",
+    " \"$imps\" | grep -c .) | tr '\\n' ' '); awk -v silent=\"$quiet\" -f \"$merge\" $imps \"$d/rec\" > \"$d/seg.",
+    "$$\" 2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad \"слияние $f\" $?)\"; exit 1; }; mv \"$d/seg.$$",
+    "\" \"$seg.$$\" && mv \"$seg.$$\" \"$seg\"; fi; echo \"$f: объявлений $(tail -1 \"$seg\" | awk '{print $NF}')",
+    " (модуль «$name»)$mark\"; done < \"$d/files\"; t1=$(date +%s); all=$(for j in $(seq 1 $i); do echo \"$cache/",
+    "$(cat \"$d/key.$j\").seg\"; done); awk -v drop=\"$(awk -f \"$prune\" $all | tr '\\n' ' ')\" -f \"$merge\" $a",
+    "ll > \"$d/rec\" 2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad 'слияние отрезков' $?)\"; exit 1; };",
+    " jq -Rsc '{fn:\"Проверить запись\",args:[{s:.}],depth:\"1000000\",steps:\"10000000000000\"}' \"$d/rec\" > \"",
+    "$d/req\" 2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — $(bad 'jq -Rsc записи' $?)\"; exit 1; }; ask 'ядр",
+    "о flang' \"$ker\"; k=$(tail -1 \"$d/ans\"); t2=$(date +%s); timeout 3600 \"$lean\" \"$d/rec\" > \"$d/raw\" 2",
+    "> \"$d/err\"; c=$?; if [ -s \"$d/raw\" ]; then n=$(tail -1 \"$d/raw\"); else n=$(bad \"ядро Lean $lean\" $c)",
+    "; fi; t3=$(date +%s); echo \"кэш модулей $cache: взято готовыми $hits, уточнено $miss\"; echo \"времена: уто",
+    "чнение $((t1 - t0)) с, ядро flang $((t2 - t1)) с, ядро Lean $((t3 - t2)) с; запись $(wc -c < \"$d/rec\") бай",
+    "т; файлов $i\"; if [ \"$k\" = \"$n\" ]; then echo \"БИБЛИОТЕКА: $k (оба ядра)\"; else echo \"БИБЛИОТЕКА НЕ П",
+    "РИНЯТА — ядро flang: $k | ядро Lean: $n\"; fi"] по ""] по ""
 
 тотальная функция «Поручение всей библиотеки»
   принимает доводы: список строка
   возвращает «Поручение»
   вариант «Запустить процесс» с программа равным "sh" и аргументы равным (
-    свёртка доводы начиная с ["-c", «Команда всей библиотеки», "sh"] как прежние и довод → добавить довод к прежние)
+    свёртка доводы начиная с ["-c", «Команда всей библиотеки», "sh", «Программа слияния записей», (
+    «Программа отбора постулатов»)] как прежние и довод → добавить довод к прежние)
 
 тотальная функция «После перечней всей библиотеки»
   принимает отклик: «Отклик»

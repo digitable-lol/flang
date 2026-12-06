@@ -42,3 +42,4 @@ flang/tt/library/category/kan/pointwise.ttsrc 229
 flang/tt/library/category/kan/right-adjoint-preserves-kan.ttsrc 148
 flang/tt/library/category/kan/ends.ttsrc 64
 flang/tt/library/category/limits/preserves-family-product.ttsrc 216
+flang/tt/library/category/limits/small-discrete.ttsrc 230

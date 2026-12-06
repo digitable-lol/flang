@@ -101,7 +101,7 @@ flang/tt/library/algebra/hom-cokernel-kernel.ttsrc    468
 flang/tt/library/algebra/hom-module.ttsrc    294
 flang/tt/library/algebra/hom-module-functor.ttsrc    453
 flang/tt/library/algebra/hom-module-exact.ttsrc    545
-flang/tt/library/category/types/presentable-coequalizer.ttsrc    529
+flang/tt/library/category/types/presentable-coequalizer.ttsrc    589
 flang/tt/library/algebra/coproduct-projective.ttsrc    570
 flang/tt/library/algebra/hom-module-full.ttsrc    548
 flang/tt/library/algebra/mitchell-embedding.ttsrc    700

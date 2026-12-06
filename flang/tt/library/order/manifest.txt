@@ -137,4 +137,4 @@ flang/tt/library/category/types/left-exact-terminal.ttsrc    324
 flang/tt/library/category/types/left-exact-product.ttsrc    330
 flang/tt/library/category/gabriel-ulmer/left-exact-small-coproduct.ttsrc    585
 flang/tt/library/algebra/lex-lift-essential-image.ttsrc    502
-flang/tt/library/category/types/left-exact-equalizer.ttsrc    343
+flang/tt/library/category/types/left-exact-equalizer.ttsrc    377

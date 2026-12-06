@@ -542,6 +542,7 @@ editions
 editor
 effects
 eight
+eilenberg
 either
 elab
 elaborate
@@ -697,6 +698,7 @@ forever
 forged
 forgeries
 forgery
+forgetful
 forgotten
 form
 formed
@@ -1111,6 +1113,7 @@ monad
 monadicity
 mono
 monoid
+moore
 more
 morphism
 most
@@ -1485,6 +1488,7 @@ reference
 references
 referrers
 reflective
+reflects
 reflexive
 reflexivity
 refresh

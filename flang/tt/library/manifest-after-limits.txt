@@ -32,4 +32,4 @@ flang/tt/library/category/gabriel-ulmer/left-exact-category.ttsrc    312
 flang/tt/library/category/gabriel-ulmer/finitely-presentable.ttsrc    172
 flang/tt/library/category/big/lifting-monadic.ttsrc    312
 flang/tt/library/category/monoidal/structural-inverse.ttsrc    128
-flang/tt/library/category/monoidal/kelly.ttsrc    131
+flang/tt/library/category/monoidal/kelly.ttsrc    132

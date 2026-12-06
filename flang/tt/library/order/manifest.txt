@@ -12,3 +12,5 @@ flang/tt/library/algebra/number/baer.ttsrc    419
 flang/tt/library/algebra/number/extension-chains.ttsrc    438
 flang/tt/library/algebra/number/division.ttsrc    43
 flang/tt/library/algebra/number/notation.ttsrc    164
+flang/tt/library/algebra/number/natural-order.ttsrc    114
+flang/tt/library/algebra/number/least-element.ttsrc    149

@@ -1,0 +1,5 @@
+flang/tt/library/algebra/monoid.ttsrc    35
+flang/tt/library/algebra/group.ttsrc    59
+flang/tt/library/algebra/abelian-group.ttsrc    47
+flang/tt/library/algebra/ring.ttsrc    74
+flang/tt/library/algebra/module.ttsrc    100

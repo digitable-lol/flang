@@ -22,3 +22,4 @@ flang/tt/library/algebra/number/one-element-extension.ttsrc    487
 flang/tt/library/algebra/number/baer-criterion.ttsrc    494
 flang/tt/library/algebra/number/fraction.ttsrc    169
 flang/tt/library/algebra/number/fraction-sum.ttsrc    175
+flang/tt/library/algebra/number/fraction-group.ttsrc    188

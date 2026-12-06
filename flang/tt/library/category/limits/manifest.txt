@@ -53,3 +53,4 @@ flang/tt/library/category/kan/ends-product.ttsrc 121
 flang/tt/library/category/isbell/basic.ttsrc 170
 flang/tt/library/category/isbell/adjunction.ttsrc 190
 flang/tt/library/category/isbell/hom-adjunction.ttsrc 99
+flang/tt/library/category/kan/hom-end.ttsrc 231

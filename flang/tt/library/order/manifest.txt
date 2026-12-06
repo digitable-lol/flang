@@ -71,3 +71,4 @@ flang/tt/library/algebra/additive-yoneda-natural.ttsrc    422
 flang/tt/library/algebra/additive-yoneda-embedding.ttsrc    424
 flang/tt/library/algebra/representable-projective.ttsrc    425
 flang/tt/library/category/types/pointwise-equalizer.ttsrc    221
+flang/tt/library/algebra/representable-generator.ttsrc    425

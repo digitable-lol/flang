@@ -86,3 +86,4 @@ flang/tt/library/category/types/presentable-retract-general.ttsrc    183
 flang/tt/library/category/types/presentable-retract-converse.ttsrc    435
 flang/tt/library/category/types/restricted-yoneda.ttsrc    435
 flang/tt/library/category/types/restricted-yoneda-full.ttsrc    444
+flang/tt/library/category/gabriel-ulmer/pointwise-colimit.ttsrc    551

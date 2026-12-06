@@ -40,3 +40,4 @@ flang/tt/library/category/kan/absolute.ttsrc 138
 flang/tt/library/category/kan/comma-over.ttsrc 60
 flang/tt/library/category/kan/pointwise.ttsrc 229
 flang/tt/library/category/kan/right-adjoint-preserves-kan.ttsrc 148
+flang/tt/library/category/kan/ends.ttsrc 64

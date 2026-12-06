@@ -96,3 +96,4 @@ flang/tt/library/algebra/hom-dual-yoneda.ttsrc    431
 flang/tt/library/algebra/hom-dual-injective.ttsrc    499
 flang/tt/library/algebra/functor-family-product.ttsrc    405
 flang/tt/library/algebra/hom-dual-embedding.ttsrc    463
+flang/tt/library/category/types/presentable-retract.ttsrc    510

@@ -23,3 +23,4 @@ flang/tt/library/algebra/number/baer-criterion.ttsrc    494
 flang/tt/library/algebra/number/fraction.ttsrc    169
 flang/tt/library/algebra/number/fraction-sum.ttsrc    175
 flang/tt/library/algebra/number/fraction-group.ttsrc    188
+flang/tt/library/algebra/number/fraction-laws.ttsrc    196

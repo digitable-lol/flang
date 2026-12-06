@@ -135,7 +135,7 @@ flang/tt/library/algebra/lex-lift-full-faithful.ttsrc    475
 flang/tt/library/algebra/hom-dual-injective-product.ttsrc    535
 flang/tt/library/category/types/left-exact-terminal.ttsrc    324
 flang/tt/library/category/types/left-exact-product.ttsrc    330
-flang/tt/library/category/gabriel-ulmer/left-exact-small-coproduct.ttsrc    606
+flang/tt/library/category/gabriel-ulmer/left-exact-small-coproduct.ttsrc    607
 flang/tt/library/algebra/lex-lift-essential-image.ttsrc    502
 flang/tt/library/category/types/left-exact-equalizer.ttsrc    377
 flang/tt/library/algebra/additive-lex-carrier.ttsrc    815

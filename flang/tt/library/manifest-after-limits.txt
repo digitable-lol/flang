@@ -17,3 +17,4 @@ flang/tt/library/category/big/lifting-free.ttsrc    105
 flang/tt/library/category/big/lifting-coequalizer.ttsrc    123
 flang/tt/library/category/monad/canonical-coequalizer.ttsrc    159
 flang/tt/library/category/big/lifting-reflexive.ttsrc    206
+flang/tt/library/category/big/lifting-isomorphism.ttsrc    104

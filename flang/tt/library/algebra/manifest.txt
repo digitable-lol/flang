@@ -31,3 +31,4 @@ flang/tt/library/algebra/ab-zero-sum.ttsrc    76
 flang/tt/library/algebra/ab-abelian.ttsrc    460
 flang/tt/library/algebra/module-category.ttsrc    194
 flang/tt/library/algebra/exact-middle-converse.ttsrc    259
+flang/tt/library/algebra/split-exact.ttsrc    367

@@ -330,6 +330,7 @@ compose
 composition
 computation
 computed
+computes
 conc
 concat
 concatenation
@@ -1280,6 +1281,7 @@ passed
 passes
 past
 pasted
+pasting
 patched
 path
 paths
@@ -1939,6 +1941,7 @@ unfolding
 unframeable
 unguarded
 unicode
+unification
 unify
 unique
 unison

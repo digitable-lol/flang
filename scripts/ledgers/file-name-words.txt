@@ -308,6 +308,7 @@ code
 coded
 codes
 coequalizer
+coherence
 coincided
 collector
 collects
@@ -1117,6 +1118,7 @@ monadic
 monadicity
 mono
 monoid
+monoidal
 moore
 more
 morphism

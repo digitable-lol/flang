@@ -37,3 +37,4 @@ flang/tt/library/category/kan/right-extension.ttsrc 111
 flang/tt/library/category/kan/adjoint-as-kan.ttsrc 160
 flang/tt/library/category/kan/adjoint-preserves-kan.ttsrc 148
 flang/tt/library/category/kan/absolute.ttsrc 138
+flang/tt/library/category/kan/comma-over.ttsrc 60

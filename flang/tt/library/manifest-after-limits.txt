@@ -25,3 +25,5 @@ flang/tt/library/category/big/lifting-full-faithful.ttsrc    94
 flang/tt/library/category/equivalence-full-faithful.ttsrc    105
 flang/tt/library/category/big/lifting-equivalence.ttsrc    114
 flang/tt/library/category/tannaka/monoid-action.ttsrc    113
+flang/tt/library/category/tannaka/reconstruction.ttsrc    220
+flang/tt/library/category/tannaka/group.ttsrc    253

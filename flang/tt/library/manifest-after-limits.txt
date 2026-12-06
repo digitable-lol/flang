@@ -29,6 +29,7 @@ flang/tt/library/category/tannaka/reconstruction.ttsrc    220
 flang/tt/library/category/tannaka/group.ttsrc    253
 flang/tt/library/category/gabriel-ulmer/left-exact.ttsrc    305
 flang/tt/library/category/gabriel-ulmer/left-exact-category.ttsrc    312
+flang/tt/library/category/gabriel-ulmer/representable-coproduct.ttsrc    339
 flang/tt/library/category/gabriel-ulmer/finitely-presentable.ttsrc    172
 flang/tt/library/category/big/lifting-monadic.ttsrc    312
 flang/tt/library/category/monoidal/structural-inverse.ttsrc    139

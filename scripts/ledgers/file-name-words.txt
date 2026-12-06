@@ -300,6 +300,7 @@ closure
 code
 coded
 codes
+coequalizer
 coincided
 collector
 collects
@@ -568,6 +569,7 @@ equal
 equality
 equalizer
 equals
+equivalence
 errand
 escapes
 estimate
@@ -802,6 +804,7 @@ holding
 holds
 hole
 holes
+hom
 homebrew
 honest
 hook
@@ -915,6 +918,7 @@ keywords
 kills
 kind
 kinds
+kleisli
 know
 known
 knows
@@ -1399,6 +1403,7 @@ purity
 purpose
 purse
 push
+pushout
 put
 python
 quadratic
@@ -1935,6 +1940,7 @@ unframeable
 unguarded
 unicode
 unify
+unique
 unison
 unit
 units

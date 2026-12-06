@@ -16,3 +16,4 @@ flang/tt/library/algebra/exact.ttsrc    244
 flang/tt/library/algebra/image-factorization.ttsrc    240
 flang/tt/library/logic/subtype.ttsrc    34
 flang/tt/library/algebra/subgroup-as-group.ttsrc    200
+flang/tt/library/algebra/group-isomorphism.ttsrc    216

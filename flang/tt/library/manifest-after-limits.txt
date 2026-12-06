@@ -21,3 +21,4 @@ flang/tt/library/category/big/lifting-isomorphism.ttsrc    128
 flang/tt/library/category/big/lifting-algebra.ttsrc    263
 flang/tt/library/category/natural-isomorphism-composition.ttsrc    103
 flang/tt/library/category/adjunction/composition.ttsrc    110
+flang/tt/library/category/big/lifting-full-faithful.ttsrc    94

@@ -117,6 +117,7 @@ back
 backend
 backticks
 bad
+baer
 ban
 banned
 bar

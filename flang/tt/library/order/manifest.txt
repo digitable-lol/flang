@@ -8,3 +8,4 @@ flang/tt/library/algebra/number/integers.ttsrc    98
 flang/tt/library/algebra/number/multiples.ttsrc    117
 flang/tt/library/algebra/number/integer-ring.ttsrc    161
 flang/tt/library/algebra/number/divisible.ttsrc    333
+flang/tt/library/algebra/number/baer.ttsrc    419

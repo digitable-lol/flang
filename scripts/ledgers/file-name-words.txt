@@ -373,6 +373,7 @@ controlling
 controls
 convenience
 convention
+converse
 copied
 copies
 coproduct
@@ -1110,6 +1111,7 @@ module
 modules
 modus
 monad
+monadic
 monadicity
 mono
 monoid

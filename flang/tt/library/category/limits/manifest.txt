@@ -1,3 +1,13 @@
+flang/tt/library/category/limits/terminal.ttsrc 68
+flang/tt/library/category/limits/binary-product.ttsrc 74
+flang/tt/library/category/limits/equalizer.ttsrc 80
+flang/tt/library/category/limits/binary-coproduct.ttsrc 71
+flang/tt/library/category/limits/pullback.ttsrc 84
+flang/tt/library/category/limits/pullback-pasting.ttsrc 91
+flang/tt/library/category/limits/pushout.ttsrc 79
+flang/tt/library/category/limits/coequalizer.ttsrc 80
+flang/tt/library/category/limits/product-associativity.ttsrc 87
+flang/tt/library/category/limits/product-unit.ttsrc 88
 flang/tt/library/category/limits/cone.ttsrc 60
 flang/tt/library/category/limits/limit.ttsrc 118
 flang/tt/library/category/limits/shapes.ttsrc 94
@@ -18,3 +28,7 @@ flang/tt/library/category/big/left-adjoint.ttsrc 68
 flang/tt/library/category/big/comma-initial.ttsrc 115
 flang/tt/library/category/limits/wide-equalizer.ttsrc 187
 flang/tt/library/category/limits/initial-from-family.ttsrc 195
+flang/tt/library/category/big/comma-products.ttsrc 178
+flang/tt/library/category/big/comma-equalizers.ttsrc 174
+flang/tt/library/category/big/weakly-initial-comma.ttsrc 240
+flang/tt/library/category/big/adjoint-functor-theorem.ttsrc 301

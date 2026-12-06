@@ -1341,6 +1341,7 @@ postconditions
 postgres
 postgresql
 power
+preadditive
 precedence
 precondition
 predicate
@@ -1765,6 +1766,7 @@ subgoal
 subgraph
 subgraphs
 subject
+subobjects
 subset
 substance
 substantive

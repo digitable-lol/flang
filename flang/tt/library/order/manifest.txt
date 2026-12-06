@@ -123,3 +123,4 @@ flang/tt/library/category/types/presentable-initial.ttsrc    492
 flang/tt/library/category/types/presentable-finite-colimit.ttsrc    623
 flang/tt/library/category/types/presentable-generators.ttsrc    681
 flang/tt/library/category/types/restricted-yoneda-lex.ttsrc    684
+flang/tt/library/category/types/restricted-yoneda-comparison.ttsrc    453

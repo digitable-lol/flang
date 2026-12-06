@@ -22,3 +22,4 @@ flang/tt/library/algebra/cokernel-iso.ttsrc    238
 flang/tt/library/algebra/exact-middle.ttsrc    257
 flang/tt/library/algebra/exact-functor.ttsrc    279
 flang/tt/library/algebra/category-of-abelian-groups.ttsrc    131
+flang/tt/library/algebra/ab-kernels.ttsrc    320

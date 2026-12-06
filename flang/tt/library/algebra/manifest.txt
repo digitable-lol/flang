@@ -13,3 +13,4 @@ flang/tt/library/algebra/additive-category.ttsrc    169
 flang/tt/library/algebra/kernels.ttsrc    164
 flang/tt/library/algebra/abelian-category.ttsrc    234
 flang/tt/library/algebra/exact.ttsrc    244
+flang/tt/library/algebra/image-factorization.ttsrc    239

@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано 89 модулей (12 789 строк); они помечены словом «сдано» (строки дорожек пределов и
+Сдано 89 модулей (12 859 строк); они помечены словом «сдано» (строки дорожек пределов и
 алгебры в таблицах ниже обновляют их авторы). Точный перечень
 файлов в порядке зависимостей — раздел 7.
 
@@ -117,7 +117,7 @@
 | `category/whiskering` | natural-transformation | `Whiskering`, `Functor/Category` | 115 сдано |
 | `category/mono-epi` | isomorphism | `EpiMono` | 165 сдано |
 | `category/opposite` | isomorphism | `Opposites` | 31 сдано, ещё 170 |
-| `category/product-category` | functor | `Products/Basic` | 175 сдано, ещё 100 |
+| `category/product-category` | functor | `Products/Basic` | 245 сдано, ещё 50 |
 | `category/hom-functor` | product-category, types | `Functor/Hom` | 88 сдано |
 | `category/elements` | yoneda | `Elements` | 163 сдано, ещё 150 |
 | `category/functor-category` | natural-transformation, logic/equality | `Functor/Category` | 115 сдано, ещё 130 |
@@ -467,8 +467,8 @@ flang/tt/library/category/monad/adjunction.ttsrc    99
 flang/tt/library/category/monad/comparison.ttsrc    125
 flang/tt/library/category/monad/eilenberg-moore.ttsrc    120
 flang/tt/library/category/big/monadic-functor.ttsrc    150
-flang/tt/library/category/product-category.ttsrc    91
-flang/tt/library/category/hom-functor.ttsrc    106
+flang/tt/library/category/product-category.ttsrc    95
+flang/tt/library/category/hom-functor.ttsrc    110
 flang/tt/library/category/elements.ttsrc    154
 ```
 
@@ -530,15 +530,15 @@ stdlib копировать нельзя — имена станут двусм�
 | | сделано | в плане |
 |---|---|---|
 | модули | 89 | около 90 |
-| строки исходника | 12 789 | около 33 000 |
-| теоремы | 380 | — |
-| определения и структуры | 373 | — |
+| строки исходника | 12 859 | около 33 000 |
+| теоремы | 382 | — |
+| определения и структуры | 375 | — |
 
 По дорожкам (файлы в дереве на правке 104f62f32 и четыре новых модуля):
 
 | дорожка | модули | строки | теоремы | определения и структуры |
 |---|---|---|---|---|
-| основание, сопряжения, монады, эквивалентности, Йонеда, монадичность (`logic`, `category/*.ttsrc`, `adjunction`, `monad`, `big/monadicity`) | 43 | 5594 | 173 | 160 |
+| основание, сопряжения, монады, эквивалентности, Йонеда, монадичность (`logic`, `category/*.ttsrc`, `adjunction`, `monad`, `big/monadicity`) | 43 | 5664 | 175 | 162 |
 | пределы (`category/limits`, `category/comma`, `big` кроме монадичности) | 30 | 3769 | 87 | 126 |
 | алгебра (`algebra`) | 16 | 3426 | 120 | 87 |
 
@@ -654,7 +654,7 @@ stdlib копировать нельзя — имена станут двусм�
 (`big/monadicity-converse`). Структура «Монадический функтор» (`big/monadic-functor`).
 Девятый заход: «Монадический функтор по теореме Бека» (значение структуры, в
 `big/monadicity-theorem`); произведение категорий («Произведение категорий» C D, проекции,
-«Спаривание функторов» — бифунктор есть функтор из него; обозначения `C на D` нет);
+«Спаривание функторов», «Бифунктор при фиксированном первом» — бифунктор есть функтор из него; обозначения `C на D` нет);
 «Функтор стрелок двух переменных» из произведения двойственной и C в типы; «Категория
 элементов» функтора в типы и её проекция; формулировка теоремы о подъёме сопряжённого
 (`big/adjoint-lifting`): структура-условие «Квадрат подъёма сопряжённого» (квадрат с точностью

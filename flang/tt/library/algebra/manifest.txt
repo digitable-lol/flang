@@ -57,3 +57,4 @@ flang/tt/library/algebra/free-module-expression.ttsrc    129
 flang/tt/library/algebra/free-module-sum.ttsrc    131
 flang/tt/library/algebra/free-module.ttsrc    151
 flang/tt/library/algebra/free-module-universal.ttsrc    154
+flang/tt/library/algebra/free-module-projective.ttsrc    551

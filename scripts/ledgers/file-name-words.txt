@@ -367,6 +367,7 @@ convenience
 convention
 copied
 copies
+coproduct
 copy
 coq
 core

@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано десять модулей (1346 строк); они помечены словом «сдано».
+Сдано двенадцать модулей (1454 строки); они помечены словом «сдано».
 
 ### 2.1 Основание
 
@@ -129,7 +129,8 @@
 | `category/limits/limit` | cone | `Limits/IsLimit`, `Limits/HasLimits` | 450 |
 | `category/limits/terminal` | isomorphism | `Limits/Shapes/Terminal` | 61 сдано, ещё 150 |
 | `category/limits/binary-product` | isomorphism | `Limits/Shapes/BinaryProducts` | 115 сдано, ещё 250 |
-| `category/limits/equalizer` | mono-epi | `Limits/Shapes/Equalizers` | 98 сдано, ещё 250 |
+| `category/limits/equalizer` | mono-epi | `Limits/Shapes/Equalizers` | 95 сдано, ещё 250 |
+| `category/limits/binary-coproduct` | category/basic | `Limits/Shapes/BinaryProducts` | 38 сдано, ещё 150 |
 | `category/limits/pullback` | limit | `Limits/Shapes/Pullback` | 400 |
 | `category/limits/products-equalizers` | binary-product, equalizer | `Limits/Constructions` | 500 |
 | `category/limits/preserves` | limit | `Limits/Preserves/Basic`, `Limits/Creates` | 350 |
@@ -138,7 +139,7 @@
 | `category/adjunction/basic` | category/basic | `Adjunction/Basic` | 115 сдано, ещё 300 |
 | `category/adjunction/hom-equivalence` | basic, types | `Adjunction/Basic` (биекция на стрелках) | 350 |
 | `category/adjunction/unique` | hom-equivalence | `Adjunction/Unique`, `Adjunction/Mates` | 300 |
-| `category/adjunction/limits` | basic, preserves | `Adjunction/Limits` | 350 |
+| `category/adjunction/limits` | adjunction/basic, binary-coproduct | `Adjunction/Limits` | 73 сдано, ещё 300 |
 | `category/adjunction/reflective` | basic, full-faithful | `Adjunction/Reflective` | 250 |
 | `category/monad/basic` | natural-transformation | `Monad/Basic` | 250 |
 | `category/monad/algebra` | basic | `Monad/Algebra` (Эйленберг — Мур) | 400 |
@@ -217,6 +218,10 @@
 - `category/limits/equalizer` — «Уравнитель» как структура с данными (вершина, вложение,
   «подъём», три закона); «Вложение уравнителя моно»; «Сравнение уравнителей» и
   «Изоморфизм уравнителей».
+- `category/limits/binary-coproduct` — «Копроизведение» как структура с данными;
+  «Стрелки из копроизведения равны по вложениям».
+- `category/adjunction/limits` — «Образ копроизведения при левом сопряжённом»: левый
+  сопряжённый переводит копроизведение в копроизведение (построение значения структуры).
 
 ## 4. Чего элаборатор пока не умеет (найдено при написании)
 
@@ -240,6 +245,9 @@
 4. `итак по «лемма» T` с непереданными явными доводами не дополняется сличением с целью
    (в строке цепочки дополняется): сообщение «типы не сошлись: (для всякого f из …) и
    (… равно …)». Обход: писать все доводы; длинные — на строках продолжения.
+5. Шаг `разбор` над значением структуры: «шаг «разбор» пока не уточняется». Без него
+   (или без рекурсора с явным мотивом) не доказать «Преобразования с равными компонентами
+   равны» и вообще равенство двух значений структуры.
 
 К пункту 2: тот же недостаток закрывает модуль `opposite`. Определение со строкой
 `в «Категория».«Стр» («Двойственная» C) Б А` и телом `f` даёт «типы не сошлись: C и

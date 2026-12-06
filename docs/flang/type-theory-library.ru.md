@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано 26 модулей из 63 (3218 строк); они помечены словом «сдано». Точный перечень
+Сдано 27 модулей из 64 (3341 строка); они помечены словом «сдано». Точный перечень
 файлов в порядке зависимостей — раздел 7.
 
 ### 2.1 Основание
@@ -113,6 +113,7 @@
 | `category/isomorphism` | basic | `Iso` | 145 сдано |
 | `category/functor` | isomorphism | `Functor/Basic`, `Functor/Category` | 131 сдано |
 | `category/natural-transformation` | functor | `NatTrans`, `NatIso`, `Whiskering` | 227 сдано |
+| `category/whiskering` | natural-transformation | `Whiskering`, `Functor/Category` | 123 сдано |
 | `category/mono-epi` | isomorphism | `EpiMono` | 165 сдано |
 | `category/opposite` | natural-transformation | `Opposites` | 200 |
 | `category/product-category` | functor | `Products/Basic` | 250 |
@@ -185,7 +186,7 @@
 | `category/gabriel-ulmer` | filtered, kan, yoneda | нет (nLab «Gabriel–Ulmer duality») | 2500 |
 
 Итого: основание около 3 400 строк, пределы — монады — Йонеда около 8 900, большие теоремы
-около 7 400, алгебра около 12 400; всего около 33 000 строк исходника в 63 модулях.
+около 7 400, алгебра около 12 400; всего около 33 000 строк исходника в 64 модулях.
 
 ## 3. Что сдано
 
@@ -260,6 +261,11 @@
 - `full-faithful` — «Строгий», «Полный и строгий» (с полем «прообраз»), «Прообраз сохраняет
   композицию», «Прообраз изоморфизма»: полный и строгий функтор отражает изоморфизмы.
 - `limits/product-unit` — «Терминальный объект есть единица произведения».
+
+- `whiskering` — первый модуль, написанный после исправления пункта 2 раздела 4 (элаборатор
+  с правки 33afd30cc): законы композиции функторов на стрелках; значения «Функтор после
+  преобразования», «Преобразование после функтора», «Горизонтальная композиция»; «Закон
+  перестановки для композиций» для этих значений. Старой копией элаборатора не проходит.
 
 ## 4. Чего элаборатор пока не умеет (найдено при написании)
 
@@ -356,6 +362,7 @@ flang/tt/library/category/basic.ttsrc    42
 flang/tt/library/category/isomorphism.ttsrc    56
 flang/tt/library/category/functor.ttsrc    66
 flang/tt/library/category/natural-transformation.ttsrc    85
+flang/tt/library/category/whiskering.ttsrc    94
 flang/tt/library/category/mono-epi.ttsrc    68
 flang/tt/library/category/full-faithful.ttsrc    65
 flang/tt/library/category/limits/terminal.ttsrc    68
@@ -391,10 +398,10 @@ bootstrap/flang io flang/tt/tools/check-library.fscript --plan Проверка 
 
 | | сделано | в плане |
 |---|---|---|
-| модули | 26 | 63 |
-| строки исходника | 3218 | около 33 000 |
-| теоремы | 107 | — |
-| определения и структуры | 81 | — |
+| модули | 27 | 64 |
+| строки исходника | 3341 | около 33 000 |
+| теоремы | 113 | — |
+| определения и структуры | 84 | — |
 
-Из 26 сданных модулей 14 сданы частично: в них есть только то, что не требует
+Из 27 сданных модулей 14 сданы частично: в них есть только то, что не требует
 вычисления при сличении (раздел 4, пункт 2). Большие теоремы и алгебра не начаты.

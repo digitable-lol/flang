@@ -2034,6 +2034,7 @@ when
 where
 which
 while
+whiskering
 who
 whole
 whose

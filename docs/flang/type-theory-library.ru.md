@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано 79 модулей (11 752 строки); они помечены словом «сдано» (строки дорожек пределов и
+Сдано 85 модулей (12 292 строки); они помечены словом «сдано» (строки дорожек пределов и
 алгебры в таблицах ниже обновляют их авторы). Точный перечень
 файлов в порядке зависимостей — раздел 7.
 
@@ -159,6 +159,12 @@
 | `category/monad/coequalizer-property` | limits/coequalizer | `Limits/IsLimit` (свойство при данной вершине) | 81 сдано |
 | `category/monad/comparison-adjoint` | coequalizer-property, adjunction/basic | `Monad/Monadicity` (левый сопряжённый к сравнению) | 277 сдано |
 | `category/monad/algebra-isomorphism` | monad/algebra | `Monad/Algebra` (`Algebra.isoMk`) | 61 сдано |
+| `category/monad/eilenberg-moore` | monad/algebra, adjunction/basic | `Monad/Algebra` (`Monad.adj`) | 113 сдано |
+| `category/monad/forgetful-reflects` | creates, coequalizer-property | `Monad/Monadicity` | 135 сдано |
+| `category/monad/forgetful-preserves` | creates, coequalizer-property | `Monad/Monadicity` | 102 сдано |
+| `category/big/monadicity-converse` | monadicity, forgetful-reflects, forgetful-preserves | `Monad/Monadicity` | 49 сдано |
+| `category/big/monadic-functor` | monad/comparison | `Monad/Adjunction` (`MonadicRightAdjoint`) | 25 сдано |
+| `category/big/monadicity-theorem` | monadicity, equivalence | `Monad/Monadicity` (`monadicOfHasPreservesReflects…`) | 116 сдано |
 | `category/monad/creates` | split-coequalizer, monad/algebra | `Monad/Monadicity` (создание коуравнителей), `Limits/Creates` | 354 сдано |
 | `category/yoneda` | types, functor-category, full-faithful | `Yoneda` | 306 сдано, ещё 150 |
 | `category/representable` | yoneda | `Yoneda` (представимые, универсальный элемент) | 48 сдано, ещё 250 |
@@ -456,6 +462,8 @@ flang/tt/library/category/monad/algebra.ttsrc    75
 flang/tt/library/category/monad/kleisli.ttsrc    66
 flang/tt/library/category/monad/adjunction.ttsrc    99
 flang/tt/library/category/monad/comparison.ttsrc    125
+flang/tt/library/category/monad/eilenberg-moore.ttsrc    120
+flang/tt/library/category/big/monadic-functor.ttsrc    150
 ```
 
 Модули, подключающие пределы, идут после перечня пределов и лежат во втором файле
@@ -469,6 +477,10 @@ flang/tt/library/category/monad/coequalizer-property.ttsrc    88
 flang/tt/library/category/monad/comparison-adjoint.ttsrc    122
 flang/tt/library/category/monad/algebra-isomorphism.ttsrc    92
 flang/tt/library/category/big/monadicity.ttsrc    208
+flang/tt/library/category/monad/forgetful-reflects.ttsrc    188
+flang/tt/library/category/monad/forgetful-preserves.ttsrc    187
+flang/tt/library/category/big/monadicity-converse.ttsrc    237
+flang/tt/library/category/big/monadicity-theorem.ttsrc    254
 ```
 
 Дорожка пределов (место её автора; сейчас — по её `category/limits/manifest.txt`, в общем
@@ -510,16 +522,16 @@ stdlib копировать нельзя — имена станут двусм�
 
 | | сделано | в плане |
 |---|---|---|
-| модули | 79 | около 90 |
-| строки исходника | 11 752 | около 33 000 |
-| теоремы | 357 | — |
-| определения и структуры | 334 | — |
+| модули | 85 | около 90 |
+| строки исходника | 12 292 | около 33 000 |
+| теоремы | 365 | — |
+| определения и структуры | 351 | — |
 
 По дорожкам (файлы в дереве на правке 104f62f32 и четыре новых модуля):
 
 | дорожка | модули | строки | теоремы | определения и структуры |
 |---|---|---|---|---|
-| основание, сопряжения, монады, эквивалентности, Йонеда, монадичность (`logic`, `category/*.ttsrc`, `adjunction`, `monad`, `big/monadicity`) | 33 | 4557 | 150 | 121 |
+| основание, сопряжения, монады, эквивалентности, Йонеда, монадичность (`logic`, `category/*.ttsrc`, `adjunction`, `monad`, `big/monadicity`) | 39 | 5097 | 158 | 138 |
 | пределы (`category/limits`, `category/comma`, `big` кроме монадичности) | 30 | 3769 | 87 | 126 |
 | алгебра (`algebra`) | 16 | 3426 | 120 | 87 |
 
@@ -619,19 +631,24 @@ stdlib копировать нельзя — имена станут двусм�
     `output/tmp-libm/t/monadicity-beck-equivalence.ttsrc`; хвост в модуль не внесён.
     То же преобразование для коединицы (в D) ядро flang принимает.
 
-Где стоит теорема Бека. Сданы обоими ядрами: шаги 1–3; свойство «Является коуравнителем»;
-структуры условий Бека «Сохраняет коуравнители расщепляемых пар» и «Отражает коуравнители
-расщепляемых пар» (классическая форма: только пары с расщеплённым образом); L как «Функтор»;
-четыре закона сопряжения L ⊣ K теоремами; «Единица сопряжения сравнения — изоморфизм алгебр»
-(при «сохраняет»); «Коединица сопряжения сравнения обратима» (при «отражает»). Не сданы из-за
-пунктов 22 и 24: значения «Сопряжение сравнения», два естественных изоморфизма и значение
-«Эквивалентность» (тексты готовы и приняты ядром Lean). Гипотеза сверх классической одна:
-довод E — коуравнитель в D пары (`эпсилон (F А)`, `F a`) для каждой алгебры как данные.
-Обратное направление (забывающий функтор из алгебр удовлетворяет условиям Бека; сравнение
-для сопряжения Эйленберга — Мура) не начато: нет сопряжения свободного и забывающего
-функторов алгебр как значения «Сопряжение». Следующая лемма — оно («Сопряжение Эйленберга —
-Мура» в `monad/algebra`), затем «Забывающий функтор алгебр отражает коуравнители
-расщепляемых пар» из `monad/creates`.
+Восьмой заход. Пункт 24 закрыт ядром с правки 467014c24 (запас шагов 4 000 000 на
+объявление): `big/monadicity-theorem` принят обоими ядрами. Пункт 22 (значение «Сопряжение
+сравнения») держится; «Сопряжение Эйленберга — Мура» ядро принимает и со старым запасом.
+Число 237 у `big/monadicity-converse` — число объявлений прогона `Библиотека` с малым перечнем.
+
+Где стоит теорема Бека. СДАНА: значение «Теорема Бека о монадичности» структуры
+«Эквивалентность» между категорией алгебр монады сопряжения и D (`big/monadicity-theorem`):
+туда — L, обратно — функтор сравнения, единица и коединица — естественные изоморфизмы.
+Гипотезы: сопряжение F ⊣ G; G сохраняет и отражает коуравнители пар с расщеплённым образом
+(классическая форма); довод E — коуравнитель в D пары (`эпсилон (F А)`, `F a`) для каждой
+алгебры как данные (единственное усиление против классической формулировки). Обратное
+направление: «Сопряжение Эйленберга — Мура» (`monad/eilenberg-moore`); забывающий функтор
+алгебр сохраняет, отражает и имеет коуравнители пар с расщеплённым образом
+(`big/monadicity-converse`). Структура «Монадический функтор» (`big/monadic-functor`).
+Впереди: значение «Монадический функтор» из теоремы Бека и для забывающего функтора
+(сравнение для сопряжения Эйленберга — Мура — тождественное с точностью до очевидного
+изоморфизма: нужна лемма «алгебра над монадой сопряжения Эйленберга — Мура есть алгебра над
+M»); грубая монадичность (рефлексивные пары); сравнение из категории Клейсли полно и строго.
 
 Чего нет в сданных модулях и почему:
 

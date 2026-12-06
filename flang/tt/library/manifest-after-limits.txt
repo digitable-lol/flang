@@ -34,7 +34,7 @@ flang/tt/library/category/big/lifting-monadic.ttsrc    312
 flang/tt/library/category/monoidal/structural-inverse.ttsrc    139
 flang/tt/library/category/monoidal/kelly.ttsrc    140
 flang/tt/library/category/gabriel-ulmer/density.ttsrc    236
-flang/tt/library/category/monoidal/normal-form.ttsrc    131
+flang/tt/library/category/monoidal/normal-form.ttsrc    133
 flang/tt/library/category/factorization/basic.ttsrc    84
 flang/tt/library/category/factorization/pullback.ttsrc    114
 flang/tt/library/category/factorization/chain.ttsrc    165

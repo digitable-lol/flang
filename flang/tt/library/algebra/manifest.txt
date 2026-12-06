@@ -68,3 +68,4 @@ flang/tt/library/algebra/additive-functor-cokernel.ttsrc    422
 flang/tt/library/algebra/pointwise-normal-mono.ttsrc    320
 flang/tt/library/algebra/pointwise-normal-epi.ttsrc    321
 flang/tt/library/algebra/ab-pointwise-normal.ttsrc    516
+flang/tt/library/algebra/hom-functor-left-exact.ttsrc    473

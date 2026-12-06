@@ -88,3 +88,4 @@ flang/tt/library/category/types/restricted-yoneda.ttsrc    435
 flang/tt/library/category/types/restricted-yoneda-full.ttsrc    455
 flang/tt/library/category/gabriel-ulmer/pointwise-colimit.ttsrc    551
 flang/tt/library/category/types/restricted-yoneda-left-exact.ttsrc    442
+flang/tt/library/category/gabriel-ulmer/evaluate-filtered.ttsrc    595

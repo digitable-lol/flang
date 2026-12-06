@@ -51,3 +51,4 @@ flang/tt/library/algebra/pointwise-kernel.ttsrc    210
 flang/tt/library/algebra/pointwise-cokernel.ttsrc    169
 flang/tt/library/algebra/pointwise-preadditive.ttsrc    269
 flang/tt/library/algebra/pointwise-kernel-factorization.ttsrc    277
+flang/tt/library/algebra/pointwise-cokernel-factorization.ttsrc    278

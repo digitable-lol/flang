@@ -14,3 +14,4 @@ flang/tt/library/category/monoidal/basic.ttsrc    110
 flang/tt/library/category/monoidal/coherence.ttsrc    125
 flang/tt/library/category/elements-initial.ttsrc    184
 flang/tt/library/category/big/lifting-free.ttsrc    105
+flang/tt/library/category/big/lifting-coequalizer.ttsrc    123

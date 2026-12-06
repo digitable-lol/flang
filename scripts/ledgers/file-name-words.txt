@@ -731,6 +731,7 @@ fullwidth
 function
 functions
 functor
+gabriel
 gained
 games
 gap
@@ -1962,6 +1963,7 @@ typed
 types
 typescript
 typing
+ulmer
 unblocks
 uncalled
 undeclared

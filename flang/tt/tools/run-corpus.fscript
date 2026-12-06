@@ -1,0 +1,124 @@
+модуль «Run corpus»
+
+тип «Ход корпуса»
+  вариант «Ждём начало корпуса»
+  вариант «Ждём доводы корпуса»
+  вариант «Ждём итог корпуса»
+
+тотальная функция «Команда корпуса»
+  возвращает строка
+  соединить [
+    "export LC_ALL=C.UTF-8; lean=../../proof/checker/second/out-tt/сверка-теории-типо",
+    "в; checker=''; tmo=60; are='^ПРОВЕРЕНО'; rre='^ОТКАЗ'; rec=''; nolean=''; quiet=",
+    "''; jobs=4; dir=''; nd=0;\n",
+    "while [ $# -gt 0 ]; do case \"$1\" in --lean) lean=$2; shift 2;; --checker) checke",
+    "r=$2; shift 2;; --timeout) tmo=$2; shift 2;; --accept-re) are=$2; shift 2;; --re",
+    "fuse-re) rre=$2; shift 2;; --record-verdicts) rec=$2; shift 2;; --jobs) jobs=$2;",
+    " shift 2;; --no-lean) nolean=1; shift;; --quiet) quiet=1; shift;; *) dir=$1; nd=",
+    "$((nd+1)); shift;; esac; done;\n",
+    "if [ $nd -ne 1 ] || { [ -n \"$nolean\" ] && [ -z \"$checker\" ]; }; then echo 'usage",
+    ": DIR [--lean BINARY] [--checker CMD] [--timeout S] [--accept-re RE] [--refuse-r",
+    "e RE] [--record-verdicts FILE] [--no-lean] [--quiet] [--jobs N]' >&2; exit 2; fi",
+    ";\n",
+    "files=$(find \"$dir\" -maxdepth 1 -type f -name '*.ttr' -printf '%f\\n' | sort);\n",
+    "[ -n \"$files\" ] || { echo \"no .ttr records in $dir\" >&2; exit 2; };\n",
+    "case \"$tmo\" in *.*) ts=$tmo;; *) ts=$tmo.0;; esac;\n",
+    "t=$(mktemp -d \"${TMPDIR:-${FLANG_TMP:-/tmp}}/corpus.XXXXXX\") || exit 2;\n",
+    "run() { a=$1; r=$2; shift 2; s=$(date +%s.%N); out=$(timeout \"$tmo\" \"$@\" 2>&1); ",
+    "c=$?; e=$(date +%s.%N);\n",
+    "first=$(printf '%s\\n' \"$out\" | awk 'NF{sub(/^[[:space:]]+/,\"\"); print; exit}');\n",
+    "if [ $c -eq 124 ]; then v=иное; m=\"timeout after ${ts}s\"; elif [ $c -eq 0 ] && p",
+    "rintf '%s\\n' \"$first\" | grep -Eq -- \"$a\"; then v=принято; m=$first;\n",
+    "elif [ $c -eq 1 ] && printf '%s\\n' \"$first\" | grep -Eq -- \"$rr\"; then v=отказ; m",
+    "=$first; else v=иное; m=\"exit $c: ${first:-<no output>}\"; fi;\n",
+    "printf '%s\\037%s\\037%s' \"$v\" \"$m\" \"$(awk -v a=\"$s\" -v b=\"$e\" 'BEGIN{print b - a}",
+    "')\"; };\n",
+    "one() { f=$1; p=$dir/$f; w=$(awk '/^ожидается /{print $2; exit} /^(терм|определе",
+    "ние|теорема)/{exit}' \"$p\");\n",
+    "if [ -n \"$nolean\" ]; then l='-'; else rr='^ОТКАЗ'; l=$(run '^ПРОВЕРЕНО' x \"$lean",
+    "\" \"$p\"); fi;\n",
+    "if [ -n \"$checker\" ]; then rr=$rre; set -- $(printf '%s' \"$checker\" | sed \"s|{re",
+    "cord}|$p|g\"); k=$(run \"$are\" x \"$@\"); else k='-'; fi;\n",
+    "printf '%s\\036%s\\036%s\\036%s\\n' \"$f\" \"$w\" \"$l\" \"$k\" > \"$t/$f\"; };\n",
+    "i=0; for f in $files; do one \"$f\" & i=$((i+1)); [ $((i % jobs)) -eq 0 ] && wait;",
+    " done; wait;\n",
+    "for f in $files; do cat \"$t/$f\"; done | awk -F '\\036' -v rec=\"$rec\" -v quiet=\"$q",
+    "uiet\" '\n",
+    "function kind(x, m) { if (match(x, /ядро Lean: [[:alnum:]_]+/)) return \"kernel:\"",
+    " substr(x, RSTART + 11, RLENGTH - 11);\n",
+    "if (x ~ /^ОТКАЗ/) { sub(/^ОТКАЗ — (строка [0-9]+: )?/, \"\", x); return \"reader:\" ",
+    "substr(x, 1, 60) } return \"\" }\n",
+    "BEGIN { printf \"%-22s %-9s %-9s %-9s %s\\n\", \"запись\", \"ожидается\", \"Lean\", \"втор",
+    "ой\", \"итог\"; bad = 0; st = 0; sf = \"\" }\n",
+    "{ f = $1; w = $2; nl = split($3, L, \"\\037\"); nk = split($4, K, \"\\037\"); pr = \"\";",
+    "\n",
+    "lv = (nl == 3) ? L[1] : \"-\"; cv = (nk == 3) ? K[1] : \"-\";\n",
+    "if (nl == 3) { tt = L[3] + 0; if (tt > st || (tt == st && f > sf)) { st = tt; sf",
+    " = f }\n",
+    "vl[++nv] = substr(f, 1, length(f) - 4) \"\\t\" L[1] \"\\t\" kind(L[2]);\n",
+    "if (L[1] == \"иное\") pr = add(pr, \"Lean: \" L[2]); else if (rec == \"\" && w != L[1]",
+    ") pr = add(pr, \"Lean расходится с «ожидается»: \" L[2]) }\n",
+    "if (rec == \"\" && w != \"принято\" && w != \"отказ\") pr = add(pr, \"нет строки «ожида",
+    "ется»\");\n",
+    "if (nk == 3) { ref = (nl == 3) ? L[1] : w; if (K[1] == \"иное\") pr = add(pr, \"вто",
+    "рой: \" K[2]);\n",
+    "else if (K[1] != ref) pr = add(pr, \"второй расходится с \" ((nl == 3) ? \"Lean\" : ",
+    "\"«ожидается»\") \": \" K[2] \" | Lean: \" ((nl == 3) ? L[2] : \"-\")) }\n",
+    "cnt[lv SUBSEP cv]++; if (pr != \"\") bad++;\n",
+    "if (pr != \"\" || quiet == \"\") printf \"%-22s %-9s %-9s %-9s %s\\n\", f, (w == \"\" ? \"",
+    "-\" : w), lv, cv, (pr != \"\" ? pr : \"ok\"); n++ }\n",
+    "function add(a, b) { return a == \"\" ? b : a \"; \" b }\n",
+    "END { if (rec != \"\") { for (i = 1; i <= nv; i++) print vl[i] > rec; close(rec); ",
+    "print \"verdicts of Lean written to \" rec }\n",
+    "print \"---\"; m = 0; for (k in cnt) ks[++m] = k; for (i = 2; i <= m; i++) for (j ",
+    "= i; j > 1 && ks[j - 1] > ks[j]; j--) { x = ks[j]; ks[j] = ks[j - 1]; ks[j - 1] ",
+    "= x }\n",
+    "for (i = 1; i <= m; i++) { split(ks[i], P, SUBSEP); printf \"Lean %-8s второй %-8",
+    "s : %d\\n\", P[1], P[2], cnt[ks[i]] }\n",
+    "if (sf != \"\") printf \"самая долгая у Lean: %s %.2fs\\n\", sf, st;\n",
+    "printf \"записей %d, расхождений %d\\n\", n, bad; exit (bad ? 1 : 0) }'; c=$?; rm -",
+    "r \"$t\"; exit $c\n"] по ""
+
+тотальная функция «После доводов корпуса»
+  принимает отклик: «Отклик»
+  возвращает «Продолжение»
+  разбор отклик
+    случай вариант «Доводы» с доводы как доводы
+      то вариант «Сделать» с поручение равным (вариант «Запустить процесс» с программа равным "sh" и аргументы равным (
+        свёртка доводы начиная с ["-c", «Команда корпуса», "sh"] как акк и довод → (
+          добавить довод к акк))) и потом равным (
+        вариант «Ждём итог корпуса»)
+    случай любое
+      то вариант «Провал» с код равным "FLANG_TT_CORPUS" и сообщение равным "доводы не прочитаны"
+
+тотальная функция «После итога корпуса»
+  принимает отклик: «Отклик»
+  возвращает «Продолжение»
+  разбор отклик
+    случай вариант «Процесс завершён» с код как код и вывод как вывод и ошибки как ошибки
+      то если код равен 0
+        то вариант «Конец работы» с значение равным вывод
+        иначе вариант «Провал» с код равным "FLANG_TT_CORPUS" и сообщение равным (соединить [вывод, ошибки] по "")
+    случай любое
+      то вариант «Провал» с код равным "FLANG_TT_CORPUS" и сообщение равным "прогон корпуса не запустился"
+
+тотальная функция «Дальше по корпусу»
+  принимает ход: «Ход корпуса», отклик: «Отклик»
+  возвращает «Продолжение»
+  разбор ход
+    случай вариант «Ждём начало корпуса»
+      то вариант «Сделать» с поручение равным (вариант «Прочитать доводы») и потом равным (
+        вариант «Ждём доводы корпуса»)
+    случай вариант «Ждём доводы корпуса»
+      то «После доводов корпуса» от отклик
+    случай вариант «Ждём итог корпуса»
+      то «После итога корпуса» от отклик
+
+тотальная функция «Начать корпус»
+  возвращает «Ход корпуса»
+  вариант «Ждём начало корпуса»
+
+план «Корпус»
+  состояние «Ход корпуса»
+  начинает с «Начать корпус»
+  обрабатывает «Дальше по корпусу»

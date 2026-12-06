@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано — пять первых строк (792 строки).
+Сдано девять модулей (1248 строк); они помечены словом «сдано».
 
 ### 2.1 Основание
 
@@ -112,7 +112,7 @@
 | `category/isomorphism` | basic | `Iso` | 145 сдано |
 | `category/functor` | isomorphism | `Functor/Basic`, `Functor/Category` | 131 сдано |
 | `category/natural-transformation` | functor | `NatTrans`, `NatIso`, `Whiskering` | 227 сдано |
-| `category/mono-epi` | isomorphism | `EpiMono` | 200 |
+| `category/mono-epi` | isomorphism | `EpiMono` | 165 сдано |
 | `category/opposite` | natural-transformation | `Opposites` | 200 |
 | `category/product-category` | functor | `Products/Basic` | 250 |
 | `category/functor-category` | natural-transformation | `Functor/Category` | 250 |
@@ -127,15 +127,15 @@
 |---|---|---|---|
 | `category/limits/cone` | functor-category | `Limits/Cones` | 300 |
 | `category/limits/limit` | cone | `Limits/IsLimit`, `Limits/HasLimits` | 450 |
-| `category/limits/terminal` | limit | `Limits/Shapes/Terminal` | 200 |
-| `category/limits/binary-product` | limit | `Limits/Shapes/BinaryProducts` | 350 |
+| `category/limits/terminal` | isomorphism | `Limits/Shapes/Terminal` | 61 сдано, ещё 150 |
+| `category/limits/binary-product` | isomorphism | `Limits/Shapes/BinaryProducts` | 115 сдано, ещё 250 |
 | `category/limits/equalizer` | limit | `Limits/Shapes/Equalizers` | 350 |
 | `category/limits/pullback` | limit | `Limits/Shapes/Pullback` | 400 |
 | `category/limits/products-equalizers` | binary-product, equalizer | `Limits/Constructions` | 500 |
 | `category/limits/preserves` | limit | `Limits/Preserves/Basic`, `Limits/Creates` | 350 |
 | `category/limits/colimit` | limit, opposite | `Limits/IsLimit` (двойственно) | 400 |
 | `category/limits/filtered` | colimit | `Filtered/Basic` | 400 |
-| `category/adjunction/basic` | natural-transformation | `Adjunction/Basic` | 400 |
+| `category/adjunction/basic` | category/basic | `Adjunction/Basic` | 115 сдано, ещё 300 |
 | `category/adjunction/hom-equivalence` | basic, types | `Adjunction/Basic` (биекция на стрелках) | 350 |
 | `category/adjunction/unique` | hom-equivalence | `Adjunction/Unique`, `Adjunction/Mates` | 300 |
 | `category/adjunction/limits` | basic, preserves | `Adjunction/Limits` | 350 |
@@ -202,6 +202,19 @@
   «Изоморфизм», тождественный и обратный; «Покомпонентно обратное преобразование»,
   «Естественный изоморфизм из покомпонентно обратных».
 
+- `category/mono-epi` — «Моно», «Эпи» (структуры в `Утв`); стрелка изоморфизма моно и эпи;
+  композиция моно есть моно, эпи — эпи; правый множитель моно есть моно, левый множитель
+  эпи есть эпи; стрелка с левой обратной моно, с правой обратной — эпи.
+- `category/adjunction/basic` — «Сопряжение» (единица, коединица, треугольники; из
+  примера), «Транспонировать вправо», «Транспонировать влево», две теоремы о том, что они
+  взаимно обратны, естественность транспонирования по обоим объектам.
+- `category/limits/binary-product` — «Произведение» как структура с данными (вершина, две
+  проекции, «пара», три закона); «Стрелки в произведение равны по проекциям»; «Сравнение
+  произведений», его согласованность с проекциями и единственность; «Изоморфизм
+  произведений». Пока подключает только `isomorphism`; связь с общим пределом — позже.
+- `category/limits/terminal` — «Терминальный объект», «Начальный объект», равенство любых
+  двух стрелок в терминальный (из начального), изоморфизм двух таких объектов.
+
 ## 4. Чего элаборатор пока не умеет (найдено при написании)
 
 1. Точка после скобки: `(«обратны» Б).«слева»`, `(«Образ изоморфизма» F i).«прямая»` —
@@ -220,6 +233,16 @@
    первая строка которой — цель как написана, вторая — `по определению`.
 3. Конец цепочки сверяется с целью тем же сличением, а не ядром: если цель — проекция от
    построения, последней строкой приходится повторять цель с основанием `по определению`.
+
+4. `итак по «лемма» T` с непереданными явными доводами не дополняется сличением с целью
+   (в строке цепочки дополняется): сообщение «типы не сошлись: (для всякого f из …) и
+   (… равно …)». Обход: писать все доводы; длинные — на строках продолжения.
+
+К пункту 2: тот же недостаток закрывает модуль `opposite`. Определение со строкой
+`в «Категория».«Стр» («Двойственная» C) Б А` и телом `f` даёт «типы не сошлись: C и
+«Категория».«создать» …»: построение раскрыто, но проекция от конструктора не вычислена.
+От пункта 2 зависят `opposite`, `functor-category`, `equivalence`, `yoneda`, `kan`, единица
+и коединица сопряжения как значения «Преобразование», монады.
 
 Что пока нельзя оценить: выбор строки обозначения по типу между модулями (общее слово
 `после` для стрелок, функторов и преобразований); разбор значения структуры в

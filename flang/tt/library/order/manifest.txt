@@ -99,3 +99,4 @@ flang/tt/library/algebra/hom-dual-embedding.ttsrc    463
 flang/tt/library/category/types/presentable-retract.ttsrc    510
 flang/tt/library/algebra/hom-cokernel-kernel.ttsrc    468
 flang/tt/library/algebra/hom-module.ttsrc    294
+flang/tt/library/algebra/hom-module-functor.ttsrc    453

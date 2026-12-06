@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано 27 модулей из 64 (3341 строка); они помечены словом «сдано». Точный перечень
+Сдано 28 модулей из 64 (3364 строки); они помечены словом «сдано». Точный перечень
 файлов в порядке зависимостей — раздел 7.
 
 ### 2.1 Основание
@@ -113,9 +113,9 @@
 | `category/isomorphism` | basic | `Iso` | 145 сдано |
 | `category/functor` | isomorphism | `Functor/Basic`, `Functor/Category` | 131 сдано |
 | `category/natural-transformation` | functor | `NatTrans`, `NatIso`, `Whiskering` | 227 сдано |
-| `category/whiskering` | natural-transformation | `Whiskering`, `Functor/Category` | 123 сдано |
+| `category/whiskering` | natural-transformation | `Whiskering`, `Functor/Category` | 115 сдано |
 | `category/mono-epi` | isomorphism | `EpiMono` | 165 сдано |
-| `category/opposite` | natural-transformation | `Opposites` | 200 |
+| `category/opposite` | isomorphism | `Opposites` | 31 сдано, ещё 170 |
 | `category/product-category` | functor | `Products/Basic` | 250 |
 | `category/functor-category` | natural-transformation | `Functor/Category` | 250 |
 | `category/types` | functor | `Types` | 200 |
@@ -266,6 +266,7 @@
   с правки 33afd30cc): законы композиции функторов на стрелках; значения «Функтор после
   преобразования», «Преобразование после функтора», «Горизонтальная композиция»; «Закон
   перестановки для композиций» для этих значений. Старой копией элаборатора не проходит.
+- `opposite` — «Двойственный функтор», «Изоморфизм в двойственной» (тоже после исправления).
 
 ## 4. Чего элаборатор пока не умеет (найдено при написании)
 
@@ -363,6 +364,7 @@ flang/tt/library/category/isomorphism.ttsrc    56
 flang/tt/library/category/functor.ttsrc    66
 flang/tt/library/category/natural-transformation.ttsrc    85
 flang/tt/library/category/whiskering.ttsrc    94
+flang/tt/library/category/opposite.ttsrc    58
 flang/tt/library/category/mono-epi.ttsrc    68
 flang/tt/library/category/full-faithful.ttsrc    65
 flang/tt/library/category/limits/terminal.ttsrc    68
@@ -398,10 +400,10 @@ bootstrap/flang io flang/tt/tools/check-library.fscript --plan Проверка 
 
 | | сделано | в плане |
 |---|---|---|
-| модули | 27 | 64 |
-| строки исходника | 3341 | около 33 000 |
+| модули | 28 | 64 |
+| строки исходника | 3364 | около 33 000 |
 | теоремы | 113 | — |
-| определения и структуры | 84 | — |
+| определения и структуры | 86 | — |
 
-Из 27 сданных модулей 14 сданы частично: в них есть только то, что не требует
+Из 28 сданных модулей 15 сданы частично: в них есть только то, что не требует
 вычисления при сличении (раздел 4, пункт 2). Большие теоремы и алгебра не начаты.

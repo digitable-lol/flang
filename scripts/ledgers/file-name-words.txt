@@ -99,6 +99,7 @@ assistant
 assoc
 associative
 associativity
+associator
 assumption
 assumptions
 ast

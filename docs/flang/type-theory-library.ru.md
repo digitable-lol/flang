@@ -98,7 +98,7 @@
 ## 2. Дерево модулей
 
 Столбцы: файл — что подключает — образец в mathlib — оценка в строках исходника.
-Сдано двенадцать модулей (1454 строки); они помечены словом «сдано».
+Сдано двенадцать модулей (1460 строк); они помечены словом «сдано».
 
 ### 2.1 Основание
 
@@ -127,10 +127,10 @@
 |---|---|---|---|
 | `category/limits/cone` | functor-category | `Limits/Cones` | 300 |
 | `category/limits/limit` | cone | `Limits/IsLimit`, `Limits/HasLimits` | 450 |
-| `category/limits/terminal` | isomorphism | `Limits/Shapes/Terminal` | 61 сдано, ещё 150 |
+| `category/limits/terminal` | isomorphism | `Limits/Shapes/Terminal` | 69 сдано, ещё 150 |
 | `category/limits/binary-product` | isomorphism | `Limits/Shapes/BinaryProducts` | 115 сдано, ещё 250 |
 | `category/limits/equalizer` | mono-epi | `Limits/Shapes/Equalizers` | 95 сдано, ещё 250 |
-| `category/limits/binary-coproduct` | category/basic | `Limits/Shapes/BinaryProducts` | 38 сдано, ещё 150 |
+| `category/limits/binary-coproduct` | category/basic | `Limits/Shapes/BinaryProducts` | 36 сдано, ещё 150 |
 | `category/limits/pullback` | limit | `Limits/Shapes/Pullback` | 400 |
 | `category/limits/products-equalizers` | binary-product, equalizer | `Limits/Constructions` | 500 |
 | `category/limits/preserves` | limit | `Limits/Preserves/Basic`, `Limits/Creates` | 350 |

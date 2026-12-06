@@ -33,3 +33,6 @@ flang/tt/library/algebra/module-category.ttsrc    194
 flang/tt/library/algebra/exact-middle-converse.ttsrc    259
 flang/tt/library/algebra/split-exact.ttsrc    367
 flang/tt/library/algebra/submodule-as-module.ttsrc    206
+flang/tt/library/algebra/module-kernels.ttsrc    334
+flang/tt/library/algebra/quotient-module.ttsrc    169
+flang/tt/library/algebra/module-cokernels.ttsrc    349

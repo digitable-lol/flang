@@ -1847,6 +1847,7 @@ taken
 takes
 taking
 talk
+tannaka
 tar
 target
 targets

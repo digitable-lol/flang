@@ -41,3 +41,4 @@ flang/tt/library/category/factorization/chain.ttsrc    165
 flang/tt/library/category/factorization/small-object.ttsrc    255
 flang/tt/library/category/monoidal/coherence-reduction.ttsrc    155
 flang/tt/library/category/monoidal/coherence-associator.ttsrc    127
+flang/tt/library/category/monoidal/coherence-cases.ttsrc    160

@@ -11,4 +11,5 @@ flang/tt/tests/elab/proof-irrelevance.ttsrc: ПРОВЕРЕНО — объявл
 flang/tt/tests/elab/structure-eta.ttsrc: ПРОВЕРЕНО — объявлений 24; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/quotient-descent-on-class.ttsrc: ПРОВЕРЕНО — объявлений 24; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/recursor-into-function.ttsrc: ПРОВЕРЕНО — объявлений 21; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/lambda-under-projection.ttsrc: ПРОВЕРЕНО — объявлений 25; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/level-refusal.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 13: строка 13, столбец 39: здесь ждали уровень

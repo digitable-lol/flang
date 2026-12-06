@@ -1000,6 +1000,7 @@ lesson
 let
 letters
 level
+lex
 lexer
 liar
 libc
@@ -1008,6 +1009,7 @@ license
 lie
 lied
 lies
+lift
 lifting
 lifts
 light

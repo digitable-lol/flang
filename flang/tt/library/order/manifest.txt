@@ -114,3 +114,4 @@ flang/tt/library/algebra/opposite-preadditive.ttsrc    385
 flang/tt/library/algebra/opposite-abelian.ttsrc    396
 flang/tt/library/algebra/left-exact-cokernel.ttsrc    353
 flang/tt/library/algebra/left-exact-cokernel-unique.ttsrc    355
+flang/tt/library/algebra/lex-lift-sum.ttsrc    376

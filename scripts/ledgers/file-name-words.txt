@@ -531,6 +531,8 @@ editor
 effects
 eight
 either
+elab
+elaborate
 element
 elementary
 eleven
@@ -817,6 +819,7 @@ if
 ill
 implementation
 implementations
+implicit
 import
 imported
 importer
@@ -1363,6 +1366,7 @@ proof
 proofs
 proofterm
 property
+proposition
 prose
 provability
 provable
@@ -1920,9 +1924,11 @@ unfolding
 unframeable
 unguarded
 unicode
+unify
 unison
 unit
 units
+universe
 unjudged
 unknown
 unlike
@@ -1940,6 +1946,7 @@ unregistered
 unrelated
 unrevoked
 unsigned
+unsolved
 unstatable
 untied
 until

@@ -59,3 +59,4 @@ flang/tt/library/algebra/free-module.ttsrc    151
 flang/tt/library/algebra/free-module-universal.ttsrc    154
 flang/tt/library/algebra/free-module-projective.ttsrc    551
 flang/tt/library/algebra/ab-family-product.ttsrc    62
+flang/tt/library/algebra/ab-injective-product.ttsrc    360

@@ -3,4 +3,4 @@ flang/tt/library/order/partial-order.ttsrc    96
 flang/tt/library/order/zorn.ttsrc    119
 flang/tt/library/order/hausdorff.ttsrc    330
 flang/tt/library/order/excluded-middle.ttsrc    343
-flang/tt/library/algebra/number/naturals.ttsrc    33
+flang/tt/library/algebra/number/naturals.ttsrc    42

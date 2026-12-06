@@ -26,6 +26,7 @@ added
 addend
 adding
 addition
+additive
 address
 addressee
 addressing
@@ -916,6 +917,7 @@ keep
 keeps
 kept
 kernel
+kernels
 key
 keys
 keyword

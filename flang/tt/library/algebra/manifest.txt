@@ -8,3 +8,6 @@ flang/tt/library/algebra/subobjects.ttsrc    136
 flang/tt/library/algebra/quotient-group.ttsrc    162
 flang/tt/library/algebra/preadditive.ttsrc    129
 flang/tt/library/algebra/biproduct.ttsrc    150
+flang/tt/library/algebra/first-isomorphism.ttsrc    168
+flang/tt/library/algebra/additive-category.ttsrc    169
+flang/tt/library/algebra/kernels.ttsrc    164

@@ -8,3 +8,4 @@ flang/tt/library/category/limits/family-product.ttsrc 89
 flang/tt/library/category/limits/cone-category.ttsrc 98
 flang/tt/library/category/limits/preserves-colimits.ttsrc 132
 flang/tt/library/category/limits/products-equalizers.ttsrc 147
+flang/tt/library/category/limits/filtered.ttsrc 70

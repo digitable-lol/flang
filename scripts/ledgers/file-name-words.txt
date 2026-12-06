@@ -382,6 +382,7 @@ copy
 coq
 core
 cores
+corollary
 corpus
 correct
 correction

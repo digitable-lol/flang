@@ -128,3 +128,4 @@ flang/tt/library/category/types/restricted-yoneda-colimit-iso.ttsrc    573
 flang/tt/library/category/gabriel-ulmer/left-exact-coequalizer.ttsrc    397
 flang/tt/library/category/types/generators-finitely-complete.ttsrc    720
 flang/tt/library/category/types/restricted-yoneda-surjective.ttsrc    735
+flang/tt/library/category/types/restricted-yoneda-equivalence.ttsrc    749

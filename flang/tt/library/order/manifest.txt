@@ -90,7 +90,7 @@ flang/tt/library/category/gabriel-ulmer/pointwise-colimit.ttsrc    551
 flang/tt/library/category/types/restricted-yoneda-left-exact.ttsrc    442
 flang/tt/library/category/gabriel-ulmer/evaluate-filtered.ttsrc    595
 flang/tt/library/category/gabriel-ulmer/left-exact-presentable.ttsrc    665
-flang/tt/library/category/types/presentable-coproduct.ttsrc    478
+flang/tt/library/category/types/presentable-coproduct.ttsrc    566
 flang/tt/library/algebra/hom-dual-functor.ttsrc    425
 flang/tt/library/algebra/hom-dual-yoneda.ttsrc    431
 flang/tt/library/algebra/hom-dual-injective.ttsrc    499

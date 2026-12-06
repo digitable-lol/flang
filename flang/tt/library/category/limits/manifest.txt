@@ -10,3 +10,5 @@ flang/tt/library/category/limits/preserves-colimits.ttsrc 132
 flang/tt/library/category/limits/products-equalizers.ttsrc 147
 flang/tt/library/category/limits/filtered.ttsrc 70
 flang/tt/library/category/limits/binary-as-family.ttsrc 127
+flang/tt/library/category/limits/complete.ttsrc 153
+flang/tt/library/category/comma.ttsrc 60

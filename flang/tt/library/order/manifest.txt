@@ -109,7 +109,7 @@ flang/tt/library/algebra/opposite-projective.ttsrc    387
 flang/tt/library/category/gabriel-ulmer/cocomplete-from-limits.ttsrc    249
 flang/tt/library/category/gabriel-ulmer/filtered-product.ttsrc    123
 flang/tt/library/category/gabriel-ulmer/product-functorial.ttsrc    87
-flang/tt/library/category/gabriel-ulmer/left-exact-coproduct.ttsrc    688
+flang/tt/library/category/gabriel-ulmer/left-exact-coproduct.ttsrc    693
 flang/tt/library/algebra/opposite-preadditive.ttsrc    385
 flang/tt/library/algebra/opposite-abelian.ttsrc    396
 flang/tt/library/algebra/left-exact-cokernel.ttsrc    353
@@ -122,3 +122,4 @@ flang/tt/library/algebra/lex-lift-ab-functor.ttsrc    413
 flang/tt/library/category/types/presentable-initial.ttsrc    492
 flang/tt/library/category/types/presentable-finite-colimit.ttsrc    623
 flang/tt/library/category/types/presentable-generators.ttsrc    681
+flang/tt/library/category/types/restricted-yoneda-lex.ttsrc    684

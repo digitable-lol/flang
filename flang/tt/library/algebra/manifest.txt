@@ -59,17 +59,3 @@ flang/tt/library/algebra/free-module.ttsrc    151
 flang/tt/library/algebra/free-module-universal.ttsrc    154
 flang/tt/library/algebra/free-module-projective.ttsrc    551
 flang/tt/library/algebra/ab-family-product.ttsrc    62
-flang/tt/library/algebra/ab-injective-product.ttsrc    360
-flang/tt/library/algebra/ab-injective-embedding.ttsrc    709
-flang/tt/library/algebra/ab-injective-object.ttsrc    836
-flang/tt/library/algebra/ab-cogenerator.ttsrc    832
-flang/tt/library/algebra/additive-functor-kernel.ttsrc    421
-flang/tt/library/algebra/additive-functor-cokernel.ttsrc    422
-flang/tt/library/algebra/pointwise-normal-mono.ttsrc    320
-flang/tt/library/algebra/pointwise-normal-epi.ttsrc    321
-flang/tt/library/algebra/ab-pointwise-normal.ttsrc    516
-flang/tt/library/algebra/hom-functor-left-exact.ttsrc    473
-flang/tt/library/algebra/additive-yoneda.ttsrc    407
-flang/tt/library/algebra/additive-yoneda-natural.ttsrc    422
-flang/tt/library/algebra/additive-yoneda-embedding.ttsrc    424
-flang/tt/library/algebra/representable-projective.ttsrc    425

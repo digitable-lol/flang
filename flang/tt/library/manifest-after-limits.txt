@@ -59,3 +59,4 @@ flang/tt/library/logic/choice-condition.ttsrc    63
 flang/tt/library/category/factorization/iteration-extension.ttsrc    87
 flang/tt/library/category/factorization/iteration-successor.ttsrc    268
 flang/tt/library/category/factorization/iteration-successor-step.ttsrc    272
+flang/tt/library/category/limits/colimit-transport.ttsrc    135

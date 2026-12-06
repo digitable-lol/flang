@@ -27,3 +27,4 @@ flang/tt/library/algebra/quotient-exactness.ttsrc    168
 flang/tt/library/algebra/ab-mono-epi.ttsrc    400
 flang/tt/library/algebra/ab-mono-normal.ttsrc    421
 flang/tt/library/algebra/ab-epi-normal.ttsrc    427
+flang/tt/library/algebra/ab-zero-sum.ttsrc    76

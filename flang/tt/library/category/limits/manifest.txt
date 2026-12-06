@@ -43,6 +43,10 @@ flang/tt/library/category/kan/right-adjoint-preserves-kan.ttsrc 148
 flang/tt/library/category/kan/ends.ttsrc 64
 flang/tt/library/category/limits/preserves-family-product.ttsrc 216
 flang/tt/library/category/limits/small-discrete.ttsrc 230
-flang/tt/library/category/big/adjoint-functor-corollary.ttsrc 329
 flang/tt/library/category/kan/absolute-right.ttsrc 139
 flang/tt/library/category/limits/parallel-pair.ttsrc 148
+flang/tt/library/category/limits/parallel-pair-diagram.ttsrc 162
+flang/tt/library/category/limits/equalizer-from-limit.ttsrc 327
+flang/tt/library/category/limits/preserves-equalizer.ttsrc 337
+flang/tt/library/category/big/adjoint-functor-corollary.ttsrc 426
+flang/tt/library/category/kan/ends-product.ttsrc 121

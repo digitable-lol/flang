@@ -39,6 +39,7 @@ agree
 agreement
 agrees
 ai
+algebra
 algorithms
 alias
 aligning

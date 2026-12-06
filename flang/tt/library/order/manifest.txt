@@ -80,3 +80,5 @@ flang/tt/library/category/types/colimit-elements.ttsrc    128
 flang/tt/library/algebra/left-exact-kernel.ttsrc    546
 flang/tt/library/algebra/left-exact-kernel-functor.ttsrc    547
 flang/tt/library/category/types/density-left-exact.ttsrc    432
+flang/tt/library/category/gabriel-ulmer/left-exact-composition.ttsrc    309
+flang/tt/library/category/gabriel-ulmer/pointwise-left-exact.ttsrc    541

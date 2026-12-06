@@ -21,5 +21,5 @@ flang/tt/library/category/adjunction/transformations.ttsrc    111
 flang/tt/library/category/adjunction/reflective.ttsrc    81
 flang/tt/library/category/monad/basic.ttsrc    57
 flang/tt/library/category/monad/algebra.ttsrc    75
-flang/tt/library/category/monad/kleisli.ttsrc    62
+flang/tt/library/category/monad/kleisli.ttsrc    66
 flang/tt/library/category/monad/adjunction.ttsrc    99

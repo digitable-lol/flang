@@ -3,6 +3,7 @@
   использует «Surface tree» из "tree.flang"
   использует «Surface reader» из "reader.flang"
   использует «Surface notation» из "notation.flang"
+  использует «Surface print» из "print.flang"
 
 тотальная функция «Простой терм»
   принимает узел: «Запись»

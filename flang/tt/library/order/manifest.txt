@@ -98,3 +98,4 @@ flang/tt/library/algebra/functor-family-product.ttsrc    405
 flang/tt/library/algebra/hom-dual-embedding.ttsrc    463
 flang/tt/library/category/types/presentable-retract.ttsrc    510
 flang/tt/library/algebra/hom-cokernel-kernel.ttsrc    468
+flang/tt/library/algebra/hom-module.ttsrc    294

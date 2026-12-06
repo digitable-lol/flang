@@ -741,6 +741,7 @@ fullwidth
 function
 functions
 functor
+functorial
 gabriel
 gained
 games

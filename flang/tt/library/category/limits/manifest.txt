@@ -13,3 +13,4 @@ flang/tt/library/category/limits/binary-as-family.ttsrc 127
 flang/tt/library/category/limits/complete.ttsrc 153
 flang/tt/library/category/comma.ttsrc 60
 flang/tt/library/category/limits/weakly-initial.ttsrc 177
+flang/tt/library/category/big/universal-arrow.ttsrc 52

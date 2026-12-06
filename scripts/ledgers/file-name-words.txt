@@ -592,6 +592,7 @@ equals
 equivalence
 errand
 escapes
+essential
 estimate
 evaluate
 evaluator

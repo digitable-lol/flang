@@ -30,6 +30,7 @@ addressee
 addressing
 adds
 adjacent
+adjunction
 admission
 adr
 after
@@ -561,6 +562,7 @@ entry
 enumeration
 environment
 environments
+epi
 equal
 equality
 equals
@@ -1086,6 +1088,7 @@ module
 modules
 modus
 monad
+mono
 monoid
 more
 morphism

@@ -51,3 +51,4 @@ flang/tt/library/category/limits/preserves-equalizer.ttsrc 337
 flang/tt/library/category/big/adjoint-functor-corollary.ttsrc 425
 flang/tt/library/category/kan/ends-product.ttsrc 121
 flang/tt/library/category/isbell/basic.ttsrc 170
+flang/tt/library/category/isbell/adjunction.ttsrc 190

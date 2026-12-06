@@ -45,3 +45,4 @@ flang/tt/library/category/monoidal/coherence-cases.ttsrc    177
 flang/tt/library/category/monoidal/coherence-unitors.ttsrc    184
 flang/tt/library/category/monoidal/coherence-tail.ttsrc    185
 flang/tt/library/category/monoidal/coherence-transport.ttsrc    156
+flang/tt/library/category/monoidal/coherence-tail-cases.ttsrc    190

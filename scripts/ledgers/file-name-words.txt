@@ -918,6 +918,7 @@ isbell
 iso
 isomorphism
 it
+iteration
 its
 itself
 jargon

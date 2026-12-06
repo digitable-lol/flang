@@ -34,10 +34,10 @@ $(OUT)/второй-сверщик: $(wildcard second/*.lean) $(wildcard ../lean
 TT_OUT ?= second/out-tt
 TT_RECORDS ?= ../../tt/tests/records
 second-tt: $(TT_OUT)/сверка-теории-типов
-$(TT_OUT)/сверка-теории-типов: second/TypeTheory.lean | lean-pinned
-	mkdir -p $(TT_OUT) && cp second/TypeTheory.lean $(TT_OUT)/TypeTheory.lean
-	cd $(TT_OUT) && $(LEAN) -o TypeTheory.olean -c TypeTheory.c TypeTheory.lean
-	cd $(TT_OUT) && $(LEANC) -O2 -o сверка-теории-типов TypeTheory.c
+$(TT_OUT)/сверка-теории-типов: second/Dependent.lean | lean-pinned
+	mkdir -p $(TT_OUT) && cp second/Dependent.lean $(TT_OUT)/Dependent.lean
+	cd $(TT_OUT) && $(LEAN) -o Dependent.olean -c Dependent.c Dependent.lean
+	cd $(TT_OUT) && $(LEANC) -O2 -o сверка-теории-типов Dependent.c
 пробы-tt: second-tt
 	@bad=0; for f in $(TT_RECORDS)/*.ttr; do \
 	  want=$$(sed -n 's/^ожидается //p' $$f); out=$$($(TT_OUT)/сверка-теории-типов $$f); code=$$?; \

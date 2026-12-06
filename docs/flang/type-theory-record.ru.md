@@ -2,7 +2,7 @@
 
 Запись теории типов — текстовый файл с расширением `.ttr`, в котором flang перечисляет
 объявления: определения, теоремы, индуктивные типы. Запись читает отдельная программа
-[`flang/proof/checker/second/TypeTheory.lean`](../../flang/proof/checker/second/TypeTheory.lean)
+[`flang/proof/checker/second/Dependent.lean`](../../flang/proof/checker/second/Dependent.lean)
 и отдаёт каждое объявление ядру Lean. Среда в начале пуста: из библиотеки Lean не берётся
 ничего, даже равенство — запись объявляет свои индуктивные типы сама.
 

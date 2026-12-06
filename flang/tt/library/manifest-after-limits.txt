@@ -50,3 +50,4 @@ flang/tt/library/category/monoidal/coherence-tail-inverse.ttsrc    196
 flang/tt/library/category/monoidal/coherence-tail-composite.ttsrc    195
 flang/tt/library/category/monoidal/coherence-proof.ttsrc    204
 flang/tt/library/category/factorization/small-object-step.ttsrc    271
+flang/tt/library/category/grothendieck/pseudofunctor.ttsrc    137

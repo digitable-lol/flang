@@ -778,6 +778,7 @@ green
 greeting
 grep
 grid
+grothendieck
 group
 grow
 grown
@@ -1436,6 +1437,7 @@ prover
 proves
 proving
 proviso
+pseudofunctor
 pty
 published
 publishes

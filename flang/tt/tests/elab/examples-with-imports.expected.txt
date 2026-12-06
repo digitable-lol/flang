@@ -1,0 +1,5 @@
+flang/tt/examples/logic-prelude.ttsrc: ПРОВЕРЕНО — объявлений 19; аксиомы: Quot.sound (оба ядра)
+flang/tt/examples/category-basics.ttsrc: ПРОВЕРЕНО — объявлений 42; аксиомы: Quot.sound (оба ядра)
+flang/tt/examples/binary-product.ttsrc: ПРОВЕРЕНО — объявлений 45; аксиомы: Quot.sound (оба ядра)
+flang/tt/examples/adjunction-coproduct.ttsrc: ПРОВЕРЕНО — объявлений 52; аксиомы: Quot.sound (оба ядра)
+flang/tt/examples/abelian-group-ring.ttsrc: ПРОВЕРЕНО — объявлений 40; аксиомы: Quot.sound (оба ядра)

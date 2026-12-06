@@ -341,6 +341,7 @@ compile
 compiler
 compilers
 compose
+composite
 composition
 computation
 computed

@@ -310,6 +310,7 @@ code
 coded
 codes
 coequalizer
+cogenerator
 coherence
 coincided
 cokernel

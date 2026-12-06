@@ -11,4 +11,4 @@ flang/tt/library/category/big/monadicity-converse.ttsrc    237
 flang/tt/library/category/big/monadicity-theorem.ttsrc    261
 flang/tt/library/category/big/adjoint-lifting.ttsrc    221
 flang/tt/library/category/monoidal/basic.ttsrc    110
-flang/tt/library/category/monoidal/coherence.ttsrc    121
+flang/tt/library/category/monoidal/coherence.ttsrc    125

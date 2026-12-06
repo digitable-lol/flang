@@ -309,8 +309,8 @@ coded
 codes
 coequalizer
 coherence
-cokernel
 coincided
+cokernel
 collector
 collects
 collides

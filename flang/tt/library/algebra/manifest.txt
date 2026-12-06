@@ -40,3 +40,4 @@ flang/tt/library/algebra/module-mono-epi.ttsrc    429
 flang/tt/library/algebra/module-direct-sum.ttsrc    275
 flang/tt/library/algebra/module-normal.ttsrc    460
 flang/tt/library/algebra/projective-injective.ttsrc    380
+flang/tt/library/algebra/free-module-rank-one.ttsrc    111

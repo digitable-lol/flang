@@ -38,3 +38,4 @@ flang/tt/library/category/monoidal/normal-form.ttsrc    131
 flang/tt/library/category/factorization/basic.ttsrc    84
 flang/tt/library/category/factorization/pullback.ttsrc    114
 flang/tt/library/category/factorization/chain.ttsrc    165
+flang/tt/library/category/factorization/small-object.ttsrc    255

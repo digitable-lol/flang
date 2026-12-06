@@ -420,7 +420,13 @@
     "dir/HEAD\"; { bootstrap/flang emit \"$dir/src/elab/driver.flang\" --target c --out \"$dir/c\" && make -C \"$",
     "dir/c\" CFLAGS='-std=c99 -O2'; } > \"$d/err\" 2>&1 || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — сборка уточнителя в $",
     "dir: $(tail -3 \"$d/err\" | tr '\\n' ' ')\"; exit 1; }; TT_ELABORATOR=\"$dir/c/flang_cli\"; echo \"уточнител",
-    "ь собран из $(cat \"$dir/HEAD\") в $dir\"; "] по ""
+    "ь собран из $(cat \"$dir/HEAD\") в $dir\"; tree=\"$dir/tree\"; rm -rf \"$tree\"; mkdir -p \"$tree\"; git arc",
+    "hive HEAD flang/tt/library flang/tt/examples | tar -x -C \"$tree\" 2> \"$d/err\" || { echo \"БИБЛИОТЕКА НЕ П",
+    "РИНЯТА — $(bad 'git archive HEAD' $?)\"; exit 1; }; m1=$1; m2=$2; shift 2; n=0; heads=''; for m in \"$@\"; d",
+    "o n=$((n + 1)); git show \"HEAD:$m\" 2> \"$d/err\" | awk -v p=\"$tree/\" '$1 ~ /[.]ttsrc$/ {$1 = p $1} {prin",
+    "t}' > \"$d/manifest.$n\"; [ -s \"$d/manifest.$n\" ] || { echo \"БИБЛИОТЕКА НЕ ПРИНЯТА — перечня $m нет в HEA",
+    "D\"; exit 1; }; heads=\"$heads $d/manifest.$n\"; done; set -- \"$m1\" \"$m2\" $heads; echo \"тексты библиоте",
+    "ки взяты из HEAD $(cat \"$dir/HEAD\"), не из рабочего дерева\"; "] по ""
 
 тотальная функция «Тело всей библиотеки»
   возвращает строка

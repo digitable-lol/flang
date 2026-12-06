@@ -109,7 +109,7 @@ flang/tt/library/algebra/opposite-projective.ttsrc    387
 flang/tt/library/category/gabriel-ulmer/cocomplete-from-limits.ttsrc    249
 flang/tt/library/category/gabriel-ulmer/filtered-product.ttsrc    123
 flang/tt/library/category/gabriel-ulmer/product-functorial.ttsrc    87
-flang/tt/library/category/gabriel-ulmer/left-exact-coproduct.ttsrc    680
+flang/tt/library/category/gabriel-ulmer/left-exact-coproduct.ttsrc    686
 flang/tt/library/algebra/opposite-preadditive.ttsrc    385
 flang/tt/library/algebra/opposite-abelian.ttsrc    396
 flang/tt/library/algebra/left-exact-cokernel.ttsrc    353

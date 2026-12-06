@@ -634,6 +634,7 @@ facts
 failed
 failure
 failures
+faithful
 fall
 false
 falsehood

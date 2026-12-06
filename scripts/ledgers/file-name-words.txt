@@ -720,6 +720,7 @@ forms
 formula
 forty
 found
+founded
 four
 fourteen
 fraction
@@ -2081,6 +2082,7 @@ ways
 weakened
 weaker
 weekday
+well
 went
 were
 what

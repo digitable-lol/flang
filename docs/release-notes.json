@@ -1,6 +1,56 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.3": {
+      "ru": {
+        "заголовок": "В flang встроена теория типов с зависимыми типами и библиотека теории категорий: каждую теорему принимают два независимых ядра.",
+        "исправления": [],
+        "ломающие": [],
+        "улучшения": [
+          "[теория типов] Новое ядро проверки доказательств `flang/tt/kernel`: строгая часть теории типов Lean 4, около 5800 строк на flang",
+          "[теория типов] Уточнитель `flang/tt/elab` переводит доказательство, написанное человеком по-русски, в термы для ядра",
+          "[теория типов] Каждая теорема засчитывается, только когда её приняли оба ядра: ядро на flang и ядро Lean 4",
+          "[теория типов] Библиотека `flang/tt/library`: 330 файлов, 3082 объявления, вся проверяется одним прогоном примерно за 45 минут",
+          "[теория категорий] Лемма Йонеды, сопряжения и их единственность, пределы и копределы, расширения Кана, концы, монады и алгебры Эйленберга — Мура",
+          "[теория категорий] Теорема о сопряжённом функторе Фрейда и теорема Бека о монадичности",
+          "[теория категорий] Теорема Маклейна о когерентности моноидальных категорий доказана целиком",
+          "[теория категорий] Восстановление моноида по категории его действий (теорема Таннаки для моноидов) и сопряжение Исбелла",
+          "[алгебра] Абелевы группы и модули образуют абелевы категории; инъективность делимых групп по критерию Бэра",
+          "[алгебра] Функтор стрелок из проективного образующего абелевой категории точен, строг и полон",
+          "[порядок] Лемма Цорна и принцип максимальности Хаусдорфа"
+        ],
+        "известные": [
+          "Теорема Габриэля — Ульмера доказана при допущении, что категория левых точных функторов кокомплектна; доказательство самого допущения идёт",
+          "Вложение Фрейда — Митчелла пока доказано для абелевых категорий с проективным образующим; общий случай идёт",
+          "Аргумент малого объекта и конструкция Гротендика ещё не собраны в итоговые теоремы",
+          "Теория типов пока не подключена к команде `flang check`: библиотеку проверяет сценарий `flang/tt/tools/check-library.fscript`"
+        ]
+      },
+      "en": {
+        "заголовок": "flang gains a dependent type theory and a category theory library: two independent kernels accept every theorem.",
+        "исправления": [],
+        "ломающие": [],
+        "улучшения": [
+          "[type theory] A new proof kernel `flang/tt/kernel`: a strict part of the Lean 4 type theory, about 5800 lines of flang",
+          "[type theory] The elaborator `flang/tt/elab` turns a proof written by a person in Russian into terms for the kernel",
+          "[type theory] A theorem counts only when both kernels accept it: the flang kernel and the Lean 4 kernel",
+          "[type theory] The library `flang/tt/library`: 330 files, 3082 declarations, checked whole in one run of about 45 minutes",
+          "[category theory] The Yoneda lemma, adjunctions and their uniqueness, limits and colimits, Kan extensions, ends, monads and Eilenberg–Moore algebras",
+          "[category theory] Freyd's adjoint functor theorem and Beck's monadicity theorem",
+          "[category theory] Mac Lane's coherence theorem for monoidal categories, proved in full",
+          "[category theory] Reconstruction of a monoid from the category of its actions (Tannaka for monoids) and the Isbell adjunction",
+          "[algebra] Abelian groups and modules form abelian categories; divisible groups are injective by Baer's criterion",
+          "[algebra] The hom functor from a projective generator of an abelian category is exact, faithful and full",
+          "[order] Zorn's lemma and the Hausdorff maximal principle"
+        ],
+        "известные": [
+          "The Gabriel–Ulmer theorem is proved under the assumption that the category of left exact functors is cocomplete; the proof of the assumption is in progress",
+          "The Freyd–Mitchell embedding is proved so far for abelian categories with a projective generator; the general case is in progress",
+          "The small object argument and the Grothendieck construction are not yet assembled into final theorems",
+          "The type theory is not yet wired into `flang check`: the script `flang/tt/tools/check-library.fscript` checks the library"
+        ]
+      }
+    },
     "0.9.2": {
       "ru": {
         "заголовок": "Ложный закон над целым со знаком получает контрпример, ядро разбирает принадлежность символа строке.",

@@ -11,9 +11,20 @@
 готовая запись журнала. Правки, от которых язык снаружи не меняется, —
 планы, спецификации, тесты, скрипты, — сосчитаны, но не перечислены.
 
-## Не выпущено
+## 0.9.2 — 6 декабря 2026
 
-- chore(release): the tap and the pages follow 0.9.1 (`0ebf7c2`)
+- chore(release): sha256 of the 0.9.2 archive (`b3dd2ad`)
+- chore(release): version 0.9.2 and its release notes (`c9d4043`)
+- chore(seed): the seed carries the counterexample and rule R9 (`0fc3291`)
+- chore(release): the tap and the pages follow 0.9.1 (`76966a9`)
+- docs(adr): decision 0277 accepts the kernel rule for literal membership (`1c751b0`)
+- test(proof): the honest membership record is the one the kernel prints (`eb89d88`)
+- fix(stdlib): the digit parser with a fallback is written out directly (`f7af259`)
+- feat(proof): the kernel splits a goal by membership in a string literal (`f33b275`)
+- chore(proof): the counterexample probe is counted, its words plain (`fe02338`)
+- feat(proof): a false signed-integer law names its counterexample (`3111ee1`)
+
+Ещё 5 правок языка снаружи не меняют.
 
 ## 0.9.1 — 4 декабря 2026
 

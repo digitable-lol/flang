@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "голова": "0ebf7c226437f34a0b630a67027ac30e513cd724",
-  "головаКоротко": "0ebf7c226",
-  "головаДата": "2026-12-04",
-  "шаговСтвола": 5299,
-  "всегоКоммитов": 10563,
+  "голова": "c8f2a2388779a30cd38daaf85c7a18e133fbea18",
+  "головаКоротко": "c8f2a2388",
+  "головаДата": "2026-12-05",
+  "шаговСтвола": 5313,
+  "всегоКоммитов": 10578,
   "измерители": [
     {
       "ключ": "js",
@@ -49,10 +49,10 @@
   ],
   "сейчас": {
     "js": 0,
-    "bliznec": 149356,
-    "programm": 1717,
-    "totalnyh": 19630,
-    "obychnyh": 3962,
+    "bliznec": 149662,
+    "programm": 1726,
+    "totalnyh": 19659,
+    "obychnyh": 3980,
     "teorem": 423,
     "proverok": 0,
     "zametok": 0
@@ -104,6 +104,7 @@
     }
   ],
   "дни": [
+    "2026-12-05",
     "2026-12-04",
     "2026-12-03",
     "2026-12-02",
@@ -217,6 +218,48 @@
     "2026-08-01"
   ],
   "вливания": [
+    {
+      "коммит": "c9da64600",
+      "дата": "2026-12-04",
+      "заголовок": "chore(merge): the 0.9.1 pages under wave 3",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "chore(release): the tap and the pages follow 0.9.1",
+          "коммит": "76966a99a"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149662,
+        "programm": 1726,
+        "totalnyh": 19659,
+        "obychnyh": 3980,
+        "teorem": 423,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 149198,
+          "стало": 149662
+        },
+        "programm": {
+          "было": 1709,
+          "стало": 1726
+        },
+        "totalnyh": {
+          "было": 19604,
+          "стало": 19659
+        },
+        "obychnyh": {
+          "было": 3953,
+          "стало": 3980
+        }
+      }
+    },
     {
       "коммит": "6d9d8c407",
       "дата": "2026-12-01",
@@ -41786,22 +41829,52 @@
   ],
   "прямые": [
     {
+      "дата": "2026-12-05",
+      "записи": [
+        {
+          "текст": "chore(release): sha256 of the 0.9.2 archive",
+          "коммит": "b3dd2adf6"
+        },
+        {
+          "текст": "chore(release): version 0.9.2 and its release notes",
+          "коммит": "c9d40431f"
+        }
+      ],
+      "скрыто": 1
+    },
+    {
       "дата": "2026-12-04",
       "записи": [
         {
-          "текст": "chore(release): the tap and the pages follow 0.9.1",
-          "коммит": "0ebf7c226"
+          "текст": "chore(seed): the seed carries the counterexample and rule R9",
+          "коммит": "0fc329106"
         },
         {
           "текст": "chore(release): the deprecation warning code is stable once 0.9.1 is out",
           "коммит": "8f4a62dc6"
         }
       ],
-      "скрыто": 3
+      "скрыто": 6
     },
     {
       "дата": "2026-12-03",
       "записи": [
+        {
+          "текст": "docs(adr): decision 0277 accepts the kernel rule for literal membership",
+          "коммит": "1c751b091"
+        },
+        {
+          "текст": "test(proof): the honest membership record is the one the kernel prints",
+          "коммит": "eb89d8874"
+        },
+        {
+          "текст": "fix(stdlib): the digit parser with a fallback is written out directly",
+          "коммит": "f7af259bf"
+        },
+        {
+          "текст": "feat(proof): the kernel splits a goal by membership in a string literal",
+          "коммит": "f33b2757f"
+        },
         {
           "текст": "chore(release): sha256 of the 0.9.1 archive",
           "коммит": "8e931fbfe"
@@ -41811,11 +41884,19 @@
           "коммит": "9efed6547"
         }
       ],
-      "скрыто": 2
+      "скрыто": 3
     },
     {
       "дата": "2026-12-02",
       "записи": [
+        {
+          "текст": "chore(proof): the counterexample probe is counted, its words plain",
+          "коммит": "fe0233844"
+        },
+        {
+          "текст": "feat(proof): a false signed-integer law names its counterexample",
+          "коммит": "3111ee155"
+        },
         {
           "текст": "chore(release): the tap and the pages follow 0.9.0",
           "коммит": "16eaaea04"

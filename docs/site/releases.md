@@ -6,6 +6,33 @@ An entry has four lists: **Soundness fixes**, **Breaking changes**, **Improvemen
 
 The entries below are about the language, not about the work on it. What has landed on the trunk since the last release is shown by the [merge journal](../changelog.html) (in Russian); every commit subject is in the [commit journal](../journal.html).
 
+## 0.9.2 — 5 December 2026
+
+**A false law over the signed integer gets a counterexample, the kernel splits a goal by membership of a character in a string.**
+
+### Soundness fixes
+
+- [standard library] `result.flang` proves all 15 of its 15 claims, including the parser of one digit with a fallback value (was 13)
+
+### Breaking changes
+
+- `flang check --proof` exits with code 1 when it finds a counterexample to a postcondition; before, such a postcondition was only «not proved»
+
+### Improvements
+
+- [proofs] The FLANG_COUNTEREXAMPLE error: for a false postcondition about order over `exact signed integer` the kernel names the values that break it
+- [proofs] Example: for «a + b ≥ a» the compiler answers «b = −1», for «a − b = b − a» it answers «a = 1, b = 0»
+- [proofs] The `requires` conditions count: a law that holds only under its precondition gets no counterexample
+- [proofs] A new kernel rule: a goal with «a string literal contains t» and a condition on the length of t is split into cases, one per character
+- [proofs] The rule works for a literal of ASCII characters with at most 16 distinct ones; this is how the digit parser is proved
+- [proofs] Both independent checkers, in C and in Lean, replay the new rule; three forged records using it are refused
+
+### Known issues
+
+- The counterexample search covers only postconditions without quantifiers, in functions whose body introduces no names
+- The law «a ≤ b or b ≤ a» over the signed integer is not proved yet
+- `number` is still a floating-point number; the meaning changes in later releases
+
 ## 0.9.1 — 4 December 2026
 
 **Words for exact and floating numbers and a warning that `number` will change meaning, fast small integers, the kernel proves order over the signed integer.**

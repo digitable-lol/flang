@@ -33,43 +33,66 @@
 
 ## Где дерево сейчас
 
-Дерево на коммите `0ebf7c226` от 4 декабря 2026. Шагов ствола 5299, из них вливаний 1223; коммитов в истории 10563.
+Дерево на коммите `c8f2a2388` от 5 декабря 2026. Шагов ствола 5313, из них вливаний 1224; коммитов в истории 10578.
 
 | Число | Сейчас | За последнее вливание | За десять последних |
 |---|---:|---:|---:|
 | Компилятор на JavaScript | 0 | 0 | 0 |
-| Эталон компилятора на flang | 149356 | +306 | +25009 |
-| Программ на flang | 1717 | +7 | +692 |
-| Объявлений `тотальная функция` | 19630 | +31 | +4458 |
-| Объявлений `функция` | 3962 | +9 | +687 |
+| Эталон компилятора на flang | 149662 | +464 | +25315 |
+| Программ на flang | 1726 | +17 | +701 |
+| Объявлений `тотальная функция` | 19659 | +55 | +4487 |
+| Объявлений `функция` | 3980 | +27 | +705 |
 | Объявлений `теорема` | 423 | 0 | +38 |
 | Файлов проверок | 0 | 0 | −3 |
 | Заметок базы знаний | 0 | 0 | 0 |
 
 «За десять последних» считается от дерева на десятом снизу вливании этого списка до сегодняшнего — то есть ровно то, что видно ниже в первых десяти записях.
 
-## 4 декабря 2026
+## 5 декабря 2026
 
 Приехало прямо в ствол, мимо ветки:
 
-- chore(release): the tap and the pages follow 0.9.1 (`0ebf7c226`)
+- chore(release): sha256 of the 0.9.2 archive (`b3dd2adf6`)
+- chore(release): version 0.9.2 and its release notes (`c9d40431f`)
+
+Ещё 1 правка языка снаружи не меняет.
+
+## 4 декабря 2026
+
+**chore(merge): the 0.9.1 pages under wave 3**
+
+`c9da64600` · коммитов 2
+
+Сдвинулось: эталон компилятора на flang 149198 → 149662 (+464); программ на flang 1709 → 1726 (+17); объявлений `тотальная функция` 19604 → 19659 (+55); объявлений `функция` 3953 → 3980 (+27).
+
+- chore(release): the tap and the pages follow 0.9.1 (`76966a99a`)
+
+Приехало прямо в ствол, мимо ветки:
+
+- chore(seed): the seed carries the counterexample and rule R9 (`0fc329106`)
 - chore(release): the deprecation warning code is stable once 0.9.1 is out (`8f4a62dc6`)
 
-Ещё 3 правки языка снаружи не меняют.
+Ещё 6 правок языка снаружи не меняют.
 
 ## 3 декабря 2026
 
 Приехало прямо в ствол, мимо ветки:
 
+- docs(adr): decision 0277 accepts the kernel rule for literal membership (`1c751b091`)
+- test(proof): the honest membership record is the one the kernel prints (`eb89d8874`)
+- fix(stdlib): the digit parser with a fallback is written out directly (`f7af259bf`)
+- feat(proof): the kernel splits a goal by membership in a string literal (`f33b2757f`)
 - chore(release): sha256 of the 0.9.1 archive (`8e931fbfe`)
 - chore(release): version 0.9.1 and its release notes (`9efed6547`)
 
-Ещё 2 правки языка снаружи не меняют.
+Ещё 3 правки языка снаружи не меняют.
 
 ## 2 декабря 2026
 
 Приехало прямо в ствол, мимо ветки:
 
+- chore(proof): the counterexample probe is counted, its words plain (`fe0233844`)
+- feat(proof): a false signed-integer law names its counterexample (`3111ee155`)
 - chore(release): the tap and the pages follow 0.9.0 (`16eaaea04`)
 - chore(seed): the seed carries linear arithmetic over the signed integer (`1cbea1f2e`)
 - chore(proof): probe names, share rows and counted numbers follow 7320 (`83a1327cb`)

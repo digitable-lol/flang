@@ -32,6 +32,7 @@ addressee
 addressing
 adds
 adjacent
+adjoint
 adjunction
 admission
 adr

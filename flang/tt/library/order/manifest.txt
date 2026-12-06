@@ -103,3 +103,4 @@ flang/tt/library/algebra/hom-module-functor.ttsrc    453
 flang/tt/library/algebra/hom-module-exact.ttsrc    545
 flang/tt/library/category/types/presentable-coequalizer.ttsrc    521
 flang/tt/library/algebra/coproduct-projective.ttsrc    570
+flang/tt/library/algebra/hom-module-full.ttsrc    548

@@ -16,5 +16,6 @@ flang/tt/tests/elab/unfold-quotient-goal.ttsrc: ПРОВЕРЕНО — объя�
 flang/tt/tests/elab/level-of-function-point.ttsrc: ПРОВЕРЕНО — объявлений 21; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/notation-row-by-type.ttsrc: ПРОВЕРЕНО — объявлений 26; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/family-index-computation.ttsrc: ПРОВЕРЕНО — объявлений 23; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/family-index-recursion.ttsrc: ПРОВЕРЕНО — объявлений 23; аксиомы: Quot.sound (оба ядра)
 flang/tt/tests/elab/level-refusal.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 13: строка 13, столбец 39: здесь ждали уровень
 flang/tt/tests/elab/proposition-structure-data-field.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 5: структура «Свидетель» объявлена в Утв, а поле «точка» — не утверждение: такое поле из доказательства не достать; объявите структуру в Тип или сделайте поле утверждением

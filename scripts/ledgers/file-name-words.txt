@@ -262,6 +262,7 @@ cgroup
 ch4
 ch6
 chain
+chains
 change
 changed
 changelog

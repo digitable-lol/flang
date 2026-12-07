@@ -79,5 +79,5 @@ flang/tt/library/category/factorization/iteration-existence.ttsrc    560
 flang/tt/library/category/factorization/small-object-functorial-step.ttsrc    298
 flang/tt/library/category/factorization/small-object-argument.ttsrc    370
 flang/tt/library/category/factorization/small-object-assembly.ttsrc    643
-flang/tt/library/category/factorization/slice-colimit.ttsrc    283
-flang/tt/library/category/factorization/small-object-final.ttsrc    654
+flang/tt/library/category/factorization/slice-colimit.ttsrc    288
+flang/tt/library/category/factorization/small-object-final.ttsrc    659

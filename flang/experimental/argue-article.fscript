@@ -346,6 +346,11 @@
         2> /dev/null || { : > "$tables"; call "$tool" "$1" -t plain --wrap=none -o "$text" || exit 5; }
       rm -f "$filter"
       found=structure ;;
+    tex|md|markdown)
+      text=$2
+      "${FLANG_BIN:-bootstrap/flang}" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+        --max-steps 1000000000000 --timeout 3600000 -- "$1" "" "$2" "" clean > /dev/null 2>&1 && [ -f "$text" ] \\
+        || { echo "разметка набора не снята: $1" >&2; exit 5; } ;;
   esac
   count=0
   [ -n "$found" ] && count=$(grep -c '^== таблица' "$tables")
@@ -500,6 +505,7 @@
   root=$PWD
   full() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s' "$root/$1" ;; esac; }
   text=$(full "$1")
+  case "$5" in *.tex|*.TEX|*.md|*.markdown) text=$(full "$5") ;; esac
   out=$(full "$2")
   d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" argue.XXXXXX) || exit 2
   export FLANG_BIN="${FLANG_BIN:-$root/bootstrap/flang}"
@@ -524,7 +530,7 @@
   возвращает «Поручение»
   (вариант «Запустить процесс» с программа равным "sh"
       и аргументы равным ["-c", («Unmarked script»), («Root»), («Flat» от (source.«path»)), (call.«out»),
-      (call.«jobs»), (если call.«json» то "find-json" иначе "find")])
+      (call.«jobs»), (если call.«json» то "find-json" иначе "find"), (call.«source»)])
 
 тотальная функция «Unmarked words»
   принимает call: «Call», output: строка

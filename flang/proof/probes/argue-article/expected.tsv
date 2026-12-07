@@ -51,9 +51,32 @@ unmarked.txt	0	### 2. [4] из [3], [2]: не следует ни при как�
 unmarked.txt	0	### 3. [3] из [2], [1]: следует при некоторых прочтениях
 unmarked.txt	0	- цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует
 unmarked.txt	0	- как найден шаг: по слову вывода или причины внутри предложения
-unmarked.txt	0	- [5] (предложение 5) «Погода ясная» — понятия предложения больше нигде не встречаются
+unmarked.txt	0	- [5] (предложение 5, строка 1) «Погода ясная» — понятия предложения больше нигде не встречаются
 unmarked.txt	0	без разметки: команда разметки не вызывалась
 unmarked-json.txt	0	[json read]
 unmarked-json.txt	0	"markup_command_called": false
 unmarked-json.txt	0	"answer": "some", "answer_words": "следует при некоторых прочтениях"
 unmarked-json.txt	0	"reason": "понятия предложения больше нигде не встречаются"
+typeset.tex	0	- вывод [4], строка 9: «При ф01 кит плавает»
+typeset.tex	0	- [3] (предложение 4, строка 7) «Моби дышит»
+typeset.tex	0	- (предложение 1, строка 4) «Киты» — не предложение: заголовок раздела
+typeset.tex	0	- (предложение 6, строка 11) — не предложение: таблица, по строку 13
+typeset.tex	0	- (предложение 8, строка 16) — не предложение: список литературы, по строку 17
+typeset.tex	0	### 2. [3] из [2], [1]: следует при некоторых прочтениях
+typeset.tex	0	- суждений: 4, из них вошли в шаги 4, прочитаны грамматикой среди вошедших 4
+typeset-markdown.markdown	0	- вывод [4], строка 9: «При ф01 кит плавает»
+typeset-markdown.markdown	0	- [3] (предложение 4, строка 7) «Моби дышит»
+typeset-markdown.markdown	0	- (предложение 1, строка 4) «Киты» — не предложение: заголовок раздела
+typeset-markdown.markdown	0	- (предложение 6, строка 11) — не предложение: таблица, по строку 13
+typeset-markdown.markdown	0	- (предложение 8, строка 16) — не предложение: список литературы, по строку 17
+typeset-markdown.markdown	0	### 2. [3] из [2], [1]: следует при некоторых прочтениях
+typeset-markdown.markdown	0	- суждений: 4, из них вошли в шаги 4, прочитаны грамматикой среди вошедших 4
+typeset-json.tex	0	[json read]
+typeset-json.tex	0	"role": "", "quote": "При ф01 кит плавает", "notions": ["ф01", "кит"]
+typeset-json.tex	0	"role": "", "quote": "Кит дышит", "notions": ["кит"]
+typeset-json.tex	0	"introduced_words": ["ф01"]
+typeset-markdown-json.markdown	0	[json read]
+typeset-markdown-json.markdown	0	"role": "", "quote": "При ф01 кит плавает", "notions": ["ф01", "кит"]
+typeset-markdown-json.markdown	0	"role": "", "quote": "Кит дышит", "notions": ["кит"]
+typeset-markdown-json.markdown	0	"introduced_words": ["ф01"]
+typeset-marked.tex	0	- [3] «Моби дышит» — дедукция из [1], [2]: следует (доказано ядром).

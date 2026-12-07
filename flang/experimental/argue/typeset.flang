@@ -1,0 +1,698 @@
+модуль «Argue typeset»
+  использует «Lists» только «Соединить списки»
+  использует «Argue logic» из "logic.flang"
+  использует «Argue claims» из "claims.flang"
+  использует «Argue trim» из "trim.flang"
+
+примечание "Статья в LaTeX или Markdown читается без посторонних программ. Разметка набора снимается построчно:
+строка исходного файла остаётся строкой, поэтому у каждого предложения есть номер строки. Заголовок раздела —
+граница, а не предложение. Формула заменяется одним обозначением: одна и та же формула — одним и тем же.
+Ссылка на источник или на номер уходит. Таблица, рисунок, список литературы и блок кода целиком идут в то,
+что не участвует в рассуждении. Простой текст — один блок с первой строки."
+
+объект «Typeset»
+  «mode»: строка
+  «formulas»: список строки
+  «held»: строка
+  «rows»: список (список строки)
+
+объект «Spans»
+  «out»: строка
+  «formulas»: список строки
+  «inside»: признак
+
+объект «Scan»
+  «kept»: список строки
+  «command»: признак
+
+объект «Block»
+  «line»: число
+  «texts»: список строки
+  «skip»: строка
+
+объект «Blocks»
+  «done»: список «Block»
+  «open»: список «Block»
+  «seen»: число
+
+тотальная функция «Kind of path»
+  принимает path: строка
+  возвращает строка
+  пример «A LaTeX file is known by its extension»
+    дано path равно "docs/Статья.TEX"
+    ожидается "latex"
+  пример «A Markdown file is known by its extension»
+    дано path равно "a.md"
+    ожидается "markdown"
+  пример «Anything else is a plain text»
+    дано path равно "a.txt"
+    ожидается "plain"
+  пусть last равно («In small letters» от (свёртка (разделить path по ".") начиная с "" как found и piece → piece))
+  если last равен "tex"
+    то "latex"
+    иначе (если ["md", "markdown"] содержит last то "markdown" иначе "plain")
+
+тотальная функция «Designation»
+  принимает formulas: список строки, formula: строка
+  возвращает строка
+  пример «The first formula of the article»
+    дано formulas равно пустой список
+    дано formula равно "x = 1"
+    ожидается "ф01"
+  пример «A formula met before keeps its designation»
+    дано formulas равно ["x = 1", "y = 2"]
+    дано formula равно "x = 1"
+    ожидается "ф01"
+  пусть key равно («Flat» от formula)
+  пусть before равно (свёртка formulas начиная с [0, 0] как held и seen →
+      [((«Item or» от held и 1 и 0) плюс 1), (если (seen равен key) и притом ((«Item or» от held и 2 и 0) равен 0)
+      то ((«Item or» от held и 1 и 0) плюс 1) иначе («Item or» от held и 2 и 0))])
+  пусть found равно («Item or» от before и 2 и 0)
+  пусть number равно (если found равен 0 то ((длина formulas) плюс 1) иначе found)
+  соединить [(если number меньше 10 то "ф0" иначе "ф"), (к строке number)] по ""
+
+тотальная функция «With formula»
+  принимает formulas: список строки, formula: строка
+  возвращает список строки
+  если formulas содержит («Flat» от formula) то formulas иначе (добавить («Flat» от formula) к formulas)
+
+тотальная функция «Formula end»
+  принимает formula: строка
+  возвращает строка
+  пример «A full stop at the end of a formula ends the sentence»
+    дано formula равно "x = 1. "
+    ожидается "."
+  пример «A formula without a mark gives none»
+    дано formula равно "x = 1"
+    ожидается ""
+  пусть last равно (свёртка (разложить («Flat» от formula) на символы) начиная с "" как found и sign → sign)
+  если [".", ",", ";"] содержит last то last иначе ""
+
+тотальная функция «Formula word»
+  принимает formulas: список строки, formula: строка
+  возвращает строка
+  соединить [" ", («Designation» от formulas и formula), («Formula end» от formula), " "] по ""
+
+тотальная функция «After first»
+  принимает piece: строка, mark: строка
+  возвращает строка
+  пример «What stands behind the first mark»
+    дано piece равно "a}b}c"
+    дано mark равно "}"
+    ожидается "b}c"
+  пример «Without the mark nothing is left»
+    дано piece равно "abc"
+    дано mark равно "}"
+    ожидается ""
+  разбор (если пусто mark то [piece] иначе (разделить piece по mark))
+    случай пусто
+      то ""
+    случай голова и хвост
+      то соединить хвост по mark
+
+тотальная функция «Before first»
+  принимает piece: строка, mark: строка
+  возвращает строка
+  пример «What stands in front of the first mark»
+    дано piece равно "a}b}c"
+    дано mark равно "}"
+    ожидается "a"
+  разбор (если пусто mark то [piece] иначе (разделить piece по mark))
+    случай пусто
+      то ""
+    случай голова и хвост
+      то голова
+
+тотальная функция «Cut spans»
+  принимает text: строка, open: строка, close: строка, put: строка
+  возвращает строка
+  пример «Everything from the opening mark to the closing one is replaced»
+    дано text равно "см. \\cite{a,b} и \\cite{c}."
+    дано open равно "\\cite{"
+    дано close равно "}"
+    дано put равно ""
+    ожидается "см.  и ."
+  разбор (если пусто open то [text] иначе (разделить text по open))
+    случай пусто
+      то ""
+    случай голова и хвост
+      то (свёртка хвост начиная с голова как made и piece →
+          соединить [made, put, («After first» от piece и close)] по "")
+
+тотальная функция «Replaced all»
+  принимает text: строка, pairs: список (список строки)
+  возвращает строка
+  пример «Every pair is applied in turn»
+    дано text равно "a~b--c"
+    дано pairs равно [["~", " "], ["--", "—"]]
+    ожидается "a b—c"
+  (свёртка pairs начиная с text как held и pair →
+      «Replaced in» от held и («Item or» от pair и 1 и "") и («Item or» от pair и 2 и ""))
+
+тотальная функция «Tidy»
+  принимает text: строка
+  возвращает строка
+  пример «Runs of spaces close up and no space stands before a mark»
+    дано text равно " Кит   дышит , а рыба  ."
+    ожидается "Кит дышит, а рыба."
+  «Replaced all» от («Flat» от text) и [[" ,", ","], [" .", "."], [" ;", ";"], [" :", ":"]]
+
+тотальная функция «Escapes»
+  возвращает список (список строки)
+  [["\\%", "⟦1⟧"], ["\\&", "⟦2⟧"], ["\\_", "⟦3⟧"], ["\\#", "⟦4⟧"], ["\\{", "⟦5⟧"], ["\\}", "⟦6⟧"], ["\\$", "⟦7⟧"]]
+
+тотальная функция «Escapes back»
+  возвращает список (список строки)
+  [["⟦1⟧", "%"], ["⟦2⟧", "&"], ["⟦3⟧", "_"], ["⟦4⟧", "#"], ["⟦5⟧", ""], ["⟦6⟧", ""], ["⟦7⟧", "$"]]
+
+тотальная функция «Without comment»
+  принимает line: строка
+  возвращает строка
+  пример «A comment goes, an escaped percent stays»
+    дано line равно "Рост 5\\% за год % проверить"
+    ожидается "Рост 5⟦1⟧ за год "
+  «Before first» от («Replaced all» от line и («Escapes»)) и "%"
+
+тотальная функция «Is latin letter»
+  принимает sign: строка
+  возвращает признак
+  пример «A Latin letter»
+    дано sign равно "q"
+    ожидается да
+  пример «A Russian letter is not one»
+    дано sign равно "я"
+    ожидается нет
+  пусть code равно (если (длина sign) равен 1 то (код символа sign) иначе 0)
+  (((code не меньше 65) и притом (code не больше 90)) или ((code не меньше 97) и притом (code не больше 122)))
+
+тотальная функция «Scanned sign»
+  принимает held: «Scan», sign: строка
+  возвращает «Scan»
+  пусть named равно ((held.«command») и притом ((«Is latin letter» от sign) или (sign равен "*")))
+  если named
+    то held
+    иначе (запись «Scan» с «kept» равным (если sign равен "\\" то (добавить " " к (held.«kept»))
+        иначе (добавить sign к (held.«kept»))) и «command» равным (sign равен "\\"))
+
+тотальная функция «Without commands»
+  принимает text: строка
+  возвращает строка
+  пример «The name of a command goes, what it holds stays»
+    дано text равно "Это \\emph{важно} и \\LaTeX."
+    ожидается "Это  {важно} и  ."
+  (соединить (свёртка (разложить text на символы) начиная с (запись «Scan» с «kept» равным пустой список
+      и «command» равным нет) как held и sign → «Scanned sign» от held и sign).«kept» по "")
+
+тотальная функция «Dropped commands»
+  возвращает список строки
+  ["cite", "citep", "citet", "citeauthor", "citeyear", "ref", "eqref", "pageref", "autoref", "label", "footnote",
+    "url", "vspace", "hspace", "includegraphics", "bibliographystyle", "bibliography", "input", "include"]
+
+тотальная функция «Without references»
+  принимает text: строка
+  возвращает строка
+  пример «A citation and a reference are not words»
+    дано text равно "Как показано в \\cite[с.~5]{ivanov} и на рис.~\\ref{f1}, рост есть."
+    ожидается "Как показано в  и на рис.~, рост есть."
+  (свёртка («Dropped commands») начиная с text как held и name →
+      «Cut spans» от («Cut spans» от held и (соединить ["\\", name, "["] по "") и "]"
+      и (соединить ["\\", name] по "")) и (соединить ["\\", name, "{"] по "") и "}" и "")
+
+тотальная функция «Formula step»
+  принимает held: «Spans», piece: строка
+  возвращает «Spans»
+  если held.«inside»
+    то (запись «Spans» с «out» равным (соединить [(held.«out»), («Formula word» от (held.«formulas») и piece)] по "")
+        и «formulas» равным («With formula» от (held.«formulas») и piece) и «inside» равным нет)
+    иначе (запись «Spans» с «out» равным (соединить [(held.«out»), piece] по "")
+        и «formulas» равным (held.«formulas») и «inside» равным да)
+
+тотальная функция «Inline formulas»
+  принимает text: строка, formulas: список строки
+  возвращает «Spans»
+  пример «A formula inside a line becomes one designation»
+    дано text равно "При $x > 0$ рост есть."
+    дано formulas равно пустой список
+    ожидается (запись «Spans» с «out» равным "При  ф01  рост есть." и «formulas» равным ["x > 0"]
+        и «inside» равным да)
+  пусть marked равно («Replaced all» от text и [["\\(", "$"], ["\\)", "$"]])
+  (свёртка (разделить marked по "$") начиная с (запись «Spans» с «out» равным "" и «formulas» равным formulas
+      и «inside» равным нет) как held и piece → «Formula step» от held и piece)
+
+тотальная функция «Plain of latex»
+  принимает text: строка
+  возвращает строка
+  пример «Commands, braces and typographic marks of LaTeX are taken off»
+    дано text равно "Это \\emph{важно}~--- и ``точно''."
+    ожидается "Это важно — и «точно»."
+  («Tidy» от («Replaced all» от («Without commands» от («Cut spans» от («Cut spans» от
+      («Replaced all» от («Without references» от text) и [["\\\\", " "]]) и "\\begin{" и "}" и "")
+      и "\\end{" и "}" и "")) и («Соединить списки» от [["{", ""], ["}", ""], ["~", " "], ["---", "—"],
+      ["--", "—"], ["``", "«"], ["''", "»"], ["<<", "«"], [">>", "»"], [" ,", ","], [" .", "."]]
+      и («Escapes back»))))
+
+тотальная функция «With row»
+  принимает state: «Typeset», mode: строка, formulas: список строки, held: строка, kind: строка, text: строка
+  возвращает «Typeset»
+  (запись «Typeset» с «mode» равным mode и «formulas» равным formulas и «held» равным held
+      и «rows» равным (добавить [kind, text] к (state.«rows»)))
+
+тотальная функция «Same with row»
+  принимает state: «Typeset», kind: строка, text: строка
+  возвращает «Typeset»
+  «With row» от state и (state.«mode») и (state.«formulas») и (state.«held») и kind и text
+
+тотальная функция «Display pairs»
+  возвращает список (список строки)
+  («Соединить списки» от [["\\[", "\\]"], ["$$", "$$"]] и (свёртка ["equation", "align", "gather", "multline",
+      "eqnarray", "displaymath", "flalign", "alignat"] начиная с (пустой список) как pairs и name →
+      «Соединить списки» от pairs и [[(соединить ["\\begin{", name, "}"] по ""),
+      (соединить ["\\end{", name, "}"] по "")], [(соединить ["\\begin{", name, "*}"] по ""),
+      (соединить ["\\end{", name, "*}"] по "")]]))
+
+тотальная функция «Display of line»
+  принимает line: строка
+  возвращает список строки
+  пример «A line that opens a displayed formula names how it opens and closes»
+    дано line равно "получаем \\[ x = 1"
+    ожидается ["\\[", "\\]"]
+  пример «A line of prose opens none»
+    дано line равно "получаем рост"
+    ожидается пустой список
+  (свёртка («Display pairs») начиная с (пустой список) как found и pair →
+      если (пусто found) и притом (line содержит («Item or» от pair и 1 и "")) то pair иначе found)
+
+тотальная функция «Skipped environments»
+  возвращает список (список строки)
+  [["table", "таблица"], ["table*", "таблица"], ["tabular", "таблица"], ["longtable", "таблица"],
+    ["figure", "рисунок"], ["figure*", "рисунок"], ["thebibliography", "список литературы"],
+    ["verbatim", "блок кода"], ["lstlisting", "блок кода"], ["minted", "блок кода"]]
+
+тотальная функция «Skip of line»
+  принимает line: строка
+  возвращает список строки
+  пример «A line that opens a table names the environment and the reason»
+    дано line равно "\\begin{table}[h]"
+    ожидается ["table", "таблица"]
+  (свёртка («Skipped environments») начиная с (пустой список) как found и pair →
+      если (пусто found) и притом (line содержит (соединить ["\\begin{", («Item or» от pair и 1 и ""), "}"] по ""))
+      то pair иначе found)
+
+тотальная функция «Heading commands»
+  возвращает список строки
+  ["\\section", "\\subsection", "\\subsubsection", "\\chapter", "\\paragraph", "\\part", "\\title"]
+
+тотальная функция «Service commands»
+  возвращает список строки
+  ["\\documentclass", "\\usepackage", "\\newcommand", "\\renewcommand", "\\maketitle", "\\author", "\\date",
+    "\\tableofcontents", "\\bibliographystyle", "\\bibliography", "\\input", "\\include", "\\setlength",
+    "\\pagestyle", "\\def", "\\newtheorem", "\\label", "\\centering", "\\noindent\\rule"]
+
+тотальная функция «Starts with one of»
+  принимает line: строка, starts: список строки
+  возвращает признак
+  пример «A line that opens with one of the words»
+    дано line равно "\\section{Введение}"
+    дано starts равно ["\\section"]
+    ожидается да
+  не (пусто (отфильтровать starts где start → line начинается с start))
+
+тотальная функция «Display text»
+  принимает text: строка
+  возвращает строка
+  «Plain of markdown» от («Plain of latex» от text)
+
+тотальная функция «Closed display»
+  принимает state: «Typeset», front: строка, formula: строка, rest: строка
+  возвращает «Typeset»
+  пусть spans равно («Inline formulas» от rest и («With formula» от (state.«formulas») и formula))
+  («With row» от state и "" и (spans.«formulas») и "" и "" и («Display text» от (соединить
+      [front, («Formula word» от (state.«formulas») и formula), (spans.«out»)] по "")))
+
+тотальная функция «Inside display»
+  принимает state: «Typeset», line: строка, close: строка
+  возвращает «Typeset»
+  если line содержит close
+    то («Closed display» от state и "" и (соединить [(state.«held»), " ", («Before first» от line и close)] по "")
+        и («After first» от line и close))
+    иначе («With row» от state и (state.«mode») и (state.«formulas»)
+        и (соединить [(state.«held»), " ", line] по "") и "gone" и "")
+
+тотальная функция «Opened display»
+  принимает state: «Typeset», line: строка, pair: список строки
+  возвращает «Typeset»
+  пусть open равно («Item or» от pair и 1 и "")
+  пусть close равно («Item or» от pair и 2 и "")
+  пусть front равно («Inline formulas» от («Before first» от line и open) и (state.«formulas»))
+  пусть rest равно («After first» от line и open)
+  пусть known равно (запись «Typeset» с «mode» равным "" и «formulas» равным (front.«formulas»)
+      и «held» равным "" и «rows» равным (state.«rows»))
+  пусть text равно («Display text» от (front.«out»))
+  если rest содержит close
+    то («Closed display» от known и (front.«out») и («Before first» от rest и close)
+        и («After first» от rest и close))
+    иначе («With row» от known и (соединить ["math:", close] по "") и (front.«formulas») и rest
+        и (если пусто text то "gone" иначе "") и text)
+
+тотальная функция «Prose of latex»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  пусть flat равно («Flat» от line)
+  пусть spans равно («Inline formulas» от line и (state.«formulas»))
+  пусть text равно («Plain of latex» от (spans.«out»))
+  пусть kind равно («Kind of text» от text и («Latex kind» от flat))
+  пусть service равно («Starts with one of» от flat и («Service commands»))
+  если (пусто flat) или service
+    то «Same with row» от state и (если service то "gone" иначе "break") и ""
+    иначе («With row» от state и "" и (spans.«formulas») и "" и kind и text)
+
+тотальная функция «Kind of text»
+  принимает text: строка, kind: строка
+  возвращает строка
+  если пусто text то "gone" иначе kind
+
+тотальная функция «Latex kind»
+  принимает flat: строка
+  возвращает строка
+  пример «A line that opens with a section command is a heading»
+    дано flat равно "\\section{Опыт}"
+    ожидается "heading"
+  если «Starts with one of» от flat и («Heading commands»)
+    то "heading"
+    иначе (если flat начинается с "\\item" то "item" иначе "")
+
+тотальная функция «Open latex line»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  пусть skip равно («Skip of line» от line)
+  пусть display равно («Display of line» от line)
+  пусть closed равно (line содержит (соединить ["\\end{", («Item or» от skip и 1 и ""), "}"] по ""))
+  если не (пусто skip)
+    то («With row» от state и (если closed то "" иначе (соединить ["skip:", («Item or» от skip и 1 и "")] по ""))
+        и (state.«formulas») и "" и (соединить ["skip:", («Item or» от skip и 2 и "")] по "") и («Flat» от line))
+    иначе (если пусто display то («Prose of latex» от state и line)
+        иначе («Opened display» от state и line и display))
+
+тотальная функция «Reason of environment»
+  принимает name: строка
+  возвращает строка
+  пример «The reason a table is set aside»
+    дано name равно "table"
+    ожидается "таблица"
+  (свёртка («Skipped environments») начиная с "" как found и pair →
+      если («Item or» от pair и 1 и "") равен name то («Item or» от pair и 2 и "") иначе found)
+
+тотальная функция «Skipped latex line»
+  принимает state: «Typeset», line: строка, name: строка
+  возвращает «Typeset»
+  пусть closes равно (line содержит (соединить ["\\end{", name, "}"] по ""))
+  («With row» от state и (если closes то "" иначе (state.«mode»)) и (state.«formulas») и ""
+      и (соединить ["skip:", («Reason of environment» от name)] по "") и («Flat» от line))
+
+тотальная функция «Latex line»
+  принимает state: «Typeset», raw: строка
+  возвращает «Typeset»
+  пусть line равно («Without comment» от raw)
+  пусть mode равно (state.«mode»)
+  если mode равен "preamble"
+    то («With row» от state и (если line содержит "\\begin{document}" то "" иначе "preamble")
+        и (state.«formulas») и "" и "gone" и "")
+    иначе (если mode начинается с "skip:" то («Skipped latex line» от state и line и («After first» от mode и "skip:"))
+        иначе («Latex by mode» от state и line))
+
+тотальная функция «Latex by mode»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  если (state.«mode») начинается с "math:"
+    то «Inside display» от state и line и («After first» от (state.«mode») и "math:")
+    иначе «Open latex line» от state и line
+
+тотальная функция «Rows of latex»
+  принимает text: строка
+  возвращает список (список строки)
+  пример «The preamble goes, a heading is a border, a formula is one designation, a citation is no word»
+    дано text равно (соединить ["\\documentclass{article}", "\\begin{document}", "\\section{Опыт}",
+        "Кит дышит \\cite{a}. % заметка", "", "Тогда", "\\[ x = 1. \\]", "\\end{document}"] по "\n")
+    ожидается [["gone", ""], ["gone", ""], ["heading", "Опыт"], ["", "Кит дышит."], ["break", ""], ["", "Тогда"],
+        ["", "ф01."], ["gone", ""]]
+  ((свёртка (разделить text по "\n") начиная с (запись «Typeset»
+      с «mode» равным (если text содержит "\\begin{document}" то "preamble" иначе "")
+      и «formulas» равным пустой список и «held» равным "" и «rows» равным пустой список) как state и line →
+      «Latex line» от state и line).«rows»)
+
+тотальная функция «Without link»
+  принимает made: строка, piece: строка
+  возвращает строка
+  пусть fronts равно (разделить made по "[")
+  пусть words равно (свёртка fronts начиная с "" как found и front → front)
+  пусть before равно (соединить («Without the last» от fronts) по "[")
+  пусть image равно ((не (пусто before)) и притом ((свёртка (разложить before на символы) начиная с ""
+      как found и sign → sign) равен "!"))
+  если (длина fronts) меньше 2
+    то (соединить [made, "](", piece] по "")
+    иначе (соединить [(если image то (соединить («Without the last» от (разложить before на символы)) по "")
+        иначе before), (если image то "" иначе words), («After first» от piece и ")")] по "")
+
+тотальная функция «Without links»
+  принимает text: строка
+  возвращает строка
+  пример «A link leaves its words, a picture leaves nothing»
+    дано text равно "См. [обзор](http://a.b/c) и ![схема](s.png)."
+    ожидается "См. обзор и ."
+  разбор (разделить text по "](")
+    случай пусто
+      то ""
+    случай голова и хвост
+      то (свёртка хвост начиная с голова как made и piece → «Without link» от made и piece)
+
+тотальная функция «Plain of markdown»
+  принимает text: строка
+  возвращает строка
+  пример «Emphasis, code marks, citations and notes of Markdown are taken off»
+    дано text равно "Это **важно** и `точно` [@ivanov] [^1]."
+    ожидается "Это важно и точно."
+  («Tidy» от («Replaced all» от («Cut spans» от («Cut spans» от («Cut spans» от («Without links» от text)
+      и "[@" и "]" и "") и "[^" и "]" и "") и "<!--" и "-->" и "")
+      и [["**", ""], ["__", ""], ["*", ""], ["`", ""], [" _", " "], ["_ ", " "], ["_.", "."], ["_,", ","],
+      [" ,", ","], [" .", "."], ["⟦7⟧", "$"]]))
+
+тотальная функция «List marks»
+  возвращает список строки
+  ["- ", "* ", "+ ", "1. ", "2. ", "3. ", "4. ", "5. ", "6. ", "7. ", "8. ", "9. "]
+
+тотальная функция «Without mark»
+  принимает line: строка
+  возвращает строка
+  пример «The mark of a list item goes»
+    дано line равно "- Кит дышит."
+    ожидается "Кит дышит."
+  (свёртка («List marks») начиная с line как held и mark →
+      если (held равен line) и притом (line начинается с mark) то («After first» от line и mark) иначе held)
+
+тотальная функция «Heading words»
+  принимает flat: строка
+  возвращает строка
+  пример «The words of a heading without its marks»
+    дано flat равно "## Опыт"
+    ожидается "Опыт"
+  «Flat» от («Replaced in» от flat и "#" и "")
+
+тотальная функция «Prose of markdown»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  пусть flat равно («Flat» от line)
+  пусть bare равно («Without mark» от (если flat начинается с "> " то («After first» от flat и "> ") иначе flat))
+  пусть spans равно («Inline formulas» от («Replaced in» от bare и "\\$" и "⟦7⟧") и (state.«formulas»))
+  пусть text равно («Plain of markdown» от (spans.«out»))
+  пусть kind равно (если bare равен flat то "" иначе "item")
+  если (пусто flat) или (["---", "***", "___"] содержит flat)
+    то «Same with row» от state и "break" и ""
+    иначе («With row» от state и "" и (spans.«formulas») и "" и («Kind of text» от text и kind) и text)
+
+тотальная функция «Heading of markdown»
+  принимает state: «Typeset», flat: строка
+  возвращает «Typeset»
+  пусть words равно («Plain of markdown» от («Heading words» от flat))
+  («With row» от state и (если «Is references heading» от words то "refs" иначе "") и (state.«formulas») и ""
+      и "heading" и words)
+
+тотальная функция «Open markdown line»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  пусть flat равно («Flat» от line)
+  пусть display равно (если flat начинается с "$$" то ["$$", "$$"] иначе (пустой список))
+  пусть prose равно (если пусто display то («Prose of markdown» от state и line)
+      иначе («Opened display» от state и line и display))
+  если flat начинается с "```"
+    то «With row» от state и "code" и (state.«formulas») и "" и "skip:блок кода" и flat
+    иначе (если flat начинается с "|" то («Same with row» от state и "skip:таблица" и flat) иначе prose)
+
+тотальная функция «Markdown by mode»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  пусть flat равно («Flat» от line)
+  пусть mode равно (state.«mode»)
+  если mode равен "code"
+    то («With row» от state и (если flat начинается с "```" то "" иначе "code") и (state.«formulas») и ""
+        и "skip:блок кода" и flat)
+    иначе (если mode равен "refs" то («Same with row» от state и "skip:список литературы" и flat)
+        иначе («Open markdown line» от state и line))
+
+тотальная функция «Markdown line»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  пусть flat равно («Flat» от line)
+  если (state.«mode») равен "front"
+    то («With row» от state и (если flat равен "---" то "" иначе "front") и (state.«formulas») и "" и "gone" и "")
+    иначе (если (state.«mode») начинается с "math:"
+        то («Inside display» от state и line и («After first» от (state.«mode») и "math:"))
+        иначе («Markdown outside» от state и line и flat))
+
+тотальная функция «Markdown outside»
+  принимает state: «Typeset», line: строка, flat: строка
+  возвращает «Typeset»
+  если (flat начинается с "#") и притом (не ((state.«mode») равен "code"))
+    то «Heading of markdown» от state и flat
+    иначе «Markdown by mode» от state и line
+
+тотальная функция «Rows of markdown»
+  принимает text: строка
+  возвращает список (список строки)
+  пример «A heading is a border, a formula is one designation, a table and the sources are set aside»
+    дано text равно (соединить ["# Опыт", "Кит дышит [@a]. Тогда $x = 1$.", "", "| а | б |", "", "## Литература",
+        "1. Книга."] по "\n")
+    ожидается [["heading", "Опыт"], ["", "Кит дышит. Тогда ф01."], ["break", ""], ["skip:таблица", "| а | б |"],
+        ["break", ""], ["heading", "Литература"], ["skip:список литературы", "1. Книга."]]
+  пусть lines равно (разделить text по "\n")
+  пусть front равно ((«Flat» от («Item or» от lines и 1 и "")) равен "---")
+  ((свёртка (если front то («Later lines» от lines) иначе lines) начиная с (запись «Typeset»
+      с «mode» равным (если front то "front" иначе "") и «formulas» равным пустой список и «held» равным ""
+      и «rows» равным (если front то [["gone", ""]] иначе (пустой список))) как state и line →
+      «Markdown line» от state и line).«rows»)
+
+тотальная функция «Later lines»
+  принимает lines: список строки
+  возвращает список строки
+  разбор lines
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то хвост
+
+тотальная функция «Rows of source»
+  принимает kind: строка, text: строка
+  возвращает список (список строки)
+  пример «A plain text keeps its lines as they are»
+    дано kind равно "plain"
+    дано text равно "Кит дышит.\nМоби — кит."
+    ожидается [["", "Кит дышит."], ["", "Моби — кит."]]
+  если kind равен "latex"
+    то «Rows of latex» от text
+    иначе (если kind равен "markdown" то («Rows of markdown» от text)
+        иначе (отобразить (разделить text по "\n") как line → ["", line]))
+
+тотальная функция «Clean text»
+  принимает kind: строка, text: строка
+  возвращает строка
+  пример «The clean text keeps every line of the source in its place»
+    дано kind равно "markdown"
+    дано text равно "# Опыт\nКит **дышит**.\n\n| а | б |"
+    ожидается "Опыт\nКит дышит.\n\n"
+  (соединить (отобразить («Rows of source» от kind и text) как row →
+      если ["", "item", "heading"] содержит («Item or» от row и 1 и "") то («Item or» от row и 2 и "") иначе "")
+      по "\n")
+
+тотальная функция «Closed blocks»
+  принимает held: «Blocks»
+  возвращает список «Block»
+  «Соединить списки» от (held.«done») и (held.«open»)
+
+тотальная функция «New block»
+  принимает line: число, text: строка, skip: строка
+  возвращает список «Block»
+  [(запись «Block» с «line» равным line и «texts» равным [text] и «skip» равным skip)]
+
+тотальная функция «Grown block»
+  принимает open: список «Block», line: число, text: строка, skip: строка
+  возвращает список «Block»
+  разбор open
+    случай пусто
+      то «New block» от line и text и skip
+    случай голова и хвост
+      то [(запись «Block» с «line» равным (голова.«line») и «texts» равным (добавить text к (голова.«texts»))
+          и «skip» равным (голова.«skip»))]
+
+тотальная функция «Open skip»
+  принимает open: список «Block»
+  возвращает строка
+  свёртка open начиная с "-" как found и block → block.«skip»
+
+тотальная функция «Block step»
+  принимает held: «Blocks», row: список строки, line: число
+  возвращает «Blocks»
+  пусть kind равно («Item or» от row и 1 и "")
+  пусть text равно («Item or» от row и 2 и "")
+  пусть skip равно (если kind начинается с "skip:" то («After first» от kind и "skip:") иначе "")
+  пусть fresh равно (запись «Blocks» с «done» равным («Closed blocks» от held)
+      и «open» равным («New block» от line и text и skip) и «seen» равным line)
+  пусть grown равно (запись «Blocks» с «done» равным (held.«done»)
+      и «open» равным («Grown block» от (held.«open») и line и text и skip) и «seen» равным line)
+  если kind равен "break"
+    то (запись «Blocks» с «done» равным («Closed blocks» от held) и «open» равным пустой список
+        и «seen» равным line)
+    иначе («Block by kind» от held и kind и fresh и grown и (skip равен («Open skip» от (held.«open»))))
+
+тотальная функция «Block by kind»
+  принимает held: «Blocks», kind: строка, fresh: «Blocks», grown: «Blocks», same: признак
+  возвращает «Blocks»
+  пусть heading равно (запись «Blocks» с «done» равным («Соединить списки» от («Closed blocks» от held)
+      и (отобразить (fresh.«open») как block → запись «Block» с «line» равным (block.«line»)
+      и «texts» равным (block.«texts») и «skip» равным "заголовок раздела")) и «open» равным пустой список
+      и «seen» равным (fresh.«seen»))
+  пусть gone равно (если пусто (held.«open») то («Seen more» от held) иначе grown)
+  пусть joined равно (same и притом (не (kind равен "item")))
+  пусть plain равно (если joined то grown иначе fresh)
+  если kind равен "heading"
+    то heading
+    иначе (если kind равен "gone" то gone иначе plain)
+
+тотальная функция «Seen more»
+  принимает held: «Blocks»
+  возвращает «Blocks»
+  (запись «Blocks» с «done» равным (held.«done») и «open» равным (held.«open»)
+      и «seen» равным ((held.«seen») плюс 1))
+
+тотальная функция «Blocks of rows»
+  принимает rows: список (список строки)
+  возвращает список «Block»
+  пример «An empty line parts paragraphs, a heading stands alone, a table is one block with its reason»
+    дано rows равно [["heading", "Опыт"], ["", "Кит дышит."], ["", "Моби — кит."], ["break", ""],
+        ["skip:таблица", "| а |"], ["skip:таблица", "| б |"], ["item", "Рыба плавает."]]
+    ожидается [(запись «Block» с «line» равным 1 и «texts» равным ["Опыт"] и «skip» равным "заголовок раздела"),
+        (запись «Block» с «line» равным 2 и «texts» равным ["Кит дышит.", "Моби — кит."] и «skip» равным ""),
+        (запись «Block» с «line» равным 5 и «texts» равным ["| а |", "| б |"] и «skip» равным "таблица"),
+        (запись «Block» с «line» равным 7 и «texts» равным ["Рыба плавает."] и «skip» равным "")]
+  («Closed blocks» от (свёртка rows начиная с (запись «Blocks»
+      с «done» равным пустой список и «open» равным пустой список и «seen» равным 0) как held и row →
+      «Block step» от held и row и ((held.«seen») плюс 1)))
+
+тотальная функция «Blocks of source»
+  принимает path: строка, text: строка
+  возвращает список «Block»
+  пусть kind равно («Kind of path» от path)
+  если kind равен "plain"
+    то [(запись «Block» с «line» равным 1 и «texts» равным (разделить text по "\n") и «skip» равным "")]
+    иначе («Blocks of rows» от («Rows of source» от kind и text))
+
+тотальная функция «Line of word»
+  принимает counts: список число, start: число, first: число
+  возвращает число
+  пример «The line that holds the word with this place among the words of the block»
+    дано counts равно [2, 0, 3]
+    дано start равно 3
+    дано first равно 10
+    ожидается 12
+  («Item or» от (свёртка counts начиная с [0, 0, 0] как held и count →
+      [((«Item or» от held и 1 и 0) плюс count), ((«Item or» от held и 2 и 0) плюс 1),
+      (если ((«Item or» от held и 3 и 0) равен 0) и притом (((«Item or» от held и 1 и 0) плюс count) больше start)
+      то (first плюс («Item or» от held и 2 и 0)) иначе («Item or» от held и 3 и 0))]) и 3 и first)

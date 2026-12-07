@@ -6,6 +6,7 @@
   использует «Argue projections» из "argue/projections.flang"
   использует «Argue crosscheck» из "argue/crosscheck.flang"
   использует «Argue unmarked» из "argue/unmarked.flang"
+  использует «Argue typeset» из "argue/typeset.flang"
   использует «Russian meaning» из "../ct/russian/meaning.flang"
 
 примечание "Шаги разметки судятся в проекциях: цитаты читает грамматика, шаг проверяет ядро при каждом
@@ -14,7 +15,8 @@
 table читает номера доказанных программ и пишет таблицу ответов. Те же два шага есть для сверки разметки
 с грамматикой: режимы check-programs и check-table. Статья без разметки идёт режимами find-programs, find-table
 и find-json: вместо разметки план получает текст статьи, сам находит в нём суждения и шаги и пишет готовый
-отчёт. Расчёт под «flang io» идёт минутами на каждую цитату,
+отчёт. Режим clean снимает разметку набора со статьи в LaTeX или Markdown и пишет чистый текст, строка
+в строку. Расчёт под «flang io» идёт минутами на каждую цитату,
 поэтому команда оболочки печатает этот файл в C, собирает его один раз и зовёт собранное; без компилятора C
 расчёт идёт под «flang io»."
 
@@ -108,12 +110,12 @@ table читает номера доказанных программ и пиш�
       и («Строки словаря из текста» от words))
 
 тотальная функция «Programs for»
-  принимает mode: строка, claims: строка, words: строка
+  принимает mode: строка, path: строка, claims: строка, words: строка
   возвращает список строки
   если mode начинается с "check"
     то (отобразить («Crosscheck jobs» от («Checks from» от claims и words)) как job → job.«program»)
     иначе (если mode начинается с "find"
-        то («Unmarked programs» от («Unmarked of» от claims и («Строки словаря из текста» от words)))
+        то («Unmarked programs» от («Unmarked of» от path и claims и («Строки словаря из текста» от words)))
         иначе («Programs once» от («Projection jobs» от («Projections from» от claims и words))))
 
 тотальная функция «Next program»
@@ -131,6 +133,13 @@ table читает номера доказанных программ и пиш�
           и содержимое равным голова)
           и потом равным (вариант «Writing» с paths равным paths и waiting равным хвост и done равным (done плюс 1)))
 
+тотальная функция «Programs or text»
+  принимает paths: «Paths», claims: строка, words: строка
+  возвращает «Продолжение»
+  если (paths.«mode») равен "clean"
+    то («Written table» от paths и («Clean text» от («Kind of path» от (paths.«claims»)) и claims) и "")
+    иначе («Next program» от paths и («Programs for» от (paths.«mode») и (paths.«claims») и claims и words) и 0)
+
 тотальная функция «After words»
   принимает paths: «Paths», claims: строка, reply: «Отклик»
   возвращает «Продолжение»
@@ -139,7 +148,7 @@ table читает номера доказанных программ и пиш�
       то (если ["table", "check-table", "find-table", "find-json"] содержит (paths.«mode»)
         то («Reading order» от (paths.«proved») и (вариант «Awaiting proved» с paths равным paths
           и claims равным claims и words равным words))
-        иначе («Next program» от paths и («Programs for» от (paths.«mode») и claims и words) и 0))
+        иначе («Programs or text» от paths и claims и words))
     случай любое
       то («Refusal» от "FLANG_ARGUE_CANNOT_LOOK" и (соединить ["строки словаря не прочитаны: ",
         (paths.«words»)] по ""))
@@ -182,7 +191,7 @@ table читает номера доказанных программ и пиш�
 тотальная функция «Unmarked table»
   принимает paths: «Paths», text: строка, words: строка, numbers: строка
   возвращает «Продолжение»
-  пусть reading равно («Unmarked of» от text и («Строки словаря из текста» от words))
+  пусть reading равно («Unmarked of» от (paths.«claims») и text и («Строки словаря из текста» от words))
   пусть proved равно («Proved programs» от («Unmarked programs» от reading) и numbers)
   («Written table» от paths и (если (paths.«mode») равен "find-json"
       то («Unmarked json» от (paths.«claims») и reading и proved)
@@ -301,6 +310,10 @@ table читает номера доказанных программ и пиш�
       "$bin" io flang/experimental/argue-projections.fscript --на-веру --plan Work --max-steps 1000000000000 \\
         --timeout 3600000 -- "$@" > "$d/said" 2> "$d/cried"
     }
+  fi
+  if [ "$5" = clean ]; then
+    work clean "$claims" "$words" "$out" && [ -f "$out" ] && exit 0
+    echo "разметка набора не снята:" >&2; tail -c 600 "$d/cried" >&2; exit 5
   fi
   mkdir "$d/p"
   work "$first" "$claims" "$words" "$d/p" && [ -f "$d/p/count" ] || {

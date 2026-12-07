@@ -4,6 +4,7 @@
   использует «Argue claims» из "claims.flang"
   использует «Argue judge» из "judge.flang"
   использует «Argue projections» из "projections.flang"
+  использует «Argue typeset» из "typeset.flang"
   использует «Russian meaning» из "../../ct/russian/meaning.flang"
   использует «Russian meaning text» из "../../ct/russian/meaning-text.flang"
   использует «Russian sentence» из "../../ct/russian/sentence.flang"
@@ -23,6 +24,7 @@
   «role»: строка
   «notions»: список строки
   «skip»: строка
+  «line»: число
 
 объект «Found step»
   «step»: «Inference»
@@ -71,22 +73,70 @@
   длина (отфильтровать units где unit → пусто (unit.«skip»))
 
 тотальная функция «Skipped unit»
-  принимает sentence: строка, at: число, skip: строка
+  принимает sentence: строка, at: число, skip: строка, line: число
   возвращает «Unit»
   (запись «Unit» с «label» равным "" и «sentence» равным at и «quote» равным sentence и «role» равным ""
-      и «notions» равным пустой список и «skip» равным skip)
+      и «notions» равным пустой список и «skip» равным skip и «line» равным line)
 
 тотальная функция «Units of sentence»
-  принимает made: список «Unit», sentence: строка, every: список строки, at: число
+  принимает made: список «Unit», sentence: строка, every: список строки, line: число
   возвращает список «Unit»
+  пусть at равно ((«Last sentence» от made) плюс 1)
   пусть skip равно («Причина пропуска» от sentence)
   пусть parts равно (если пусто skip то («Части предложения» от sentence) иначе пустой список)
   если пусто skip
     то (свёртка parts начиная с made как grown и part → добавить (запись «Unit»
         с «label» равным (к строке ((«Labelled count» от grown) плюс 1)) и «sentence» равным at
         и «quote» равным part.цитата и «role» равным part.роль
-        и «notions» равным («Notions of quote» от part.цитата и every) и «skip» равным "") к grown)
-    иначе (добавить («Skipped unit» от sentence и at и skip) к made)
+        и «notions» равным («Notions of quote» от part.цитата и every) и «skip» равным ""
+        и «line» равным line) к grown)
+    иначе (добавить («Skipped unit» от sentence и at и skip и line) к made)
+
+тотальная функция «Last sentence»
+  принимает units: список «Unit»
+  возвращает число
+  свёртка units начиная с 0 как last и unit → unit.«sentence»
+
+тотальная функция «Word starts»
+  принимает sentences: список строки
+  возвращает список число
+  пример «The place of the first word of every sentence among the words of the block»
+    дано sentences равно ["Кит дышит", "Моби — кит"]
+    ожидается [0, 2]
+  («Without last number» от (свёртка sentences начиная с [0] как starts и sentence →
+      добавить ((свёртка starts начиная с 0 как last и start → start) плюс (длина («Pieces of» от sentence)))
+      к starts))
+
+тотальная функция «Without last number»
+  принимает numbers: список число
+  возвращает список число
+  (свёртка numbers начиная с (пустой список) как kept и number →
+      если ((длина kept) плюс 1) меньше (длина numbers) то (добавить number к kept) иначе kept)
+
+тотальная функция «Skip words»
+  принимает block: «Block»
+  возвращает строка
+  пример «A block of several lines names its last line»
+    дано block равно (запись «Block» с «line» равным 11 и «texts» равным ["а", "б", "в"] и «skip» равным "таблица")
+    ожидается "таблица, по строку 13"
+  если (длина (block.«texts»)) больше 1
+    то (соединить [(block.«skip»), ", по строку ", (к строке (((block.«line») плюс (длина (block.«texts»))) минус 1))]
+        по "")
+    иначе (block.«skip»)
+
+тотальная функция «Units of block»
+  принимает made: список «Unit», block: «Block», every: список строки
+  возвращает список «Unit»
+  пусть sentences равно («Sentences of text» от (соединить (block.«texts») по "\n"))
+  пусть counts равно (отобразить (block.«texts») как text → длина («Pieces of» от text))
+  пусть starts равно («Word starts» от sentences)
+  если пусто (block.«skip»)
+    то (свёртка sentences начиная с made как grown и sentence → «Units of sentence» от grown и sentence и every
+        и («Line of word» от counts и («Item or» от starts
+        и (((«Last sentence» от grown) минус («Last sentence» от made)) плюс 1) и 0) и (block.«line»)))
+    иначе (добавить («Skipped unit» от (если (block.«skip») равен "заголовок раздела"
+        то («Flat» от (соединить (block.«texts») по " ")) иначе "")
+        и ((«Last sentence» от made) плюс 1) и («Skip words» от block) и (block.«line»)) к made)
 
 тотальная функция «Every row»
   принимает rows: список строки
@@ -94,19 +144,30 @@
   «Соединить списки» от rows и («Соединить списки» от («Пробные слова») и («Пробный словарь»))
 
 тотальная функция «Units of text»
-  принимает text: строка, rows: список строки
+  принимает path: строка, text: строка, rows: список строки
   возвращает список «Unit»
   пример «A sentence with a word of reason gives two judgments with their roles»
+    дано path равно "a.txt"
     дано text равно "Сократ смертен, так как Сократ — человек."
     дано rows равно пустой список
     ожидается [(запись «Unit» с «label» равным "1" и «sentence» равным 1 и «quote» равным "Сократ смертен"
-        и «role» равным "вывод" и «notions» равным ["сократ"] и «skip» равным ""),
+        и «role» равным "вывод" и «notions» равным ["сократ"] и «skip» равным "" и «line» равным 1),
         (запись «Unit» с «label» равным "2" и «sentence» равным 1 и «quote» равным "Сократ — человек"
-        и «role» равным "посылка" и «notions» равным ["сократ", "человек"] и «skip» равным "")]
+        и «role» равным "посылка" и «notions» равным ["сократ", "человек"] и «skip» равным "" и «line» равным 1)]
+  пример «A heading of LaTeX is not a sentence, a formula is one notion, and the line of the source is kept»
+    дано path равно "a.tex"
+    дано text равно "\\section{Опыт}\n\nСократ смертен.\nТогда $x > 0$ есть \\cite{a} человек."
+    дано rows равно пустой список
+    ожидается [(запись «Unit» с «label» равным "" и «sentence» равным 1 и «quote» равным "Опыт"
+        и «role» равным "" и «notions» равным пустой список и «skip» равным "заголовок раздела"
+        и «line» равным 1),
+        (запись «Unit» с «label» равным "1" и «sentence» равным 2 и «quote» равным "Сократ смертен"
+        и «role» равным "" и «notions» равным ["сократ"] и «skip» равным "" и «line» равным 3),
+        (запись «Unit» с «label» равным "2" и «sentence» равным 3 и «quote» равным "Тогда ф01 есть человек"
+        и «role» равным "" и «notions» равным ["ф01", "человек"] и «skip» равным "" и «line» равным 4)]
   пусть every равно («Every row» от rows)
-  пусть sentences равно («Sentences of text» от text)
-  (свёртка («Числа от до» от 1 и (длина sentences)) начиная с (пустой список) как made и at →
-      «Units of sentence» от made и («Item or» от sentences и at и "") и every и at)
+  (свёртка («Blocks of source» от path и text) начиная с (пустой список) как made и block →
+      «Units of block» от made и block и every)
 
 тотальная функция «Count of notion»
   принимает units: список «Unit», notion: строка
@@ -130,11 +191,11 @@
   возвращает список строки
   пример «The notion met in fewer judgments stands first; a notion met once is left out»
     дано units равно [(запись «Unit» с «label» равным "1" и «sentence» равным 1 и «quote» равным ""
-        и «role» равным "" и «notions» равным ["кит", "море"] и «skip» равным ""),
+        и «role» равным "" и «notions» равным ["кит", "море"] и «skip» равным "" и «line» равным 1),
         (запись «Unit» с «label» равным "2" и «sentence» равным 2 и «quote» равным ""
-        и «role» равным "" и «notions» равным ["кит"] и «skip» равным ""),
+        и «role» равным "" и «notions» равным ["кит"] и «skip» равным "" и «line» равным 1),
         (запись «Unit» с «label» равным "3" и «sentence» равным 3 и «quote» равным ""
-        и «role» равным "" и «notions» равным ["кит", "море", "лёд"] и «skip» равным "")]
+        и «role» равным "" и «notions» равным ["кит", "море", "лёд"] и «skip» равным "" и «line» равным 1)]
     дано notions равно ["кит", "море", "лёд"]
     ожидается ["море", "кит"]
   пусть counted равно (отобразить notions как notion → [notion, (к строке («Count of notion» от units и notion))])
@@ -262,11 +323,11 @@
   возвращает список «Found step»
   пример «A word of reason names the premise; a shared notion makes the later sentence a conclusion»
     дано units равно [(запись «Unit» с «label» равным "1" и «sentence» равным 1 и «quote» равным ""
-        и «role» равным "вывод" и «notions» равным ["сократ"] и «skip» равным ""),
+        и «role» равным "вывод" и «notions» равным ["сократ"] и «skip» равным "" и «line» равным 1),
         (запись «Unit» с «label» равным "2" и «sentence» равным 1 и «quote» равным ""
-        и «role» равным "посылка" и «notions» равным ["сократ", "человек"] и «skip» равным ""),
+        и «role» равным "посылка" и «notions» равным ["сократ", "человек"] и «skip» равным "" и «line» равным 1),
         (запись «Unit» с «label» равным "3" и «sentence» равным 2 и «quote» равным ""
-        и «role» равным "" и «notions» равным ["человек"] и «skip» равным "")]
+        и «role» равным "" и «notions» равным ["человек"] и «skip» равным "" и «line» равным 1)]
     ожидается [(запись «Found step» с «step» равным (запись «Inference» с «line» равным 1
         и «conclusion» равным "1" и «premises» равным ["2"] и «kind» равным "дедукция")
         и «how» равным "по слову вывода или причины внутри предложения"),
@@ -310,9 +371,9 @@
       и «open» равным пустой список)
 
 тотальная функция «Unmarked of»
-  принимает text: строка, rows: список строки
+  принимает path: строка, text: строка, rows: список строки
   возвращает «Unmarked»
-  пусть units равно («Units of text» от text и rows)
+  пусть units равно («Units of text» от path и text и rows)
   пусть found равно («Found steps» от units)
   (запись «Unmarked» с «units» равным units и «found» равным found
       и «projections» равным («Projections of» от («Found markup» от units и found) и rows))
@@ -499,6 +560,12 @@
       если ((unit.«label») равен label) и притом (пусто (unit.«skip»)) то («Short quote» от (unit.«quote»))
       иначе found)
 
+тотальная функция «Line of label»
+  принимает units: список «Unit», label: строка
+  возвращает строка
+  (свёртка units начиная с "" как found и unit →
+      если ((unit.«label») равен label) и притом (пусто (unit.«skip»)) то (к строке (unit.«line»)) иначе found)
+
 тотальная функция «Step head»
   принимает step: «Inference»
   возвращает строка
@@ -527,10 +594,10 @@
       то [(соединить ["- того же не хватает шагам: ", (к строке (judged.«shared»))] по "")] иначе (пустой список))
   («Соединить списки» от («Соединить списки» от [(соединить ["### ", (к строке number), ". ", («Step head» от step),
       ": ", («Answer words» от (answer.«code»))] по ""), "",
-      (соединить ["- вывод [", (step.«conclusion»), "]: «", («Quote of label» от units и (step.«conclusion»)), "»"]
-      по "")]
-      и (отобразить (step.«premises») как label → соединить ["- посылка [", label, "]: «",
-      («Quote of label» от units и label), "»"] по ""))
+      (соединить ["- вывод [", (step.«conclusion»), "], строка ", («Line of label» от units и (step.«conclusion»)),
+      ": «", («Quote of label» от units и (step.«conclusion»)), "»"] по "")]
+      и (отобразить (step.«premises») как label → соединить ["- посылка [", label, "], строка ",
+      («Line of label» от units и label), ": «", («Quote of label» от units и label), "»"] по ""))
       и («Соединить списки» от («Соединить списки» от [(соединить ["- как найден шаг: ", ((judged.«found»).«how»)]
       по ""), (если judged.«under» то "- место: под главным выводом" иначе "- место: вне главного вывода"),
       (соединить ["- ", («Tally words» от answer и (judged.«count»))] по "")]
@@ -547,14 +614,16 @@
 тотальная функция «Unit line»
   принимает unit: «Unit»
   возвращает строка
-  (соединить ["- [", (unit.«label»), "] (предложение ", (к строке (unit.«sentence»)), ") «",
+  (соединить ["- [", (unit.«label»), "] (предложение ", (к строке (unit.«sentence»)), ", строка ",
+      (к строке (unit.«line»)), ") «",
       («Short quote» от (unit.«quote»)), "»"] по "")
 
 тотальная функция «Outside line»
   принимает units: список «Unit», unit: «Unit»
   возвращает строка
   (соединить ["- ", (если пусто (unit.«label») то "" иначе (соединить ["[", (unit.«label»), "] "] по "")),
-      "(предложение ", (к строке (unit.«sentence»)), ") «", («Short quote» от (unit.«quote»)), "» — ",
+      "(предложение ", (к строке (unit.«sentence»)), ", строка ", (к строке (unit.«line»)), ") ",
+      (если пусто (unit.«quote») то "" иначе (соединить ["«", («Short quote» от (unit.«quote»)), "» "] по "")), "— ",
       («Outside reason» от units и unit)] по "")
 
 тотальная функция «Count of code»
@@ -710,6 +779,7 @@
   принимает unit: «Unit», reason: строка
   возвращает строка
   (соединить ["    {\"label\": ", («Quoted» от (unit.«label»)), ", \"sentence\": ", (к строке (unit.«sentence»)),
+      ", \"line\": ", (к строке (unit.«line»)),
       ", \"role\": ", («Quoted» от (unit.«role»)), ", \"quote\": ", («Quoted» от (unit.«quote»)),
       ", \"notions\": ", («Quoted list» от (unit.«notions»)),
       (если пусто reason то "" иначе (соединить [", \"reason\": ", («Quoted» от reason)] по "")), "}"] по "")

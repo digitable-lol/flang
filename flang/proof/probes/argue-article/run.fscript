@@ -35,9 +35,20 @@
       ["projections-json", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ",
       "set -- --claims \"$p/claims/projections.claims\" --json --projections; "] по "")],
       ["unmarked", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup; "],
-      ["unmarked-json", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup --json; "]]
+      ["unmarked-json", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup --json; "],
+      ["typeset", "set -- --no-markup; "], ["typeset-markdown", "set -- --no-markup; "],
+      ["typeset-json", "set -- --no-markup --json; "], ["typeset-markdown-json", "set -- --no-markup --json; "]]
       начиная с "" как found и row →
       если (элемент 1 в row) равен имя то (элемент 2 в row) иначе found)
+
+тотальная функция «Без последнего»
+  принимает части: список строки
+  возвращает список строки
+  пример «The extension of a program is dropped, however long it is»
+    дано части равно ["typeset-markdown", "markdown"]
+    ожидается ["typeset-markdown"]
+  (свёртка части начиная с (пустой список) как взято и часть →
+      если ((длина взято) плюс 1) меньше (длина части) то (добавить часть к взято) иначе взято)
 
 тотальная функция «Команда»
   принимает программа: строка
@@ -57,8 +68,7 @@
         node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log("[json read]")' \\
         "$o/report" 2> /dev/null; rm -rf "$o"; (exit $c); } 2>&1; echo "[code=$?]"
       """
-  пусть stem равно (если (длина программа) не меньше 4 то (подстрока программа с 1 по ((длина программа) минус 4))
-      иначе программа)
+  пусть stem равно (соединить («Без последнего» от (разделить программа по ".")) по ".")
   пусть call равно (соединить ["\\\n  o=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX\"); ",
       "p=flang/proof/probes/argue-article; \\\n  export FLANG_ARGUE_CROSSCHECK=none; ",
       "set -- --claims \"$p/claims/", stem, ".claims\"; ",

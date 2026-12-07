@@ -1729,6 +1729,7 @@ skipped
 skips
 slashes
 sleep
+slice
 slots
 slower
 small

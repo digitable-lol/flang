@@ -142,3 +142,4 @@ flang/tt/library/algebra/additive-lex-carrier.ttsrc    815
 flang/tt/library/category/gabriel-ulmer/left-exact-cocomplete.ttsrc    906
 flang/tt/library/category/gabriel-ulmer/gabriel-ulmer-duality.ttsrc    1117
 flang/tt/library/category/gabriel-ulmer/gabriel-ulmer-duality-link.ttsrc    1124
+flang/tt/library/algebra/lex-lift-equivalence.ttsrc    543

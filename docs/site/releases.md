@@ -6,6 +6,31 @@ An entry has four lists: **Soundness fixes**, **Breaking changes**, **Improvemen
 
 The entries below are about the language, not about the work on it. What has landed on the trunk since the last release is shown by the [merge journal](../changelog.html) (in Russian); every commit subject is in the [commit journal](../journal.html).
 
+## 0.9.3 — 6 December 2026
+
+**flang gains a dependent type theory and a category theory library: two independent kernels accept every theorem.**
+
+### Improvements
+
+- [type theory] A new proof kernel `flang/tt/kernel`: a strict part of the Lean 4 type theory, about 5800 lines of flang
+- [type theory] The elaborator `flang/tt/elab` turns a proof written by a person in Russian into terms for the kernel
+- [type theory] A theorem counts only when both kernels accept it: the flang kernel and the Lean 4 kernel
+- [type theory] The library `flang/tt/library`: 330 files, 3082 declarations, checked whole in one run of about 45 minutes
+- [category theory] The Yoneda lemma, adjunctions and their uniqueness, limits and colimits, Kan extensions, ends, monads and Eilenberg–Moore algebras
+- [category theory] Freyd's adjoint functor theorem and Beck's monadicity theorem
+- [category theory] Mac Lane's coherence theorem for monoidal categories, proved in full
+- [category theory] Reconstruction of a monoid from the category of its actions (Tannaka for monoids) and the Isbell adjunction
+- [algebra] Abelian groups and modules form abelian categories; divisible groups are injective by Baer's criterion
+- [algebra] The hom functor from a projective generator of an abelian category is exact, faithful and full
+- [order] Zorn's lemma and the Hausdorff maximal principle
+
+### Known issues
+
+- The Gabriel–Ulmer theorem is proved under the assumption that the category of left exact functors is cocomplete; the proof of the assumption is in progress
+- The Freyd–Mitchell embedding is proved so far for abelian categories with a projective generator; the general case is in progress
+- The small object argument and the Grothendieck construction are not yet assembled into final theorems
+- The type theory is not yet wired into `flang check`: the script `flang/tt/tools/check-library.fscript` checks the library
+
 ## 0.9.2 — 5 December 2026
 
 **A false law over the signed integer gets a counterexample, the kernel splits a goal by membership of a character in a string.**

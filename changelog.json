@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.2",
-  "latest": "0.9.2",
+  "declared": "0.9.3",
+  "latest": "0.9.3",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -11,9 +11,50 @@
     "flang/messages",
     "flang/services",
     "flang/sugar",
+    "flang/tt",
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.3",
+      "tag": "v0.9.3",
+      "date": "2026-12-07",
+      "human": "7 декабря 2026",
+      "commit": "d1db74b",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.3 archive",
+          "commit": "9efe15f"
+        },
+        {
+          "text": "chore(release): version 0.9.3 and its release notes",
+          "commit": "7349ef0"
+        },
+        {
+          "text": "chore(tt): the lean type theory checker file is named in english words",
+          "commit": "ea3665b"
+        },
+        {
+          "text": "chore(release): the tap follows 0.9.2",
+          "commit": "c520309"
+        },
+        {
+          "text": "feat(tt): reader fixes the three axiom statements and lists axioms",
+          "commit": "2e2bbae"
+        },
+        {
+          "text": "feat(tt): lean reader dumps the environment and reads projections",
+          "commit": "1072a74"
+        },
+        {
+          "text": "feat(tt): record format and lean-kernel reader prototype",
+          "commit": "fb05fa7"
+        }
+      ],
+      "hidden": 624
+    },
     {
       "version": "0.9.2",
       "tag": "v0.9.2",

@@ -11,6 +11,18 @@
 готовая запись журнала. Правки, от которых язык снаружи не меняется, —
 планы, спецификации, тесты, скрипты, — сосчитаны, но не перечислены.
 
+## 0.9.3 — 7 декабря 2026
+
+- chore(release): sha256 of the 0.9.3 archive (`9efe15f`)
+- chore(release): version 0.9.3 and its release notes (`7349ef0`)
+- chore(tt): the lean type theory checker file is named in english words (`ea3665b`)
+- chore(release): the tap follows 0.9.2 (`c520309`)
+- feat(tt): reader fixes the three axiom statements and lists axioms (`2e2bbae`)
+- feat(tt): lean reader dumps the environment and reads projections (`1072a74`)
+- feat(tt): record format and lean-kernel reader prototype (`fb05fa7`)
+
+Ещё 624 правки языка снаружи не меняют.
+
 ## 0.9.2 — 6 декабря 2026
 
 - chore(release): sha256 of the 0.9.2 archive (`b3dd2ad`)

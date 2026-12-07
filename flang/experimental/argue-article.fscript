@@ -20,6 +20,7 @@
   «pending»: строка
   «fault»: строка
   «projections»: признак
+  «unmarked»: признак
 
 объект «Guard»
   «progress»: строка
@@ -51,6 +52,7 @@
   вариант «Judging» содержит task: «Run», article: «Article», waiting: список «Job»
   вариант «Crosschecking» содержит task: «Run», article: «Article»
   вариант «Projecting» содержит task: «Run», article: «Article»
+  вариант «Reading unmarked» содержит call: «Call»
   вариант «Written» содержит words: строка
   вариант «Said» содержит words: строка
 
@@ -66,10 +68,12 @@
     ожидается """
       звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
           [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
+          [--no-markup]
       """
   """
   звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
       [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
+      [--no-markup]
   """
 
 тотальная функция «Valued keys»
@@ -108,7 +112,8 @@
       и «jobs» равным (если key равен "--jobs" то word иначе (held.«jobs»))
       и «pending» равным (если («Valued keys») содержит word то word иначе "")
       и «fault» равным (held.«fault»)
-        и «projections» равным ((held.«projections») или (key равен "--projections")))
+        и «projections» равным ((held.«projections») или (key равен "--projections"))
+        и «unmarked» равным ((held.«unmarked») или (key равен "--no-markup")))
 
 тотальная функция «With fault»
   принимает held: «Call», fault: строка
@@ -117,13 +122,13 @@
       и «json» равным (held.«json») и «command» равным (held.«command») и «part» равным (held.«part»)
       и «jobs» равным (held.«jobs») и «pending» равным (held.«pending»)
       и «fault» равным (если пусто (held.«fault») то fault иначе (held.«fault»))
-        и «projections» равным (held.«projections»))
+        и «projections» равным (held.«projections») и «unmarked» равным (held.«unmarked»))
 
 тотальная функция «Bare word»
   принимает held: «Call», word: строка
   возвращает «Call»
   пусть keyed равно (word начинается с "--")
-  пусть plain равно (["--json", "--projections"] содержит word)
+  пусть plain равно (["--json", "--projections", "--no-markup"] содержит word)
   пусть known равно ((«Valued keys») содержит word) или plain
   пусть strange равно (если known то "" иначе (соединить ["ключ «", word, "» не понят"] по ""))
   пусть extra равно (если пусто (held.«source») то ""
@@ -216,29 +221,29 @@
     ожидается (запись «Call» с «source» равным "docs/статья.pdf" и «claims» равным "docs/статья.claims"
         и «out» равным "docs/статья.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
         и «jobs» равным "" и «pending» равным "" и «fault» равным ""
-        и «projections» равным нет)
+        и «projections» равным нет и «unmarked» равным нет)
   пример «The machine report has its own name»
     дано words равно ["a.txt", "--json", "--part-size", "9000"]
     ожидается (запись «Call» с «source» равным "a.txt" и «claims» равным "a.claims"
         и «out» равным "a.argue.json" и «json» равным да и «command» равным "" и «part» равным "9000"
         и «jobs» равным "" и «pending» равным "" и «fault» равным ""
-        и «projections» равным нет)
+        и «projections» равным нет и «unmarked» равным нет)
   пример «Without an article there is nothing to check»
     дано words равно пустой список
     ожидается (запись «Call» с «source» равным "" и «claims» равным ".claims"
         и «out» равным ".argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
         и «jobs» равным "" и «pending» равным "" и «fault» равным "не назван файл статьи"
-        и «projections» равным нет)
+        и «projections» равным нет и «unmarked» равным нет)
   пример «A size that is not a number is a fault»
     дано words равно ["a.txt", "--part-size", "много"]
     ожидается (запись «Call» с «source» равным "a.txt" и «claims» равным "a.claims"
         и «out» равным "a.argue.md" и «json» равным нет и «command» равным "" и «part» равным "много"
         и «jobs» равным "" и «pending» равным "" и «fault» равным "после ключа «--part-size» нужно число: «много»"
-        и «projections» равным нет)
+        и «projections» равным нет и «unmarked» равным нет)
   пусть read равно (свёртка words начиная с (запись «Call» с «source» равным "" и «claims» равным ""
       и «out» равным "" и «json» равным нет и «command» равным "" и «part» равным "" и «jobs» равным ""
       и «pending» равным "" и «fault» равным ""
-        и «projections» равным нет) как held и word → «With word» от held и word)
+        и «projections» равным нет и «unmarked» равным нет) как held и word → «With word» от held и word)
   пусть stem равно («Without extension» от (read.«source»))
   пусть fault равно (свёртка [[(если пусто (read.«source») то "да" иначе "нет"), "не назван файл статьи"],
       [(если пусто (read.«pending») то "нет" иначе "да"), (соединить ["после ключа «", (read.«pending»),
@@ -246,7 +251,9 @@
       [(если (пусто (read.«part»)) или («Is a count» от (read.«part»)) то "нет" иначе "да"),
       (соединить ["после ключа «--part-size» нужно число: «", (read.«part»), "»"] по "")],
       [(если (пусто (read.«jobs»)) или («Is a count» от (read.«jobs»)) то "нет" иначе "да"),
-      (соединить ["после ключа «--jobs» нужно число: «", (read.«jobs»), "»"] по "")]]
+      (соединить ["после ключа «--jobs» нужно число: «", (read.«jobs»), "»"] по "")],
+      [(если (read.«unmarked») и притом (не (пусто (read.«command»))) то "да" иначе "нет"),
+      "ключ «--no-markup» не сочетается с ключом «--markup-cmd»: без разметки команда не вызывается"]]
       начиная с (read.«fault») как found и row →
       если (пусто found) и притом ((элемент 1 в row) равен "да") то (элемент 2 в row) иначе found)
   (запись «Call» с «source» равным (read.«source»)
@@ -255,7 +262,7 @@
       то (соединить [stem, (если read.«json» то ".argue.json" иначе ".argue.md")] по "") иначе (read.«out»))
       и «json» равным (read.«json») и «command» равным (read.«command») и «part» равным (read.«part»)
       и «jobs» равным (read.«jobs») и «pending» равным "" и «fault» равным fault
-        и «projections» равным (read.«projections»))
+        и «projections» равным (read.«projections») и «unmarked» равным (read.«unmarked»))
 
 тотальная функция «Path from root»
   принимает path: строка
@@ -420,6 +427,7 @@
     ожидается (вариант «Провал» с код равным "FLANG_ARGUE_USAGE" и сообщение равным """
         звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
             [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
+            [--no-markup]
         """)
   разбор reply
     случай вариант «Доводы» с доводы как said
@@ -442,7 +450,7 @@
     дано call равно (запись «Call» с «source» равным "a.pdf" и «claims» равным "a.claims"
         и «out» равным "a.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
         и «jobs» равным "" и «pending» равным "" и «fault» равным ""
-        и «projections» равным нет)
+        и «projections» равным нет и «unmarked» равным нет)
     дано guard равно (запись «Guard» с «progress» равным "" и «skip» равным пустой список и «started» равным "")
     дано reply равно вариант «Процесс завершён» с код равным 3 и вывод равным "" и ошибки равным "нужна pdftotext\n"
     ожидается вариант «Провал» с код равным "FLANG_ARGUE_NEEDS_TOOL" и сообщение равным "нужна pdftotext\n"
@@ -471,11 +479,80 @@
 тотальная функция «Marked source»
   принимает call: «Call», source: «Source»
   возвращает «Продолжение»
+  если call.«unmarked»
+    то (вариант «Сделать» с поручение равным («Unmarked order» от call и source)
+        и потом равным (вариант «Reading unmarked» с call равным call))
+    иначе («Marked by mode» от call и source)
+
+тотальная функция «Marked by mode»
+  принимает call: «Call», source: «Source»
+  возвращает «Продолжение»
   пусть parts равно («Parts of» от (source.«text») и («Count of» от (call.«part») и 12000))
   если (source.«mode») равен "file"
     то «Judged article» от call и source и (source.«claims») и 0
     иначе (если (source.«mode») равен "command" то («Next part» от call и source и parts и пустой список)
         иначе («Refusal» от "FLANG_ARGUE_NEEDS_MARKUP" и («No markup words» от call)))
+
+тотальная функция «Unmarked script»
+  возвращает строка
+  """
+  cd "$0" || exit 2
+  root=$PWD
+  full() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s' "$root/$1" ;; esac; }
+  text=$(full "$1")
+  out=$(full "$2")
+  d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" argue.XXXXXX) || exit 2
+  export FLANG_BIN="${FLANG_BIN:-$root/bootstrap/flang}"
+  limit="${FLANG_ARGUE_PROJECTIONS_SECONDS:-3600}"
+  guarded() {
+    if command -v timeout > /dev/null 2>&1; then timeout "$limit" "$@"; else "$@"; fi
+  }
+  if guarded "$FLANG_BIN" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+    --max-steps 1000000000000 --timeout 3600000 -- "$text" "${FLANG_ARGUE_WORDS:-}" "$d/report" "$3" "$4" \\
+    > /dev/null 2> "$d/said" && [ -f "$d/report" ] && cat "$d/report" > "$out"; then
+    echo ok
+    grep -a '^шагов ' "$d/said" | head -n 1
+  else
+    echo failed
+    tr '\\n' ' ' < "$d/said" | head -c 600
+  fi
+  rm -rf "$d"
+  """
+
+тотальная функция «Unmarked order»
+  принимает call: «Call», source: «Source»
+  возвращает «Поручение»
+  (вариант «Запустить процесс» с программа равным "sh"
+      и аргументы равным ["-c", («Unmarked script»), («Root»), («Flat» от (source.«path»)), (call.«out»),
+      (call.«jobs»), (если call.«json» то "find-json" иначе "find")])
+
+тотальная функция «Unmarked words»
+  принимает call: «Call», output: строка
+  возвращает «Продолжение»
+  пример «A run that failed says why»
+    дано call равно (запись «Call» с «source» равным "a.txt" и «claims» равным "a.claims"
+        и «out» равным "a.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
+        и «jobs» равным "" и «pending» равным "" и «fault» равным ""
+        и «projections» равным нет и «unmarked» равным да)
+    дано output равно "failed\nнет компилятора"
+    ожидается (вариант «Провал» с код равным "FLANG_ARGUE_FAILED"
+        и сообщение равным "статья без разметки не проверена: нет компилятора")
+  пусть lines равно (разделить output по "\n")
+  пусть rest равно (соединить («Lines after» от lines и 1) по "\n")
+  если («Item or» от lines и 1 и "") равен "ok"
+    то (вариант «Сделать» с поручение равным (вариант «Записать файл» с путь равным "/dev/stderr"
+        и содержимое равным (соединить ["без разметки: команда разметки не вызывалась\n", rest, "отчёт: ",
+        (call.«out»), "\n"] по "")) и потом равным (вариант «Said» с words равным rest))
+    иначе («Refusal» от "FLANG_ARGUE_FAILED" и (соединить ["статья без разметки не проверена: ", rest] по ""))
+
+тотальная функция «After unmarked»
+  принимает call: «Call», reply: «Отклик»
+  возвращает «Продолжение»
+  разбор reply
+    случай вариант «Процесс завершён» с код как code и вывод как out и ошибки как cried
+      то «Unmarked words» от call и out
+    случай любое
+      то «Refusal» от "FLANG_ARGUE_FAILED" и "статья без разметки не проверена: программа не запустилась"
 
 тотальная функция «Markup script»
   возвращает строка
@@ -892,13 +969,13 @@
     дано call равно (запись «Call» с «source» равным "a.txt" и «claims» равным "a.claims"
         и «out» равным "a.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
         и «jobs» равным "" и «pending» равным "" и «fault» равным ""
-        и «projections» равным нет)
+        и «projections» равным нет и «unmarked» равным нет)
     ожидается "a.txt"
   пример «The text taken out of a PDF lies next to the report»
     дано call равно (запись «Call» с «source» равным "a.PDF" и «claims» равным "a.claims"
         и «out» равным "b/a.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
         и «jobs» равным "" и «pending» равным "" и «fault» равным ""
-        и «projections» равным нет)
+        и «projections» равным нет и «unmarked» равным нет)
     ожидается "b/a.argue.txt"
   пусть kind равно («In small letters» от (свёртка (разделить (call.«source») по ".") начиная с "" как found и piece →
       piece))
@@ -1062,6 +1139,8 @@
       то «After crosscheck» от task и article и reply
     случай вариант «Projecting» с task как task и article как article
       то «After projections» от task и article и reply
+    случай вариант «Reading unmarked» с call как call
+      то «After unmarked» от call и reply
     случай вариант «Written» с words как words
       то «After writing» от words и reply
     случай вариант «Said» с words как words

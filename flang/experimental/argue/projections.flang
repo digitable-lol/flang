@@ -22,6 +22,8 @@
   «picks»: список число
   «status»: строка
   «jobs»: список «Job»
+  «lack»: строка
+  «lack jobs»: список «Job»
 
 объект «Bridge»
   «picks»: список число
@@ -216,14 +218,19 @@
       иначе («Verdict of theses» от step и theses))
   (запись «Tried» с «picks» равным пустой список и «status» равным (verdict.«status»)
       и «jobs» равным (отобразить (отфильтровать (verdict.«jobs») где job → (job.«role») равен (verdict.«status»))
-      как job → запись «Job» с «id» равным id и «role» равным (job.«role») и «program» равным (job.«program»)))
+      как job → запись «Job» с «id» равным id и «role» равным (job.«role») и «program» равным (job.«program»))
+      и «lack» равным (verdict.«bridge»)
+      и «lack jobs» равным (отобразить (отфильтровать (verdict.«jobs») где job → (job.«role») равен "bridge")
+      как job → запись «Job» с «id» равным (соединить [id, " с добавленной посылкой"] по "")
+      и «role» равным "bridge" и «program» равным (job.«program»)))
 
 тотальная функция «Tried of»
   принимает step: «Inference», quotes: список «Read quote», picks: список число
   возвращает «Tried»
   пусть id равно (соединить [(«Step id» от step), " прочтение ", («Pick words» от picks)] по "")
   пусть judged равно («Judged theses» от step и («Picked theses» от quotes и picks) и id)
-  (запись «Tried» с «picks» равным picks и «status» равным (judged.«status») и «jobs» равным (judged.«jobs»))
+  (запись «Tried» с «picks» равным picks и «status» равным (judged.«status») и «jobs» равным (judged.«jobs»)
+      и «lack» равным (judged.«lack») и «lack jobs» равным (judged.«lack jobs»))
 
 тотальная функция «Names of thesis»
   принимает entry: «Thesis»
@@ -446,6 +453,28 @@
   возвращает список «Job»
   свёртка tried начиная с (пустой список) как jobs и one → «Соединить списки» от jobs и (one.«jobs»)
 
+тотальная функция «Failed first»
+  принимает projection: «Projection»
+  возвращает список «Tried»
+  «First tried» от (отфильтровать (projection.«tried») где one → (one.«status») равен "fails") и 3
+
+тотальная функция «Lack jobs of»
+  принимает projection: «Projection»
+  возвращает список «Job»
+  (свёртка («Failed first» от projection) начиная с (пустой список) как jobs и one →
+      «Соединить списки» от jobs и (one.«lack jobs»))
+
+тотальная функция «Lack lines»
+  принимает projection: «Projection», proved: список строки
+  возвращает список строки
+  пусть held равно (отфильтровать («Failed first» от projection) где one → (не (пусто (one.«lack»))) и притом
+      (не (пусто (отфильтровать (one.«lack jobs») где job → proved содержит (job.«program»)))))
+  (свёртка held начиная с (пустой список) как lines и one →
+      если не (пусто (отфильтровать lines где line → line содержит (соединить ["`", (one.«lack»), "`"] по "")))
+      то lines
+      иначе (добавить (соединить ["не хватает посылки: `", (one.«lack»), "` (при прочтении ",
+          («Pick words» от (one.«picks»)), "; с ней шаг доказан ядром)"] по "") к lines))
+
 тотальная функция «Jobs of bridges»
   принимает bridges: список «Bridge»
   возвращает список «Job»
@@ -456,7 +485,7 @@
   возвращает список «Job»
   (свёртка projections начиная с (пустой список) как jobs и projection → «Соединить списки» от jobs
       и («Соединить списки» от («Jobs of tried» от (projection.«tried»))
-      и («Jobs of bridges» от (projection.«bridges»))))
+      и («Соединить списки» от («Lack jobs of» от projection) и («Jobs of bridges» от (projection.«bridges»)))))
 
 тотальная функция «Programs once»
   принимает jobs: список «Job»
@@ -472,12 +501,14 @@
   возвращает строка
   пример «An answer the kernel did not confirm is not decided»
     дано tried равно (запись «Tried» с «picks» равным [1] и «status» равным "follows"
-        и «jobs» равным [(запись «Job» с «id» равным "а" и «role» равным "follows" и «program» равным "п")])
+        и «jobs» равным [(запись «Job» с «id» равным "а" и «role» равным "follows" и «program» равным "п")]
+        и «lack» равным "" и «lack jobs» равным пустой список)
     дано proved равно пустой список
     ожидается "undecided"
   пример «A confirmed answer stays»
     дано tried равно (запись «Tried» с «picks» равным [1] и «status» равным "fails"
-        и «jobs» равным [(запись «Job» с «id» равным "а" и «role» равным "fails" и «program» равным "п")])
+        и «jobs» равным [(запись «Job» с «id» равным "а" и «role» равным "fails" и «program» равным "п")]
+        и «lack» равным "" и «lack jobs» равным пустой список)
     дано proved равно ["п"]
     ожидается "fails"
   пусть confirmed равно (не (пусто (отфильтровать (tried.«jobs») где job → proved содержит (job.«program»))))
@@ -621,7 +652,9 @@
   пусть tally равно («Tally of» от (отобразить settled как row → («Item or» от row и 2 и "")))
   пусть code равно («Code of tally» от tally)
   пусть details равно (если code равен "some" то («Deciding lines» от (projection.«quotes») и settled)
-      иначе (если code равен "none" то («Bridge lines» от projection и proved) иначе (пустой список)))
+      иначе (если code равен "none"
+          то («Соединить списки» от («Lack lines» от projection и proved) и («Bridge lines» от projection и proved))
+          иначе (пустой список)))
   если пусто (projection.«fault»)
     то (запись «Answer» с «code» равным code и «reason» равным («Reason of tally» от tally) и «tally» равным tally
         и «details» равным details)

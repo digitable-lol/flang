@@ -5,13 +5,16 @@
   использует «Argue judge» из "argue/judge.flang"
   использует «Argue projections» из "argue/projections.flang"
   использует «Argue crosscheck» из "argue/crosscheck.flang"
+  использует «Argue unmarked» из "argue/unmarked.flang"
   использует «Russian meaning» из "../ct/russian/meaning.flang"
 
 примечание "Шаги разметки судятся в проекциях: цитаты читает грамматика, шаг проверяет ядро при каждом
 сочетании прочтений. Планов два. «Projections» зовут люди и план статьи: он запускает одну команду оболочки,
 а та ведёт расчёт. «Work» считает: в режиме programs пишет программы для ядра по файлу на программу, в режиме
 table читает номера доказанных программ и пишет таблицу ответов. Те же два шага есть для сверки разметки
-с грамматикой: режимы check-programs и check-table. Расчёт под «flang io» идёт минутами на каждую цитату,
+с грамматикой: режимы check-programs и check-table. Статья без разметки идёт режимами find-programs, find-table
+и find-json: вместо разметки план получает текст статьи, сам находит в нём суждения и шаги и пишет готовый
+отчёт. Расчёт под «flang io» идёт минутами на каждую цитату,
 поэтому команда оболочки печатает этот файл в C, собирает его один раз и зовёт собранное; без компилятора C
 расчёт идёт под «flang io»."
 
@@ -109,7 +112,9 @@ table читает номера доказанных программ и пиш�
   возвращает список строки
   если mode начинается с "check"
     то (отобразить («Crosscheck jobs» от («Checks from» от claims и words)) как job → job.«program»)
-    иначе («Programs once» от («Projection jobs» от («Projections from» от claims и words)))
+    иначе (если mode начинается с "find"
+        то («Unmarked programs» от («Unmarked of» от claims и («Строки словаря из текста» от words)))
+        иначе («Programs once» от («Projection jobs» от («Projections from» от claims и words))))
 
 тотальная функция «Next program»
   принимает paths: «Paths», waiting: список строки, done: число
@@ -131,7 +136,7 @@ table читает номера доказанных программ и пиш�
   возвращает «Продолжение»
   разбор reply
     случай вариант «Прочитано» с содержимое как words
-      то (если ["table", "check-table"] содержит (paths.«mode»)
+      то (если ["table", "check-table", "find-table", "find-json"] содержит (paths.«mode»)
         то («Reading order» от (paths.«proved») и (вариант «Awaiting proved» с paths равным paths
           и claims равным claims и words равным words))
         иначе («Next program» от paths и («Programs for» от (paths.«mode») и claims и words) и 0))
@@ -174,14 +179,30 @@ table читает номера доказанных программ и пиш�
   («Written table» от paths и («Check table» от settled и («Introduced in markup» от («Read markup» от claims)
       и rows)) и («Check summary» от settled))
 
+тотальная функция «Unmarked table»
+  принимает paths: «Paths», text: строка, words: строка, numbers: строка
+  возвращает «Продолжение»
+  пусть reading равно («Unmarked of» от text и («Строки словаря из текста» от words))
+  пусть proved равно («Proved programs» от («Unmarked programs» от reading) и numbers)
+  («Written table» от paths и (если (paths.«mode») равен "find-json"
+      то («Unmarked json» от (paths.«claims») и reading и proved)
+      иначе («Unmarked report» от (paths.«claims») и reading и proved)) и («Unmarked summary» от reading и proved))
+
+тотальная функция «Table by mode»
+  принимает paths: «Paths», claims: строка, words: строка, numbers: строка
+  возвращает «Продолжение»
+  если (paths.«mode») равен "check-table"
+    то «Checked table» от paths и claims и words и numbers
+    иначе (если (paths.«mode») начинается с "find"
+        то «Unmarked table» от paths и claims и words и numbers
+        иначе «Projected table» от paths и claims и words и numbers)
+
 тотальная функция «After proved»
   принимает paths: «Paths», claims: строка, words: строка, reply: «Отклик»
   возвращает «Продолжение»
   разбор reply
     случай вариант «Прочитано» с содержимое как numbers
-      то (если (paths.«mode») равен "check-table"
-        то «Checked table» от paths и claims и words и numbers
-        иначе «Projected table» от paths и claims и words и numbers)
+      то «Table by mode» от paths и claims и words и numbers
     случай любое
       то («Refusal» от "FLANG_ARGUE_CANNOT_LOOK" и (соединить ["ответы ядра не прочитаны: ",
         (paths.«proved»)] по ""))
@@ -253,6 +274,8 @@ table читает номера доказанных программ и пиш�
   first=programs
   second=table
   [ "$5" = crosscheck ] && { first=check-programs; second=check-table; }
+  [ "$5" = find ] && { first=find-programs; second=find-table; }
+  [ "$5" = find-json ] && { first=find-programs; second=find-json; }
   case "$jobs" in ''|*[!0-9]*|0) jobs=8 ;; esac
   d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" projections.XXXXXX) || exit 2
   trap 'rm -rf "$d"' EXIT

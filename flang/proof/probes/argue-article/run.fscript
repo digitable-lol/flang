@@ -33,7 +33,9 @@
       ["projections", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ",
       "set -- --claims \"$p/claims/projections.claims\" --projections; "] по "")],
       ["projections-json", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ",
-      "set -- --claims \"$p/claims/projections.claims\" --json --projections; "] по "")]]
+      "set -- --claims \"$p/claims/projections.claims\" --json --projections; "] по "")],
+      ["unmarked", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup; "],
+      ["unmarked-json", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup --json; "]]
       начиная с "" как found и row →
       если (элемент 1 в row) равен имя то (элемент 2 в row) иначе found)
 

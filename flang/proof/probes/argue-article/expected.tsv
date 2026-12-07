@@ -46,3 +46,14 @@ projections-json.txt	0	[json read]
 projections-json.txt	0	"answer": "some", "answer_words": "следует при некоторых прочтениях", "reason": "", "combinations": 2, "follows": 1, "fails": 1
 projections-json.txt	0	"introduced_words": ["куздра", "китах"]
 chain.txt	0	Все шаги и все пары суждений проверены до конца.
+unmarked.txt	0	- шагов найдено: 4 — по слову вывода 2, по слову внутри предложения 1, по общему понятию 1
+unmarked.txt	0	### 2. [4] из [3], [2]: не следует ни при каком прочтении
+unmarked.txt	0	### 3. [3] из [2], [1]: следует при некоторых прочтениях
+unmarked.txt	0	- цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует
+unmarked.txt	0	- как найден шаг: по слову вывода или причины внутри предложения
+unmarked.txt	0	- [5] (предложение 5) «Погода ясная» — понятия предложения больше нигде не встречаются
+unmarked.txt	0	без разметки: команда разметки не вызывалась
+unmarked-json.txt	0	[json read]
+unmarked-json.txt	0	"markup_command_called": false
+unmarked-json.txt	0	"answer": "some", "answer_words": "следует при некоторых прочтениях"
+unmarked-json.txt	0	"reason": "понятия предложения больше нигде не встречаются"

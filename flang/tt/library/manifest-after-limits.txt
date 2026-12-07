@@ -82,4 +82,4 @@ flang/tt/library/category/factorization/small-object-assembly.ttsrc    643
 flang/tt/library/category/factorization/slice-colimit.ttsrc    288
 flang/tt/library/category/factorization/small-object-final.ttsrc    662
 flang/tt/library/category/factorization/small-object-lifting.ttsrc    669
-flang/tt/library/category/factorization/small-object-theorem.ttsrc    671
+flang/tt/library/category/factorization/small-object-theorem.ttsrc    673

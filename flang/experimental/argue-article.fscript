@@ -817,8 +817,8 @@
       guarded "$FLANG_BIN" io "$plan" --на-веру --plan Crosscheck --max-steps 1000000000000 --timeout 900000 \\
         -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv"
     else
-      guarded "$FLANG_BIN" io "$own" --на-веру --plan Projections --max-steps 1000000000000 --timeout 900000 \\
-        -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$3" crosscheck
+      guarded "$FLANG_BIN" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+        --max-steps 1000000000000 --timeout 900000 -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$3" crosscheck
     fi
   }
   if check > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
@@ -959,8 +959,6 @@
   """
   cd "$0" || exit 2
   root=$PWD
-  plan="${FLANG_ARGUE_PROJECTIONS:-flang/experimental/argue-projections.fscript}"
-  [ -f "$plan" ] || { echo failed; echo "нет программы проекций: $plan"; exit 0; }
   case "$1" in /*) claims=$1 ;; *) claims="$root/$1" ;; esac
   d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" argue.XXXXXX)
   export FLANG_BIN="${FLANG_BIN:-$root/bootstrap/flang}"
@@ -968,8 +966,9 @@
   guarded() {
     if command -v timeout > /dev/null 2>&1; then timeout "$limit" "$@"; else "$@"; fi
   }
-  if guarded "$FLANG_BIN" io "$plan" --на-веру --plan Projections --max-steps 1000000000000 --timeout 3600000 \\
-    -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$2" > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
+  if guarded "$FLANG_BIN" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+    --max-steps 1000000000000 --timeout 3600000 -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$2" \\
+    > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
     echo ok
     sed 1d "$d/table.tsv"
   else

@@ -275,8 +275,8 @@ table читает номера доказанных программ и пиш�
   else
     echo "программа проекций не собрана компилятором C: расчёт пойдёт под flang io, это долго" >&2
     work() {
-      "$bin" io "$plan" --на-веру --plan Work --max-steps 1000000000000 --timeout 3600000 -- "$@" \\
-        > "$d/said" 2> "$d/cried"
+      "$bin" io flang/experimental/argue-projections.fscript --на-веру --plan Work --max-steps 1000000000000 \\
+        --timeout 3600000 -- "$@" > "$d/said" 2> "$d/cried"
     }
   fi
   mkdir "$d/p"

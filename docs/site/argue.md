@@ -1,7 +1,7 @@
 # Check the reasoning in a text
 
-The command `flang run-script argue:article` takes an article — a PDF, a Word
-file or plain text — and writes a report on its reasoning: which of the
+The command `flang run-script argue:article` takes an article in LaTeX or
+Markdown and writes a report on its reasoning: which of the
 author's conclusions follow from the premises, which do not, what the main
 conclusion rests on and what the author took without proof.
 
@@ -10,7 +10,7 @@ from a clone of the repository, through `flang run-script`. What does not work
 in it today is said in the section ["What is checked about the tool itself"](#what-is-checked-about-the-tool-itself).
 
 ```bash
-flang run-script argue:article -- article.pdf
+flang run-script argue:article -- article.tex
 ```
 
 flang does not read free text by itself. A language model or a human writes
@@ -106,12 +106,46 @@ The only failure in this text is a shifted term. The word «надёжным» i
 defined in the first sentence as "answers every request", and in the fifth it
 means "liked by the users".
 
-## PDF, Word and other formats
+## The input: LaTeX and Markdown
+
+An article is given as typeset text: a `.tex` or `.md` file. The command reads
+such a file by itself, without other programs, and takes the typesetting
+markup off.
+
+| In the source | What the command does with it |
+| --- | --- |
+| the LaTeX preamble, service commands, comments `%` and `<!-- -->`, the Markdown header between `---` lines | drops |
+| a section heading: `\section{…}`, `# …` | takes as a border; a heading is not a sentence of the reasoning |
+| a formula: `$…$`, `\[…\]`, `$$…$$`, the environments `equation`, `align` and the like | replaces with one designation — `ф01`, `ф02`, …; the same formula gets the same designation |
+| a reference: `\cite{…}`, `\ref{…}`, `[@key]`, a footnote | drops; a reference is not a word |
+| emphasis: `\emph{…}`, `\textbf{…}`, `**…**`, `*…*`; a link `[words](address)` | keeps the words |
+| a table, a figure, the list of sources, a code block | leaves out of the reasoning; the check without a markup names them in the section «Не участвует в рассуждении» |
+| a list item | reads as a paragraph of its own |
+
+A line of the source stays a line of the clean text, so the report names the
+place in the `.tex` or `.md` file by its line number. The clean text is saved
+next to the report: for `article.tex` it is `article.argue.txt`.
+
+```
+- [4] (предложение 5, строка 9) «При ф01 кит плавает»
+- (предложение 6, строка 11) — не предложение: таблица, по строку 13
+```
+
+What the reading does not do: it does not expand the author's own commands
+(`\newcommand`), does not pull in files named by `\input`, and does not read
+the text of footnotes. A file with another extension, except those named
+below, is read as plain text.
+
+## The fallback: PDF, Word and other formats
+
+This way is kept for the case when there is no LaTeX or Markdown source. The
+quality of the text is not guaranteed here: turning a PDF into text leaves
+hyphenated words, running heads and scraps of tables, and the command does not
+repair them.
 
 A file with the extension `.pdf` is turned into text by the program
 `pdftotext`; `.docx`, `.odt`, `.rtf`, `.html`, `.epub` and `.fb2` files by
 `pandoc`.
-Any other file is read as text.
 
 When the program is missing, the command stops and says what to install:
 
@@ -326,6 +360,7 @@ The report gets the section «Шаги при разных прочтениях�
   - цитата [1], прочтение 1 `дышать(кит)`: не следует
   - цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует
 - [4] из [2]:
+  - не хватает посылки: `если кит(моби), то рыба(моби)` (при прочтении 1.1; с ней шаг доказан ядром)
   - следует, если «рыба» и «кит» — одно понятие (при прочтении 1.1; доказано ядром)
 ```
 
@@ -355,7 +390,9 @@ one, the report says so: «следует, если «рыба» и «кит» �
 ("follows if «рыба» and «кит» are one notion"). Whether they are one notion is
 for the reader to decide. In the example they are not, and step [4] indeed
 does not follow. Such conditions are looked for in the first three
-combinations of a step and for at most six pairs of notions in each.
+combinations of a step and for at most six pairs of notions in each. For the
+same three combinations the report names the premise the step lacks («не
+хватает посылки»), when the kernel proved the step with it.
 
 Without the key `--projections` the section is absent.
 
@@ -385,6 +422,116 @@ does not know its meaning and says so in the section «Кем прочитано
 
 A dictionary word is not touched by the guess: only a word the dictionary says
 nothing about is read by its ending.
+
+## A check without a markup
+
+The key `--no-markup` checks an article without a markup and without a
+language model. The markup command is not called, even when the environment
+variable `FLANG_ARGUE_MARKUP_CMD` names one; no network is needed. A markup
+that lies next to the article is not read in this check.
+
+```bash
+flang run-script argue:article -- docs/examples/argue/readings.txt --no-markup --out report.md
+```
+
+The text is cut into sentences. A sentence with a word of reason or inference
+inside — «так как», «потому что», «поскольку», «значит», «следовательно»,
+«поэтому» — is cut into two judgments, a conclusion and a premise. Every other
+sentence is one judgment. The words of inference at the start of a sentence
+are «следовательно», «значит», «поэтому», «итак», «таким образом», «отсюда»,
+«стало быть», «выходит». Steps are found in three ways, and every step says
+which one found it:
+
+| How the step was found | What its conclusion and premises are |
+| --- | --- |
+| by a word of inference at the start of a sentence | the conclusion is that sentence; the premises are the nearest earlier sentences that share a notion with it, and those that share a notion with them |
+| by a word of inference or reason inside a sentence | the conclusion and the premise are the two parts of one sentence, as the word names them |
+| by a shared notion | the conclusion is the later sentence; the premises are the nearest earlier sentences with the same notion |
+
+A notion here is a noun in its dictionary form, or a word the dictionary does
+not have. A notion is shared when the dictionary form is the same; synonyms
+are not looked for. A step has at most three premises: the sentences that
+share the rarest notion are taken first.
+
+The steps found are judged as with the key `--projections`: the grammar reads
+every sentence, and the kernel checks the step under every combination of
+readings. The head of the report on the example:
+
+```
+- предложений: 5, из них не предложения: 0
+- суждений: 7, из них вошли в шаги 7, прочитаны грамматикой среди вошедших 7
+- шагов найдено: 4 — по слову вывода 1, по слову внутри предложения 2, по общему понятию 1
+- ответы: следует при любом прочтении 0, при некоторых 1, ни при каком 3, не проверено 0
+- не участвует в рассуждении: 0
+- главный вывод: [3] «Моби дышит» (вывод последнего шага, найденного по слову вывода в начале предложения)
+```
+
+The section «Находки» (findings) lists the steps with the answers «не следует
+ни при каком прочтении» and «следует при некоторых прочтениях»:
+
+```
+### 2. [3] из [2], [1]: следует при некоторых прочтениях
+
+- вывод [3], строка 1: «Моби дышит»
+- посылка [2], строка 1: «Моби — кит»
+- посылка [1], строка 1: «Кит дышит»
+- как найден шаг: по слову вывода в начале предложения; посылки — ближайшие прежние предложения с общими понятиями и те, с кем общие понятия у них: «моби», «кит»
+- место: под главным выводом
+- сочетаний прочтений: 2 — следует 1, не следует 1, посылки противоречат друг другу 0, не решено 0
+- цитата [1], прочтение 1 `дышать(кит)`: не следует
+- цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует
+
+### 3. [5] из [4]: не следует ни при каком прочтении
+
+- вывод [5], строка 1: «Моби — рыба»
+- посылка [4], строка 1: «Моби — кит»
+- как найден шаг: по слову вывода или причины внутри предложения
+- место: вне главного вывода
+- сочетаний прочтений: 1 — следует 0, не следует 1, посылки противоречат друг другу 0, не решено 0
+- не хватает посылки: `если кит(моби), то рыба(моби)` (при прочтении 1.1; с ней шаг доказан ядром)
+- следует, если «рыба» и «кит» — одно понятие (при прочтении 1.1; доказано ядром)
+```
+
+The order of the findings is set by a rule, not by a judgment of importance.
+The main conclusion is the conclusion of the last step found by a word of
+inference at the start of a sentence; when there is no such step, the
+conclusion of the last step found. Steps the main conclusion rests on,
+directly or through other steps, stand higher. Among them a step that lacks
+the same thing as other steps stands higher. Then «не следует ни при каком
+прочтении» stands before «следует при некоторых».
+
+A sentence that entered no step is named in the section «Не участвует в
+рассуждении» (not in the reasoning) with the reason: it is not a sentence but
+a heading or an entry of the list of sources; no notions were found in it; its
+notions occur nowhere else; it shares notions but became no premise.
+
+With the key `--json` the same report comes out in JSON: the fields
+`judgments`, `steps`, `not_in_reasoning`, `main_conclusion`,
+`introduced_words`; a step has `found_by`, `answer`, `under_main_conclusion`
+and `details`.
+
+What this check does not do. It does not look for a shifted term, a circle in
+the reasoning or contradictions between judgments, and it does not compare
+numbers: the check with a markup does that. A step found by a shared notion is
+a guess: two sentences about one subject are not necessarily a conclusion and
+its premise, and the answer «не следует» for such a step often means only
+that.
+
+On twelve scientific articles, with a dictionary gathered from their text, 946
+steps were found without a markup: 29 by a word of inference at the start of a
+sentence, 27 by a word inside a sentence, 890 by a shared notion. The answers:
+«следует при любом прочтении» — 30, «при некоторых» — 21, «не следует ни при
+каком» — 114, «не проверено» — 781; in 548 of the unchecked steps the grammar
+did not parse at least one sentence. The model's markup of the same articles
+has 129 steps. Without a markup 16 of them were found with the same conclusion
+and the same premises, 26 more with the same conclusion and a part of the
+premises, 66 with the same conclusion and other premises; for 20 the
+conclusion could not be matched to any sentence, and for one no step was
+found. Of the 28 flaws a careful reader found in three of these articles, the
+check without a markup found none in full and touched two in part: it named
+the same sentence as unsupported, but not the same reason. The report on an
+article takes from 32 to 117 KB, the check from one to two and a half minutes.
+These articles came from PDF files, that is, by the fallback way.
 
 ## The report for programs
 
@@ -591,8 +738,9 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 47 expectations
-hold, 12 of them about steps under different readings.
+set of its own, `flang run-script argue:article:probe`; all its 81 expectations
+hold: 12 of them about steps under different readings, 11 about the check
+without a markup and 23 about articles in LaTeX and Markdown.
 
 The examples on this page were run with the current compiler, and the output
 above comes from those runs. The time and the counts on twelve articles were

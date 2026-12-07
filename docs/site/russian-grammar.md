@@ -330,6 +330,19 @@ with a mistake that must not. They are all written in the table
 | a footnote number at the start of a line | 2 Автор рассматривает проблему. |
 | apposition between commas, a repeated conjunction | Автор, брат мамы, читает книгу. Автор рассматривает и систему, и узел, и сеть. |
 | a hyphen left inside a word by line breaking | Автор рассматривает сис-тему. |
+| a degree adverb at a predicate adjective | Статья очень новая. |
+| a parenthetical word without commas as a short predicate | Становление системы вероятно. |
+| «в основном», «в общем» before a noun without a comma | В основном доме спит кот. |
+| «то есть» at the start of a sentence | То есть мама спала. |
+| «и» after a particle before the predicate | Мама как раз и спала. |
+| «можно будет» with an infinitive | Задачу можно будет решить. |
+| an accusative of duration with an attribute | Мама эту неделю спала. |
+| an adverbial at a comparative attribute, «несколько более» | Мама видит кошку, более мокрую вечером. Мама видит кошку, несколько более мокрую. |
+| «один за другим», «один на другой» | Дети гуляют один за другим. |
+| an infinitive at an active participle | Мама читает книгу, помогающую решить задачу. |
+| an infinitive as the subject before a dash | Решить задачу — основная проблема. |
+| a collective subject with «из» | Множество из них читают книгу. |
+| a nominal sentence where a word coincides with a comparative form | Система основных целей. |
 
 The full inventory of construction kinds taken from a reference book of Russian
 syntax — with the article, volume and page, examples and the grammar's answer —
@@ -456,8 +469,8 @@ the limit is one million, and a long sentence is refused with
 `meaning.flang` with the function `«Прочитать»` is built the same way.
 
 On twelve scientific articles the built program answered twice for each of the
-1703 units of text: with a parse of 24 trees and with the forms after the second
-pass. Both answers together took 0.03 seconds at the median and at most 2.9
+1687 units of text: with a parse of 24 trees and with the forms after the second
+pass. Both answers together took 0.03 seconds at the median and at most 3.0
 seconds, counting the start of the process; a whole article took 8 to 32
 seconds. Before the second pass and the rules of this section the same articles
 took 6 to 46 seconds: the second pass added no time, because trees that have no
@@ -480,7 +493,7 @@ rules of this section.
 
 A parse does not hang. It counts how many pairs of pieces of the sentence it
 has compared and stops at 40,000 pairs with the reason `превышен предел работы`.
-On the twelve articles 13 units out of 1703 hit the limit.
+On the twelve articles 14 units out of 1687 hit the limit.
 
 ## What is checked and what is not
 
@@ -495,28 +508,30 @@ On the twelve articles 13 units out of 1703 hit the limit.
   tested only; exit code 3.
 - **Checked by a test set** of simple sentences: 75 sentences, 39 grammatical
   and 36 not. Run: `flang run-script russian-grammar:probe`.
-- **Checked by a test set** of scientific prose: 283 sentences on 144 kinds of
-  constructions, 200 must parse and 83 must not. Run:
+- **Checked by a test set** of scientific prose: 311 sentences on 158 kinds of
+  constructions, 214 must parse and 97 must not. Run:
   `flang run-script russian-sentence:probe`.
 - **Measured on a large text** before the rules of this section: 44,687
   sentences of a linguistic reference dictionary, with word features from the
   full dictionary. 33.0 % of the definition sentences and 24.7 % of the other
   sentences parsed. The dictionary knows 96.1 % of the running words. This
   measurement has not been repeated since.
-- **Measured on twelve scientific articles**, 1703 units of text: a line of an
+- **Measured on twelve scientific articles**, 1687 units of text: a line of an
   article is cut into sentences by `«Предложения текста»`; word features come
-  from the OpenCorpora dictionary. 712 units with a predicate are parsed whole;
-  before the rules of this section it was 646. Another 619 are headings and
-  captions parsed as nominative sentences, and 3 are subordinate clauses
-  without a main clause. 369 are not parsed: 121 contain a word the dictionary
-  does not know, in 111 the words do not link, 75 have no predicate (table
-  rows, reference lists, cut lines), 39 have a wrong case, 13 hit the work
-  limit, 6 have no words, 3 are longer than 60 words, 1 has no agreement.
-- **The list of trees is not always complete.** Of the 712 parsed sentences
-  with a predicate 538 have the complete list of trees. The other 174 have more
+  from the OpenCorpora dictionary. The texts come from recognised printed
+  pages, and 48 words torn by line breaks were repaired by hand in the copies
+  of the texts beforehand. 731 units with a predicate are parsed whole; before
+  the rules of this section it was 656 on the same texts. Another 624 are
+  headings and captions parsed as nominative sentences, and 3 are subordinate
+  clauses without a main clause. 329 are not parsed: 105 contain a word the
+  dictionary does not know, in 94 the words do not link, 72 have no predicate
+  (table rows, reference lists, cut lines), 35 have a wrong case, 14 hit the
+  work limit, 6 have no words, 3 are longer than 60 words.
+- **The list of trees is not always complete.** Of the 731 parsed sentences
+  with a predicate 548 have the complete list of trees. The other 183 have more
   than 400 ways to build a parse, their forms are built from the 24 cheapest
-  trees, and the answer says so. Before the change the list was incomplete for
-  233 sentences of 646, and the answer was silent about it.
+  trees, and the answer says so. Before the change the list stopped at 24 trees
+  for 271 sentences of 656, and the answer was silent about it.
 - **The order of parses is a guess.** On 30 sentences labelled by hand the
   first parse was right in 19. This was measured before the rules of this
   section and has not been repeated since.
@@ -547,8 +562,11 @@ What the grammar does not read yet:
   и», «если да»;
 - a clause with «какой», «чей» and an indirect question after a preposition («о
   том, в каком случае…»);
-- a postposition and an accusative of time («два десятилетия спустя»,
-  «одинаковое время удерживались»);
+- a postposition («два десятилетия спустя») and an accusative of duration
+  without an attribute («спала неделю»);
+- an attribute of the subject after the verb («живут одни») and «что» that
+  refers to the whole clause («…, что опережало показатели»);
+- an infinitive at a passive participle and at an adjective;
 - formulas, table rows, reference lists.
 
 The letter ё is read as е: words are looked up in the dictionary spelt with «е».

@@ -83,3 +83,4 @@ flang/tt/library/category/factorization/slice-colimit.ttsrc    288
 flang/tt/library/category/factorization/small-object-final.ttsrc    662
 flang/tt/library/category/factorization/small-object-lifting.ttsrc    669
 flang/tt/library/category/factorization/small-object-theorem.ttsrc    674
+flang/tt/library/category/factorization/small-object-conclusion.ttsrc    679

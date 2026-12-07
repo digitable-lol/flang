@@ -34,6 +34,7 @@ Russian too. The examples below are shown as they are.
 | Не доказательство (not a proof) | steps the markup itself calls less than a strict inference: a generalisation, a correlation, an appeal to authority, a step from significance, a step from a sample, a plausible step |
 | Ядро не решило (not decided) | the steps the kernel did not check, each with its reason |
 | Все шаги (all steps) | the table of steps with the kernel's verdict |
+| Шаги при разных прочтениях (steps under different readings) | only with the key `--projections`: the same steps judged by the forms of the grammar instead of the forms of the markup |
 | Покрытие: маркеры вывода вне разметки (coverage) | sentences with a word of inference («следовательно», «значит») that the markup did not touch |
 | Словарь понятий (glossary) | the notions of the article and the words whose meaning shifted |
 | Кем прочитано (who read it) | for every sentence: who wrote down its meaning |
@@ -62,7 +63,7 @@ flang run-script argue:article -- docs/examples/argue/service.txt --out report.m
 
 ```
 отчёт записан: report.md; провалов рассуждения: 1; подразумеваемых посылок: 0; шагов без доказательной силы: 2; шагов: 3, следует: 1, не следует: 2, без посылок: 0, посылки противоречат друг другу: 0, ядро не решило: 0; выброшено записей разметки: 0; не досчитано: 0
-время: 51 с
+время: 32 с
 ```
 
 The line says: one failure, no implied premises, two steps without the force
@@ -271,9 +272,12 @@ comparison, the mark holds both: «моделью; грамматика подт
 The section opens with a count over the judgments: how many the grammar
 confirmed, how many differ, how many the grammar did not read and why. In the
 example above one judgment of eight is confirmed. On scientific prose nearly
-every judgment stays with the mark «только моделью»; the report names the
-reason for each, most often an unknown word. What the grammar reads is
-described on the page [Russian grammar as a pregroup](russian-grammar.html).
+every judgment stays with the mark «только моделью»: on twelve articles the
+grammar confirmed 12 judgments of 702. The report names the reason for each,
+most often that the words of the quote did not connect into a sentence. An
+unknown word is never the reason: it is introduced as a notion, and the report
+lists such words under the count. What the grammar reads is described on the
+page [Russian grammar as a pregroup](russian-grammar.html).
 
 **Outside the article.** The reference list, a summary in another language,
 headings, table rows and scraps of recognition are not counted as sentences
@@ -287,6 +291,101 @@ The report's words about the kernel:
 | не следует (пример против подтверждён ядром) | the kernel computed the premises and the conclusion on a found case: the premises hold, the conclusion fails |
 | ядро не решило | the step is past one of the limits of the check, or the kernel did not accept the check; the section «Ядро не решило» names the reason |
 
+## A step under different readings
+
+The form of a judgment in the markup is written by a model or a human, and it
+may render the sentence wrongly. The key `--projections` checks the steps once
+more, without the forms of the markup. The flang grammar reads the quote of
+every judgment of a step and gives all the logical forms it gets. The kernel
+checks the step under every combination of forms, one per quote. Only one
+thing is taken from the markup: which judgments the step connects.
+
+The text is in `docs/examples/argue/readings.txt`, the markup lies next to it:
+
+```
+Кит дышит. Моби — кит. Следовательно, Моби дышит. Моби — кит, значит, Моби — рыба.
+Киты — рыбы, поэтому куздра плавает.
+```
+
+```bash
+flang run-script argue:article -- docs/examples/argue/readings.txt --projections --out report.md
+```
+
+The report gets the section «Шаги при разных прочтениях»:
+
+```
+Шагов: 3. Следует при любом прочтении: 0; следует при некоторых прочтениях: 1; не следует ни при каком прочтении: 2; не проверено: 0.
+
+| Шаг | Ответ | Сочетаний прочтений | Причина |
+| --- | --- | --- | --- |
+| [3] из [1], [2] | следует при некоторых прочтениях | 2: следует 1, не следует 1 |  |
+| [4] из [2] | не следует ни при каком прочтении | 1: следует 0, не следует 1 |  |
+| [6] из [5] | не следует ни при каком прочтении | 2: следует 0, не следует 2 |  |
+
+- [3] из [1], [2]:
+  - цитата [1], прочтение 1 `дышать(кит)`: не следует
+  - цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует
+- [4] из [2]:
+  - следует, если «рыба» и «кит» — одно понятие (при прочтении 1.1; доказано ядром)
+```
+
+The grammar reads the sentence «Кит дышит» ("a whale breathes") in two ways:
+about one whale and about every whale. Step [3] follows only under the second
+reading, and the report names the quote this depends on.
+
+A step gets one of four answers:
+
+| Answer | What it means |
+| --- | --- |
+| следует при любом прочтении (follows under every reading) | the kernel proved the step under every combination of forms |
+| следует при некоторых прочтениях (follows under some readings) | under some combinations the step is proved, under others a counterexample is found; the report names the quote and its readings |
+| не следует ни при каком прочтении (follows under no reading) | a counterexample is found under every combination |
+| не проверено (not checked) | the step was not judged, or not judged to the end; the reason stands in the table |
+
+The reasons for «не проверено»: the grammar did not parse a quote; it parsed
+the quote but built no form; there are more than a hundred combinations of
+forms; a combination holds more than twenty elementary statements; the kernel
+did not confirm the answer. The report names the number of combinations and
+the number left unchecked.
+
+Notions of two quotes are one notion when they have the same dictionary form:
+«дышит» and «дышат» are the one notion «дышать». flang does not look for
+synonyms. When a step does not follow but would follow if two notions were
+one, the report says so: «следует, если «рыба» и «кит» — одно понятие»
+("follows if «рыба» and «кит» are one notion"). Whether they are one notion is
+for the reader to decide. In the example they are not, and step [4] indeed
+does not follow. Such conditions are looked for in the first three
+combinations of a step and for at most six pairs of notions in each.
+
+Without the key `--projections` the section is absent.
+
+On twelve scientific articles, with a dictionary gathered from their text, 32
+of the 129 steps of the markup got the answer «не следует ни при каком
+прочтении» and 97 got «не проверено»: in 74 the grammar did not parse at least
+one quote, in 10 the combinations were larger than twenty elementary
+statements, in 6 there were more than a hundred combinations, in 4 no form was
+built, 3 have no premises. No step got an answer «следует». The reason is that
+the grammar names notions by the words of the sentence itself, and in
+scientific prose a premise and a conclusion are usually said in different
+words.
+
+### A word the dictionary does not have
+
+A word that is neither in the dictionary nor in the lists of function words
+does not stop the parse. flang introduces it as a notion: the part of speech,
+case, number and gender are taken from the ending, and every fitting variant
+becomes a separate reading. A word with a digit, a word without a vowel and a
+word of at most three letters is read as a label, a noun that does not
+inflect. In a form such a word stands as written: `плавает(куздра)`. flang
+does not know its meaning and says so in the section «Кем прочитано»:
+
+```
+Слов, которых нет в словаре: 1. Каждое введено как понятие, смысл не известен; признаки слову даны по окончанию: «куздра».
+```
+
+A dictionary word is not touched by the guess: only a word the dictionary says
+nothing about is read by its ending.
+
 ## The report for programs
 
 The key `--json` writes the same report as JSON, into `article.argue.json`:
@@ -298,7 +397,8 @@ flang run-script argue:article -- docs/examples/argue/service.txt --json --out r
 The top-level fields: `summary`, `theses`, `steps`, `failures`,
 `implied_premise_steps`, `map`, `assumptions`, `glossary`, `readers`,
 `dropped`, `skipped`, `tables`, `outside_article_text`, `uncovered_markers`,
-`boundary`. A step looks like this:
+`boundary`. The key `--projections` adds the field `projections`. A step
+looks like this:
 
 ```json
 {"conclusion": "6", "premises": ["5"], "kind": "авторитет", "verdict": "fails", "missing_premise": "если пользователи_называют_надёжным(Архив), то отвечает_на_каждый(Архив)", "in_circle": false, "rests_on_weak_steps": "[6] из [5]"}
@@ -307,17 +407,35 @@ The top-level fields: `summary`, `theses`, `steps`, `failures`,
 The verdicts of a step: `follows`, `fails`, `clash` (the premises contradict
 each other), `none` (no premises), `undecided`. A judgment in `theses` has the
 field `origin`, its line `источник:`; a sentence in `readers.sentences` has
-the field `origins`.
+the field `origins`. The words the dictionary does not have are listed in
+`readers.introduced_words`.
+
+A step in `projections.steps` looks like this:
+
+```json
+{"markup_line": 21, "conclusion": "3", "premises": ["1", "2"], "answer": "some", "answer_words": "следует при некоторых прочтениях", "reason": "", "combinations": 2, "follows": 1, "fails": 1, "premises_clash": 0, "undecided": 0, "too_large": 0, "details": ["цитата [1], прочтение 1 `дышать(кит)`: не следует", "цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует"]}
+```
+
+The answers: `any`, `some`, `none`, `unchecked`. When the check by readings
+did not start, the reason stands in `projections.fault`.
 
 ## Time and limits
 
-The small example above takes under a minute: the steps are checked in 24
+The small example above takes about half a minute: the steps are checked in 18
 seconds, and the rest goes to the comparison with the grammar and to building
 the report.
 A real article takes longer: on twelve scientific articles of 7 to 25 thousand characters the
-check of a finished markup took from 35 seconds to a little over four minutes,
-usually about a minute and a quarter. The report on such an article takes 30
-to 120 KB.
+check of a finished markup took from a minute and a quarter to eight minutes,
+and no more than three and a half minutes for half of the articles. The report
+on such an article takes 36 to 144 KB.
+
+The parsing of sentences is done by a separate program. On the first run flang
+translates it to C and builds it with the compiler `cc`; this takes about a minute,
+and the built program stays in the directory `.flang-cache/argue` until the
+sources change. Without `cc` the parsing runs unbuilt and takes minutes for
+every quote.
+
+The key `--projections` adds 11 to 23 seconds to the check of an article.
 
 Marking by a model comes on top of that. An article of 7 thousand characters
 was marked by `claude -p` in about half a minute; an article of 25 thousand
@@ -472,14 +590,15 @@ map, no assumptions and no glossary.
 The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
-Today the set does not pass: two of 40 expectations fail, both on one text. A
-strict step that should get the answer «следует» gets «ядро не решило». The
-other 38 expectations hold.
+The set passes: all 40 expectations hold. The command `argue:article` has a
+set of its own, `flang run-script argue:article:probe`; all its 47 expectations
+hold, 12 of them about steps under different readings.
 
-The example on this page was run with the current compiler, and the output
-above comes from that run. The time on twelve articles was measured earlier;
-the articles are not in the repository, so that measurement cannot be repeated
-with a command from the repository.
+The examples on this page were run with the current compiler, and the output
+above comes from those runs. The time and the counts on twelve articles were
+measured on a machine busy with other runs; the articles
+are not in the repository, so that measurement cannot be repeated with a
+command from the repository.
 
 ## Further
 

@@ -77,4 +77,4 @@ flang/tt/library/category/factorization/iteration-comparison-limit.ttsrc    544
 flang/tt/library/category/factorization/iteration-comparison-limit-whole.ttsrc    555
 flang/tt/library/category/factorization/iteration-existence.ttsrc    560
 flang/tt/library/category/factorization/small-object-functorial-step.ttsrc    298
-flang/tt/library/category/factorization/small-object-argument.ttsrc    357
+flang/tt/library/category/factorization/small-object-argument.ttsrc    362

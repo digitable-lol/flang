@@ -29,7 +29,12 @@
       ["paper", "export FLANG_ARGUE_PDFTOTEXT=\"cat $p/programs/paper.pdf #\"; "],
       ["grammar", "export FLANG_ARGUE_CROSSCHECK=flang/proof/probes/argue-article/crosscheck-stub.fscript; "],
       ["kinds", "export FLANG_ARGUE_CROSSCHECK=flang/experimental/argue-crosscheck.fscript; "],
-      ["skipped-step", "export FLANG_ARGUE_SKIP=step:19; "]] начиная с "" как found и row →
+      ["skipped-step", "export FLANG_ARGUE_SKIP=step:19; "],
+      ["projections", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ",
+      "set -- --claims \"$p/claims/projections.claims\" --projections; "] по "")],
+      ["projections-json", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ",
+      "set -- --claims \"$p/claims/projections.claims\" --json --projections; "] по "")]]
+      начиная с "" как found и row →
       если (элемент 1 в row) равен имя то (элемент 2 в row) иначе found)
 
 тотальная функция «Команда»

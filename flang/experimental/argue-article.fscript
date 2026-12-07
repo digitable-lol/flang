@@ -19,6 +19,7 @@
   «jobs»: строка
   «pending»: строка
   «fault»: строка
+  «projections»: признак
 
 объект «Guard»
   «progress»: строка
@@ -49,6 +50,7 @@
   вариант «Weighed» содержит task: «Run», article: «Article»
   вариант «Judging» содержит task: «Run», article: «Article», waiting: список «Job»
   вариант «Crosschecking» содержит task: «Run», article: «Article»
+  вариант «Projecting» содержит task: «Run», article: «Article»
   вариант «Written» содержит words: строка
   вариант «Said» содержит words: строка
 
@@ -63,11 +65,11 @@
   пример «The plan names how it is called»
     ожидается """
       звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
-          [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>]
+          [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
       """
   """
   звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
-      [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>]
+      [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
   """
 
 тотальная функция «Valued keys»
@@ -105,7 +107,8 @@
       и «part» равным (если key равен "--part-size" то word иначе (held.«part»))
       и «jobs» равным (если key равен "--jobs" то word иначе (held.«jobs»))
       и «pending» равным (если («Valued keys») содержит word то word иначе "")
-      и «fault» равным (held.«fault»))
+      и «fault» равным (held.«fault»)
+        и «projections» равным ((held.«projections») или (key равен "--projections")))
 
 тотальная функция «With fault»
   принимает held: «Call», fault: строка
@@ -113,18 +116,20 @@
   (запись «Call» с «source» равным (held.«source») и «claims» равным (held.«claims») и «out» равным (held.«out»)
       и «json» равным (held.«json») и «command» равным (held.«command») и «part» равным (held.«part»)
       и «jobs» равным (held.«jobs») и «pending» равным (held.«pending»)
-      и «fault» равным (если пусто (held.«fault») то fault иначе (held.«fault»)))
+      и «fault» равным (если пусто (held.«fault») то fault иначе (held.«fault»))
+        и «projections» равным (held.«projections»))
 
 тотальная функция «Bare word»
   принимает held: «Call», word: строка
   возвращает «Call»
   пусть keyed равно (word начинается с "--")
-  пусть known равно ((«Valued keys») содержит word) или (word равен "--json")
+  пусть plain равно (["--json", "--projections"] содержит word)
+  пусть known равно ((«Valued keys») содержит word) или plain
   пусть strange равно (если known то "" иначе (соединить ["ключ «", word, "» не понят"] по ""))
   пусть extra равно (если пусто (held.«source») то ""
       иначе (соединить ["лишний довод «", word, "»: статья уже названа"] по ""))
   пусть fault равно (если keyed то strange иначе extra)
-  пусть key равно (если keyed то (если word равен "--json" то word иначе "-") иначе "")
+  пусть key равно (если keyed то (если plain то word иначе "-") иначе "")
   если пусто fault то («With value» от held и key и word) иначе («With fault» от held и fault)
 
 тотальная функция «With word»
@@ -210,25 +215,30 @@
     дано words равно ["docs/статья.pdf"]
     ожидается (запись «Call» с «source» равным "docs/статья.pdf" и «claims» равным "docs/статья.claims"
         и «out» равным "docs/статья.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
-        и «jobs» равным "" и «pending» равным "" и «fault» равным "")
+        и «jobs» равным "" и «pending» равным "" и «fault» равным ""
+        и «projections» равным нет)
   пример «The machine report has its own name»
     дано words равно ["a.txt", "--json", "--part-size", "9000"]
     ожидается (запись «Call» с «source» равным "a.txt" и «claims» равным "a.claims"
         и «out» равным "a.argue.json" и «json» равным да и «command» равным "" и «part» равным "9000"
-        и «jobs» равным "" и «pending» равным "" и «fault» равным "")
+        и «jobs» равным "" и «pending» равным "" и «fault» равным ""
+        и «projections» равным нет)
   пример «Without an article there is nothing to check»
     дано words равно пустой список
     ожидается (запись «Call» с «source» равным "" и «claims» равным ".claims"
         и «out» равным ".argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
-        и «jobs» равным "" и «pending» равным "" и «fault» равным "не назван файл статьи")
+        и «jobs» равным "" и «pending» равным "" и «fault» равным "не назван файл статьи"
+        и «projections» равным нет)
   пример «A size that is not a number is a fault»
     дано words равно ["a.txt", "--part-size", "много"]
     ожидается (запись «Call» с «source» равным "a.txt" и «claims» равным "a.claims"
         и «out» равным "a.argue.md" и «json» равным нет и «command» равным "" и «part» равным "много"
-        и «jobs» равным "" и «pending» равным "" и «fault» равным "после ключа «--part-size» нужно число: «много»")
+        и «jobs» равным "" и «pending» равным "" и «fault» равным "после ключа «--part-size» нужно число: «много»"
+        и «projections» равным нет)
   пусть read равно (свёртка words начиная с (запись «Call» с «source» равным "" и «claims» равным ""
       и «out» равным "" и «json» равным нет и «command» равным "" и «part» равным "" и «jobs» равным ""
-      и «pending» равным "" и «fault» равным "") как held и word → «With word» от held и word)
+      и «pending» равным "" и «fault» равным ""
+        и «projections» равным нет) как held и word → «With word» от held и word)
   пусть stem равно («Without extension» от (read.«source»))
   пусть fault равно (свёртка [[(если пусто (read.«source») то "да" иначе "нет"), "не назван файл статьи"],
       [(если пусто (read.«pending») то "нет" иначе "да"), (соединить ["после ключа «", (read.«pending»),
@@ -244,7 +254,8 @@
       и «out» равным (если пусто (read.«out»)
       то (соединить [stem, (если read.«json» то ".argue.json" иначе ".argue.md")] по "") иначе (read.«out»))
       и «json» равным (read.«json») и «command» равным (read.«command») и «part» равным (read.«part»)
-      и «jobs» равным (read.«jobs») и «pending» равным "" и «fault» равным fault)
+      и «jobs» равным (read.«jobs») и «pending» равным "" и «fault» равным fault
+        и «projections» равным (read.«projections»))
 
 тотальная функция «Path from root»
   принимает path: строка
@@ -408,7 +419,7 @@
     дано reply равно вариант «Пока ничего»
     ожидается (вариант «Провал» с код равным "FLANG_ARGUE_USAGE" и сообщение равным """
         звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
-            [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>]
+            [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
         """)
   разбор reply
     случай вариант «Доводы» с доводы как said
@@ -430,7 +441,8 @@
   пример «A missing converter is named with what to install»
     дано call равно (запись «Call» с «source» равным "a.pdf" и «claims» равным "a.claims"
         и «out» равным "a.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
-        и «jobs» равным "" и «pending» равным "" и «fault» равным "")
+        и «jobs» равным "" и «pending» равным "" и «fault» равным ""
+        и «projections» равным нет)
     дано guard равно (запись «Guard» с «progress» равным "" и «skip» равным пустой список и «started» равным "")
     дано reply равно вариант «Процесс завершён» с код равным 3 и вывод равным "" и ошибки равным "нужна pdftotext\n"
     ожидается вариант «Провал» с код равным "FLANG_ARGUE_NEEDS_TOOL" и сообщение равным "нужна pdftotext\n"
@@ -567,7 +579,8 @@
         и «judged» равным (запись «Judged» с «markup» равным markup и «verdicts» равным пустой список
         и «clashes» равным пустой список и «outcomes» равным пустой список)
         и «dropped» равным (pruned.«dropped») и «grammar» равным "absent" и «rows» равным пустой список
-        и «skipped» равным пустой список и «seconds» равным 0 и «tables» равным («Table words» от (source.«tables»)))
+        и «skipped» равным пустой список и «seconds» равным 0 и «tables» равным («Table words» от (source.«tables»))
+        и «introduced» равным пустой список и «projections» равным пустой список)
         и (отфильтровать (markup.«steps») где step → не ((«Silent kinds») содержит (step.«kind»)))
         и (markup.«entries»))
 
@@ -632,7 +645,8 @@
       и «outcomes» равным (judged.«outcomes»))
       и «dropped» равным (article.«dropped») и «grammar» равным (article.«grammar») и «rows» равным (article.«rows»)
       и «skipped» равным («Соединить списки» от (article.«skipped») и skipped)
-      и «seconds» равным (article.«seconds») и «tables» равным (article.«tables»))
+      и «seconds» равным (article.«seconds») и «tables» равным (article.«tables»)
+      и «introduced» равным (article.«introduced») и «projections» равным (article.«projections»))
 
 тотальная функция «Over the limit»
   возвращает строка
@@ -788,8 +802,9 @@
   cd "$0" || exit 2
   root=$PWD
   date +%s
-  plan="${FLANG_ARGUE_CROSSCHECK:-flang/experimental/argue-crosscheck.fscript}"
-  [ -f "$plan" ] || { echo absent; exit 0; }
+  plan="${FLANG_ARGUE_CROSSCHECK:-}"
+  own=flang/experimental/argue-projections.fscript
+  [ -f "${plan:-$own}" ] || { echo absent; exit 0; }
   case "$2" in /*) claims=$2 ;; *) claims="$root/$2" ;; esac
   d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" argue.XXXXXX)
   export FLANG_BIN="${FLANG_BIN:-$root/bootstrap/flang}"
@@ -797,8 +812,16 @@
   guarded() {
     if command -v timeout > /dev/null 2>&1; then timeout "$limit" "$@"; else "$@"; fi
   }
-  if guarded "$FLANG_BIN" io "$plan" --на-веру --plan Crosscheck --max-steps 1000000000000 --timeout 900000 \\
-    -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
+  check() {
+    if [ -n "$plan" ]; then
+      guarded "$FLANG_BIN" io "$plan" --на-веру --plan Crosscheck --max-steps 1000000000000 --timeout 900000 \\
+        -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv"
+    else
+      guarded "$FLANG_BIN" io "$own" --на-веру --plan Projections --max-steps 1000000000000 --timeout 900000 \\
+        -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$3" crosscheck
+    fi
+  }
+  if check > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
     echo ok
     sed 1d "$d/table.tsv"
   else
@@ -812,7 +835,7 @@
   принимает call: «Call», path: строка
   возвращает «Поручение»
   (вариант «Запустить процесс» с программа равным "sh"
-      и аргументы равным ["-c", («Crosscheck script»), («Root»), path, (call.«claims»)])
+      и аргументы равным ["-c", («Crosscheck script»), («Root»), path, (call.«claims»), (call.«jobs»)])
 
 тотальная функция «Seconds between»
   принимает started: строка, ended: строка
@@ -846,7 +869,8 @@
       то (отфильтровать (отобразить rest как line → «Crosscheck row» от line) где row → не (пусто row))
       иначе (пустой список))
       и «skipped» равным (article.«skipped») и «seconds» равным («Seconds between» от started и ended)
-      и «tables» равным (article.«tables»))
+      и «tables» равным (article.«tables») и «introduced» равным («Introduced of rows» от rest)
+      и «projections» равным (article.«projections»))
 
 тотальная функция «Next judgment»
   принимает task: «Run», article: «Article», waiting: список «Job»
@@ -867,12 +891,14 @@
   пример «A plain text is read where it lies»
     дано call равно (запись «Call» с «source» равным "a.txt" и «claims» равным "a.claims"
         и «out» равным "a.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
-        и «jobs» равным "" и «pending» равным "" и «fault» равным "")
+        и «jobs» равным "" и «pending» равным "" и «fault» равным ""
+        и «projections» равным нет)
     ожидается "a.txt"
   пример «The text taken out of a PDF lies next to the report»
     дано call равно (запись «Call» с «source» равным "a.PDF" и «claims» равным "a.claims"
         и «out» равным "b/a.argue.md" и «json» равным нет и «command» равным "" и «part» равным ""
-        и «jobs» равным "" и «pending» равным "" и «fault» равным "")
+        и «jobs» равным "" и «pending» равным "" и «fault» равным ""
+        и «projections» равным нет)
     ожидается "b/a.argue.txt"
   пусть kind равно («In small letters» от (свёртка (разделить (call.«source») по ".") начиная с "" как found и piece →
       piece))
@@ -904,7 +930,8 @@
       и «verdicts» равным (judged.«verdicts») и «clashes» равным (judged.«clashes») и «outcomes» равным outcomes)
       и «dropped» равным (article.«dropped») и «grammar» равным (article.«grammar») и «rows» равным (article.«rows»)
       и «skipped» равным (article.«skipped») и «seconds» равным (article.«seconds»)
-      и «tables» равным (article.«tables»))
+      и «tables» равным (article.«tables») и «introduced» равным (article.«introduced»)
+      и «projections» равным (article.«projections»))
 
 тотальная функция «After kernel»
   принимает task: «Run», article: «Article», waiting: список «Job», reply: «Отклик»
@@ -927,15 +954,74 @@
     случай любое
       то «With crosscheck» от article и "\nfailed\nпрограмма сверки не запустилась" и ""
 
+тотальная функция «Projections script»
+  возвращает строка
+  """
+  cd "$0" || exit 2
+  root=$PWD
+  plan="${FLANG_ARGUE_PROJECTIONS:-flang/experimental/argue-projections.fscript}"
+  [ -f "$plan" ] || { echo failed; echo "нет программы проекций: $plan"; exit 0; }
+  case "$1" in /*) claims=$1 ;; *) claims="$root/$1" ;; esac
+  d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" argue.XXXXXX)
+  export FLANG_BIN="${FLANG_BIN:-$root/bootstrap/flang}"
+  limit="${FLANG_ARGUE_PROJECTIONS_SECONDS:-3600}"
+  guarded() {
+    if command -v timeout > /dev/null 2>&1; then timeout "$limit" "$@"; else "$@"; fi
+  }
+  if guarded "$FLANG_BIN" io "$plan" --на-веру --plan Projections --max-steps 1000000000000 --timeout 3600000 \\
+    -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$2" > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
+    echo ok
+    sed 1d "$d/table.tsv"
+  else
+    echo failed
+    tr '\\n' ' ' < "$d/said" | head -c 600
+  fi
+  rm -rf "$d"
+  """
+
+тотальная функция «Projections order»
+  принимает call: «Call»
+  возвращает «Поручение»
+  (вариант «Запустить процесс» с программа равным "sh"
+      и аргументы равным ["-c", («Projections script»), («Root»), (call.«claims»), (call.«jobs»)])
+
+тотальная функция «With projections»
+  принимает article: «Article», output: строка
+  возвращает «Article»
+  (запись «Article» с «path» равным (article.«path») и «text» равным (article.«text»)
+      и «judged» равным (article.«judged») и «dropped» равным (article.«dropped»)
+      и «grammar» равным (article.«grammar») и «rows» равным (article.«rows»)
+      и «skipped» равным (article.«skipped») и «seconds» равным (article.«seconds»)
+      и «tables» равным (article.«tables») и «introduced» равным (article.«introduced»)
+      и «projections» равным («Projection rows» от output))
+
+тотальная функция «Report order»
+  принимает task: «Run», article: «Article»
+  возвращает «Продолжение»
+  пусть call равно (task.«call»)
+  (вариант «Сделать» с поручение равным (вариант «Записать файл»
+      с путь равным («Path from root» от (call.«out»))
+      и содержимое равным (если call.«json» то («Json report of» от article) иначе («Article report of» от article)))
+      и потом равным (вариант «Written» с words равным («Words of the end» от task и article)))
+
 тотальная функция «After crosscheck»
   принимает task: «Run», article: «Article», reply: «Отклик»
   возвращает «Продолжение»
   пусть call равно (task.«call»)
   пусть checked равно («Checked article» от task и article и reply)
-  (вариант «Сделать» с поручение равным (вариант «Записать файл»
-      с путь равным («Path from root» от (call.«out»))
-      и содержимое равным (если call.«json» то («Json report of» от checked) иначе («Article report of» от checked)))
-      и потом равным (вариант «Written» с words равным («Words of the end» от task и checked)))
+  если call.«projections»
+    то (вариант «Сделать» с поручение равным («Projections order» от call)
+        и потом равным (вариант «Projecting» с task равным task и article равным checked))
+    иначе («Report order» от task и checked)
+
+тотальная функция «After projections»
+  принимает task: «Run», article: «Article», reply: «Отклик»
+  возвращает «Продолжение»
+  разбор reply
+    случай вариант «Процесс завершён» с код как code и вывод как out и ошибки как cried
+      то «Report order» от task и («With projections» от article и out)
+    случай любое
+      то «Report order» от task и («With projections» от article и "failed\nпрограмма проекций не запустилась")
 
 тотальная функция «After writing»
   принимает words: строка, reply: «Отклик»
@@ -975,6 +1061,8 @@
       то «After kernel» от task и article и waiting и reply
     случай вариант «Crosschecking» с task как task и article как article
       то «After crosscheck» от task и article и reply
+    случай вариант «Projecting» с task как task и article как article
+      то «After projections» от task и article и reply
     случай вариант «Written» с words как words
       то «After writing» от words и reply
     случай вариант «Said» с words как words

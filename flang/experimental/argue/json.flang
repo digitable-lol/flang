@@ -109,6 +109,51 @@
       ["defines", («Json flag» от ((«Item or» от row и 4 и "") равен "да"))],
       ["meaning_changed", («Json flag» от (shifted содержит («Item or» от row и 1 и "")))]]))]])
 
+тотальная функция «Number or zero»
+  принимает words: список строки, place: число
+  возвращает строка
+  пример «A count that was not written is zero»
+    дано words равно ["2"]
+    дано place равно 3
+    ожидается "0"
+  пусть word равно («Item or» от words и place и "0")
+  если пусто word то "0" иначе word
+
+тотальная функция «Projection json»
+  принимает row: список строки
+  возвращает строка
+  пример «A step in projections: the answer, the counts of combinations and what decides»
+    дано row равно ["14", "3", "1,2", "some", "", "2", "1,1,0,0", "а ;; б"]
+    ожидается (соединить ["{\"markup_line\": 14, \"conclusion\": \"3\", \"premises\": [\"1\", \"2\"], ",
+        "\"answer\": \"some\", \"answer_words\": \"следует при некоторых прочтениях\", \"reason\": \"\", ",
+        "\"combinations\": 2, \"follows\": 1, \"fails\": 1, \"premises_clash\": 0, \"undecided\": 0, ",
+        "\"too_large\": 0, ",
+        "\"details\": [\"а\", \"б\"]}"] по "")
+  пусть tally равно (разделить («Item or» от row и 7 и "") по ",")
+  («Json object» от [["markup_line", («Number or zero» от row и 1)],
+      ["conclusion", («Json string» от («Item or» от row и 2 и ""))],
+      ["premises", («Json strings» от (отфильтровать (разделить («Item or» от row и 3 и "") по ",")
+      где label → не (пусто label)))],
+      ["answer", («Json string» от («Item or» от row и 4 и ""))],
+      ["answer_words", («Json string» от («Projection answer» от («Item or» от row и 4 и "")))],
+      ["reason", («Json string» от («Item or» от row и 5 и ""))],
+      ["combinations", («Number or zero» от row и 6)], ["follows", («Number or zero» от tally и 1)],
+      ["fails", («Number or zero» от tally и 2)], ["premises_clash", («Number or zero» от tally и 3)],
+      ["undecided", («Number or zero» от tally и 4)], ["too_large", («Number or zero» от tally и 5)],
+      ["details", («Json strings» от (отфильтровать (разделить («Item or» от row и 8 и "") по " ;; ")
+      где words → не (пусто words)))]])
+
+тотальная функция «Projection json rows»
+  принимает article: «Article»
+  возвращает список (список строки)
+  пусть rows равно (article.«projections»)
+  пусть failed равно (отфильтровать rows где row → («Item or» от row и 1 и "") равен "failed")
+  если пусто rows
+    то пустой список
+    иначе [["projections", («Json object» от [
+        ["fault", («Json string» от (соединить (отобразить failed как row → («Item or» от row и 2 и "")) по " "))],
+        ["steps", («Json list» от (отобразить («Projection steps» от rows) как row → «Projection json» от row))]])]]
+
 тотальная функция «Json report of»
   принимает article: «Article»
   возвращает строка
@@ -122,7 +167,7 @@
   пусть trimmed равно («Trimmed of» от text)
   пусть sentences равно (trimmed.«main»)
   пусть implied равно (отобразить («Implied arcs» от arcs) как arc → «Step label» от («Step of arc» от arc))
-  (соединить [(«Json object» от [["format", "\"flang-argue-report\""], ["version", "1"],
+  (соединить [(«Json object» от («Соединить списки» от [["format", "\"flang-argue-report\""], ["version", "1"],
       ["text", («Json string» от (article.«path»))],
       ["summary", («Summary json» от article и arcs и («Main assumptions» от assumptions и («Main root» от arcs))
       и trimmed)],
@@ -144,6 +189,7 @@
       ["conclusions_that_fall", («Json strings» от (assumption.«falls»))]]))],
       ["glossary", («Glossary json» от markup)],
       ["readers", («Json object» от [["grammar_crosscheck", («Json string» от (article.«grammar»))],
+      ["introduced_words", («Json strings» от (article.«introduced»))],
       ["theses", («Json list» от (отобразить (article.«rows») как row → «Json object» от
       [["label", («Json string» от («Item or» от row и 1 и ""))],
       ["answer", («Json string» от («Item or» от row и 2 и ""))],
@@ -161,4 +207,5 @@
       [["kind", («Json string» от («Item or» от row и 1 и ""))],
       ["sentence", («Json string» от («Item or» от row и 2 и ""))]]))],
       ["uncovered_markers", («Json strings» от («Uncovered markers» от markup и sentences))],
-      ["boundary", («Json string» от («Article boundary»))]]), "\n"] по "")
+      ["boundary", («Json string» от («Article boundary»))]] и («Projection json rows» от article))),
+      "\n"] по "")

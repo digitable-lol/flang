@@ -1,0 +1,676 @@
+модуль «Argue projections»
+  использует «Lists» только «Соединить списки»
+  использует «Argue logic» из "logic.flang"
+  использует «Argue claims» из "claims.flang"
+  использует «Argue judge» из "judge.flang"
+  использует «Argue crosscheck» из "crosscheck.flang"
+  использует «Russian meaning» из "../../ct/russian/meaning.flang"
+
+примечание "Шаг в проекциях. Цитату каждого суждения шага читает грамматика и отдаёт все свои логические
+формы. Шаг судится при каждом сочетании форм: по одной форме на цитату. Ответов четыре: следует при
+любом прочтении, следует при некоторых, не следует ни при каком, не проверено — с причиной. Сочетаний
+на шаг судится не больше ста. Понятия разных цитат совпадают, когда совпадают их леммы; иначе ничего
+не угадывается: проверяется лишь, следует ли шаг, если два названных понятия — одно."
+
+объект «Read quote»
+  «label»: строка
+  «forms»: список строки
+  «fault»: строка
+  «introduced»: список строки
+
+объект «Tried»
+  «picks»: список число
+  «status»: строка
+  «jobs»: список «Job»
+
+объект «Bridge»
+  «picks»: список число
+  «left»: строка
+  «right»: строка
+  «jobs»: список «Job»
+
+объект «Projection»
+  «step»: «Inference»
+  «quotes»: список «Read quote»
+  «count»: число
+  «tried»: список «Tried»
+  «bridges»: список «Bridge»
+  «fault»: строка
+
+объект «Answer»
+  «code»: строка
+  «reason»: строка
+  «tally»: список число
+  «details»: список строки
+
+тотальная функция «Combination limit»
+  возвращает число
+  пример «A step is judged in at most a hundred combinations of readings»
+    ожидается 100
+  100
+
+тотальная функция «Bridge limit»
+  возвращает число
+  пример «At most six pairs of notions are tried as one notion»
+    ожидается 6
+  6
+
+тотальная функция «Weight limit»
+  возвращает число
+  пример «A combination of more than twenty elementary statements is not judged»
+    ожидается 20
+  20
+
+тотальная функция «Weight of theses»
+  принимает theses: список «Thesis»
+  возвращает число
+  пример «Every general premise is said of every named thing»
+    дано theses равно [(запись «Thesis» с «number» равным "3" и «line» равным 1 и «formula» равным "зверь(Моби)"
+        и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список),
+        (запись «Thesis» с «number» равным "1" и «line» равным 2
+        и «formula» равным "все x: если кит(x), то зверь(x)" и «quote» равным "" и «quote line» равным 0
+        и «terms» равным пустой список)]
+    ожидается 2
+  пусть goals равно («First theses of» от theses)
+  пусть given равно («Later theses of» от theses)
+  пусть universe равно («Universe of» от given и goals)
+  пусть said равно (свёртка goals начиная с («Instances of» от given и universe) как made и goal →
+      добавить («Conclusion instance» от («Form of» от (goal.«formula»)) и universe) к made)
+  (длина («Each once» от (свёртка said начиная с (пустой список) как atoms и formula →
+      «Соединить списки» от atoms и («Atoms of» от formula))))
+
+тотальная функция «Fault of forms»
+  принимает read: «Формы»
+  возвращает строка
+  пример «A quote the grammar did not parse»
+    дано read равно (запись «Формы» с уточнения равным пустой список и спутники равным пустой список
+        и формы равным пустой список и причины равным ["нет сказуемого"] и разборов равным 0 и различных равным 0
+        и вывод равным нет)
+    ожидается "цитата не разобрана: нет сказуемого"
+  пример «A parsed quote without a form»
+    дано read равно (запись «Формы» с уточнения равным пустой список и спутники равным пустой список
+        и формы равным пустой список и причины равным ["число: «три»"] и разборов равным 2 и различных равным 0
+        и вывод равным нет)
+    ожидается "форма не построена: число: «три»"
+  пример «A quote with forms has no fault»
+    дано read равно (запись «Формы» с уточнения равным пустой список и спутники равным пустой список
+        и формы равным ["дождь"] и причины равным пустой список и разборов равным 1 и различных равным 1
+        и вывод равным нет)
+    ожидается ""
+  пусть why равно (соединить read.причины по "; ")
+  пусть unparsed равно (соединить ["цитата не разобрана: ", why] по "")
+  пусть formless равно (соединить ["форма не построена: ", why] по "")
+  если пусто read.формы
+    то (если read.разборов равен 0 то unparsed иначе formless)
+    иначе (если read.различных больше (длина read.формы)
+        то (соединить ["слишком много прочтений цитаты: ", (к строке read.различных)] по "") иначе "")
+
+тотальная функция «Read quote of»
+  принимает entry: «Thesis», before: строка, rows: список строки
+  возвращает «Read quote»
+  пусть every равно («Соединить списки» от rows и («Соединить списки» от («Пробные слова») и («Пробный словарь»)))
+  пусть quote равно («Bare quote» от (entry.«quote»))
+  пусть read равно («Формы в тексте» от quote и («Bare quote» от before) и rows и («Combination limit»)).формы
+  пусть fault равно («Fault of forms» от read)
+  (запись «Read quote» с «label» равным (entry.«number»)
+      и «forms» равным (если пусто fault то read.формы иначе (пустой список))
+      и «fault» равным fault и «introduced» равным («Введённые слова» от quote и every))
+
+тотальная функция «Missing quote»
+  принимает label: строка
+  возвращает «Read quote»
+  (запись «Read quote» с «label» равным label и «forms» равным пустой список
+      и «fault» равным "суждения нет в разметке" и «introduced» равным пустой список)
+
+тотальная функция «Quote before label»
+  принимает entries: список «Thesis», label: строка
+  возвращает строка
+  пример «The quote of the judgment that stands before the named one»
+    дано entries равно [(запись «Thesis» с «number» равным "1" и «line» равным 1 и «formula» равным "а"
+        и «quote» равным "Первая" и «quote line» равным 2 и «terms» равным пустой список),
+        (запись «Thesis» с «number» равным "2" и «line» равным 3 и «formula» равным "б"
+        и «quote» равным "Вторая" и «quote line» равным 4 и «terms» равным пустой список)]
+    дано label равно "2"
+    ожидается "Первая"
+  («Item or» от (свёртка entries начиная с ["", "", ""] как held и entry →
+      если (entry.«number») равен label
+      то [(entry.«quote»), («Item or» от held и 1 и ""), "да"]
+      иначе (если («Item or» от held и 3 и "") равен "да" то held
+          иначе [(entry.«quote»), («Item or» от held и 2 и ""), ""])) и 2 и "")
+
+тотальная функция «Read label»
+  принимает markup: «Markup», label: строка, rows: список строки
+  возвращает «Read quote»
+  разбор («Theses by» от (markup.«entries») и label)
+    случай пусто
+      то «Missing quote» от label
+    случай голова и хвост
+      то «Read quote of» от голова и («Quote before label» от (markup.«entries») и label) и rows
+
+тотальная функция «Count of combinations»
+  принимает quotes: список «Read quote»
+  возвращает число
+  пример «The numbers of forms are multiplied»
+    дано quotes равно [(запись «Read quote» с «label» равным "1" и «forms» равным ["а", "б"] и «fault» равным ""
+        и «introduced» равным пустой список),
+        (запись «Read quote» с «label» равным "2" и «forms» равным ["в", "г", "д"] и «fault» равным ""
+        и «introduced» равным пустой список)]
+    ожидается 6
+  свёртка quotes начиная с 1 как count и quote → count умножить на (длина (quote.«forms»))
+
+тотальная функция «Picks of»
+  принимает counts: список число
+  возвращает список (список число)
+  пример «Every way to take one reading of each quote»
+    дано counts равно [2, 1]
+    ожидается [[1, 1], [2, 1]]
+  пример «No quotes give the one empty choice»
+    дано counts равно пустой список
+    ожидается [пустой список]
+  (свёртка counts начиная с [(пустой список)] как made и count →
+      свёртка made начиная с (пустой список) как grown и picks →
+      «Соединить списки» от grown и (отобразить («Числа от до» от 1 и count) как place → добавить place к picks))
+
+тотальная функция «Picked thesis»
+  принимает quote: «Read quote», place: число, line: число
+  возвращает «Thesis»
+  (запись «Thesis» с «number» равным (quote.«label») и «line» равным line
+      и «formula» равным («Item or» от (quote.«forms») и place и "истина") и «quote» равным ""
+      и «quote line» равным 0 и «terms» равным пустой список)
+
+тотальная функция «Picked theses»
+  принимает quotes: список «Read quote», picks: список число
+  возвращает список «Thesis»
+  пример «Each quote gives the form that was picked for it»
+    дано quotes равно [(запись «Read quote» с «label» равным "3" и «forms» равным ["а", "б"] и «fault» равным ""
+        и «introduced» равным пустой список)]
+    дано picks равно [2]
+    ожидается [(запись «Thesis» с «number» равным "3" и «line» равным 1 и «formula» равным "б" и «quote» равным ""
+        и «quote line» равным 0 и «terms» равным пустой список)]
+  (свёртка quotes начиная с (пустой список) как made и quote → добавить («Picked thesis» от quote
+      и («Item or» от picks и ((длина made) плюс 1) и 1) и ((длина made) плюс 1)) к made)
+
+тотальная функция «Pick words»
+  принимает picks: список число
+  возвращает строка
+  пример «The picks are written through dots»
+    дано picks равно [2, 1]
+    ожидается "2.1"
+  соединить (отобразить picks как place → к строке place) по "."
+
+тотальная функция «Verdict of theses»
+  принимает step: «Inference», theses: список «Thesis»
+  возвращает «Step verdict»
+  разбор theses
+    случай пусто
+      то «Plain verdict» от step и "none" и нет и пустой список
+    случай голова и хвост
+      то (если пусто хвост то («Plain verdict» от step и "none" и нет и пустой список)
+          иначе («Weighed step» от step и хвост и голова и пустой список))
+
+тотальная функция «Judged theses»
+  принимает step: «Inference», theses: список «Thesis», id: строка
+  возвращает «Tried»
+  пусть heavy равно ((«Weight of theses» от theses) больше («Weight limit»))
+  пусть verdict равно (если heavy то («Plain verdict» от step и "heavy" и нет и пустой список)
+      иначе («Verdict of theses» от step и theses))
+  (запись «Tried» с «picks» равным пустой список и «status» равным (verdict.«status»)
+      и «jobs» равным (отобразить (отфильтровать (verdict.«jobs») где job → (job.«role») равен (verdict.«status»))
+      как job → запись «Job» с «id» равным id и «role» равным (job.«role») и «program» равным (job.«program»)))
+
+тотальная функция «Tried of»
+  принимает step: «Inference», quotes: список «Read quote», picks: список число
+  возвращает «Tried»
+  пусть id равно (соединить [(«Step id» от step), " прочтение ", («Pick words» от picks)] по "")
+  пусть judged равно («Judged theses» от step и («Picked theses» от quotes и picks) и id)
+  (запись «Tried» с «picks» равным picks и «status» равным (judged.«status») и «jobs» равным (judged.«jobs»))
+
+тотальная функция «Names of thesis»
+  принимает entry: «Thesis»
+  возвращает список строки
+  пример «A notion is named with the number of its places»
+    дано entry равно (запись «Thesis» с «number» равным "1" и «line» равным 1
+        и «formula» равным "все x: если кит(x), то зверь(x)" и «quote» равным "" и «quote line» равным 0
+        и «terms» равным пустой список)
+    ожидается ["кит/1", "зверь/1"]
+  «Signatures of» от [entry]
+
+тотальная функция «Name pairs»
+  принимает theses: список «Thesis»
+  возвращает список (список строки)
+  пример «A notion of the conclusion that no premise names is paired with a notion only the premises name»
+    дано theses равно [(запись «Thesis» с «number» равным "3" и «line» равным 1 и «formula» равным "смертный(сократ)"
+        и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список),
+        (запись «Thesis» с «number» равным "1" и «line» равным 2 и «formula» равным "смертен(сократ)"
+        и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список)]
+    ожидается [["смертный", "смертен"]]
+  пример «Notions with different numbers of places are not paired»
+    дано theses равно [(запись «Thesis» с «number» равным "3" и «line» равным 1 и «formula» равным "дождь"
+        и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список),
+        (запись «Thesis» с «number» равным "1" и «line» равным 2 и «formula» равным "мокрый(улица)"
+        и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список)]
+    ожидается пустой список
+  пусть goal равно («Signatures of» от («First theses of» от theses))
+  пусть given равно («Signatures of» от («Later theses of» от theses))
+  пусть lone равно (отфильтровать goal где name → не (given содержит name))
+  пусть spare равно (отфильтровать given где name → не (goal содержит name))
+  (свёртка lone начиная с (пустой список) как pairs и own → свёртка spare начиная с pairs как grown и other →
+      если («Places of» от own) равен («Places of» от other)
+      то (добавить [(«Bare name» от own), («Bare name» от other)] к grown)
+      иначе grown)
+
+тотальная функция «First theses of»
+  принимает theses: список «Thesis»
+  возвращает список «Thesis»
+  разбор theses
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то [голова]
+
+тотальная функция «Later theses of»
+  принимает theses: список «Thesis»
+  возвращает список «Thesis»
+  разбор theses
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то хвост
+
+тотальная функция «Places of»
+  принимает signature: строка
+  возвращает строка
+  пример «The number of places stands behind the bar»
+    дано signature равно "любит/2"
+    ожидается "2"
+  свёртка (разделить signature по "/") начиная с "" как found и piece → piece
+
+тотальная функция «Bare name»
+  принимает signature: строка
+  возвращает строка
+  пример «The name stands before the bar»
+    дано signature равно "любит/2"
+    ожидается "любит"
+  соединить («Without the last» от (разделить signature по "/")) по "/"
+
+тотальная функция «Renamed thesis»
+  принимает entry: «Thesis», own: строка, other: строка
+  возвращает «Thesis»
+  пример «One notion is written in place of the other and the things stay»
+    дано entry равно (запись «Thesis» с «number» равным "3" и «line» равным 1 и «formula» равным "смертный(сократ)"
+        и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список)
+    дано own равно "смертный"
+    дано other равно "смертен"
+    ожидается (запись «Thesis» с «number» равным "3" и «line» равным 1 и «formula» равным "смертен(сократ)"
+        и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список)
+  пусть form равно («Form of» от (entry.«formula»))
+  пусть places равно («Count of places» от (form.«body») и own)
+  пусть renamed равно (запись «Quantified» с «quantifier» равным (form.«quantifier»)
+      и «variables» равным (form.«variables»)
+      и «body» равным («Unfolded» от (form.«body») и [(запись «Definition» с «name» равным own
+      и «body» равным (вариант «Atom» с name равным other и terms равным («First of» от («Placeholders») и places))
+      и «how» равным "")]) и «fault» равным (form.«fault»))
+  (запись «Thesis» с «number» равным (entry.«number») и «line» равным (entry.«line»)
+      и «formula» равным («Form text» от renamed) и «quote» равным "" и «quote line» равным 0
+      и «terms» равным пустой список)
+
+тотальная функция «Count of places»
+  принимает formula: «Formula», name: строка
+  возвращает число
+  пример «The places of the first mention of the notion»
+    дано formula равно (вариант «Atom» с name равным "любит" и terms равным ["а", "б"])
+    дано name равно "любит"
+    ожидается 2
+  (свёртка («Mentions of» от formula) начиная с 0 как found и mention →
+      если («Item or» от mention и 1 и "") равен name то ((длина mention) минус 1) иначе found)
+
+тотальная функция «Bridge of»
+  принимает step: «Inference», theses: список «Thesis», picks: список число, pair: список строки
+  возвращает список «Bridge»
+  пусть own равно («Item or» от pair и 1 и "")
+  пусть other равно («Item or» от pair и 2 и "")
+  пусть id равно (соединить [(«Step id» от step), " прочтение ", («Pick words» от picks), " при ", own, " = ",
+      other] по "")
+  пусть renamed равно («Соединить списки» от (отобразить («First theses of» от theses) как entry →
+      «Renamed thesis» от entry и own и other) и («Later theses of» от theses))
+  пусть judged равно («Judged theses» от step и renamed и id)
+  если ((judged.«status») равен "follows") и притом (не (пусто (judged.«jobs»)))
+    то [(запись «Bridge» с «picks» равным picks и «left» равным own и «right» равным other
+        и «jobs» равным (judged.«jobs»))]
+    иначе пустой список
+
+тотальная функция «Bridges of tried»
+  принимает step: «Inference», quotes: список «Read quote», tried: «Tried»
+  возвращает список «Bridge»
+  пусть theses равно («Picked theses» от quotes и (tried.«picks»))
+  пусть pairs равно («First pairs» от («Name pairs» от theses) и («Bridge limit»))
+  если (tried.«status») равен "fails"
+    то (свёртка pairs начиная с (пустой список) как found и pair →
+        «Соединить списки» от found и («Bridge of» от step и theses и (tried.«picks») и pair))
+    иначе пустой список
+
+тотальная функция «First pairs»
+  принимает pairs: список (список строки), count: число
+  возвращает список (список строки)
+  пример «The first two of three»
+    дано pairs равно [["а", "б"], ["в", "г"], ["д", "е"]]
+    дано count равно 2
+    ожидается [["а", "б"], ["в", "г"]]
+  (свёртка pairs начиная с (пустой список) как kept и pair → если (длина kept) меньше count
+      то (добавить pair к kept)
+      иначе kept)
+
+тотальная функция «First tried»
+  принимает tried: список «Tried», count: число
+  возвращает список «Tried»
+  (свёртка tried начиная с (пустой список) как kept и one → если (длина kept) меньше count
+      то (добавить one к kept)
+      иначе kept)
+
+тотальная функция «Labels of step»
+  принимает step: «Inference»
+  возвращает список строки
+  пример «The conclusion first, then the premises»
+    дано step равно (запись «Inference» с «line» равным 7 и «conclusion» равным "3" и «premises» равным ["1", "2"]
+        и «kind» равным "дедукция")
+    ожидается ["3", "1", "2"]
+  приписать (step.«conclusion») к (step.«premises»)
+
+тотальная функция «Fault of quotes»
+  принимает quotes: список «Read quote», count: число
+  возвращает строка
+  пример «Readings over the limit are named with their number»
+    дано quotes равно [(запись «Read quote» с «label» равным "1" и «forms» равным ["а"] и «fault» равным ""
+        и «introduced» равным пустой список)]
+    дано count равно 144
+    ожидается "слишком много прочтений: 144 сочетания форм, судится не больше 100"
+  пример «A quote that was not read stops the step»
+    дано quotes равно [(запись «Read quote» с «label» равным "1" и «forms» равным пустой список
+        и «fault» равным "цитата не разобрана: нет сказуемого" и «introduced» равным пустой список)]
+    дано count равно 0
+    ожидается "[1] цитата не разобрана: нет сказуемого"
+  пусть faulty равно (отфильтровать quotes где quote → не (пусто (quote.«fault»)))
+  пусть over равно (соединить ["слишком много прочтений: ", (к строке count), " сочетания форм, судится не больше ",
+      (к строке («Combination limit»))] по "")
+  если пусто faulty
+    то (если count больше («Combination limit») то over иначе "")
+    иначе (соединить (отобразить faulty как quote → соединить ["[", (quote.«label»), "] ", (quote.«fault»)] по "")
+        по "; ")
+
+тотальная функция «Quote by label»
+  принимает reads: список «Read quote», label: строка
+  возвращает «Read quote»
+  пример «A label nobody read is a missing judgment»
+    дано reads равно пустой список
+    дано label равно "7"
+    ожидается (запись «Read quote» с «label» равным "7" и «forms» равным пустой список
+        и «fault» равным "суждения нет в разметке" и «introduced» равным пустой список)
+  (свёртка reads начиная с («Missing quote» от label) как found и quote →
+      если (quote.«label») равен label то quote иначе found)
+
+тотальная функция «Projection of»
+  принимает reads: список «Read quote», step: «Inference»
+  возвращает «Projection»
+  пусть quotes равно (отобразить («Labels of step» от step) как label → «Quote by label» от reads и label)
+  пусть count равно («Count of combinations» от quotes)
+  пусть none равно (если пусто (step.«premises») то "у шага нет посылок" иначе "")
+  пусть fault равно (если пусто none то («Fault of quotes» от quotes и count) иначе none)
+  пусть tried равно (если пусто fault
+      то (отобразить («Picks of» от (отобразить quotes как quote → длина (quote.«forms»))) как picks →
+      «Tried of» от step и quotes и picks)
+      иначе (пустой список))
+  пусть failed равно («First tried» от (отфильтровать tried где one → (one.«status») равен "fails") и 3)
+  пусть every равно (не (пусто (отфильтровать tried где one → (one.«status») равен "follows")))
+  (запись «Projection» с «step» равным step и «quotes» равным quotes и «count» равным count и «tried» равным tried
+      и «bridges» равным (если every то (пустой список)
+      иначе (свёртка failed начиная с (пустой список) как found и one →
+      «Соединить списки» от found и («Bridges of tried» от step и quotes и one)))
+      и «fault» равным fault)
+
+тотальная функция «Judged steps»
+  принимает markup: «Markup»
+  возвращает список «Inference»
+  отфильтровать (markup.«steps») где step → не ((«Silent kinds») содержит (step.«kind»))
+
+тотальная функция «Projections of»
+  принимает markup: «Markup», rows: список строки
+  возвращает список «Projection»
+  пусть steps равно («Judged steps» от markup)
+  пусть labels равно («Each once» от (свёртка steps начиная с (пустой список) как found и step →
+      «Соединить списки» от found и («Labels of step» от step)))
+  пусть reads равно (отобразить labels как label → «Read label» от markup и label и rows)
+  отобразить steps как step → «Projection of» от reads и step
+
+тотальная функция «Jobs of tried»
+  принимает tried: список «Tried»
+  возвращает список «Job»
+  свёртка tried начиная с (пустой список) как jobs и one → «Соединить списки» от jobs и (one.«jobs»)
+
+тотальная функция «Jobs of bridges»
+  принимает bridges: список «Bridge»
+  возвращает список «Job»
+  свёртка bridges начиная с (пустой список) как jobs и bridge → «Соединить списки» от jobs и (bridge.«jobs»)
+
+тотальная функция «Projection jobs»
+  принимает projections: список «Projection»
+  возвращает список «Job»
+  (свёртка projections начиная с (пустой список) как jobs и projection → «Соединить списки» от jobs
+      и («Соединить списки» от («Jobs of tried» от (projection.«tried»))
+      и («Jobs of bridges» от (projection.«bridges»))))
+
+тотальная функция «Programs once»
+  принимает jobs: список «Job»
+  возвращает список строки
+  пример «The same program is given to the kernel once»
+    дано jobs равно [(запись «Job» с «id» равным "а" и «role» равным "follows" и «program» равным "п"),
+        (запись «Job» с «id» равным "б" и «role» равным "follows" и «program» равным "п")]
+    ожидается ["п"]
+  «Each once» от (отобразить jobs как job → job.«program»)
+
+тотальная функция «Settled status»
+  принимает tried: «Tried», proved: список строки
+  возвращает строка
+  пример «An answer the kernel did not confirm is not decided»
+    дано tried равно (запись «Tried» с «picks» равным [1] и «status» равным "follows"
+        и «jobs» равным [(запись «Job» с «id» равным "а" и «role» равным "follows" и «program» равным "п")])
+    дано proved равно пустой список
+    ожидается "undecided"
+  пример «A confirmed answer stays»
+    дано tried равно (запись «Tried» с «picks» равным [1] и «status» равным "fails"
+        и «jobs» равным [(запись «Job» с «id» равным "а" и «role» равным "fails" и «program» равным "п")])
+    дано proved равно ["п"]
+    ожидается "fails"
+  пусть confirmed равно (не (пусто (отфильтровать (tried.«jobs») где job → proved содержит (job.«program»))))
+  если (["follows", "fails", "clash"] содержит (tried.«status»)) и притом confirmed
+    то (tried.«status»)
+    иначе (если (tried.«status») равен "heavy" то "heavy" иначе "undecided")
+
+тотальная функция «Tally of»
+  принимает statuses: список строки
+  возвращает список число
+  пример «Follows, fails, premises clash, undecided, too large to judge»
+    дано statuses равно ["follows", "fails", "follows", "undecided"]
+    ожидается [2, 1, 0, 1, 0]
+  (отобразить ["follows", "fails", "clash", "undecided", "heavy"] как code →
+      длина (отфильтровать statuses где status → status равен code))
+
+тотальная функция «Code of tally»
+  принимает tally: список число
+  возвращает строка
+  пример «Every reading follows»
+    дано tally равно [4, 0, 0, 0, 0]
+    ожидается "any"
+  пример «Some readings follow and some do not»
+    дано tally равно [1, 3, 0, 2, 1]
+    ожидается "some"
+  пример «No reading follows»
+    дано tally равно [0, 4, 0, 0]
+    ожидается "none"
+  пример «A reading the kernel did not decide leaves the step unchecked»
+    дано tally равно [3, 0, 0, 0, 1]
+    ожидается "unchecked"
+  пример «Premises that clash in every reading leave the step unchecked»
+    дано tally равно [0, 0, 2, 0]
+    ожидается "unchecked"
+  пусть follows равно («Item or» от tally и 1 и 0)
+  пусть fails равно («Item or» от tally и 2 и 0)
+  пусть undecided равно ((«Item or» от tally и 4 и 0) плюс («Item or» от tally и 5 и 0))
+  пусть plain равно (если follows больше 0 то "any" иначе (если fails больше 0 то "none" иначе "unchecked"))
+  если (follows больше 0) и притом (fails больше 0)
+    то "some"
+    иначе (если undecided больше 0 то "unchecked" иначе plain)
+
+тотальная функция «Reason of tally»
+  принимает tally: список число
+  возвращает строка
+  пример «The kernel left readings undecided»
+    дано tally равно [3, 0, 0, 1, 0]
+    ожидается "из 4 сочетаний форм ядро не решило 1"
+  пример «Combinations too large to judge are named with the limit»
+    дано tally равно [0, 2, 0, 0, 6]
+    ожидается "из 8 сочетаний форм не судились 6: в сочетании больше 20 простых высказываний"
+  пример «Clashing readings are named beside a firm answer»
+    дано tally равно [3, 0, 1, 0, 0]
+    ожидается "при 1 из 4 сочетаний форм посылки противоречат друг другу; они не в счёт"
+  пример «A firm answer needs no reason»
+    дано tally равно [3, 0, 0, 0, 0]
+    ожидается ""
+  пусть all равно (свёртка tally начиная с 0 как sum и count → sum плюс count)
+  пусть clash равно («Item or» от tally и 3 и 0)
+  пусть undecided равно («Item or» от tally и 4 и 0)
+  пусть heavy равно («Item or» от tally и 5 и 0)
+  пусть code равно («Code of tally» от tally)
+  пусть of равно (соединить [" из ", (к строке all), " сочетаний форм"] по "")
+  пусть clashing равно (если clash равен all то "посылки противоречат друг другу при каждом прочтении"
+      иначе (соединить ["при ", (к строке clash), of, " посылки противоречат друг другу; они не в счёт"] по ""))
+  пусть left равно (отфильтровать [(если undecided больше 0 то (соединить ["ядро не решило ", (к строке undecided)]
+      по "") иначе ""), (если heavy больше 0 то (соединить ["не судились ", (к строке heavy), ": в сочетании больше ",
+      (к строке («Weight limit»)), " простых высказываний"] по "") иначе "")] где words → не (пусто words))
+  если (code равен "unchecked") и притом (не (пусто left))
+    то (соединить ["из ", (к строке all), " сочетаний форм ", (соединить left по "; ")] по "")
+    иначе (если clash больше 0 то clashing иначе "")
+
+тотальная функция «Share of quote»
+  принимает settled: список (список строки), place: число, form: число
+  возвращает список число
+  пример «How many of the decided combinations with this reading follow»
+    дано settled равно [["1.1", "follows"], ["1.2", "fails"], ["2.1", "follows"], ["2.2", "follows"]]
+    дано place равно 1
+    дано form равно 1
+    ожидается [1, 2]
+  пусть mine равно (отфильтровать settled где row → («Item or» от (разделить («Item or» от row и 1 и "") по ".")
+      и place и "") равен (к строке form))
+  пусть decided равно (отфильтровать mine где row → ["follows", "fails"] содержит («Item or» от row и 2 и ""))
+  [(длина (отфильтровать decided где row → («Item or» от row и 2 и "") равен "follows")), (длина decided)]
+
+тотальная функция «Share words»
+  принимает share: список число
+  возвращает строка
+  пример «Every combination with the reading follows»
+    дано share равно [2, 2]
+    ожидается "следует"
+  пример «None follows»
+    дано share равно [0, 2]
+    ожидается "не следует"
+  пример «It depends on the other quotes»
+    дано share равно [1, 2]
+    ожидается "следует при 1 из 2 сочетаний с прочтениями других цитат"
+  пусть follows равно («Item or» от share и 1 и 0)
+  пусть all равно («Item or» от share и 2 и 0)
+  если follows равен all
+    то "следует"
+    иначе (если follows равен 0 то "не следует"
+        иначе (соединить ["следует при ", (к строке follows), " из ", (к строке all),
+        " сочетаний с прочтениями других цитат"] по ""))
+
+тотальная функция «Deciding lines of quote»
+  принимает quote: «Read quote», settled: список (список строки), place: число
+  возвращает список строки
+  пусть shares равно (отобразить («Числа от до» от 1 и (длина (quote.«forms»))) как form →
+      «Share words» от («Share of quote» от settled и place и form))
+  пусть lines равно (свёртка (quote.«forms») начиная с (пустой список) как made и form →
+      добавить (соединить ["цитата [", (quote.«label»), "], прочтение ", (к строке ((длина made) плюс 1)), " `", form,
+      "`: ", («Item or» от shares и ((длина made) плюс 1) и "")] по "") к made)
+  если (длина («Each once» от shares)) больше 1 то lines иначе пустой список
+
+тотальная функция «Deciding lines»
+  принимает quotes: список «Read quote», settled: список (список строки)
+  возвращает список строки
+  пусть lines равно (свёртка quotes начиная с [(пустой список), (пустой список)] как held и quote →
+      [(добавить "" к («Item or» от held и 1 и пустой список)),
+      («Соединить списки» от («Item or» от held и 2 и пустой список) и («Deciding lines of quote» от quote и settled
+      и ((длина («Item or» от held и 1 и пустой список)) плюс 1)))])
+  пусть found равно («Item or» от lines и 2 и пустой список)
+  если пусто found
+    то ["ни одна цитата не решает в одиночку: ответ зависит от сочетания прочтений нескольких цитат"]
+    иначе found
+
+тотальная функция «Bridge lines»
+  принимает projection: «Projection», proved: список строки
+  возвращает список строки
+  (отобразить (отфильтровать (projection.«bridges») где bridge →
+      не (пусто (отфильтровать (bridge.«jobs») где job → proved содержит (job.«program»)))) как bridge →
+      соединить ["следует, если «", (bridge.«left»), "» и «", (bridge.«right»), "» — одно понятие (при прочтении ",
+      («Pick words» от (bridge.«picks»)), "; доказано ядром)"] по "")
+
+тотальная функция «Answer of»
+  принимает projection: «Projection», proved: список строки
+  возвращает «Answer»
+  пусть settled равно (отобразить (projection.«tried») как tried →
+      [(«Pick words» от (tried.«picks»)), («Settled status» от tried и proved)])
+  пусть tally равно («Tally of» от (отобразить settled как row → («Item or» от row и 2 и "")))
+  пусть code равно («Code of tally» от tally)
+  пусть details равно (если code равен "some" то («Deciding lines» от (projection.«quotes») и settled)
+      иначе (если code равен "none" то («Bridge lines» от projection и proved) иначе (пустой список)))
+  если пусто (projection.«fault»)
+    то (запись «Answer» с «code» равным code и «reason» равным («Reason of tally» от tally) и «tally» равным tally
+        и «details» равным details)
+    иначе (запись «Answer» с «code» равным "unchecked" и «reason» равным (projection.«fault»)
+        и «tally» равным [0, 0, 0, 0, 0] и «details» равным пустой список)
+
+тотальная функция «Answer words»
+  принимает code: строка
+  возвращает строка
+  пример «The four answers in words»
+    дано code равно "some"
+    ожидается "следует при некоторых прочтениях"
+  (свёртка [["any", "следует при любом прочтении"], ["some", "следует при некоторых прочтениях"],
+      ["none", "не следует ни при каком прочтении"]] начиная с "не проверено" как words и row →
+      если (элемент 1 в row) равен code то (элемент 2 в row) иначе words)
+
+тотальная функция «Introduced words»
+  принимает projections: список «Projection»
+  возвращает список строки
+  («Each once» от (свёртка projections начиная с (пустой список) как found и projection →
+      свёртка (projection.«quotes») начиная с found как grown и quote →
+      «Соединить списки» от grown и (quote.«introduced»)))
+
+тотальная функция «Table row»
+  принимает projection: «Projection», proved: список строки
+  возвращает строка
+  пусть answer равно («Answer of» от projection и proved)
+  пусть step равно (projection.«step»)
+  (соединить [(к строке (step.«line»)), (step.«conclusion»), (соединить (step.«premises») по ","),
+      (answer.«code»), (answer.«reason»), (к строке (projection.«count»)),
+      (соединить (отобразить (answer.«tally») как count → к строке count) по ","),
+      (соединить (answer.«details») по " ;; ")] по "\t")
+
+тотальная функция «Table of»
+  принимает projections: список «Projection», proved: список строки
+  возвращает строка
+  пусть «head» равно (соединить ["строка\tвывод\tпосылки\tответ\tпричина\tсочетаний\t",
+      "следует,не следует,противоречие,не решено,велико\tподробности"] по "")
+  пусть words равно («Introduced words» от projections)
+  (соединить («Соединить списки» от («Соединить списки» от [«head»]
+      и (отобразить projections как projection → «Table row» от projection и proved))
+      и [(соединить ["введено\t", (соединить words по " ")] по ""), ""]) по "\n")
+
+тотальная функция «Summary of»
+  принимает projections: список «Projection», proved: список строки
+  возвращает строка
+  пусть codes равно (отобразить projections как projection → («Answer of» от projection и proved).«code»)
+  пусть count равно (отобразить ["any", "some", "none", "unchecked"] как code →
+      к строке (длина (отфильтровать codes где own → own равен code)))
+  (соединить ["шагов ", (к строке (длина projections)), ": следует при любом прочтении ", («Item or» от count и 1 и ""),
+      ", при некоторых ", («Item or» от count и 2 и ""), ", ни при каком ", («Item or» от count и 3 и ""),
+      ", не проверено ", («Item or» от count и 4 и ""), "\n"] по "")

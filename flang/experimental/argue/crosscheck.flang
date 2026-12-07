@@ -576,3 +576,69 @@
   принимает checks: список «Crosscheck»
   возвращает список «Job»
   свёртка checks начиная с (пустой список) как jobs и check → «Соединить списки» от jobs и (check.«jobs»)
+
+тотальная функция «Introduced in markup»
+  принимает markup: «Markup», rows: список строки
+  возвращает список строки
+  пример «A markup without judgments introduces no words»
+    дано markup равно («Empty markup»)
+    дано rows равно пустой список
+    ожидается пустой список
+  пусть every равно («Соединить списки» от rows и («Соединить списки» от («Пробные слова») и («Пробный словарь»)))
+  («Each once» от (свёртка (markup.«entries») начиная с (пустой список) как found и entry →
+    «Соединить списки» от found и («Введённые слова» от («Bare quote» от (entry.«quote»)) и every)))
+
+тотальная функция «Count of status»
+  принимает checks: список «Crosscheck», status: строка
+  возвращает число
+  длина (отфильтровать checks где check → (check.«status») равен status)
+
+тотальная функция «Check summary»
+  принимает checks: список «Crosscheck»
+  возвращает строка
+  (соединить ["суждений ", (к строке (длина checks)),
+    ": подтверждено ", (к строке («Count of status» от checks и "confirmed")),
+    ", с предположительной отсылкой ", (к строке («Count of status» от checks и "presumed")),
+    ", из черновика ", (к строке («Count of status» от checks и "drafted")),
+    ", неверная помета ", (к строке («Count of status» от checks и "false origin")),
+    ", только пояснение ", (к строке («Count of status» от checks и "note only")),
+    ", расходится ", (к строке («Count of status» от checks и "differs")),
+    ", понятия не сопоставлены ", (к строке («Count of status» от checks и "unmatched")),
+    ", не прочтено ", (к строке («Count of status» от checks и "unread")),
+    ", не решено ", (к строке («Count of status» от checks и "undecided")), "\n"] по "")
+
+тотальная функция «Check row»
+  принимает check: «Crosscheck»
+  возвращает строка
+  (соединить [(check.«label»), («Status words» от (check.«status»)), (check.«reason»), (check.«model»),
+    (соединить (check.«grammar») по " | "), (соединить (check.«matched») по ", ")] по "\t")
+
+тотальная функция «Check table»
+  принимает checks: список «Crosscheck», introduced: список строки
+  возвращает строка
+  пример «Words the dictionary does not know are named in the last row of the table»
+    дано checks равно пустой список
+    дано introduced равно ["куздра", "бокр"]
+    ожидается "суждение\tответ\tпричина\tформа разметки\tформа грамматики\tсопоставлено\nвведено\tкуздра бокр\n"
+  пример «A table without such words has no such row»
+    дано checks равно пустой список
+    дано introduced равно пустой список
+    ожидается "суждение\tответ\tпричина\tформа разметки\tформа грамматики\tсопоставлено\n"
+  пусть «head» равно "суждение\tответ\tпричина\tформа разметки\tформа грамматики\tсопоставлено"
+  пусть last равно (если пусто introduced то [""]
+    иначе [(соединить ["введено\t", (соединить introduced по " ")] по ""), ""])
+  соединить («Соединить списки» от [«head»] и («Соединить списки» от (отобразить checks как check →
+    «Check row» от check) и last)) по "\n"
+
+тотальная функция «Outcomes by numbers»
+  принимает jobs: список «Job», numbers: список строки
+  возвращает список «Kernel answer»
+  пример «A job is proven when its number is among the proved ones»
+    дано jobs равно [(запись «Job» с «id» равным "а" и «role» равным "same" и «program» равным "п"),
+      (запись «Job» с «id» равным "б" и «role» равным "same" и «program» равным "р")]
+    дано numbers равно ["2"]
+    ожидается [(запись «Kernel answer» с «id» равным "а" и «role» равным "same" и «proven» равным нет),
+      (запись «Kernel answer» с «id» равным "б" и «role» равным "same" и «proven» равным да)]
+  (свёртка jobs начиная с (пустой список) как made и job → добавить (запись «Kernel answer»
+    с «id» равным (job.«id») и «role» равным (job.«role»)
+    и «proven» равным (numbers содержит (к строке ((длина made) плюс 1)))) к made)

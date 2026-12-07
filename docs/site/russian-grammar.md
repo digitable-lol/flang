@@ -105,7 +105,7 @@ mistake, but not always.
 ```
 $ flang run flang/ct/russian/sentence.flang --trust --function '«Разборы»' --args '{"предложение":"Система не является проблемой."}'
 на веру: доказанность не считалась — запуск по ключу --trust
-{"вариант":"Разобрано","разборы":[{"слова":["система","не","является","проблемой"],"леммы":["система","не","являться","проблема"],"части":["сущ","частица перед","глагол","сущ"],"типы":["n[им ж ед 3]","частица перед","n[им ж ед 3]ʳ · s[ед 3] · n[тв ж ед 3]ˡ","n[тв ж ед 3]"],"строй":[[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":0}],[],[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":1},{"вид":"s","падеж":"*","род":"*","число":"ед","лицо":"3","сопряжение":0},{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":-1}],[{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":0}]],"связи":[{"главное":3,"зависимое":4,"роль":"дополнение в творительном"},{"главное":3,"зависимое":1,"роль":"подлежащее"},{"главное":3,"зависимое":2,"роль":"частица перед"}]}],"сверх":{"цены":[3],"пометы":[["","","отрицание",""]],"вид":"предложение"},"всего":1,"работа":4}
+{"вариант":"Предложение разобрано","разборы":[{"слова":["система","не","является","проблемой"],"леммы":["система","не","являться","проблема"],"части":["сущ","частица перед","глагол","сущ"],"типы":["n[им ж ед 3]","частица перед","n[им ж ед 3]ʳ · s[ед 3] · n[тв ж ед 3]ˡ","n[тв ж ед 3]"],"строй":[[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":0}],[],[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":1},{"вид":"s","падеж":"*","род":"*","число":"ед","лицо":"3","сопряжение":0},{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":-1}],[{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":0}]],"связи":[{"главное":3,"зависимое":4,"роль":"дополнение в творительном"},{"главное":3,"зависимое":1,"роль":"подлежащее"},{"главное":3,"зависимое":2,"роль":"частица перед"}]}],"сверх":{"цены":[3],"пометы":[["","","отрицание",""]],"вид":"предложение","полно":true},"всего":1,"работа":4}
 ```
 
 | Field | What it holds |
@@ -113,7 +113,7 @@ $ flang run flang/ct/russian/sentence.flang --trust --function '«Разборы
 | `разборы` | the list of parses; the fields of a parse are below |
 | `всего` | how many parses the sentence really has |
 | `работа` | how many pairs of pieces of the sentence were compared |
-| `сверх` | per parse: `цены`, the cost the parses are ordered by, and `пометы`, the marks of the words — `отрицание` negation, `заглавное` capitalised, `имя` name, `сравнение` comparison; `вид` — `предложение` sentence or `назывное` nominative sentence |
+| `сверх` | per parse: `цены`, the cost the parses are ordered by, and `пометы`, the marks of the words — `отрицание` negation, `заглавное` capitalised, `имя` name, `сравнение` comparison; `вид` the kind — `предложение` sentence, `назывное` nominative sentence, `повеление` command or `придаточное` subordinate clause; `полно` — whether every parse tree is in the list |
 
 A parse has six fields; the lists go word by word:
 
@@ -126,12 +126,22 @@ A parse has six fields; the lists go word by word:
 | `строй` | the same type as a list of simple types: kind, case, gender, number, person and adjoint (1 right, −1 left, 0 the letter itself) |
 | `связи` | the head word, the dependent word and the role; words are named by number, counted from one |
 
-`«Разборы»` returns at most eight parses. The field `всего` counts all of
-them, including those that differ only in the reading of a word under the same
-links; such parses do not enter the list twice. `«Разборы по словарю»` returns
-more: the number of parses is its third argument.
-When there is no parse, the variant is `Не разобрано` with the fields `причина`
-(reason), `слово` (word), `место` (position) and `работа`.
+`«Разборы»` returns at most eight parses. The field `всего` counts the ways to
+build a parse, not the trees: the same set of links can be built in several
+ways and enters the list once. So `всего` can be much larger than the number of
+different trees. `«Разборы по словарю»` returns more: the number of parses is
+its third argument. When there is no parse, the variant is `Предложение не
+разобрано` with the fields `причина` (reason), `слово` (word), `место`
+(position) and `работа`.
+
+The field `полно` says whether every tree is in the list. It is `да` when no
+place of the parse collected as many trees as it may keep — so none was
+dropped. `«Все разборы по словарю»` (sentence, dictionary) makes two passes:
+first it keeps 24 trees, and if the list is incomplete and there are at most
+400 ways to build a parse, it parses again and keeps one tree more than there
+are ways. There are never more different trees than ways, so after the second
+pass the list is certainly complete. With more than 400 ways there is no second
+pass: the list holds the 24 cheapest trees and `полно` is `нет`.
 
 ## A parse for building a logical form
 
@@ -142,7 +152,7 @@ list):
 ```
 $ flang run flang/ct/russian/sentence.flang --trust --function '«Разборы для смысла по пробному словарю»' --args '{"предложение":"Система не является проблемой."}'
 на веру: доказанность не считалась — запуск по ключу --trust
-{"разборы":[{"слова":[{"слово":"система","лемма":"система","часть":"сущ","тип":[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":0}]},{"слово":"не","лемма":"не","часть":"не","тип":[]},{"слово":"является","лемма":"являться","часть":"связка","тип":[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":1},{"вид":"s","падеж":"*","род":"*","число":"ед","лицо":"3","сопряжение":0},{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":-1}]},{"слово":"проблемой","лемма":"проблема","часть":"сущ","тип":[{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":0}]}],"связи":[{"левое":3,"правое":4},{"левое":1,"правое":3}],"роли":["дополнение в творительном","подлежащее"],"стыки":[{"откуда":3,"гнездо":3,"куда":4,"паз":1},{"откуда":1,"гнездо":1,"куда":3,"паз":1}],"пометы":["","","отрицание",""],"приставные":[{"главное":3,"зависимое":2,"роль":"частица перед"}],"цена":3}],"всего":1,"причина":"","слово":"","вид":"предложение"}
+{"разборы":[{"слова":[{"слово":"система","лемма":"система","часть":"сущ","тип":[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":0}]},{"слово":"не","лемма":"не","часть":"не","тип":[]},{"слово":"является","лемма":"являться","часть":"связка","тип":[{"вид":"n","падеж":"им","род":"ж","число":"ед","лицо":"3","сопряжение":1},{"вид":"s","падеж":"*","род":"*","число":"ед","лицо":"3","сопряжение":0},{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":-1}]},{"слово":"проблемой","лемма":"проблема","часть":"сущ","тип":[{"вид":"n","падеж":"тв","род":"ж","число":"ед","лицо":"3","сопряжение":0}]}],"связи":[{"левое":3,"правое":4},{"левое":1,"правое":3}],"роли":["дополнение в творительном","подлежащее"],"стыки":[{"откуда":3,"гнездо":3,"куда":4,"паз":1},{"откуда":1,"гнездо":1,"куда":3,"паз":1}],"пометы":["","","отрицание",""],"приставные":[{"главное":3,"зависимое":2,"роль":"частица перед"}],"цена":3}],"всего":1,"причина":"","слово":"","вид":"предложение","полно":true}
 ```
 
 | Field | What it holds |
@@ -155,8 +165,35 @@ $ flang run flang/ct/russian/sentence.flang --trust --function '«Разборы
 | `приставные` | links of words without a type: particles, insertions, parenthetical words — head, dependent and role |
 | `цена` | the cost of the parse; parses go from cheap to expensive |
 
-The record itself also has the field `вид`: `предложение`, `назывное`, or empty
-when there is no parse.
+The record itself also has the fields `вид` — `предложение`, `назывное`,
+`повеление`, `придаточное`, or empty when there is no parse — and `полно`:
+whether every parse tree is in the list.
+
+## All readings or not all
+
+The logical forms of a sentence are built by `«Прочитать»` from `meaning.flang`.
+It takes the trees from `«Все разборы по словарю»` and turns each into a form:
+
+```
+$ flang run flang/ct/russian/meaning.flang --trust --function '«Прочитать»' --args '{"предложение":"Мама в доме читает книгу."}'
+на веру: доказанность не считалась — запуск по ключу --trust
+"форм 3: читать(мама, книга) | все x: если мама(x), то читать(x, книга) | все x: если мама(x) и в_дом(x), то читать(x, книга)"
+```
+
+When there are more trees than are kept, the answer says so itself. Below is
+the answer of the built program (how to build it is in "What it costs") to a
+sentence with six prepositional groups, which has 550 ways to build a parse:
+
+```
+$ printf '%s\n' '{"fn":"Прочитать","args":[{"s":"Автор в статье рассматривает проблему формирования системы управления в статье о системе в разделе в доме."}]}' | build/meaning/flang_cli
+{"ok":true,"value":{"s":"форм 3: рассматривать(автор, проблема) | все x: если автор(x), то рассматривать(x, проблема) | все x: если автор(x) и в_статья(x), то рассматривать(x, проблема); прочтения перечислены не все: деревьев разбора больше, чем учтено (24 самых дешёвых)"}}
+```
+
+The phrase after the semicolon reads "not all readings are listed: there are
+more parse trees than were taken (the 24 cheapest)". In the `.claims` markup
+such a form has the line `# прочтения перечислены не все: …` under it, the
+record of forms has `полно` equal to `нет`, and the same phrase is in
+`причины`.
 
 The part of speech is refined here by lemma and by role: `квантор` quantifier
 («каждый», «все»), `модальное` modal («может», «можно», «необходимо»),
@@ -173,6 +210,21 @@ singular subject: «иерархия затрудняет» is about one hierarc
 
 A unit of text without a predicate — a heading, a fragment, a table row — gets
 the reason `нет сказуемого`. That is how such a unit is told from a sentence.
+
+A subordinate clause left without its main clause is parsed with the kind
+`придаточное`. This is how a sentence is read when it does not parse whole and
+begins with a conjunction of cause — «так как», «т. к.», «поскольку», «потому
+что», «ибо» — or with a relative word, which a preposition may precede:
+
+```
+$ flang run flang/ct/russian/sentence.flang --trust --function '«Разобрать подробно»' --args '{"предложение":"Так как система работает."}'
+на веру: доказанность не считалась — запуск по ключу --trust
+"разборов 1 (придаточное): так_как: союз причины; система: n[им ж ед 3]; работает: n[им ж ед 3]ʳ · s[ед 3]; связи: работает→система подлежащее, система→так_как союз причины"
+```
+
+The conjunction of cause takes no part in the parse: its role is `союз
+причины`. A clause with «что», «если», «когда», «хотя» without a main clause is
+not read: without the main clause one cannot see whether the author asserts it.
 
 ## How to read a type
 
@@ -199,7 +251,8 @@ group on the left and for the subject on the right.
 Words that take no part in the parse have a role instead of a type: `частица
 перед` and `частица после` (a particle before or after a word), `вставка`
 (brackets and references like [12]), `инициал` (an initial), `вводное` (a
-parenthetical word), `вывод` (a conclusion word), `союз в начале` (a
+parenthetical word), `вывод` (a conclusion word), `союз причины` (a conjunction
+of cause before a clause that stands alone), `союз в начале` (a
 conjunction that opens the sentence).
 
 Link roles: `подлежащее` subject, `дополнение` object, `дополнение в
@@ -260,6 +313,21 @@ with a mistake that must not. They are all written in the table
 | comparison with «чем», «более … чем» | Система работает лучше, чем узел. Система более сложна, чем узел. |
 | reported speech and a source | Автор показывает, что система работает. По мнению автора, система работает. |
 | nominative and elliptical sentences | Введение. Первый узел работает быстро, второй — медленно. |
+| a subordinate clause without its main clause | Так как система работает. Которая решает задачу. |
+| an adjective without a noun | Основные решают задачу. Автор рассматривает основные. |
+| initials and a surname in any case | Автор помогает Д. Юму. Дж. Юм рассматривает проблему. |
+| a label of one capital letter | Узел К решает задачу. |
+| a quoted word after a noun | Автор рассматривает термин «система». |
+| a quotation after a conjunction | Автор пишет, что «система решает задачу». |
+| an infinitive after a dash or a colon | Задача — решить проблему. Задача: решить проблему. |
+| a clarifying noun after a parenthetical word | Автор рассматривает системы, например сети. |
+| «все» before a comparative | Система работает все лучше. |
+| comparison at a noun | Автор рассматривает более важную задачу, чем система. |
+| a collective subject | Множество систем решают задачу. |
+| «один из» with an apposition | Одно из направлений — новые сети — переживает становление. |
+| a clause after a predicate with an infinitive | Автор может решать задачу, так как система работает. |
+| explanation by coordinated predicates | Задача решена: автор рассматривает систему, решает проблему. |
+| a footnote number at the start of a line | 2 Автор рассматривает проблему. |
 | apposition between commas, a repeated conjunction | Автор, брат мамы, читает книгу. Автор рассматривает и систему, и узел, и сеть. |
 | a hyphen left inside a word by line breaking | Автор рассматривает сис-тему. |
 
@@ -319,6 +387,56 @@ parenthetical words, conclusion words, fixed phrases — are written in
 Latin letters and a text in quotation marks count as a name in any case. So
 does an unknown capitalised word that is not the first word of the sentence.
 
+Four more cases are decided by the sentence, not by the dictionary:
+
+- A capitalised word after an initial is a surname: besides its dictionary
+  readings it is read as a name in any case.
+- One capital letter that is not the first word is a label: «узел К» is read
+  both as a name and as the preposition «к».
+- One word in quotation marks stays a word with its case, and the noun before
+  it takes it as an apposition: «термин «система»». A quoted word that is
+  neither a noun nor an adjective is read as a name: «слово «читает»».
+- An adjective or a participle is read as a noun when no word that agrees with
+  it follows. When a word that agrees with it follows («основные вопросы»),
+  there is no such reading. A lone adjective after a copula («является
+  важной») is not taken for a noun.
+
+The dictionary knows «Юму» only as the accusative of the town Юма, and the
+sentence with a surname after an initial parses:
+
+```
+$ flang run flang/ct/russian/sentence.flang --trust --function '«Разобрать подробно»' --args '{"предложение":"Автор помогает Д. Юму."}'
+на веру: доказанность не считалась — запуск по ключу --trust
+"разборов 1: автор: n[им м ед 3]; помогает: n[им м ед 3]ʳ · s[ед 3] · n[3]ˡ; д.: инициал; юму: n[3]; связи: помогает→юму дополнение в дательном, помогает→автор подлежащее, юму→д. инициал"
+```
+
+An adjective without a noun is the subject:
+
+```
+$ flang run flang/ct/russian/sentence.flang --trust --function '«Разобрать подробно»' --args '{"предложение":"Основные решают задачу."}'
+на веру: доказанность не считалась — запуск по ключу --trust
+"разборов 1: основные: n[им мн 3]; решают: n[им мн 3]ʳ · s[мн 3] · n[вин ж ед 3]ˡ; задачу: n[вин ж ед 3]; связи: решают→задачу дополнение, решают→основные подлежащее"
+```
+
+## How a text is cut into sentences
+
+A text is cut into sentences by `«Предложения текста»` from
+`meaning-text.flang`. A full stop does not end a sentence after an initial,
+including two initials written without a space and «Дж.», after an abbreviation
+from the list («рис.», «табл.», «г.», «т. е.», «т.е.») and before a word that
+starts with a small letter. After «и т. д.», «и т. п.», «и др.», «и пр.» the
+sentence ends if the next word starts with a capital letter:
+
+```
+$ flang run flang/ct/russian/meaning-text.flang --trust --function '«Предложения текста»' --args '{"текст":"По мнению Б.И. Куракина, партии различны, т.е. не равны. Автор изучает узлы, сети и т. д. Например, систему."}'
+на веру: доказанность не считалась — запуск по ключу --trust
+["По мнению Б.И. Куракина, партии различны, т.е. не равны","Автор изучает узлы, сети и т. д","Например, систему"]
+```
+
+A full stop after one capital letter is always taken for the stop of an
+initial. So «…время Т. Координатор отслеживает…» stays one sentence. After
+«г.» and «в.» the sentence does not end either, even when a new one follows.
+
 ## What it costs
 
 `flang run` checks the program itself before it runs, so one sentence takes
@@ -326,15 +444,29 @@ about twenty seconds and a long one takes minutes. For a whole article, build th
 program into an executable:
 
 ```
-$ flang emit flang/ct/russian/sentence.flang --target c --out build/russian --cli
+$ flang emit flang/ct/russian/sentence.flang --target c --out build/russian --cli --max-steps 1000000000000
 $ make -C build/russian
 $ printf '%s\n' '{"fn":"Разобрать подробно","args":[{"s":"Мама читает книгу."}]}' | build/russian/flang_cli
 {"ok":true,"value":{"s":"разборов 1: мама: n[им ж ед 3]; читает: n[им ж ед 3]ʳ · s[ед 3] · n[вин ж ед 3]ˡ; книгу: n[вин ж ед 3]; связи: читает→книгу дополнение, читает→мама подлежащее"}}
 ```
 
-The built program reads requests one per line. On twelve scientific articles
-it answered a sentence in 0.17 seconds at the median and in at most 1.9
-seconds, counting the start of the process.
+The key `--max-steps` raises the step limit of the built program: without it
+the limit is one million, and a long sentence is refused with
+`FLANG_RECURSION_LIMIT`. The built program reads requests one per line.
+`meaning.flang` with the function `«Прочитать»` is built the same way.
+
+On twelve scientific articles the built program answered twice for each of the
+1703 units of text: with a parse of 24 trees and with the forms after the second
+pass. Both answers together took 0.03 seconds at the median and at most 2.9
+seconds, counting the start of the process; a whole article took 8 to 32
+seconds. Before the second pass and the rules of this section the same articles
+took 6 to 46 seconds: the second pass added no time, because trees that have no
+room in the list are no longer built.
+
+Under `flang run` the second pass is expensive. The sentence «Автор
+рассматривает проблему формирования системы управления в статье о системе в
+разделе.», with 75 ways to build a parse, takes `«Прочитать»` 1 minute 19
+seconds and 5.1 GiB of memory. For a text, build the program.
 
 For a page in a browser the same program is built into JavaScript:
 
@@ -343,13 +475,12 @@ $ flang emit flang/ct/russian/sentence.flang --target js --out build/russian-js
 ```
 
 No changes are needed for that: the parsing functions read nothing and write
-nothing. Called inside the process, the JavaScript version answered the same
-sentences in 0.02 seconds at the median. 29 sentences of 1338 took more than a
-second, six took more than two, all six 33 to 58 words long.
+nothing. The time of the JavaScript version has not been measured since the
+rules of this section.
 
 A parse does not hang. It counts how many pairs of pieces of the sentence it
 has compared and stops at 40,000 pairs with the reason `превышен предел работы`.
-On the twelve articles 11 sentences out of 1338 hit the limit.
+On the twelve articles 13 units out of 1703 hit the limit.
 
 ## What is checked and what is not
 
@@ -364,27 +495,31 @@ On the twelve articles 11 sentences out of 1338 hit the limit.
   tested only; exit code 3.
 - **Checked by a test set** of simple sentences: 75 sentences, 39 grammatical
   and 36 not. Run: `flang run-script russian-grammar:probe`.
-- **Checked by a test set** of scientific prose: 201 sentences on 113 kinds of
-  constructions, 154 must parse and 47 must not. Run:
+- **Checked by a test set** of scientific prose: 283 sentences on 144 kinds of
+  constructions, 200 must parse and 83 must not. Run:
   `flang run-script russian-sentence:probe`.
-- **Measured on a large text:** 44,687 sentences of a linguistic reference
-  dictionary, with word features from the full dictionary. 33.0 % of the
-  definition sentences and 24.7 % of the other sentences parse. The dictionary
-  knows 96.1 % of the running words.
-- **Measured on twelve scientific articles**, 1338 units of text: a line of an
-  article or a part of it up to a full stop; word features come from the
-  OpenCorpora dictionary. 645 units with a predicate are parsed whole. Another
-  285 are headings and captions parsed as nominative sentences. 69 are not
-  parsed and have no predicate: table rows, formulas, reference lists. 131
-  units contain a word the dictionary does not know. The simple entry point
-  `«Разобрать»` parsed none of the same units.
-- **There are many parses.** Of the 645 parsed sentences with a predicate 83
-  have one parse, in another 381 the first parse is strictly cheaper than the
-  second, in 181 the first parses cost the same. What differs most often: the
-  place of a prepositional group or an adverb, the word a genitive belongs to,
-  subject versus object for a form that is the same in the nominative and the
-  accusative, modifier versus predicate, the members of a coordination. On 30
-  sentences labelled by hand the first parse is right in 19.
+- **Measured on a large text** before the rules of this section: 44,687
+  sentences of a linguistic reference dictionary, with word features from the
+  full dictionary. 33.0 % of the definition sentences and 24.7 % of the other
+  sentences parsed. The dictionary knows 96.1 % of the running words. This
+  measurement has not been repeated since.
+- **Measured on twelve scientific articles**, 1703 units of text: a line of an
+  article is cut into sentences by `«Предложения текста»`; word features come
+  from the OpenCorpora dictionary. 712 units with a predicate are parsed whole;
+  before the rules of this section it was 646. Another 619 are headings and
+  captions parsed as nominative sentences, and 3 are subordinate clauses
+  without a main clause. 369 are not parsed: 121 contain a word the dictionary
+  does not know, in 111 the words do not link, 75 have no predicate (table
+  rows, reference lists, cut lines), 39 have a wrong case, 13 hit the work
+  limit, 6 have no words, 3 are longer than 60 words, 1 has no agreement.
+- **The list of trees is not always complete.** Of the 712 parsed sentences
+  with a predicate 538 have the complete list of trees. The other 174 have more
+  than 400 ways to build a parse, their forms are built from the 24 cheapest
+  trees, and the answer says so. Before the change the list was incomplete for
+  233 sentences of 646, and the answer was silent about it.
+- **The order of parses is a guess.** On 30 sentences labelled by hand the
+  first parse was right in 19. This was measured before the rules of this
+  section and has not been repeated since.
 - **Checked by nothing:** that the reason given is the one a person would
   give.
 
@@ -394,13 +529,26 @@ the repository.
 
 What the grammar does not read yet:
 
-- questions with a question word («Почему система работает?») and commands;
+- questions with a question word («Почему система работает?»);
 - an infinitive sentence («Решить задачу.») and a part of a sentence cut off by
   a full stop («И задачу.»);
-- an adjective or a participle in place of a noun («учащиеся», «следующее»),
-  except after a preposition and after a pronominal word;
-- a dative with a verb that is not in the list, when the form also reads as
-  another case;
+- an adjective or a participle in place of a noun when a word that agrees with
+  it follows: «основополагающей составляющей дискуссии является…» is read only
+  as modifiers of «дискуссии»;
+- a quotation of several words that is itself a part of the sentence: «Англия
+  «уже обладала стабильной структурой»»; such a quotation is read only as a
+  name or, after a conjunction, as a whole clause;
+- a dative with a verb that is not in the list, when the form also reads as a
+  genitive, a nominative or an accusative;
+- a dative or an instrumental with a noun («соответствие направлению»,
+  «удовлетворённость положением»), except an instrumental with a noun in
+  «-ние»;
+- an omitted repeated word («имеет и объективную основу, и субъективную»), «да
+  и», «если да»;
+- a clause with «какой», «чей» and an indirect question after a preposition («о
+  том, в каком случае…»);
+- a postposition and an accusative of time («два десятилетия спустя»,
+  «одинаковое время удерживались»);
 - formulas, table rows, reference lists.
 
 The letter ё is read as е: words are looked up in the dictionary spelt with «е».
@@ -412,7 +560,7 @@ gives one verdict:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"Мама читает книгу."}'
-доказано: утверждений 11
+доказано: утверждений 15
 "грамматично: мама: n[им ж ед 3]; читает: n[им ед 3]ʳ · s · n[вин]ˡ; книгу: n[вин ж ед 3]; связи: мама—читает, читает—книгу"
 ```
 
@@ -421,7 +569,7 @@ not. Word order is free, as in Russian:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"книгу мама читает"}'
-доказано: утверждений 11
+доказано: утверждений 15
 "грамматично: книгу: n[вин ж ед 3]; мама: n[им ж ед 3]; читает: n[им ед 3]ʳ · n[вин]ʳ · s; связи: мама—читает, книгу—читает"
 ```
 
@@ -429,16 +577,16 @@ An ungrammatical sentence gets a reason:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама читает книга"}'
-доказано: утверждений 11
+доказано: утверждений 15
 "не грамматично: неверный падеж"
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама читают книгу"}'
-доказано: утверждений 11
+доказано: утверждений 15
 "не грамматично: нет согласования по роду, числу или лицу"
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама книгу"}'
-доказано: утверждений 11
+доказано: утверждений 15
 "не грамматично: нет сказуемого"
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама шьёт"}'
-доказано: утверждений 11
+доказано: утверждений 15
 "не грамматично: неизвестное слово «шьёт»"
 ```
 
@@ -449,7 +597,7 @@ an adverbial in the middle of a sentence, and `«Разборы»` does:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама в доме читает"}'
-доказано: утверждений 11
+доказано: утверждений 15
 "не грамматично: типы слов не сводятся к s"
 ```
 
@@ -464,7 +612,7 @@ builds the types for every word order itself:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function '«Типы слова»' --args '{"слово":"читает"}'
-доказано: утверждений 11
+доказано: утверждений 15
 "s · n[им ед 3]ˡ; n[им ед 3]ʳ · s; s · n[вин]ˡ · n[им ед 3]ˡ; n[им ед 3]ʳ · s · n[вин]ˡ; n[вин]ʳ · n[им ед 3]ʳ · s; s · n[им ед 3]ˡ · n[вин]ˡ; n[вин]ʳ · s · n[им ед 3]ˡ; n[им ед 3]ʳ · n[вин]ʳ · s"
 ```
 

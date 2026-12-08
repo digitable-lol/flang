@@ -490,6 +490,7 @@ $ flang io flang/tt/tools/check-library.fscript --plan Библиотека -- \
 
 ## Дальше
 
+- [Теория категорий во flang](category-theory.html) — руководство по библиотеке по темам nLab: понятие, имена в библиотеке, состояние.
 - [Что доказано, а что нет](what-is-proved.html) — та же граница по всему языку.
 - [Процессы, надзор, распределённость](processes.html)
 - [Как учить язык дальше](learning.html)

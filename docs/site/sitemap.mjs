@@ -106,6 +106,21 @@ export const РАЗДЕЛЫ = [
     ],
   },
   {
+    имя: 'Теория категорий во flang', англ: 'Category theory in flang',
+    страницы: [
+      /* Руководство по библиотеке flang/tt/library по темам страницы nLab
+         «category theory». У оглавления английская заглушка есть, у страниц тем — нет. */
+      { адрес: 'category-theory.html', имя: 'Оглавление руководства', из: 'docs/site/category-theory.ru.md' },
+      { адрес: 'category-theory-functors.html', имя: 'Категория и функтор', из: 'docs/site/category-theory-functors.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-natural-transformations.html', имя: 'Естественное преобразование', из: 'docs/site/category-theory-natural-transformations.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-opposite-and-functor-categories.html', имя: 'Двойственная категория и категория функторов', из: 'docs/site/category-theory-opposite-and-functor-categories.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-yoneda-lemma.html', имя: 'Лемма Йонеды', из: 'docs/site/category-theory-yoneda-lemma.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-limits.html', имя: 'Пределы и копределы', из: 'docs/site/category-theory-limits.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-adjunctions.html', имя: 'Сопряжённые функторы', из: 'docs/site/category-theory-adjunctions.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-monads.html', имя: 'Монады', из: 'docs/site/category-theory-monads.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+    ],
+  },
+  {
     имя: 'Печать в другие языки', англ: 'Targets',
     страницы: [
       { адрес: 'emit-walkthrough.html', имя: 'Сгенерировать программу на C и JavaScript', из: 'docs/guide/emit-walkthrough.ru.md' },

@@ -190,3 +190,4 @@ flang/tt/library/algebra/arrow-coimage-image-vertex-iso.ttsrc    1683
 flang/tt/library/algebra/arrow-coimage-image-vertex-legs.ttsrc    1711
 flang/tt/library/algebra/arrow-coimage-image-vertex-inverse-laws.ttsrc    1736
 flang/tt/library/algebra/left-exact-coimage-image-iso.ttsrc    1754
+flang/tt/library/algebra/left-exact-abelian.ttsrc    1842

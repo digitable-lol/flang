@@ -524,8 +524,8 @@ that is not frequent and carry a formal mark of opposition:
 | one word with a negation and without it | «зависит» and «не зависит» |
 | opposite words from the table of flang | «выше» and «ниже», «увеличивает» and «снижает» |
 
-The table of opposite words is short and lives in flang itself: 18 rows, for
-instance «высокий — низкий», «больше — меньше», «увеличивать — снижать»,
+The table of opposite words is short and lives in flang itself: 18 pairs, for
+instance «высокий — низкий», «сильный — слабый», «увеличивать — снижать»,
 «достоверный — недостоверный». The dictionary knows no opposites, and flang
 does not guess them.
 

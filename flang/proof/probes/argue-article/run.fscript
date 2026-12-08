@@ -59,7 +59,7 @@
       cd ../../../.. && root=$PWD && flang=${FLANG_BIN:-$root/bootstrap/flang} && { \\
         o=$(mktemp -d "${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX"); p=flang/proof/probes/argue-article; \\
         export FLANG_ARGUE_CROSSCHECK=none; set -- --claims "$p/claims/chain.claims";  \\
-        FLANG_BIN=$flang $flang io flang/experimental/argue-article.fscript --plan Guarded \\
+        FLANG_BIN=$flang $flang io flang/experimental/argue-article-guard.fscript --plan Guarded \\
         --max-steps 1000000000000 --timeout 86400000 -- "$p/programs/chain.txt" \\
         --out "$o/report" "$@" > /dev/null; c=$?; \\
         [ -f "$o/report" ] && cat "$o/report"; [ -f "$o/report.txt" ] && echo "[text kept]"; \\
@@ -73,7 +73,7 @@
       "p=flang/proof/probes/argue-article; \\\n  export FLANG_ARGUE_CROSSCHECK=none; ",
       "set -- --claims \"$p/claims/", stem, ".claims\"; ",
       («Свои ключи» от stem), " \\\n  ",
-      "FLANG_BIN=$flang $flang io flang/experimental/argue-article.fscript --plan Guarded \\\n  ",
+      "FLANG_BIN=$flang $flang io flang/experimental/argue-article-guard.fscript --plan Guarded \\\n  ",
       "--max-steps 1000000000000 --timeout 86400000 -- \"$p/programs/", программа, "\" \\\n  ",
       "--out \"$o/report\" \"$@\" > /dev/null; c=$?; \\\n  ",
       "[ -f \"$o/report\" ] && cat \"$o/report\"; [ -f \"$o/report.txt\" ] && echo \"[text kept]\"; \\\n  ",

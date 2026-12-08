@@ -348,7 +348,7 @@
       found=structure ;;
     tex|md|markdown)
       text=$2
-      "${FLANG_BIN:-bootstrap/flang}" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+      "${FLANG_BIN:-bootstrap/flang}" io flang/experimental/argue-projections-driver.fscript --plan Projections \\
         --max-steps 1000000000000 --timeout 3600000 -- "$1" "" "$2" "" clean > /dev/null 2>&1 && [ -f "$text" ] \\
         || { echo "разметка набора не снята: $1" >&2; exit 5; } ;;
   esac
@@ -513,7 +513,7 @@
   guarded() {
     if command -v timeout > /dev/null 2>&1; then timeout "$limit" "$@"; else "$@"; fi
   }
-  if guarded "$FLANG_BIN" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+  if guarded "$FLANG_BIN" io flang/experimental/argue-projections-driver.fscript --plan Projections \\
     --max-steps 1000000000000 --timeout 3600000 -- "$text" "${FLANG_ARGUE_WORDS:-}" "$d/report" "$3" "$4" \\
     > /dev/null 2> "$d/said" && [ -f "$d/report" ] && cat "$d/report" > "$out"; then
     echo ok
@@ -900,7 +900,7 @@
       guarded "$FLANG_BIN" io "$plan" --на-веру --plan Crosscheck --max-steps 1000000000000 --timeout 900000 \\
         -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv"
     else
-      guarded "$FLANG_BIN" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+      guarded "$FLANG_BIN" io flang/experimental/argue-projections-driver.fscript --plan Projections \\
         --max-steps 1000000000000 --timeout 900000 -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$3" crosscheck
     fi
   }
@@ -1049,7 +1049,7 @@
   guarded() {
     if command -v timeout > /dev/null 2>&1; then timeout "$limit" "$@"; else "$@"; fi
   }
-  if guarded "$FLANG_BIN" io flang/experimental/argue-projections.fscript --на-веру --plan Projections \\
+  if guarded "$FLANG_BIN" io flang/experimental/argue-projections-driver.fscript --plan Projections \\
     --max-steps 1000000000000 --timeout 3600000 -- "$claims" "${FLANG_ARGUE_WORDS:-}" "$d/table.tsv" "$2" \\
     > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
     echo ok
@@ -1156,111 +1156,3 @@
   состояние «Article step»
   начинает с «Begin»
   обрабатывает «Onward»
-
-тип «Guard step»
-  вариант «Guard start»
-  вариант «Guard arguments»
-  вариант «Guard running»
-  вариант «Guard said» содержит code: число
-
-тотальная функция «Guard script»
-  возвращает строка
-  """
-  [ "$1" = "--" ] && shift
-  cd "$0" || exit 2
-  bin=${FLANG_BIN:-bootstrap/flang}
-  limit=${FLANG_ARGUE_UNIT_SECONDS:-300}
-  memory=${FLANG_ARGUE_MEMORY:-16G}
-  retries=${FLANG_ARGUE_RETRIES:-40}
-  dir=$(mktemp -d "${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX") || exit 2
-  trap 'rm -rf "$dir"' EXIT
-  trap 'kill "$pid" 2> /dev/null; rm -rf "$dir"; exit 130' INT TERM
-  started=$(date +%s)
-  skip=${FLANG_ARGUE_SKIP:-}
-  tries=0
-  while :; do
-    : > "$dir/progress"
-    "$bin" io flang/experimental/argue-article.fscript --plan Article --max-steps 1000000000000 \\
-      --timeout 86400000 --memory-limit "$memory" -- "$@" \\
-      --progress "$dir/progress" --skip "$skip" --started "$started" > /dev/null 2> "$dir/said" &
-    pid=$!
-    seen=
-    quiet=0
-    stalled=
-    while kill -0 "$pid" 2> /dev/null; do
-      sleep 1
-      unit=$(cat "$dir/progress" 2> /dev/null)
-      if [ "$unit" = "$seen" ]; then quiet=$((quiet + 1)); else seen=$unit; quiet=0; fi
-      case "$unit" in
-        step:*|pair:*)
-          if [ "$quiet" -gt "$limit" ]; then stalled=$unit; kill "$pid" 2> /dev/null; fi ;;
-      esac
-    done
-    wait "$pid"
-    code=$?
-    unit=$(cat "$dir/progress" 2> /dev/null)
-    case "$unit" in
-      step:*|pair:*)
-        if [ "$code" -ne 0 ] && [ "$tries" -lt "$retries" ]; then
-          tries=$((tries + 1))
-          skip="$skip,$unit"
-          echo "не досчитано: $unit — проверка остановлена на пределе, прогон повторяется без этого места" >&2
-          continue
-        fi ;;
-    esac
-    grep -v '^{"error":"' "$dir/said" >&2
-    sed -n 's/^{"error":"\\(.*\\)","diagnostics":\\[{"code":"\\([A-Z_]*\\)".*$/\\1 [\\2]/p' "$dir/said" \\
-      | awk '{ gsub(/\\\\n/, "\\n"); gsub(/\\\\"/, "\\""); print }' >&2
-    echo "время: $(($(date +%s) - started)) с" >&2
-    exit "$code"
-  done
-  """
-
-тотальная функция «Guard begin»
-  возвращает «Guard step»
-  пример «The guarded run starts from the start»
-    ожидается вариант «Guard start»
-  вариант «Guard start»
-
-тотальная функция «Guard order»
-  принимает reply: «Отклик»
-  возвращает «Продолжение»
-  разбор reply
-    случай вариант «Доводы» с доводы как said
-      то (вариант «Сделать» с поручение равным (вариант «Запустить процесс» с программа равным "sh"
-          и аргументы равным («Соединить списки» от ["-c", («Guard script»), («Root»)] и said))
-          и потом равным (вариант «Guard running»))
-    случай любое
-      то «Refusal» от "FLANG_ARGUE_USAGE" и («Usage»)
-
-тотальная функция «Guard report»
-  принимает reply: «Отклик»
-  возвращает «Продолжение»
-  пример «A run that could not start is a failure»
-    дано reply равно вариант «Пока ничего»
-    ожидается вариант «Провал» с код равным "FLANG_ARGUE_FAILED" и сообщение равным "проверка не запустилась"
-  разбор reply
-    случай вариант «Процесс завершён» с код как code и вывод как out и ошибки как cried
-      то (вариант «Сделать» с поручение равным (вариант «Записать файл» с путь равным "/dev/stderr"
-          и содержимое равным cried) и потом равным (вариант «Guard said» с code равным code))
-    случай любое
-      то «Refusal» от "FLANG_ARGUE_FAILED" и "проверка не запустилась"
-
-тотальная функция «Guard onward»
-  принимает stage: «Guard step», reply: «Отклик»
-  возвращает «Продолжение»
-  разбор stage
-    случай вариант «Guard start»
-      то вариант «Сделать» с поручение равным (вариант «Прочитать доводы») и потом равным (вариант «Guard arguments»)
-    случай вариант «Guard arguments»
-      то «Guard order» от reply
-    случай вариант «Guard running»
-      то «Guard report» от reply
-    случай вариант «Guard said» с code как code
-      то (если code равен 0 то (вариант «Конец работы» с значение равным "")
-          иначе («Refusal» от "FLANG_ARGUE_FAILED" и "проверка не завершена: причина названа выше"))
-
-план «Guarded»
-  состояние «Guard step»
-  начинает с «Guard begin»
-  обрабатывает «Guard onward»

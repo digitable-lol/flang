@@ -1,0 +1,173 @@
+модуль «Argue projections driver»
+
+примечание "Запуск проекций. План «Projections» собирает рабочую программу из argue-projections.fscript
+компилятором C, раздаёт ядру её программы и собирает таблицу. План лежит в своём файле, чтобы запуск не читал
+грамматику и словарь: запуску из них ничего не нужно, их читает рабочая программа."
+
+тип «Driver step»
+  вариант «Driver start»
+  вариант «Driver arguments»
+  вариант «Driver running»
+  вариант «Driver said» содержит code: число
+
+тотальная функция «Usage»
+  возвращает строка
+  пример «The plan names how it is called»
+    ожидается "звать: flang run-script argue:projections -- <разметка> [<строки словаря> [<таблица> [<проверок>]]]"
+  "звать: flang run-script argue:projections -- <разметка> [<строки словаря> [<таблица> [<проверок>]]]"
+
+тотальная функция «Root»
+  возвращает строка
+  пример «The root of the tree seen from this plan»
+    ожидается "../.."
+  "../.."
+
+тотальная функция «Refusal»
+  принимает code: строка, words: строка
+  возвращает «Продолжение»
+  вариант «Провал» с код равным code и сообщение равным words
+
+тотальная функция «Argument at»
+  принимает said: список строки, place: неотрицательное
+  возвращает строка
+  пример «An argument that was not given is empty»
+    дано said равно ["a.claims"]
+    дано place равно 2
+    ожидается ""
+  если (place не меньше 1) и притом (place не больше (длина said)) то (элемент place в said) иначе ""
+
+тотальная функция «Driver script»
+  возвращает строка
+  """
+  cd "$0" || exit 2
+  root=$PWD
+  bin="${FLANG_BIN:-$root/bootstrap/flang}"
+  plan=flang/experimental/argue-projections.fscript
+  [ -n "$1" ] || { echo "не названа разметка" >&2; exit 2; }
+  full() { case "$1" in /*|'') printf '%s' "$1" ;; *) printf '%s' "$root/$1" ;; esac; }
+  claims=$(full "$1")
+  words=$(full "$2")
+  out=$(full "$3")
+  jobs=$4
+  first=programs
+  second=table
+  [ "$5" = crosscheck ] && { first=check-programs; second=check-table; }
+  [ "$5" = find ] && { first=find-programs; second=find-table; }
+  [ "$5" = find-json ] && { first=find-programs; second=find-json; }
+  case "$jobs" in ''|*[!0-9]*|0) jobs=8 ;; esac
+  d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" projections.XXXXXX) || exit 2
+  trap 'rm -rf "$d"' EXIT
+  trap 'rm -rf "$d"; exit 130' INT TERM
+  [ -f "$claims" ] || { echo "разметка не найдена: $claims" >&2; exit 4; }
+  [ -n "$words" ] || { words="$d/words"; : > "$words"; }
+  [ -f "$words" ] || { echo "строки словаря не найдены: $words" >&2; exit 4; }
+  [ -n "$out" ] || out=/dev/stderr
+  sources="$plan flang/experimental/argue/*.flang flang/ct/russian/*.flang flang/ct/russian/dictionary/*.flang"
+  key=$(cat $sources "$bin" | cksum | tr ' ' '-')
+  built="${FLANG_ARGUE_CACHE:-$root/.flang-cache/argue}/$key"
+  if [ ! -x "$built/flang_cli" ] && [ -z "${FLANG_ARGUE_INTERPRET:-}" ] && command -v cc > /dev/null 2>&1; then
+    fresh="$built.$$"
+    mkdir -p "$fresh" && "$bin" emit "$plan" --target c --out "$fresh" --no-check > "$d/emit" 2>&1 \\
+      && make -s -C "$fresh" CFLAGS='-std=c99 -O1' > "$d/make" 2>&1 && { [ -d "$built" ] || mv "$fresh" "$built"; }
+    rm -rf "$fresh"
+  fi
+  if [ -x "$built/flang_cli" ]; then
+    work() { "$built/flang_cli" --step-limit 1000000000000 --plan Work "$@" > "$d/said" 2> "$d/cried"; }
+  else
+    echo "программа проекций не собрана компилятором C: расчёт пойдёт под flang io, это долго" >&2
+    work() {
+      "$bin" io flang/experimental/argue-projections.fscript --на-веру --plan Work --max-steps 1000000000000 \\
+        --timeout 3600000 -- "$@" > "$d/said" 2> "$d/cried"
+    }
+  fi
+  if [ "$5" = clean ]; then
+    work clean "$claims" "$words" "$out" && [ -f "$out" ] && exit 0
+    echo "разметка набора не снята:" >&2; tail -c 600 "$d/cried" >&2; exit 5
+  fi
+  mkdir "$d/p"
+  work "$first" "$claims" "$words" "$d/p" && [ -f "$d/p/count" ] || {
+    echo "программы для ядра не составлены:" >&2; tail -c 600 "$d/cried" >&2; tail -c 600 "$d/said" >&2; exit 5; }
+  count=$(cat "$d/p/count")
+  limit="${FLANG_ARGUE_KERNEL_SECONDS:-600}"
+  check() {
+    if command -v timeout > /dev/null 2>&1; then
+      timeout "$limit" "$bin" check "$1" --proof --strict
+    else
+      "$bin" check "$1" --proof --strict
+    fi
+  }
+  i=0
+  running=0
+  while [ "$i" -lt "$count" ]; do
+    i=$((i + 1))
+    ( check "$d/p/$i.flang" > "$d/p/$i.out" 2>&1; echo $? > "$d/p/$i.code" ) &
+    running=$((running + 1))
+    if [ "$running" -ge "$jobs" ]; then wait; running=0; fi
+  done
+  wait
+  : > "$d/proved"
+  i=0
+  while [ "$i" -lt "$count" ]; do
+    i=$((i + 1))
+    [ "$(cat "$d/p/$i.code" 2> /dev/null)" = 0 ] && grep -q ': ДОКАЗАНО — утверждений' "$d/p/$i.out" \\
+      && echo "$i" >> "$d/proved"
+  done
+  work "$second" "$claims" "$words" "$d/table" "$d/proved" && [ -f "$d/table" ] || {
+    echo "таблица не составлена:" >&2; tail -c 600 "$d/cried" >&2; exit 5; }
+  cat "$d/table" > "$out"
+  grep -E '^(шагов|суждений) ' "$d/cried" >&2
+  exit 0
+  """
+
+тотальная функция «Driver begin»
+  возвращает «Driver step»
+  пример «The run starts from the start»
+    ожидается вариант «Driver start»
+  вариант «Driver start»
+
+тотальная функция «Driver order»
+  принимает reply: «Отклик»
+  возвращает «Продолжение»
+  разбор reply
+    случай вариант «Доводы» с доводы как said
+      то (если пусто said
+        то «Refusal» от "FLANG_ARGUE_USAGE" и («Usage»)
+        иначе (вариант «Сделать» с поручение равным (вариант «Запустить процесс» с программа равным "sh"
+          и аргументы равным ["-c", («Driver script»), («Root»), («Argument at» от said и 1),
+          («Argument at» от said и 2), («Argument at» от said и 3), («Argument at» от said и 4),
+          («Argument at» от said и 5)])
+          и потом равным (вариант «Driver running»)))
+    случай любое
+      то «Refusal» от "FLANG_ARGUE_USAGE" и («Usage»)
+
+тотальная функция «Driver report»
+  принимает reply: «Отклик»
+  возвращает «Продолжение»
+  пример «A run that could not start is a failure»
+    дано reply равно вариант «Пока ничего»
+    ожидается вариант «Провал» с код равным "FLANG_ARGUE_FAILED" и сообщение равным "проекции не запустились"
+  разбор reply
+    случай вариант «Процесс завершён» с код как code и вывод как out и ошибки как cried
+      то (вариант «Сделать» с поручение равным (вариант «Записать файл» с путь равным "/dev/stderr"
+          и содержимое равным cried) и потом равным (вариант «Driver said» с code равным code))
+    случай любое
+      то «Refusal» от "FLANG_ARGUE_FAILED" и "проекции не запустились"
+
+тотальная функция «Driver onward»
+  принимает stage: «Driver step», reply: «Отклик»
+  возвращает «Продолжение»
+  разбор stage
+    случай вариант «Driver start»
+      то вариант «Сделать» с поручение равным (вариант «Прочитать доводы») и потом равным (вариант «Driver arguments»)
+    случай вариант «Driver arguments»
+      то «Driver order» от reply
+    случай вариант «Driver running»
+      то «Driver report» от reply
+    случай вариант «Driver said» с code как code
+      то (если code равен 0 то (вариант «Конец работы» с значение равным "")
+          иначе («Refusal» от "FLANG_ARGUE_FAILED" и "проекции не посчитаны: причина названа выше"))
+
+план «Projections»
+  состояние «Driver step»
+  начинает с «Driver begin»
+  обрабатывает «Driver onward»

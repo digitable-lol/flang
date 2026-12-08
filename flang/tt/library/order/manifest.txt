@@ -179,4 +179,4 @@ flang/tt/library/category/types/colimit-inverse-arrow.ttsrc    132
 flang/tt/library/algebra/arrow-coimage-image-descent.ttsrc    1509
 flang/tt/library/algebra/arrow-coimage-transport.ttsrc    1591
 flang/tt/library/algebra/left-exact-coimage-pointwise.ttsrc    1349
-flang/tt/library/algebra/arrow-coimage-image-point.ttsrc    1594
+flang/tt/library/algebra/arrow-coimage-image-point.ttsrc    1595

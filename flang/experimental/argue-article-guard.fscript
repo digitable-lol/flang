@@ -40,6 +40,32 @@
   trap 'kill "$pid" 2> /dev/null; rm -rf "$dir"; exit 130' INT TERM
   started=$(date +%s)
   skip=${FLANG_ARGUE_SKIP:-}
+  dict=${FLANG_ARGUE_DICTIONARY:-}
+  n=$#
+  i=0
+  while [ "$i" -lt "$n" ]; do
+    word=$1
+    shift
+    i=$((i + 1))
+    if [ "$word" = --dictionary ] && [ "$i" -lt "$n" ]; then dict=$1; shift; i=$((i + 1)); else set -- "$@" "$word"; fi
+  done
+  lost=
+  if [ -z "${FLANG_ARGUE_WORDS:-}" ]; then
+    [ -n "$dict" ] || dict=docs/site/out/playground/dictionary
+    case "$dict" in /*) ;; *) dict=$PWD/$dict ;; esac
+    export FLANG_ARGUE_WORDS="$dir/words"
+    if [ -d "$dict/shards" ]; then
+      export FLANG_ARGUE_WORDS_FROM="$dict"
+      : > "$dir/words"
+    else
+      lost="словарь не найден: $dict — слова, которых нет в малом встроенном списке, читаются догадкой по окончанию,
+  результату верить нельзя. Собрать словарь: flang run-script playground:dictionary;
+  каталог готового словаря называет ключ --dictionary."
+      echo 'словарь: не найден' > "$dir/words"
+      skip="$skip,dictionary:missing"
+      echo "$lost" >&2
+    fi
+  fi
   tries=0
   while :; do
     : > "$dir/progress"
@@ -74,6 +100,7 @@
     grep -v '^{"error":"' "$dir/said" >&2
     sed -n 's/^{"error":"\\(.*\\)","diagnostics":\\[{"code":"\\([A-Z_]*\\)".*$/\\1 [\\2]/p' "$dir/said" \\
       | awk '{ gsub(/\\\\n/, "\\n"); gsub(/\\\\"/, "\\""); print }' >&2
+    [ -n "$lost" ] && echo "$lost" >&2
     echo "время: $(($(date +%s) - started)) с" >&2
     exit "$code"
   done

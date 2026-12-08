@@ -100,3 +100,12 @@ narrowed-json.txt	0	[json read]
 narrowed-json.txt	0	"linked_by_notion_not_judged": [
 narrowed-json.txt	0	"role": "", "quote": "Если погода ясная, то куздра плавает"
 narrowed-json.txt	0	"frequent_notions": []
+dictionary.txt	0	- слов вне словаря в суждениях шагов: 0
+dictionary.txt	0	### 1. [3] из [2], [1]: следует при некоторых прочтениях
+without-dictionary.txt	0	- слов вне словаря в суждениях шагов: 3. Слов вне словаря больше пятой части слов текста: 3 из 6. Словарь не подключён или не знает языка статьи; результату верить нельзя.
+without-dictionary.txt	0	рама, красивее, сталь
+without-dictionary.txt	0	результату верить нельзя. Собрать словарь: flang run-script playground:dictionary;
+without-dictionary.txt	0	**Словарь не найден: слова, которых нет в малом встроенном списке, читаются догадкой по окончанию. Результату верить нельзя. Собрать словарь: flang run-script playground:dictionary; каталог готового словаря называет ключ --dictionary.**
+without-dictionary-json.txt	0	  "dictionary": "not found: Словарь не найден: слова, которых нет в малом встроенном списке, читаются догадкой по окончанию. Результату верить нельзя. Собрать словарь: flang run-script playground:dictionary; каталог готового словаря называет ключ --dictionary.",
+without-dictionary-json.txt	0	[json read]
+chain.txt	0	- **Словарь не найден: слова, которых нет в малом встроенном списке, читаются догадкой по окончанию. Результату верить нельзя. Собрать словарь: flang run-script playground:dictionary; каталог готового словаря называет ключ --dictionary.**

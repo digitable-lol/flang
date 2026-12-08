@@ -139,7 +139,7 @@
   пример «Every line of the file is a row of the dictionary»
     дано words равно "кит=кит,сущ,им,м,ед\n\nкиты=кит,сущ,им,м,мн\n"
     ожидается ["кит=кит,сущ,им,м,ед", "киты=кит,сущ,им,м,мн"]
-  «Строки словаря из текста» от words
+  «Dictionary rows» от words
 
 тотальная функция «Judged markup»
   принимает paths: «Paths», claims: строка, words: строка

@@ -965,6 +965,8 @@
     (к строке («Count of code» от judged и "none")), ", не проверено ",
     (к строке («Count of code» от judged и "unchecked"))] по ""),
     (соединить ["- не участвует в рассуждении: ", (к строке (длина («Outside units» от reading)))] по ""),
+    (соединить ["- слов вне словаря в суждениях шагов: ", (к строке (длина («Introduced of» от reading))),
+    (соединить (отобразить («Share warning» от reading) как line → соединить [". ", line] по "") по "")] по ""),
     (если пусто main то "- главный вывод: не найден — в статье не найдено ни одного шага"
     иначе (соединить ["- главный вывод: [", main, "] «", («Quote of label» от units и main), "» (",
     («Main words» от found), ")"] по "")), ""]
@@ -991,6 +993,13 @@
   принимает reading: «Unmarked»
   возвращает список строки
   «Introduced words» от (reading.«projections»)
+
+тотальная функция «Share warning»
+  принимает reading: «Unmarked»
+  возвращает список строки
+  пусть labels равно («Labels in steps» от (reading.«found»))
+  («Introduced warning» от («Introduced of» от reading) и (отобразить (отфильтровать (reading.«units») где unit →
+      (пусто (unit.«skip»)) и притом (labels содержит (unit.«label»))) как unit → unit.«quote»))
 
 тотальная функция «Unmarked report»
   принимает path: строка, reading: «Unmarked», proved: список строки
@@ -1117,7 +1126,8 @@
       "\n  ],\n  \"frequent_notions\": ", («Quoted list» от («Frequent notions» от units)),
       ",\n  \"not_in_reasoning\": [\n", (соединить (отобразить («Outside units» от reading) как unit →
       «Unit json» от unit и («Outside reason» от units и unit)) по ",\n"),
-      "\n  ],\n  \"introduced_words\": ", («Quoted list» от («Introduced of» от reading)), "\n}\n"] по "")
+      "\n  ],\n  \"introduced_words\": ", («Quoted list» от («Introduced of» от reading)),
+      ",\n  \"introduced_warning\": ", («Quoted list» от («Share warning» от reading)), "\n}\n"] по "")
 
 тотальная функция «Unmarked summary»
   принимает reading: «Unmarked», proved: список строки

@@ -96,13 +96,13 @@ table читает номера доказанных программ и пиш�
 тотальная функция «Projections from»
   принимает claims: строка, words: строка
   возвращает список «Projection»
-  «Projections of» от («Read markup» от claims) и («Строки словаря из текста» от words)
+  «Projections of» от («Read markup» от claims) и («Dictionary rows» от words)
 
 тотальная функция «Checks from»
   принимает claims: строка, words: строка
   возвращает список «Crosscheck»
   («Crosschecks with origins» от («Read markup» от claims) и («Origins of» от claims)
-      и («Строки словаря из текста» от words))
+      и («Dictionary rows» от words))
 
 тотальная функция «Programs for»
   принимает mode: строка, path: строка, claims: строка, words: строка
@@ -110,7 +110,7 @@ table читает номера доказанных программ и пиш�
   если mode начинается с "check"
     то (отобразить («Crosscheck jobs» от («Checks from» от claims и words)) как job → job.«program»)
     иначе (если mode начинается с "find"
-        то («Unmarked programs» от («Unmarked of» от path и claims и («Строки словаря из текста» от words)))
+        то («Unmarked programs» от («Unmarked of» от path и claims и («Dictionary rows» от words)))
         иначе («Programs once» от («Projection jobs» от («Projections from» от claims и words))))
 
 тотальная функция «Next program»
@@ -176,7 +176,7 @@ table читает номера доказанных программ и пиш�
 тотальная функция «Checked table»
   принимает paths: «Paths», claims: строка, words: строка, numbers: строка
   возвращает «Продолжение»
-  пусть rows равно («Строки словаря из текста» от words)
+  пусть rows равно («Dictionary rows» от words)
   пусть checks равно («Checks from» от claims и words)
   пусть outcomes равно («Outcomes by numbers» от («Crosscheck jobs» от checks) и (разделить numbers по "\n"))
   пусть settled равно (отобразить checks как check → «After the kernel» от check и outcomes)
@@ -186,11 +186,13 @@ table читает номера доказанных программ и пиш�
 тотальная функция «Unmarked table»
   принимает paths: «Paths», text: строка, words: строка, numbers: строка
   возвращает «Продолжение»
-  пусть reading равно («Unmarked of» от (paths.«claims») и text и («Строки словаря из текста» от words))
+  пусть reading равно («Unmarked of» от (paths.«claims») и text и («Dictionary rows» от words))
   пусть proved равно («Proved programs» от («Unmarked programs» от reading) и numbers)
-  («Written table» от paths и (если (paths.«mode») равен "find-json"
+  пусть missing равно ((разделить words по "\n") содержит («Dictionary marker»))
+  («Written table» от paths и («Noted report» от (если (paths.«mode») равен "find-json"
       то («Unmarked json» от (paths.«claims») и reading и proved)
-      иначе («Unmarked report» от (paths.«claims») и reading и proved)) и («Unmarked summary» от reading и proved))
+      иначе («Unmarked report» от (paths.«claims») и reading и proved)) и missing)
+      и («Unmarked summary» от reading и proved))
 
 тотальная функция «Table by mode»
   принимает paths: «Paths», claims: строка, words: строка, numbers: строка

@@ -737,7 +737,9 @@
       («Section» от "Словарь понятий" и («Glossary lines» от markup) и "В разметке не объявлено ни одного понятия.")
       и («Section» от "Кем прочитано" и («Соединить списки» от («Origin lines» от markup)
       и («Соединить списки» от («Reader lines» от readings и (article.«grammar») и (article.«rows»))
-      и («Introduced lines» от (article.«introduced»)))) и ""))
+      и («Соединить списки» от («Introduced lines» от (article.«introduced»))
+      и («Introduced warning» от (article.«introduced») и (отобразить (markup.«entries») как entry →
+      entry.«quote»))))) и ""))
       и («Соединить списки» от («Section» от "Вне текста статьи" и («Cut lines» от trimmed)
       и "Весь файл принят за текст статьи.")
       и («Section» от "Не досчитано" и (отобразить (article.«skipped») как words → соединить ["- ", words] по "")

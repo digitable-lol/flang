@@ -68,12 +68,12 @@
     ожидается """
       звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
           [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
-          [--no-markup]
+          [--no-markup] [--dictionary <каталог словаря>]
       """
   """
   звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
       [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
-      [--no-markup]
+      [--no-markup] [--dictionary <каталог словаря>]
   """
 
 тотальная функция «Valued keys»
@@ -352,6 +352,12 @@
         --max-steps 1000000000000 --timeout 3600000 -- "$1" "" "$2" "" clean > /dev/null 2>&1 && [ -f "$text" ] \\
         || { echo "разметка набора не снята: $1" >&2; exit 5; } ;;
   esac
+  if [ -n "${FLANG_ARGUE_WORDS_FROM:-}" ]; then
+    case "$text" in /*) whole=$text ;; *) whole=$PWD/$text ;; esac
+    "${FLANG_BIN:-bootstrap/flang}" io flang/ct/russian/dictionary/words.fscript --plan Words --timeout 3600000 \\
+      -- "$FLANG_ARGUE_WORDS_FROM" "$whole" "$FLANG_ARGUE_WORDS" > /dev/null 2>&1 \\
+      || { echo "словарь не прочитан: $FLANG_ARGUE_WORDS_FROM" >&2; exit 6; }
+  fi
   count=0
   [ -n "$found" ] && count=$(grep -c '^== таблица' "$tables")
   [ "$count" = 0 ] && [ -n "$found" ] && rm -f "$tables"
@@ -432,7 +438,7 @@
     ожидается (вариант «Провал» с код равным "FLANG_ARGUE_USAGE" и сообщение равным """
         звать: flang run-script argue:article -- <статья: pdf, docx или текст> [--markup-cmd "<команда>"]
             [--claims <разметка>] [--out <отчёт>] [--json] [--part-size <знаков>] [--jobs <число>] [--projections]
-            [--no-markup]
+            [--no-markup] [--dictionary <каталог словаря>]
         """)
   разбор reply
     случай вариант «Доводы» с доводы как said
@@ -1083,7 +1089,8 @@
   пусть call равно (task.«call»)
   (вариант «Сделать» с поручение равным (вариант «Записать файл»
       с путь равным («Path from root» от (call.«out»))
-      и содержимое равным (если call.«json» то («Json report of» от article) иначе («Article report of» от article)))
+      и содержимое равным («Noted report» от (если call.«json» то («Json report of» от article)
+      иначе («Article report of» от article)) и (((task.«guard»).«skip») содержит "dictionary:missing")))
       и потом равным (вариант «Written» с words равным («Words of the end» от task и article)))
 
 тотальная функция «After crosscheck»

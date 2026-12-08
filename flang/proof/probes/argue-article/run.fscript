@@ -38,7 +38,9 @@
       ["unmarked-json", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup --json; "],
       ["typeset", "set -- --no-markup; "], ["typeset-markdown", "set -- --no-markup; "],
       ["typeset-json", "set -- --no-markup --json; "], ["typeset-markdown-json", "set -- --no-markup --json; "],
-      ["narrowed", "set -- --no-markup; "], ["narrowed-json", "set -- --no-markup --json; "]]
+      ["narrowed", "set -- --no-markup; "], ["narrowed-json", "set -- --no-markup --json; "],
+      ["dictionary", "set -- --no-markup --dictionary flang/proof/probes/russian-dictionary/data; "],
+      ["without-dictionary", "set -- --no-markup; "], ["without-dictionary-json", "set -- --no-markup --json; "]]
       начиная с "" как found и row →
       если (элемент 1 в row) равен имя то (элемент 2 в row) иначе found)
 
@@ -59,7 +61,8 @@
     ожидается """
       cd ../../../.. && root=$PWD && flang=${FLANG_BIN:-$root/bootstrap/flang} && { \\
         o=$(mktemp -d "${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX"); p=flang/proof/probes/argue-article; \\
-        export FLANG_ARGUE_CROSSCHECK=none; set -- --claims "$p/claims/chain.claims";  \\
+        export FLANG_ARGUE_CROSSCHECK=none; export FLANG_ARGUE_DICTIONARY=$p/none; \\
+        set -- --claims "$p/claims/chain.claims";  \\
         FLANG_BIN=$flang $flang io flang/experimental/argue-article-guard.fscript --plan Guarded \\
         --max-steps 1000000000000 --timeout 86400000 -- "$p/programs/chain.txt" \\
         --out "$o/report" "$@" > /dev/null; c=$?; \\
@@ -72,6 +75,7 @@
   пусть stem равно (соединить («Без последнего» от (разделить программа по ".")) по ".")
   пусть call равно (соединить ["\\\n  o=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX\"); ",
       "p=flang/proof/probes/argue-article; \\\n  export FLANG_ARGUE_CROSSCHECK=none; ",
+      "export FLANG_ARGUE_DICTIONARY=$p/none; \\\n  ",
       "set -- --claims \"$p/claims/", stem, ".claims\"; ",
       («Свои ключи» от stem), " \\\n  ",
       "FLANG_BIN=$flang $flang io flang/experimental/argue-article-guard.fscript --plan Guarded \\\n  ",

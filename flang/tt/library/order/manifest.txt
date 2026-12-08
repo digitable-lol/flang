@@ -152,4 +152,4 @@ flang/tt/library/algebra/left-exact-functor-biproduct.ttsrc    591
 flang/tt/library/algebra/left-exact-functor-additive.ttsrc    606
 flang/tt/library/algebra/left-exact-functor-mono-normal.ttsrc    651
 flang/tt/library/algebra/abelian-finitely-complete.ttsrc    447
-flang/tt/library/algebra/left-exact-reflection.ttsrc    1241
+flang/tt/library/algebra/left-exact-reflection.ttsrc    1258

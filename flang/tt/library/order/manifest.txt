@@ -167,7 +167,7 @@ flang/tt/library/category/types/colimit-iso.ttsrc    520
 flang/tt/library/algebra/representable-coimage-image.ttsrc    1233
 flang/tt/library/algebra/arrow-kernel-diagram-colimit.ttsrc    1224
 flang/tt/library/algebra/arrow-coimage-colimit.ttsrc    1246
-flang/tt/library/algebra/representable-coimage-image-legs.ttsrc    1426
+flang/tt/library/algebra/representable-coimage-image-legs.ttsrc    1427
 flang/tt/library/algebra/arrow-coimage-coequalizer.ttsrc    1497
 flang/tt/library/algebra/equalizer-kernel-pointwise.ttsrc    1485
 flang/tt/library/algebra/arrow-coimage-zero-pointwise.ttsrc    1500

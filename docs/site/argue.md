@@ -307,7 +307,7 @@ The section opens with a count over the judgments: how many the grammar
 confirmed, how many differ, how many the grammar did not read and why. In the
 example above one judgment of eight is confirmed. On scientific prose nearly
 every judgment stays with the mark «только моделью»: on twelve articles the
-grammar confirmed 12 judgments of 702. The report names the reason for each,
+grammar confirmed 20 judgments of 702 (12 without the dictionary). The report names the reason for each,
 most often that the words of the quote did not connect into a sentence. An
 unknown word is never the reason: it is introduced as a notion, and the report
 lists such words under the count. What the grammar reads is described on the

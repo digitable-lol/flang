@@ -96,27 +96,12 @@
   (свёртка части начиная с (пустой список) как взято и часть →
       если ((длина взято) плюс 1) меньше (длина части) то (добавить часть к взято) иначе взято)
 
-тотальная функция «Команда»
+тотальная функция «Сценарий»
   принимает программа: строка
   возвращает строка
-  пример «The article goes through the one command and the report is printed after it»
-    дано программа равно "chain.txt"
-    ожидается """
-      cd ../../../.. && root=$PWD && flang=${FLANG_BIN:-$root/bootstrap/flang} && { \\
-        o=$(mktemp -d "${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX"); p=flang/proof/probes/argue-article; \\
-        export FLANG_ARGUE_CROSSCHECK=none; export FLANG_ARGUE_DICTIONARY=$p/none; \\
-        set -- --claims "$p/claims/chain.claims";  \\
-        FLANG_BIN=$flang $flang io flang/experimental/argue-article-guard.fscript --plan Guarded \\
-        --max-steps 1000000000000 --timeout 86400000 -- "$p/programs/chain.txt" \\
-        --out "$o/report" "$@" > /dev/null; c=$?; \\
-        [ -f "$o/report" ] && cat "$o/report"; [ -f "$o/report.txt" ] && echo "[text kept]"; \\
-        [ -f "$o/report.tables.txt" ] && cat "$o/report.tables.txt"; \\
-        [ -f "$o/made.claims" ] && cat "$o/made.claims"; \\
-        node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log("[json read]")' \\
-        "$o/report" 2> /dev/null; rm -rf "$o"; (exit $c); } 2>&1; echo "[code=$?]"
-      """
   пусть stem равно (соединить («Без последнего» от (разделить программа по ".")) по ".")
-  пусть call равно (соединить ["\\\n  o=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX\"); ",
+  (соединить ["f=\"$k/", программа, "\"; [ -f \"$f.code\" ] || { s=$(date +%s); ( ",
+      "\\\n  o=$(mktemp -d \"${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX\"); ",
       "p=flang/proof/probes/argue-article; \\\n  export FLANG_ARGUE_CROSSCHECK=none; ",
       "export FLANG_ARGUE_DICTIONARY=$p/none; \\\n  ",
       "set -- --claims \"$p/claims/", stem, ".claims\"; ",
@@ -128,8 +113,51 @@
       "[ -f \"$o/report.tables.txt\" ] && cat \"$o/report.tables.txt\"; \\\n  ",
       "[ -f \"$o/made.claims\" ] && cat \"$o/made.claims\"; \\\n  ",
       "node -e 'JSON.parse(require(\"fs\").readFileSync(process.argv[1],\"utf8\"));console.log(\"[json read]\")' ",
-      "\\\n  \"$o/report\" 2> /dev/null; rm -rf \"$o\"; (exit $c)"] по "")
+      "\\\n  \"$o/report\" 2> /dev/null; rm -rf \"$o\"; echo $c > \"$f.code\" ) 2>&1 | cat > \"$f.out\"; ",
+      "\\\n  echo $(( $(date +%s) - s )) > \"$f.time\"; }"] по "")
+
+тотальная функция «Запуск всех»
+  принимает программы: список строки
+  возвращает строка
+  пусть files равно (свёртка программы начиная с (пустой список) как made и программа → добавить (соединить
+      ["cat > \"$k/", (к строке ((длина made) плюс 1)), ".sh\" <<'FLANG_PROBE_END'\n", («Сценарий» от программа),
+      "\nFLANG_PROBE_END\n"] по "") к made)
+  (соединить ["[ -f \"$k/started\" ] || { : > \"$k/started\"; export root flang k; ",
+      "j=${FLANG_PROBE_JOBS:-$(getconf _NPROCESSORS_ONLN 2> /dev/null || echo 2)}; [ \"$j\" -gt 8 ] && j=8;\n",
+      (соединить files по ""), "sh \"$k/1.sh\"; ls \"$k\"/*.sh | xargs -P \"$j\" -n 1 sh; }\n"] по "")
+
+тотальная функция «Команда с запуском»
+  принимает программа: строка, запуск: строка
+  возвращает строка
+  пусть call равно (соединить ["\\\n  k=\"${FLANG_TMP:-${TMPDIR:-/tmp}}/argue-probes.$PPID.",
+      "$(ps -o lstart= -p $PPID | cksum | cut -d' ' -f1)\"; \\\n  ",
+      "mkdir -p \"$k\"; ", запуск, («Сценарий» от программа),
+      "; cat \"$f.out\"; (exit \"$(cat \"$f.code\")\")"] по "")
   соединить [(«От корня» от («С меткой» от call)), "\n"] по ""
+
+тотальная функция «Команда»
+  принимает программа: строка
+  возвращает строка
+  пример «The article goes through the one command once a set, and the kept report is printed for every expectation»
+    дано программа равно "chain.txt"
+    ожидается """
+      cd ../../../.. && root=$PWD && flang=${FLANG_BIN:-$root/bootstrap/flang} && { \\
+        k="${FLANG_TMP:-${TMPDIR:-/tmp}}/argue-probes.$PPID.$(ps -o lstart= -p $PPID | cksum | cut -d' ' -f1)"; \\
+        mkdir -p "$k"; f="$k/chain.txt"; [ -f "$f.code" ] || { s=$(date +%s); ( \\
+        o=$(mktemp -d "${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX"); p=flang/proof/probes/argue-article; \\
+        export FLANG_ARGUE_CROSSCHECK=none; export FLANG_ARGUE_DICTIONARY=$p/none; \\
+        set -- --claims "$p/claims/chain.claims";  \\
+        FLANG_BIN=$flang $flang io flang/experimental/argue-article-guard.fscript --plan Guarded \\
+        --max-steps 1000000000000 --timeout 86400000 -- "$p/programs/chain.txt" \\
+        --out "$o/report" "$@" > /dev/null; c=$?; \\
+        [ -f "$o/report" ] && cat "$o/report"; [ -f "$o/report.txt" ] && echo "[text kept]"; \\
+        [ -f "$o/report.tables.txt" ] && cat "$o/report.tables.txt"; \\
+        [ -f "$o/made.claims" ] && cat "$o/made.claims"; \\
+        node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log("[json read]")' \\
+        "$o/report" 2> /dev/null; rm -rf "$o"; echo $c > "$f.code" ) 2>&1 | cat > "$f.out"; \\
+        echo $(( $(date +%s) - s )) > "$f.time"; }; cat "$f.out"; (exit "$(cat "$f.code")"); } 2>&1; echo "[code=$?]"
+      """
+  «Команда с запуском» от программа и ""
 
 тотальная функция «Проба из строки»
   принимает части: список строки
@@ -139,10 +167,30 @@
       и «команда» равным («Команда» от («Поле» от части и 1)) и «код» равным («Поле» от части и 2)
       и «слово» равным («Поле» от части и 3))
 
+тотальная функция «Все программы»
+  принимает строки: список (список строки)
+  возвращает список строки
+  (свёртка строки начиная с (пустой список) как made и части →
+      если made содержит («Поле» от части и 1) то made иначе (добавить («Поле» от части и 1) к made))
+
+тотальная функция «Первая проба»
+  принимает части: список строки, программы: список строки
+  возвращает «Проба»
+  (запись «Проба» с «программа» равным («Поле» от части и 1)
+      и «приметы» равным («Приметы» от («Поле» от части и 1) и пустой список)
+      и «команда» равным («Команда с запуском» от («Поле» от части и 1) и («Запуск всех» от программы))
+      и «код» равным («Поле» от части и 2) и «слово» равным («Поле» от части и 3))
+
 тотальная функция «Пробы»
   принимает текст: строка
   возвращает список «Проба»
-  отобразить («Строки данных» от текст) как части → («Проба из строки» от части)
+  пусть строки равно («Строки данных» от текст)
+  разбор строки
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то (свёртка хвост начиная с [(«Первая проба» от голова и («Все программы» от строки))] как made и части →
+          добавить («Проба из строки» от части) к made)
 
 тотальная функция «Начать»
   возвращает «Ход»

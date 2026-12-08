@@ -3,7 +3,10 @@
 
 примечание "Сторож проверки статьи. План «Guarded» запускает план «Article» из argue-article.fscript отдельным
 процессом, следит за его ходом и повторяет прогон без места, на котором проверка встала. План лежит в своём
-файле, чтобы команда не читала и не проверяла большой план дважды: сторожу из него ничего не нужно."
+файле, чтобы команда не читала и не проверяла большой план дважды: сторожу из него ничего не нужно.
+Поток ошибок плана идёт через именованный канал, а не в файл: план пишет итоговую строку, открывая
+/dev/stderr заново, а строку хода исполнитель пишет раз в полминуты прежним описателем. В файле у них разные
+смещения, и строка хода затирала середину итоговой. Строки хода сторож отбрасывает."
 
 тотальная функция «Root»
   возвращает строка
@@ -37,7 +40,7 @@
   retries=${FLANG_ARGUE_RETRIES:-40}
   dir=$(mktemp -d "${FLANG_TMP:-${TMPDIR:-/tmp}}/argue.XXXXXX") || exit 2
   trap 'rm -rf "$dir"' EXIT
-  trap 'kill "$pid" 2> /dev/null; rm -rf "$dir"; exit 130' INT TERM
+  trap 'kill "$pid" "$reader" 2> /dev/null; rm -rf "$dir"; exit 130' INT TERM
   started=$(date +%s)
   skip=${FLANG_ARGUE_SKIP:-}
   dict=${FLANG_ARGUE_DICTIONARY:-}
@@ -69,9 +72,13 @@
   tries=0
   while :; do
     : > "$dir/progress"
+    rm -f "$dir/pipe"
+    mkfifo "$dir/pipe" || exit 2
+    grep -a -v '^шагов .*, идёт «' "$dir/pipe" > "$dir/said" &
+    reader=$!
     "$bin" io flang/experimental/argue-article.fscript --plan Article --max-steps 1000000000000 \\
       --timeout 86400000 --memory-limit "$memory" -- "$@" \\
-      --progress "$dir/progress" --skip "$skip" --started "$started" > /dev/null 2> "$dir/said" &
+      --progress "$dir/progress" --skip "$skip" --started "$started" > /dev/null 2> "$dir/pipe" &
     pid=$!
     seen=
     quiet=0
@@ -87,6 +94,9 @@
     done
     wait "$pid"
     code=$?
+    held=0
+    while kill -0 "$reader" 2> /dev/null && [ "$held" -lt 50 ]; do sleep 0.1; held=$((held + 1)); done
+    kill "$reader" 2> /dev/null
     unit=$(cat "$dir/progress" 2> /dev/null)
     case "$unit" in
       step:*|pair:*)
@@ -97,7 +107,7 @@
           continue
         fi ;;
     esac
-    grep -v '^{"error":"' "$dir/said" >&2
+    grep -a -v '^{"error":"' "$dir/said" >&2
     sed -n 's/^{"error":"\\(.*\\)","diagnostics":\\[{"code":"\\([A-Z_]*\\)".*$/\\1 [\\2]/p' "$dir/said" \\
       | awk '{ gsub(/\\\\n/, "\\n"); gsub(/\\\\"/, "\\""); print }' >&2
     [ -n "$lost" ] && echo "$lost" >&2

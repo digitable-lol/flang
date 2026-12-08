@@ -165,4 +165,4 @@ flang/tt/library/algebra/representable-coequalizer-pointwise.ttsrc    1445
 flang/tt/library/algebra/arrow-kernel-diagram.ttsrc    1220
 flang/tt/library/category/types/colimit-iso.ttsrc    520
 flang/tt/library/algebra/representable-coimage-image.ttsrc    1233
-flang/tt/library/algebra/arrow-kernel-diagram-colimit.ttsrc    1221
+flang/tt/library/algebra/arrow-kernel-diagram-colimit.ttsrc    1222

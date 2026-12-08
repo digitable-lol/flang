@@ -183,3 +183,4 @@ flang/tt/library/algebra/arrow-coimage-image-point.ttsrc    1605
 flang/tt/library/algebra/arrow-coimage-image-point-inverse.ttsrc    1609
 flang/tt/library/algebra/arrow-coimage-image-point-inverse-laws.ttsrc    1611
 flang/tt/library/category/gabriel-ulmer/left-exact-three-composition.ttsrc    313
+flang/tt/library/algebra/arrow-coimage-image-point-inverse-left.ttsrc    1618

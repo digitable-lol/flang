@@ -307,7 +307,7 @@ The section opens with a count over the judgments: how many the grammar
 confirmed, how many differ, how many the grammar did not read and why. In the
 example above one judgment of eight is confirmed. On scientific prose nearly
 every judgment stays with the mark «только моделью»: on twelve articles the
-grammar confirmed 20 judgments of 702 (12 without the dictionary). The report names the reason for each,
+grammar confirmed 22 judgments of 702. The report names the reason for each,
 most often that the words of the quote did not connect into a sentence. An
 unknown word is never the reason: it is introduced as a notion, and the report
 lists such words under the count. What the grammar reads is described on the
@@ -408,6 +408,15 @@ forms; a combination holds more than twenty elementary statements; the kernel
 did not confirm the answer. The report names the number of combinations and
 the number left unchecked.
 
+A long sentence may have more parse trees than the grammar takes into account:
+it takes the cheapest ones. The list of readings is then incomplete, and the
+report says so at the step: «перечень прочтений неполон: цитата [3] — деревьев
+разбора больше, чем учтено». The answer «не следует ни при каком прочтении»
+is then worded differently: «не следует ни при одном из рассмотренных
+прочтений; перечень неполон». A reading that was left out may be one under
+which the step follows. In the count of answers such a step stands together
+with «не следует ни при каком прочтении».
+
 Notions of two quotes are one notion when they have the same dictionary form:
 «дышит» and «дышат» are the one notion «дышать». flang does not look for
 synonyms. When a step does not follow but would follow if two notions were
@@ -421,11 +430,12 @@ same three combinations the report names the premise the step lacks («не
 
 Without the key `--projections` the section is absent.
 
-On twelve scientific articles 33 of the 129 steps of the markup got the answer
-«не следует ни при каком прочтении» and 96 got «не проверено»: in 73 the
-grammar did not parse at least one quote, in 11 the combinations were larger
-than twenty elementary statements, in 5 there were more than a hundred
-combinations, in 4 no form was built, 3 have no premises. The command took the
+On twelve scientific articles 53 of the 129 steps of the markup got the answer
+«не следует ни при каком прочтении», 8 of them over an incomplete list of
+readings, and 76 got «не проверено»: in 28 the grammar did not parse at least
+one quote, in 21 the combinations were larger than twenty elementary
+statements, in 15 there were more than a hundred combinations, in 7 no form
+was built, in 2 one quote had too many readings, 3 have no premises. The command took the
 dictionary by itself, as the section «The dictionary» says; it was given no
 other data about the words. No step got an answer «следует». The reason is that
 the grammar names notions by the words of the sentence itself, and in
@@ -578,8 +588,9 @@ dictionary» and no other data about the words, 75 steps were found without a
 markup: 27 by a word of inference at the start of a
 sentence, 28 by a word inside a sentence, 14 by a reference to what was said,
 6 by the section of conclusions. The answers: «не следует ни при каком
-прочтении» — 16, «не проверено» — 59; in 41 of the unchecked steps the grammar
-did not parse at least one sentence. There are 697 pairs linked by a notion
+прочтении» — 26, 5 of them over an incomplete list of readings; «не
+проверено» — 49, and in 26 of those the grammar did not parse at least one
+sentence. There are 699 pairs linked by a notion
 without a named conclusion; while a shared notion started a step by itself,
 there were 946 steps, and nearly all of them were such pairs. The model's
 markup of the same articles has 129 steps. Without a markup 17 of them were
@@ -589,9 +600,10 @@ premises; for 52 the conclusion is found in the text but no step leads to it:
 the author named it neither by a word of inference, nor by a reference, nor by
 a section; for 20 the conclusion could not be matched to any sentence. Of the
 28 flaws a careful reader found in three of these articles, the check without
-a markup found none in full and touched two in part: it named the same
+a markup found none in full and touched three in part: it named the same
 sentence as unsupported, but not the same reason. The report on an article
-takes from 23 to 92 KB, the check from half a minute to a minute. These
+takes from 24 to 94 KB, the check from forty seconds to a minute and a half.
+These
 articles came from PDF files, that is, by the fallback way.
 
 ## The report for programs

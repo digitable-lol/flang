@@ -1,0 +1,60 @@
+\documentclass{article}
+\begin{document}
+Опрос прошёл в двух городах. Итоги приведены в табл.~\ref{tab:sum}.
+
+\begin{table}
+\caption{Ответы по городам}\label{tab:sum}
+\begin{tabular}{lrrr}
+\hline
+Город & Мужчины & Женщины & Всего \\
+\hline
+Уфа & 40 & 50 & 90 \\
+Казань & 30 & 20 & 50 \\
+Всего & 70 & 70 & 140 \\
+\hline
+\end{tabular}
+\end{table}
+
+Ответы на вопрос собраны отдельно.
+
+\begin{table}
+\caption{Ответы на вопрос}\label{tab:share}
+\begin{tabular}{lr}
+Ответ & Доля, \% \\
+да & 40 \\
+нет & 35 \\
+не знаю & 25 \\
+\end{tabular}
+\end{table}
+
+Курение отмечено по группам.
+
+\begin{table}
+\caption{Курение}\label{tab:smoke}
+\begin{tabular}{lrr}
+Группа & Курили & Доля, \% \\
+первая & 13 из 40 & 32,5 \\
+\end{tabular}
+\end{table}
+
+Достоверность составила 57,9~\% (табл.~\ref{tab:f}).
+
+\begin{table}
+\caption{Достоверность}\label{tab:f}
+\begin{tabular}{rr}
+Число ионов & Достоверность \\
+8 & $0.579(6)$ \\
+\end{tabular}
+\end{table}
+
+Различия между группами достоверны (табл.~\ref{tab:p}).
+
+\begin{table}
+\caption{Уровни}\label{tab:p}
+\begin{tabular}{lr}
+Группа & p \\
+первая & 0,01 \\
+вторая & 0,31 \\
+\end{tabular}
+\end{table}
+\end{document}

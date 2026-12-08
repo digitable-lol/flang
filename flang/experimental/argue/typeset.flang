@@ -270,6 +270,22 @@
       (соединить ["\\end{", name, "}"] по "")], [(соединить ["\\begin{", name, "*}"] по ""),
       (соединить ["\\end{", name, "*}"] по "")]]))
 
+тотальная функция «Opens display»
+  принимает line: строка, open: строка
+  возвращает признак
+  пример «Two dollar signs after an open formula close it and open the next one»
+    дано line равно "имеем $a$$b$ и рост"
+    дано open равно "$$"
+    ожидается нет
+  пример «Two dollar signs in front open a displayed formula»
+    дано line равно "имеем $$ a = b"
+    дано open равно "$$"
+    ожидается да
+  пусть even равно (свёртка (разделить («Before first» от line и "$$") по "$") начиная с нет как odd и piece → не odd)
+  если open равен "$$"
+    то ((line содержит "$$") и притом even)
+    иначе line содержит open
+
 тотальная функция «Display of line»
   принимает line: строка
   возвращает список строки
@@ -279,12 +295,16 @@
   пример «A line of prose opens none»
     дано line равно "получаем рост"
     ожидается пустой список
+  пример «Two formulas side by side open no displayed formula»
+    дано line равно "имеем $a$$b$ и рост"
+    ожидается пустой список
   (свёртка («Display pairs») начиная с (пустой список) как found и pair →
-      если (пусто found) и притом (line содержит («Item or» от pair и 1 и "")) то pair иначе found)
+      если (пусто found) и притом («Opens display» от line и («Item or» от pair и 1 и "")) то pair иначе found)
 
 тотальная функция «Skipped environments»
   возвращает список (список строки)
   [["table", "таблица"], ["table*", "таблица"], ["tabular", "таблица"], ["longtable", "таблица"],
+    ["tabularx", "таблица"], ["tabular*", "таблица"], ["supertabular", "таблица"],
     ["figure", "рисунок"], ["figure*", "рисунок"], ["thebibliography", "список литературы"],
     ["verbatim", "блок кода"], ["lstlisting", "блок кода"], ["minted", "блок кода"]]
 
@@ -412,7 +432,7 @@
 тотальная функция «Latex line»
   принимает state: «Typeset», raw: строка
   возвращает «Typeset»
-  пусть line равно («Without comment» от raw)
+  пусть line равно («Replaced in» от («Without comment» от raw) и "\\\\[" и "\\\\ [")
   пусть mode равно (state.«mode»)
   если mode равен "preamble"
     то («With row» от state и (если line содержит "\\begin{document}" то "" иначе "preamble")
@@ -430,6 +450,9 @@
 тотальная функция «Rows of latex»
   принимает text: строка
   возвращает список (список строки)
+  пример «A line break with a skip in brackets opens no formula»
+    дано text равно "Первая строка\\\\[1ex] вторая.\nКит дышит."
+    ожидается [["", "Первая строка [1ex] вторая."], ["", "Кит дышит."]]
   пример «The preamble goes, a heading is a border, a formula is one designation, a citation is no word»
     дано text равно (соединить ["\\documentclass{article}", "\\begin{document}", "\\section{Опыт}",
         "Кит дышит \\cite{a}. % заметка", "", "Тогда", "\\[ x = 1. \\]", "\\end{document}"] по "\n")

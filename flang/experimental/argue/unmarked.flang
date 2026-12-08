@@ -7,6 +7,7 @@
   использует «Argue links» из "links.flang"
   использует «Argue clashes» из "clashes.flang"
   использует «Argue figures» из "figures.flang"
+  использует «Argue tables» из "tables.flang"
   использует «Argue typeset» из "typeset.flang"
   использует «Argue trim» из "trim.flang"
   использует «Russian guess» из "../../ct/russian/dictionary/guess.flang"
@@ -44,6 +45,7 @@
   «projections»: список «Projection»
   «clashes»: список «Text clash»
   «figures»: список (список строки)
+  «tables»: список «Table»
 
 объект «Judged found»
   «found»: «Found step»
@@ -632,6 +634,22 @@
   (отобразить (отфильтровать units где unit → не (пусто (unit.«skip»))) как unit →
       [(unit.«label»), (к строке (unit.«line»)), (unit.«quote»)])
 
+тотальная функция «All figure findings»
+  принимает path: строка, text: строка, rows: список (список строки)
+  возвращает список (список строки)
+  «Соединить списки» от («Figure findings» от rows) и («Table findings» от («Tables of source» от path и text)
+      и text и rows)
+
+тотальная функция «Table note»
+  принимает reading: «Unmarked»
+  возвращает строка
+  если пусто (reading.«tables»)
+    то ""
+    иначе (соединить [" ", («Table count line» от (reading.«tables»)), " В таблице проверено: строка и столбец ",
+        "«итого», «всего», «сумма» против суммы ячеек; столбец процентов против ста; доля против «k из N» ",
+        "той же строки; число предложения, которое ссылается на таблицу, против её ячеек; «достоверно» в таком ",
+        "предложении против столбца p. Таблица с объединёнными ячейками по столбцам не проверяется."] по "")
+
 тотальная функция «Figure section»
   принимает reading: «Unmarked»
   возвращает список строки
@@ -641,7 +659,8 @@
       "части после «из них». У каждой находки — строка текста и сам расчёт. Чисел в суждениях: ",
       (к строке («Count of figures» от («Figure rows of» от units))),
       "; в строках, которые не участвуют (заголовки, сведения об издании, список литературы, таблицы), — ",
-      (к строке («Count of figures» от («Skipped rows of» от units))), ", они не проверялись."] по "")
+      (к строке («Count of figures» от («Skipped rows of» от units))),
+      ", из них проверены только числа прочитанных таблиц.", («Table note» от reading)] по "")
       и (отобразить (reading.«figures») как finding → «Figure line» от finding))
 
 тотальная функция «Clash section»
@@ -658,7 +677,8 @@
   (запись «Unmarked» с «units» равным units и «found» равным found
       и «projections» равным («Projections of» от («Found markup» от units и found) и rows)
       и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
-      и «figures» равным («Figure findings» от («Figure rows of» от read)))
+      и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
+      и «tables» равным («Tables of source» от path и text))
 
 тотальная функция «Formal of»
   принимает path: строка, text: строка, rows: список строки
@@ -666,7 +686,8 @@
   пусть read равно («Units of text» от path и text и rows)
   (запись «Unmarked» с «units» равным read и «found» равным пустой список и «projections» равным пустой список
       и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
-      и «figures» равным («Figure findings» от («Figure rows of» от read)))
+      и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
+      и «tables» равным («Tables of source» от path и text))
 
 тотальная функция «Formal table»
   принимает reading: «Unmarked», proved: список строки
@@ -722,7 +743,7 @@
         и «line» равным 1), (запись «Unit» с «label» равным "2" и «sentence» равным 2 и «quote» равным ""
         и «role» равным "" и «notions» равным ["кит"] и «skip» равным "" и «line» равным 2)]
         и «found» равным пустой список и «projections» равным пустой список
-        и «clashes» равным пустой список и «figures» равным пустой список)
+        и «clashes» равным пустой список и «figures» равным пустой список и «tables» равным пустой список)
     ожидается [(запись «Linked» с «later» равным "2" и «earlier» равным ["1"] и «names» равным "«кит»")]
   пусть concluded равно (отобразить (reading.«found») как one → (one.«step»).«conclusion»)
   (свёртка (отфильтровать (reading.«units») где unit → (пусто (unit.«skip»))
@@ -951,6 +972,63 @@
       (к строке («Item or» от tally и 3 и 0)), ", не решено ",
       (к строке ((«Item or» от tally и 4 и 0) плюс («Item or» от tally и 5 и 0)))] по "")
 
+тотальная функция «Is loose»
+  принимает judged: «Judged found»
+  возвращает признак
+  (длина (разделить ((judged.«answer»).«reason») по "понятие вывода не связано")) больше 1
+
+тотальная функция «Unnamed premise»
+  принимает judged: «Judged found»
+  возвращает строка
+  (свёртка ((judged.«answer»).«details») начиная с "" как found и words →
+      если (пусто found) и притом (words начинается с "не хватает посылки: ")
+      то («Replaced in» от words и "не хватает посылки: " и "") иначе found)
+
+тотальная функция «Standing of»
+  принимает judged: «Judged found»
+  возвращает строка
+  пусть code равно ((judged.«answer»).«code»)
+  пусть lacking равно (если «Is loose» от judged то "error" иначе "unnamed_premise")
+  если code равен "any"
+    то "follows"
+    иначе (если code равен "unchecked" то "unchecked" иначе lacking)
+
+тотальная функция «Standing words»
+  принимает code: строка, named: признак
+  возвращает строка
+  пример «A conclusion that follows under no reading stands on a premise the author did not name»
+    дано code равно "none"
+    дано named равно да
+    ожидается "вывод держится на неназванной посылке"
+  пример «A conclusion that follows under some readings»
+    дано code равно "some"
+    дано named равно нет
+    ожидается "вывод следует не при каждом прочтении"
+  если code равен "some"
+    то (если named то "при части прочтений вывод держится на неназванной посылке"
+        иначе "вывод следует не при каждом прочтении")
+    иначе (если named то "вывод держится на неназванной посылке"
+        иначе "вывод из названных посылок не следует, неназванная посылка не подобрана")
+
+тотальная функция «Standing said»
+  принимает judged: «Judged found»
+  возвращает строка
+  пусть said равно («Answer said» от ((judged.«answer»).«code») и ((judged.«answer»).«reason»))
+  если «Is loose» от judged
+    то said
+    иначе (соединить [(«Standing words» от ((judged.«answer»).«code») и (не (пусто («Unnamed premise» от judged)))),
+        " (", said, ")"] по "")
+
+тотальная функция «Detail said»
+  принимает words: строка
+  возвращает строка
+  пример «The lacking premise is named as the one the author did not name»
+    дано words равно "не хватает посылки: `кит(Моби)` (при прочтении 1.1; с ней шаг доказан ядром)"
+    ожидается "неназванная посылка: `кит(Моби)` (при прочтении 1.1; с ней шаг доказан ядром)"
+  если words начинается с "не хватает посылки: "
+    то («Replaced in» от words и "не хватает посылки: " и "неназванная посылка: ")
+    иначе words
+
 тотальная функция «Finding lines»
   принимает units: список «Unit», judged: «Judged found», number: число
   возвращает список строки
@@ -959,7 +1037,7 @@
   пусть more равно (если (judged.«shared») больше 1
       то [(соединить ["- того же не хватает шагам: ", (к строке (judged.«shared»))] по "")] иначе (пустой список))
   («Соединить списки» от («Соединить списки» от [(соединить ["### ", (к строке number), ". ", («Step head» от step),
-      ": ", («Answer said» от (answer.«code») и (answer.«reason»))] по ""), "",
+      ": ", («Standing said» от judged)] по ""), "",
       (соединить ["- вывод [", (step.«conclusion»), "], строка ", («Line of label» от units и (step.«conclusion»)),
       ": «", («Quote of label» от units и (step.«conclusion»)), "»"] по "")]
       и (отобразить (step.«premises») как label → соединить ["- посылка [", label, "], строка ",
@@ -968,7 +1046,8 @@
       по ""), (если judged.«under» то "- место: под главным выводом" иначе "- место: вне главного вывода"),
       (соединить ["- ", («Tally words» от answer и (judged.«count»))] по "")]
       и (отобразить («Соединить списки» от (отфильтровать [(answer.«reason»)] где words → не (пусто words))
-      и (answer.«details»)) как line → соединить ["- ", line] по "")) и («Соединить списки» от more и [""])))
+      и (answer.«details»)) как line → соединить ["- ", («Detail said» от line)] по ""))
+      и («Соединить списки» от more и [""])))
 
 тотальная функция «Plain line»
   принимает judged: «Judged found»
@@ -1047,7 +1126,7 @@
       «Item or» от row и 2 и "") по "; ")] по "")
 
 тотальная функция «Head lines»
-  принимает path: строка, reading: «Unmarked», judged: список «Judged found»
+  принимает path: строка, reading: «Unmarked», judged: список «Judged found», proved: список строки
   возвращает список строки
   пусть units равно (reading.«units»)
   пусть found равно (reading.«found»)
@@ -1097,6 +1176,7 @@
     (соединить (отобразить («Share warning» от reading) как line → соединить [". ", line] по "") по "")] по ""),
     (соединить ["- пар суждений с признаком противоположности: ", (к строке (длина (reading.«clashes»))),
     "; находок в числах: ", (к строке (длина (reading.«figures»)))] по ""),
+    (соединить ["- ", («Error words» от reading и judged и proved)] по ""),
     (если пусто main то "- главный вывод: не найден — в статье не найдено ни одного шага"
     иначе (соединить ["- главный вывод: [", main, "] «", («Quote of label» от units и main), "» (",
     («Main words» от found), ")"] по "")), ""]
@@ -1119,6 +1199,41 @@
   возвращает список «Judged found»
   «Ordered found» от (отфильтровать judged где one → ["none", "some"] содержит ((one.«answer»).«code»))
 
+тотальная функция «Errors of»
+  принимает judged: список «Judged found»
+  возвращает список «Judged found»
+  отфильтровать («Findings of» от judged) где one → «Is loose» от one
+
+тотальная функция «Held of»
+  принимает judged: список «Judged found»
+  возвращает список «Judged found»
+  отфильтровать («Findings of» от judged) где one → не («Is loose» от one)
+
+тотальная функция «Clash errors»
+  принимает reading: «Unmarked», proved: список строки
+  возвращает число
+  длина (отфильтровать (reading.«clashes») где clash → ["any", "some"] содержит («Clash code» от clash и proved))
+
+тотальная функция «Error count»
+  принимает reading: «Unmarked», judged: список «Judged found», proved: список строки
+  возвращает число
+  (((длина («Errors of» от judged)) плюс («Clash errors» от reading и proved)) плюс (длина (reading.«figures»)))
+
+тотальная функция «Error words»
+  принимает reading: «Unmarked», judged: список «Judged found», proved: список строки
+  возвращает строка
+  (соединить ["ошибок: ", (к строке («Error count» от reading и judged и proved)),
+      " — понятие вывода не связано с понятием посылки ", (к строке (длина («Errors of» от judged))),
+      ", противоречий ", (к строке («Clash errors» от reading и proved)), ", в числах ",
+      (к строке (длина (reading.«figures»))), "; выводов на неназванной посылке: ",
+      (к строке (длина («Held of» от judged)))] по "")
+
+тотальная функция «Finding sections»
+  принимает units: список «Unit», findings: список «Judged found»
+  возвращает список строки
+  (свёртка findings начиная с (пустой список) как lines и one → «Соединить списки» от lines
+      и («Finding lines» от units и one и («Number of finding» от findings и one)))
+
 тотальная функция «Introduced of»
   принимает reading: «Unmarked»
   возвращает список строки
@@ -1136,22 +1251,20 @@
   возвращает строка
   пусть units равно (reading.«units»)
   пусть judged равно («Judged found of» от reading и proved)
-  пусть findings равно («Findings of» от judged)
   пусть labels равно («Labels in steps» от (reading.«found»))
-  пусть order равно (соединить ["Выше всех стоит шаг, у которого понятие вывода не связано с понятием посылки ",
-      "нигде в тексте. Затем шаг под главным выводом; затем тот, которому не хватает того же, ",
-      "что и другим шагам; затем «не следует ни при каком прочтении» перед «следует при некоторых»."] по "")
+  пусть order равно (соединить ["Ошибка шага — вывод, понятие которого не связано с понятием посылки нигде в тексте. ",
+      "Противоречия между суждениями и несходящиеся числа — тоже ошибки: они в двух разделах ниже."] по "")
+  пусть held равно (соединить ["Шаг, который из названных посылок не следует, — не ошибка: вывод держится на посылке, ",
+      "которой автор не назвал. Она названа у шага; верна ли она, решает читатель. Сначала шаг под главным ",
+      "выводом; затем тот, которому не хватает того же, что и другим шагам. Ниже — связки, с которыми шаги ",
+      "судились: автор отождествил понятия сам, инструмент это только прочёл; каждая названа один раз."] по "")
   пусть words равно («Introduced of» от reading)
-  (соединить («Соединить списки» от («Head lines» от path и reading и judged)
-      и («Соединить списки» от («Section» от "Находки" и order и (свёртка findings начиная с (пустой список)
-      как lines и one → «Соединить списки» от lines
-      и («Finding lines» от units и one и («Number of finding» от findings и one))))
+  (соединить («Соединить списки» от («Head lines» от path и reading и judged и proved)
+      и («Соединить списки» от («Section» от "Ошибки" и order и («Finding sections» от units и («Errors of» от judged)))
       и («Соединить списки» от («Clash section» от reading и proved)
       и («Соединить списки» от («Figure section» от reading)
-      и («Соединить списки» от («Section» от "На чём держится рассуждение"
-      и (соединить ["Связка, с которой шаг судился, — допущение: автор отождествил понятия сам, ",
-      "инструмент это только прочёл. Каждая связка названа один раз."] по "")
-      и («Used link lines» от judged))
+      и («Соединить списки» от («Section» от "На чём держится рассуждение" и held
+      и («Соединить списки» от («Finding sections» от units и («Held of» от judged)) и («Used link lines» от judged)))
       и («Соединить списки» от («Section» от "Связки понятий, найденные в тексте"
       и (соединить ["Связки взяты только из формальных признаков: определение автора, слово в скобках, ",
       "именование через тире. Отсылки «этот X» и местоимением, «X, то есть Y» только названы: в суд они не идут. ",
@@ -1237,6 +1350,8 @@
       ", \"found_by\": ", («Quoted» от ((judged.«found»).«how»)),
       ", \"answer\": ", («Quoted» от (answer.«code»)),
       ", \"answer_words\": ", («Quoted» от («Answer said» от (answer.«code») и (answer.«reason»))),
+      ", \"standing\": ", («Quoted» от («Standing of» от judged)),
+      ", \"unnamed_premise\": ", («Quoted» от («Unnamed premise» от judged)),
       ", \"reason\": ", («Quoted» от (answer.«reason»)),
       ", \"combinations\": ", (к строке (judged.«count»)),
       ", \"follows\": ", (к строке («Item or» от tally и 1 и 0)),
@@ -1286,7 +1401,12 @@
       ",\n  \"main_conclusion_chosen_as\": ", («Quoted» от («Main words» от (reading.«found»))),
       ",\n  \"judgments\": [\n", (соединить (отобразить (отфильтровать units где unit →
       (пусто (unit.«skip»)) и притом (labels содержит (unit.«label»))) как unit → «Unit json» от unit и "") по ",\n"),
-      "\n  ],\n  \"steps\": [\n", (соединить rows по ",\n"),
+      "\n  ],\n  \"errors\": {\"total\": ", (к строке («Error count» от reading и judged и proved)),
+      ", \"conclusion_notion_unlinked\": ", (к строке (длина («Errors of» от judged))),
+      ", \"contradictions\": ", (к строке («Clash errors» от reading и proved)),
+      ", \"figures\": ", (к строке (длина (reading.«figures»))),
+      "},\n  \"conclusions_on_unnamed_premise\": ", (к строке (длина («Held of» от judged))),
+      ",\n  \"steps\": [\n", (соединить rows по ",\n"),
       "\n  ],\n  \"linked_by_notion_not_judged\": [\n", (соединить (отобразить («Linked of» от reading)
       как linked → «Linked json» от linked) по ",\n"),
       "\n  ],\n  \"frequent_notions\": ", («Quoted list» от («Frequent notions» от units)),
@@ -1304,6 +1424,11 @@
       «Clash json» от clash и proved) по ",\n"),
       "\n  ],\n  \"figures\": [\n", (соединить (отобразить (reading.«figures») как finding →
       «Figure json» от finding) по ",\n"),
+      "\n  ],\n  \"tables\": [\n", (соединить (отобразить (reading.«tables») как table →
+      соединить ["    {\"number\": ", (к строке (table.«number»)), ", \"line\": ", (к строке (table.«line»)),
+      ", \"label\": ", («Quoted» от (table.«label»)), ", \"rows\": ", (к строке (длина (table.«rows»))),
+      ", \"merged_or_uneven\": ", («Flag words» от (table.«ragged»)), ", \"cells_with_numbers\": ",
+      (к строке (длина («Cells with figures» от table))), "}"] по "") по ",\n"),
       "\n  ],\n  \"figures_in_judgments\": ", (к строке («Count of figures» от («Figure rows of» от units))),
       ",\n  \"figures_not_checked\": ", (к строке («Count of figures» от («Skipped rows of» от units))),
       "\n}\n"] по "")
@@ -1311,4 +1436,6 @@
 тотальная функция «Unmarked summary»
   принимает reading: «Unmarked», proved: список строки
   возвращает строка
-  «Summary line» от («Judged found of» от reading и proved)
+  пусть judged равно («Judged found of» от reading и proved)
+  (соединить [(«Replaced in» от («Summary line» от judged) и "\n" и ""), "; ",
+      («Error words» от reading и judged и proved), "\n"] по "")

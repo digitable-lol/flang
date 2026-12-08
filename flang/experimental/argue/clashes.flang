@@ -272,6 +272,61 @@
       и «line» равным (((длина theses) плюс (длина made)) плюс 1) и «formula» равным formula
       и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список) к made)
 
+тотальная функция «Antecedent of»
+  принимает formula: строка
+  возвращает строка
+  пример «What a general judgment is about»
+    дано formula равно "все x: если препарат(x), то снижать(x, давление)"
+    ожидается "препарат(x)"
+  пример «A judgment about a named thing is about no kind»
+    дано formula равно "снижать(препарат, давление)"
+    ожидается ""
+  пример «A condition of two parts is not one notion»
+    дано formula равно "все x: если (препарат(x) и новый(x)), то снижать(x, давление)"
+    ожидается ""
+  пусть head равно («Item or» от (разделить formula по ", то ") и 1 и "")
+  пусть kind равно («Item or» от (разделить head по "все x: если ") и 2 и "")
+  пусть plain равно ((((длина (разделить kind по " ")) равен 1) и притом ((длина (разделить kind по "(x)")) равен 2))
+      и притом (formula начинается с "все x: если "))
+  если plain то kind иначе ""
+
+тотальная функция «Existence of»
+  принимает theses: список «Thesis»
+  возвращает список «Thesis»
+  пример «Two general judgments about one notion assume that the notion is not empty»
+    дано theses равно [(запись «Thesis» с «number» равным "1" и «line» равным 1
+        и «formula» равным "все x: если препарат(x), то снижать(x, давление)" и «quote» равным ""
+        и «quote line» равным 0 и «terms» равным пустой список),
+        (запись «Thesis» с «number» равным "2" и «line» равным 2
+        и «formula» равным "все x: если препарат(x), то не снижать(x, давление)" и «quote» равным ""
+        и «quote line» равным 0 и «terms» равным пустой список)]
+    ожидается [(запись «Thesis» с «number» равным "допущение 1" и «line» равным 3
+        и «formula» равным "есть x: препарат(x)" и «quote» равным "" и «quote line» равным 0
+        и «terms» равным пустой список)]
+  пример «One general judgment assumes nothing»
+    дано theses равно [(запись «Thesis» с «number» равным "1" и «line» равным 1
+        и «formula» равным "все x: если препарат(x), то снижать(x, давление)" и «quote» равным ""
+        и «quote line» равным 0 и «terms» равным пустой список),
+        (запись «Thesis» с «number» равным "2" и «line» равным 2
+        и «formula» равным "не снижать(препарат, давление)" и «quote» равным ""
+        и «quote line» равным 0 и «terms» равным пустой список)]
+    ожидается пустой список
+  пусть kinds равно (отфильтровать (отобразить theses как thesis → «Antecedent of» от (thesis.«formula»))
+      где kind → не (пусто kind))
+  пусть shared равно («Each once» от (отфильтровать kinds где kind →
+      (длина (отфильтровать kinds где other → other равен kind)) больше 1))
+  (свёртка shared начиная с (пустой список) как made и kind → добавить (запись «Thesis»
+      с «number» равным (соединить ["допущение ", (к строке ((длина made) плюс 1))] по "")
+      и «line» равным (((длина theses) плюс (длина made)) плюс 1)
+      и «formula» равным (соединить ["есть x: ", kind] по "")
+      и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список) к made)
+
+тотальная функция «With rules»
+  принимает theses: список «Thesis»
+  возвращает список «Thesis»
+  пусть assumed равно («Соединить списки» от theses и («Existence of» от theses))
+  «Соединить списки» от assumed и («Axioms of» от assumed)
+
 тотальная функция «Trial of theses»
   принимает title: строка, theses: список «Thesis»
   возвращает «Trial»
@@ -298,10 +353,17 @@
   пример «Judgments about different things hold together»
     дано forms равно ["дышать(кит)", "не дышать(рыба)"]
     ожидается "fails"
+  пример «Two general judgments about one notion do not hold together when the notion is not empty»
+    дано forms равно ["все x: если препарат(x), то снижать(x, давление)",
+        "все x: если препарат(x), то не снижать(x, давление)"]
+    ожидается "follows"
+  пример «A general judgment and one about a named thing hold together»
+    дано forms равно ["все x: если препарат(x), то снижать(x, давление)", "не снижать(препарат, давление)"]
+    ожидается "fails"
   пусть theses равно (свёртка forms начиная с (пустой список) как made и form → добавить (запись «Thesis»
       с «number» равным (к строке ((длина made) плюс 1)) и «line» равным ((длина made) плюс 1)
       и «formula» равным form и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список) к made)
-  («Trial of theses» от "проба" и («Соединить списки» от theses и («Axioms of» от theses))).«status»
+  («Trial of theses» от "проба" и («With rules» от theses)).«status»
 
 тотальная функция «Clash trial of»
   принимает left: «Saying», right: «Saying», quotes: список «Read quote», picks: список число
@@ -309,7 +371,7 @@
   пусть theses равно («Picked theses» от quotes и picks)
   пусть id равно (соединить ["суждения ", (left.«label»), " и ", (right.«label»), " вместе, прочтение ",
       («Pick words» от picks)] по "")
-  пусть trial равно («Trial of theses» от id и («Соединить списки» от theses и («Axioms of» от theses)))
+  пусть trial равно («Trial of theses» от id и («With rules» от theses))
   пусть clash равно (((trial.«status») равен "follows") и притом (не (пусто (trial.«program»))))
   (запись «Clash trial» с «picks» равным picks
       и «status» равным (если clash то "clash" иначе (если (trial.«status») равен "large" то "heavy" иначе "none"))
@@ -518,9 +580,25 @@
   если пусто picks
     то пустой список
     иначе [(соединить ["- формы, при которых суждения несовместны (прочтение ", («Pick words» от picks), "): `",
-        (соединить (отобразить («Соединить списки» от («Picked theses» от (clash.«quotes») и picks)
-        и («Axioms of» от («Picked theses» от (clash.«quotes») и picks))) как entry → entry.«formula») по "`; `"),
+        (соединить (отобразить («With rules» от («Picked theses» от (clash.«quotes») и picks))
+        как entry → entry.«formula») по "`; `"),
         "`; несовместность доказана ядром"] по "")]
+
+тотальная функция «Assumed lines»
+  принимает clash: «Text clash», proved: список строки
+  возвращает список строки
+  пусть clashing равно (отфильтровать (clash.«trials») где trial → («Trial status» от trial и proved) равен "clash")
+  пусть assumed равно (отфильтровать clashing где trial →
+      не (пусто («Existence of» от («Picked theses» от (clash.«quotes») и (trial.«picks»)))))
+  пусть formulas равно («Each once» от (свёртка assumed начиная с (пустой список) как found и trial →
+      «Соединить списки» от found и (отобразить («Existence of» от («Picked theses» от (clash.«quotes»)
+      и (trial.«picks»))) как entry → entry.«formula»)))
+  если пусто assumed
+    то пустой список
+    иначе [(соединить ["- допущение существования: при ", (к строке (длина assumed)), " из ",
+        (к строке (длина clashing)), " несовместных сочетаний оба суждения прочитаны как общие («всякий …»), ",
+        "и принято, что предмет речи есть: `", (соединить formulas по "`; `"),
+        "`; без этого допущения два общих суждения совместны"] по "")]
 
 тотальная функция «Finding of clash»
   принимает clash: «Text clash», proved: список строки, place: число
@@ -538,7 +616,8 @@
       (к строке («Item or» от tally и 4 и 0))] по "")]
       и («Соединить списки» от (если пусто reason то (пустой список)
       иначе [(соединить ["- причина: ", reason] по "")])
-      и («Соединить списки» от («Form lines» от clash и («First clashing» от clash и proved)) и [""])))
+      и («Соединить списки» от («Form lines» от clash и («First clashing» от clash и proved))
+      и («Соединить списки» от («Assumed lines» от clash и proved) и [""]))))
 
 тотальная функция «Reserve line»
   принимает clash: «Text clash»

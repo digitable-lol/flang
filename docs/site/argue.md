@@ -119,7 +119,8 @@ markup off.
 | a formula: `$…$`, `\[…\]`, `$$…$$`, the environments `equation`, `align` and the like | replaces with one designation — `ф01`, `ф02`, …; the same formula gets the same designation |
 | a reference: `\cite{…}`, `\ref{…}`, `[@key]`, a footnote | drops; a reference is not a word |
 | emphasis: `\emph{…}`, `\textbf{…}`, `**…**`, `*…*`; a link `[words](address)` | keeps the words |
-| a table, a figure, the list of sources, a code block | leaves out of the reasoning; the check without a markup names them in the section «Не участвует в рассуждении» |
+| a table | leaves out of the reasoning, but reads by cells and compares the numbers, see «Tables» |
+| a figure, the list of sources, a code block | leaves out of the reasoning; the check without a markup names them in the section «Не участвует в рассуждении» |
 | a list item | reads as a paragraph of its own |
 
 A line of the source stays a line of the clean text, so the report names the
@@ -133,7 +134,8 @@ next to the report: for `article.tex` it is `article.argue.txt`.
 
 What the reading does not do: it does not expand the author's own commands
 (`\newcommand`), does not pull in files named by `\input`, and does not read
-the text of footnotes. A file with another extension, except those named
+the text of footnotes. A word broken by a hyphen at the end of a line is not
+joined: the input is a typeset source, and it has no such breaks. A file with another extension, except those named
 below, is read as plain text.
 
 ## The fallback: PDF, Word and other formats
@@ -557,10 +559,23 @@ with the reason. If not every reading was listed, the report says so.
 The answer «under some» for a plain pair is not a mistake. The sentence
 «Препарат снижает давление» has four readings: about the named drug or about
 every drug, and which of the two lowers which — for both words the nominative
-is the same as the accusative. Only pairs of the same reading about a named
-thing do not hold together. The two judgments «every drug lowers» and «every
-drug does not lower» hold together for the kernel: both are true if there are
-no drugs at all.
+is the same as the accusative. The pair «Препарат снижает давление. Препарат
+не снижает давление» has sixteen combinations, and four do not hold together:
+two where both judgments are about the named thing, two where both are about
+every one. In eight combinations the roles of the words differ: in one
+judgment the drug lowers, in the other the pressure does, and the judgments
+have nothing to disagree about. In four, one judgment is about the named drug
+and the other about every drug, and nothing says that the named drug is a
+drug.
+
+Two general judgments, «every drug lowers» and «every drug does not lower»,
+hold together for the kernel alone: both are true if there are no drugs at
+all. Here flang assumes that the thing spoken of exists and names this
+assumption in the finding:
+
+```
+- допущение существования: при 2 из 4 несовместных сочетаний оба суждения прочитаны как общие («всякий …»), и принято, что предмет речи есть: `есть x: препарат(x)`; без этого допущения два общих суждения совместны
+```
 
 **Numbers.** Only what can be counted from the text itself is checked:
 
@@ -592,9 +607,9 @@ names the line of the text and the calculation itself.
 
 What these checks do not see. A contradiction by meaning said in different
 words is not found: «выраженнее утром» and «заметнее вечером» are not an
-opposition for flang. Numbers of tables are not read: the rows of tables take
-no part in the reasoning, and the report says how many numbers were left
-unchecked because of that. Shares spread over several sentences are not
+opposition for flang. Numbers of tables in a text taken from a PDF are not read: there a
+table is scattered over lines; in LaTeX and Markdown tables are read, see
+below. Shares spread over several sentences are not
 gathered into one split.
 
 On twelve scientific articles 147 pairs with a mark of opposition were found,
@@ -605,6 +620,50 @@ split give 93 %; 270 more numbers stand in lines that take no part. Of the ten
 flaws of these two kinds a careful reader found in three of the articles, none
 was found: the contradictions there are said in different words, and the
 numbers stand in tables or are not named at all.
+
+### Tables
+
+A table in `.tex` and `.md` is read as a table: the first row holds the
+headings of the columns, the first cell of a row is its heading. A finding
+names the number of the table by its order in the file, the row and the column
+of the cell and the line of the source file.
+
+| What is checked | An example of a finding |
+| --- | --- |
+| the row «итого» against the sum of the cells of a column | `столбец 3 «Женщины»: 50 + 20 = 70, а в строке 4 «Всего» названо 75` |
+| the column «итого» against the sum of the cells of a row | `строка 2 «Уфа»: 40 + 50 = 90, а в столбце 4 «Всего» названо 95` |
+| a column of percents against a hundred | `столбец 2 «Доля, %»: 40 + 35 + 22 = 97 %, а не 100 %` |
+| a share against «k из N» of the same row | `строка 2 «первая»: 13 из 40 — это 32,5 %, а названо 36 %` |
+| a number of a sentence that refers to the table against its cells | `в предложении 58,9, а в табл. 4 такого числа нет; ближайшее — 0,579 (строка 2, столбец 2, строка источника 47)` |
+| «достоверно» in such a sentence against the column p | `сказано «достоверны», а в столбце p табл. 5 названо p = 0,2, p = 0,31: это выше порога 0,05` |
+
+flang does not guess what a column means, so every check rests on a mark seen
+in the table itself:
+
+- A total is known by the first word of the heading: «итого», «итог»,
+  «всего», «сумма», «total». Whole numbers are compared exactly, fractions
+  with the allowance for rounding. A cell with a dash adds nothing to the sum.
+  If a column has a cell with a word, the column is not checked.
+- A column of percents is one where the sign `%` stands in the heading or in
+  every cell. There is a finding only if the sum lies between 90 and 110.
+- A share and a whole: the row has one cell of the form «k из N» and one cell
+  with a percent.
+- A sentence refers to a table by the words «табл. N», «таблица N» or by the
+  command `\ref` to the label of the table beside the word «таблица». A
+  number of the sentence disagrees with the table if the table has no equal
+  number but has a cell closer than two percent. The share 0.579 and 57.9 %
+  are one number. Whole numbers under a thousand, years and numbers under 0.1
+  are not compared.
+- Reliability: a column with the heading `p`; there is a finding if every p
+  of the column is above the threshold.
+
+What the reading of tables does not do. A table with merged cells
+(`\multicolumn`, `\multirow`) or with uneven rows is not checked by columns.
+A negative number and a number with a sign are not numbers: a column with
+such a cell is not checked. The number of a table is its order in the file: if
+the author numbers otherwise, the words «табл. N» point at another table; the
+reference `\ref` does not depend on that. A text taken from a PDF has no
+tables.
 
 ### A word the dictionary does not have
 
@@ -676,16 +735,42 @@ readings. The head of the report on the example:
 - шагов найдено: 3 — по слову вывода 1, по слову внутри предложения 2, по отсылке к сказанному 0, по разделу выводов 0
 - связаны понятием, но вывода не названо: 3
 - понятия, встреченные больше четырёх раз и больше чем в десятой доле суждений, посылок не подбирают: нет
-- ответы: следует при любом прочтении 0, при некоторых 1, ни при каком 2, не проверено 0
+- ответы: следует при любом прочтении 1, при некоторых 1, ни при каком 1, не проверено 0
 - не участвует в рассуждении: 0
 - главный вывод: [3] «Моби дышит» (вывод последнего шага, найденного по слову вывода в начале предложения)
 ```
 
-The section «Находки» (findings) lists the steps with the answers «не следует
-ни при каком прочтении» and «следует при некоторых прочтениях»:
+A step that does not follow from the named premises is not counted as an
+error: an author nearly always leans on a premise left unnamed. Such a step
+stands in the section «На чём держится рассуждение» (what the reasoning rests
+on), and the premise is named at the step; whether it is true is for the
+reader to decide:
 
 ```
-### 1. [3] из [2], [1]: следует при некоторых прочтениях
+### 1. [3] из [1]: вывод держится на неназванной посылке (не следует ни при каком прочтении)
+- неназванная посылка: `если вызывать(галоперидол, каталепсия), то опасный(галоперидол)` (при прочтении 1.1; с ней шаг доказан ядром)
+```
+
+The section «Ошибки» (errors) and the count of errors take three kinds of
+findings: a notion of the conclusion is tied to no notion of a premise
+anywhere in the text, a contradiction between judgments, and a disagreement
+in numbers. The count stands at the head of the report and in the summary
+line:
+
+```
+- ошибок: 0 — понятие вывода не связано с понятием посылки 0, противоречий 0, в числах 0; выводов на неназванной посылке: 2
+```
+
+Both sections in the report on the example:
+
+```
+## Ошибки
+
+нет
+
+## На чём держится рассуждение
+
+### 1. [3] из [2], [1]: вывод следует не при каждом прочтении (следует при некоторых прочтениях)
 
 - вывод [3], строка 1: «Моби дышит»
 - посылка [2], строка 1: «Моби — кит»
@@ -696,15 +781,13 @@ The section «Находки» (findings) lists the steps with the answers «н�
 - цитата [1], прочтение 1 `дышать(кит)`: не следует
 - цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует
 
-### 2. [5] из [4]: не следует ни при каком прочтении
+### 2. [7] из [6]: вывод из названных посылок не следует, неназванная посылка не подобрана (не следует ни при каком прочтении)
 
-- вывод [5], строка 1: «Моби — рыба»
-- посылка [4], строка 1: «Моби — кит»
+- вывод [7], строка 2: «куздра плавает»
+- посылка [6], строка 2: «Киты — рыбы»
 - как найден шаг: по слову вывода или причины внутри предложения
 - место: вне главного вывода
-- сочетаний прочтений: 1 — следует 0, не следует 1, посылки противоречат друг другу 0, не решено 0
-- не хватает посылки: `если кит(моби), то рыба(моби)` (при прочтении 1.1; с ней шаг доказан ядром)
-- следует, если «рыба» и «кит» — одно понятие (при прочтении 1.1; доказано ядром)
+- сочетаний прочтений: 2 — следует 0, не следует 2, посылки противоречат друг другу 0, не решено 0
 ```
 
 The pairs without a named conclusion come as a list:
@@ -736,12 +819,18 @@ but no conclusion is named between the sentences.
 
 With the key `--json` the same report comes out in JSON: the fields
 `judgments`, `steps`, `linked_by_notion_not_judged`, `frequent_notions`,
-`not_in_reasoning`, `main_conclusion`, `introduced_words`; a step has
-`found_by`, `answer`, `under_main_conclusion` and `details`.
+`not_in_reasoning`, `main_conclusion`, `introduced_words`, `contradictions`,
+`figures`, `tables`, `errors` and `conclusions_on_unnamed_premise`; a step has
+`found_by`, `answer`, `standing`, `unnamed_premise`, `under_main_conclusion`
+and `details`. The field `standing` is one of `follows`, `unnamed_premise`,
+`error`, `unchecked`. The count of errors looks like this:
 
-What this check does not do. It does not look for a shifted term, a circle in
-the reasoning or contradictions between judgments, and it does not compare
-numbers: the check with a markup does that. A conclusion the author marked
+```json
+"errors": {"total": 6, "conclusion_notion_unlinked": 0, "contradictions": 0, "figures": 6}
+```
+
+What this check does not do. It does not look for a shifted term or a circle
+in the reasoning: the check with a markup does that. A conclusion the author marked
 neither by a word nor by a section is not a step for it. A sentence with the
 connective «если …, то …» is one judgment, not a step: the author asserts the
 connective itself and does not draw the consequence from the condition. Such a
@@ -751,9 +840,10 @@ On twelve scientific articles, again with the dictionary of the section «The
 dictionary» and no other data about the words, 75 steps were found without a
 markup: 27 by a word of inference at the start of a
 sentence, 28 by a word inside a sentence, 14 by a reference to what was said,
-6 by the section of conclusions. The answers: «не следует» — 34, 12 of them
-over an incomplete list of readings; «не проверено» — 41, and in 27 of those
-the grammar did not parse at least one sentence. There are 699 pairs linked by a notion
+6 by the section of conclusions. Conclusions on an unnamed premise: 34, and for 21 of them the premise
+is found and named; «не проверено» — 41, and in 27 of those the grammar did
+not parse at least one sentence. There is one error, in numbers. While a step
+«не следует» was itself counted as an error, there were 35. There are 699 pairs linked by a notion
 without a named conclusion; while a shared notion started a step by itself,
 there were 946 steps, and nearly all of them were such pairs. The model's
 markup of the same articles has 129 steps. Without a markup 17 of them were
@@ -765,9 +855,61 @@ a section; for 20 the conclusion could not be matched to any sentence. Of the
 28 flaws a careful reader found in three of these articles, the check without
 a markup found none in full and touched two in part: it named the same
 sentence as unsupported, but not the same reason. The report on an article
-takes from 28 to 100 KB, the check from forty seconds to two minutes.
-These
+takes from 29 to 102 KB, the check from forty seconds to two minutes. These
 articles came from PDF files, that is, by the fallback way.
+
+### A measurement on articles in LaTeX
+
+The second set is ten Russian scientific articles in LaTeX source from the
+open archive arXiv: epidemiology, machine learning, statistics of elections,
+physics of the Sun, quantum computing, networks, cosmic rays, an accelerator
+experiment. The search went by the mark of the language over ten sections of
+the archive: 216 entries are marked as Russian, sources were fetched for 48,
+12 of them were typeset LaTeX, 10 were taken. The set has no articles in
+Markdown. Before the command was run, every article was read and its flaws
+were written down: 127 over ten articles. The reader was not an outside
+person but the same language model that wrote this check, in separate runs
+and without seeing the reports.
+
+| What | How many |
+| --- | --- |
+| tables read | 31, of them 6 with merged cells; numbers in cells 573 |
+| steps | 168: on an unnamed premise 35 (the premise is named for 17), not checked 133 |
+| pairs with a mark of opposition | 515, all set aside by a reservation |
+| errors | 7, all in numbers |
+| time per article | from 44 seconds to 10 minutes; for eight of ten, up to two minutes |
+
+Six of the seven errors are true. In one article five columns of the row
+«Всего» are not equal to the sum of the cells:
+`сумма 13 ячеек = 212, а в строке 15 «Всего» названо 224`. In another the text
+names 484630 with a reference to a table, and the table has 485253. The
+seventh is false: «от 5 % до 20 %» and «до 70 %» are bounds of estimates, not
+parts of one whole, but the command added them up as a split.
+
+Against the flaws written down beforehand: 2 of 127 are found in full, the
+same total of the table and the number in the text; for 3 more the command
+named the same conclusion as resting on an unnamed premise but did not name
+the reason; 122 are not found. Of the 38 flaws in numbers 2 are found: the
+rest need a calculation by formulas, a comparison of numbers from different
+sentences, or a comparison with a table the sentence does not refer to. One
+such case, 58.9 % in the abstract and 0.579 in the table, the command did not
+see because the sentence does not refer to the table. The contradictions (20)
+are said in different words. The hidden premises and the conclusions that do
+not follow (41) lie in steps that are not checked: for 70 of 133 the grammar
+did not tie the words of a sentence together, for 13 there are too many
+readings.
+
+What the reading of LaTeX did not take in these ten articles is the list of
+the next works:
+
+| What is not read | Cases |
+| --- | --- |
+| formulas in a line: replaced by a sign, the numbers in them are not read | 2173 |
+| the author's own commands: not expanded | 139 with 56 definitions |
+| negative numbers in the cells of tables | 118 |
+| formulas on a line of their own | 101 |
+| footnotes | 33 |
+| merged cells of tables | 22 |
 
 ## The report for programs
 
@@ -974,13 +1116,13 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 155 expectations
-hold: 16 of them about steps under different readings, 58 about the check
-without a markup, 21 about contradictions and numbers and 23 about articles
-in LaTeX and Markdown.
+set of its own, `flang run-script argue:article:probe`; all its 179 expectations
+hold: 16 of them about steps under different readings, 63 about the check
+without a markup, 24 about contradictions and numbers, 23 about articles in
+LaTeX and Markdown and 16 about tables.
 
 The examples on this page were run with the current compiler, and the output
-above comes from those runs. The time and the counts on twelve articles were
+above comes from those runs. The time and the counts on the articles of both sets were
 measured on a machine busy with other runs; the articles
 are not in the repository, so that measurement cannot be repeated with a
 command from the repository.

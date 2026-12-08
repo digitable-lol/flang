@@ -71,6 +71,12 @@
       ["figures-json", (соединить [(«Слова формальных проверок»), "set -- --no-markup --json; "] по "")],
       ["figures-apart", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
       ["figures-apart-none", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["clash-existence", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["tables", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["tables-none", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["tables-markdown", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["tables-markdown-none", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["tables-json", (соединить [(«Слова формальных проверок»), "set -- --no-markup --json; "] по "")],
       ["clash-marked", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ", («Слова формальных проверок»),
       "set -- --claims \"$p/claims/clash-marked.claims\" --projections; "] по "")]]
       начиная с "" как found и row →

@@ -872,7 +872,7 @@
   пусть more равно (если (judged.«shared») больше 1
       то [(соединить ["- того же не хватает шагам: ", (к строке (judged.«shared»))] по "")] иначе (пустой список))
   («Соединить списки» от («Соединить списки» от [(соединить ["### ", (к строке number), ". ", («Step head» от step),
-      ": ", («Answer words» от (answer.«code»))] по ""), "",
+      ": ", («Answer said» от (answer.«code») и (answer.«reason»))] по ""), "",
       (соединить ["- вывод [", (step.«conclusion»), "], строка ", («Line of label» от units и (step.«conclusion»)),
       ": «", («Quote of label» от units и (step.«conclusion»)), "»"] по "")]
       и (отобразить (step.«premises») как label → соединить ["- посылка [", label, "], строка ",
@@ -1093,7 +1093,7 @@
       ", \"premises\": ", («Quoted list» от (step.«premises»)),
       ", \"found_by\": ", («Quoted» от ((judged.«found»).«how»)),
       ", \"answer\": ", («Quoted» от (answer.«code»)),
-      ", \"answer_words\": ", («Quoted» от («Answer words» от (answer.«code»))),
+      ", \"answer_words\": ", («Quoted» от («Answer said» от (answer.«code») и (answer.«reason»))),
       ", \"reason\": ", («Quoted» от (answer.«reason»)),
       ", \"combinations\": ", (к строке (judged.«count»)),
       ", \"follows\": ", (к строке («Item or» от tally и 1 и 0)),

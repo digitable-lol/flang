@@ -17,6 +17,7 @@
   «forms»: список строки
   «fault»: строка
   «introduced»: список строки
+  «partial»: признак
 
 объект «Tried»
   «picks»: список число
@@ -116,13 +117,14 @@
   пусть fault равно («Fault of forms» от read)
   (запись «Read quote» с «label» равным (entry.«number»)
       и «forms» равным (если пусто fault то read.формы иначе (пустой список))
-      и «fault» равным fault и «introduced» равным («Введённые слова» от quote и every))
+      и «fault» равным fault и «introduced» равным («Введённые слова» от quote и every)
+      и «partial» равным ((пусто fault) и притом (не read.полно)))
 
 тотальная функция «Missing quote»
   принимает label: строка
   возвращает «Read quote»
   (запись «Read quote» с «label» равным label и «forms» равным пустой список
-      и «fault» равным "суждения нет в разметке" и «introduced» равным пустой список)
+      и «fault» равным "суждения нет в разметке" и «introduced» равным пустой список и «partial» равным нет)
 
 тотальная функция «Quote before label»
   принимает entries: список «Thesis», label: строка
@@ -154,9 +156,9 @@
   возвращает число
   пример «The numbers of forms are multiplied»
     дано quotes равно [(запись «Read quote» с «label» равным "1" и «forms» равным ["а", "б"] и «fault» равным ""
-        и «introduced» равным пустой список),
+        и «introduced» равным пустой список и «partial» равным нет),
         (запись «Read quote» с «label» равным "2" и «forms» равным ["в", "г", "д"] и «fault» равным ""
-        и «introduced» равным пустой список)]
+        и «introduced» равным пустой список и «partial» равным нет)]
     ожидается 6
   свёртка quotes начиная с 1 как count и quote → count умножить на (длина (quote.«forms»))
 
@@ -185,7 +187,7 @@
   возвращает список «Thesis»
   пример «Each quote gives the form that was picked for it»
     дано quotes равно [(запись «Read quote» с «label» равным "3" и «forms» равным ["а", "б"] и «fault» равным ""
-        и «introduced» равным пустой список)]
+        и «introduced» равным пустой список и «partial» равным нет)]
     дано picks равно [2]
     ожидается [(запись «Thesis» с «number» равным "3" и «line» равным 1 и «formula» равным "б" и «quote» равным ""
         и «quote line» равным 0 и «terms» равным пустой список)]
@@ -388,12 +390,13 @@
   возвращает строка
   пример «Readings over the limit are named with their number»
     дано quotes равно [(запись «Read quote» с «label» равным "1" и «forms» равным ["а"] и «fault» равным ""
-        и «introduced» равным пустой список)]
+        и «introduced» равным пустой список и «partial» равным нет)]
     дано count равно 144
     ожидается "слишком много прочтений: 144 сочетания форм, судится не больше 100"
   пример «A quote that was not read stops the step»
     дано quotes равно [(запись «Read quote» с «label» равным "1" и «forms» равным пустой список
-        и «fault» равным "цитата не разобрана: нет сказуемого" и «introduced» равным пустой список)]
+        и «fault» равным "цитата не разобрана: нет сказуемого" и «introduced» равным пустой список
+        и «partial» равным нет)]
     дано count равно 0
     ожидается "[1] цитата не разобрана: нет сказуемого"
   пусть faulty равно (отфильтровать quotes где quote → не (пусто (quote.«fault»)))
@@ -411,7 +414,7 @@
     дано reads равно пустой список
     дано label равно "7"
     ожидается (запись «Read quote» с «label» равным "7" и «forms» равным пустой список
-        и «fault» равным "суждения нет в разметке" и «introduced» равным пустой список)
+        и «fault» равным "суждения нет в разметке" и «introduced» равным пустой список и «partial» равным нет)
   (свёртка reads начиная с («Missing quote» от label) как found и quote →
       если (quote.«label») равен label то quote иначе found)
 
@@ -644,6 +647,45 @@
       соединить ["следует, если «", (bridge.«left»), "» и «", (bridge.«right»), "» — одно понятие (при прочтении ",
       («Pick words» от (bridge.«picks»)), "; доказано ядром)"] по "")
 
+тотальная функция «Partial mark»
+  возвращает строка
+  пример «The words that mark an answer given over an incomplete list of readings»
+    ожидается "перечень прочтений неполон"
+  "перечень прочтений неполон"
+
+тотальная функция «Partial note»
+  принимает quotes: список «Read quote»
+  возвращает строка
+  пример «Quotes whose readings were not all listed are named»
+    дано quotes равно [(запись «Read quote» с «label» равным "3" и «forms» равным ["а"] и «fault» равным ""
+        и «introduced» равным пустой список и «partial» равным да)]
+    ожидается "перечень прочтений неполон: цитата [3] — деревьев разбора больше, чем учтено"
+  пример «A full list is not mentioned»
+    дано quotes равно [(запись «Read quote» с «label» равным "3" и «forms» равным ["а"] и «fault» равным ""
+        и «introduced» равным пустой список и «partial» равным нет)]
+    ожидается ""
+  пусть labels равно (отобразить (отфильтровать quotes где quote → quote.«partial») как quote →
+      соединить ["[", (quote.«label»), "]"] по "")
+  если пусто labels
+    то ""
+    иначе (соединить [(«Partial mark»), ": цитата ", (соединить labels по ", "),
+        " — деревьев разбора больше, чем учтено"] по "")
+
+тотальная функция «Answer said»
+  принимает code: строка, reason: строка
+  возвращает строка
+  пример «No reading follows, but not every reading was listed»
+    дано code равно "none"
+    дано reason равно "перечень прочтений неполон: цитата [3] — деревьев разбора больше, чем учтено"
+    ожидается "не следует ни при одном из рассмотренных прочтений; перечень неполон"
+  пример «With a full list the answer is said as before»
+    дано code равно "none"
+    дано reason равно ""
+    ожидается "не следует ни при каком прочтении"
+  если (code равен "none") и притом ((длина (разделить reason по "перечень прочтений неполон")) больше 1)
+    то "не следует ни при одном из рассмотренных прочтений; перечень неполон"
+    иначе («Answer words» от code)
+
 тотальная функция «Answer of»
   принимает projection: «Projection», proved: список строки
   возвращает «Answer»
@@ -656,7 +698,9 @@
           то («Соединить списки» от («Lack lines» от projection и proved) и («Bridge lines» от projection и proved))
           иначе (пустой список)))
   если пусто (projection.«fault»)
-    то (запись «Answer» с «code» равным code и «reason» равным («Reason of tally» от tally) и «tally» равным tally
+    то (запись «Answer» с «code» равным code
+        и «reason» равным (соединить (отфильтровать [(«Reason of tally» от tally),
+        («Partial note» от (projection.«quotes»))] где words → не (пусто words)) по "; ") и «tally» равным tally
         и «details» равным details)
     иначе (запись «Answer» с «code» равным "unchecked" и «reason» равным (projection.«fault»)
         и «tally» равным [0, 0, 0, 0, 0] и «details» равным пустой список)

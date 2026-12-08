@@ -135,7 +135,8 @@
       ["premises", («Json strings» от (отфильтровать (разделить («Item or» от row и 3 и "") по ",")
       где label → не (пусто label)))],
       ["answer", («Json string» от («Item or» от row и 4 и ""))],
-      ["answer_words", («Json string» от («Projection answer» от («Item or» от row и 4 и "")))],
+      ["answer_words", («Json string» от («Projection answer» от («Item or» от row и 4 и "")
+      и («Item or» от row и 5 и "")))],
       ["reason", («Json string» от («Item or» от row и 5 и ""))],
       ["combinations", («Number or zero» от row и 6)], ["follows", («Number or zero» от tally и 1)],
       ["fails", («Number or zero» от tally и 2)], ["premises_clash", («Number or zero» от tally и 3)],

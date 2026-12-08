@@ -15,7 +15,9 @@
 table читает номера доказанных программ и пишет таблицу ответов. Те же два шага есть для сверки разметки
 с грамматикой: режимы check-programs и check-table. Статья без разметки идёт режимами find-programs, find-table
 и find-json: вместо разметки план получает текст статьи, сам находит в нём суждения и шаги и пишет готовый
-отчёт. Режим clean снимает разметку набора со статьи в LaTeX или Markdown и пишет чистый текст, строка
+отчёт. Режимы formal-programs и formal-table ищут в тексте статьи только противоречия между суждениями
+и несходящиеся числа: ими пользуется проверка с разметкой. Режим clean снимает разметку набора со статьи
+в LaTeX или Markdown и пишет чистый текст, строка
 в строку. Расчёт под «flang io» идёт минутами на каждую цитату,
 поэтому команда оболочки печатает этот файл в C, собирает его один раз и зовёт собранное; без компилятора C
 расчёт идёт под «flang io»."
@@ -104,14 +106,21 @@ table читает номера доказанных программ и пиш�
   («Crosschecks with origins» от («Read markup» от claims) и («Origins of» от claims)
       и («Dictionary rows» от words))
 
+тотальная функция «Programs past checks»
+  принимает mode: строка, path: строка, claims: строка, words: строка
+  возвращает список строки
+  если mode начинается с "formal"
+    то («Unmarked programs» от («Formal of» от path и claims и («Dictionary rows» от words)))
+    иначе (если mode начинается с "find"
+        то («Unmarked programs» от («Unmarked of» от path и claims и («Dictionary rows» от words)))
+        иначе («Programs once» от («Projection jobs» от («Projections from» от claims и words))))
+
 тотальная функция «Programs for»
   принимает mode: строка, path: строка, claims: строка, words: строка
   возвращает список строки
   если mode начинается с "check"
     то (отобразить («Crosscheck jobs» от («Checks from» от claims и words)) как job → job.«program»)
-    иначе (если mode начинается с "find"
-        то («Unmarked programs» от («Unmarked of» от path и claims и («Dictionary rows» от words)))
-        иначе («Programs once» от («Projection jobs» от («Projections from» от claims и words))))
+    иначе («Programs past checks» от mode и path и claims и words)
 
 тотальная функция «Next program»
   принимает paths: «Paths», waiting: список строки, done: число
@@ -140,7 +149,7 @@ table читает номера доказанных программ и пиш�
   возвращает «Продолжение»
   разбор reply
     случай вариант «Прочитано» с содержимое как words
-      то (если ["table", "check-table", "find-table", "find-json"] содержит (paths.«mode»)
+      то (если ["table", "check-table", "find-table", "find-json", "formal-table"] содержит (paths.«mode»)
         то («Reading order» от (paths.«proved») и (вариант «Awaiting proved» с paths равным paths
           и claims равным claims и words равным words))
         иначе («Programs or text» от paths и claims и words))
@@ -194,14 +203,28 @@ table читает номера доказанных программ и пиш�
       иначе («Unmarked report» от (paths.«claims») и reading и proved)) и missing)
       и («Unmarked summary» от reading и proved))
 
+тотальная функция «Formal written»
+  принимает paths: «Paths», text: строка, words: строка, numbers: строка
+  возвращает «Продолжение»
+  пусть reading равно («Formal of» от (paths.«claims») и text и («Dictionary rows» от words))
+  пусть proved равно («Proved programs» от («Unmarked programs» от reading) и numbers)
+  «Written table» от paths и («Formal table» от reading и proved) и ""
+
+тотальная функция «Table past checks»
+  принимает paths: «Paths», claims: строка, words: строка, numbers: строка
+  возвращает «Продолжение»
+  если (paths.«mode») начинается с "formal"
+    то «Formal written» от paths и claims и words и numbers
+    иначе (если (paths.«mode») начинается с "find"
+        то «Unmarked table» от paths и claims и words и numbers
+        иначе «Projected table» от paths и claims и words и numbers)
+
 тотальная функция «Table by mode»
   принимает paths: «Paths», claims: строка, words: строка, numbers: строка
   возвращает «Продолжение»
   если (paths.«mode») равен "check-table"
     то «Checked table» от paths и claims и words и numbers
-    иначе (если (paths.«mode») начинается с "find"
-        то «Unmarked table» от paths и claims и words и numbers
-        иначе «Projected table» от paths и claims и words и numbers)
+    иначе («Table past checks» от paths и claims и words и numbers)
 
 тотальная функция «After proved»
   принимает paths: «Paths», claims: строка, words: строка, reply: «Отклик»

@@ -508,6 +508,84 @@ author did not put in any of the forms above is not seen, and the step stays
 judgment, while the author may have meant another word; that is why a link is
 called an assumption.
 
+### Contradictions and numbers
+
+Two kinds of flaws are looked for without a model and without steps:
+contradictions between judgments and numbers that do not agree. Both sections
+are always in the report without a markup, and in the report with a markup
+under the key `--projections`; in both cases they are taken from the text of
+the article, not from the markup.
+
+**Contradictions.** A pair of judgments is checked when they share a notion
+that is not frequent and carry a formal mark of opposition:
+
+| Mark | Example |
+| --- | --- |
+| one word with a negation and without it | «зависит» and «не зависит» |
+| opposite words from the table of flang | «выше» and «ниже», «увеличивает» and «снижает» |
+
+The table of opposite words is short and lives in flang itself: 18 rows, for
+instance «высокий — низкий», «больше — меньше», «увеличивать — снижать»,
+«достоверный — недостоверный». The dictionary knows no opposites, and flang
+does not guess them.
+
+A reserve lifts the contradiction. If the judgments differ by one more content
+word or a preposition — «у самок» and «у самцов», «утром» and «вечером» —
+they are said of different conditions. Such a pair is named in the report as
+a reserve and is not checked further:
+
+```
+- [1] (строка 1) и [2] (строка 1): противоположные слова: «выше» и «ниже»; различаются словами: «самок», «вечером», «самцов», «утром»
+```
+
+The other pairs are read by the grammar, and the kernel checks them under
+every combination of readings: whether the two judgments hold together with
+the rule «opposite words do not hold at once». There are four answers: they
+contradict under any reading, under some, they do not contradict, not checked,
+with the reason. If not every reading was listed, the report says so.
+
+```
+### П1. [1] и [3]: противоречат при некоторых прочтениях
+
+- [1], строка 1: «Самооценка зависит от дохода»
+- [3], строка 1: «Самооценка не зависит от дохода»
+- признак: одно слово с отрицанием и без него: «зависит»
+- сочетаний прочтений: 4 — несовместны 1, совместны 3, не судились 0, не решено 0
+- формы, при которых суждения несовместны (прочтение 1.1): `зависеть_от(самооценка, доход)`; `не зависеть_от(самооценка, доход)`; несовместность доказана ядром
+```
+
+**Numbers.** Only what can be counted from the text itself is checked:
+
+| What is checked | An example of a finding |
+| --- | --- |
+| the shares of one split, three or more in one judgment, give a hundred | `40 % + 35 % + 22 % = 97 %, а не 100 %; допуск на округление ±1,5 %` |
+| «k из N (p %)» agrees with the division | `13 из 40 — это 32,5 %, а названо 36 %` |
+| «в N раз» agrees with two numbers of one measure | `60 / 20 = 3, а сказано «в 2 раза»` |
+| a word of rise or fall agrees with «с A до B» | `сказано «выросло», а число идёт с 60 до 20: второе меньше первого` |
+| «достоверно» does not stand at a p above the threshold | `сказано «достоверно», а названо p > 0,05: это выше порога 0,05` |
+| the parts after «из них» give the named whole | `22 + 20 = 42, а целое названо 40` |
+
+The allowance for rounding is a half of the last digit of every number. The
+threshold of reliability is taken from the text if the author named it
+(«считали достоверными при p < 0,01»), otherwise it is 0.05. Every finding
+names the line of the text and the calculation itself.
+
+What these checks do not see. A contradiction by meaning said in different
+words is not found: «выраженнее утром» and «заметнее вечером» are not an
+opposition for flang. Numbers of tables are not read: the rows of tables take
+no part in the reasoning, and the report says how many numbers were left
+unchecked because of that. Shares spread over several sentences are not
+gathered into one split.
+
+On twelve scientific articles 147 pairs with a mark of opposition were found,
+and a reserve lifted every one: the judgments of each pair differ by at least
+thirteen words. No contradiction was found. Among the numbers there is one
+finding per 933 numbers in the judgments: in one article three shares of one
+split give 93 %; 270 more numbers stand in lines that take no part. Of the ten
+flaws of these two kinds a careful reader found in three of the articles, none
+was found: the contradictions there are said in different words, and the
+numbers stand in tables or are not named at all.
+
 ### A word the dictionary does not have
 
 A word that is neither in the dictionary nor in the lists of function words
@@ -710,8 +788,8 @@ The small example above takes about half a minute: the steps are checked in 18
 seconds, and the rest goes to the comparison with the grammar and to building
 the report.
 A real article takes longer: on twelve scientific articles of 7 to 25 thousand characters the
-check of a finished markup took from a minute and a third to nine and a
-quarter minutes, and no more than four minutes for half of the articles. The report
+check of a finished markup took from a minute and a third to ten
+minutes, and no more than four minutes for half of the articles. The report
 on such an article takes 36 to 144 KB.
 
 The parsing of sentences is done by a separate program. On the first run flang
@@ -876,9 +954,10 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 130 expectations
-hold: 12 of them about steps under different readings, 58 about the check
-without a markup and 23 about articles in LaTeX and Markdown.
+set of its own, `flang run-script argue:article:probe`; all its 151 expectations
+hold: 16 of them about steps under different readings, 58 about the check
+without a markup, 17 about contradictions and numbers and 23 about articles
+in LaTeX and Markdown.
 
 The examples on this page were run with the current compiler, and the output
 above comes from those runs. The time and the counts on twelve articles were

@@ -16,6 +16,12 @@
     ожидается "export FLANG_ARGUE_WORDS=$root/$p/words/links.table; "
   "export FLANG_ARGUE_WORDS=$root/$p/words/links.table; "
 
+тотальная функция «Слова формальных проверок»
+  возвращает строка
+  пример «The probes of contradictions and numbers read the words from a table of their own»
+    ожидается "export FLANG_ARGUE_WORDS=$root/$p/words/formal.table; "
+  "export FLANG_ARGUE_WORDS=$root/$p/words/formal.table; "
+
 тотальная функция «Свои ключи»
   принимает имя: строка
   возвращает строка
@@ -55,7 +61,16 @@
       ["link-none", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
       ["link-not", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
       ["link-listed", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
-      ["link-bracket-json", (соединить [(«Слова связок»), "set -- --no-markup --json; "] по "")]]
+      ["link-bracket-json", (соединить [(«Слова связок»), "set -- --no-markup --json; "] по "")],
+      ["clash-negation", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["clash-opposite", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["clash-reserve", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["clash-none", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["figures", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["figures-none", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["figures-json", (соединить [(«Слова формальных проверок»), "set -- --no-markup --json; "] по "")],
+      ["clash-marked", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ", («Слова формальных проверок»),
+      "set -- --claims \"$p/claims/clash-marked.claims\" --projections; "] по "")]]
       начиная с "" как found и row →
       если (элемент 1 в row) равен имя то (элемент 2 в row) иначе found)
 

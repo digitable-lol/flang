@@ -1,0 +1,618 @@
+модуль «Argue clashes»
+  использует «Lists» только «Соединить списки»
+  использует «Argue logic» из "logic.flang"
+  использует «Argue claims» из "claims.flang"
+  использует «Argue judge» из "judge.flang"
+  использует «Argue projections» из "projections.flang"
+  использует «Russian sentence» из "../../ct/russian/sentence.flang"
+
+примечание "Противоречия между суждениями текста, в том числе далёкими. Кандидат — пара суждений с общим
+нечастым понятием и формальным признаком противоположности: одно и то же слово с отрицанием в одном суждении
+и без отрицания в другом, либо пара противоположных слов из короткой таблицы «Opposites». Синонимы и
+противоположности по смыслу не угадываются: словарь их не знает. Оговорка снимает противоречие: если суждения
+различаются ещё хоть одним знаменательным словом или предлогом («у самок» и «у самцов», «утром» и «вечером»),
+пара названа в перечне оговорок и ядру не идёт. Остальные пары читает грамматика, и ядро судит их при каждом
+сочетании прочтений: вместе с правилом «противоположные слова не верны разом» они либо совместны, либо нет."
+
+объект «Saying»
+  «label»: строка
+  «quote»: строка
+  «before»: строка
+  «line»: число
+  «notions»: список строки
+
+объект «Sign»
+  «kind»: строка
+  «left»: строка
+  «right»: строка
+  «differs»: список строки
+
+объект «Clash trial»
+  «picks»: список число
+  «status»: строка
+  «jobs»: список «Job»
+
+объект «Text clash»
+  «left»: «Saying»
+  «right»: «Saying»
+  «sign»: «Sign»
+  «quotes»: список «Read quote»
+  «fault»: строка
+  «trials»: список «Clash trial»
+
+тотальная функция «Opposites»
+  возвращает список (список строки)
+  [["высокий высоко выше", "низкий низко ниже"], ["большой больше много", "малый меньший меньше мало"],
+      ["хороший хорошо лучше", "плохой плохо худой хуже"], ["сильный сильно сильнее", "слабый слабо слабее"],
+      ["частый часто чаще", "редкий редко реже"], ["ранний рано раньше", "поздний поздно позже"],
+      ["быстрый быстро быстрее", "медленный медленно медленнее"],
+      ["увеличивать повышать усиливать", "снижать уменьшать понижать ослаблять"],
+      ["увеличиваться повышаться расти возрастать усиливаться",
+      "снижаться уменьшаться понижаться падать убывать ослабляться"],
+      ["увеличение рост повышение усиление", "снижение уменьшение падение понижение ослабление"],
+      ["ускорять", "замедлять"], ["улучшать", "ухудшать"], ["улучшаться", "ухудшаться"],
+      ["положительный положительно", "отрицательный отрицательно"],
+      ["достоверный достоверно", "недостоверный недостоверно"], ["значимый значимо", "незначимый незначимо"],
+      ["зависимый", "независимый"], ["присутствовать", "отсутствовать"]]
+
+тотальная функция «Closed parts»
+  возвращает список строки
+  ["союз", "частица", "вводное", "вывод", "связка", "мест", "местоимение", "междометие", "межд", "модальное"]
+
+тотальная функция «Saying parts»
+  возвращает список строки
+  ["глагол", "инф", "прил", "прилагательное", "кр_прил", "прич", "причастие", "кр_прич", "комп", "предик",
+      "модальное"]
+
+тотальная функция «Head of row»
+  принимает row: список строки
+  возвращает строка
+  «Item or» от row и 1 и ""
+
+тотальная функция «Tail of row»
+  принимает row: список строки
+  возвращает список строки
+  разбор row
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то хвост
+
+тотальная функция «Marked word»
+  принимает word: «Слово предложения», rows: список строки
+  возвращает список строки
+  пусть readings равно («Чтения слова» от word и rows)
+  пусть open равно ((пусто readings) или (не (пусто (отфильтровать readings где reading →
+      не ((«Closed parts») содержит reading.часть)))))
+  пусть says равно (не (пусто (отфильтровать readings где reading → («Saying parts») содержит reading.часть)))
+  пусть class равно (если says то "says" иначе (если open то "open" иначе "closed"))
+  (приписать (соединить [(если word.отрицание то "не " иначе ""), class] по "")
+      к («Each once» от (приписать word.слово к (отобразить readings как reading → reading.лемма))))
+
+тотальная функция «Marked words»
+  принимает quote: строка, rows: список строки
+  возвращает список (список строки)
+  пример «Every word with its mark and its lemmas; the particle of negation is not a word of its own»
+    дано quote равно "Кит не дышит"
+    дано rows равно ["кит=кит,сущ,им,м,ед", "дышит=дышать,глагол,*,*,ед,3,наст,"]
+    ожидается [["open", "кит"], ["не says", "дышит", "дышать"]]
+  (отобразить (отфильтровать («Разметить» от quote).слова где word → не (word.слово равен "не"))
+      как word → «Marked word» от word и rows)
+
+тотальная функция «Shares lemma»
+  принимает one: список строки, other: список строки
+  возвращает признак
+  не (пусто (отфильтровать («Tail of row» от one) где lemma → («Tail of row» от other) содержит lemma))
+
+тотальная функция «Is negated»
+  принимает row: список строки
+  возвращает признак
+  («Head of row» от row) начинается с "не "
+
+тотальная функция «Is open»
+  принимает row: список строки
+  возвращает признак
+  не ((«Head of row» от row) содержит "closed")
+
+тотальная функция «Says»
+  принимает row: список строки
+  возвращает признак
+  («Head of row» от row) содержит "says"
+
+тотальная функция «Negation pairs»
+  принимает left: список (список строки), right: список (список строки)
+  возвращает список (список строки)
+  пример «The same word, negated on one side only»
+    дано left равно [["open", "кит"], ["says", "дышит", "дышать"]]
+    дано right равно [["open", "кит"], ["не says", "дышит", "дышать"]]
+    ожидается [["дышит", "дышит"]]
+  пример «A negated preposition is not a judgment denied»
+    дано left равно [["open", "в"], ["says", "дышит", "дышать"]]
+    дано right равно [["не open", "в"], ["says", "дышит", "дышать"]]
+    ожидается пустой список
+  (свёртка (отфильтровать left где one → «Says» от one) начиная с (пустой список) как found и one →
+      «Соединить списки» от found и (отобразить (отфильтровать right где other →
+      («Shares lemma» от one и other) и притом (не ((«Is negated» от one) равен («Is negated» от other))))
+      как other → [(«Item or» от one и 2 и ""), («Item or» от other и 2 и "")]))
+
+тотальная функция «Side words»
+  принимает side: строка
+  возвращает список строки
+  разделить side по " "
+
+тотальная функция «On side»
+  принимает row: список строки, side: строка
+  возвращает признак
+  не (пусто (отфильтровать («Tail of row» от row) где lemma → («Side words» от side) содержит lemma))
+
+тотальная функция «Opposite by row»
+  принимает left: список (список строки), right: список (список строки), near: строка, far: строка
+  возвращает список (список строки)
+  (свёртка (отфильтровать left где one → «On side» от one и near) начиная с (пустой список) как found и one →
+      «Соединить списки» от found и (отобразить (отфильтровать right где other →
+      («On side» от other и far) и притом ((«Is negated» от one) равен («Is negated» от other)))
+      как other → [(«Item or» от one и 2 и ""), («Item or» от other и 2 и "")]))
+
+тотальная функция «Opposite pairs»
+  принимает left: список (список строки), right: список (список строки)
+  возвращает список (список строки)
+  пример «Words from the two sides of one row of the table»
+    дано left равно [["open", "кит"], ["open", "выше", "высокий"]]
+    дано right равно [["open", "кит"], ["open", "ниже", "низко"]]
+    ожидается [["выше", "ниже"]]
+  (свёртка («Opposites») начиная с (пустой список) как found и row →
+      «Соединить списки» от found и («Соединить списки»
+      от («Opposite by row» от left и right и («Item or» от row и 1 и "") и («Item or» от row и 2 и ""))
+      и («Opposite by row» от left и right и («Item or» от row и 2 и "") и («Item or» от row и 1 и ""))))
+
+тотальная функция «Words apart»
+  принимает own: список (список строки), other: список (список строки), spared: строка
+  возвращает список строки
+  (отобразить (отфильтровать own где one → ((«Is open» от one) и притом (не ((«Item or» от one и 2 и "") равен spared)))
+      и притом (пусто (отфильтровать other где another → «Shares lemma» от one и another)))
+      как one → «Item or» от one и 2 и "")
+
+тотальная функция «Sign of»
+  принимает left: список (список строки), right: список (список строки)
+  возвращает «Sign»
+  пример «A negation on one side and no other difference»
+    дано left равно [["open", "кит"], ["says", "дышит", "дышать"]]
+    дано right равно [["open", "кит"], ["не says", "дышит", "дышать"]]
+    ожидается (запись «Sign» с «kind» равным "отрицание" и «left» равным "дышит" и «right» равным "дышит"
+        и «differs» равным пустой список)
+  пример «Different conditions are named beside the opposite words»
+    дано left равно [["open", "самок", "самка"], ["open", "выше", "высокий"]]
+    дано right равно [["open", "самцов", "самец"], ["open", "ниже", "низко"]]
+    ожидается (запись «Sign» с «kind» равным "противоположные слова" и «left» равным "выше"
+        и «right» равным "ниже" и «differs» равным ["самок", "самцов"])
+  пример «Two sentences with no formal opposition give no sign»
+    дано left равно [["open", "кит"]]
+    дано right равно [["open", "кит"]]
+    ожидается (запись «Sign» с «kind» равным "" и «left» равным "" и «right» равным ""
+        и «differs» равным пустой список)
+  пусть denied равно («Negation pairs» от left и right)
+  пусть opposed равно («Opposite pairs» от left и right)
+  пусть pair равно («Item or» от («Соединить списки» от denied и opposed) и 1 и пустой список)
+  пусть kind равно (если не (пусто denied) то "отрицание"
+      иначе (если пусто opposed то "" иначе "противоположные слова"))
+  (запись «Sign» с «kind» равным kind и «left» равным («Item or» от pair и 1 и "")
+      и «right» равным («Item or» от pair и 2 и "")
+      и «differs» равным (если пусто kind то (пустой список)
+      иначе («Соединить списки» от («Words apart» от left и right и («Item or» от pair и 1 и ""))
+      и («Words apart» от right и left и («Item or» от pair и 2 и "")))))
+
+тотальная функция «Share a rare notion»
+  принимает left: «Saying», right: «Saying», frequent: список строки
+  возвращает признак
+  (не (пусто (отфильтровать (left.«notions») где notion →
+      ((right.«notions») содержит notion) и притом (не (frequent содержит notion)))))
+
+тотальная функция «Base name»
+  принимает signature: строка
+  возвращает строка
+  пример «The name of a notion without its places and without its preposition»
+    дано signature равно "зависеть_от/2"
+    ожидается "зависеть"
+  «Item or» от (разделить («Item or» от (разделить signature по "/") и 1 и "") по "_") и 1 и ""
+
+тотальная функция «Places name»
+  принимает signature: строка
+  возвращает строка
+  «Item or» от (разделить signature по "/") и 2 и ""
+
+тотальная функция «Variables for»
+  принимает places: строка
+  возвращает строка
+  (свёртка [["1", "x"], ["2", "x, y"], ["3", "x, y, z"]] начиная с "" как found и row →
+      если (элемент 1 в row) равен places то (элемент 2 в row) иначе found)
+
+тотальная функция «Axiom of»
+  принимает near: строка, far: строка
+  возвращает строка
+  пример «Opposite notions with the same places do not hold together»
+    дано near равно "высокий/2"
+    дано far равно "низко/2"
+    ожидается "все x, y: не (высокий(x, y) и низко(x, y))"
+  пусть variables равно («Variables for» от («Places name» от near))
+  пусть own равно («Item or» от (разделить near по "/") и 1 и "")
+  пусть other равно («Item or» от (разделить far по "/") и 1 и "")
+  если (пусто variables) или (не ((«Places name» от near) равен («Places name» от far)))
+    то ""
+    иначе (соединить ["все ", variables, ": не (", own, "(", variables, ") и ", other, "(", variables, "))"] по "")
+
+тотальная функция «Axioms by row»
+  принимает signatures: список строки, row: список строки
+  возвращает список строки
+  пусть near равно (отфильтровать signatures где signature →
+      («Side words» от («Item or» от row и 1 и "")) содержит («Base name» от signature))
+  пусть far равно (отфильтровать signatures где signature →
+      («Side words» от («Item or» от row и 2 и "")) содержит («Base name» от signature))
+  (отфильтровать (свёртка near начиная с (пустой список) как found и one →
+      «Соединить списки» от found и (отобразить far как other → «Axiom of» от one и other))
+      где formula → не (пусто formula))
+
+тотальная функция «Axioms of»
+  принимает theses: список «Thesis»
+  возвращает список «Thesis»
+  пример «Opposite notions met in the forms give one more judgment»
+    дано theses равно [(запись «Thesis» с «number» равным "1" и «line» равным 1
+        и «formula» равным "высокий(каталепсия)" и «quote» равным "" и «quote line» равным 0
+        и «terms» равным пустой список),
+        (запись «Thesis» с «number» равным "2" и «line» равным 2
+        и «formula» равным "низко(каталепсия)" и «quote» равным "" и «quote line» равным 0
+        и «terms» равным пустой список)]
+    ожидается [(запись «Thesis» с «number» равным "правило 1" и «line» равным 3
+        и «formula» равным "все x: не (высокий(x) и низко(x))" и «quote» равным "" и «quote line» равным 0
+        и «terms» равным пустой список)]
+  пусть signatures равно («Signatures of» от theses)
+  пусть formulas равно («Each once» от (свёртка («Opposites») начиная с (пустой список) как found и row →
+      «Соединить списки» от found и («Axioms by row» от signatures и row)))
+  (свёртка formulas начиная с (пустой список) как made и formula → добавить (запись «Thesis»
+      с «number» равным (соединить ["правило ", (к строке ((длина made) плюс 1))] по "")
+      и «line» равным (((длина theses) плюс (длина made)) плюс 1) и «formula» равным formula
+      и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список) к made)
+
+тотальная функция «Trial of theses»
+  принимает title: строка, theses: список «Thesis»
+  возвращает «Trial»
+  пусть universe равно («Universe of» от theses и пустой список)
+  пусть heavy равно ((«Ground weight» от theses и ((длина universe) умножить на 2)) больше («Ground limit»))
+  пусть mixed равно («Is mixed» от theses)
+  пусть plain равно (если mixed то («Mixed trial» от title и theses и пустой список и пустой список)
+      иначе («Trial with» от title и («Instances of» от theses и universe)
+      и (вариант «Truth» с holds равным нет) и пустой список))
+  если heavy то («Made trial» от "large" и 0 и пустой список и пустой список и "") иначе plain
+
+тотальная функция «Status of forms»
+  принимает forms: список строки
+  возвращает строка
+  пример «A judgment and its negation do not hold together»
+    дано forms равно ["дышать(кит)", "не дышать(кит)"]
+    ожидается "follows"
+  пример «Opposite words about one thing do not hold together»
+    дано forms равно ["высокий(каталепсия)", "низко(каталепсия)"]
+    ожидается "follows"
+  пример «Opposite words about different conditions hold together»
+    дано forms равно ["высокий(каталепсия, вечер)", "низко(каталепсия, утро)"]
+    ожидается "fails"
+  пример «Judgments about different things hold together»
+    дано forms равно ["дышать(кит)", "не дышать(рыба)"]
+    ожидается "fails"
+  пусть theses равно (свёртка forms начиная с (пустой список) как made и form → добавить (запись «Thesis»
+      с «number» равным (к строке ((длина made) плюс 1)) и «line» равным ((длина made) плюс 1)
+      и «formula» равным form и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список) к made)
+  («Trial of theses» от "проба" и («Соединить списки» от theses и («Axioms of» от theses))).«status»
+
+тотальная функция «Clash trial of»
+  принимает left: «Saying», right: «Saying», quotes: список «Read quote», picks: список число
+  возвращает «Clash trial»
+  пусть theses равно («Picked theses» от quotes и picks)
+  пусть id равно (соединить ["суждения ", (left.«label»), " и ", (right.«label»), " вместе, прочтение ",
+      («Pick words» от picks)] по "")
+  пусть trial равно («Trial of theses» от id и («Соединить списки» от theses и («Axioms of» от theses)))
+  пусть clash равно (((trial.«status») равен "follows") и притом (не (пусто (trial.«program»))))
+  (запись «Clash trial» с «picks» равным picks
+      и «status» равным (если clash то "clash" иначе (если (trial.«status») равен "large" то "heavy" иначе "none"))
+      и «jobs» равным (если clash то [(запись «Job» с «id» равным id и «role» равным "clash"
+      и «program» равным (trial.«program»))] иначе (пустой список)))
+
+тотальная функция «Thesis of saying»
+  принимает saying: «Saying»
+  возвращает «Thesis»
+  (запись «Thesis» с «number» равным (saying.«label») и «line» равным (saying.«line») и «formula» равным ""
+      и «quote» равным (saying.«quote») и «quote line» равным (saying.«line») и «terms» равным пустой список)
+
+тотальная функция «Quote of saying»
+  принимает reads: список «Read quote», saying: «Saying»
+  возвращает «Read quote»
+  разбор (отфильтровать reads где read → (read.«label») равен (saying.«label»))
+    случай пусто
+      то «Missing quote» от (saying.«label»)
+    случай голова и хвост
+      то голова
+
+тотальная функция «Signed pair»
+  принимает left: «Saying», right: «Saying», sign: «Sign»
+  возвращает «Text clash»
+  (запись «Text clash» с «left» равным left и «right» равным right и «sign» равным sign
+      и «quotes» равным пустой список и «fault» равным "" и «trials» равным пустой список)
+
+тотальная функция «No saying»
+  возвращает «Saying»
+  (запись «Saying» с «label» равным "" и «quote» равным "" и «before» равным "" и «line» равным 0
+      и «notions» равным пустой список)
+
+тотальная функция «Pairs after»
+  принимает sayings: список «Saying», marked: список (список (список строки)), frequent: список строки, at: число
+  возвращает список «Text clash»
+  пусть left равно («Item or» от sayings и at и («No saying»))
+  пусть own равно («Item or» от marked и at и пустой список)
+  (свёртка («Числа от до» от (at плюс 1) и (длина sayings)) начиная с (пустой список) как found и other →
+      если не («Share a rare notion» от left и («Item or» от sayings и other и («No saying»)) и frequent)
+      то found
+      иначе («Соединить списки» от found и («Signed or none» от left и («Item or» от sayings и other и («No saying»))
+          и («Sign of» от own и («Item or» от marked и other и пустой список)))))
+
+тотальная функция «Signed or none»
+  принимает left: «Saying», right: «Saying», sign: «Sign»
+  возвращает список «Text clash»
+  если пусто (sign.«kind») то (пустой список) иначе [(«Signed pair» от left и right и sign)]
+
+тотальная функция «Signed pairs»
+  принимает sayings: список «Saying», frequent: список строки, rows: список строки
+  возвращает список «Text clash»
+  пусть marked равно (отобразить sayings как saying → «Marked words» от (saying.«quote») и rows)
+  (свёртка («Числа от до» от 1 и (длина sayings)) начиная с (пустой список) как found и place →
+      «Соединить списки» от found и («Pairs after» от sayings и marked и frequent и place))
+
+тотальная функция «Judged pair»
+  принимает pair: «Text clash», reads: список «Read quote»
+  возвращает «Text clash»
+  пусть quotes равно [(«Quote of saying» от reads и (pair.«left»)), («Quote of saying» от reads и (pair.«right»))]
+  пусть count равно («Count of combinations» от quotes)
+  пусть fault равно («Fault of quotes» от quotes и count)
+  (запись «Text clash» с «left» равным (pair.«left») и «right» равным (pair.«right») и «sign» равным (pair.«sign»)
+      и «quotes» равным quotes и «fault» равным fault
+      и «trials» равным (если пусто fault
+      то (отобразить («Picks of» от (отобразить quotes как quote → длина (quote.«forms»))) как picks →
+      «Clash trial of» от (pair.«left») и (pair.«right») и quotes и picks)
+      иначе (пустой список)))
+
+тотальная функция «Text clashes of»
+  принимает sayings: список «Saying», frequent: список строки, rows: список строки
+  возвращает список «Text clash»
+  пусть pairs равно («Signed pairs» от sayings и frequent и rows)
+  пусть direct равно (отфильтровать pairs где pair → пусто ((pair.«sign»).«differs»))
+  пусть wanted равно («Each once» от (свёртка direct начиная с (пустой список) как found и pair →
+      добавить ((pair.«right»).«label») к (добавить ((pair.«left»).«label») к found)))
+  пусть reads равно (отобразить (отфильтровать sayings где saying → wanted содержит (saying.«label»))
+      как saying → «Read quote of» от («Thesis of saying» от saying) и (saying.«before») и rows)
+  (отобразить pairs как pair → если пусто ((pair.«sign»).«differs») то («Judged pair» от pair и reads) иначе pair)
+
+тотальная функция «Clash jobs»
+  принимает clashes: список «Text clash»
+  возвращает список «Job»
+  (свёртка clashes начиная с (пустой список) как jobs и clash →
+      свёртка (clash.«trials») начиная с jobs как grown и trial → «Соединить списки» от grown и (trial.«jobs»))
+
+тотальная функция «Trial status»
+  принимает trial: «Clash trial», proved: список строки
+  возвращает строка
+  пусть confirmed равно (не (пусто (отфильтровать (trial.«jobs») где job → proved содержит (job.«program»))))
+  если (trial.«status») равен "clash" то (если confirmed то "clash" иначе "undecided") иначе (trial.«status»)
+
+тотальная функция «Clash tally»
+  принимает clash: «Text clash», proved: список строки
+  возвращает список число
+  (отобразить ["clash", "none", "heavy", "undecided"] как code →
+      длина (отфильтровать (clash.«trials») где trial → («Trial status» от trial и proved) равен code))
+
+тотальная функция «Code of counts»
+  принимает tally: список число, reserved: признак, fault: строка
+  возвращает строка
+  пример «Every reading clashes»
+    дано tally равно [4, 0, 0, 0]
+    дано reserved равно нет
+    дано fault равно ""
+    ожидается "any"
+  пример «Some readings clash»
+    дано tally равно [1, 3, 0, 0]
+    дано reserved равно нет
+    дано fault равно ""
+    ожидается "some"
+  пример «No reading clashes»
+    дано tally равно [0, 4, 0, 0]
+    дано reserved равно нет
+    дано fault равно ""
+    ожидается "none"
+  пример «A reading the kernel did not decide, and no clash among the others»
+    дано tally равно [0, 3, 0, 1]
+    дано reserved равно нет
+    дано fault равно ""
+    ожидается "unchecked"
+  пример «A pair with another difference is a reserve, not a clash»
+    дано tally равно [0, 0, 0, 0]
+    дано reserved равно да
+    дано fault равно ""
+    ожидается "reserve"
+  пусть clashing равно («Item or» от tally и 1 и 0)
+  пусть calm равно («Item or» от tally и 2 и 0)
+  пусть open равно ((«Item or» от tally и 3 и 0) плюс («Item or» от tally и 4 и 0))
+  пусть judged равно (если clashing больше 0 то (если (calm плюс open) равен 0 то "any" иначе "some")
+      иначе (если (open равен 0) и притом (calm больше 0) то "none" иначе "unchecked"))
+  если reserved то "reserve" иначе (если пусто fault то judged иначе "unchecked")
+
+тотальная функция «Clash code»
+  принимает clash: «Text clash», proved: список строки
+  возвращает строка
+  «Code of counts» от («Clash tally» от clash и proved) и (не (пусто ((clash.«sign»).«differs»))) и (clash.«fault»)
+
+тотальная функция «Sign words»
+  принимает sign: «Sign»
+  возвращает строка
+  пример «A negation in words»
+    дано sign равно (запись «Sign» с «kind» равным "отрицание" и «left» равным "зависит"
+        и «right» равным "зависит" и «differs» равным пустой список)
+    ожидается "одно слово с отрицанием и без него: «зависит»"
+  пример «Opposite words in words»
+    дано sign равно (запись «Sign» с «kind» равным "противоположные слова" и «left» равным "выше"
+        и «right» равным "ниже" и «differs» равным пустой список)
+    ожидается "противоположные слова: «выше» и «ниже»"
+  если (sign.«kind») равен "отрицание"
+    то (соединить ["одно слово с отрицанием и без него: «", (sign.«left»), "»"] по "")
+    иначе (соединить ["противоположные слова: «", (sign.«left»), "» и «", (sign.«right»), "»"] по "")
+
+тотальная функция «Is partial»
+  принимает clash: «Text clash», tally: список число
+  возвращает признак
+  ((не (пусто (отфильтровать (clash.«quotes») где quote → quote.«partial»)))
+      или (((«Item or» от tally и 3 и 0) плюс («Item or» от tally и 4 и 0)) больше 0))
+
+тотальная функция «Clash said»
+  принимает code: строка, partial: признак
+  возвращает строка
+  пример «The answer in words»
+    дано code равно "some"
+    дано partial равно нет
+    ожидается "противоречат при некоторых прочтениях"
+  пример «An answer over an incomplete list of readings says so»
+    дано code равно "none"
+    дано partial равно да
+    ожидается "не противоречат ни при одном из рассмотренных прочтений; перечень прочтений неполон"
+  пусть whole равно (свёртка [["any", "противоречат при любом прочтении"],
+      ["some", "противоречат при некоторых прочтениях"], ["none", "не противоречат ни при каком прочтении"],
+      ["reserve", "оговорка: условия разные, противоречием не считается"]] начиная с "не проверено"
+      как words и row → если (элемент 1 в row) равен code то (элемент 2 в row) иначе words)
+  пусть part равно (свёртка [["any", "противоречат при каждом из рассмотренных прочтений"],
+      ["some", "противоречат при некоторых из рассмотренных прочтений"],
+      ["none", "не противоречат ни при одном из рассмотренных прочтений"]] начиная с whole
+      как words и row → если (элемент 1 в row) равен code то (элемент 2 в row) иначе words)
+  если partial и притом (["any", "some", "none"] содержит code)
+    то (соединить [part, "; перечень прочтений неполон"] по "")
+    иначе whole
+
+тотальная функция «Clash reason»
+  принимает clash: «Text clash», tally: список число
+  возвращает строка
+  пусть heavy равно («Item or» от tally и 3 и 0)
+  пусть open равно («Item or» от tally и 4 и 0)
+  пусть left равно (отфильтровать [(если heavy больше 0 то (соединить ["не судились ", (к строке heavy),
+      ": сочетание слишком велико"] по "") иначе ""), (если open больше 0 то (соединить ["ядро не решило ",
+      (к строке open)] по "") иначе "")] где words → не (пусто words))
+  если пусто (clash.«fault») то (соединить left по "; ") иначе (clash.«fault»)
+
+тотальная функция «First clashing»
+  принимает clash: «Text clash», proved: список строки
+  возвращает список число
+  (свёртка (clash.«trials») начиная с (пустой список) как found и trial →
+      если (пусто found) и притом ((«Trial status» от trial и proved) равен "clash") то (trial.«picks») иначе found)
+
+тотальная функция «Saying line»
+  принимает saying: «Saying»
+  возвращает строка
+  соединить ["- [", (saying.«label»), "], строка ", (к строке (saying.«line»)), ": «", (saying.«quote»), "»"] по ""
+
+тотальная функция «Form lines»
+  принимает clash: «Text clash», picks: список число
+  возвращает список строки
+  если пусто picks
+    то пустой список
+    иначе [(соединить ["- формы, при которых суждения несовместны (прочтение ", («Pick words» от picks), "): `",
+        (соединить (отобразить («Соединить списки» от («Picked theses» от (clash.«quotes») и picks)
+        и («Axioms of» от («Picked theses» от (clash.«quotes») и picks))) как entry → entry.«formula») по "`; `"),
+        "`; несовместность доказана ядром"] по "")]
+
+тотальная функция «Finding of clash»
+  принимает clash: «Text clash», proved: список строки, place: число
+  возвращает список строки
+  пусть tally равно («Clash tally» от clash и proved)
+  пусть code равно («Clash code» от clash и proved)
+  пусть reason равно («Clash reason» от clash и tally)
+  («Соединить списки» от [(соединить ["### П", (к строке place), ". [", ((clash.«left»).«label»), "] и [",
+      ((clash.«right»).«label»), "]: ", («Clash said» от code и («Is partial» от clash и tally))] по ""), "",
+      («Saying line» от (clash.«left»)), («Saying line» от (clash.«right»)),
+      (соединить ["- признак: ", («Sign words» от (clash.«sign»))] по ""),
+      (соединить ["- сочетаний прочтений: ", (к строке (длина (clash.«trials»))), " — несовместны ",
+      (к строке («Item or» от tally и 1 и 0)), ", совместны ", (к строке («Item or» от tally и 2 и 0)),
+      ", не судились ", (к строке («Item or» от tally и 3 и 0)), ", не решено ",
+      (к строке («Item or» от tally и 4 и 0))] по "")]
+      и («Соединить списки» от (если пусто reason то (пустой список)
+      иначе [(соединить ["- причина: ", reason] по "")])
+      и («Соединить списки» от («Form lines» от clash и («First clashing» от clash и proved)) и [""])))
+
+тотальная функция «Reserve line»
+  принимает clash: «Text clash»
+  возвращает строка
+  (соединить ["- [", ((clash.«left»).«label»), "] (строка ", (к строке ((clash.«left»).«line»)), ") и [",
+      ((clash.«right»).«label»), "] (строка ", (к строке ((clash.«right»).«line»)), "): ",
+      («Sign words» от (clash.«sign»)), "; различаются словами: ",
+      (соединить (отобразить ((clash.«sign»).«differs») как word → соединить ["«", word, "»"] по "") по ", ")]
+      по "")
+
+тотальная функция «Count of clash code»
+  принимает clashes: список «Text clash», proved: список строки, code: строка
+  возвращает число
+  длина (отфильтровать clashes где clash → («Clash code» от clash и proved) равен code)
+
+тотальная функция «Near limit»
+  возвращает число
+  пример «A reserve is named one by one when the judgments differ by at most four words»
+    ожидается 4
+  4
+
+тотальная функция «Reserve limit»
+  возвращает число
+  пример «At most twenty reserves are named one by one»
+    ожидается 20
+  20
+
+тотальная функция «First clashes»
+  принимает clashes: список «Text clash», count: число
+  возвращает список «Text clash»
+  (свёртка clashes начиная с (пустой список) как kept и clash →
+      если (длина kept) меньше count то (добавить clash к kept) иначе kept)
+
+тотальная функция «Near reserves»
+  принимает reserved: список «Text clash»
+  возвращает список «Text clash»
+  отфильтровать reserved где clash → (длина ((clash.«sign»).«differs»)) не больше («Near limit»)
+
+тотальная функция «Clash head»
+  принимает clashes: список «Text clash», proved: список строки
+  возвращает строка
+  (соединить ["пар с признаком противоположности: ", (к строке (длина clashes)), " — противоречат при любом прочтении ",
+      (к строке («Count of clash code» от clashes и proved и "any")), ", при некоторых ",
+      (к строке («Count of clash code» от clashes и proved и "some")), ", не противоречат ",
+      (к строке («Count of clash code» от clashes и proved и "none")), ", не проверено ",
+      (к строке («Count of clash code» от clashes и proved и "unchecked")), ", сняты оговоркой ",
+      (к строке («Count of clash code» от clashes и proved и "reserve"))] по "")
+
+тотальная функция «Numbered findings»
+  принимает clashes: список «Text clash», proved: список строки
+  возвращает список строки
+  (свёртка clashes начиная с (пустой список) как lines и clash → «Соединить списки» от lines
+      и («Finding of clash» от clash и proved
+      и ((длина (отфильтровать lines где line → line начинается с "### П")) плюс 1)))
+
+тотальная функция «Clash lines»
+  принимает clashes: список «Text clash», proved: список строки
+  возвращает список строки
+  пусть found равно (отфильтровать clashes где clash → ["any", "some"] содержит («Clash code» от clash и proved))
+  пусть calm равно (отфильтровать clashes где clash → ["none", "unchecked"] содержит («Clash code» от clash и proved))
+  пусть reserved равно (отфильтровать clashes где clash → («Clash code» от clash и proved) равен "reserve")
+  («Соединить списки» от [(соединить ["Противоречие ищется только по формальному признаку: одно слово с отрицанием ",
+      "и без него или пара противоположных слов из таблицы инструмента; пара суждений должна иметь общее нечастое ",
+      "понятие. Суждения, которые различаются ещё хоть одним знаменательным словом или предлогом, считаются ",
+      "сказанными о разных условиях: такая пара названа оговоркой и ядру не идёт. Противоречия по смыслу ",
+      "инструмент не видит."] по ""), "", (соединить ["- ", («Clash head» от clashes и proved)] по ""), ""]
+      и («Соединить списки» от («Numbered findings» от found и proved)
+      и («Соединить списки» от (если пусто calm то (пустой список)
+      иначе («Соединить списки» от ["Пары, где противоречия нет или оно не проверено:", ""]
+      и («Соединить списки» от («Numbered findings» от calm и proved) и [""])))
+      и (если пусто reserved то (пустой список)
+      иначе («Соединить списки» от [(соединить ["Оговорки — пары с признаком противоположности, но о разных условиях: ",
+      (к строке (длина reserved)), ". По одной названы те, что различаются не больше чем ",
+      (к строке («Near limit»)), " словами, и не больше ", (к строке («Reserve limit»)), " таких: их ",
+      (к строке (длина («Near reserves» от reserved))), "."] по ""), ""]
+      и («Соединить списки» от (отобразить («First clashes» от («Near reserves» от reserved) и («Reserve limit»))
+      как clash → «Reserve line» от clash) и [""]))))))

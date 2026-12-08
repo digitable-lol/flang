@@ -54,6 +54,7 @@
   [ "$5" = crosscheck ] && { first=check-programs; second=check-table; }
   [ "$5" = find ] && { first=find-programs; second=find-table; }
   [ "$5" = find-json ] && { first=find-programs; second=find-json; }
+  [ "$5" = formal ] && { first=formal-programs; second=formal-table; }
   case "$jobs" in ''|*[!0-9]*|0) jobs=8 ;; esac
   d=$(mktemp -d -p "${FLANG_TMP:-${TMPDIR:-/tmp}}" projections.XXXXXX) || exit 2
   trap 'rm -rf "$d"' EXIT

@@ -1060,6 +1060,16 @@
     > "$d/said" 2>&1 && [ -f "$d/table.tsv" ]; then
     echo ok
     sed 1d "$d/table.tsv"
+    case "$3" in *.txt|*.tex|*.TEX|*.md|*.markdown) text=$3 ;; *) text=$4 ;; esac
+    case "$text" in /*) ;; *) text="$root/$text" ;; esac
+    if [ -f "$text" ] && guarded "$FLANG_BIN" io flang/experimental/argue-projections-driver.fscript \\
+      --plan Projections --max-steps 1000000000000 --timeout 3600000 -- "$text" "${FLANG_ARGUE_WORDS:-}" \\
+      "$d/formal" "$2" formal > "$d/said" 2>&1 && [ -f "$d/formal" ]; then
+      cat "$d/formal"
+    else
+      printf 'формально\\tПротиворечия и числа по тексту статьи не проверены: %s\\n' \\
+        "$(tr '\\n' ' ' < "$d/said" | head -c 300)"
+    fi
   else
     echo failed
     tr '\\n' ' ' < "$d/said" | head -c 600
@@ -1071,7 +1081,8 @@
   принимает call: «Call»
   возвращает «Поручение»
   (вариант «Запустить процесс» с программа равным "sh"
-      и аргументы равным ["-c", («Projections script»), («Root»), (call.«claims»), (call.«jobs»)])
+      и аргументы равным ["-c", («Projections script»), («Root»), (call.«claims»), (call.«jobs»), (call.«source»),
+      (соединить [(«Without extension» от (call.«out»)), ".txt"] по "")])
 
 тотальная функция «With projections»
   принимает article: «Article», output: строка

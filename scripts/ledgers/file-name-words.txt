@@ -2391,3 +2391,7 @@ tex
 typeset
 pointing
 pronoun
+clashes
+figures
+reserve
+formal

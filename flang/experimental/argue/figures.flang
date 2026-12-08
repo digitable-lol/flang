@@ -1,0 +1,527 @@
+модуль «Argue figures»
+  использует «Lists» только «Соединить списки»
+  использует «Argue logic» из "logic.flang"
+  использует «Argue claims» из "claims.flang"
+
+примечание "Числа текста. Проверяется только то, что считается из самого текста: доли одной разбивки
+в сумме дают сто; «k из N (p %)» сходится с делением; «в N раз» сходится с двумя названными числами;
+«выросло» и «снизилось» сходятся с направлением «с A до B»; «достоверно» не стоит при p выше порога; части
+после слов «из них» дают названное целое. Суждение — список строк: метка, строка текста, слова. Находка —
+список строк: род, метка, строка текста, слова с самим расчётом. Число хранится в тысячных долях, чтобы
+не делить: 0,05 — это 50, 33 — это 33000. Шаг числа — цена его последнего знака в тех же долях; половина
+шага — допуск на округление. Проверки «одно и то же названо разными числами» здесь нет: на двенадцати
+статьях она дала три находки, и все три ложные (подписи таблиц и разные методики)."
+
+тотальная функция «Figure signs»
+  возвращает список строки
+  ["(", ")", "%", "<", ">", "=", "≤", "≥", ";", ":", "«", "»", "±", "[", "]"]
+
+тотальная функция «Without end dot»
+  принимает piece: строка
+  возвращает строка
+  пример «The dot that ends a sentence is not a part of the word»
+    дано piece равно "40."
+    ожидается "40"
+  пример «A lone dot stays»
+    дано piece равно "."
+    ожидается "."
+  пусть signs равно (разложить piece на символы)
+  пусть last равно (свёртка signs начиная с "" как found и sign → sign)
+  если (last равен ".") и притом ((длина signs) больше 1)
+    то (соединить («Without the last» от signs) по "")
+    иначе piece
+
+тотальная функция «Figure tokens»
+  принимает quote: строка
+  возвращает список строки
+  пример «Numbers, signs and words stand apart; a decimal comma becomes a dot»
+    дано quote равно "У 13 из 40 (32,5%) p<0,05."
+    ожидается ["у", "13", "из", "40", "(", "32.5", "%", ")", "p", "<", "0.05"]
+  пусть flat равно («In small letters» от («Decimal commas» от quote))
+  пусть spaced равно (свёртка («Figure signs») начиная с flat как text и sign →
+      «Replaced in» от text и sign и (соединить [" ", sign, " "] по ""))
+  (отобразить («Pieces of» от («Replaced in» от spaced и "," и " ")) как piece → «Without end dot» от piece)
+
+тотальная функция «Is figure»
+  принимает piece: строка
+  возвращает признак
+  пример «Digits with one dot inside are a number»
+    дано piece равно "32.5"
+    ожидается да
+  пример «A range is not a number»
+    дано piece равно "1.5-2"
+    ожидается нет
+  пример «A word is not a number»
+    дано piece равно "раза"
+    ожидается нет
+  пусть signs равно (разложить piece на символы)
+  пусть last равно (свёртка signs начиная с "" как found и sign → sign)
+  ((((не (пусто signs)) и притом («Is digit» от («Item or» от signs и 1 и "")))
+      и притом («Is digit» от last))
+      и притом ((пусто (отфильтровать signs где sign → не ((«Is digit» от sign) или (sign равен "."))))
+      и притом ((длина (отфильтровать signs где sign → sign равен ".")) меньше 2)))
+
+тотальная функция «Figure value»
+  принимает piece: строка
+  возвращает число
+  пример «A number in thousandths»
+    дано piece равно "32.5"
+    ожидается 32500
+  пример «A small share in thousandths»
+    дано piece равно "0.05"
+    ожидается 50
+  пусть parts равно (разделить piece по ".")
+  пусть tail равно (разложить («Item or» от parts и 2 и "") на символы)
+  ((((«Number or» от («Item or» от parts и 1 и "0") и 0) умножить на 1000)
+      плюс ((«Number or» от («Item or» от tail и 1 и "0") и 0) умножить на 100))
+      плюс (((«Number or» от («Item or» от tail и 2 и "0") и 0) умножить на 10)
+      плюс («Number or» от («Item or» от tail и 3 и "0") и 0)))
+
+тотальная функция «Figure step»
+  принимает piece: строка
+  возвращает число
+  пример «A whole number is rounded to one»
+    дано piece равно "33"
+    ожидается 1000
+  пример «One digit after the dot»
+    дано piece равно "32.5"
+    ожидается 100
+  пусть count равно (длина (разложить («Item or» от (разделить piece по ".") и 2 и "") на символы))
+  (свёртка [[0, 1000], [1, 100], [2, 10]] начиная с 1 как found и row →
+      если (элемент 1 в row) равен count то (элемент 2 в row) иначе found)
+
+тотальная функция «Figure whole»
+  принимает value: число, divider: число
+  возвращает число
+  если divider равен 0 то 0 иначе ((value минус (value остаток от divider)) делить на divider)
+
+тотальная функция «Figure size»
+  принимает value: число
+  возвращает число
+  если value меньше 0 то (0 минус value) иначе value
+
+тотальная функция «Shown figure»
+  принимает value: число
+  возвращает строка
+  пример «Thousandths are written with a decimal comma and without idle zeros»
+    дано value равно 32500
+    ожидается "32,5"
+  пример «A whole number has no comma»
+    дано value равно 40000
+    ожидается "40"
+  пример «A small share keeps its zeros in front»
+    дано value равно 50
+    ожидается "0,05"
+  пусть whole равно («Figure whole» от value и 1000)
+  пусть rest равно (value остаток от 1000)
+  пусть digits равно [(«Figure whole» от rest и 100), ((«Figure whole» от rest и 10) остаток от 10),
+      (rest остаток от 10)]
+  пусть kept равно (если (rest остаток от 10) больше 0 то 3 иначе (если (rest остаток от 100) больше 0 то 2 иначе 1))
+  пусть shown равно (свёртка digits начиная с (пустой список) как made и digit →
+      если (длина made) меньше kept то (добавить (к строке digit) к made) иначе made)
+  если rest равен 0 то (к строке whole) иначе (соединить [(к строке whole), ",", (соединить shown по "")] по "")
+
+тотальная функция «Token at»
+  принимает tokens: список строки, place: число
+  возвращает строка
+  «Item or» от tokens и place и ""
+
+тотальная функция «Places of tokens»
+  принимает tokens: список строки
+  возвращает список число
+  свёртка tokens начиная с (пустой список) как made и token → добавить ((длина made) плюс 1) к made
+
+тотальная функция «Finding row»
+  принимает kind: строка, row: список строки, words: строка
+  возвращает список строки
+  [kind, («Item or» от row и 1 и ""), («Item or» от row и 2 и ""), words]
+
+тотальная функция «Is percent mark»
+  принимает token: строка
+  возвращает признак
+  (token равен "%") или (token начинается с "процент")
+
+тотальная функция «Percents of»
+  принимает tokens: список строки
+  возвращает список строки
+  пример «Numbers that stand before the sign of percent»
+    дано tokens равно ["у", "13", "(", "32.5", "%", ")", "и", "67.5", "%"]
+    ожидается ["32.5", "67.5"]
+  (отобразить (отфильтровать («Places of tokens» от tokens) где place →
+      («Is figure» от («Token at» от tokens и place))
+      и притом («Is percent mark» от («Token at» от tokens и (place плюс 1))))
+      как place → «Token at» от tokens и place)
+
+тотальная функция «Sum of figures»
+  принимает figures: список строки
+  возвращает число
+  свёртка figures начиная с 0 как sum и figure → sum плюс («Figure value» от figure)
+
+тотальная функция «Widest step»
+  принимает figures: список строки
+  возвращает число
+  (свёртка figures начиная с 1 как found и figure →
+      если («Figure step» от figure) больше found то («Figure step» от figure) иначе found)
+
+тотальная функция «Share sum findings»
+  принимает row: список строки
+  возвращает список (список строки)
+  пример «Three shares of one split that give ninety-seven»
+    дано row равно ["1", "3", "Ответили да 40%, нет 35%, не знают 22%."]
+    ожидается [["сумма долей", "1", "3",
+        "40 % + 35 % + 22 % = 97 %, а не 100 %; допуск на округление ±1,5 %"]]
+  пример «Shares that give a hundred within the rounding»
+    дано row равно ["1", "3", "Ответили да 33,3%, нет 33,3%, не знают 33,3%."]
+    ожидается пустой список
+  пример «Two shares are not taken for a split»
+    дано row равно ["1", "3", "Да ответили 40%, нет 35%."]
+    ожидается пустой список
+  пусть shares равно («Percents of» от («Figure tokens» от («Item or» от row и 3 и "")))
+  пусть sum равно («Sum of figures» от shares)
+  пусть off равно («Figure size» от (sum минус 100000))
+  пусть slack равно ((длина shares) умножить на («Widest step» от shares))
+  если (((длина shares) больше 2) и притом ((off умножить на 2) больше slack)) и притом (off не больше 10000)
+    то [(«Finding row» от "сумма долей" и row и (соединить [(соединить (отобразить shares как share →
+        соединить [(«Shown figure» от («Figure value» от share)), " %"] по "") по " + "), " = ",
+        («Shown figure» от sum),
+        " %, а не 100 %; допуск на округление ±", («Shown figure» от («Figure whole» от slack и 2)), " %"] по ""))]
+    иначе пустой список
+
+тотальная функция «Of places»
+  принимает tokens: список строки
+  возвращает список число
+  (отфильтровать («Places of tokens» от tokens) где place →
+      (((«Token at» от tokens и place) равен "из") и притом («Is figure» от («Token at» от tokens и (place минус 1))))
+      и притом («Is figure» от («Token at» от tokens и (place плюс 1))))
+
+тотальная функция «Bracket shares»
+  принимает tokens: список строки
+  возвращает список строки
+  (отобразить (отфильтровать («Places of tokens» от tokens) где place →
+      (((«Token at» от tokens и place) равен "(") и притом («Is figure» от («Token at» от tokens и (place плюс 1))))
+      и притом («Is percent mark» от («Token at» от tokens и (place плюс 2))))
+      как place → «Token at» от tokens и (place плюс 1))
+
+тотальная функция «Share of whole words»
+  принимает part: строка, whole: строка, share: строка
+  возвращает строка
+  пример «A share that does not come from the division»
+    дано part равно "13"
+    дано whole равно "40"
+    дано share равно "36"
+    ожидается "13 из 40 — это 32,5 %, а названо 36 %"
+  пример «A share that comes from the division within the rounding»
+    дано part равно "13"
+    дано whole равно "40"
+    дано share равно "33"
+    ожидается ""
+  пусть top равно («Figure whole» от («Figure value» от part) и 1000)
+  пусть bottom равно («Figure whole» от («Figure value» от whole) и 1000)
+  пусть off равно («Figure size» от ((top умножить на 100000) минус ((«Figure value» от share) умножить на bottom)))
+  пусть exact равно («Figure whole» от (((top умножить на 200000) плюс bottom)) и (bottom умножить на 2))
+  пусть fine равно (((bottom равен 0) или (top больше bottom))
+      или ((off умножить на 2) не больше ((«Figure step» от share) умножить на bottom)))
+  если fine
+    то ""
+    иначе (соединить [part, " из ", whole, " — это ", («Shown figure» от exact), " %, а названо ",
+        («Shown figure» от («Figure value» от share)), " %"] по "")
+
+тотальная функция «Share of whole findings»
+  принимает row: список строки
+  возвращает список (список строки)
+  пример «One part of a whole with one share in brackets»
+    дано row равно ["2", "5", "Курили 13 из 40 женщин (36%)."]
+    ожидается [["доля и целое", "2", "5", "13 из 40 — это 32,5 %, а названо 36 %"]]
+  пример «A share that agrees gives nothing»
+    дано row равно ["2", "5", "Курили 13 из 40 женщин (33%)."]
+    ожидается пустой список
+  пусть tokens равно («Figure tokens» от («Item or» от row и 3 и ""))
+  пусть wholes равно («Of places» от tokens)
+  пусть shares равно («Bracket shares» от tokens)
+  пусть place равно («Item or» от wholes и 1 и 0)
+  пусть words равно (если ((длина wholes) равен 1) и притом ((длина shares) равен 1)
+      то («Share of whole words» от («Token at» от tokens и (place минус 1)) и («Token at» от tokens и (place плюс 1))
+      и («Item or» от shares и 1 и ""))
+      иначе "")
+  если пусто words то пустой список иначе [(«Finding row» от "доля и целое" и row и words)]
+
+тотальная функция «Loose words»
+  возвращает список строки
+  ["более", "менее", "почти", "около", "примерно", "приблизительно", "свыше", "порядка", "~", "≈", "больше", "меньше"]
+
+тотальная функция «Times places»
+  принимает tokens: список строки
+  возвращает список число
+  (отфильтровать («Places of tokens» от tokens) где place →
+      (((«Token at» от tokens и (place минус 1)) равен "в") и притом («Is figure» от («Token at» от tokens и place)))
+      и притом ((«Token at» от tokens и (place плюс 1)) начинается с "раз"))
+
+тотальная функция «Times words»
+  принимает big: строка, small: строка, times: строка
+  возвращает строка
+  пример «Two numbers that differ three times, not two»
+    дано big равно "60"
+    дано small равно "20"
+    дано times равно "2"
+    ожидается "60 / 20 = 3, а сказано «в 2 раза»"
+  пример «Two numbers that differ as it is said, within the rounding»
+    дано big равно "12.3"
+    дано small равно "6.1"
+    дано times равно "2"
+    ожидается ""
+  пусть top равно («Figure value» от big)
+  пусть bottom равно («Figure value» от small)
+  пусть said равно («Figure value» от times)
+  пусть off равно («Figure size» от ((top умножить на 1000) минус (said умножить на bottom)))
+  пусть slack равно ((((«Figure step» от times) умножить на bottom) плюс ((«Figure step» от big) умножить на 1000))
+      плюс ((«Figure step» от small) умножить на said))
+  если (bottom равен 0) или ((off умножить на 2) не больше slack)
+    то ""
+    иначе (соединить [(«Shown figure» от top), " / ", («Shown figure» от bottom), " = ",
+        («Shown figure» от («Figure whole» от (top умножить на 1000) и bottom)), ", а сказано «в ",
+        («Shown figure» от said), " раза»"] по "")
+
+тотальная функция «Times findings»
+  принимает row: список строки
+  возвращает список (список строки)
+  пример «Two numbers of one measure and the words that name their ratio»
+    дано row равно ["4", "9", "Время выросло с 20 с до 60 с, то есть в 2 раза."]
+    ожидается [["во сколько раз", "4", "9", "60 / 20 = 3, а сказано «в 2 раза»"]]
+  пример «Numbers of different measures are not compared»
+    дано row равно ["4", "9", "В 2010 году доза 20 мг дала эффект в 2 раза."]
+    ожидается пустой список
+  пусть tokens равно («Figure tokens» от («Item or» от row и 3 и ""))
+  пусть named равно («Times places» от tokens)
+  пусть at равно («Item or» от named и 1 и 0)
+  пусть others равно (отфильтровать («Places of tokens» от tokens) где place →
+      («Is figure» от («Token at» от tokens и place)) и притом (не (place равен at)))
+  пусть first равно («Item or» от others и 1 и 0)
+  пусть second равно («Item or» от others и 2 и 0)
+  пусть alike равно ((«Token at» от tokens и (first плюс 1)) равен («Token at» от tokens и (second плюс 1)))
+  пусть loose равно (не (пусто (отфильтровать tokens где token → («Loose words») содержит token)))
+  пусть one равно («Token at» от tokens и first)
+  пусть two равно («Token at» от tokens и second)
+  пусть ordered равно ((«Figure value» от one) больше («Figure value» от two))
+  пусть fit равно (((((длина named) равен 1) и притом ((длина others) равен 2)) и притом alike) и притом (не loose))
+  пусть big равно (если ordered то one иначе two)
+  пусть small равно (если ordered то two иначе one)
+  пусть words равно (если fit то («Times words» от big и small и («Token at» от tokens и at)) иначе "")
+  если пусто words то пустой список иначе [(«Finding row» от "во сколько раз" и row и words)]
+
+тотальная функция «Rise marks»
+  возвращает список строки
+  ["увелич", "возрос", "возраст", "вырос", "выраст", "повыс", "повыш", "удлин"]
+
+тотальная функция «Fall marks»
+  возвращает список строки
+  ["сниз", "сниж", "уменьш", "упал", "упада", "сократ", "сокращ", "понизи", "пониж", "укороти", "укороч"]
+
+тотальная функция «Words with marks»
+  принимает tokens: список строки, marks: список строки
+  возвращает список строки
+  (отфильтровать tokens где token → не (пусто (отфильтровать marks где mark → token начинается с mark)))
+
+тотальная функция «Span places»
+  принимает tokens: список строки
+  возвращает список (список число)
+  пример «From a number to a number»
+    дано tokens равно ["выросло", "с", "20", "с", "до", "60", "с"]
+    ожидается [[3, 6]]
+  (свёртка (отфильтровать («Places of tokens» от tokens) где place →
+      (["с", "со", "от"] содержит («Token at» от tokens и (place минус 1)))
+      и притом («Is figure» от («Token at» от tokens и place))) начиная с (пустой список) как found и place →
+      «Соединить списки» от found и (отобразить (отфильтровать [(place плюс 2), (place плюс 3), (place плюс 4)]
+      где other → ((«Token at» от tokens и (other минус 1)) равен "до")
+      и притом («Is figure» от («Token at» от tokens и other))) как other → [place, other]))
+
+тотальная функция «Direction words»
+  принимает tokens: список строки, span: список число
+  возвращает строка
+  пусть from равно («Token at» от tokens и («Item or» от span и 1 и 0))
+  пусть to равно («Token at» от tokens и («Item or» от span и 2 и 0))
+  пусть up равно («Words with marks» от tokens и («Rise marks»))
+  пусть down равно («Words with marks» от tokens и («Fall marks»))
+  пусть rises равно ((«Figure value» от to) больше («Figure value» от from))
+  пусть falls равно ((«Figure value» от to) меньше («Figure value» от from))
+  пусть said равно («Item or» от («Соединить списки» от up и down) и 1 и "")
+  пусть wrong равно (((не (пусто up)) и притом ((пусто down) и притом falls))
+      или ((не (пусто down)) и притом ((пусто up) и притом rises)))
+  если wrong
+    то (соединить ["сказано «", said, "», а число идёт с ", («Shown figure» от («Figure value» от from)), " до ",
+        («Shown figure» от («Figure value» от to)), ": второе ", (если falls то "меньше" иначе "больше"),
+        " первого"] по "")
+    иначе ""
+
+тотальная функция «Direction findings»
+  принимает row: список строки
+  возвращает список (список строки)
+  пример «A rise that goes down by its numbers»
+    дано row равно ["5", "11", "Время выросло с 60 с до 20 с."]
+    ожидается [["направление", "5", "11", "сказано «выросло», а число идёт с 60 до 20: второе меньше первого"]]
+  пример «A fall that goes down gives nothing»
+    дано row равно ["5", "11", "Время снизилось с 60 с до 20 с."]
+    ожидается пустой список
+  пусть tokens равно («Figure tokens» от («Item or» от row и 3 и ""))
+  (свёртка («Span places» от tokens) начиная с (пустой список) как found и span →
+      если пусто («Direction words» от tokens и span) то found
+      иначе (добавить («Finding row» от "направление" и row и («Direction words» от tokens и span)) к found))
+
+тотальная функция «Level places»
+  принимает tokens: список строки
+  возвращает список число
+  (отфильтровать («Places of tokens» от tokens) где place →
+      ((["p", "р"] содержит («Token at» от tokens и (place минус 2)))
+      и притом (["<", ">", "=", "≤", "≥"] содержит («Token at» от tokens и (place минус 1))))
+      и притом («Is figure» от («Token at» от tokens и place)))
+
+тотальная функция «Is above level»
+  принимает tokens: список строки, place: число, level: число
+  возвращает признак
+  пусть sign равно («Token at» от tokens и (place минус 1))
+  пусть value равно («Figure value» от («Token at» от tokens и place))
+  ((([">", "≥"] содержит sign) и притом (value не меньше level))
+      или ((["=", "<", "≤"] содержит sign) и притом (value больше level)))
+
+тотальная функция «Is below level»
+  принимает tokens: список строки, place: число, level: число
+  возвращает признак
+  пусть sign равно («Token at» от tokens и (place минус 1))
+  пусть value равно («Figure value» от («Token at» от tokens и place))
+  (((["<", "≤"] содержит sign) и притом (value не больше level))
+      или ((sign равен "=") и притом (value меньше level)))
+
+тотальная функция «Denying marks»
+  возвращает список строки
+  ["не", "нет", "ни", "недостоверн", "незначим", "отсутств", "без"]
+
+тотальная функция «Level words»
+  принимает tokens: список строки, level: число
+  возвращает строка
+  пусть places равно («Level places» от tokens)
+  пусть firm равно («Words with marks» от tokens и ["достоверн", "значим"])
+  пусть denied равно (отфильтровать tokens где token → не (пусто (отфильтровать («Denying marks») где mark →
+      (token равен mark) или (((длина (разложить mark на символы)) больше 3) и притом (token начинается с mark)))))
+  пусть weak равно («Words with marks» от tokens и ["недостоверн", "незначим"])
+  пусть above равно (отфильтровать places где place → «Is above level» от tokens и place и level)
+  пусть below равно (отфильтровать places где place → «Is below level» от tokens и place и level)
+  пусть shown равно (соединить (отобразить places как place → соединить ["p ",
+      («Token at» от tokens и (place минус 1)), " ",
+      («Shown figure» от («Figure value» от («Token at» от tokens и place)))] по "") по ", ")
+  пусть high равно ((((не (пусто firm)) и притом (пусто denied)) и притом (не (пусто places)))
+      и притом ((длина above) равен (длина places)))
+  пусть low равно ((((не (пусто weak)) и притом (пусто firm)) и притом (не (пусто places)))
+      и притом ((длина below) равен (длина places)))
+  если high
+    то (соединить ["сказано «", («Item or» от firm и 1 и ""), "», а названо ", shown, ": это выше порога ",
+        («Shown figure» от level)] по "")
+    иначе (если low
+        то (соединить ["сказано «", («Item or» от weak и 1 и ""), "», а названо ", shown, ": это не выше порога ",
+            («Shown figure» от level)] по "")
+        иначе "")
+
+тотальная функция «Level findings»
+  принимает row: список строки, level: число
+  возвращает список (список строки)
+  пример «A difference called reliable at a level above the threshold»
+    дано row равно ["6", "12", "Различие достоверно (p>0,05)."]
+    дано level равно 50
+    ожидается [["достоверность", "6", "12", "сказано «достоверно», а названо p > 0,05: это выше порога 0,05"]]
+  пример «A reliable difference at a level below the threshold gives nothing»
+    дано row равно ["6", "12", "Различие достоверно (p<0,05)."]
+    дано level равно 50
+    ожидается пустой список
+  пример «A denied reliability is not checked as a reliable one»
+    дано row равно ["6", "12", "Различие не достоверно (p>0,05)."]
+    дано level равно 50
+    ожидается пустой список
+  пусть words равно («Level words» от («Figure tokens» от («Item or» от row и 3 и "")) и level)
+  если пусто words то пустой список иначе [(«Finding row» от "достоверность" и row и words)]
+
+тотальная функция «Is count at»
+  принимает tokens: список строки, place: число
+  возвращает признак
+  пусть token равно («Token at» от tokens и place)
+  ((((«Is figure» от token) и притом ((«Figure step» от token) равен 1000))
+      и притом (не («Is percent mark» от («Token at» от tokens и (place плюс 1)))))
+      и притом (не ((«Token at» от tokens и (place минус 1)) равен "(")))
+
+тотальная функция «Parts findings»
+  принимает row: список строки
+  возвращает список (список строки)
+  пример «Parts named after the whole that do not give it»
+    дано row равно ["7", "14", "Обследовано 40 женщин, из них 22 в первой группе и 20 во второй."]
+    ожидается [["части и целое", "7", "14", "22 + 20 = 42, а целое названо 40"]]
+  пример «Parts that give the whole»
+    дано row равно ["7", "14", "Обследовано 40 женщин, из них 22 в первой группе и 18 во второй."]
+    ожидается пустой список
+  пример «One part is not a split»
+    дано row равно ["7", "14", "Обследовано 40 женщин, из них 5 курили."]
+    ожидается пустой список
+  пусть tokens равно («Figure tokens» от («Item or» от row и 3 и ""))
+  пусть marks равно (отфильтровать («Places of tokens» от tokens) где place →
+      ((«Token at» от tokens и place) равен "из") и притом ((«Token at» от tokens и (place плюс 1)) равен "них"))
+  пусть mark равно («Item or» от marks и 1 и 0)
+  пусть counts равно (отфильтровать («Places of tokens» от tokens) где place → «Is count at» от tokens и place)
+  пусть before равно (отфильтровать counts где place → place меньше mark)
+  пусть after равно (отобразить (отфильтровать counts где place → place больше mark)
+      как place → «Token at» от tokens и place)
+  пусть whole равно («Token at» от tokens и (свёртка before начиная с 0 как found и place → place))
+  пусть sum равно («Sum of figures» от after)
+  пусть off равно («Figure size» от (sum минус («Figure value» от whole)))
+  пусть wrong равно ((((((длина marks) равен 1) и притом (не (пусто before))) и притом ((длина after) больше 1))
+      и притом (off больше 0)) и притом ((off умножить на 5) не больше («Figure value» от whole)))
+  если wrong
+    то [(«Finding row» от "части и целое" и row и (соединить [(соединить after по " + "), " = ",
+        («Shown figure» от sum), ", а целое названо ", whole] по ""))]
+    иначе пустой список
+
+тотальная функция «Level of tokens»
+  принимает tokens: список строки, found: число
+  возвращает число
+  если пусто («Words with marks» от tokens и ["считал", "принима", "уровн", "критич"])
+    то found
+    иначе (свёртка («Level places» от tokens) начиная с found как level и place →
+        «Figure value» от («Token at» от tokens и place))
+
+тотальная функция «Named level»
+  принимает rows: список (список строки)
+  возвращает число
+  пример «Without a named threshold the usual one is taken»
+    дано rows равно [["1", "1", "Кит дышит."]]
+    ожидается 50
+  пример «A threshold the text names»
+    дано rows равно [["1", "1", "Различия считали достоверными при p<0,01."]]
+    ожидается 10
+  (свёртка rows начиная с 50 как found и row →
+      «Level of tokens» от («Figure tokens» от («Item or» от row и 3 и "")) и found)
+
+тотальная функция «Findings of row»
+  принимает row: список строки, level: число
+  возвращает список (список строки)
+  пусть shares равно («Соединить списки» от («Share sum findings» от row) и («Share of whole findings» от row))
+  пусть ratios равно («Соединить списки» от («Times findings» от row) и («Direction findings» от row))
+  пусть others равно («Соединить списки» от («Level findings» от row и level) и («Parts findings» от row))
+  «Соединить списки» от shares и («Соединить списки» от ratios и others)
+
+тотальная функция «Figure findings»
+  принимает rows: список (список строки)
+  возвращает список (список строки)
+  пусть level равно («Named level» от rows)
+  (свёртка rows начиная с (пустой список) как found и row → «Соединить списки» от found
+      и («Findings of row» от row и level))
+
+тотальная функция «Count of figures»
+  принимает rows: список (список строки)
+  возвращает число
+  (свёртка rows начиная с 0 как count и row →
+      count плюс (длина (отфильтровать («Figure tokens» от («Item or» от row и 3 и ""))
+      где token → «Is figure» от token)))
+
+тотальная функция «Figure line»
+  принимает finding: список строки
+  возвращает строка
+  пример «A finding with its line and its count»
+    дано finding равно ["сумма долей", "1", "3", "40 % + 35 % + 22 % = 97 %, а не 100 %"]
+    ожидается "- [1], строка 3, сумма долей: 40 % + 35 % + 22 % = 97 %, а не 100 %"
+  соединить ["- [", («Item or» от finding и 2 и ""), "], строка ", («Item or» от finding и 3 и ""), ", ",
+      («Item or» от finding и 1 и ""), ": ", («Item or» от finding и 4 и "")] по ""

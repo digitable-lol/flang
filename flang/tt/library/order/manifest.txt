@@ -176,6 +176,6 @@ flang/tt/library/algebra/left-exact-pointwise-inverse.ttsrc    1291
 flang/tt/library/algebra/coimage-image-legs-natural.ttsrc    350
 flang/tt/library/algebra/arrow-coimage-chosen-kernel.ttsrc    1589
 flang/tt/library/category/types/colimit-inverse-arrow.ttsrc    132
-flang/tt/library/algebra/arrow-coimage-image-descent.ttsrc    1503
+flang/tt/library/algebra/arrow-coimage-image-descent.ttsrc    1507
 flang/tt/library/algebra/arrow-coimage-transport.ttsrc    1591
 flang/tt/library/algebra/left-exact-coimage-pointwise.ttsrc    1349

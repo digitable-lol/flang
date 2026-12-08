@@ -2774,6 +2774,17 @@ jobs:
         run: bootstrap/flang run-script argue:article:probe
         env:
           FLANG_TMP: ${{ runner.temp }}
+      # Программа проекций под командой собирается компилятором C; если сборка не
+      # вышла, расчёт молча уходит под `flang io` и пробы зеленеют на медленном
+      # пути. 7 декабря 2026 так прошла голова, где план не проходил проверку
+      # типов: статья считалась 1340 с вместо 67 с. Этот шаг краснеет сам.
+      - name: Check that the projections plan builds into a C program
+        run: |
+          bootstrap/flang emit flang/experimental/argue-projections.fscript --target c --out "$FLANG_TMP/argue-projections-c" --no-check
+          make -s -C "$FLANG_TMP/argue-projections-c" CFLAGS='-std=c99 -O1'
+          test -x "$FLANG_TMP/argue-projections-c/flang_cli"
+        env:
+          FLANG_TMP: ${{ runner.temp }}
 
   # ── БЛОКИ «прогон»: ВЕРНОЕ ОЖИДАНИЕ ОТЛИЧИМО ОТ ЛОЖНОГО (задача 1116) ─────
   #

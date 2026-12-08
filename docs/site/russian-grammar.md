@@ -470,8 +470,8 @@ the limit is one million, and a long sentence is refused with
 
 On twelve scientific articles the built program answered twice for each of the
 1687 units of text: with a parse of 24 trees and with the forms after the second
-pass. Both answers together took 0.03 seconds at the median and at most 3.3
-seconds, counting the start of the process; a whole article took 8 to 35
+pass. Both answers together took 0.03 seconds at the median and at most 5.9
+seconds, counting the start of the process; a whole article took 8 to 37
 seconds. Before the second pass and the rules of this section the same articles
 took 6 to 46 seconds: the second pass added no time, because trees that have no
 room in the list are no longer built.
@@ -492,8 +492,8 @@ nothing. The time of the JavaScript version has not been measured since the
 rules of this section.
 
 A parse does not hang. It counts how many pairs of pieces of the sentence it
-has compared and stops at 40,000 pairs with the reason `превышен предел работы`.
-On the twelve articles 16 units out of 1687 hit the limit.
+has compared and stops at 60,000 pairs with the reason `превышен предел работы`.
+On the twelve articles 11 units out of 1687 hit the limit.
 
 ## What is checked and what is not
 
@@ -521,15 +521,15 @@ On the twelve articles 16 units out of 1687 hit the limit.
   from the OpenCorpora dictionary. The texts come from recognised printed
   pages, and 48 words torn by line breaks were repaired by hand in the copies
   of the texts beforehand. A word the dictionary does not know is read by its
-  ending. 768 units with a predicate are parsed whole; before the rules of
+  ending. 772 units with a predicate are parsed whole; before the rules of
   this section and without reading by ending it was 656 on the same texts.
   Another 671 are headings and captions parsed as nominative sentences, and 3
-  are subordinate clauses without a main clause. 245 are not parsed: in 105
+  are subordinate clauses without a main clause. 241 are not parsed: in 106
   the words do not link, 77 have no predicate (table rows, reference lists,
-  cut lines), 36 have a wrong case, 16 hit the work limit, 6 have no words, 3
+  cut lines), 36 have a wrong case, 11 hit the work limit, 6 have no words, 3
   are longer than 60 words, 2 have no agreement.
-- **The list of trees is not always complete.** Of the 768 parsed sentences
-  with a predicate 573 have the complete list of trees. The other 195 have more
+- **The list of trees is not always complete.** Of the 772 parsed sentences
+  with a predicate 573 have the complete list of trees. The other 199 have more
   than 400 ways to build a parse, their forms are built from the 24 cheapest
   trees, and the answer says so. Before the change the list stopped at 24 trees
   for 271 sentences of 656, and the answer was silent about it.

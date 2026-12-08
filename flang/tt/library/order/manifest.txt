@@ -173,3 +173,4 @@ flang/tt/library/algebra/equalizer-kernel-pointwise.ttsrc    1485
 flang/tt/library/algebra/arrow-coimage-zero-pointwise.ttsrc    1500
 flang/tt/library/algebra/equalizer-kernel-transformation.ttsrc    1491
 flang/tt/library/algebra/left-exact-pointwise-inverse.ttsrc    1291
+flang/tt/library/algebra/coimage-image-legs-natural.ttsrc    350

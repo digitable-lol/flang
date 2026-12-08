@@ -37,7 +37,8 @@
       ["unmarked", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup; "],
       ["unmarked-json", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup --json; "],
       ["typeset", "set -- --no-markup; "], ["typeset-markdown", "set -- --no-markup; "],
-      ["typeset-json", "set -- --no-markup --json; "], ["typeset-markdown-json", "set -- --no-markup --json; "]]
+      ["typeset-json", "set -- --no-markup --json; "], ["typeset-markdown-json", "set -- --no-markup --json; "],
+      ["narrowed", "set -- --no-markup; "], ["narrowed-json", "set -- --no-markup --json; "]]
       начиная с "" как found и row →
       если (элемент 1 в row) равен имя то (элемент 2 в row) иначе found)
 

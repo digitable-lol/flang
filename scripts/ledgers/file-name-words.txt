@@ -315,6 +315,7 @@ coequalizer
 cogenerator
 coherence
 coincided
+coimage
 cokernel
 colimit
 collector
@@ -1389,6 +1390,7 @@ postconditions
 postgres
 postgresql
 power
+preabelian
 preadditive
 precedence
 precondition

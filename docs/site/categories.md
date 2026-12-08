@@ -5,6 +5,8 @@ have, and what does the compiler do with the laws of each. There are seven:
 `моноид` (monoid), `монада` (monad), `морфизм` (morphism), `категория`
 (category), `функтор` (functor), `преобразование` (natural transformation),
 `изоморфизм` (isomorphism).
+The last section is about the category theory library, where the big theorems
+are proved for all categories at once and checked by two kernels.
 
 ## What the compiler does with each declaration
 
@@ -378,6 +380,121 @@ in the repository it is the line:
 The full form of every declaration and all the error codes are described in the
 file `docs/ct/spec.md` in the repository. Examples are in the directory
 `flang/ct/`.
+
+## The category theory library
+
+The declarations above check the laws of one program. Separately, the
+repository has a category theory library: definitions and theorems proved for
+all categories, functors and objects at once, not on values from examples. It
+lives in the directory `flang/tt/library` and is not part of the installed
+compiler.
+
+### How the proofs are checked
+
+Every proof is checked by two independent kernels: the Lean 4 kernel and
+flang's own kernel. The library source is first translated into a record that
+both kernels read. The translating program is not part of what you trust: the
+kernels recheck every proof in the record themselves, so a translation mistake
+cannot make a wrong proof pass. A theorem counts as
+proved only when both kernels accept it.
+
+The library now has 430 modules. <!-- СНЯТО 2026-12-08 файлов flang/tt/library/*.ttsrc = 430 -->
+The latest check of the whole library as one record: both kernels accepted all
+4218 declarations. The proofs rely on three axioms, the same as Lean's standard
+library: `Classical.choice` (the axiom of choice), `Quot.sound` (equality of
+classes in a quotient) and `propext` (equivalent propositions are equal). The
+library adds no axioms of its own.
+
+To check the whole library, run from the repository root:
+
+```console
+$ flang io flang/tt/tools/check-library.fscript --plan Библиотека -- \
+    flang/tt/library/manifest.txt flang/tt/library/category/limits/manifest.txt \
+    flang/tt/library/algebra/manifest.txt flang/tt/library/manifest-after-limits.txt \
+    flang/tt/library/order/manifest.txt
+```
+
+The five lists name every module in dependency order. The environment
+variables `TT_ELABORATOR`, `TT_KERNEL` and `TT_LEAN` name the translating
+program, the flang kernel and Lean; Lean also needs `ELAN_HOME` and `PATH`.
+The last line of the output gives the number of accepted declarations and the
+axioms each kernel needed. The plan `Проверка` with paths to single files
+checks them one at a time, each together with the modules it imports.
+
+### What is proved
+
+| Theorem | What exactly is proved |
+|---|---|
+| Yoneda lemma | natural transformations from the hom functor to a functor F correspond one to one to elements of F(A), naturally in F and in A; the Yoneda embedding is fully faithful |
+| Freyd's adjoint functor theorem | a functor out of a complete category that preserves small limits and satisfies the solution set condition has a left adjoint; conversely, a right adjoint preserves limits and satisfies that condition |
+| Beck's monadicity theorem | the category of algebras of the monad of an adjunction F ⊣ G is equivalent to the original category if G preserves and reflects coequalizers of pairs with a split image; the converse for the category of algebras is proved too |
+| Mac Lane's coherence theorem | in any monoidal category two structural arrows between the same words are equal; no conditions |
+| small object argument | if the category has coproducts of the needed size and colimits of chains, and the sources of the generating arrows are small, then every arrow factors as a cell complex followed by an arrow with lifting against all generators |
+| Gabriel–Ulmer duality | both sides: left exact functors from a small finitely complete category to types form a locally finitely presentable category, and a locally finitely presentable category is equivalent to the category of left exact functors on the opposite of its subcategory of finitely presentable objects |
+| Tannaka reconstruction for monoids and groups | endomorphisms of the forgetful functor from actions of a monoid M to types correspond one to one to elements of M, and the correspondence preserves the unit and multiplication; for a group every such endomorphism is invertible |
+
+Underneath are the usual foundations: isomorphisms, functors and natural
+transformations, functor categories, equivalences, limits and colimits
+(products, equalizers, pullbacks and their duals), adjunctions, monads, the
+Kleisli and Eilenberg–Moore categories, representable functors, filtered
+colimits, preadditive and abelian categories, groups, rings and modules,
+orders and Zorn's lemma.
+
+### Caveats
+
+- Beck's theorem is proved with one strengthening over the textbook statement:
+  for each algebra the coequalizer in the original category is given as data
+  rather than derived from conditions on G.
+- Gabriel–Ulmer duality: filtered colimits in the category of types are proved
+  for diagrams at the same universe level as the types themselves. The
+  definitions of the duality need no more, but the general case (a diagram at
+  a level no higher than that of the types) needs inequalities between levels
+  that cannot be written yet. It is not proved that the duality is functorial,
+  that is, an equivalence of 2-categories; the second side is obtained for the
+  subcategory of representables and is not transported to the original
+  category.
+- The axiom of choice enters Gabriel–Ulmer duality and the small object
+  argument; for the inverse of the comparison of colimits it cannot be avoided
+  even in principle.
+- Tannaka's theorem is proved only for monoids and groups acting on types. The
+  general form — reconstruction from a monoidal category of representations
+  with a fibre functor — is not proved.
+
+### The Freyd–Mitchell embedding theorem: not proved
+
+The goal: every small abelian category A embeds into the category of modules
+over some ring by a full, faithful and exact functor. The route goes through
+the category Lex(A, Ab) of left exact additive functors from A to abelian
+groups.
+
+Done:
+
+1. Left exact functors from A to types and left exact additive functors to
+   abelian groups form equivalent categories.
+2. Lex(A, Ab) has kernels, cokernels (with no extra conditions, through the
+   coequalizer from Gabriel–Ulmer duality), direct sums and a zero object.
+   Normality of monomorphisms is so far proved only under an extra condition.
+3. The additive Yoneda embedding A^op → Lex(A, Ab) is full, faithful and takes
+   cokernels to kernels.
+4. Abelian groups and modules over a ring form abelian categories.
+5. For abelian groups themselves: a product of injective groups is injective,
+   every group embeds into an injective one, Q/Z is an injective cogenerator.
+
+Remaining:
+
+1. Prove that Lex(A, Ab) is abelian: the arrow from the coimage to the image is
+   invertible, hence all monomorphisms and epimorphisms are normal. This part is
+   in progress.
+2. Derive that Lex(A, Ab) is a Grothendieck category: filtered colimits are
+   exact and there is a generator.
+3. Build an injective cogenerator I in a general Grothendieck category.
+4. Prove that Hom(−, I) from Lex(A, Ab) to modules over the endomorphism ring
+   of I is faithful, exact and full on the image of A.
+5. Compose the additive Yoneda embedding with Hom(−, I): that is the full,
+   faithful and exact embedding of A into modules.
+
+The full plan with the list of files is `docs/flang/type-theory-library.ru.md`
+in the repository (in Russian).
 
 ## Next
 

@@ -325,6 +325,31 @@ The report's words about the kernel:
 | не следует (пример против подтверждён ядром) | the kernel computed the premises and the conclusion on a found case: the premises hold, the conclusion fails |
 | ядро не решило | the step is past one of the limits of the check, or the kernel did not accept the check; the section «Ядро не решило» names the reason |
 
+## The dictionary
+
+The features of words — part of speech, case, gender, number — are taken from
+the OpenCorpora dictionary. The dictionary is not part of the repository; it
+is built once by the command `flang run-script playground:dictionary`. The
+build downloads 17 MB and takes two or three minutes; the dictionary lands in
+the directory `docs/site/out/playground/dictionary`. The command
+`argue:article` takes it from there by itself: it finds the words of the
+article in it and passes their features to the comparison with the grammar, to
+the key `--projections` and to the key `--no-markup`. No key is needed for
+that. A dictionary in another directory is named by the key
+`--dictionary <directory>`.
+
+When there is no dictionary the command still runs, but says so in the first
+line of the report and on the error stream:
+
+```
+Словарь не найден: слова, которых нет в малом встроенном списке, читаются догадкой по окончанию. Результату верить нельзя. Собрать словарь: flang run-script playground:dictionary; каталог готового словаря называет ключ --dictionary.
+```
+
+Without the dictionary almost every word is read by its ending: a noun may be
+taken for a verb, sentences are not parsed, steps stay without an answer. Such
+a report cannot be trusted. The report also warns when the words outside the
+dictionary are more than a fifth of the words of the text.
+
 ## A step under different readings
 
 The form of a judgment in the markup is written by a model or a human, and it
@@ -396,12 +421,13 @@ same three combinations the report names the premise the step lacks («не
 
 Without the key `--projections` the section is absent.
 
-On twelve scientific articles, with a dictionary gathered from their text, 32
-of the 129 steps of the markup got the answer «не следует ни при каком
-прочтении» and 97 got «не проверено»: in 74 the grammar did not parse at least
-one quote, in 10 the combinations were larger than twenty elementary
-statements, in 6 there were more than a hundred combinations, in 4 no form was
-built, 3 have no premises. No step got an answer «следует». The reason is that
+On twelve scientific articles 33 of the 129 steps of the markup got the answer
+«не следует ни при каком прочтении» and 96 got «не проверено»: in 73 the
+grammar did not parse at least one quote, in 11 the combinations were larger
+than twenty elementary statements, in 5 there were more than a hundred
+combinations, in 4 no form was built, 3 have no premises. The command took the
+dictionary by itself, as the section «The dictionary» says; it was given no
+other data about the words. No step got an answer «следует». The reason is that
 the grammar names notions by the words of the sentence itself, and in
 scientific prose a premise and a conclusion are usually said in different
 words.
@@ -547,8 +573,9 @@ connective «если …, то …» is one judgment, not a step: the author as
 connective itself and does not draw the consequence from the condition. Such a
 sentence can serve as a premise of another conclusion.
 
-On twelve scientific articles, with a dictionary gathered from their text, 75
-steps were found without a markup: 27 by a word of inference at the start of a
+On twelve scientific articles, again with the dictionary of the section «The
+dictionary» and no other data about the words, 75 steps were found without a
+markup: 27 by a word of inference at the start of a
 sentence, 28 by a word inside a sentence, 14 by a reference to what was said,
 6 by the section of conclusions. The answers: «не следует ни при каком
 прочтении» — 16, «не проверено» — 59; in 41 of the unchecked steps the grammar
@@ -772,8 +799,8 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 100 expectations
-hold: 12 of them about steps under different readings, 29 about the check
+set of its own, `flang run-script argue:article:probe`; all its 109 expectations
+hold: 12 of them about steps under different readings, 37 about the check
 without a markup and 23 about articles in LaTeX and Markdown.
 
 The examples on this page were run with the current compiler, and the output

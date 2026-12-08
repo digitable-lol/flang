@@ -41,8 +41,8 @@
  *
  * • ЧИСЛО ФАЙЛОВ он не сверяет. «AST всех 60 файлов `.flang` репозитория
  *   напечатан до и после правки» — не утверждение о размере дерева, а запись о
- *   том, что ПОКРЫЛ прошлый прогон. Дерево с тех пор выросло до 2395 файлов, но
- *   СНЯТО 2026-12-08 файлов *.flang = 2395 (the ending guess and the projections of the argue check; the module of theorems about every category: 26 files; the argue check without a markup and the reading of LaTeX and Markdown)
+ *   том, что ПОКРЫЛ прошлый прогон. Дерево с тех пор выросло до 2396 файлов, но
+ *   СНЯТО 2026-12-08 файлов *.flang = 2396 (the ending guess and the projections of the argue check; the module of theorems about every category: 26 files; the argue check without a markup and the reading of LaTeX and Markdown; the links of notions of the argue check)
  *   прогон-то был на шестидесяти, и подставить туда 168 значило бы соврать про
  *   работу, которой не делали. Отличить «столько в дереве» от «столько прошло
  *   через прогон» нечем, кроме чтения, — значит сторож сюда не лезет.

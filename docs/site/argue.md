@@ -665,7 +665,7 @@ premises; for 52 the conclusion is found in the text but no step leads to it:
 the author named it neither by a word of inference, nor by a reference, nor by
 a section; for 20 the conclusion could not be matched to any sentence. Of the
 28 flaws a careful reader found in three of these articles, the check without
-a markup found none in full and touched three in part: it named the same
+a markup found none in full and touched two in part: it named the same
 sentence as unsupported, but not the same reason. The report on an article
 takes from 28 to 100 KB, the check from forty seconds to two minutes.
 These

@@ -996,6 +996,7 @@ leaves
 ledger
 left
 legal
+legs
 lemma
 lemmas
 length

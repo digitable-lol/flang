@@ -156,5 +156,5 @@ flang/tt/library/algebra/left-exact-reflection.ttsrc    1302
 flang/tt/library/category/gabriel-ulmer/left-exact-arrow-colimit.ttsrc    1345
 flang/tt/library/category/gabriel-ulmer/arrow-colimit-pointwise.ttsrc    1349
 flang/tt/library/category/gabriel-ulmer/coequalizer-colimit.ttsrc    1367
-flang/tt/library/algebra/arrow-kernel-colimit.ttsrc    1392
-flang/tt/library/algebra/representable-kernel-cokernel.ttsrc    1406
+flang/tt/library/algebra/arrow-kernel-colimit.ttsrc    1395
+flang/tt/library/algebra/representable-kernel-cokernel.ttsrc    1409

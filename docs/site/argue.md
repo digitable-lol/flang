@@ -554,6 +554,14 @@ with the reason. If not every reading was listed, the report says so.
 - формы, при которых суждения несовместны (прочтение 1.1): `зависеть_от(самооценка, доход)`; `не зависеть_от(самооценка, доход)`; несовместность доказана ядром
 ```
 
+The answer «under some» for a plain pair is not a mistake. The sentence
+«Препарат снижает давление» has four readings: about the named drug or about
+every drug, and which of the two lowers which — for both words the nominative
+is the same as the accusative. Only pairs of the same reading about a named
+thing do not hold together. The two judgments «every drug lowers» and «every
+drug does not lower» hold together for the kernel: both are true if there are
+no drugs at all.
+
 **Numbers.** Only what can be counted from the text itself is checked:
 
 | What is checked | An example of a finding |
@@ -564,6 +572,18 @@ with the reason. If not every reading was listed, the report says so.
 | a word of rise or fall agrees with «с A до B» | `сказано «выросло», а число идёт с 60 до 20: второе меньше первого` |
 | «достоверно» does not stand at a p above the threshold | `сказано «достоверно», а названо p > 0,05: это выше порога 0,05` |
 | the parts after «из них» give the named whole | `22 + 20 = 42, а целое названо 40` |
+| the same when the whole is named a sentence earlier | `120 + 90 = 210, а целое в предыдущем предложении (строка 1) названо 200` |
+
+Every check reads only its own form of writing:
+
+| Check | What is read | What is not read |
+| --- | --- | --- |
+| the sum of shares | three or more numbers with «%» in one judgment, off by at most ten points | shares spread over several sentences; two shares |
+| «k из N (p %)» | one «k из N» and one share in brackets in the same judgment | a share without brackets; several «k из N» in one judgment |
+| «в N раз» | exactly two other numbers followed by one and the same word | numbers of different measures or without a measure |
+| the direction | «с A до B» and a word of rise or fall in the same judgment | «от A к B», «A против B» |
+| reliability | «p», a sign and a number; the threshold comes from the words «порог», «уровень», «критический» beside the p or from a sentence about the accepted level | a p said in words; reliability said in the next sentence |
+| parts and the whole | «из них» and two or more whole numbers after it; the whole is the last whole number before «из них» in the same sentence or the only whole number of the sentence before | a whole further than one sentence away; parts without the words «из них» |
 
 The allowance for rounding is a half of the last digit of every number. The
 threshold of reliability is taken from the text if the author named it
@@ -954,9 +974,9 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 151 expectations
+set of its own, `flang run-script argue:article:probe`; all its 155 expectations
 hold: 16 of them about steps under different readings, 58 about the check
-without a markup, 17 about contradictions and numbers and 23 about articles
+without a markup, 21 about contradictions and numbers and 23 about articles
 in LaTeX and Markdown.
 
 The examples on this page were run with the current compiler, and the output

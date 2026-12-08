@@ -394,10 +394,19 @@
   возвращает список строки
   ["не", "нет", "ни", "недостоверн", "незначим", "отсутств", "без"]
 
+тотальная функция «Is threshold at»
+  принимает tokens: список строки, place: число
+  возвращает признак
+  не (пусто («Words with marks» от [(«Token at» от tokens и (place минус 3))] и ["порог", "уровн", "критич"]))
+
 тотальная функция «Level words»
-  принимает tokens: список строки, level: число
+  принимает tokens: список строки, usual: число
   возвращает строка
-  пусть places равно («Level places» от tokens)
+  пусть every равно («Level places» от tokens)
+  пусть named равно (отфильтровать every где place → «Is threshold at» от tokens и place)
+  пусть places равно (отфильтровать every где place → не («Is threshold at» от tokens и place))
+  пусть level равно (свёртка named начиная с usual как found и place →
+      «Figure value» от («Token at» от tokens и place))
   пусть firm равно («Words with marks» от tokens и ["достоверн", "значим"])
   пусть denied равно (отфильтровать tokens где token → не (пусто (отфильтровать («Denying marks») где mark →
       (token равен mark) или (((длина (разложить mark на символы)) больше 3) и притом (token начинается с mark)))))
@@ -432,6 +441,14 @@
     ожидается пустой список
   пример «A denied reliability is not checked as a reliable one»
     дано row равно ["6", "12", "Различие не достоверно (p>0,05)."]
+    дано level равно 50
+    ожидается пустой список
+  пример «The threshold named beside the level is the threshold and not one more level»
+    дано row равно ["6", "12", "Различие достоверно при p = 0,20 (порог p < 0,05)."]
+    дано level равно 50
+    ожидается [["достоверность", "6", "12", "сказано «достоверно», а названо p = 0,2: это выше порога 0,05"]]
+  пример «A level under the threshold named beside it gives nothing»
+    дано row равно ["6", "12", "Различие достоверно при p = 0,01 (порог p < 0,05)."]
     дано level равно 50
     ожидается пустой список
   пусть words равно («Level words» от («Figure tokens» от («Item or» от row и 3 и "")) и level)
@@ -475,10 +492,47 @@
         («Shown figure» от sum), ", а целое названо ", whole] по ""))]
     иначе пустой список
 
+тотальная функция «Parts after findings»
+  принимает row: список строки, earlier: список строки
+  возвращает список (список строки)
+  пример «The whole is named in the sentence before»
+    дано row равно ["2", "1", "Из них 120 мужчин и 90 женщин."]
+    дано earlier равно ["1", "1", "В опросе участвовали 200 человек."]
+    ожидается [["части и целое", "2", "1", "120 + 90 = 210, а целое в предыдущем предложении (строка 1) названо 200"]]
+  пример «Parts that give the whole of the sentence before»
+    дано row равно ["2", "1", "Из них 110 мужчин и 90 женщин."]
+    дано earlier равно ["1", "1", "В опросе участвовали 200 человек."]
+    ожидается пустой список
+  пример «A sentence that names its own whole is not read against the one before»
+    дано row равно ["2", "1", "Обследовано 40 женщин, из них 22 в первой группе и 20 во второй."]
+    дано earlier равно ["1", "1", "В опросе участвовали 200 человек."]
+    ожидается пустой список
+  пусть tokens равно («Figure tokens» от («Item or» от row и 3 и ""))
+  пусть old равно («Figure tokens» от («Item or» от earlier и 3 и ""))
+  пусть marks равно (отфильтровать («Places of tokens» от tokens) где place →
+      ((«Token at» от tokens и place) равен "из") и притом ((«Token at» от tokens и (place плюс 1)) равен "них"))
+  пусть mark равно («Item or» от marks и 1 и 0)
+  пусть counts равно (отфильтровать («Places of tokens» от tokens) где place → «Is count at» от tokens и place)
+  пусть after равно (отобразить (отфильтровать counts где place → place больше mark)
+      как place → «Token at» от tokens и place)
+  пусть wholes равно (отфильтровать («Places of tokens» от old) где place → «Is count at» от old и place)
+  пусть whole равно («Token at» от old и (свёртка wholes начиная с 0 как found и place → place))
+  пусть sum равно («Sum of figures» от after)
+  пусть off равно («Figure size» от (sum минус («Figure value» от whole)))
+  пусть alone равно ((((длина marks) равен 1) и притом ((длина counts) равен (длина after)))
+      и притом ((длина wholes) равен 1))
+  пусть wrong равно (((alone и притом ((длина after) больше 1)) и притом (off больше 0))
+      и притом ((off умножить на 5) не больше («Figure value» от whole)))
+  если wrong
+    то [(«Finding row» от "части и целое" и row и (соединить [(соединить after по " + "), " = ",
+        («Shown figure» от sum), ", а целое в предыдущем предложении (строка ", («Item or» от earlier и 2 и ""),
+        ") названо ", whole] по ""))]
+    иначе пустой список
+
 тотальная функция «Level of tokens»
   принимает tokens: список строки, found: число
   возвращает число
-  если пусто («Words with marks» от tokens и ["считал", "принима", "уровн", "критич"])
+  если пусто («Words with marks» от tokens и ["считал", "принима", "уровн", "критич", "порог"])
     то found
     иначе (свёртка («Level places» от tokens) начиная с found как level и place →
         «Figure value» от («Token at» от tokens и place))
@@ -503,12 +557,20 @@
   пусть others равно («Соединить списки» от («Level findings» от row и level) и («Parts findings» от row))
   «Соединить списки» от shares и («Соединить списки» от ratios и others)
 
+тотальная функция «Places of rows»
+  принимает rows: список (список строки)
+  возвращает список число
+  свёртка rows начиная с (пустой список) как made и row → добавить ((длина made) плюс 1) к made
+
 тотальная функция «Figure findings»
   принимает rows: список (список строки)
   возвращает список (список строки)
   пусть level равно («Named level» от rows)
-  (свёртка rows начиная с (пустой список) как found и row → «Соединить списки» от found
+  («Соединить списки» от (свёртка rows начиная с (пустой список) как found и row → «Соединить списки» от found
       и («Findings of row» от row и level))
+      и (свёртка («Places of rows» от rows) начиная с (пустой список) как found и place →
+      «Соединить списки» от found и («Parts after findings» от («Item or» от rows и place и пустой список)
+      и («Item or» от rows и (place минус 1) и пустой список))))
 
 тотальная функция «Count of figures»
   принимает rows: список (список строки)

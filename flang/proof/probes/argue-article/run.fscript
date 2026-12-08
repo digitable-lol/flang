@@ -69,6 +69,8 @@
       ["figures", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
       ["figures-none", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
       ["figures-json", (соединить [(«Слова формальных проверок»), "set -- --no-markup --json; "] по "")],
+      ["figures-apart", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
+      ["figures-apart-none", (соединить [(«Слова формальных проверок»), "set -- --no-markup; "] по "")],
       ["clash-marked", (соединить ["unset FLANG_ARGUE_CROSSCHECK; ", («Слова формальных проверок»),
       "set -- --claims \"$p/claims/clash-marked.claims\" --projections; "] по "")]]
       начиная с "" как found и row →

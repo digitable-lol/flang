@@ -435,14 +435,14 @@ flang run-script argue:article -- docs/examples/argue/readings.txt --no-markup -
 ```
 
 The text is cut into sentences. Only a named conclusion starts a step, and
-every step says how it was found:
+every step says how it was found. The words «можно сделать вывод» and
+«приходим к выводу» count as a reference too:
 
 | How the step was found | What its conclusion and premises are |
 | --- | --- |
 | by a word of inference at the start of a sentence: «следовательно», «значит», «поэтому», «итак», «таким образом», «стало быть», «выходит» | the conclusion is that sentence; the premises are the nearest earlier sentences that share a notion with it, and those that share a notion with them; when there are none, the sentence before |
 | by a word of inference or reason inside a sentence: «так как», «потому что», «поскольку», «значит», «следовательно», «поэтому», «из чего следует, что», «в связи с чем», «вследствие чего», «объясняется тем, что» | the conclusion and the premise are the two parts of one sentence, as the word names them |
 | by a reference to what was said: «из этого», «отсюда», «это показывает, что», «это означает, что», «на основании» (the full list is in `flang/experimental/argue/unmarked.flang`) | the conclusion is that sentence; the premises are the sentence before and the nearest earlier ones with shared notions |
-| by the connective «если …, то …» | the condition is the premise, what follows under it is the conclusion |
 | by the section of conclusions: a sentence under the heading «Выводы» or «Заключение» | the conclusion is that sentence; the premises are the nearest earlier sentences outside the section with shared notions; without shared notions there is no step |
 
 A shared notion starts no step: two sentences about one subject are not yet a
@@ -473,7 +473,7 @@ readings. The head of the report on the example:
 ```
 - предложений: 5, из них не предложения: 0
 - суждений: 7, из них вошли в шаги 7, прочитаны грамматикой среди вошедших 7
-- шагов найдено: 3 — по слову вывода 1, по слову внутри предложения 2, по отсылке к сказанному 0, по связке «если … то» 0, по разделу выводов 0
+- шагов найдено: 3 — по слову вывода 1, по слову внутри предложения 2, по отсылке к сказанному 0, по разделу выводов 0
 - связаны понятием, но вывода не названо: 3
 - понятия, встреченные больше четырёх раз и больше чем в десятой доле суждений, посылок не подбирают: нет
 - ответы: следует при любом прочтении 0, при некоторых 1, ни при каком 2, не проверено 0
@@ -542,30 +542,30 @@ With the key `--json` the same report comes out in JSON: the fields
 What this check does not do. It does not look for a shifted term, a circle in
 the reasoning or contradictions between judgments, and it does not compare
 numbers: the check with a markup does that. A conclusion the author marked
-neither by a word nor by a section is not a step for it. A step found by the
-connective «если …, то …» is judged as the consequence drawn from the
-condition, though the author asserts only the connective itself: the answer
-«не следует» for such a step means only that the condition alone does not give
-the consequence.
+neither by a word nor by a section is not a step for it. A sentence with the
+connective «если …, то …» is one judgment, not a step: the author asserts the
+connective itself and does not draw the consequence from the condition. Such a
+sentence can serve as a premise of another conclusion.
 
 On twelve scientific articles, with a dictionary gathered from their text, 75
 steps were found without a markup: 27 by a word of inference at the start of a
-sentence, 28 by a word inside a sentence, 9 by a reference to what was said, 5
-by the connective «если …, то …», 6 by the section of conclusions. The
-answers: «не следует ни при каком прочтении» — 20, «не проверено» — 55; in 36
-of the unchecked steps the grammar did not parse at least one sentence. There
-are 698 pairs linked by a notion without a named conclusion; while a shared
-notion started a step by itself, there were 946 steps, and nearly all of them
-were such pairs. The model's markup of the same articles has 129 steps.
-Without a markup 17 of them were found with the same conclusion and the same
-premises, 16 more with the same conclusion and a part of the premises, 21 with
-the same conclusion and other premises; for 56 the conclusion is found in the
-text but no step leads to it, and for 19 the conclusion could not be matched
-to any sentence. Of the 28 flaws a careful reader found in three of these
-articles, the check without a markup found none in full and touched two in
-part: it named the same sentence as unsupported, but not the same reason. The
-report on an article takes from 23 to 92 KB, the check from half a minute to a
-minute. These articles came from PDF files, that is, by the fallback way.
+sentence, 28 by a word inside a sentence, 14 by a reference to what was said,
+6 by the section of conclusions. The answers: «не следует ни при каком
+прочтении» — 16, «не проверено» — 59; in 41 of the unchecked steps the grammar
+did not parse at least one sentence. There are 697 pairs linked by a notion
+without a named conclusion; while a shared notion started a step by itself,
+there were 946 steps, and nearly all of them were such pairs. The model's
+markup of the same articles has 129 steps. Without a markup 17 of them were
+found with the same conclusion and the same premises, 19 more with the same
+conclusion and a part of the premises, 21 with the same conclusion and other
+premises; for 52 the conclusion is found in the text but no step leads to it:
+the author named it neither by a word of inference, nor by a reference, nor by
+a section; for 20 the conclusion could not be matched to any sentence. Of the
+28 flaws a careful reader found in three of these articles, the check without
+a markup found none in full and touched two in part: it named the same
+sentence as unsupported, but not the same reason. The report on an article
+takes from 23 to 92 KB, the check from half a minute to a minute. These
+articles came from PDF files, that is, by the fallback way.
 
 ## The report for programs
 

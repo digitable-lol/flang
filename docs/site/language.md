@@ -1728,7 +1728,7 @@ The full list of the kernel's rules:
 
 Objects, arrows (morphisms) between them and their composition are declared, not
 called. In detail, with the output of every check:
-[The categorical surface](categories.html).
+[Categories and functors](categories.html).
 
 ```flang insert docs/examples/reference/en/order-pipeline.flang
 module «Order pipeline»

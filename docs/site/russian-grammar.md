@@ -472,7 +472,7 @@ $ flang run flang/ct/russian/parse.flang --function '«Типы слова»' --
 
 - [Parsing an utterance against a concept graph](russian-syntax.html) — the same
   dictionary checks agreement between word forms in an analysis of a sentence.
-- [The category surface](categories.html) — what the compiler does with a
+- [Categories and functors](categories.html) — what the compiler does with a
   declared category and monoid.
 - [What is proved and what is not](what-is-proved.html) — the same boundary
   across the whole language.

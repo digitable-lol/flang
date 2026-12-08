@@ -1708,7 +1708,7 @@ $ echo $?
 
 Объекты, стрелки (морфизмы) между ними и их композиция объявляются, а не
 вызываются. Подробно, с выводом каждой проверки, —
-[Категорная поверхность](categories.html).
+[Категории и функторы](categories.html).
 
 ```flang insert docs/examples/reference/ru/order-pipeline.flang
 модуль «Order pipeline»

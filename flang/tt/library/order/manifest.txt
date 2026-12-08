@@ -160,5 +160,5 @@ flang/tt/library/algebra/arrow-kernel-colimit.ttsrc    1395
 flang/tt/library/algebra/representable-kernel-cokernel.ttsrc    1409
 flang/tt/library/algebra/arrow-image-colimit.ttsrc    1424
 flang/tt/library/algebra/representable-coequalizer.ttsrc    1433
-flang/tt/library/algebra/left-exact-image-pointwise.ttsrc    1438
-flang/tt/library/algebra/representable-coequalizer-pointwise.ttsrc    1445
+flang/tt/library/algebra/left-exact-image-pointwise.ttsrc    1440
+flang/tt/library/algebra/representable-coequalizer-pointwise.ttsrc    1447

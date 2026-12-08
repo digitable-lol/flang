@@ -10,6 +10,12 @@
   (запись «Набор» с «имя» равным "argue-article" и «код расхождения» равным "FLANG_PROBE_ARGUE_ARTICLE"
       и «код слепоты» равным "FLANG_PROBE_ARGUE_ARTICLE_CANNOT_LOOK")
 
+тотальная функция «Слова связок»
+  возвращает строка
+  пример «The probes of notion links read the words from a table kept beside them»
+    ожидается "export FLANG_ARGUE_WORDS=$root/$p/words/links.table; "
+  "export FLANG_ARGUE_WORDS=$root/$p/words/links.table; "
+
 тотальная функция «Свои ключи»
   принимает имя: строка
   возвращает строка
@@ -40,7 +46,16 @@
       ["typeset-json", "set -- --no-markup --json; "], ["typeset-markdown-json", "set -- --no-markup --json; "],
       ["narrowed", "set -- --no-markup; "], ["narrowed-json", "set -- --no-markup --json; "],
       ["dictionary", "set -- --no-markup --dictionary flang/proof/probes/russian-dictionary/data; "],
-      ["without-dictionary", "set -- --no-markup; "], ["without-dictionary-json", "set -- --no-markup --json; "]]
+      ["without-dictionary", "set -- --no-markup; "], ["without-dictionary-json", "set -- --no-markup --json; "],
+      ["link-definition", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-bracket", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-pointing", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-inclusion", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-pronoun", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-none", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-not", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-listed", (соединить [(«Слова связок»), "set -- --no-markup; "] по "")],
+      ["link-bracket-json", (соединить [(«Слова связок»), "set -- --no-markup --json; "] по "")]]
       начиная с "" как found и row →
       если (элемент 1 в row) равен имя то (элемент 2 в row) иначе found)
 

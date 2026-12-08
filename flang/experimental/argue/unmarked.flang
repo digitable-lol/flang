@@ -4,6 +4,7 @@
   использует «Argue claims» из "claims.flang"
   использует «Argue judge» из "judge.flang"
   использует «Argue projections» из "projections.flang"
+  использует «Argue links» из "links.flang"
   использует «Argue typeset» из "typeset.flang"
   использует «Argue trim» из "trim.flang"
   использует «Russian guess» из "../../ct/russian/dictionary/guess.flang"
@@ -578,14 +579,31 @@
   (запись «Markup» с «notions» равным пустой список и «names» равным пустой список
       и «entries» равным (отобразить (отфильтровать units где unit → пусто (unit.«skip»)) как unit →
       запись «Thesis» с «number» равным (unit.«label») и «line» равным (unit.«sentence») и «formula» равным ""
-      и «quote» равным (unit.«quote») и «quote line» равным (unit.«sentence») и «terms» равным пустой список)
+      и «quote» равным (unit.«quote») и «quote line» равным (unit.«line») и «terms» равным пустой список)
       и «steps» равным (отобразить found как one → one.«step») и «faults» равным пустой список
       и «open» равным пустой список)
+
+тотальная функция «Entries of units»
+  принимает units: список «Unit»
+  возвращает список «Thesis»
+  (отобразить (отфильтровать units где unit → пусто (unit.«skip»)) как unit →
+      запись «Thesis» с «number» равным (unit.«label») и «line» равным (unit.«sentence») и «formula» равным ""
+      и «quote» равным (unit.«quote») и «quote line» равным (unit.«line») и «terms» равным пустой список)
+
+тотальная функция «Joined units»
+  принимает units: список «Unit», links: список (список строки)
+  возвращает список «Unit»
+  (отобразить units как unit → запись «Unit» с «label» равным (unit.«label») и «sentence» равным (unit.«sentence»)
+      и «quote» равным (unit.«quote») и «role» равным (unit.«role»)
+      и «notions» равным («Each once» от (свёртка (unit.«notions») начиная с (unit.«notions») как found и notion →
+      «Соединить списки» от found и («Partners of» от links и notion)))
+      и «skip» равным (unit.«skip») и «line» равным (unit.«line»))
 
 тотальная функция «Unmarked of»
   принимает path: строка, text: строка, rows: список строки
   возвращает «Unmarked»
-  пусть units равно («Units of text» от path и text и rows)
+  пусть read равно («Units of text» от path и text и rows)
+  пусть units равно («Joined units» от read и («Links of entries» от («Entries of units» от read) и rows))
   пусть found равно («Found steps» от units)
   (запись «Unmarked» с «units» равным units и «found» равным found
       и «projections» равным («Projections of» от («Found markup» от units и found) и rows))
@@ -797,8 +815,9 @@
   принимает judged: «Judged found»
   возвращает число
   пусть shared равно (если (judged.«shared») больше 999 то 999 иначе (judged.«shared»))
-  ((((если judged.«under» то 0 иначе 1) умножить на 1000000) плюс ((999 минус shared) умножить на 10))
-      плюс («Code rank» от ((judged.«answer»).«code»)))
+  пусть loose равно ((длина (разделить ((judged.«answer»).«reason») по "понятие вывода не связано")) больше 1)
+  (((((если loose то 0 иначе 1) умножить на 10000000) плюс ((если judged.«under» то 0 иначе 1) умножить на 1000000))
+      плюс ((999 минус shared) умножить на 10)) плюс («Code rank» от ((judged.«answer»).«code»)))
 
 тотальная функция «Ordered found»
   принимает judged: список «Judged found»
@@ -932,6 +951,33 @@
       (к строке («Count of code» от judged и "none")), ", не проверено ",
       (к строке («Count of code» от judged и "unchecked")), "\n"] по "")
 
+тотальная функция «Links of reading»
+  принимает reading: «Unmarked»
+  возвращает список (список строки)
+  «Links of projections» от (reading.«projections»)
+
+тотальная функция «Count of relation»
+  принимает links: список (список строки), relation: строка
+  возвращает число
+  длина (отфильтровать links где link → («Item or» от link и 4 и "") равен relation)
+
+тотальная функция «Count of reason»
+  принимает judged: список «Judged found», mark: строка
+  возвращает число
+  пусть sought равно (если пусто mark то "понятие вывода не связано" иначе mark)
+  длина (отфильтровать judged где one → (длина (разделить ((one.«answer»).«reason») по sought)) больше 1)
+
+тотальная функция «Used link lines»
+  принимает judged: список «Judged found»
+  возвращает список строки
+  пусть rows равно (свёртка judged начиная с (пустой список) как found и one →
+      «Соединить списки» от found и (отобразить (отфильтровать ((one.«answer»).«details») где words →
+      words начинается с "связка: ") как words → [words, («Step head» от ((one.«found»).«step»))]))
+  пусть named равно («Each once» от (отобразить rows как row → «Item or» от row и 1 и ""))
+  (отобразить named как words → соединить ["- ", words, " — нужна шагам: ",
+      (соединить (отобразить (отфильтровать rows где row → («Item or» от row и 1 и "") равен words) как row →
+      «Item or» от row и 2 и "") по "; ")] по "")
+
 тотальная функция «Head lines»
   принимает path: строка, reading: «Unmarked», judged: список «Judged found»
   возвращает список строки
@@ -964,6 +1010,20 @@
     ", при некоторых ", (к строке («Count of code» от judged и "some")), ", ни при каком ",
     (к строке («Count of code» от judged и "none")), ", не проверено ",
     (к строке («Count of code» от judged и "unchecked"))] по ""),
+    (соединить ["- из них: следует только при отождествлении, которое сделал сам автор, — ",
+    (к строке («Count of reason» от judged и "следует только при отождествлении")),
+    "; понятие вывода не связано с понятием посылки нигде в тексте — ",
+    (к строке («Count of reason» от judged и "понятие вывода не связано")),
+    "; не следует при неполном перечне прочтений — ",
+    (к строке («Count of reason» от (отфильтровать judged где one → ((one.«answer»).«code») равен "none")
+    и "перечень прочтений неполон"))] по ""),
+    (соединить ["- связок понятий в тексте: ", (к строке (длина («Links of reading» от reading))),
+    " — одно понятие ", (к строке («Count of relation» от («Links of reading» от reading) и "одно")),
+    ", включение ", (к строке («Count of relation» от («Links of reading» от reading) и "включение")),
+    ", только названо (в суд не идёт) ",
+    (к строке («Count of relation» от («Links of reading» от reading) и "перечень")),
+    ", неоднозначных отсылок ",
+    (к строке («Count of relation» от («Links of reading» от reading) и "неоднозначно"))] по ""),
     (соединить ["- не участвует в рассуждении: ", (к строке (длина («Outside units» от reading)))] по ""),
     (соединить ["- слов вне словаря в суждениях шагов: ", (к строке (длина («Introduced of» от reading))),
     (соединить (отобразить («Share warning» от reading) как line → соединить [". ", line] по "") по "")] по ""),
@@ -1008,13 +1068,24 @@
   пусть judged равно («Judged found of» от reading и proved)
   пусть findings равно («Findings of» от judged)
   пусть labels равно («Labels in steps» от (reading.«found»))
-  пусть order равно (соединить ["Выше стоит шаг под главным выводом; затем тот, которому не хватает того же, ",
+  пусть order равно (соединить ["Выше всех стоит шаг, у которого понятие вывода не связано с понятием посылки ",
+      "нигде в тексте. Затем шаг под главным выводом; затем тот, которому не хватает того же, ",
       "что и другим шагам; затем «не следует ни при каком прочтении» перед «следует при некоторых»."] по "")
   пусть words равно («Introduced of» от reading)
   (соединить («Соединить списки» от («Head lines» от path и reading и judged)
       и («Соединить списки» от («Section» от "Находки" и order и (свёртка findings начиная с (пустой список)
       как lines и one → «Соединить списки» от lines
       и («Finding lines» от units и one и («Number of finding» от findings и one))))
+      и («Соединить списки» от («Section» от "На чём держится рассуждение"
+      и (соединить ["Связка, с которой шаг судился, — допущение: автор отождествил понятия сам, ",
+      "инструмент это только прочёл. Каждая связка названа один раз."] по "")
+      и («Used link lines» от judged))
+      и («Соединить списки» от («Section» от "Связки понятий, найденные в тексте"
+      и (соединить ["Связки взяты только из формальных признаков: определение автора, слово в скобках, ",
+      "именование через тире. Отсылки «этот X» и местоимением, «X, то есть Y» только названы: в суд они не идут. ",
+      "Синонимы по смыслу не угадываются."]
+      по "")
+      и (отобразить («Links of reading» от reading) как link → соединить ["- ", («Link words» от link)] по ""))
       и («Соединить списки» от («Section» от "Шаги, которые следуют при любом прочтении" и ""
       и (отобразить (отфильтровать judged где one → ((one.«answer»).«code») равен "any") как one →
       «Plain line» от one))
@@ -1032,7 +1103,7 @@
       как unit → «Unit line» от unit))
       и («Section» от "Слова, введённые как понятия"
       и "Этих слов нет в словаре: грамматика ввела их как понятия, смысл их не известен."
-      и (если пусто words то (пустой список) иначе [(соединить words по ", ")]))))))))) по "\n")
+      и (если пусто words то (пустой список) иначе [(соединить words по ", ")]))))))))))) по "\n")
 
 тотальная функция «Number of finding»
   принимает findings: список «Judged found», one: «Judged found»
@@ -1127,7 +1198,13 @@
       ",\n  \"not_in_reasoning\": [\n", (соединить (отобразить («Outside units» от reading) как unit →
       «Unit json» от unit и («Outside reason» от units и unit)) по ",\n"),
       "\n  ],\n  \"introduced_words\": ", («Quoted list» от («Introduced of» от reading)),
-      ",\n  \"introduced_warning\": ", («Quoted list» от («Share warning» от reading)), "\n}\n"] по "")
+      ",\n  \"introduced_warning\": ", («Quoted list» от («Share warning» от reading)),
+      ",\n  \"notion_links\": [\n", (соединить (отобразить («Links of reading» от reading) как link →
+      соединить ["    {\"left\": ", («Quoted» от («Item or» от link и 1 и "")), ", \"right\": ",
+      («Quoted» от («Item or» от link и 2 и "")), ", \"kind\": ", («Quoted» от («Item or» от link и 3 и "")),
+      ", \"relation\": ", («Quoted» от («Item or» от link и 4 и "")), ", \"line\": ",
+      («Quoted» от («Item or» от link и 5 и "")), ", \"words\": ", («Quoted» от («Link words» от link)), "}"] по "")
+      по ",\n"), "\n  ],\n  \"links_used\": ", («Quoted list» от («Used link lines» от judged)), "\n}\n"] по "")
 
 тотальная функция «Unmarked summary»
   принимает reading: «Unmarked», proved: список строки

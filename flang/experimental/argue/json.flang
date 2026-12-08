@@ -153,7 +153,9 @@
     то пустой список
     иначе [["projections", («Json object» от [
         ["fault", («Json string» от (соединить (отобразить failed как row → («Item or» от row и 2 и "")) по " "))],
-        ["steps", («Json list» от (отобразить («Projection steps» от rows) как row → «Projection json» от row))]])]]
+        ["steps", («Json list» от (отобразить («Projection steps» от rows) как row → «Projection json» от row))],
+        ["notion_links", («Json strings» от (отобразить (отфильтровать rows где row →
+        («Item or» от row и 1 и "") равен "связка") как row → «Item or» от row и 3 и ""))]])]]
 
 тотальная функция «Json report of»
   принимает article: «Article»

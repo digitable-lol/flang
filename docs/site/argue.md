@@ -430,17 +430,83 @@ same three combinations the report names the premise the step lacks («не
 
 Without the key `--projections` the section is absent.
 
-On twelve scientific articles 53 of the 129 steps of the markup got the answer
-«не следует ни при каком прочтении», 8 of them over an incomplete list of
-readings, and 76 got «не проверено»: in 28 the grammar did not parse at least
-one quote, in 21 the combinations were larger than twenty elementary
-statements, in 15 there were more than a hundred combinations, in 7 no form
-was built, in 2 one quote had too many readings, 3 have no premises. The command took the
+On twelve scientific articles 70 of the 129 steps of the markup got the answer
+«не следует», 25 of them over an incomplete list of readings, and 59 got «не
+проверено»: in 28 the grammar did not parse at least one quote, in 15 there
+were more than a hundred combinations, in 7 no form was built, in 4 every
+combination was larger than twenty elementary statements, in 2 one quote had
+too many readings, 3 have no premises. The command took the
 dictionary by itself, as the section «The dictionary» says; it was given no
 other data about the words. No step got an answer «следует». The reason is that
 the grammar names notions by the words of the sentence itself, and in
 scientific prose a premise and a conclusion are usually said in different
 words.
+
+### Links of notions
+
+An author often names one notion by different words: «каталепсия» and
+«синдром», «галоперидол» and «нейролептик». The kernel does not link different
+words, and a step with such a change of words does not follow. To tell a change
+of words from a real gap, flang gathers links of notions from the text, by
+formal marks only:
+
+| Mark | What it gives |
+| --- | --- |
+| «X — это Y», «X, или Y,», «под X понимается Y», «X называется Y» | X and Y are one notion |
+| one word in brackets after X, «X (далее — Y)»; not a number, a share, a reference to a figure or an adjective | X and Y are one notion |
+| «X — Y» without «это», at most three words on the left | X is a Y, but not the other way round |
+| «X, то есть Y» | listed, not used in the check |
+| «этот X», «такой X», «данный X», «указанный X», when the previous judgment has exactly one noun in the nominative | listed, not used in the check |
+| «он», «она», «оно» at the start of a judgment, when the previous one has exactly one fitting noun | listed, not used in the check |
+
+When «этот X» or a pronoun has more than one candidate there is no link, and
+the report names the ambiguity. The last three marks are not used in the
+check, because on twelve articles they joined different things more often
+than one thing: «X, то есть Y» gave no true link out of four, «этот X» with a
+single candidate gave two true links out of seven. An apposition without a
+mark («врач Иванов») is not recognised: it has no formal mark. flang does not
+look for synonyms by meaning.
+The dictionary gives no new links: a short form, a participle and a gerund
+already come to one dictionary form, and the dictionary does not link a noun
+with a verb or an adjective («зависимость» and «зависеть», «выраженность» and
+«выраженный»).
+
+A step is checked on three levels, and the report says on which it passed:
+
+1. as it is: «следует»;
+2. with the links: «следует при отождествлении, которое сделал сам автор»; the
+   links are named at the step with the line of the text;
+3. it does not follow with the links either. If the step would follow were a
+   notion of the conclusion and a notion of a premise one notion, and the text
+   links them nowhere, the report says «понятие вывода … нигде в тексте не
+   связано с понятием посылки …». This is a candidate for a substituted
+   notion, and such a finding stands above the others. Otherwise the report
+   names the missing premise, as before.
+
+A link a step was checked with is an assumption: the author made the notions
+one, flang only read it. All such links are listed once in the section «На чём
+держится рассуждение», and all the links found in the section «Связки понятий,
+найденные в тексте». A link is applied once: from «A — это B» and «B — это C»
+flang does not conclude that A and C are one notion. With a markup the links
+are looked for in the quotes of the markup, without a markup in every sentence
+of the article; without a markup linked notions also count as shared when
+premises are picked.
+
+On twelve scientific articles 50 links «one notion» were found without a
+markup (38 by a word in brackets, 12 by a definition), 2 inclusions, 19 links
+listed without a check and 66 ambiguous references. No step began to follow
+with these links: the steps lack a whole premise, not a name of a notion, and
+in 27 steps of 75 the grammar did not parse a sentence. With a markup, on the
+same articles, one step of 129 got the answer «понятие вывода не связано», and
+it is a false one: the quote of the conclusion starts with «что», and the
+grammar put a wrong subject there.
+
+What the links do not see. One word in two different senses is one notion for
+flang: it does not find a change of sense under the same word. A link the
+author did not put in any of the forms above is not seen, and the step stays
+«не следует». The reference «этот X» links X with the subject of the previous
+judgment, while the author may have meant another word; that is why a link is
+called an assumption.
 
 ### A word the dictionary does not have
 
@@ -587,22 +653,21 @@ On twelve scientific articles, again with the dictionary of the section «The
 dictionary» and no other data about the words, 75 steps were found without a
 markup: 27 by a word of inference at the start of a
 sentence, 28 by a word inside a sentence, 14 by a reference to what was said,
-6 by the section of conclusions. The answers: «не следует ни при каком
-прочтении» — 26, 5 of them over an incomplete list of readings; «не
-проверено» — 49, and in 26 of those the grammar did not parse at least one
-sentence. There are 699 pairs linked by a notion
+6 by the section of conclusions. The answers: «не следует» — 34, 12 of them
+over an incomplete list of readings; «не проверено» — 41, and in 27 of those
+the grammar did not parse at least one sentence. There are 699 pairs linked by a notion
 without a named conclusion; while a shared notion started a step by itself,
 there were 946 steps, and nearly all of them were such pairs. The model's
 markup of the same articles has 129 steps. Without a markup 17 of them were
-found with the same conclusion and the same premises, 19 more with the same
-conclusion and a part of the premises, 21 with the same conclusion and other
+found with the same conclusion and the same premises, 20 more with the same
+conclusion and a part of the premises, 20 with the same conclusion and other
 premises; for 52 the conclusion is found in the text but no step leads to it:
 the author named it neither by a word of inference, nor by a reference, nor by
 a section; for 20 the conclusion could not be matched to any sentence. Of the
 28 flaws a careful reader found in three of these articles, the check without
 a markup found none in full and touched three in part: it named the same
 sentence as unsupported, but not the same reason. The report on an article
-takes from 24 to 94 KB, the check from forty seconds to a minute and a half.
+takes from 28 to 100 KB, the check from forty seconds to two minutes.
 These
 articles came from PDF files, that is, by the fallback way.
 
@@ -645,8 +710,8 @@ The small example above takes about half a minute: the steps are checked in 18
 seconds, and the rest goes to the comparison with the grammar and to building
 the report.
 A real article takes longer: on twelve scientific articles of 7 to 25 thousand characters the
-check of a finished markup took from a minute and a quarter to eight minutes,
-and no more than three and a half minutes for half of the articles. The report
+check of a finished markup took from a minute and a third to nine and a
+quarter minutes, and no more than four minutes for half of the articles. The report
 on such an article takes 36 to 144 KB.
 
 The parsing of sentences is done by a separate program. On the first run flang
@@ -811,8 +876,8 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 109 expectations
-hold: 12 of them about steps under different readings, 37 about the check
+set of its own, `flang run-script argue:article:probe`; all its 130 expectations
+hold: 12 of them about steps under different readings, 58 about the check
 without a markup and 23 about articles in LaTeX and Markdown.
 
 The examples on this page were run with the current compiler, and the output

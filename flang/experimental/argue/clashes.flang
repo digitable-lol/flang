@@ -272,55 +272,6 @@
       и «line» равным (((длина theses) плюс (длина made)) плюс 1) и «formula» равным formula
       и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список) к made)
 
-тотальная функция «Antecedent of»
-  принимает formula: строка
-  возвращает строка
-  пример «What a general judgment is about»
-    дано formula равно "все x: если препарат(x), то снижать(x, давление)"
-    ожидается "препарат(x)"
-  пример «A judgment about a named thing is about no kind»
-    дано formula равно "снижать(препарат, давление)"
-    ожидается ""
-  пример «A condition of two parts is not one notion»
-    дано formula равно "все x: если (препарат(x) и новый(x)), то снижать(x, давление)"
-    ожидается ""
-  пусть head равно («Item or» от (разделить formula по ", то ") и 1 и "")
-  пусть kind равно («Item or» от (разделить head по "все x: если ") и 2 и "")
-  пусть plain равно ((((длина (разделить kind по " ")) равен 1) и притом ((длина (разделить kind по "(x)")) равен 2))
-      и притом (formula начинается с "все x: если "))
-  если plain то kind иначе ""
-
-тотальная функция «Existence of»
-  принимает theses: список «Thesis»
-  возвращает список «Thesis»
-  пример «Two general judgments about one notion assume that the notion is not empty»
-    дано theses равно [(запись «Thesis» с «number» равным "1" и «line» равным 1
-        и «formula» равным "все x: если препарат(x), то снижать(x, давление)" и «quote» равным ""
-        и «quote line» равным 0 и «terms» равным пустой список),
-        (запись «Thesis» с «number» равным "2" и «line» равным 2
-        и «formula» равным "все x: если препарат(x), то не снижать(x, давление)" и «quote» равным ""
-        и «quote line» равным 0 и «terms» равным пустой список)]
-    ожидается [(запись «Thesis» с «number» равным "допущение 1" и «line» равным 3
-        и «formula» равным "есть x: препарат(x)" и «quote» равным "" и «quote line» равным 0
-        и «terms» равным пустой список)]
-  пример «One general judgment assumes nothing»
-    дано theses равно [(запись «Thesis» с «number» равным "1" и «line» равным 1
-        и «formula» равным "все x: если препарат(x), то снижать(x, давление)" и «quote» равным ""
-        и «quote line» равным 0 и «terms» равным пустой список),
-        (запись «Thesis» с «number» равным "2" и «line» равным 2
-        и «formula» равным "не снижать(препарат, давление)" и «quote» равным ""
-        и «quote line» равным 0 и «terms» равным пустой список)]
-    ожидается пустой список
-  пусть kinds равно (отфильтровать (отобразить theses как thesis → «Antecedent of» от (thesis.«formula»))
-      где kind → не (пусто kind))
-  пусть shared равно («Each once» от (отфильтровать kinds где kind →
-      (длина (отфильтровать kinds где other → other равен kind)) больше 1))
-  (свёртка shared начиная с (пустой список) как made и kind → добавить (запись «Thesis»
-      с «number» равным (соединить ["допущение ", (к строке ((длина made) плюс 1))] по "")
-      и «line» равным (((длина theses) плюс (длина made)) плюс 1)
-      и «formula» равным (соединить ["есть x: ", kind] по "")
-      и «quote» равным "" и «quote line» равным 0 и «terms» равным пустой список) к made)
-
 тотальная функция «With rules»
   принимает theses: список «Thesis»
   возвращает список «Thesis»

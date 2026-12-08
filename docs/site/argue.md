@@ -577,6 +577,10 @@ assumption in the finding:
 - допущение существования: при 2 из 4 несовместных сочетаний оба суждения прочитаны как общие («всякий …»), и принято, что предмет речи есть: `есть x: препарат(x)`; без этого допущения два общих суждения совместны
 ```
 
+The same assumption is made when a step rests on two such premises: a
+combination of readings where both premises are general and opposite is
+counted as «посылки противоречат друг другу», not as «следует».
+
 **Numbers.** Only what can be counted from the text itself is checked:
 
 | What is checked | An example of a finding |
@@ -645,7 +649,9 @@ in the table itself:
   with the allowance for rounding. A cell with a dash adds nothing to the sum.
   If a column has a cell with a word, the column is not checked.
 - A column of percents is one where the sign `%` stands in the heading or in
-  every cell. There is a finding only if the sum lies between 90 and 110.
+  every cell. There is a finding only if the sum lies between 90 and 110. If
+  the row of the total of such a column does not agree either, there is one
+  finding, about the total.
 - A share and a whole: the row has one cell of the form «k из N» and one cell
   with a percent.
 - A sentence refers to a table by the words «табл. N», «таблица N» or by the
@@ -654,6 +660,15 @@ in the table itself:
   number but has a cell closer than two percent. The share 0.579 and 57.9 %
   are one number. Whole numbers under a thousand, years and numbers under 0.1
   are not compared.
+- A row of the table named in the sentence. If a sentence refers to a table
+  and names exactly one of its rows by a form of the first word of the
+  heading, «в контрольной группе» for the row «Контрольная», then a number of
+  the sentence that no cell of the table holds gives a finding:
+  `в предложении 45, а в табл. 1 такого числа нет; в строке 2 «Контрольная» названо 40`.
+  A form of a word is known by a common beginning, without the dictionary;
+  words shorter than five letters are not compared. A number is compared only
+  with a row that has a cell of the same kind, whole or fractional, at most
+  twice as large or as small.
 - Reliability: a column with the heading `p`; there is a finding if every p
   of the column is above the threshold.
 
@@ -1116,10 +1131,10 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 179 expectations
+set of its own, `flang run-script argue:article:probe`; all its 187 expectations
 hold: 16 of them about steps under different readings, 63 about the check
-without a markup, 24 about contradictions and numbers, 23 about articles in
-LaTeX and Markdown and 16 about tables.
+without a markup, 25 about contradictions and numbers, 23 about articles in
+LaTeX and Markdown and 23 about tables.
 
 The examples on this page were run with the current compiler, and the output
 above comes from those runs. The time and the counts on the articles of both sets were

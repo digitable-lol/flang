@@ -434,24 +434,37 @@ that lies next to the article is not read in this check.
 flang run-script argue:article -- docs/examples/argue/readings.txt --no-markup --out report.md
 ```
 
-The text is cut into sentences. A sentence with a word of reason or inference
-inside — «так как», «потому что», «поскольку», «значит», «следовательно»,
-«поэтому» — is cut into two judgments, a conclusion and a premise. Every other
-sentence is one judgment. The words of inference at the start of a sentence
-are «следовательно», «значит», «поэтому», «итак», «таким образом», «отсюда»,
-«стало быть», «выходит». Steps are found in three ways, and every step says
-which one found it:
+The text is cut into sentences. Only a named conclusion starts a step, and
+every step says how it was found:
 
 | How the step was found | What its conclusion and premises are |
 | --- | --- |
-| by a word of inference at the start of a sentence | the conclusion is that sentence; the premises are the nearest earlier sentences that share a notion with it, and those that share a notion with them |
-| by a word of inference or reason inside a sentence | the conclusion and the premise are the two parts of one sentence, as the word names them |
-| by a shared notion | the conclusion is the later sentence; the premises are the nearest earlier sentences with the same notion |
+| by a word of inference at the start of a sentence: «следовательно», «значит», «поэтому», «итак», «таким образом», «стало быть», «выходит» | the conclusion is that sentence; the premises are the nearest earlier sentences that share a notion with it, and those that share a notion with them; when there are none, the sentence before |
+| by a word of inference or reason inside a sentence: «так как», «потому что», «поскольку», «значит», «следовательно», «поэтому», «из чего следует, что», «в связи с чем», «вследствие чего», «объясняется тем, что» | the conclusion and the premise are the two parts of one sentence, as the word names them |
+| by a reference to what was said: «из этого», «отсюда», «это показывает, что», «это означает, что», «на основании» (the full list is in `flang/experimental/argue/unmarked.flang`) | the conclusion is that sentence; the premises are the sentence before and the nearest earlier ones with shared notions |
+| by the connective «если …, то …» | the condition is the premise, what follows under it is the conclusion |
+| by the section of conclusions: a sentence under the heading «Выводы» or «Заключение» | the conclusion is that sentence; the premises are the nearest earlier sentences outside the section with shared notions; without shared notions there is no step |
 
-A notion here is a noun in its dictionary form, or a word the dictionary does
-not have. A notion is shared when the dictionary form is the same; synonyms
-are not looked for. A step has at most three premises: the sentences that
-share the rarest notion are taken first.
+A shared notion starts no step: two sentences about one subject are not yet a
+conclusion and its premise. A shared notion only picks the premises of a
+conclusion. The pairs of sentences that share a notion and have no named
+conclusion between them are listed in the section «Связаны понятием, но вывода
+не названо» (linked by a notion, no conclusion named); the kernel does not
+judge them.
+
+A notion here is a noun in its dictionary form, or a word outside the
+dictionary whose ending allows only a noun; a verb is not a notion. A notion is
+shared when the dictionary form is the same; synonyms are not looked for. At
+most three premises are picked by shared notions: the sentences that share the
+rarest notion are taken first. A notion met more than four times and in more
+than a tenth of the judgments picks no premises: such words («результат»,
+«время») link nearly everything to everything. They are named at the head of
+the report.
+
+Headings of sections, everything under the heading of the list of sources and
+the lines about the edition and the authors (a mail address, a UDC code, key
+words) enter no step and are named in the section «Не участвует в
+рассуждении».
 
 The steps found are judged as with the key `--projections`: the grammar reads
 every sentence, and the kernel checks the step under every combination of
@@ -460,8 +473,10 @@ readings. The head of the report on the example:
 ```
 - предложений: 5, из них не предложения: 0
 - суждений: 7, из них вошли в шаги 7, прочитаны грамматикой среди вошедших 7
-- шагов найдено: 4 — по слову вывода 1, по слову внутри предложения 2, по общему понятию 1
-- ответы: следует при любом прочтении 0, при некоторых 1, ни при каком 3, не проверено 0
+- шагов найдено: 3 — по слову вывода 1, по слову внутри предложения 2, по отсылке к сказанному 0, по связке «если … то» 0, по разделу выводов 0
+- связаны понятием, но вывода не названо: 3
+- понятия, встреченные больше четырёх раз и больше чем в десятой доле суждений, посылок не подбирают: нет
+- ответы: следует при любом прочтении 0, при некоторых 1, ни при каком 2, не проверено 0
 - не участвует в рассуждении: 0
 - главный вывод: [3] «Моби дышит» (вывод последнего шага, найденного по слову вывода в начале предложения)
 ```
@@ -470,7 +485,7 @@ The section «Находки» (findings) lists the steps with the answers «н�
 ни при каком прочтении» and «следует при некоторых прочтениях»:
 
 ```
-### 2. [3] из [2], [1]: следует при некоторых прочтениях
+### 1. [3] из [2], [1]: следует при некоторых прочтениях
 
 - вывод [3], строка 1: «Моби дышит»
 - посылка [2], строка 1: «Моби — кит»
@@ -481,7 +496,7 @@ The section «Находки» (findings) lists the steps with the answers «н�
 - цитата [1], прочтение 1 `дышать(кит)`: не следует
 - цитата [1], прочтение 2 `все x: если кит(x), то дышать(x)`: следует
 
-### 3. [5] из [4]: не следует ни при каком прочтении
+### 2. [5] из [4]: не следует ни при каком прочтении
 
 - вывод [5], строка 1: «Моби — рыба»
 - посылка [4], строка 1: «Моби — кит»
@@ -492,46 +507,65 @@ The section «Находки» (findings) lists the steps with the answers «н�
 - следует, если «рыба» и «кит» — одно понятие (при прочтении 1.1; доказано ядром)
 ```
 
+The pairs without a named conclusion come as a list:
+
+```
+## Связаны понятием, но вывода не названо
+
+У этих предложений есть общее понятие, но слова вывода между ними нет: ядро их не судило.
+
+- [2] и [1] — общие понятия: «кит»
+- [4] и [3], [2] — общие понятия: «моби», «кит»
+- [6] и [5], [4] — общие понятия: «рыба», «кит»
+```
+
 The order of the findings is set by a rule, not by a judgment of importance.
-The main conclusion is the conclusion of the last step found by a word of
-inference at the start of a sentence; when there is no such step, the
-conclusion of the last step found. Steps the main conclusion rests on,
-directly or through other steps, stand higher. Among them a step that lacks
-the same thing as other steps stands higher. Then «не следует ни при каком
-прочтении» stands before «следует при некоторых».
+The main conclusion is the conclusion of the last step of the section of
+conclusions; when there is no such step, of the last step found by a reference
+to what was said, then by a word of inference at the start of a sentence, then
+of the last step found. Steps the main conclusion rests on, directly or
+through other steps, stand higher. Among them a step that lacks the same thing
+as other steps stands higher. Then «не следует ни при каком прочтении» stands
+before «следует при некоторых».
 
 A sentence that entered no step is named in the section «Не участвует в
 рассуждении» (not in the reasoning) with the reason: it is not a sentence but
-a heading or an entry of the list of sources; no notions were found in it; its
-notions occur nowhere else; it shares notions but became no premise.
+a heading, an entry of the list of sources or a line about the edition; no
+notions were found in it; its notions occur nowhere else; it shares notions
+but no conclusion is named between the sentences.
 
 With the key `--json` the same report comes out in JSON: the fields
-`judgments`, `steps`, `not_in_reasoning`, `main_conclusion`,
-`introduced_words`; a step has `found_by`, `answer`, `under_main_conclusion`
-and `details`.
+`judgments`, `steps`, `linked_by_notion_not_judged`, `frequent_notions`,
+`not_in_reasoning`, `main_conclusion`, `introduced_words`; a step has
+`found_by`, `answer`, `under_main_conclusion` and `details`.
 
 What this check does not do. It does not look for a shifted term, a circle in
 the reasoning or contradictions between judgments, and it does not compare
-numbers: the check with a markup does that. A step found by a shared notion is
-a guess: two sentences about one subject are not necessarily a conclusion and
-its premise, and the answer «не следует» for such a step often means only
-that.
+numbers: the check with a markup does that. A conclusion the author marked
+neither by a word nor by a section is not a step for it. A step found by the
+connective «если …, то …» is judged as the consequence drawn from the
+condition, though the author asserts only the connective itself: the answer
+«не следует» for such a step means only that the condition alone does not give
+the consequence.
 
-On twelve scientific articles, with a dictionary gathered from their text, 946
-steps were found without a markup: 29 by a word of inference at the start of a
-sentence, 27 by a word inside a sentence, 890 by a shared notion. The answers:
-«следует при любом прочтении» — 30, «при некоторых» — 21, «не следует ни при
-каком» — 114, «не проверено» — 781; in 548 of the unchecked steps the grammar
-did not parse at least one sentence. The model's markup of the same articles
-has 129 steps. Without a markup 16 of them were found with the same conclusion
-and the same premises, 26 more with the same conclusion and a part of the
-premises, 66 with the same conclusion and other premises; for 20 the
-conclusion could not be matched to any sentence, and for one no step was
-found. Of the 28 flaws a careful reader found in three of these articles, the
-check without a markup found none in full and touched two in part: it named
-the same sentence as unsupported, but not the same reason. The report on an
-article takes from 32 to 117 KB, the check from one to two and a half minutes.
-These articles came from PDF files, that is, by the fallback way.
+On twelve scientific articles, with a dictionary gathered from their text, 75
+steps were found without a markup: 27 by a word of inference at the start of a
+sentence, 28 by a word inside a sentence, 9 by a reference to what was said, 5
+by the connective «если …, то …», 6 by the section of conclusions. The
+answers: «не следует ни при каком прочтении» — 20, «не проверено» — 55; in 36
+of the unchecked steps the grammar did not parse at least one sentence. There
+are 698 pairs linked by a notion without a named conclusion; while a shared
+notion started a step by itself, there were 946 steps, and nearly all of them
+were such pairs. The model's markup of the same articles has 129 steps.
+Without a markup 17 of them were found with the same conclusion and the same
+premises, 16 more with the same conclusion and a part of the premises, 21 with
+the same conclusion and other premises; for 56 the conclusion is found in the
+text but no step leads to it, and for 19 the conclusion could not be matched
+to any sentence. Of the 28 flaws a careful reader found in three of these
+articles, the check without a markup found none in full and touched two in
+part: it named the same sentence as unsupported, but not the same reason. The
+report on an article takes from 23 to 92 KB, the check from half a minute to a
+minute. These articles came from PDF files, that is, by the fallback way.
 
 ## The report for programs
 
@@ -738,8 +772,8 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 81 expectations
-hold: 12 of them about steps under different readings, 11 about the check
+set of its own, `flang run-script argue:article:probe`; all its 100 expectations
+hold: 12 of them about steps under different readings, 29 about the check
 without a markup and 23 about articles in LaTeX and Markdown.
 
 The examples on this page were run with the current compiler, and the output

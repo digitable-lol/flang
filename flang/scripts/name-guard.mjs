@@ -128,8 +128,8 @@
  * переставшая сравнивать, продолжает зеленеть.
  *
  * Поэтому охват ПЕЧАТАЕТСЯ каждым прогоном и закреплён тестом «охват сторожа
- * назван числом»: 300 файлов из 2393. Остальные — не упущение:
- * СНЯТО 2026-12-08 файлов *.flang = 2393 (the ending guess and the projections of the argue check; the module of theorems about every category: 26 files)
+ * назван числом»: 300 файлов из 2395. Остальные — не упущение:
+ * СНЯТО 2026-12-08 файлов *.flang = 2395 (the ending guess and the projections of the argue check; the module of theorems about every category: 26 files; the argue check without a markup and the reading of LaTeX and Markdown)
  *
  *   • 503 — печать замеров (`docs/benchmark*`):
  *     это ВЫВОД прогона, а не исходник, и правилам имени он не подчиняется;

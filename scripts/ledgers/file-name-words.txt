@@ -2386,3 +2386,6 @@ divisor
 average
 unmarked
 zorn
+md
+tex
+typeset

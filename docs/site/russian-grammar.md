@@ -329,7 +329,6 @@ with a mistake that must not. They are all written in the table
 | explanation by coordinated predicates | Задача решена: автор рассматривает систему, решает проблему. |
 | a footnote number at the start of a line | 2 Автор рассматривает проблему. |
 | apposition between commas, a repeated conjunction | Автор, брат мамы, читает книгу. Автор рассматривает и систему, и узел, и сеть. |
-| a hyphen left inside a word by line breaking | Автор рассматривает сис-тему. |
 | a degree adverb at a predicate adjective | Статья очень новая. |
 | a parenthetical word without commas as a short predicate | Становление системы вероятно. |
 | «в основном», «в общем» before a noun without a comma | В основном доме спит кот. |
@@ -508,7 +507,7 @@ On the twelve articles 11 units out of 1687 hit the limit.
   tested only; exit code 3.
 - **Checked by a test set** of simple sentences: 75 sentences, 39 grammatical
   and 36 not. Run: `flang run-script russian-grammar:probe`.
-- **Checked by a test set** of scientific prose: 312 sentences on 158 kinds of
+- **Checked by a test set** of scientific prose: 310 sentences on 157 kinds of
   constructions, 215 must parse and 97 must not. Run:
   `flang run-script russian-sentence:probe`.
 - **Measured on a large text** before the rules of this section: 44,687

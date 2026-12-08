@@ -528,6 +528,12 @@ On the twelve articles 11 units out of 1687 hit the limit.
   the words do not link, 77 have no predicate (table rows, reference lists,
   cut lines), 36 have a wrong case, 11 hit the work limit, 6 have no words, 3
   are longer than 60 words, 2 have no agreement.
+  The dictionary in this measurement was supplied by a separate measuring
+  program: for every article a list of dictionary lines for its words was made
+  beforehand. The `argue:article` command does not attach the OpenCorpora
+  dictionary by itself: it takes lines only from the file named in the
+  `FLANG_ARGUE_WORDS` variable, and without it reads almost every word by its
+  ending and parses noticeably less.
 - **The list of trees is not always complete.** Of the 772 parsed sentences
   with a predicate 573 have the complete list of trees. The other 199 have more
   than 400 ways to build a parse, their forms are built from the 24 cheapest

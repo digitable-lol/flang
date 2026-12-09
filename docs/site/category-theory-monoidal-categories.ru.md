@@ -82,5 +82,5 @@ C, P — пара слов (источник и цель), а p и q — две 
 
 - nLab: [monoidal category](https://ncatlab.org/nlab/show/monoidal+category),
   [coherence theorem for monoidal categories](https://ncatlab.org/nlab/show/coherence+theorem+for+monoidal+categories).
-- Назад: [аргумент малого объекта](category-theory-small-object-argument.html).
+- Назад: [двойственность Исбелла](category-theory-isbell-duality.html).
   Дальше: [абелевы категории](category-theory-abelian-categories.html).

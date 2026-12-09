@@ -101,4 +101,4 @@ p ровно тогда, когда p сюръективно.
   [lifting property](https://ncatlab.org/nlab/show/lifting+property),
   [weak factorization system](https://ncatlab.org/nlab/show/weak+factorization+system).
 - Назад: [теорема Фрейда о сопряжённом функторе](category-theory-adjoint-functor-theorem.html).
-  Дальше: [моноидальные категории](category-theory-monoidal-categories.html).
+  Дальше: [двойственность Габриэля — Ульмера](category-theory-gabriel-ulmer-duality.html).

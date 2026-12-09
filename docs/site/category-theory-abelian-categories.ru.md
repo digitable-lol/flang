@@ -109,4 +109,4 @@ V / ker f изоморфно im f. То же верно для абелевых 
   [additive category](https://ncatlab.org/nlab/show/additive+category),
   [coimage](https://ncatlab.org/nlab/show/coimage).
 - Назад: [моноидальные категории](category-theory-monoidal-categories.html).
-  К оглавлению: [Теория категорий во flang](category-theory.html).
+  Дальше: [конструкция Гротендика](category-theory-grothendieck-construction.html).

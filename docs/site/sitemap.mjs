@@ -124,8 +124,13 @@ export const РАЗДЕЛЫ = [
       { адрес: 'category-theory-monadicity.html', имя: 'Теорема Бека о монадичности', из: 'docs/site/category-theory-monadicity.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
       { адрес: 'category-theory-adjoint-functor-theorem.html', имя: 'Теорема Фрейда о сопряжённом функторе', из: 'docs/site/category-theory-adjoint-functor-theorem.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
       { адрес: 'category-theory-small-object-argument.html', имя: 'Аргумент малого объекта', из: 'docs/site/category-theory-small-object-argument.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-gabriel-ulmer-duality.html', имя: 'Двойственность Габриэля — Ульмера', из: 'docs/site/category-theory-gabriel-ulmer-duality.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-freyd-mitchell-embedding.html', имя: 'Теорема вложения Фрейда — Митчелла', из: 'docs/site/category-theory-freyd-mitchell-embedding.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-tannaka-duality.html', имя: 'Двойственность Таннаки', из: 'docs/site/category-theory-tannaka-duality.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-isbell-duality.html', имя: 'Двойственность Исбелла', из: 'docs/site/category-theory-isbell-duality.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
       { адрес: 'category-theory-monoidal-categories.html', имя: 'Моноидальные категории', из: 'docs/site/category-theory-monoidal-categories.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
       { адрес: 'category-theory-abelian-categories.html', имя: 'Абелевы категории', из: 'docs/site/category-theory-abelian-categories.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
+      { адрес: 'category-theory-grothendieck-construction.html', имя: 'Конструкция Гротендика', из: 'docs/site/category-theory-grothendieck-construction.ru.md', безПары: 'руководство пишется сначала по-русски; английская редакция — после русской' },
     ],
   },
   {

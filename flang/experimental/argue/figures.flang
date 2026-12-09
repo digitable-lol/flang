@@ -152,6 +152,22 @@
       и притом («Is percent mark» от («Token at» от tokens и (place плюс 1))))
       как place → «Token at» от tokens и place)
 
+тотальная функция «Bound words»
+  возвращает список строки
+  ["от", "до", "более", "менее", "свыше", "выше", "ниже", "около", "порядка", "примерно", "<", ">", "≤", "≥", "≈"]
+
+тотальная функция «Split shares»
+  принимает tokens: список строки
+  возвращает список строки
+  пример «A percent after a word of a bound is not a share»
+    дано tokens равно ["да", "40", "%", "нет", "до", "35", "%", "и", "22", "%"]
+    ожидается ["40", "22"]
+  (отобразить (отфильтровать («Places of tokens» от tokens) где place →
+      ((«Is figure» от («Token at» от tokens и place))
+      и притом («Is percent mark» от («Token at» от tokens и (place плюс 1))))
+      и притом (не ((«Bound words») содержит («Token at» от tokens и (place минус 1)))))
+      как place → «Token at» от tokens и place)
+
 тотальная функция «Sum of figures»
   принимает figures: список строки
   возвращает число
@@ -173,10 +189,13 @@
   пример «Shares that give a hundred within the rounding»
     дано row равно ["1", "3", "Ответили да 33,3%, нет 33,3%, не знают 33,3%."]
     ожидается пустой список
+  пример «A range and a bound are not shares of a split»
+    дано row равно ["1", "3", "Доля протонов от 5% до 20%, доля лёгких ядер до 70% и выше."]
+    ожидается пустой список
   пример «Two shares are not taken for a split»
     дано row равно ["1", "3", "Да ответили 40%, нет 35%."]
     ожидается пустой список
-  пусть shares равно («Percents of» от («Figure tokens» от («Item or» от row и 3 и "")))
+  пусть shares равно («Split shares» от («Figure tokens» от («Item or» от row и 3 и "")))
   пусть sum равно («Sum of figures» от shares)
   пусть off равно («Figure size» от (sum минус 100000))
   пусть slack равно ((длина shares) умножить на («Widest step» от shares))

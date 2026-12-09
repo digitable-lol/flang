@@ -34,6 +34,7 @@ adds
 adjacent
 adjoint
 adjunction
+adjunctions
 admission
 adr
 after
@@ -747,6 +748,7 @@ function
 functions
 functor
 functorial
+functors
 gabriel
 gained
 games
@@ -1144,6 +1146,7 @@ modus
 monad
 monadic
 monadicity
+monads
 mono
 monoid
 monoidal
@@ -1960,6 +1963,7 @@ trailing
 trampoline
 transform
 transformation
+transformations
 transitivity
 translation
 translit

@@ -207,3 +207,4 @@ flang/tt/library/category/gabriel-ulmer/colimit-pair-mono.ttsrc    183
 flang/tt/library/algebra/filtered-union-mono.ttsrc    710
 flang/tt/library/algebra/yoneda-full-faithful.ttsrc    633
 flang/tt/library/algebra/left-exact-filtered-exactness.ttsrc    1415
+flang/tt/library/algebra/left-exact-filtered-mono-choice.ttsrc    1418

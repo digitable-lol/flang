@@ -202,3 +202,14 @@ flang/tt/library/algebra/injective-family-product.ttsrc    429
 flang/tt/library/category/types/colimit-injective.ttsrc    252
 flang/tt/library/algebra/left-exact-pointwise-mono.ttsrc    653
 flang/tt/library/algebra/cogenerator-from-generators.ttsrc    888
+flang/tt/library/algebra/generators-epi.ttsrc    706
+flang/tt/library/category/gabriel-ulmer/colimit-pair-mono.ttsrc    183
+flang/tt/library/algebra/filtered-union-mono.ttsrc    710
+flang/tt/library/algebra/yoneda-full-faithful.ttsrc    633
+flang/tt/library/algebra/left-exact-filtered-exactness.ttsrc    1415
+flang/tt/library/algebra/left-exact-filtered-mono-choice.ttsrc    1418
+flang/tt/library/category/factorization/small-object-chain-lifting.ttsrc    673
+flang/tt/library/algebra/additive-small-coproduct.ttsrc    993
+flang/tt/library/algebra/abelian-union-extension.ttsrc    485
+flang/tt/library/algebra/grothendieck-coproduct.ttsrc    1444
+flang/tt/library/algebra/left-exact-grothendieck.ttsrc    2126

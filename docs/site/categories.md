@@ -398,7 +398,7 @@ kernels recheck every proof in the record themselves, so a translation mistake
 cannot make a wrong proof pass. A theorem counts as
 proved only when both kernels accept it.
 
-The library now has 443 modules. <!-- СНЯТО 2026-12-09 файлов flang/tt/library/*.ttsrc = 443 -->
+The library now has 454 modules. <!-- СНЯТО 2026-12-09 файлов flang/tt/library/*.ttsrc = 454 -->
 The latest check of the whole library as one record: both kernels accepted all
 4218 declarations. The proofs rely on three axioms, the same as Lean's standard
 library: `Classical.choice` (the axiom of choice), `Quot.sound` (equality of

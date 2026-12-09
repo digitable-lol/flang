@@ -9,6 +9,7 @@
   использует «Argue figures» из "figures.flang"
   использует «Argue tables» из "tables.flang"
   использует «Argue typeset» из "typeset.flang"
+  использует «Argue formulas» из "formulas.flang"
   использует «Argue trim» из "trim.flang"
   использует «Russian guess» из "../../ct/russian/dictionary/guess.flang"
   использует «Russian meaning» из "../../ct/russian/meaning.flang"
@@ -46,6 +47,8 @@
   «clashes»: список «Text clash»
   «figures»: список (список строки)
   «tables»: список «Table»
+  «named»: список (список строки)
+  «formulas»: список число
 
 объект «Judged found»
   «found»: «Found step»
@@ -637,8 +640,10 @@
 тотальная функция «All figure findings»
   принимает path: строка, text: строка, rows: список (список строки)
   возвращает список (список строки)
-  «Соединить списки» от («Figure findings» от rows) и («Table findings» от («Tables of source» от path и text)
-      и text и rows)
+  пусть formulas равно («Formulas of source» от («Kind of path» от path) и text)
+  пусть read равно («Rows with formulas» от rows и formulas)
+  («Соединить списки» от («Соединить списки» от («Figure findings» от read) и («Sum findings» от rows и formulas))
+      и («Table findings» от («Tables of source» от path и text) и text и read))
 
 тотальная функция «Table note»
   принимает reading: «Unmarked»
@@ -650,6 +655,27 @@
         "той же строки; число предложения, которое ссылается на таблицу, против её ячеек; «достоверно» в таком ",
         "предложении против столбца p. Таблица с объединёнными ячейками по столбцам не проверяется."] по "")
 
+тотальная функция «Formula note»
+  принимает reading: «Unmarked»
+  возвращает строка
+  пусть counts равно (reading.«formulas»)
+  если («Item or» от counts и 1 и 0) равен 0
+    то ""
+    иначе (соединить [" Формул: ", (к строке («Item or» от counts и 1 и 0)), ", из них прочитано хотя бы частично ",
+        (к строке («Item or» от counts и 2 и 0)), "; чисел из формул в проверках: ",
+        (к строке («Item or» от counts и 3 и 0)), ". Из формулы читается число, число с единицей или процентом, ",
+        "«имя = число», «имя < > ≤ ≥ ≈ число», диапазон, степень десяти, знак минус и равенство из чисел; ",
+        "остальное остаётся обозначением."] по "")
+
+тотальная функция «Named lines»
+  принимает reading: «Unmarked»
+  возвращает список строки
+  если пусто (reading.«named»)
+    то пустой список
+    иначе («Соединить списки» от ["", (соединить ["Одна величина названа разными числами — перечень, в счёт ошибок ",
+        "не идёт: имя величины взято из формулы, а условия, при которых она названа, не сравнивались."] по ""), ""]
+        и (отобразить (reading.«named») как finding → «Figure line» от finding))
+
 тотальная функция «Figure section»
   принимает reading: «Unmarked»
   возвращает список строки
@@ -660,8 +686,10 @@
       (к строке («Count of figures» от («Figure rows of» от units))),
       "; в строках, которые не участвуют (заголовки, сведения об издании, список литературы, таблицы), — ",
       (к строке («Count of figures» от («Skipped rows of» от units))),
-      ", из них проверены только числа прочитанных таблиц.", («Table note» от reading)] по "")
-      и (отобразить (reading.«figures») как finding → «Figure line» от finding))
+      ", из них проверены только числа прочитанных таблиц.", («Table note» от reading),
+      («Formula note» от reading)] по "")
+      и («Соединить списки» от (отобразить (reading.«figures») как finding → «Figure line» от finding)
+      и («Named lines» от reading)))
 
 тотальная функция «Clash section»
   принимает reading: «Unmarked», proved: список строки
@@ -678,7 +706,11 @@
       и «projections» равным («Projections of» от («Found markup» от units и found) и rows)
       и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
       и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
-      и «tables» равным («Tables of source» от path и text))
+      и «tables» равным («Tables of source» от path и text)
+      и «named» равным («Same name findings» от («Figure rows of» от read)
+      и («Formulas of source» от («Kind of path» от path) и text))
+      и «formulas» равным («Formula counts» от («Figure rows of» от read)
+      и («Formulas of source» от («Kind of path» от path) и text)))
 
 тотальная функция «Formal of»
   принимает path: строка, text: строка, rows: список строки
@@ -687,7 +719,11 @@
   (запись «Unmarked» с «units» равным read и «found» равным пустой список и «projections» равным пустой список
       и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
       и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
-      и «tables» равным («Tables of source» от path и text))
+      и «tables» равным («Tables of source» от path и text)
+      и «named» равным («Same name findings» от («Figure rows of» от read)
+      и («Formulas of source» от («Kind of path» от path) и text))
+      и «formulas» равным («Formula counts» от («Figure rows of» от read)
+      и («Formulas of source» от («Kind of path» от path) и text)))
 
 тотальная функция «Formal table»
   принимает reading: «Unmarked», proved: список строки
@@ -743,7 +779,8 @@
         и «line» равным 1), (запись «Unit» с «label» равным "2" и «sentence» равным 2 и «quote» равным ""
         и «role» равным "" и «notions» равным ["кит"] и «skip» равным "" и «line» равным 2)]
         и «found» равным пустой список и «projections» равным пустой список
-        и «clashes» равным пустой список и «figures» равным пустой список и «tables» равным пустой список)
+        и «clashes» равным пустой список и «figures» равным пустой список и «tables» равным пустой список
+        и «named» равным пустой список и «formulas» равным пустой список)
     ожидается [(запись «Linked» с «later» равным "2" и «earlier» равным ["1"] и «names» равным "«кит»")]
   пусть concluded равно (отобразить (reading.«found») как one → (one.«step»).«conclusion»)
   (свёртка (отфильтровать (reading.«units») где unit → (пусто (unit.«skip»))
@@ -1429,6 +1466,10 @@
       ", \"label\": ", («Quoted» от (table.«label»)), ", \"rows\": ", (к строке (длина (table.«rows»))),
       ", \"merged_or_uneven\": ", («Flag words» от (table.«ragged»)), ", \"cells_with_numbers\": ",
       (к строке (длина («Cells with figures» от table))), "}"] по "") по ",\n"),
+      "\n  ],\n  \"formulas\": {\"total\": ", (к строке («Item or» от (reading.«formulas») и 1 и 0)),
+      ", \"read\": ", (к строке («Item or» от (reading.«formulas») и 2 и 0)), ", \"numbers_added\": ",
+      (к строке («Item or» от (reading.«formulas») и 3 и 0)), "},\n  \"same_name_different_numbers\": [\n",
+      (соединить (отобразить (reading.«named») как finding → «Figure json» от finding) по ",\n"),
       "\n  ],\n  \"figures_in_judgments\": ", (к строке («Count of figures» от («Figure rows of» от units))),
       ",\n  \"figures_not_checked\": ", (к строке («Count of figures» от («Skipped rows of» от units))),
       "\n}\n"] по "")

@@ -116,8 +116,10 @@ markup off.
 | --- | --- |
 | the LaTeX preamble, service commands, comments `%` and `<!-- -->`, the Markdown header between `---` lines | drops |
 | a section heading: `\section{…}`, `# …` | takes as a border; a heading is not a sentence of the reasoning |
-| a formula: `$…$`, `\[…\]`, `$$…$$`, the environments `equation`, `align` and the like | replaces with one designation — `ф01`, `ф02`, …; the same formula gets the same designation |
-| a reference: `\cite{…}`, `\ref{…}`, `[@key]`, a footnote | drops; a reference is not a word |
+| a formula: `$…$`, `\[…\]`, `$$…$$`, the environments `equation`, `align` and the like | replaces with one designation — `ф01`, `ф02`, …; the same formula gets the same designation; simple things in it are read for the checks of numbers — see «Formulas» |
+| a reference: `\cite{…}`, `\ref{…}`, `[@key]` | drops; a reference is not a word |
+| a footnote `\footnote{…}` closed on its own line | puts it as a sentence of its own right after the line |
+| the author's own command without arguments or with one: `\newcommand{\name}{…}`, `\def\name{…}` | puts in what it stands for |
 | emphasis: `\emph{…}`, `\textbf{…}`, `**…**`, `*…*`; a link `[words](address)` | keeps the words |
 | a table | leaves out of the reasoning, but reads by cells and compares the numbers, see «Tables» |
 | a figure, the list of sources, a code block | leaves out of the reasoning; the check without a markup names them in the section «Не участвует в рассуждении» |
@@ -132,9 +134,11 @@ next to the report: for `article.tex` it is `article.argue.txt`.
 - (предложение 6, строка 11) — не предложение: таблица, по строку 13
 ```
 
-What the reading does not do: it does not expand the author's own commands
-(`\newcommand`), does not pull in files named by `\input`, and does not read
-the text of footnotes. A word broken by a hyphen at the end of a line is not
+What the reading does not do: it does not pull in files named by `\input`;
+it does not expand an author's command with two or more arguments, with a
+definition on several lines, or a layout command (`\vspace`, `\penalty`,
+service ones with `@`); a footnote that runs over several lines is dropped.
+A word broken by a hyphen at the end of a line is not
 joined: the input is a typeset source, and it has no such breaks. A file with another extension, except those named
 below, is read as plain text.
 
@@ -674,11 +678,62 @@ in the table itself:
 
 What the reading of tables does not do. A table with merged cells
 (`\multicolumn`, `\multirow`) or with uneven rows is not checked by columns.
-A negative number and a number with a sign are not numbers: a column with
-such a cell is not checked. The number of a table is its order in the file: if
+A number below zero is read with its sign and goes into sums:
+`5 + −2 = 3, а в строке 4 «Итого» названо 4`; against the numbers of the text
+it is compared without the sign. The number of a table is its order in the file: if
 the author numbers otherwise, the words «табл. N» point at another table; the
 reference `\ref` does not depend on that. A text taken from a PDF has no
 tables.
+
+### Formulas
+
+A formula in the text stays one designation `ф01`: the reasoning sees it as
+a sign. For the checks of numbers, though, flang reads simple things out of
+the formula and puts what it read in place of the designation.
+
+| In the formula | What is read |
+| --- | --- |
+| `$58{,}9\%$` | `58.9 %` |
+| `$p<0{,}05$`, `$T_c \approx 2{,}27$`, `$N \ge 40$` | a name, a sign `= < > ≤ ≥ ≈` and a number |
+| `$E_0 = 3\cdot 10^{3}~\text{эВ}$` | `E_0 = 3000 эВ`: the power of ten is opened, the unit is kept |
+| `$3-5$` | a range; it does not go into the checks |
+| `$x = -5$` | a number below zero; it does not go into the checks of shares and parts |
+| `$0{,}579(6)$` | `0.579`: the uncertainty of the last digit in brackets is dropped |
+| `$N = 40,\ x_i \in A$` | `N = 40`: a formula with commas is read part by part |
+| `$40 + 35 = 75$` | an equality of numbers |
+
+A fraction, a root, a sum sign, an index with an expression, any command
+that is not read — the formula stays a designation, whole or in that part.
+
+The numbers read go into all the earlier checks: the shares of one split,
+«k of N», parts and the whole, «significant» with a named p, a number of a
+sentence against a table. On top of that an equality of numbers in the
+formula itself is checked — `a + b = c`, `a − b = c`, `a · b = c`,
+`a / b = c`:
+
+```
+- [3], строка 9, арифметика в формуле: 40 + 35 = 80, а слева выходит 75
+```
+
+A sum is compared with an allowance for the rounding of its terms, a product
+and a quotient — with an allowance for the last digit of the answer. Numbers
+with more than three digits after the point are not checked.
+
+One quantity named by its name with different numbers — `N = 40` in one
+sentence and `N = 45` in another, with the same unit or without one — does
+not count as an error and stands in the section «Числа» as a separate
+listing:
+
+```
+- [5], строка 12, одна величина, разные числа: N = 45 в [5], строка 12, а раньше N = 40 в [4], строка 12
+```
+
+A quantity named as a condition — after the words «при», «для», «если»,
+«где», «пусть», «около» — does not go into the listing. On the ten articles
+the listing has seven entries, and none of the seven is an error: the author
+goes through the values of a parameter (`K = 60`, `K = 50`, `K = 40`) or sets
+starting values in another calculation. That is why it is a listing and not
+findings.
 
 ### A word the dictionary does not have
 
@@ -835,7 +890,9 @@ but no conclusion is named between the sentences.
 With the key `--json` the same report comes out in JSON: the fields
 `judgments`, `steps`, `linked_by_notion_not_judged`, `frequent_notions`,
 `not_in_reasoning`, `main_conclusion`, `introduced_words`, `contradictions`,
-`figures`, `tables`, `errors` and `conclusions_on_unnamed_premise`; a step has
+`figures`, `tables`, `errors`, `conclusions_on_unnamed_premise`, `formulas`
+(how many formulas, how many read, how many numbers added) and
+`same_name_different_numbers`; a step has
 `found_by`, `answer`, `standing`, `unnamed_premise`, `under_main_conclusion`
 and `details`. The field `standing` is one of `follows`, `unnamed_premise`,
 `error`, `unchecked`. The count of errors looks like this:
@@ -914,17 +971,27 @@ not follow (41) lie in steps that are not checked: for 70 of 133 the grammar
 did not tie the words of a sentence together, for 13 there are too many
 readings.
 
-What the reading of LaTeX did not take in these ten articles is the list of
-the next works:
+What of formulas and typesetting is read in these ten articles and what is
+not:
 
-| What is not read | Cases |
+| What | How many |
 | --- | --- |
-| formulas in a line: replaced by a sign, the numbers in them are not read | 2173 |
-| the author's own commands: not expanded | 139 with 56 definitions |
-| negative numbers in the cells of tables | 118 |
-| formulas on a line of their own | 101 |
-| footnotes | 33 |
-| merged cells of tables | 22 |
+| distinct formulas | 1057, of them read at least in part 211 |
+| numbers from formulas in the checks | 341 on top of 607 numbers of the text |
+| cells of tables with a number | 695; before numbers below zero were read — 573 |
+| footnotes as a sentence of their own | 31 of 33 |
+| the author's own commands put in | 102 places of 139; definitions taken 30 |
+| entries «one quantity, different numbers» | 7, no errors among them |
+| new findings from formulas | 0; false new ones 0 as well |
+
+Formulas added numbers and no findings: the discrepancies written down in
+advance do not sit in simple formulas. The discrepancy of 58.9 % in the
+abstract against 0.579 in the table is still not found: the sentence does not
+refer to the table. What stays unread is the list of the next works: 846
+formulas with fractions, indices that are expressions and the author's own
+notation; 37 places with author's commands not put in; 22
+merged cells of tables; comparing a number with a table without a reference
+to it.
 
 ## The report for programs
 
@@ -1131,10 +1198,13 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 187 expectations
+set of its own, `flang run-script argue:article:probe`; all its 201 expectations
 hold: 16 of them about steps under different readings, 63 about the check
 without a markup, 25 about contradictions and numbers, 23 about articles in
-LaTeX and Markdown and 23 about tables.
+LaTeX and Markdown, 23 about tables and 14 about formulas. Each article of
+the set is read once and the articles run in parallel — no more than eight at
+a time and no more than free memory allows; with eight at a time the set takes
+four minutes.
 
 The examples on this page were run with the current compiler, and the output
 above comes from those runs. The time and the counts on the articles of both sets were

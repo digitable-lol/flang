@@ -262,9 +262,70 @@
   пример «A word is no number»
     дано cell равно "Москва"
     ожидается ""
-  пусть plain равно (если «Is digits and spaces» от cell то («Replaced in» от cell и " " и "") иначе cell)
-  пусть first равно («Token at» от («Figure tokens» от plain) и 1)
-  если «Is figure» от first то first иначе ""
+  «Unsigned» от («Signed cell» от cell)
+
+тотальная функция «Unsigned»
+  принимает figure: строка
+  возвращает строка
+  если figure начинается с "−" то («Replaced in» от figure и "−" и "") иначе figure
+
+тотальная функция «Signed cell»
+  принимает cell: строка
+  возвращает строка
+  пример «A number below zero keeps its sign»
+    дано cell равно "-0,010"
+    ожидается "−0.010"
+  пример «A plus in front is no part of the number»
+    дано cell равно "+0.006"
+    ожидается "0.006"
+  пример «A number without a sign»
+    дано cell равно "485 253"
+    ожидается "485253"
+  пример «A range is not a number»
+    дано cell равно "3-5"
+    ожидается ""
+  пусть flat равно («Flat» от cell)
+  пусть first равно («Item or» от (разложить flat на символы) и 1 и "")
+  пусть minus равно (["-", "−", "–"] содержит first)
+  пусть body равно («Flat» от (если minus или (first равен "+")
+      то (соединить («Later signs» от (разложить flat на символы)) по "") иначе flat))
+  пусть plain равно (если «Is digits and spaces» от body то («Replaced in» от body и " " и "") иначе body)
+  пусть figure равно («Token at» от («Figure tokens» от plain) и 1)
+  если «Is figure» от figure
+    то (если minus то (соединить ["−", figure] по "") иначе figure)
+    иначе ""
+
+тотальная функция «Later signs»
+  принимает signs: список строки
+  возвращает список строки
+  разбор signs
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то хвост
+
+тотальная функция «Signed value»
+  принимает figure: строка
+  возвращает число
+  если figure начинается с "−"
+    то 0 минус («Figure value» от («Unsigned» от figure))
+    иначе «Figure value» от figure
+
+тотальная функция «Sum of cells»
+  принимает figures: список строки
+  возвращает число
+  пример «A sum with a number below zero»
+    дано figures равно ["7", "−2.5"]
+    ожидается 4500
+  свёртка figures начиная с 0 как sum и figure → sum плюс («Signed value» от figure)
+
+тотальная функция «Shown signed»
+  принимает value: число
+  возвращает строка
+  пример «A number below zero is shown with its sign»
+    дано value равно (0 минус 2500)
+    ожидается "−2,5"
+  если value меньше 0 то (соединить ["−", («Shown figure» от (0 минус value))] по "") иначе («Shown figure» от value)
 
 тотальная функция «Is blank cell»
   принимает cell: строка
@@ -283,7 +344,7 @@
   пример «Cells with a dash are left out, a word spoils the column»
     дано cells равно ["7", "—", "нет"]
     ожидается ["7", ""]
-  отобразить (отфильтровать cells где cell → не («Is blank cell» от cell)) как cell → «Cell figure» от cell
+  отобразить (отфильтровать cells где cell → не («Is blank cell» от cell)) как cell → «Signed cell» от cell
 
 тотальная функция «Total words»
   возвращает список строки
@@ -336,17 +397,17 @@
 тотальная функция «Steps of»
   принимает figures: список строки
   возвращает число
-  свёртка figures начиная с 0 как sum и figure → sum плюс («Figure step» от figure)
+  свёртка figures начиная с 0 как sum и figure → sum плюс («Figure step» от («Unsigned» от figure))
 
 тотальная функция «Is off»
   принимает figures: список строки, whole: строка
   возвращает признак
-  пусть off равно («Figure size» от ((«Sum of figures» от figures) минус («Figure value» от whole)))
+  пусть off равно («Figure size» от ((«Sum of cells» от figures) минус («Signed value» от whole)))
   пусть exact равно (пусто (отфильтровать (добавить whole к figures) где figure →
-      не ((«Figure step» от figure) равен 1000)))
+      не ((«Figure step» от («Unsigned» от figure)) равен 1000)))
   если exact
     то off больше 0
-    иначе ((off умножить на 2) больше ((«Steps of» от figures) плюс («Figure step» от whole)))
+    иначе ((off умножить на 2) больше ((«Steps of» от figures) плюс («Figure step» от («Unsigned» от whole))))
 
 тотальная функция «Total row finding»
   принимает table: «Table», row: число, column: число
@@ -354,13 +415,13 @@
   пусть others равно (отфильтровать («Row places» от table) где place →
       (не (place равен row)) и притом (не («Is total word» от («Cell at» от table и place и 1))))
   пусть figures равно («Figures of cells» от (отобразить others как place → «Cell at» от table и place и column))
-  пусть whole равно («Cell figure» от («Cell at» от table и row и column))
+  пусть whole равно («Signed cell» от («Cell at» от table и row и column))
   пусть ready равно ((((длина figures) больше 1) и притом (пусто (отфильтровать figures где figure → пусто figure)))
       и притом (не (пусто whole)))
   если ready и притом («Is off» от figures и whole)
     то [(«Table finding» от "таблица, итог" и table и row и (соединить ["столбец ", (к строке column), " «",
         («Cell at» от table и 1 и column), "»: ", («Sum words» от figures), " = ",
-        («Shown figure» от («Sum of figures» от figures)), ", а в строке ", (к строке row), " «",
+        («Shown signed» от («Sum of cells» от figures)), ", а в строке ", (к строке row), " «",
         («Cell at» от table и row и 1), "» названо ", whole] по ""))]
     иначе пустой список
 
@@ -394,13 +455,13 @@
   пусть others равно (отфильтровать («Column places» от table) где place →
       (не (place равен column)) и притом (не («Is total word» от («Cell at» от table и 1 и place))))
   пусть figures равно («Figures of cells» от (отобразить others как place → «Cell at» от table и row и place))
-  пусть whole равно («Cell figure» от («Cell at» от table и row и column))
+  пусть whole равно («Signed cell» от («Cell at» от table и row и column))
   пусть ready равно ((((длина figures) больше 1) и притом (пусто (отфильтровать figures где figure → пусто figure)))
       и притом (не (пусто whole)))
   если ready и притом («Is off» от figures и whole)
     то [(«Table finding» от "таблица, итог" и table и row и (соединить ["строка ", (к строке row), " «",
         («Cell at» от table и row и 1), "»: ", («Sum words» от figures), " = ",
-        («Shown figure» от («Sum of figures» от figures)), ", а в столбце ", (к строке column), " «",
+        («Shown signed» от («Sum of cells» от figures)), ", а в столбце ", (к строке column), " «",
         («Cell at» от table и 1 и column), "» названо ", whole] по ""))]
     иначе пустой список
 

@@ -118,8 +118,9 @@ markup off.
 | a section heading: `\section{…}`, `# …` | takes as a border; a heading is not a sentence of the reasoning |
 | a formula: `$…$`, `\[…\]`, `$$…$$`, the environments `equation`, `align` and the like | replaces with one designation — `ф01`, `ф02`, …; the same formula gets the same designation; simple things in it are read for the checks of numbers — see «Formulas» |
 | a reference: `\cite{…}`, `\ref{…}`, `[@key]` | drops; a reference is not a word |
-| a footnote `\footnote{…}` closed on its own line | puts it as a sentence of its own right after the line |
-| the author's own command without arguments or with one: `\newcommand{\name}{…}`, `\def\name{…}` | puts in what it stands for |
+| a footnote `\footnote{…}`, on one line or on several | puts it as a sentence of its own right after the line where it opens |
+| the author's own command, up to nine arguments: `\newcommand{\name}[2]{…}`, `\def\name{…}`; the definition may take several lines | puts in what it stands for |
+| an abstract given by the command `\abstract{…}` before `\begin{document}` | reads as text |
 | emphasis: `\emph{…}`, `\textbf{…}`, `**…**`, `*…*`; a link `[words](address)` | keeps the words |
 | a table | leaves out of the reasoning, but reads by cells and compares the numbers, see «Tables» |
 | a figure, the list of sources, a code block | leaves out of the reasoning; the check without a markup names them in the section «Не участвует в рассуждении» |
@@ -135,9 +136,8 @@ next to the report: for `article.tex` it is `article.argue.txt`.
 ```
 
 What the reading does not do: it does not pull in files named by `\input`;
-it does not expand an author's command with two or more arguments, with a
-definition on several lines, or a layout command (`\vspace`, `\penalty`,
-service ones with `@`); a footnote that runs over several lines is dropped.
+it does not expand a layout command (`\vspace`, `\penalty`, service ones with
+`@`); a footnote or a definition longer than forty lines is left as it is.
 A word broken by a hyphen at the end of a line is not
 joined: the input is a typeset source, and it has no such breaks. A file with another extension, except those named
 below, is read as plain text.
@@ -410,7 +410,7 @@ A step gets one of four answers:
 
 The reasons for «не проверено»: the grammar did not parse a quote; it parsed
 the quote but built no form; there are more than a hundred combinations of
-forms; a combination holds more than twenty elementary statements; the kernel
+forms; a combination holds more than sixteen elementary statements; the kernel
 did not confirm the answer. The report names the number of combinations and
 the number left unchecked.
 
@@ -440,7 +440,7 @@ On twelve scientific articles 70 of the 129 steps of the markup got the answer
 «не следует», 25 of them over an incomplete list of readings, and 59 got «не
 проверено»: in 28 the grammar did not parse at least one quote, in 15 there
 were more than a hundred combinations, in 7 no form was built, in 4 every
-combination was larger than twenty elementary statements, in 2 one quote had
+combination was larger than twenty elementary statements (the limit then; it is sixteen now), in 2 one quote had
 too many readings, 3 have no premises. The command took the
 dictionary by itself, as the section «The dictionary» says; it was given no
 other data about the words. No step got an answer «следует». The reason is that
@@ -675,9 +675,33 @@ in the table itself:
   twice as large or as small.
 - Reliability: a column with the heading `p`; there is a finding if every p
   of the column is above the threshold.
+- A sentence without a reference to a table. If it names, by forms of the
+  heading words, exactly one row and exactly one column of one table —
+  «средний возраст в контрольной группе» with the row «Контрольная» and the
+  column «Возраст» — its number is compared with the cell where they cross:
+  `в предложении 33, а в табл. 1 в строке 2 «Контрольная» и столбце 2 «Возраст» названо 31`.
+  There is no finding if the number of the sentence stands in any other cell
+  of that table or differs from the cell more than twice. An uncertainty in
+  brackets — `0.579(6)` — widens the cell: 57.3–58.5 % agree with it.
 
-What the reading of tables does not do. A table with merged cells
-(`\multicolumn`, `\multirow`) or with uneven rows is not checked by columns.
+Two cases are weaker and do not count as errors; they stand in the section
+«Числа» as a separate listing «Число предложения рядом с числом таблицы»:
+
+```
+- [7], строка 13, число рядом с таблицей: в предложении 58,9 %, а в табл. 2 в строке «8» названо 0,579 — это 57,9 % (строка источника 29); такого числа в таблицах нет
+```
+
+- a percent of a sentence that no table holds, while a share under one stands
+  within two percent of it and the uncertainty of the cell does not cover the
+  difference;
+- a sentence names one row of one table by a word that occurs in at most
+  three sentences of the article, names no column, and its number is not in
+  the table.
+
+A merged cell `\multicolumn{n}{…}{text}` takes its n columns, `\multirow`
+its own row, and a row of totals is counted by the real columns. What the
+reading of tables does not do: a table with uneven rows is not checked by
+columns.
 A number below zero is read with its sign and goes into sums:
 `5 + −2 = 3, а в строке 4 «Итого» названо 4`; against the numbers of the text
 it is compared without the sign. The number of a table is its order in the file: if
@@ -729,7 +753,9 @@ listing:
 ```
 
 A quantity named as a condition — after the words «при», «для», «если»,
-«где», «пусть», «около» — does not go into the listing. On the ten articles
+«где», «пусть», «около» — does not go into the listing; neither does a quantity from a sentence
+where the condition is given by a formula: «при `T = 1` получено `a = 5`, а
+при `T = 2` получено `a = 7`». On the ten articles
 the listing has seven entries, and none of the seven is an error: the author
 goes through the values of a parameter (`K = 60`, `K = 50`, `K = 40`) or sets
 starting values in another calculation. That is why it is a listing and not
@@ -912,8 +938,9 @@ On twelve scientific articles, again with the dictionary of the section «The
 dictionary» and no other data about the words, 75 steps were found without a
 markup: 27 by a word of inference at the start of a
 sentence, 28 by a word inside a sentence, 14 by a reference to what was said,
-6 by the section of conclusions. Conclusions on an unnamed premise: 34, and for 21 of them the premise
-is found and named; «не проверено» — 41, and in 27 of those the grammar did
+6 by the section of conclusions. Conclusions on an unnamed premise: 33, and for 21 of them the premise
+is found and named; «не проверено» — 42 (one step moved here when the limit of
+elementary statements in a combination went down from twenty to sixteen), and in 27 of those the grammar did
 not parse at least one sentence. There is one error, in numbers. While a step
 «не следует» was itself counted as an error, there were 35. There are 699 pairs linked by a notion
 without a named conclusion; while a shared notion started a step by itself,
@@ -945,11 +972,11 @@ and without seeing the reports.
 
 | What | How many |
 | --- | --- |
-| tables read | 31, of them 6 with merged cells; numbers in cells 573 |
-| steps | 168: on an unnamed premise 35 (the premise is named for 17), not checked 133 |
+| tables read | 31, all by their real columns; numbers in cells 697 |
+| steps | 172: on an unnamed premise 39 (the premise is named for 21), not checked 133 |
 | pairs with a mark of opposition | 515, all set aside by a reservation |
 | errors | 7, all in numbers |
-| time per article | from 44 seconds to 10 minutes; for eight of ten, up to two minutes |
+| time per article | from 44 seconds to 11 minutes; for eight of ten, up to two minutes |
 
 Six of the seven errors are true. In one article five columns of the row
 «Всего» are not equal to the sum of the cells:
@@ -976,22 +1003,25 @@ not:
 
 | What | How many |
 | --- | --- |
-| distinct formulas | 1057, of them read at least in part 211 |
-| numbers from formulas in the checks | 341 on top of 607 numbers of the text |
-| cells of tables with a number | 695; before numbers below zero were read — 573 |
-| footnotes as a sentence of their own | 31 of 33 |
-| the author's own commands put in | 102 places of 139; definitions taken 30 |
+| distinct formulas | 1061, of them read at least in part 212 |
+| numbers from formulas in the checks | 344 on top of 607 numbers of the text |
+| cells of tables with a number | 697; before numbers below zero were read — 573 |
+| footnotes as a sentence of their own | 33 of 33 |
+| the author's own commands put in | 140 places; definitions taken 39 of 47 |
 | entries «one quantity, different numbers» | 7, no errors among them |
 | new findings from formulas | 0; false new ones 0 as well |
+| entries «a number beside a table» | 1, and it is true: 58.9 % in the abstract against 0.579 in the table |
+| findings by heading words without a reference to a table | 0 |
 
 Formulas added numbers and no findings: the discrepancies written down in
 advance do not sit in simple formulas. The discrepancy of 58.9 % in the
-abstract against 0.579 in the table is still not found: the sentence does not
-refer to the table. What stays unread is the list of the next works: 846
-formulas with fractions, indices that are expressions and the author's own
-notation; 37 places with author's commands not put in; 22
-merged cells of tables; comparing a number with a table without a reference
-to it.
+abstract against 0.579 in the table is found as a listing entry, not as a
+finding: the abstract there is in English, it has no heading words, and the
+link is by the closeness of the numbers alone. The link by heading words did
+not fire once on these articles, neither rightly nor wrongly. What stays
+unread is the list of the next works: 849 formulas with fractions, indices
+that are expressions and the author's own notation; layout commands and
+definitions with an optional argument.
 
 ## The report for programs
 
@@ -1198,10 +1228,10 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 201 expectations
+set of its own, `flang run-script argue:article:probe`; all its 209 expectations
 hold: 16 of them about steps under different readings, 63 about the check
 without a markup, 25 about contradictions and numbers, 23 about articles in
-LaTeX and Markdown, 23 about tables and 14 about formulas. Each article of
+LaTeX and Markdown, 23 about tables, 14 about formulas and 8 about a number of a sentence without a reference to a table. Each article of
 the set is read once and the articles run in parallel — no more than eight at
 a time and no more than free memory allows; with eight at a time the set takes
 four minutes.

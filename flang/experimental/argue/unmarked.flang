@@ -645,6 +645,18 @@
   («Соединить списки» от («Соединить списки» от («Figure findings» от read) и («Sum findings» от rows и formulas))
       и («Table findings» от («Tables of source» от path и text) и text и read))
 
+тотальная функция «Listed findings»
+  принимает path: строка, text: строка, rows: список (список строки)
+  возвращает список (список строки)
+  пусть formulas равно («Formulas of source» от («Kind of path» от path) и text)
+  («Соединить списки» от («Same name findings» от rows и formulas)
+      и («Near table findings» от («Tables of source» от path и text) и («Rows with formulas» от rows и formulas)))
+
+тотальная функция «Listed of kind»
+  принимает reading: «Unmarked», kind: строка
+  возвращает список (список строки)
+  отфильтровать (reading.«named») где finding → («Item or» от finding и 1 и "") равен kind
+
 тотальная функция «Table note»
   принимает reading: «Unmarked»
   возвращает строка
@@ -653,7 +665,9 @@
     иначе (соединить [" ", («Table count line» от (reading.«tables»)), " В таблице проверено: строка и столбец ",
         "«итого», «всего», «сумма» против суммы ячеек; столбец процентов против ста; доля против «k из N» ",
         "той же строки; число предложения, которое ссылается на таблицу, против её ячеек; «достоверно» в таком ",
-        "предложении против столбца p. Таблица с объединёнными ячейками по столбцам не проверяется."] по "")
+        "предложении против столбца p; число предложения, которое называет словами заголовков строку и столбец ",
+        "одной таблицы, против их ячейки. Объединённая ячейка занимает свои столбцы; таблица с неровными ",
+        "строками по столбцам не проверяется."] по "")
 
 тотальная функция «Formula note»
   принимает reading: «Unmarked»
@@ -667,14 +681,22 @@
         "«имя = число», «имя < > ≤ ≥ ≈ число», диапазон, степень десяти, знак минус и равенство из чисел; ",
         "остальное остаётся обозначением."] по "")
 
+тотальная функция «Listed lines»
+  принимает found: список (список строки), words: строка
+  возвращает список строки
+  если пусто found
+    то пустой список
+    иначе («Соединить списки» от ["", words, ""] и (отобразить found как finding → «Figure line» от finding))
+
 тотальная функция «Named lines»
   принимает reading: «Unmarked»
   возвращает список строки
-  если пусто (reading.«named»)
-    то пустой список
-    иначе («Соединить списки» от ["", (соединить ["Одна величина названа разными числами — перечень, в счёт ошибок ",
-        "не идёт: имя величины взято из формулы, а условия, при которых она названа, не сравнивались."] по ""), ""]
-        и (отобразить (reading.«named») как finding → «Figure line» от finding))
+  («Соединить списки» от («Listed lines» от («Listed of kind» от reading и "одна величина, разные числа")
+      и (соединить ["Одна величина названа разными числами — перечень, в счёт ошибок ",
+      "не идёт: имя величины взято из формулы, а условия, при которых она названа, не сравнивались."] по ""))
+      и («Listed lines» от («Listed of kind» от reading и "число рядом с таблицей")
+      и (соединить ["Число предложения рядом с числом таблицы — перечень, в счёт ошибок не идёт: предложение ",
+      "на таблицу не ссылается, связь найдена по близости чисел или по одному слову заголовка строки."] по "")))
 
 тотальная функция «Figure section»
   принимает reading: «Unmarked»
@@ -707,8 +729,7 @@
       и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
       и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
       и «tables» равным («Tables of source» от path и text)
-      и «named» равным («Same name findings» от («Figure rows of» от read)
-      и («Formulas of source» от («Kind of path» от path) и text))
+      и «named» равным («Listed findings» от path и text и («Figure rows of» от read))
       и «formulas» равным («Formula counts» от («Figure rows of» от read)
       и («Formulas of source» от («Kind of path» от path) и text)))
 
@@ -720,8 +741,7 @@
       и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
       и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
       и «tables» равным («Tables of source» от path и text)
-      и «named» равным («Same name findings» от («Figure rows of» от read)
-      и («Formulas of source» от («Kind of path» от path) и text))
+      и «named» равным («Listed findings» от path и text и («Figure rows of» от read))
       и «formulas» равным («Formula counts» от («Figure rows of» от read)
       и («Formulas of source» от («Kind of path» от path) и text)))
 
@@ -1469,7 +1489,10 @@
       "\n  ],\n  \"formulas\": {\"total\": ", (к строке («Item or» от (reading.«formulas») и 1 и 0)),
       ", \"read\": ", (к строке («Item or» от (reading.«formulas») и 2 и 0)), ", \"numbers_added\": ",
       (к строке («Item or» от (reading.«formulas») и 3 и 0)), "},\n  \"same_name_different_numbers\": [\n",
-      (соединить (отобразить (reading.«named») как finding → «Figure json» от finding) по ",\n"),
+      (соединить (отобразить («Listed of kind» от reading и "одна величина, разные числа") как finding →
+      «Figure json» от finding) по ",\n"), "\n  ],\n  \"number_near_table\": [\n",
+      (соединить (отобразить («Listed of kind» от reading и "число рядом с таблицей") как finding →
+      «Figure json» от finding) по ",\n"),
       "\n  ],\n  \"figures_in_judgments\": ", (к строке («Count of figures» от («Figure rows of» от units))),
       ",\n  \"figures_not_checked\": ", (к строке («Count of figures» от («Skipped rows of» от units))),
       "\n}\n"] по "")

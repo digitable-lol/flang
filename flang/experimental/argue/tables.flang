@@ -165,6 +165,40 @@
     ожидается "0.579"
   («Plain of latex» от («Replaced all» от piece и [["$", ""], ["\\,", ""], ["\\pm", " ± "], ["\\%", "%"]]))
 
+тотальная функция «Joined cell»
+  принимает piece: строка, word: строка
+  возвращает список строки
+  пример «How many cells a joined cell takes and what it holds»
+    дано piece равно " \\multicolumn{2}{|c|}{Всего {лет}} "
+    дано word равно "\\multicolumn{"
+    ожидается ["2", "Всего {лет}"]
+  пусть first равно («Brace parts» от («After first» от piece и word))
+  пусть second равно («Brace parts» от («After first» от («Item or» от first и 2 и "") и "{"))
+  пусть third равно («Brace parts» от («After first» от («Item or» от second и 2 и "") и "{"))
+  [(«Flat» от («Item or» от first и 1 и "")), («Item or» от third и 1 и "")]
+
+тотальная функция «Cells of piece»
+  принимает piece: строка
+  возвращает список строки
+  пример «A cell over two columns is its text and an empty cell»
+    дано piece равно " \\multicolumn{2}{c}{Всего} "
+    ожидается ["Всего", ""]
+  пример «A cell over two rows is its text»
+    дано piece равно " \\multirow{2}{*}{Москва} "
+    ожидается ["Москва"]
+  пример «A plain cell is one cell»
+    дано piece равно " 7 "
+    ожидается ["7"]
+  пусть wide равно («Joined cell» от piece и "\\multicolumn{")
+  пусть text равно (если piece содержит "\\multicolumn{" то («Item or» от wide и 2 и "") иначе piece)
+  пусть inner равно (если text содержит "\\multirow{" то («Item or» от («Joined cell» от text и "\\multirow{") и 2 и "")
+      иначе text)
+  пусть count равно (если piece содержит "\\multicolumn{" то («Number or» от («Item or» от wide и 1 и "") и 1) иначе 1)
+  пусть blanks равно (отобразить (отфильтровать («Places of tokens»
+      от (разложить "0123456789012345678901234567890123456789" на символы)) где place → place меньше count)
+      как place → "")
+  «Соединить списки» от [(«Cell text» от inner)] и blanks
+
 тотальная функция «Latex rows»
   принимает lines: список (список строки)
   возвращает список (список строки)
@@ -175,7 +209,8 @@
   пусть entries равно (свёртка lines начиная с (пустой список) как made и entry → «Latex row step» от made и entry)
   (отобразить (отфильтровать entries где entry → («Item or» от entry и 2 и "") содержит "&")
       как entry → «Соединить списки» от [(«Item or» от entry и 1 и "")]
-      и (отобразить (разделить («Item or» от entry и 2 и "") по "&") как piece → «Cell text» от piece))
+      и (свёртка (разделить («Item or» от entry и 2 и "") по "&") начиная с (пустой список) как cells и piece →
+      «Соединить списки» от cells и («Cells of piece» от piece)))
 
 тотальная функция «Label of lines»
   принимает lines: список (список строки)
@@ -194,12 +229,10 @@
   не (пусто (отфильтровать marks где mark → text содержит mark))
 
 тотальная функция «Is ragged»
-  принимает lines: список (список строки), cells: список (список строки)
+  принимает cells: список (список строки)
   возвращает признак
-  пусть joined равно (не (пусто (отфильтровать lines где line →
-      («Text has one of» от («Item or» от line и 2 и "") и ["\\multicolumn", "\\multirow"]))))
   пусть width равно (длина («Item or» от cells и 1 и пустой список))
-  (joined или (не (пусто (отфильтровать cells где row → не ((длина row) равен width)))))
+  не (пусто (отфильтровать cells где row → не ((длина row) равен width)))
 
 тотальная функция «Table of lines»
   принимает lines: список (список строки), number: число
@@ -212,7 +245,7 @@
       и «line» равным («Number or» от («Item or» от («Item or» от lines и 1 и пустой список) и 1 и "") и 0)
       и «label» равным («Label of lines» от lines) и «rows» равным cells
       и «lines» равным (отобразить read как row → «Number or» от («Item or» от row и 1 и "") и 0)
-      и «ragged» равным («Is ragged» от lines и cells))
+      и «ragged» равным («Is ragged» от cells))
 
 тотальная функция «Tables of rows»
   принимает rows: список (список строки)
@@ -604,7 +637,7 @@
 тотальная функция «Says table»
   принимает quote: строка
   возвращает признак
-  не (пусто (отфильтровать («Figure tokens» от quote) где token → token начинается с "табл"))
+  не (пусто (отфильтровать («Figure tokens» от quote) где token → (token начинается с "табл") или (token равен "таб")))
 
 тотальная функция «Labels in line»
   принимает line: строка
@@ -780,6 +813,26 @@
   пусть alike равно ((«Start of» от word и kept) равен («Start of» от other и kept))
   (((short не меньше 5) и притом ((long минус short) не больше 3)) и притом alike)
 
+тотальная функция «Names heading»
+  принимает words: список строки, heading: строка
+  возвращает признак
+  пример «One of the words is a form of the heading»
+    дано words равно ["контрольной", "группе"]
+    дано heading равно "контрольная"
+    ожидается да
+  пример «No heading, no name»
+    дано words равно ["контрольной", "группе"]
+    дано heading равно ""
+    ожидается нет
+  пусть start равно («Start of» от heading и 3)
+  ((не (пусто heading)) и притом (не (пусто (отфильтровать words где word →
+      (word начинается с start) и притом («Is form of» от word и heading)))))
+
+тотальная функция «Has figure»
+  принимает quote: строка
+  возвращает признак
+  не (пусто (отфильтровать («Figure tokens» от quote) где token → «Is figure» от token))
+
 тотальная функция «Rows named in»
   принимает table: «Table», quote: строка
   возвращает список число
@@ -791,8 +844,7 @@
     ожидается [2]
   пусть words равно (отфильтровать («Figure tokens» от quote) где token → (длина token) не меньше 5)
   (отфильтровать («Row places» от table) где row →
-      не (пусто (отфильтровать words где word →
-      «Is form of» от word и («Heading word» от («Cell at» от table и row и 1)))))
+      «Names heading» от words и («Heading word» от («Cell at» от table и row и 1)))
 
 тотальная функция «Row figure finding»
   принимает table: «Table», row: список строки, place: число, figure: строка
@@ -897,11 +949,292 @@
         («Replaced in» от words и "а названо" и (соединить ["а в столбце p табл. ", (к строке (table.«number»)),
         " названо"] по ""))]]
 
+тотальная функция «Cell room»
+  принимает cell: строка
+  возвращает число
+  пример «The uncertainty of the last digits, in thousandths»
+    дано cell равно "0.579(6)"
+    ожидается 6
+  пример «A cell without brackets has none»
+    дано cell равно "40"
+    ожидается 0
+  пусть figure равно («Cell figure» от cell)
+  пусть digits равно («Number or» от («Flat» от («Before first» от («After first» от cell и "(") и ")")) и 0)
+  если (cell содержит "(") и притом (не (пусто figure)) то (digits умножить на («Figure step» от figure)) иначе 0
+
+тотальная функция «Held by cell»
+  принимает figure: строка, cell: строка
+  возвращает признак
+  пример «A percent inside the uncertainty of a share is the number of the cell»
+    дано figure равно "58.4"
+    дано cell равно "0.579(6)"
+    ожидается да
+  пример «A percent outside it is not»
+    дано figure равно "58.9"
+    дано cell равно "0.579(6)"
+    ожидается нет
+  пусть held равно («Cell figure» от cell)
+  пусть room равно («Cell room» от cell)
+  пусть one равно («Figure value» от figure)
+  пусть other равно («Figure value» от held)
+  пусть near равно (((«Figure size» от (one минус other)) не больше room)
+      или ((«Figure size» от (one минус (other умножить на 100))) не больше (room умножить на 100)))
+  ((не (пусто held)) и притом ((«Same figure» от figure и held) или near))
+
+тотальная функция «Held in cells»
+  принимает cells: список строки, figure: строка
+  возвращает признак
+  не (пусто (отфильтровать cells где cell → «Held by cell» от figure и cell))
+
+тотальная функция «Held in tables»
+  принимает tables: список «Table», figure: строка
+  возвращает признак
+  не (пусто (отфильтровать tables где table → не (пусто (отфильтровать (table.«rows») где cells →
+      «Held in cells» от cells и figure))))
+
+тотальная функция «Columns named in»
+  принимает table: «Table», quote: строка
+  возвращает список число
+  пример «A sentence names a column by a form of its heading»
+    дано table равно (запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Возраст", "Число"], ["Контрольная", "31", "40"]]
+        и «lines» равным [3, 5] и «ragged» равным нет)
+    дано quote равно "Средний возраст в контрольной группе равен 35."
+    ожидается [2]
+  пусть words равно (отфильтровать («Figure tokens» от quote) где token → (длина token) не меньше 5)
+  (отфильтровать («Column places» от table) где column →
+      «Names heading» от words и («Heading word» от («Cell at» от table и 1 и column)))
+
+тотальная функция «Is alike cell»
+  принимает figure: строка, cell: строка
+  возвращает признак
+  пример «A whole number near a whole number»
+    дано figure равно "45"
+    дано cell равно "40"
+    ожидается да
+  пример «A percent near a share under one»
+    дано figure равно "58.9"
+    дано cell равно "0.579"
+    ожидается да
+  пример «A number far away is about something else»
+    дано figure равно "3"
+    дано cell равно "40"
+    ожидается нет
+  пусть one равно («Figure value» от figure)
+  пусть other равно («Figure value» от cell)
+  пусть kind равно (((«Figure step» от figure) равен 1000) равен ((«Figure step» от cell) равен 1000))
+  пусть plain равно ((kind и притом ((one умножить на 2) не меньше other))
+      и притом (one не больше (other умножить на 2)))
+  пусть share равно ((other меньше 1000) и притом ((«Figure step» от cell) меньше 1000))
+  пусть cross равно ((share и притом (one не меньше (other умножить на 50)))
+      и притом (one не больше (other умножить на 200)))
+  ((не (пусто cell)) и притом (plain или cross))
+
+тотальная функция «Linked places»
+  принимает tables: список «Table», quote: строка
+  возвращает список (список число)
+  (свёртка (отфильтровать tables где table → не (table.«ragged»)) начиная с (пустой список) как found и table →
+      если ((длина («Rows named in» от table и quote)) равен 1)
+      и притом ((длина («Columns named in» от table и quote)) равен 1)
+      то (добавить [(table.«number»), («Item or» от («Rows named in» от table и quote) и 1 и 0),
+          («Item or» от («Columns named in» от table и quote) и 1 и 0)] к found)
+      иначе found)
+
+тотальная функция «Linked finding of»
+  принимает table: «Table», row: список строки, place: число, column: число
+  возвращает список (список строки)
+  пусть cell равно («Cell at» от table и place и column)
+  пусть figures равно («Each once» от (отфильтровать («Figure tokens» от («Item or» от row и 3 и ""))
+      где token → «Is figure» от token))
+  пусть held равно (отфильтровать figures где figure → «Held by cell» от figure и cell)
+  пусть alike равно (отфильтровать figures где figure → («Is alike cell» от figure и («Cell figure» от cell))
+      и притом (не («Held in tables» от [table] и figure)))
+  если (пусто held) и притом (не (пусто alike))
+    то [["таблица и текст", («Item or» от row и 1 и ""), («Item or» от row и 2 и ""), (соединить ["в предложении ",
+        («Shown figure» от («Figure value» от («Item or» от alike и 1 и ""))), ", а в табл. ",
+        (к строке (table.«number»)), " в строке ", (к строке place), " «", («Cell at» от table и place и 1),
+        "» и столбце ", (к строке column), " «", («Cell at» от table и 1 и column), "» названо ",
+        («Shown figure» от («Figure value» от («Cell figure» от cell))), " (строка источника ",
+        («Line of row» от table и place), "); предложение на таблицу не ссылается, связь — по словам заголовков"]
+        по "")]]
+    иначе пустой список
+
+тотальная функция «Linked findings»
+  принимает tables: список «Table», row: список строки
+  возвращает список (список строки)
+  пример «A sentence that names a row and a column of a table without referring to it»
+    дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Возраст", "Число"], ["Контрольная", "31", "40"], ["Первая", "29", "35"]]
+        и «lines» равным [3, 5, 6] и «ragged» равным нет)]
+    дано row равно ["2", "9", "Средний возраст в контрольной группе равен 33."]
+    ожидается [["таблица и текст", "2", "9", (соединить ["в предложении 33, а в табл. 1 в строке 2 «Контрольная» ",
+        "и столбце 2 «Возраст» названо 31 (строка источника 5); предложение на таблицу не ссылается, ",
+        "связь — по словам заголовков"] по "")]]
+  пример «The number of the cell gives nothing»
+    дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Возраст", "Число"], ["Контрольная", "31", "40"], ["Первая", "29", "35"]]
+        и «lines» равным [3, 5, 6] и «ragged» равным нет)]
+    дано row равно ["2", "9", "Средний возраст в контрольной группе равен 31."]
+    ожидается пустой список
+  пример «A number the table holds in another cell is not called an error»
+    дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Возраст", "Число"], ["Контрольная", "31", "40"], ["Первая", "29", "35"]]
+        и «lines» равным [3, 5, 6] и «ragged» равным нет)]
+    дано row равно ["2", "9", "Средний возраст в контрольной группе равен 35."]
+    ожидается пустой список
+  пример «A sentence that names only a row is not linked»
+    дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Возраст", "Число"], ["Контрольная", "31", "40"], ["Первая", "29", "35"]]
+        и «lines» равным [3, 5, 6] и «ragged» равным нет)]
+    дано row равно ["2", "9", "В контрольной группе было 35 человек."]
+    ожидается пустой список
+  пусть places равно («Linked places» от tables и («Item or» от row и 3 и ""))
+  пусть place равно («Item or» от places и 1 и пустой список)
+  если (длина places) равен 1
+    то (свёртка («Table by number» от tables и («Item or» от place и 1 и 0)) начиная с (пустой список)
+        как found и table → «Linked finding of» от table и row и («Item or» от place и 2 и 0)
+        и («Item or» от place и 3 и 0))
+    иначе пустой список
+
+тотальная функция «Near share cells»
+  принимает tables: список «Table», figure: строка
+  возвращает список (список строки)
+  пусть value равно («Figure value» от figure)
+  (свёртка tables начиная с (пустой список) как found и table → «Соединить списки» от found
+      и (отобразить (отфильтровать («Cells with figures» от table) где cell →
+      (((«Figure value» от («Item or» от cell и 1 и "")) меньше 1000)
+      и притом ((«Figure step» от («Item or» от cell и 1 и "")) меньше 1000))
+      и притом (((«Figure size» от (value минус ((«Figure value» от («Item or» от cell и 1 и "")) умножить на 100)))
+      умножить на 50) не больше ((«Figure value» от («Item or» от cell и 1 и "")) умножить на 100)))
+      как cell → [(к строке (table.«number»)), («Line of row» от table
+      и («Number or» от («Item or» от cell и 2 и "") и 0)),
+      («Cell at» от table и («Number or» от («Item or» от cell и 2 и "") и 0) и 1), («Item or» от cell и 1 и "")]))
+
+тотальная функция «Near share finding»
+  принимает tables: список «Table», row: список строки, figure: строка
+  возвращает список (список строки)
+  пусть cells равно («Near share cells» от tables и figure)
+  пусть cell равно («Item or» от cells и 1 и пустой список)
+  пусть fine равно (((«Figure step» от figure) меньше 1000) и притом (не («Held in tables» от tables и figure)))
+  если fine и притом (не (пусто cells))
+    то [["число рядом с таблицей", («Item or» от row и 1 и ""), («Item or» от row и 2 и ""), (соединить
+        ["в предложении ", («Shown figure» от («Figure value» от figure)), " %, а в табл. ",
+        («Item or» от cell и 1 и ""), " в строке «", («Item or» от cell и 3 и ""), "» названо ",
+        («Shown figure» от («Figure value» от («Item or» от cell и 4 и ""))), " — это ",
+        («Shown figure» от ((«Figure value» от («Item or» от cell и 4 и "")) умножить на 100)),
+        " % (строка источника ", («Item or» от cell и 2 и ""), "); такого числа в таблицах нет"] по "")]]
+    иначе пустой список
+
+тотальная функция «Rows saying»
+  принимает rows: список (список строки), word: строка
+  возвращает число
+  длина (отфильтровать rows где row → не (пусто (отфильтровать («Figure tokens» от («Item or» от row и 3 и ""))
+      где token → «Is form of» от token и word)))
+
+тотальная функция «Lone row places»
+  принимает tables: список «Table», quote: строка
+  возвращает список (список число)
+  (свёртка (отфильтровать tables где table → не (table.«ragged»)) начиная с (пустой список) как found и table →
+      если ((длина («Rows named in» от table и quote)) равен 1) и притом (пусто («Columns named in» от table и quote))
+      то (добавить [(table.«number»), («Item or» от («Rows named in» от table и quote) и 1 и 0)] к found)
+      иначе found)
+
+тотальная функция «Lone row finding»
+  принимает table: «Table», row: список строки, place: число
+  возвращает список (список строки)
+  пусть figures равно («Each once» от (отфильтровать («Figure tokens» от («Item or» от row и 3 и ""))
+      где token → «Is figure» от token))
+  (отобразить (свёртка figures начиная с (пустой список) как found и figure → «Соединить списки» от found
+      и («Row figure finding» от table и row и place и figure)) как finding →
+      ["число рядом с таблицей", («Item or» от finding и 2 и ""), («Item or» от finding и 3 и ""),
+      (соединить [(«Item or» от finding и 4 и ""), "; предложение на таблицу не ссылается, связь — по слову «",
+      («Heading word» от («Cell at» от table и place и 1)), "»"] по "")])
+
+тотальная функция «Lone row findings»
+  принимает tables: список «Table», rows: список (список строки), row: список строки
+  возвращает список (список строки)
+  пример «A sentence with a rare word of one row heading and a number the table does not hold»
+    дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Число"], ["Контрольная", "40"], ["Первая", "35"]]
+        и «lines» равным [3, 5, 6] и «ragged» равным нет)]
+    дано rows равно [["2", "4", "В контрольной группе было 45 человек."]]
+    дано row равно ["2", "4", "В контрольной группе было 45 человек."]
+    ожидается [["число рядом с таблицей", "2", "4", (соединить ["в предложении 45, а в табл. 1 такого числа нет; ",
+        "в строке 2 «Контрольная» названо 40 (строка источника 5); предложение на таблицу не ссылается, ",
+        "связь — по слову «контрольная»"] по "")]]
+  пример «A sentence that refers to a table is judged by the reference»
+    дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Число"], ["Контрольная", "40"], ["Первая", "35"]]
+        и «lines» равным [3, 5, 6] и «ragged» равным нет)]
+    дано rows равно [["2", "4", "По табл. 1 в контрольной группе было 45 человек."]]
+    дано row равно ["2", "4", "По табл. 1 в контрольной группе было 45 человек."]
+    ожидается пустой список
+  пусть quote равно («Item or» от row и 3 и "")
+  пусть places равно («Lone row places» от tables и quote)
+  пусть place равно («Item or» от places и 1 и пустой список)
+  пусть found равно («Table by number» от tables и («Item or» от place и 1 и 0))
+  пусть rare равно (не (пусто (отфильтровать found где table → («Rows saying» от rows
+      и («Heading word» от («Cell at» от table и («Item or» от place и 2 и 0) и 1))) не больше 3)))
+  если (((длина places) равен 1) и притом rare) и притом (не («Says table» от quote))
+    то (свёртка found начиная с (пустой список) как made и table → «Соединить списки» от made
+        и («Lone row finding» от table и row и («Item or» от place и 2 и 0)))
+    иначе пустой список
+
+тотальная функция «Near findings of row»
+  принимает tables: список «Table», row: список строки
+  возвращает список (список строки)
+  (свёртка («Percents of quote» от («Item or» от row и 3 и "")) начиная с (пустой список) как made и figure →
+      «Соединить списки» от made и («Near share finding» от tables и row и figure))
+
+тотальная функция «Near table findings»
+  принимает tables: список «Table», rows: список (список строки)
+  возвращает список (список строки)
+  пример «A percent of the text beside a share of a table, outside its uncertainty»
+    дано tables равно [(запись «Table» с «number» равным 2 и «line» равным 10 и «label» равным ""
+        и «rows» равным [["N", "Достоверность"], ["8", "0.579(6)"]] и «lines» равным [10, 12] и «ragged» равным нет)]
+    дано rows равно [["4", "3", "Достоверность составила 58.9 %."]]
+    ожидается [["число рядом с таблицей", "4", "3", (соединить ["в предложении 58,9 %, а в табл. 2 в строке «8» ",
+        "названо 0,579 — это 57,9 % (строка источника 12); такого числа в таблицах нет"] по "")]]
+  пример «A percent inside the uncertainty gives nothing»
+    дано tables равно [(запись «Table» с «number» равным 2 и «line» равным 10 и «label» равным ""
+        и «rows» равным [["N", "Достоверность"], ["8", "0.579(6)"]] и «lines» равным [10, 12] и «ragged» равным нет)]
+    дано rows равно [["4", "3", "Достоверность составила 58.3 %."]]
+    ожидается пустой список
+  пример «A percent far from every share gives nothing»
+    дано tables равно [(запись «Table» с «number» равным 2 и «line» равным 10 и «label» равным ""
+        и «rows» равным [["N", "Достоверность"], ["8", "0.579(6)"]] и «lines» равным [10, 12] и «ragged» равным нет)]
+    дано rows равно [["4", "3", "Достоверность составила 70.5 %."]]
+    ожидается пустой список
+  (свёртка (отфильтровать rows где row → «Has figure» от («Item or» от row и 3 и ""))
+      начиная с (пустой список) как found и row → «Соединить списки» от found
+      и («Соединить списки» от («Near findings of row» от tables и row) и («Lone row findings» от tables и rows и row)))
+
+тотальная функция «Percents of quote»
+  принимает quote: строка
+  возвращает список строки
+  пример «The numbers a percent sign follows»
+    дано quote равно "Выросло с 40 до 58,9 % за год."
+    ожидается ["58.9"]
+  пример «A percent with its uncertainty»
+    дано quote равно "Оценка равна 58.9 ± 0.6 %."
+    ожидается ["58.9"]
+  пусть tokens равно («Figure tokens» от quote)
+  «Each once» от (отобразить (отфильтровать («Places of tokens» от tokens) где place →
+      ((«Is figure» от («Token at» от tokens и place))
+      и притом (не ((«Token at» от tokens и (place минус 1)) равен "±")))
+      и притом (((«Token at» от tokens и (place плюс 1)) равен "%")
+      или (((«Token at» от tokens и (place плюс 1)) равен "±")
+      и притом ((«Token at» от tokens и (place плюс 3)) равен "%"))))
+      как place → «Token at» от tokens и place)
+
 тотальная функция «Findings of sentence»
   принимает tables: список «Table», lines: список строки, row: список строки, next: список строки, level: число
   возвращает список (список строки)
   пусть found равно («Table by number» от tables и («Table of sentence» от tables и lines и row и next))
-  (свёртка found начиная с (пустой список) как made и table → «Соединить списки» от made
+  пусть loose равно (если ((пусто found) и притом («Has figure» от («Item or» от row и 3 и "")))
+      и притом (не («Says table» от («Item or» от row и 3 и "")))
+      то («Linked findings» от tables и row) иначе (пустой список))
+  (свёртка found начиная с loose как made и table → «Соединить списки» от made
       и («Соединить списки» от («Соединить списки» от («Text figure findings» от table и row)
       и («Row figure findings» от table и row)) и («Text level findings» от table и row и level)))
 
@@ -925,11 +1258,11 @@
   пример «How many tables were read and how many only in part»
     дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
         и «rows» равным [["Год", "Число"], ["2020", "7"]] и «lines» равным [3, 5] и «ragged» равным нет)]
-    ожидается (соединить ["Таблиц: 1; прочитаны по ячейкам 1, из них с объединёнными ячейками или неровными ",
+    ожидается (соединить ["Таблиц: 1; прочитаны по ячейкам 1, из них с неровными ",
         "строками 0; чисел в ячейках 2."] по "")
   пусть read равно (отфильтровать tables где table → не (пусто (table.«rows»)))
   (соединить ["Таблиц: ", (к строке (длина tables)), "; прочитаны по ячейкам ", (к строке (длина read)),
-      ", из них с объединёнными ячейками или неровными строками ",
+      ", из них с неровными строками ",
       (к строке (длина (отфильтровать read где table → table.«ragged»))), "; чисел в ячейках ",
       (к строке (свёртка read начиная с 0 как count и table →
       count плюс (длина («Cells with figures» от table)))),

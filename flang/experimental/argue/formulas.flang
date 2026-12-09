@@ -535,12 +535,28 @@
       не ((«Condition words») содержит («In small letters» от («Token at» от pieces и (place минус 1)))))
       как place → «Entry of piece» от table и («Token at» от pieces и place)) где entry → не (пусто entry))
 
+тотальная функция «Has condition»
+  принимает row: список строки
+  возвращает признак
+  пример «A formula after a condition word makes the sentence one about a case»
+    дано row равно ["3", "7", "При ф01 получено ф02, а при ф03 получено ф04."]
+    ожидается да
+  пример «A sentence without such a formula is not»
+    дано row равно ["3", "7", "Взято ф01 человек."]
+    ожидается нет
+  пусть pieces равно (разделить («Item or» от row и 3 и "") по " ")
+  не (пусто (отфильтровать («Places of tokens» от pieces) где place →
+      ((«Token at» от pieces и place) начинается с "ф")
+      и притом ((«Condition words») содержит («In small letters» от («Token at» от pieces и (place минус 1))))))
+
 тотальная функция «Named values of row»
   принимает table: список (список строки), row: список строки
   возвращает список (список строки)
-  (свёртка («Free entries of row» от table и row) начиная с (пустой список) как found и entry →
-      свёртка («Formula parts» от («Item or» от entry и 3 и "")) начиная с found как grown и part →
-      «Соединить списки» от grown и («Named value of part» от part и row))
+  если «Has condition» от row
+    то пустой список
+    иначе (свёртка («Free entries of row» от table и row) начиная с (пустой список) как found и entry →
+        свёртка («Formula parts» от («Item or» от entry и 3 и "")) начиная с found как grown и part →
+        «Соединить списки» от grown и («Named value of part» от part и row))
 
 тотальная функция «Named values»
   принимает rows: список (список строки), formulas: список строки
@@ -599,6 +615,10 @@
   пример «A value named as a condition is not compared»
     дано rows равно [["3", "7", "При ф01 рост есть."], ["5", "9", "При ф02 роста нет."]]
     дано formulas равно ["N = 40", "N = 45"]
+    ожидается пустой список
+  пример «A value named beside a condition given by a formula is not compared»
+    дано rows равно [["3", "7", "При ф01 получено ф02, а при ф03 получено ф04."]]
+    дано formulas равно ["T = 1", "a = 5", "T = 2", "a = 7"]
     ожидается пустой список
   пример «One name with one number twice gives nothing»
     дано rows равно [["3", "7", "Взято ф01 человек."], ["5", "9", "Всего ф02 человек."]]

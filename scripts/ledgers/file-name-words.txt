@@ -319,6 +319,7 @@ coincided
 coimage
 cokernel
 colimit
+colimits
 collector
 collects
 collides
@@ -328,6 +329,7 @@ colon
 come
 comes
 comm
+comma
 command
 commands
 commented

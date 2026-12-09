@@ -65,9 +65,9 @@
 
 тотальная функция «Weight limit»
   возвращает число
-  пример «A combination of more than sixteen elementary statements is not judged»
-    ожидается 16
-  16
+  пример «A combination of more than twenty elementary statements is not judged»
+    ожидается 20
+  20
 
 тотальная функция «Weight of theses»
   принимает theses: список «Thesis»
@@ -775,7 +775,8 @@
 тотальная функция «Failed first»
   принимает projection: «Projection»
   возвращает список «Tried»
-  «First tried» от (отфильтровать (projection.«tried») где one → (one.«status») равен "fails") и 3
+  («First tried» от (отфильтровать (projection.«tried») где one →
+      ((one.«status») равен "fails") и притом (не (пусто (one.«lack»)))) и 3)
 
 тотальная функция «Lack jobs of»
   принимает projection: «Projection»
@@ -894,11 +895,11 @@
     ожидается "из 4 сочетаний форм ядро не решило 1"
   пример «Combinations too large to judge are named with the limit»
     дано tally равно [0, 0, 0, 0, 6]
-    ожидается "из 6 сочетаний форм не судились 6: в сочетании больше 16 простых высказываний"
+    ожидается "из 6 сочетаний форм не судились 6: в сочетании больше 20 простых высказываний"
   пример «When every judged combination fails, the list of readings is called incomplete»
     дано tally равно [0, 2, 0, 0, 6]
     ожидается (соединить ["перечень прочтений неполон: из 8 сочетаний форм не судились 6: ",
-        "в сочетании больше 16 простых высказываний"] по "")
+        "в сочетании больше 20 простых высказываний"] по "")
   пример «Clashing readings are named beside a firm answer»
     дано tally равно [3, 0, 1, 0, 0]
     ожидается "при 1 из 4 сочетаний форм посылки противоречат друг другу; они не в счёт"

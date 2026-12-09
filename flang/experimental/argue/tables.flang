@@ -992,6 +992,26 @@
   не (пусто (отфильтровать tables где table → не (пусто (отфильтровать (table.«rows») где cells →
       «Held in cells» от cells и figure))))
 
+тотальная функция «Column words»
+  принимает table: «Table», column: число
+  возвращает список строки
+  (отфильтровать («Figure tokens» от («Cell at» от table и 1 и column)) где token →
+      ((длина token) не меньше 5) и притом (не («Is figure» от token)))
+
+тотальная функция «Own column words»
+  принимает table: «Table», column: число
+  возвращает список строки
+  пример «The words of a heading that no other column heading has»
+    дано table равно (запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Число больных", "Число здоровых"], ["Контрольная", "40", "60"]]
+        и «lines» равным [3, 5] и «ragged» равным нет)
+    дано column равно 2
+    ожидается ["больных"]
+  пусть others равно (свёртка (отфильтровать («Column places» от table) где other → не (other равен column))
+      начиная с (пустой список) как found и other → «Соединить списки» от found и («Column words» от table и other))
+  (отфильтровать («Column words» от table и column) где word →
+      пусто (отфильтровать others где other → (other равен word) или («Is form of» от other и word)))
+
 тотальная функция «Columns named in»
   принимает table: «Table», quote: строка
   возвращает список число
@@ -1001,9 +1021,15 @@
         и «lines» равным [3, 5] и «ragged» равным нет)
     дано quote равно "Средний возраст в контрольной группе равен 35."
     ожидается [2]
+  пример «A word that every column heading has does not choose the column»
+    дано table равно (запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
+        и «rows» равным [["Группа", "Число больных", "Число здоровых"], ["Контрольная", "40", "60"]]
+        и «lines» равным [3, 5] и «ragged» равным нет)
+    дано quote равно "В контрольной группе число больных составило 45."
+    ожидается [2]
   пусть words равно (отфильтровать («Figure tokens» от quote) где token → (длина token) не меньше 5)
   (отфильтровать («Column places» от table) где column →
-      «Names heading» от words и («Heading word» от («Cell at» от table и 1 и column)))
+      не (пусто (отфильтровать («Own column words» от table и column) где own → «Names heading» от words и own)))
 
 тотальная функция «Is alike cell»
   принимает figure: строка, cell: строка
@@ -1030,6 +1056,20 @@
       и притом (one не больше (other умножить на 200)))
   ((не (пусто cell)) и притом (plain или cross))
 
+тотальная функция «Is share against»
+  принимает figure: строка, cell: строка
+  возвращает признак
+  пример «A percent of the text against a share under one»
+    дано figure равно "58.9"
+    дано cell равно "0.579"
+    ожидается да
+  пример «Two whole numbers are of one kind»
+    дано figure равно "45"
+    дано cell равно "40"
+    ожидается нет
+  ((((«Figure value» от cell) меньше 1000) и притом ((«Figure step» от cell) меньше 1000))
+      и притом ((«Figure value» от figure) не меньше ((«Figure value» от cell) умножить на 50)))
+
 тотальная функция «Linked places»
   принимает tables: список «Table», quote: строка
   возвращает список (список число)
@@ -1051,10 +1091,15 @@
       и притом (не («Held in tables» от [table] и figure)))
   если (пусто held) и притом (не (пусто alike))
     то [["таблица и текст", («Item or» от row и 1 и ""), («Item or» от row и 2 и ""), (соединить ["в предложении ",
-        («Shown figure» от («Figure value» от («Item or» от alike и 1 и ""))), ", а в табл. ",
+        («Shown figure» от («Figure value» от («Item or» от alike и 1 и ""))),
+        (если «Is share against» от («Item or» от alike и 1 и "") и («Cell figure» от cell) то " %" иначе ""),
+        ", а в табл. ",
         (к строке (table.«number»)), " в строке ", (к строке place), " «", («Cell at» от table и place и 1),
         "» и столбце ", (к строке column), " «", («Cell at» от table и 1 и column), "» названо ",
-        («Shown figure» от («Figure value» от («Cell figure» от cell))), " (строка источника ",
+        («Shown figure» от («Figure value» от («Cell figure» от cell))),
+        (если «Is share against» от («Item or» от alike и 1 и "") и («Cell figure» от cell)
+        то (соединить [" — это ", («Shown figure» от ((«Figure value» от («Cell figure» от cell)) умножить на 100)),
+        " %"] по "") иначе ""), " (строка источника ",
         («Line of row» от table и place), "); предложение на таблицу не ссылается, связь — по словам заголовков"]
         по "")]]
     иначе пустой список
@@ -1070,6 +1115,14 @@
     ожидается [["таблица и текст", "2", "9", (соединить ["в предложении 33, а в табл. 1 в строке 2 «Контрольная» ",
         "и столбце 2 «Возраст» названо 31 (строка источника 5); предложение на таблицу не ссылается, ",
         "связь — по словам заголовков"] по "")]]
+  пример «A percent of the text against a share of the cell is written out in percents»
+    дано tables равно [(запись «Table» с «number» равным 2 и «line» равным 10 и «label» равным ""
+        и «rows» равным [["Метод", "Достоверность"], ["Старый", "0.512(4)"], ["Новый", "0.579(6)"]]
+        и «lines» равным [10, 12, 13] и «ragged» равным нет)]
+    дано row равно ["4", "3", "Достоверность нового метода оказалась равной 58.9 %."]
+    ожидается [["таблица и текст", "4", "3", (соединить ["в предложении 58,9 %, а в табл. 2 в строке 3 «Новый» ",
+        "и столбце 2 «Достоверность» названо 0,579 — это 57,9 % (строка источника 13); ",
+        "предложение на таблицу не ссылается, связь — по словам заголовков"] по "")]]
   пример «The number of the cell gives nothing»
     дано tables равно [(запись «Table» с «number» равным 1 и «line» равным 3 и «label» равным ""
         и «rows» равным [["Группа", "Возраст", "Число"], ["Контрольная", "31", "40"], ["Первая", "29", "35"]]
@@ -1195,6 +1248,12 @@
     дано rows равно [["4", "3", "Достоверность составила 58.9 %."]]
     ожидается [["число рядом с таблицей", "4", "3", (соединить ["в предложении 58,9 %, а в табл. 2 в строке «8» ",
         "названо 0,579 — это 57,9 % (строка источника 12); такого числа в таблицах нет"] по "")]]
+  пример «A discrepancy already found by the words of the headings is not listed again»
+    дано tables равно [(запись «Table» с «number» равным 2 и «line» равным 10 и «label» равным ""
+        и «rows» равным [["Метод", "Достоверность"], ["Старый", "0.512(4)"], ["Новый", "0.579(6)"]]
+        и «lines» равным [10, 12, 13] и «ragged» равным нет)]
+    дано rows равно [["4", "3", "Достоверность нового метода оказалась равной 58.9 %."]]
+    ожидается пустой список
   пример «A percent inside the uncertainty gives nothing»
     дано tables равно [(запись «Table» с «number» равным 2 и «line» равным 10 и «label» равным ""
         и «rows» равным [["N", "Достоверность"], ["8", "0.579(6)"]] и «lines» равным [10, 12] и «ragged» равным нет)]
@@ -1205,7 +1264,8 @@
         и «rows» равным [["N", "Достоверность"], ["8", "0.579(6)"]] и «lines» равным [10, 12] и «ragged» равным нет)]
     дано rows равно [["4", "3", "Достоверность составила 70.5 %."]]
     ожидается пустой список
-  (свёртка (отфильтровать rows где row → «Has figure» от («Item or» от row и 3 и ""))
+  (свёртка (отфильтровать rows где row → («Has figure» от («Item or» от row и 3 и ""))
+      и притом (пусто («Linked findings» от tables и row)))
       начиная с (пустой список) как found и row → «Соединить списки» от found
       и («Соединить списки» от («Near findings of row» от tables и row) и («Lone row findings» от tables и rows и row)))
 

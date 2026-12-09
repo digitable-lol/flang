@@ -704,16 +704,143 @@
   пример «A sentence may end with a number; the label of a list item stays with its item»
     дано text равно "Смотри выпуск 6. Есть два вида. 1. Первый вид. 2. Второй вид."
     ожидается ["Смотри выпуск 6", "Есть два вида", "1. Первый вид", "2. Второй вид"]
+  пример «A unit after a number ends the sentence; a year does when the next word is also met in small letters»
+    дано text равно "Смещение равно 1 см. Проволока натянута. В 1991 г. Вместе с тем и вместе с этим."
+    ожидается ["Смещение равно 1 см", "Проволока натянута", "В 1991 г", "Вместе с тем и вместе с этим"]
+  пример «A shortening before a name is not the end: the name is never written in small letters»
+    дано text равно "К началу XVIII в. Англия окрепла (см. Таблицу). В 2004 г. Иванов уехал, т. е. Англия осталась."
+    ожидается ["К началу XVIII в. Англия окрепла (см. Таблицу)", "В 2004 г. Иванов уехал, т. е. Англия осталась"]
+  пример «After "и т. д." a word that is also met in small letters opens a sentence»
+    дано text равно "Есть киты, рыбы и т. д. Например, сельдь. Это, например, рыба."
+    ожидается ["Есть киты, рыбы и т. д", "Например, сельдь", "Это, например, рыба"]
   пример «Initials without a space between them do not end the sentence, before a surname or after it»
     дано text равно "Об этом писала Н.М. Петрова. Петров В.В. Новая книга о языке."
     ожидается ["Об этом писала Н.М. Петрова", "Петров В.В. Новая книга о языке"]
   пусть dotted равно (свёртка ["!", "?", "…"] начиная с («Flat» от text) как flat и mark →
       «Replaced in» от flat и mark и ".")
   пусть joined равно (свёртка (разделить (соединить [dotted, " "] по "") по ". ") начиная с (пустой список)
-      как made и piece → если «Ends short» от («Last piece» от made)
+      как made и piece → если («Ends short» от («Last piece» от made))
+      и притом (не («Ends before» от («Last piece» от made) и piece и dotted))
       то (добавить (соединить [(«Last piece» от made), ". ", piece] по "") к («Without the last» от made))
       иначе (добавить piece к made))
   (отфильтровать (отобразить joined как piece → «Without dots» от («Flat» от piece)) где piece → не (пусто piece))
+
+тотальная функция «Is count word»
+  принимает word: строка
+  возвращает признак
+  пример «A number»
+    дано word равно "50"
+    ожидается да
+  пример «A Roman number»
+    дано word равно "XVIII"
+    ожидается да
+  пример «A designation of a formula»
+    дано word равно "ф15"
+    ожидается да
+  пример «A word is not one»
+    дано word равно "века"
+    ожидается нет
+  пусть signs равно (разложить word на символы)
+  (не (пусто word)) и притом (((«Is digit» от («Last piece» от signs))
+      или (пусто (отфильтровать signs где sign → не (["I", "V", "X", "L", "C"] содержит sign)))))
+
+тотальная функция «Measure words»
+  возвращает список строки
+  ["см", "с", "ч", "м", "мм", "км", "кг", "мг", "мин", "сек", "мс", "нм", "мкм", "гц", "эв"]
+
+тотальная функция «Date words»
+  возвращает список строки
+  ["г", "гг", "в", "вв", "тыс", "млн", "млрд", "руб"]
+
+тотальная функция «Is small latin»
+  принимает word: строка
+  возвращает признак
+  пусть code равно (если (длина word) равен 1 то (код символа word) иначе 0)
+  (code не меньше 97) и притом (code не больше 122)
+
+тотальная функция «Closes clause»
+  принимает words: список строки
+  возвращает признак
+  пример «A unit after a number»
+    дано words равно ["до", "50", "с"]
+    ожидается да
+  пример «The same letter after a word is a shortening»
+    дано words равно ["рекой", "с"]
+    ожидается нет
+  пример «The end of "и т. д."»
+    дано words равно ["и", "т.", "д"]
+    ожидается да
+  пусть word равно («In small letters» от («Last piece» от words))
+  пусть before равно («Last piece» от («Without the last» от words))
+  (((((«Measure words») содержит word) и притом («Is count word» от before))
+      или ((["д", "п"] содержит word) и притом (before равен "т.")))
+      или ((["т.д", "т.п"] содержит word) или («Is small latin» от («Last piece» от words))))
+
+тотальная функция «Closes with date»
+  принимает words: список строки
+  возвращает признак
+  пример «A year or a century after a number»
+    дано words равно ["конца", "XVIII", "в"]
+    ожидается да
+  (((«Date words») содержит («In small letters» от («Last piece» от words)))
+      и притом («Is count word» от («Last piece» от («Without the last» от words))))
+
+тотальная функция «Opening word»
+  принимает piece: строка
+  возвращает строка
+  «Replaced in» от («Item or» от («Pieces of» от piece) и 1 и "") и "," и ""
+
+тотальная функция «Has capital»
+  принимает piece: строка
+  возвращает признак
+  пример «A word of several letters with a capital in front»
+    дано piece равно "Проволока натянута"
+    ожидается да
+  пример «An initial is not such a word»
+    дано piece равно "Д"
+    ожидается нет
+  пример «A word in small letters is not one»
+    дано piece равно "в Лондоне"
+    ожидается нет
+  пусть first равно («Opening word» от piece)
+  пусть head равно («Item or» от (разложить first на символы) и 1 и "")
+  ((длина first) больше 1) и притом (не (head равен («In small letters» от head)))
+
+тотальная функция «Opens sentence»
+  принимает piece: строка, text: строка
+  возвращает признак
+  пример «A word with a capital that the text also has in small letters»
+    дано piece равно "Для подавления шумов"
+    дано text равно "Шум мал. Для подавления шумов и для счёта."
+    ожидается да
+  пример «A name is met only with a capital»
+    дано piece равно "Англия окрепла"
+    дано text равно "К началу века Англия окрепла."
+    ожидается нет
+  пусть small равно («In small letters» от («Opening word» от piece))
+  ((«Has capital» от piece) и притом ((text содержит (соединить [" ", small, " "] по ""))
+      или (text содержит (соединить [" ", small, ","] по ""))))
+
+тотальная функция «Ends before»
+  принимает made: строка, piece: строка, text: строка
+  возвращает признак
+  пример «A unit after a number in front of a word with a capital»
+    дано made равно "цела до 50 с"
+    дано piece равно "Проволока цела"
+    дано text равно "Тогда она цела до 50 с. Проволока цела."
+    ожидается да
+  пример «A shortening in the middle of a sentence»
+    дано made равно "В 1719 г"
+    дано piece равно "в Лондоне"
+    дано text равно "В 1719 г. в Лондоне."
+    ожидается нет
+  пример «After a year a name does not open a sentence, a word met in small letters does»
+    дано made равно "В 2004 г"
+    дано piece равно "Иванов уехал"
+    дано text равно "В 2004 г. Иванов уехал."
+    ожидается нет
+  (((«Closes clause» от («Pieces of» от made)) и притом («Has capital» от piece))
+      или ((«Closes with date» от («Pieces of» от made)) и притом («Opens sentence» от piece и text)))
 
 тотальная функция «Last piece»
   принимает pieces: список строки
@@ -761,7 +888,7 @@
   пусть closing равно ([")", "%", "»", "]", "”", "\""] содержит word)
   пусть letter равно ((((длина word) равен 1) и притом (не closing)) и притом ((не («Is digit» от word)) или label))
   ((letter или («Initials» от written)) или (["гг", "см", "рис", "табл", "им", "проф", "акад",
-      "тыс", "млн", "млрд", "руб", "стр", "ст", "вв", "ср", "напр", "т.е", "т.д", "т.п"] содержит word))
+      "тыс", "млн", "млрд", "руб", "стр", "ст", "вв", "ср", "напр", "т.е", "т.д", "т.п", "дж"] содержит word))
 
 тотальная функция «Initials»
   принимает word: строка

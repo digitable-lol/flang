@@ -200,3 +200,4 @@ flang/tt/library/algebra/yoneda-exact-abelian.ttsrc    1918
 flang/tt/library/algebra/left-exact-filtered-colimit.ttsrc    1316
 flang/tt/library/algebra/injective-family-product.ttsrc    429
 flang/tt/library/category/types/colimit-injective.ttsrc    252
+flang/tt/library/algebra/left-exact-pointwise-mono.ttsrc    653

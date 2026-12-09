@@ -2015,6 +2015,7 @@ unguarded
 unicode
 unification
 unify
+union
 unique
 unison
 unit

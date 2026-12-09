@@ -50,6 +50,7 @@
       ["unmarked-json", "export FLANG_ARGUE_MARKUP_CMD='kill $PPID'; set -- --no-markup --json; "],
       ["typeset", "set -- --no-markup; "], ["typeset-markdown", "set -- --no-markup; "],
       ["typeset-json", "set -- --no-markup --json; "], ["typeset-markdown-json", "set -- --no-markup --json; "],
+      ["typeset-leftovers", "set -- --no-markup; "], ["typeset-leftovers-none", "set -- --no-markup; "],
       ["narrowed", "set -- --no-markup; "], ["narrowed-json", "set -- --no-markup --json; "],
       ["dictionary", "set -- --no-markup --dictionary flang/proof/probes/russian-dictionary/data; "],
       ["without-dictionary", "set -- --no-markup; "], ["without-dictionary-json", "set -- --no-markup --json; "],

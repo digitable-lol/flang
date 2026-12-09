@@ -342,6 +342,19 @@ with a mistake that must not. They are all written in the table
 | an infinitive as the subject before a dash | Решить задачу — основная проблема. |
 | a collective subject with «из» | Множество из них читают книгу. |
 | a nominal sentence where a word coincides with a comparative form | Система основных целей. |
+| an adverb from a short neuter adjective before a verb | Автор может единообразно решать задачи. |
+| an abbreviation in capitals inside a sentence is also read as a name | Автор рассматривает узлы СПАЛ. |
+| «такого рода», «своего рода» at a noun | Такого рода задачи решает автор. Автор решает задачи такого рода. |
+| a number with a case ending: «1920-х», «90-е» | Автор читал книгу в 1920-х годах. |
+| a comparative adverb with a genitive | Автор пишет лучше брата. |
+| a plural attribute at a row of nouns | Автор читает новые книгу и статью. |
+| «которые» at a row of nouns | Автор читает книгу и статью, которые рассматривают проблему. |
+| a clause with «о чём», «чему» attached to the whole sentence | Автор решает задачу, о чем пишет мама. |
+| the particle «и» before a copula | Автор и является проблемой. |
+| a concession with «хотя и» | Автор решает задачу, хотя и читает книгу. |
+| a clause after a predicate without a verb | Это проблема, хотя автор решает задачу. |
+| a genitive at a word of quantity: «достаточно», «недостаточно» | Книг недостаточно. |
+| a compound preposition before a comma is read as a preposition and a noun | Автор работает в области, которая является проблемой. |
 
 The full inventory of construction kinds taken from a reference book of Russian
 syntax — with the article, volume and page, examples and the grammar's answer —
@@ -491,8 +504,8 @@ nothing. The time of the JavaScript version has not been measured since the
 rules of this section.
 
 A parse does not hang. It counts how many pairs of pieces of the sentence it
-has compared and stops at 60,000 pairs with the reason `превышен предел работы`.
-On the twelve articles 11 units out of 1687 hit the limit.
+has compared and stops at 80,000 pairs with the reason `превышен предел работы`.
+On the judgments of twenty-two articles 30 out of 3418 hit the limit.
 
 ## What is checked and what is not
 
@@ -507,8 +520,8 @@ On the twelve articles 11 units out of 1687 hit the limit.
   tested only; exit code 3.
 - **Checked by a test set** of simple sentences: 75 sentences, 39 grammatical
   and 36 not. Run: `flang run-script russian-grammar:probe`.
-- **Checked by a test set** of scientific prose: 310 sentences on 157 kinds of
-  constructions, 215 must parse and 97 must not. Run:
+- **Checked by a test set** of scientific prose: 337 sentences on 170 kinds of
+  constructions, 228 must parse and 109 must not. Run:
   `flang run-script russian-sentence:probe`.
 - **Measured on a large text** before the rules of this section: 44,687
   sentences of a linguistic reference dictionary, with word features from the
@@ -533,6 +546,17 @@ On the twelve articles 11 units out of 1687 hit the limit.
   dictionary by itself: it takes lines only from the file named in the
   `FLANG_ARGUE_WORDS` variable, and without it reads almost every word by its
   ending and parses noticeably less.
+- **Measured on the judgments of twenty-two articles**, 3418 judgments: the
+  twelve earlier articles and ten articles typeset in LaTeX. The judgments come
+  from the command `argue:article --no-markup` with its own dictionary. 2740
+  judgments (80.2 %) parse whole; before the rules on an adverb from a short
+  adjective, abbreviations, «такого рода» and the ones after them in the table
+  above it was 2687 (78.6 %). 678 do not parse: in 466 the words do not link,
+  69 have no predicate, 53 have a wrong case, 30 hit the work limit, 20 are
+  longer than 60 words, 19 have no words, 18 have no agreement, 3 have an
+  unknown word. Of the 53 judgments parsed for the first time the first form is
+  right in 25, right but empty in 6 («видно», «заключить»), wrong in 18, and 4
+  have no form; checked by reading, one reader.
 - **The list of trees is not always complete.** Of the 772 parsed sentences
   with a predicate 573 have the complete list of trees. The other 199 have more
   than 400 ways to build a parse, their forms are built from the 24 cheapest

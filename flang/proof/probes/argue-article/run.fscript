@@ -128,7 +128,7 @@
       "\nFLANG_PROBE_END\n"] по "") к made)
   (соединить ["[ -f \"$k/started\" ] || { : > \"$k/started\"; export root flang k; ",
       "j=${FLANG_PROBE_JOBS:-$(getconf _NPROCESSORS_ONLN 2> /dev/null || echo 2)}; [ \"$j\" -gt 8 ] && j=8; ",
-      "m=$(awk '/MemAvailable/{print int($2/5000000)}' /proc/meminfo 2> /dev/null); ",
+      "m=$(awk '/MemAvailable/{print int(($2-3000000)/5000000)}' /proc/meminfo 2> /dev/null); ",
       "[ -n \"$m\" ] && [ \"$j\" -gt \"$m\" ] && j=$m; [ \"$j\" -lt 1 ] && j=1;\n",
       (соединить files по ""), "sh \"$k/1.sh\"; ls \"$k\"/*.sh | xargs -P \"$j\" -n 1 sh; }\n"] по "")
 

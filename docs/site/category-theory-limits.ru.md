@@ -131,5 +131,5 @@
   [equalizer](https://ncatlab.org/nlab/show/equalizer),
   [kernel](https://ncatlab.org/nlab/show/kernel),
   [cokernel](https://ncatlab.org/nlab/show/cokernel).
-- Назад: [лемма Йонеды](category-theory-yoneda-lemma.html).
+- Назад: [категории запятой](category-theory-comma-categories.html).
   Дальше: [сопряжённые функторы](category-theory-adjunctions.html).

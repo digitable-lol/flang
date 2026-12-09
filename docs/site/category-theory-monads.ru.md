@@ -28,8 +28,7 @@
   перемножает список.
 
 Вопрос, когда категория D совпадает с категорией алгебр монады своего
-сопряжения, — это теорема Бека о монадичности; ей будет посвящена отдельная
-страница.
+сопряжения, — это [теорема Бека о монадичности](category-theory-monadicity.html).
 
 ## Как это записано во flang
 
@@ -92,4 +91,4 @@
   [Eilenberg-Moore category](https://ncatlab.org/nlab/show/Eilenberg-Moore+category),
   [algebra over a monad](https://ncatlab.org/nlab/show/algebra+over+a+monad).
 - Назад: [сопряжённые функторы](category-theory-adjunctions.html).
-  К оглавлению: [Теория категорий во flang](category-theory.html).
+  Дальше: [расширения Кана](category-theory-kan-extensions.html).

@@ -83,8 +83,8 @@ F ⊣ G. Так же свободная группа сопряжена слев
 Доказано обоими ядрами (Lean 4 и ядром flang): модули каталога
 `category/adjunction` и `category/limits/preserves` входят в перечни
 проверки всей библиотеки. Теорема Фрейда о сопряжённом функторе тоже доказана
-(`flang/tt/library/category/big/adjoint-functor-theorem.ttsrc`); ей будет
-посвящена отдельная страница руководства.
+(`flang/tt/library/category/big/adjoint-functor-theorem.ttsrc`), о ней —
+страница [теорема Фрейда о сопряжённом функторе](category-theory-adjoint-functor-theorem.html).
 
 ## Где почитать
 

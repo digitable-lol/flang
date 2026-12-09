@@ -103,4 +103,4 @@ t сопоставляется значение его компоненты в �
   [Yoneda embedding](https://ncatlab.org/nlab/show/Yoneda+embedding),
   [representable functor](https://ncatlab.org/nlab/show/representable+functor).
 - Назад: [двойственная категория и категория функторов](category-theory-opposite-and-functor-categories.html).
-  Дальше: [пределы и копределы](category-theory-limits.html).
+  Дальше: [категории запятой](category-theory-comma-categories.html).

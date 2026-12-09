@@ -189,3 +189,16 @@ flang/tt/library/category/types/colimit-inverse-transformation.ttsrc    227
 flang/tt/library/algebra/arrow-coimage-image-vertex-iso.ttsrc    1683
 flang/tt/library/algebra/arrow-coimage-image-vertex-legs.ttsrc    1711
 flang/tt/library/algebra/arrow-coimage-image-vertex-inverse-laws.ttsrc    1736
+flang/tt/library/algebra/left-exact-coimage-image-iso.ttsrc    1754
+flang/tt/library/algebra/left-exact-abelian.ttsrc    1842
+flang/tt/library/algebra/left-exact-representable-generators.ttsrc    599
+flang/tt/library/algebra/grothendieck-category.ttsrc    703
+flang/tt/library/algebra/yoneda-exact.ttsrc    632
+flang/tt/library/category/full-faithful-colimit.ttsrc    152
+flang/tt/library/algebra/left-exact-carrier-functor.ttsrc    1308
+flang/tt/library/algebra/yoneda-exact-abelian.ttsrc    1918
+flang/tt/library/algebra/left-exact-filtered-colimit.ttsrc    1316
+flang/tt/library/algebra/injective-family-product.ttsrc    429
+flang/tt/library/category/types/colimit-injective.ttsrc    252
+flang/tt/library/algebra/left-exact-pointwise-mono.ttsrc    653
+flang/tt/library/algebra/cogenerator-from-generators.ttsrc    888

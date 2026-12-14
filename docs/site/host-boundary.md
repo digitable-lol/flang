@@ -1,12 +1,9 @@
 # The boundary between flang and the host
 
-What a flang program can ask of the outside world, and what it cannot. The page
-answers with two tables and two examples you can run.
-
-Two terms. The **host** is a program in another language, usually C, that waits
-for events and performs actions: it reads files, opens sockets, writes registers.
-An **effect** is a description of one such action. A flang function returns an
-effect as an ordinary value, and the host performs it.
+A flang function receives a state and an event and returns a new state
+and an **effect**, a description of an action. The **host** carries out
+the action, such as writing a file or opening a socket. You can test
+the function by examining its return values without performing any I/O.
 
 ```mermaid The program decides, the host performs
 flowchart TD
@@ -15,10 +12,6 @@ flowchart TD
   P -->|effect: a description of an action| H
   class P glavnoe
 ```
-
-A flang function waits for nothing and changes nothing. It takes a state and an
-event and returns a new state and an effect. That is why you can test it with
-examples that need no files or network, and prove its postconditions.
 
 ## Example: write a file
 

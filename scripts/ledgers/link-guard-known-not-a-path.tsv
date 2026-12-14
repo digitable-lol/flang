@@ -71,8 +71,6 @@ docs/tasks/1941-five-heavy-proof-checks-have-no-measured-run.md	ярлыки.fla
 docs/adr/0051-the-proof-kernel-remembers-pure-calls-within-one-run.md	flang_memo.c	гипотетический файл в разборе решения: рядом сказано, что он «попал бы в сборку семени только печатью» — файла в дереве нет и не было
 docs/site/cli.md	план.flang	учебное имя в примере плана, не файл
 docs/site/cli.ru.md	план.flang	учебное имя в примере плана, не файл
-docs/site/diagnostics.md	rec.flang	учебное имя в примере отказа, не файл
-docs/site/diagnostics.ru.md	rec.flang	учебное имя в примере отказа, не файл
 docs/site/releases.md	zapis.flang	история: запись о переименовании называет прежнее имя по праву (zapis.flang -> proof-record.flang)
 docs/site/releases.md	scripts/target-census.sh	история: запись о снятии приборов на оболочке называет прежнее имя по праву
 docs/site/releases.md	scripts/raskrutka.sh	история: таблица «было -> стало» называет прежнее имя по праву
@@ -149,3 +147,85 @@ docs/tasks/7203-guards-anchor-on-the-russian-prose-of-the-output.md	docs/course/
 docs/tasks/7665-list-inclusion-has-no-kernel-rules.md	inclusion-forgery.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/8534-the-tutor-screen-is-its-own-and-hard-to-follow.md	docs/site/tutorial.ru.md	страница снята 17 ноября 2026 (dae7a3325): задача называет прежний учебник
 docs/tasks/9448-a-module-name-starting-with-a-digit-prints-c-that-does-not-compile.md	seven.flang	иллюстративное имя в разборе задачи/заметки, не файл
+docs/guide/formatting.md	sum.flang	имя локального файла до и после форматирования
+docs/guide/formatting.ru.md	сумма.flang	имя локального файла до и после форматирования
+docs/site/argue.md	article.argue.json	имя файла с отчётом по статье, который создаёт команда с ключом --json
+docs/site/argue.ru.md	статья.argue.json	имя файла с отчётом по статье, который создаёт команда с ключом --json
+docs/site/c-without-libc.md	zagolovok_paketa.c	имя файла на C после генерации кода в примере без libc
+docs/site/c-without-libc.ru.md	zagolovok_paketa.c	имя файла на C после генерации кода в примере без libc
+docs/site/categories.md	listmap.flang	имя локального файла с примером категории или функтора
+docs/site/categories.md	shipments.flang	имя локального файла с примером категории или функтора
+docs/site/categories.ru.md	listmap.flang	имя локального файла с примером категории или функтора
+docs/site/categories.ru.md	shipments.flang	имя локального файла с примером категории или функтора
+docs/site/cli.md	Report.java	пример имени выходного файла команды flang emit
+docs/site/cli.md	hello.c	пример имени выходного файла команды flang emit
+docs/site/cli.md	report.c	пример имени выходного файла команды flang emit
+docs/site/cli.md	глубина.flang	локальное имя программы из примера команды flang
+docs/site/cli.md	зажать.flang	локальное имя программы из примера команды flang
+docs/site/cli.md	привет.flang	локальное имя программы из примера команды flang
+docs/site/cli.md	чётное.flang	локальное имя программы из примера команды flang
+docs/site/cli.ru.md	Report.java	пример имени выходного файла команды flang emit
+docs/site/cli.ru.md	hello.c	пример имени выходного файла команды flang emit
+docs/site/cli.ru.md	report.c	пример имени выходного файла команды flang emit
+docs/site/cli.ru.md	глубина.flang	локальное имя программы из примера команды flang
+docs/site/cli.ru.md	зажать.flang	локальное имя программы из примера команды flang
+docs/site/cli.ru.md	привет.flang	локальное имя программы из примера команды flang
+docs/site/cli.ru.md	чётное.flang	локальное имя программы из примера команды flang
+docs/site/diagnostics.md	infinity.flang	имя локального файла для воспроизведения ошибки компилятора
+docs/site/diagnostics.md	requires.flang	имя локального файла для воспроизведения ошибки компилятора
+docs/site/diagnostics.md	scale.flang	имя локального файла для воспроизведения ошибки компилятора
+docs/site/diagnostics.ru.md	infinity.flang	имя локального файла для воспроизведения ошибки компилятора
+docs/site/diagnostics.ru.md	requires.flang	имя локального файла для воспроизведения ошибки компилятора
+docs/site/diagnostics.ru.md	scale.flang	имя локального файла для воспроизведения ошибки компилятора
+docs/site/embedding.md	program.c	имя файла на C, который создаёт flang emit в примере
+docs/site/embedding.ru.md	program.c	имя файла на C, который создаёт flang emit в примере
+docs/site/index.md	sum.flang	имя файла, в который читатель сохраняет пример с суммой
+docs/site/index.ru.md	sum.flang	имя файла, в который читатель сохраняет пример с суммой
+docs/site/install.md	two.flang	имя файла, который создаёт читатель для проверки установки
+docs/site/install.ru.md	two.flang	имя файла, который создаёт читатель для проверки установки
+docs/site/language.md	file.flang	обозначение локального файла с выбранным примером
+docs/site/language.ru.md	пример.flang	обозначение локального файла с выбранным примером
+docs/site/msi-driver.md	jh7110_pcie_msi.c	исходный файл драйвера NetBSD во внешнем репозитории
+docs/site/msi-driver.ru.md	jh7110_pcie_msi.c	исходный файл драйвера NetBSD во внешнем репозитории
+docs/site/record-format.md	tri.flang	имя локальной копии программы для записи доказательства
+docs/site/record-format.ru.md	tri.flang	имя локальной копии программы для записи доказательства
+docs/site/releases.md	euclid_formula.c	пример имени выходного файла в описании изменений flang emit
+docs/site/releases.md	privet.py	пример имени выходного файла в описании изменений flang emit
+docs/site/releases.md	program.c	пример имени выходного файла в описании изменений flang emit
+docs/site/releases.md	program.py	пример имени выходного файла в описании изменений flang emit
+docs/site/releases.ru.md	euclid_formula.c	пример имени выходного файла в описании изменений flang emit
+docs/site/releases.ru.md	privet.py	пример имени выходного файла в описании изменений flang emit
+docs/site/releases.ru.md	program.c	пример имени выходного файла в описании изменений flang emit
+docs/site/releases.ru.md	program.py	пример имени выходного файла в описании изменений flang emit
+docs/site/spec-catalog.md	stub.flang	имя файла, в который читатель сохраняет пример с заглушкой
+docs/site/spec-catalog.ru.md	stub.flang	имя файла, в который читатель сохраняет пример с заглушкой
+docs/site/stdlib.md	sum.flang	имя локального файла с примером вызова библиотеки
+docs/site/stdlib.ru.md	sum.flang	имя локального файла с примером вызова библиотеки
+docs/tasks/2577-integer-and-natural-keep-the-double-ceiling.md	natsum.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/3687-a-keyword-parameter-name-is-refused-at-its-first-use.md	keyword-param.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/3966-a-plan-cannot-say-what-it-may-order.md	allowed.flang	имя файла эксперимента в рабочем каталоге work-lang-S/item5
+docs/tasks/3966-a-plan-cannot-say-what-it-may-order.md	item5/allowed.flang	имя файла эксперимента в рабочем каталоге work-lang-S/item5
+docs/tasks/4588-the-tree-still-counts-in-doubles.md	count-sites.sh	сценарий из каталога замеров ADR-0276 вне репозитория
+docs/tasks/4645-the-record-of-an-english-statement-loses-its-restriction-and-moves.md	english-only.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/4706-field-of-fractions-has-no-kernel-rule.md	EF-25-div-mul.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/5321-division-with-remainder-has-no-kernel-rule.md	SI-16-mod-nonneg.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/6281-check-help-promises-exit-zero-for-a-tested-only-result.md	tested-only.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/6348-the-kernel-proves-nothing-through-a-function-value.md	p7.flang	имя программы из эксперимента с функциями-значениями в ADR-0260
+docs/tasks/6348-the-kernel-proves-nothing-through-a-function-value.md	through-function-value.flang	имя программы из эксперимента с функциями-значениями в ADR-0260
+docs/tasks/6348-the-kernel-proves-nothing-through-a-function-value.md	work-lang-E/probes/p7.flang	имя программы из эксперимента с функциями-значениями в ADR-0260
+docs/tasks/6525-ten-error-messages-and-the-mcp-mode-mislead-a-model.md	mutations-en.tsv	таблица замеров вне репозитория в work-lang-M
+docs/tasks/6525-ten-error-messages-and-the-mcp-mode-mislead-a-model.md	work-lang-M/mutations.tsv	таблица замеров вне репозитория в work-lang-M
+docs/tasks/6760-ring-rule-does-not-read-the-signed-exact-integer.md	EI-03-add-assoc.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/6943-a-function-cannot-be-written-in-place.md	literal.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/7069-a-measure-over-a-signed-integer-is-refused.md	bench/exact-check.tsv	таблица результатов эксперимента ADR-0276 вне репозитория
+docs/tasks/7938-a-loop-cannot-state-its-invariant.md	false-invariant.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/7938-a-loop-cannot-state-its-invariant.md	weak-invariant.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/8247-a-specification-only-function-is-emitted-into-every-target.md	ghost.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/8247-a-specification-only-function-is-emitted-into-every-target.md	spec-helper.flang	имя файла эксперимента в рабочем каталоге work-lang-S/item6
+docs/tasks/8619-small-exact-integers-have-no-fast-path-in-the-evaluator-and-c.md	bench/summary.tsv	материал эксперимента ADR-0276, упомянутый в условиях переноса в проект
+docs/tasks/8619-small-exact-integers-have-no-fast-path-in-the-evaluator-and-c.md	make-c-bench.sh	материал эксперимента ADR-0276, упомянутый в условиях переноса в проект
+docs/tasks/8619-small-exact-integers-have-no-fast-path-in-the-evaluator-and-c.md	summary.py	материал эксперимента ADR-0276, упомянутый в условиях переноса в проект
+docs/tasks/8619-small-exact-integers-have-no-fast-path-in-the-evaluator-and-c.md	time-run.sh	материал эксперимента ADR-0276, упомянутый в условиях переноса в проект
+docs/tasks/9207-checkers-read-a-file-of-english-statements-as-russian.md	english-only.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/9278-an-example-takes-four-lines-and-a-record-repeats-every-field.md	one-line-example.flang	имя локального файла в примере воспроизведения задачи
+docs/tasks/9278-an-example-takes-four-lines-and-a-record-repeats-every-field.md	record-from-value.flang	имя локального файла в примере воспроизведения задачи

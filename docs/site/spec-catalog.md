@@ -1,37 +1,15 @@
-# The spec catalogue: how it is built and what checks it
+# Business rule catalogue
 
-The page [Specs: a business rule that is proved](fspec.html) shows one spec.
-This one is about a catalogue of many: how specs refer to one another, what
-counts as an accepted spec, and which program checks that.
+The `fspec/` directory stores business rules as function postconditions.
+The compiler checks a rule against its implementation. A separate program
+compares the set of rules with a saved snapshot. For a worked example,
+see [one business rule](fspec.html). For the language syntax,
+see the [flang specification](../spec.html).
 
-The catalogue lives in [`fspec/`](fspec). It is not the language specification
-(that is [`docs/flang/SPEC.md`](../flang/SPEC.md)) but a sample: 43 rules of a
-business domain written as programs, and a check on top of them.
+## Check a single rule
 
-## What lies where
-
-| file | what it does | size |
-|---|---|---|
-| [`spec/*.flang`](fspec/spec) | the specs themselves | 43 files <!-- СНЯТО 2026-09-20 файлов fspec/spec/*.flang = 43 -->, 140 examples <!-- СНЯТО 2026-09-08 примеров-в fspec/spec/*.flang = 140 --> |
-| [`policy.flang`](fspec/policy.flang) | the acceptance rule: what counts as proved, what "agrees with its predecessor" means | 534 lines <!-- СНЯТО 2026-10-04 строк fspec/policy.flang = 534 --> |
-| [`guard.flang`](fspec/guard.flang) | the catalogue check: reads the snapshot and the specs, runs the compiler, names the troubles | 1378 lines <!-- СНЯТО 2026-10-04 строк fspec/guard.flang = 1378 -->, 145 examples <!-- СНЯТО 2026-10-04 примеров-в fspec/guard.flang = 145 --> |
-| [`snapshot.txt`](fspec/snapshot.txt) | the snapshot: one line per claim — file, function, name, goal | 102 lines <!-- СНЯТО 2026-09-20 строк fspec/snapshot.txt = 102 --> |
-| [`snapshot.flang`](fspec/snapshot.flang) | rewrites the snapshot from the current specs | 123 lines <!-- СНЯТО 2026-10-01 строк fspec/snapshot.flang = 123 --> |
-| [`forgery.flang`](fspec/forgery.flang) | deliberately broken catalogues: on each one the check must find a trouble | 311 lines <!-- СНЯТО 2026-11-28 строк fspec/forgery.flang = 311 (print batch 17) --> |
-| [`clarifications.flang`](fspec/clarifications.flang) | turns a failed proof into a question for the author of the requirement | 407 lines <!-- СНЯТО 2026-10-01 строк fspec/clarifications.flang = 407 --> |
-| [`experience/`](fspec/experience) | a coarse requirement and two answers to it — material for `clarifications.flang` | 3 files <!-- СНЯТО 2026-09-08 файлов fspec/experience/*.flang = 3 --> |
-| [`experiments/`](fspec/experiments) | programs that show what `flang check` sees and what it does not | 22 files <!-- СНЯТО 2026-09-08 файлов fspec/experiments/*.flang = 22 --> |
-| [`settings.txt`](fspec/settings.txt) | the path to the compiler and the spec directory | 2 lines |
-
-The check is written in flang: it runs the compiler as a process and reads its
-answer with the orders "list a directory", "read a file" and "run a process".
-
-## What a spec looks like
-
-The first spec of the catalogue,
-[`fspec/spec/01-discount-cap.flang`](fspec/spec/01-discount-cap.flang),
-comments stripped — "the discount is at most 30", stated three times, in
-Russian, Chinese and English:
+The [first module](fspec/spec/01-discount-cap.flang) sets an upper bound
+on a discount. Run the commands on this page from the repository root.
 
 ```flang
 модуль «Спека 1: потолок скидки»
@@ -48,55 +26,17 @@ Russian, Chinese and English:
   30
 ```
 
-```
-$ flang check fspec/spec/01-discount-cap.flang --proof
-fspec/spec/01-discount-cap.flang: проверено — доказано 3, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 3); независимая проверка повторила 3 из 3 — код возврата 0
-```
-
-3 claims, 3 proved. Specs are matched by the pair "function and claim name".
-Rename a claim and the link breaks; the check will name it.
-
-A spec that rests on an earlier one brings it in:
-
-```flang fragment
-модуль «Спека 3: наценка за срочность»
-  использует «Спека 2: промо» из "./02-promo.flang"
+```sh
+flang check fspec/spec/01-discount-cap.flang --proof
 ```
 
-## The acceptance rule
+The compiler proves three postconditions and the independent checker replays
+all three proofs. The names are in Russian, Chinese and English. Each
+postcondition states the same formula.
 
-The rule is written in `policy.flang`. A spec is accepted if **every** claim of
-its own is proved and **every** claim of its predecessor is still proved in the
-heir's report.
+### Is the condition strong enough?
 
-Rejected:
-
-| what was found | why it will not do |
-|---|---|
-| "stated, not proved" | the claim may turn out false |
-| "grid" | computed on the author's examples, not for all inputs |
-| "VIOLATED" | a falsehood found by an example |
-| a spec without a single `обеспечивает` | there is nothing to check |
-| a predecessor's claim gone or weakened | the new rule cancelled the old one |
-| a claim from the snapshot gone from the specs | a proved rule was withdrawn |
-| a claim from the snapshot with its goal rewritten | same name, different promise |
-| a claim present but absent from the snapshot | it can be rewritten unnoticed |
-| an empty spec directory | the check has nothing to disagree about |
-| one name carrying two different notions | the reader takes it for one thing while it is two |
-| a `принимает` line not parsed in full | a substituted notion under that name stays invisible |
-
-A claim that is true but that the kernel cannot derive is rejected too: the
-kernel is incomplete. A sample is
-[`flang/proof/examples/precondition.flang`](flang/proof/examples/precondition.flang).
-Which spellings the kernel takes is laid out on the page
-[Which postconditions the prover proves](what-the-kernel-accepts.html).
-
-## A claim that says nothing
-
-A claim can be proved and still say nothing about the function. That happens
-when it also holds for a stub of the same signature — a body of `0`, `""`,
-`нет`, the empty list. It is checked by a run: keep the signature and the
-`обеспечивает`, replace the body with a stub.
+Save the following example as `stub.flang` and run `flang check stub.flang --proof`.
 
 ```flang
 модуль «Заглушка»
@@ -108,138 +48,80 @@ when it also holds for a stub of the same signature — a body of `0`, `""`,
   0
 ```
 
-```
-$ flang check stub.flang --proof
-stub.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
-```
+The check also passes for a function that always returns zero. Both
+implementations satisfy the upper bound. If the discount must depend on
+the order amount, add a postcondition that expresses that relationship.
+An example with a specific amount can check an individual calculation.
 
-The stub passed (1 claim, 1 proved, exit code 0): the claim of the first spec
-holds for any function that returns at most 30. The first two specs of the
-catalogue show the link between two specs, not a strong claim.
+## Review a change to the rules
 
-Claims that do not survive a stub: about a length
-(`(длина результат) равен ((длина х) плюс 1)`), about containment
-(`результат содержит "…"`), about the fields of a record, and about a bound
-where the result itself is the bound (`цена не больше результат`). Claims that
-do survive: one-sided upper bounds (`результат не больше 30`) and
-non-negativity (`результат не меньше 0`).
+Each line of [`snapshot.txt`](fspec/snapshot.txt) contains four fields
+for one claim — file, function, claim name and proof goal.
 
-## The snapshot: what was proved before
-
-The acceptance rule sees the specs as they are now. If the goal of a claim is
-rewritten without touching its name, the rule does not notice. That is what
-`snapshot.txt` is for — one line per claim, with the goal word for word:
-
-```
+```text
 01-discount-cap.flang :: Потолок скидки :: скидка не больше 30 :: результат не больше 30
 ```
 
-The check compares the snapshot with the specs in both directions:
+The catalogue checker, `guard.flang`, matches the first three fields and
+compares the text of the goal. It checks in both directions to detect
+removals, additions and replacements. Raising the cap from 30 to 1000
+under the same name triggers a report. A reviewer still has to decide
+whether weakening the requirement is acceptable.
 
-- every claim of the snapshot stands in a spec with the same goal. Gone — the
-  rule was withdrawn. A different goal — both goals are shown side by side;
-- every claim of a spec is recorded in the snapshot.
+Translated claim names use a language tag followed by `: `. The supported
+tags are `ar`, `de`, `en`, `es`, `fr`, `hi`, `ja`, `pt` and `zh`. Keep function
+and parameter names unchanged. The checker detects mismatched formulas and
+unknown tags. It cannot assess the wording of a translation.
 
-The snapshot is rewritten by a separate command:
+### Dependencies between modules
 
-```sh
-flang io fspec/snapshot.flang
+The [urgency markup rule](fspec/spec/03-urgency-markup.flang) imports
+the discount calculation from the preceding module.
+
+```flang fragment
+модуль «Спека 3: наценка за срочность»
+  использует «Спека 2: промо» из "./02-promo.flang"
 ```
 
-It is deliberately not updated together with the specs: changing a goal is two
-actions, and the second shows as a line of its own in the diff.
+The acceptance criteria in `policy.flang` require a proof for every claim.
+An empty catalogue, a module without claims or a condition checked only on
+examples fails this test. For a module with dependencies, the checker also
+looks for proofs of imported rules in the report.
 
-The goal is taken from the source of the spec, from its `обеспечивает` line.
-That is why a claim is written on one line: `обеспечивает «name» goal` or
-`для всех н обеспечивает «name» goal`.
+This comparison has a limitation. Running
+`flang check fspec/spec/03-urgency-markup.flang --proof` returns exit code 0
+but reports only the claim defined in that file. A missing rule diagnostic
+can therefore indicate an incomplete report. Check `fspec/spec/02-promo.flang` separately
+and inspect the import list. In `fspec/spec/26-order-invoice.flang` the cause is different.
+Two local claims pass only on tests and `check --proof` exits with code 3.
 
-The snapshot does not judge whether a new goal is weaker than the old one. "At
-most 1000" and "at most 30" are simply different to it.
+## Add a rule
 
-## A claim in another language
-
-A claim can be repeated in another language, with a language tag in its name —
-as in the first spec above. Every translation is a separate claim: the kernel
-proves it on its own, and it stands in the report and in the snapshot.
-
-The name of the claim is translated. Names of functions and parameters are
-not.
-
-There are nine tags: `ar`, `de`, `en`, `es`, `fr`, `hi`, `ja`, `pt`, `zh`. The
-list is closed so that a typo such as `zn:` does not become a separate claim
-that is compared with nothing. Hence a limit: `": "` in a claim name means a
-language tag.
-
-The check compares the goals of translations, not their words. A wrongly named
-translation with the right goal passes.
-
-## Checking the check
-
-`forgery.flang` is a set of deliberately broken catalogues. On each one the
-check must find a trouble, and on a correct change it must find nothing.
+1. Create a numbered file in `fspec/spec/`. Declare the module with
+   `модуль «Спека N: …»` and import any dependencies with `использует`.
+2. Give the condition a name with `обеспечивает «имя» …`. Add examples
+   for boundary values and run `flang check <file> --proof`.
+3. Try an incorrect implementation. If it still satisfies the condition,
+   consider strengthening the condition and repeat the check.
+4. Run `flang io fspec/snapshot.flang`. This overwrites `fspec/snapshot.txt`.
+   Review the changes with `git diff -- fspec/snapshot.txt`.
+5. Run the catalogue check and its test suite.
 
 ```sh
+flang run-script specs:check
 flang run-script specs:forgery
 ```
 
-Among the cases: a rule weakened under its old name; a spec without its
-predecessor; a translation that promises something other than the main claim;
-a typo in a language tag; a translated function name.
+`specs:check` runs `guard.flang` with `--на-веру` (`--trust`).
+`specs:forgery` checks whether the program catches known errors in test
+catalogues. Compare both results with the unmodified catalogue and account
+for the limitation on imported claims.
 
-## What the check answers at present
+## Contradiction examples
 
-The checking program is itself not proved in full, so `flang io` does not run
-it without consent:
-
-```
-$ flang io fspec/guard.flang
-не доказано: утверждений 133: доказано 80, сетка 53, на веру 0 — запуск только по явному согласию: --trust
-```
-
-(133 claims: 80 proved, 53 on the grid.) The `specs:check` command runs it
-with consent and at present finds 78 troubles:
-
-```
-$ flang run-script specs:check
-бед в системе спек: 78
-03-urgency-markup.flang: утверждение «скидка с промо не больше 30» функции «Скидка с промо» доказано у 02-promo.flang, а здесь его нет или оно ослаблено
-…
-```
-
-| troubles | which | cause |
-|---:|---|---|
-| 69 | "proved in the predecessor, absent or weakened here" | the `check --proof` report holds only the claims of the file itself, not of the modules it uses; a predecessor's claim cannot be found in it |
-| 4 | "the GOAL is rewritten" | the specs `04-discount-tiers`, `14-tax-rates`, `31-loyalty-tiers`, `37-booking-slots`: a goal containing the word `иначе` is read from the source incompletely and does not match the snapshot |
-| 4 | "not recorded in the snapshot" | the same four claims |
-| 1 | "the spec does not pass the language check" | two claims of `26-order-invoice` are on the grid, and `check --proof` answers exit code 3 |
-
-The first row means that the check goes red on every spec with a `использует`
-line, not only on a real cancellation of a rule. The heir itself is proved:
-
-```
-$ flang check fspec/spec/03-urgency-markup.flang --proof
-fspec/spec/03-urgency-markup.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
-```
-
-The set of broken catalogues does not pass at present either:
-
-```
-$ flang run-script specs:forgery
-подлог спек ОТКАЗЫВАЕТ, расхождений 7 (подложенных случаев 21)
-```
-
-("the spec forgery refuses: 7 mismatches, 21 planted cases"; exit code 1.) Of
-the seven mismatches one is the catalogue itself: the set expects the check to
-stay silent on the real specs, and it finds 78 troubles. In the other six the
-check does find a trouble but names it in words other than those the case
-expects: two cases with a claim "stated, not proved", the case with a lost
-predecessor claim (two troubles, not one), and three expectations in the case
-of a false claim on a function with no inputs.
-
-## What a lone `flang check` sees
-
-The programs in `experiments/` show which contradictions the compiler finds by
-itself. The code is the answer of `flang check <file> --proof`:
+The table gives the exit code of `flang check <file> --proof` for each
+[experiment](fspec/experiments). Check paired files separately in the
+order shown.
 
 | program | what is written in it | code |
 |---|---|---:|
@@ -251,65 +133,40 @@ itself. The code is the answer of `flang check <file> --proof`:
 | `contradiction-return-defect.flang` | two return rules in one function | 1 |
 | `contradiction-tax-theorem.flang` | "the rate is at most 20" and "at least 27", a theorem under each | 1 |
 | `contradiction-weight-requirements.flang` | `требует` "heavier than ten" and "lighter than five", and a caller | 1 |
-| `theorem-on-false.flang` | a theorem that proves a falsehood | 1 |
+| `theorem-on-false.flang` | an attempt to prove a false statement | 1 |
 | `false-claim-strict-discount.flang` | "a discount strictly lowers the price" — false on a zero order | 1 |
 | `false-claim-not-a-number.flang` | the same, the price declared `число`: false on NaN | 1 |
 | `false-claim-negative-zero.flang` | "reversing a zero payment is zero" — false on minus zero | 3 |
-| `spec-legacy.flang` + `spec-new-feature.flang` | the heir promises the opposite of its predecessor | 0 and 1 |
-| `conflict-cap-legacy.flang` + `conflict-cap-heir.flang` | the new spec demands "at least 50" and calls the earlier one | 0 and 1 |
-| `conflict-rights-legacy.flang` + `conflict-rights-heir.flang` | the new one promises the guest has no read access left | 0 and 1 |
-| `silent-drop-legacy.flang` + `silent-drop-heir.flang` | the heir brings in its predecessor with a selection (`только`) and loses one of its rules | 0 and 0 |
-| `superseded-cap-30.flang` + `replacement-cap-45.flang` | a second edition of a rule, with no inheritance | 0 and 0 |
+| `spec-legacy.flang` + `spec-new-feature.flang` | the new rule contradicts the imported rule | 0 and 1 |
+| `conflict-cap-legacy.flang` + `conflict-cap-heir.flang` | the new rule requires at least 50 and imports the earlier rule | 0 and 1 |
+| `conflict-rights-legacy.flang` + `conflict-rights-heir.flang` | the new rule denies guests read access | 0 and 1 |
+| `silent-drop-legacy.flang` + `silent-drop-heir.flang` | a selective import (`только`) drops one rule | 0 and 0 |
+| `superseded-cap-30.flang` + `replacement-cap-45.flang` | one rule replaces another without importing it | 0 and 0 |
 
-**Code 1** — a falsehood was found. A contradiction without an author's example
-the compiler finds by itself: it computes the claim on a trial input.
+Exit code 1 indicates an error in these examples. In
+`contradiction-without-example.flang`, the compiler detects a violation
+at amount 0 even without a user example. Exit code 3 leaves the question
+open. For the negative zero example, try adding that input to the tests.
 
-```
-$ flang check fspec/experiments/contradiction-without-example.flang --proof
-FLANG_EXAMPLE: FLANG_PROPERTY: постусловие «скидка не меньше 50» функции «Скидка заказа» нарушено на входе сумма = 0 — посчитано вычислителем на этом входе
-```
+In the last two rows both checks return 0. Checking a single file cannot
+tell you which rule disappeared when a module was replaced. Comparing
+against the snapshot can.
 
-**Code 3** — the claim is neither proved nor refuted. That is the answer on
-`false-claim-negative-zero.flang`: the claim is false on minus zero, but the
-compiler does not find that and leaves it on a grid of one example. Proved does
-not mean right, and not refuted means even less: zero, the empty value, the
-edge of a range and minus zero are worth writing down as examples.
+## Catalogue files
 
-**Code 0 for the last two pairs** is what the catalogue is for. Bringing a
-module in with a selection and writing a new edition of a rule are both lawful
-programs. A cancelled rule can be told from a replaced one only by knowing what
-stood before, that is, by the snapshot.
-
-## How to add a spec
-
-1. Put a file into `fspec/spec/` with a number at the start of its name. The
-   file name is in English words.
-2. The first line is `модуль «Спека N: …»`. If the spec rests on an earlier
-   one, the second line is `использует «Спека M: …» из "./….flang"`.
-3. Write a function with `обеспечивает «name» …`. The name will appear in the
-   trouble report.
-4. Check it: `flang check fspec/spec/<file> --proof`. The claim has to be
-   proved; "grid" and "stated, not proved" are not accepted.
-5. Replace the body with a stub. If the claim survived, rewrite it.
-6. Record the claim in the snapshot: `flang io fspec/snapshot.flang`.
-7. Run `flang run-script specs:check`.
-
-## What the catalogue does not have
-
-| what is missing | why it is needed |
+| Path under `fspec/` | Purpose |
 |---|---|
-| a search for a contradicting example between specs | "not proved" does not mean "false"; the two can be told apart only by showing a value |
-| a spec before its implementation | `обеспечивает` is written at a function with a body, and the claim is derived from the body |
-| a judgement on whether a new goal is weaker than the old one | the snapshot sees only that the goal is different |
-| a run of the check's own examples | the 145 examples <!-- СНЯТО 2026-10-04 примеров-в fspec/guard.flang = 145 --> of `guard.flang` are run by no command: the run hits the step limit |
+| [`spec/*.flang`](fspec/spec) | Rules and examples |
+| [`policy.flang`](fspec/policy.flang) | Acceptance criteria |
+| [`guard.flang`](fspec/guard.flang) | Comparison of source files, compiler reports and saved conditions |
+| [`snapshot.txt`](fspec/snapshot.txt) | Saved conditions |
+| [`snapshot.flang`](fspec/snapshot.flang) | Snapshot generator |
+| [`forgery.flang`](fspec/forgery.flang) | Test catalogues with known errors |
+| [`clarifications.flang`](fspec/clarifications.flang) | Questions for the author when a proof fails |
+| [`experience/`](fspec/experience) | A requirement and two possible clarifications |
+| [`experiments/`](fspec/experiments) | Contradictions and boundary cases |
+| [`settings.txt`](fspec/settings.txt) | Paths to the compiler and rule directory |
 
-An external solver (Z3 and the like) is not connected: its answer
-"unsatisfiable" cannot be checked by the kernel.
-
-## Next
-
-- [Specs: a business rule that is proved](fspec.html) — one spec on a running example.
-- [What is proved and what is not](what-is-proved.html) — where the boundary runs.
-- [Which postconditions the prover proves](what-the-kernel-accepts.html) — which spelling the kernel will prove.
-- [The kernel refused: whose mistake is it](proof-refused.html) — the kernel's refusal codes.
-- [The flang service for an AI assistant](ai-assistant.html) — the same check through MCP.
+See also [proof coverage](what-is-proved.html),
+[postcondition forms](what-the-kernel-accepts.html)
+and [diagnosing a failed proof](proof-refused.html).

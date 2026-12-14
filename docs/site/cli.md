@@ -1,8 +1,9 @@
 # Command reference
 
-Which commands `flang` has, which flags they take, what they print and which
-exit code they return. The text the program itself prints for `--help` is at
-the [end of the page](#the-full-help-text).
+Use `flang check` to validate a file, `flang test` to run examples and
+`flang run` to call a function. Select a command below for its arguments,
+options, output and exit codes. The [full help text](#the-full-help-text)
+is also available with `flang --help`.
 
 ## Cheat sheet
 

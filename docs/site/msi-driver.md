@@ -1,8 +1,8 @@
 # The MSI driver in flang
 
-What driver logic looks like when it is written as pure functions, and what can
-be proved about it. The example is the MSI controller of the JH7110 PCIe bridge
-(the VisionFive 2 board, the PLDA XpressRICH bridge).
+This example models the MSI controller on the JH7110 PCIe bridge
+of the VisionFive 2 board. Pure functions compute register writes
+from the current state and an incoming event.
 
 The source `docs/examples/driver/msi/msi.flang` is rewritten from a NetBSD
 driver: the files `jh7110_pcie_msi.c` and `jh7110_pcievar.h` in

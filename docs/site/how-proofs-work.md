@@ -1,9 +1,8 @@
 # How to read the proof report
 
-This page answers the question: what does each line of the output of
-`flang check <file> --proof` mean. The output below comes from
-`flang {{выпуск.версия}}`; `…` marks an omission. The compiler writes its
-messages in Russian, so every line is translated here.
+Run `flang check <file> --proof` to see which claims the compiler proved,
+tested or left open. The examples use the default Russian output.
+An ellipsis (`…`) marks omitted text.
 
 ## The short report
 
@@ -181,12 +180,13 @@ proof".
 | `постоянным шагом` | an argument of type `число` (number) decreases by a constant | yes |
 | `объявленной мерой` | the expression in the `убывает` (decreases) line decreases | yes |
 
-`число` is binary64. Above 2⁵³ subtracting one does not change it, so in the
-last two cases the compiler leaves a check in the code.
+`число` is binary64. For some values above 2⁵³, subtracting one rounds
+back to the original value. In the last two examples, generated code checks
+for progress at run time.
 
-For a function with `убывает` termination is accepted without proof. What
-follows from that for the rest of the report:
-[What you are trusting](trust.html#a-known-error-a-function-with-убывает).
+A declared measure can also be proved statically. In this example the
+compiler could not establish that it decreases. See
+[Declared measures and termination](trust.html#declared-measures-and-termination).
 
 A function whose recursive call does not decrease an argument is the error
 `FLANG_NOT_TOTAL`, and no report is printed. If the function really may run

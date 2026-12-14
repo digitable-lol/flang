@@ -1,7 +1,7 @@
 # Compatibility: what will not change after 1.0
 
-What in flang stays the same from release to release, and what may change?
-This page answers point by point and describes how deprecation is announced.
+The compatibility policy covers syntax, diagnostics, proof records
+and command-line options.
 
 **Draft.** The promise takes effect with release 1.0.0. Until then the section
 [Before 1.0](#before-10) applies.
@@ -68,17 +68,11 @@ The suffix `-rc.N` marks a release candidate: `1.0.0-rc.1` comes before `1.0.0`.
 
 ## Before 1.0
 
-Today the `FLANG_*` codes and the shapes of `--json` output are treated as
-compatible. The syntax still changes; every change is named in the release note.
+Use `FLANG_*` codes and structured `--json` fields in scripts. Message text
+can change or be translated. Before upgrading, read the release notes
+for incompatible changes, then check your programs with the new compiler.
 
-Four steps remain before 1.0.
-
-| Release | What happens in it |
-| --- | --- |
-| 0.8.0 | The deprecation order starts to apply. Everything that will be gone by 1.0 starts to warn. |
-| 0.9.0 | The warnings of 0.8 become errors. Syntax, codes, the record format and the command line take the form they will have in 1.0. |
-| 1.0.0-rc.N | Candidates. Only fixes go into them. |
-| 1.0.0 | The promise of this page takes effect. |
+The [roadmap](roadmap.html) describes the criteria for a release candidate.
 
 ## Next
 

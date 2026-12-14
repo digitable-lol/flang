@@ -1,10 +1,11 @@
 # Diagnostics reference
 
-What a `FLANG_…` code in the compiler's output means and how to fix the program.
-Codes are grouped by the stage of checking that reports them; the full
-alphabetical list is at the [end of the page](#every-code-of-the-compiler).
+Look up a `FLANG_…` code in the [alphabetical index](#every-code-of-the-compiler)
+or find the stage that reported it. The examples below show how to locate
+the offending expression and correct it.
 
-Every error line starts with a code:
+In this example the body returns a string where the function declares
+a numeric result.
 
 ```text insert output: check docs/examples/diagnostics/type.flang
 $ flang check docs/examples/diagnostics/type.flang
@@ -16,16 +17,13 @@ $ echo $?
 1
 ```
 
-After the code come the file, the line, the column and a description. The last
-line is the result for the file; `1` is the exit code.
+Read the line starting with `FLANG_TYPE`. It gives the file, line 6 and
+column 3, then the expected and actual types. The command exits with
+code 1. The `FLANG_DEPRECATED` warnings do not affect the exit code.
 
-Messages are in Russian by default. With `language = en` in `.flangrc` or
-`FLANG_LANG=en` the code stays the same and the text is in English for the
-messages that have a translation.
-
-Words on this page: a **postcondition** is an `обеспечивает` line; a
-**precondition** is a `требует` line; the **kernel** is the part of the compiler
-that proves postconditions for all inputs; a **test** is a `пример` block.
+Diagnostics default to Russian. Set `FLANG_LANG=en` for English messages
+where translations are available. The diagnostic codes are the same in
+both languages.
 
 ## Exit codes of `flang check`
 

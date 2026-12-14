@@ -1,16 +1,12 @@
 # For language developers
 
-This page is for changing flang itself. If you came to write in it, go here:
-[Install](install.html) → [Your first program](getting-started.html)
-→ [Tutorial](tutorial.html).
+Use the [repository layout](project-layout.html) to locate a component.
+Read the relevant design decisions and open tasks before changing the
+compiler. Most identifiers and project documents are in Russian.
+Contributions in English are welcome. Write commit messages in English.
 
-Everything internal is collected here: decisions, tasks, working plans and how
-the compiler is built. Pages for users of the language link to internal
-documents only through this page.
-
-The tree is written in Russian: identifiers and most of the prose. Commit
-messages are English. An English form of the language exists and lexes to the same
-identifiers. A patch written in English is accepted.
+To learn flang, start with [installation](install.html),
+[your first program](getting-started.html) or the [tutorial](tutorial.html).
 
 ## What is where
 

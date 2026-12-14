@@ -1,8 +1,8 @@
 # Theorems step by step
 
-This page answers the question: how to write a proof yourself when the compiler
-did not find one without a hint. There are five recipes, one per kind of
-theorem. The files are in `docs/examples/proofs`; all pass `flang check`.
+When the compiler cannot prove a postcondition automatically,
+add a theorem with the same name. The examples in `docs/examples/proofs`
+show when to use induction, apply a known result or combine several steps.
 
 A theorem in flang is a record of steps that the kernel checks one by one.
 There are no tactics and no search, unlike Lean or Coq.

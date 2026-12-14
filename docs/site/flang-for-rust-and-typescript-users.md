@@ -1,9 +1,8 @@
 # flang for Rust and TypeScript users
 
-How is flang like the languages you know, what does it lack and what does it
-add? Below are a table of equivalents, one example in three languages and two
-lists of differences. Every construct is covered step by step in the
-[language tour](tour-functions.html).
+Compare the same function in Rust, TypeScript and flang. The table maps
+familiar constructs to their flang equivalents. For guided exercises,
+see the [language tour](tour-functions.html).
 
 ## Table of equivalents
 

@@ -1,9 +1,8 @@
 # What the kernel can do
 
-This reference answers the question: which ways of writing a postcondition the
-kernel proves by itself, and how to rewrite one it did not prove. Under each
-example are the answer lines from the output of `flang check file --proof`,
-`flang {{выпуск.версия}}`. The files are in `docs/examples/proofs/kernel`.
+The form of a postcondition affects which inference rules apply.
+Compare the original and revised versions in `docs/examples/proofs/kernel`.
+Use `flang check <file> --proof` to reproduce the reports.
 
 The answers read: «доказано» — proved, «доказано индукцией» — proved by
 induction, «проверено только на тестах» — tested only, «не доказано» — not

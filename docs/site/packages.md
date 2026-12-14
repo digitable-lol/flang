@@ -1,7 +1,8 @@
 # Modules and packages
 
-How to use someone else's library and how to release your own. flang has no
-package manager; there are two ways:
+To use an external library, import a local `.flang-package` file or specify
+a module URL. A package includes the module's dependencies. For a URL import,
+the lock file records the source used in the build.
 
 | Way | What it is | How it is imported |
 | --- | --- | --- |

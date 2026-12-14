@@ -1,25 +1,14 @@
 # Write-ahead log
 
-This page shows the example in `docs/examples/wal/`: how to run it, what it
-prints and what is proved about it. The directory holds two programs. The first
-parses, builds and recovers a write-ahead log after truncation. The second is a
-plan that appends one record to the log.
+The directory `docs/examples/wal/` contains two programs. One builds and
+parses a write-ahead log and recovers it after truncation. The other
+appends a single record to the log.
 
-The programs themselves do not write to disk. The plan returns effects —
-commands for the host, «Прочитать файл» (read file) and «Записать файл» (write
-file) — and `flang io` carries them out.
-
-## What is in the directory
-
-There are 2 `.flang` files: <!-- СНЯТО 2026-09-08 файлов docs/examples/wal/*.flang = 2 -->
-
-| file | what it is | lines |
-|---|---|---:|
-| `docs/examples/wal/write-ahead-log.flang` | module «Write ahead log»: the record format, character-by-character parsing, building a record as a string, recovery up to the last whole record, the next number | 590 <!-- СНЯТО 2026-10-01 строк docs/examples/wal/write-ahead-log.flang = 590 --> |
-| `docs/examples/wal/append-plan.flang` | module «Append plan»: the plan «Дописать в журнал» — read the file, append a record, confirm with its number. Uses the first module | 95 <!-- СНЯТО 2026-09-08 строк docs/examples/wal/append-plan.flang = 95 --> |
-
-The two files together have 110 examples <!-- СНЯТО 2026-09-08 примеров-в docs/examples/wal/*.flang = 110 -->;
-they are written inside the functions.
+The module `write-ahead-log.flang` parses records and computes the next
+record number. The «Дописать в журнал» plan in `append-plan.flang` calls
+these functions and requests two operations, «Прочитать файл» (read file)
+and «Записать файл» (write file). Run `flang io` to execute these operations
+on the host.
 
 ## Record format
 
@@ -69,20 +58,22 @@ directory of the program, and the file must exist. To avoid writing into the
 clone of the repository, copy the programs to a separate directory:
 
 ```
-mkdir -p /tmp/wal && cp docs/examples/wal/*.flang /tmp/wal/ && : > /tmp/wal/журнал.wal
-flang io /tmp/wal/append-plan.flang
+wal_dir=$(mktemp -d) &&
+  cp docs/examples/wal/*.flang "$wal_dir/" &&
+  touch "$wal_dir/журнал.wal" &&
+  flang io "$wal_dir/append-plan.flang"
 ```
 
 ```
 не доказано: утверждений 17: доказано 10, сетка 7, на веру 0 — запуск только по явному согласию: --trust
 ```
 
-The exit code is 3. The line says: of 17 postconditions 10 are proved and 7 are
-checked on tests only («сетка»). `flang io` does not run such a plan until you
-consent with the `--trust` flag:
+The `io` command exits with code 3 because seven postconditions have only
+been tested. To run this example without checking proofs, use the following
+command in the same shell.
 
 ```
-flang io /tmp/wal/append-plan.flang --trust
+flang io "$wal_dir/append-plan.flang" --trust
 ```
 
 ```
@@ -90,11 +81,9 @@ flang io /tmp/wal/append-plan.flang --trust
 {"plan":"Дописать в журнал","result":1,"orders":2,"log":[{"поручение":{"variant":"Прочитать файл","fields":{"путь":"журнал.wal"}},"отклик":{"variant":"Прочитано","fields":{"содержимое":""}}},{"поручение":{"variant":"Записать файл","fields":{"путь":"журнал.wal","содержимое":"#1:13:выдача товара;"}},"отклик":{"variant":"Записано","fields":{"сколько":20}}}]}
 ```
 
-The first line is a warning: the plan was run without checking the proofs. The
-second is the result as JSON. `result` is the number of the appended record,
-`orders` the number of effects. In `log` each effect is called «поручение» and
-the host's reply «отклик»: the file was read empty, then written, 20 code
-points.
+In the JSON response, `result` is the new record number and `orders` is the
+number of operations. The `log` field shows both steps. First the host read
+an empty file, then it wrote 20 code points.
 
 Every run appends one record with the body «выдача товара» and the next number.
 After two runs the file holds:
@@ -122,56 +111,28 @@ Without the log file the plan stops at its first effect; the exit code is 1:
 flang check docs/examples/wal/write-ahead-log.flang --proof
 ```
 
-The first and the last line of the report:
+The compiler proves 10 of 17 postconditions. The independent checker replays
+4 of those 10 proofs. Seven postconditions have only been tested, so
+`check --proof` exits with code 3.
 
-```
-docs/examples/wal/write-ahead-log.flang: доказано не всё — доказано 10, проверено только на тестах 7, не доказано 0, ложно 0 (постусловий и утверждений 17); независимая проверка повторила 4 из 10 — код возврата 3
-…
-итог: постусловий и утверждений 17 — доказано 10, проверено только на тестах 7, не доказано 0
-```
+Four of the seven conditions describe recovery. After truncation, the reader
+should retain all complete records before the first error.
 
-Of 17 postconditions 10 are proved, 7 are checked on tests only, none is
-unproved or false; the independent check replayed 4 of the 10 proofs. The exit
-code is 3 because of the seven checked on tests only. Between these two lines
-the report names each of the seven and the number of examples it was checked
-on. `flang check` without `--proof` shows the same three numbers on the same
-file, says "no remarks" and returns 0. `append-plan.flang` has no
-postconditions of its own; termination of its six functions is proved.
+| Function | What the examples check |
+|---|---|
+| «Прочитать журнал» | The consumed prefix is no longer than the input |
+| «Прочитать журнал» | Serializing the records reproduces the consumed prefix exactly |
+| «Прочитать журнал» | The prefix and the remainder together reproduce the input |
+| «Остаток пуст для читателя» | The remainder does not start with a complete record |
 
-The main statement about reading: a log truncated at any character is read up
-to the last whole record and no further. It is written as four postconditions:
+Three more conditions concern the value of a digit, the minimum record length
+and whether splitting a string preserves all characters. These also lack
+proofs for arbitrary inputs. See [postcondition forms](what-the-kernel-accepts.html).
 
-| postcondition | function | `--proof` result |
-|---|---|---|
-| «съедено не больше, чем подано» | «Прочитать журнал» | tests only |
-| «съеденное — это ровно печать прочитанного, знак в знак» | «Прочитать журнал» | tests only |
-| «съеденное и остаток дают вход, ни знаком больше и ни знаком меньше» | «Прочитать журнал» | tests only |
-| «в остатке целой записи с начала нет» | «Остаток пуст для читателя» | tests only |
-
-"Tests only" means: the postcondition is checked on the function's examples,
-and there is no proof of it for all inputs. These four relate the result of a
-fold over the whole input string to the string itself; the proof kernel has no
-rule of that shape. What the kernel proves and what it does not is described on
-[which postconditions are proved](what-the-kernel-accepts.html).
-
-Three more postconditions are checked on tests only: «цифра не больше девяти»
-(«Цифра числом»), «печать не короче шести знаков» («Напечатать запись») and
-«разрез не теряет и не добавляет ни знака» («Разрез сходится»).
-
-For all inputs the kernel proved:
-
-* termination of every function in both modules, with no checks at run time;
-* by induction over the string — «начало не длиннее целого» («Начало строки»)
-  and «хвост не длиннее целого» («Хвост строки»); by induction over the list —
-  «наибольший не меньше начала поиска» («Наибольший номер»);
-* directly from the function body — the postconditions of «Идём дальше»,
-  «Сбиться», «Закрыть запись», «Обратный порядок», «Сколько записей»,
-  «Следующий номер».
-
-The module has no postconditions stated without proof.
-
-The independent check (the `checker` program) replayed 4 proofs out of 10. The
-other 6 are accepted from the kernel without re-checking.
+Termination is proved for every function in both modules. Induction on
+a string establishes that its prefix and suffix are no longer than the
+original. Induction on a list establishes that the maximum is at least the
+initial value of the search.
 
 Confirmation of the write in the plan is not proved; it is visible by reading
 the module and its examples. The variant «Конец работы» is built in one place

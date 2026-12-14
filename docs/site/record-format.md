@@ -1,122 +1,83 @@
 # The proof record and the independent check
 
-You do not have to take the compiler's word «доказано» (proved) on trust. The
-compiler writes the proof to a file, the record, and a separate C program that
-shares no code with the compiler reads the source and the record and re-checks
-the steps.
+Use `flang check --proof --record` to save a proof record.
+A separate C program reads that file alongside the source and checks the
+recorded steps independently.
 
 ## Getting a record
 
-The program is from
-[How a proof works](how-proofs-work.html#обеспечивает-the-postcondition-and-the-three-answers):
-three postconditions, one of them proved.
+Save the [example with three postconditions](how-proofs-work.html)
+as `tri.flang` and run the command in the same directory.
 
-```
-$ flang check tri.flang --proof --record tri.proof
+```bash
+flang check tri.flang --proof --record tri.proof
 ```
 
-A record is text you can read:
+The command creates `tri.proof` and exits with code 3. Of the three
+postconditions, one is proved, one is tested only and one is unproved.
+The file contains results for all three.
 
-```
+```text
 запись доказательства 1
 исходник tri.flang
-строк 28
-знаков 729
-отпечаток 50696052 542895809
+…
 ядро 2
 утверждений 3
-отпечаток256 338dc9b3cf90abc44b5e3dbfa2ef7614066bf6843cedb816c45e0924a444034c
-тотальностей 3
-утверждение «в минус не уходим» функции «Цена со скидкой» строка 7
+…
+утверждение «сдача не отрицательна» функции «Сдача» строка 7
   вид postcondition
   вердикт доказано
   теоремы нет
   правило «неотрицательность по построению»
-  по объявлению да
-  обязательство вход «скидка» ⟨скидка не больше 9007199254740991⟩ строка 4 на зовущем
-    вывод цель ⟨результат не меньше 0⟩
-    вывод 1 Н3 ⟨скидка не меньше 0⟩ строка 4
-    вывод 2 Пред1 ⟨скидка помещается⟩ строка 4
-    вывод 3 П3 ⟨скидка не больше 9007199254740991⟩ из 2
-    вывод 4 Н12 ⟨( цена минус скидка ) не меньше 0⟩ из 1 3
-    вывод 5 Разв2 ⟨результат не меньше 0⟩ из 4 строка 12
-    вывод конец
-конец утверждения
-
-утверждение «результат чётный» функции «Удвоить» строка 17
-  вид postcondition
-  вердикт нет вердикта
-  теоремы нет
+  …
+    вывод 1 Н3 ⟨цена не меньше 0⟩ строка 4
+    …
 конец утверждения
 …
 конец записи
 ```
 
-The header ties the record to the source with fingerprints (`отпечаток`). Then
-comes one block per statement: the verdict (`вердикт`), the rule (`правило`)
-and the derivation step by step (`вывод`); an unproved one has `нет вердикта`
-(no verdict). After them come the termination blocks of the functions and the
-line `конец записи` (end of record). What stands on every line is described in
-[the record format](https://github.com/digitable-lol/flang/blob/dev/docs/flang/proof/record-format.md).
+The header identifies the format version, source file and checksums.
+Each claim has a separate block. The proved claim includes an inference
+rule and its steps. Ellipses indicate omitted text.
+
+The [format specification](https://github.com/digitable-lol/flang/blob/dev/docs/flang/proof/record-format.md)
+defines the grammar.
 
 ## Checking a record
 
-The checking program is one C file, `flang/proof/checker/checker.c`. It is
-built by a C compiler, without flang:
+From the repository root, build the C checker and give it the source
+and the proof record.
 
-```
-$ make -C flang/proof/checker
-$ flang/proof/checker/сверщик tri.flang tri.proof; echo "exit $?"
-ПРОВЕРЕНО — запись сошлась с исходником, и всё доказанное проиграно заново:
-утверждений 3, … сведений проиграно заново 3 … Числятся доказанными 1. НА СЛОВО
-ЯДРА: посылок и утверждений 0, шагов 0. … Привязка к программе: SHA-256 сошёлся. …
-exit 0
+```bash
+make -C flang/proof/checker
+flang/proof/checker/сверщик tri.flang tri.proof
 ```
 
-`ПРОВЕРЕНО` is "checked: the record matches the source, and everything proved
-was replayed". «НА СЛОВО ЯДРА: … 0» means no step was accepted on the kernel's
-word.
+The checker returns 0 because it replayed one proof out of one. This is
+consistent with the compiler returning 3. The compiler asks whether every
+postcondition has a proof. The checker verifies the proofs that exist.
 
-Change one step in the record, `⟨скидка не меньше 0⟩` to
-`⟨скидка не меньше 5⟩`:
+| Checker exit code | Meaning |
+| --- | --- |
+| 0 | The record matches the source and all available proofs replayed. |
+| 1 | The record or a proof step is invalid, or the source has changed. |
+| 3 | Some proofs could not be replayed, or there were none to replay. |
 
-```
-$ flang/proof/checker/сверщик tri.flang forged.proof; echo "exit $?"
-НЕ СОШЛОСЬ: утверждение «в минус не уходим», вывод: шаг 1: Н3 заключает
-неотрицательность, а вида «Т не меньше 0» у «скидка не меньше 5» нет
-exit 1
-```
+To test rejection, change the first premise in a copy of the record.
+Rule `Н3` establishes a lower bound of zero. It cannot establish a bound of five.
 
-Change the source and keep the old record:
-
-```
-НЕ СОШЛОСЬ: первый отпечаток не сошёлся — запись не от этой программы; …
+```bash
+sed 's/цена не меньше 0/цена не меньше 5/' tri.proof > forged.proof
+flang/proof/checker/сверщик tri.flang forged.proof
 ```
 
-| Exit | Answer | What it means |
-| --- | --- | --- |
-| 0 | `ПРОВЕРЕНО` | the record belongs to this program, everything proved was re-checked |
-| 1 | `НЕ СОШЛОСЬ` (mismatch) | the record is not from this program, or a step is wrong |
-| 3 | `НЕ ПРОВЕРЕНО` (not checked) | not everything was re-checked: part of what is proved stands on the kernel's word, or the record proves nothing |
+The checker exits with code 1. The original `tri.proof` stays intact.
 
-Once the program is built, `flang check --proof` calls it by itself and adds a
-line to the report:
-
-```
-tri.flang: независимо, сверщиком, проиграно 1 из 1 доказанных; на слове ядра 0
-— код сверщика 0
-```
-
-("independently, by the checker, replayed 1 of 1 proved; on the kernel's word
-0"). When it is not built, the line is `НЕЗАВИСИМО НЕ ПРОВЕРЕНО — сверщика нет`.
-The environment variable `FLANG_CHECKER` points to the program elsewhere.
-
-A second program, written separately in Lean 4
-(`flang/proof/checker/second/`), reads the record too.
-`bootstrap/flang run-script checker:second` runs both over the same records
-and prints every disagreement in exit codes. How many of the compiler's own
-proofs are re-checked this way:
-[What is proved and what is not](what-is-proved.html).
+When `checker` is available, `flang check --proof` includes the independent
+result in its report. Set `FLANG_CHECKER` to specify the executable path.
+Run `flang run-script checker:second` in a repository clone to compare
+the C and Lean 4 checkers.
 
 ## The version number and what it promises
 
@@ -140,8 +101,8 @@ lines, a different meaning of a value, or a different way to compute the
 fingerprints. A new kind of line or block does not change the number but changes
 the fingerprints written below.
 
-The promise is checked: `bootstrap/flang run-script record-format:check` takes
-two fingerprints of the format and compares them with the ones written below.
+Run `flang run-script record-format:check` in a repository clone
+to compare both format fingerprints with the values below.
 
 - **The printer fingerprint** is the SHA-256 of the set of line kinds in fresh
   records of five reference programs of the tree. A new kind of line or block

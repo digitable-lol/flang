@@ -1,16 +1,15 @@
 # Categories and functors
 
-This page answers the question: which declarations of structures does flang
-have, and what does the compiler do with the laws of each. There are seven:
-`моноид` (monoid), `монада` (monad), `морфизм` (morphism), `категория`
-(category), `функтор` (functor), `преобразование` (natural transformation),
-`изоморфизм` (isomorphism).
+Use `flang check --proof` to inspect the laws of a category, functor or
+natural transformation. A single report can contain proofs, checks on
+examples and laws the compiler could not check. The examples below show
+how to distinguish them.
 
 ## What the compiler does with each declaration
 
 | Declaration | What the compiler does |
 |---|---|
-| `монада` | the kernel proves three laws for all values; a counterexample is searched on the values from the examples |
+| `монада` | the kernel attempts to prove three laws. The compiler searches for a counterexample among the examples |
 | statements about `отобразить` (map) over a list | identity and fusion of two maps are proved by the kernel |
 | `функтор`, `преобразование` | the laws are handed to the kernel as statements; the report names each unproved one |
 | `моноид` | the laws are handed to the kernel as statements; over `число` and `строка` they are not proved and are checked on tests only |
@@ -18,13 +17,13 @@ have, and what does the compiler do with the laws of each. There are seven:
 | `категория` without equality | the laws are not checked; `flang check` says so and exits with code 2 |
 | `закон` (law) on a morphism | its examples are run by `flang test` |
 
-A law gets one of three answers:
+If no violation was found, check the status of each law.
 
 | Answer | What it means |
 |---|---|
 | proved | the kernel derived the law for all values of the type |
 | checked on tests only | the law was computed on the values from the examples, with no violations |
-| not checked | there are no values to check on; exit code 2 |
+| not checked | required information such as morphism equality is missing. Exit code 2 |
 
 In the compiler output the three answers look like this:
 

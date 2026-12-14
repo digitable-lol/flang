@@ -1,8 +1,7 @@
 # When it is not proved
 
-This page answers the question: what to do when the compiler did not write
-«доказано» (proved). Find your case in the table and go to the recipe. Each
-recipe has two files: before the change and after.
+Start with the exact message in the proof report. The table links each
+diagnostic to an example and its correction.
 
 | What you see | Recipe |
 | --- | --- |

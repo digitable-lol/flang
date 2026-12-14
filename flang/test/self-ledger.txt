@@ -1,12 +1,12 @@
 flang/self/bootstrap/check-with-source-compiler.flang	вне присмотра 0
-flang/self/bootstrap/compiler.flang	вне присмотра 3
+flang/self/bootstrap/compiler.flang	вне присмотра 148
 flang/self/bootstrap/corpus.flang	92 92 0 76
 flang/self/bootstrap/emit-from-source.flang	вне присмотра 3
 flang/self/bounded.flang	271 271 0 114
-flang/self/builtins.flang	416 412 4 112
+flang/self/builtins.flang	416 416 0 112
 flang/self/c-without-libc.flang	вне присмотра 48
 flang/self/call-words.flang	вне присмотра 49
-flang/self/carriers.flang	вне присмотра 6
+flang/self/carriers.flang	вне присмотра 8
 flang/self/category-paths.flang	вне присмотра 28
 flang/self/cli.flang	80 80 0 77
 flang/self/commutative.flang	191 191 0 7
@@ -15,7 +15,7 @@ flang/self/declared-properties.flang	184 184 0 19
 flang/self/defunc.flang	134 134 0 134
 flang/self/distributed.flang	357 357 0 72
 flang/self/distributive.flang	193 193 0 9
-flang/self/emit-c.flang	378 378 0 235
+flang/self/emit-c.flang	578 578 0 288
 flang/self/emit-cpp.flang	вне присмотра 10
 flang/self/emit-csharp.flang	394 394 0 258
 flang/self/emit-elixir.flang	224 224 0 88
@@ -38,7 +38,7 @@ flang/self/io.flang	172 172 0 32
 flang/self/iso.flang	190 190 0 25
 flang/self/law-oracle.flang	441 441 0 43
 flang/self/lexer.flang	170 170 0 161
-flang/self/link.flang	вне присмотра 3
+flang/self/link.flang	вне присмотра 61
 flang/self/lsp.flang	204 204 0 152
 flang/self/mcp.flang	36 36 0 15
 flang/self/monad-expand.flang	129 129 0 111
@@ -46,13 +46,13 @@ flang/self/monad.flang	вне присмотра 2
 flang/self/monoid.flang	184 184 0 27
 flang/self/monotone.flang	218 218 0 11
 flang/self/obligations-and-kernel-examples.flang	вне присмотра 4
-flang/self/obligations.flang	вне присмотра 4
+flang/self/obligations.flang	вне присмотра 35
 flang/self/oracle.flang	вне присмотра 2
 flang/self/parser.flang	490 490 0 191
 flang/self/partialorder.flang	207 207 0 23
 flang/self/processes.flang	170 170 0 30
-flang/self/proof-initial.flang	вне присмотра 78
-flang/self/proof-kernel.flang	вне присмотра 37
+flang/self/proof-initial.flang	вне присмотра 94
+flang/self/proof-kernel.flang	вне присмотра 182
 flang/self/proof-record.flang	431 431 0 107
 flang/self/proof.flang	413 413 0 242
 flang/self/proofterm.flang	3372 3372 0 99
@@ -63,7 +63,7 @@ flang/self/sets-oracle.flang	вне присмотра 12
 flang/self/sets.flang	вне присмотра 3
 flang/self/sugar.flang	вне присмотра 202
 flang/self/tags.flang	151 151 0 14
-flang/self/totality-refusals.flang	вне присмотра 6
+flang/self/totality-refusals.flang	вне присмотра 17
 flang/self/totality.flang	448 448 0 275
 flang/self/type-refusals.flang	вне присмотра 3
 flang/self/types.flang	352 352 0 191

@@ -747,12 +747,19 @@
   пример «A word is»
     дано piece равно "Идёт дождь"
     ожидается нет
+  пример «A closing bracket alone ends the sentence»
+    дано piece равно "Ответили 50 из 200 ( ф03 )"
+    ожидается нет
+  пример «A percent sign alone ends the sentence»
+    дано piece равно "Доля равна 10 %"
+    ожидается нет
   пусть words равно («Pieces of» от («Replaced in» от («Replaced in» от piece и "(" и " ") и "«" и " "))
   пусть written равно («Last piece» от words)
   пусть word равно («In small letters» от written)
   пусть before равно («Last piece» от («Without the last» от words))
   пусть label равно (((длина words) равен 1) или ((«Last piece» от (разложить before на символы)) равен ":"))
-  пусть letter равно (((длина word) равен 1) и притом ((не («Is digit» от word)) или label))
+  пусть closing равно ([")", "%", "»", "]", "”", "\""] содержит word)
+  пусть letter равно ((((длина word) равен 1) и притом (не closing)) и притом ((не («Is digit» от word)) или label))
   ((letter или («Initials» от written)) или (["гг", "см", "рис", "табл", "им", "проф", "акад",
       "тыс", "млн", "млрд", "руб", "стр", "ст", "вв", "ср", "напр", "т.е", "т.д", "т.п"] содержит word))
 

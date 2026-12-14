@@ -270,6 +270,22 @@
       (соединить ["\\end{", name, "}"] по "")], [(соединить ["\\begin{", name, "*}"] по ""),
       (соединить ["\\end{", name, "*}"] по "")]]))
 
+тотальная функция «Opens display»
+  принимает line: строка, open: строка
+  возвращает признак
+  пример «Two dollar signs after an open formula close it and open the next one»
+    дано line равно "имеем $a$$b$ и рост"
+    дано open равно "$$"
+    ожидается нет
+  пример «Two dollar signs in front open a displayed formula»
+    дано line равно "имеем $$ a = b"
+    дано open равно "$$"
+    ожидается да
+  пусть even равно (свёртка (разделить («Before first» от line и "$$") по "$") начиная с нет как odd и piece → не odd)
+  если open равен "$$"
+    то ((line содержит "$$") и притом even)
+    иначе line содержит open
+
 тотальная функция «Display of line»
   принимает line: строка
   возвращает список строки
@@ -279,12 +295,16 @@
   пример «A line of prose opens none»
     дано line равно "получаем рост"
     ожидается пустой список
+  пример «Two formulas side by side open no displayed formula»
+    дано line равно "имеем $a$$b$ и рост"
+    ожидается пустой список
   (свёртка («Display pairs») начиная с (пустой список) как found и pair →
-      если (пусто found) и притом (line содержит («Item or» от pair и 1 и "")) то pair иначе found)
+      если (пусто found) и притом («Opens display» от line и («Item or» от pair и 1 и "")) то pair иначе found)
 
 тотальная функция «Skipped environments»
   возвращает список (список строки)
   [["table", "таблица"], ["table*", "таблица"], ["tabular", "таблица"], ["longtable", "таблица"],
+    ["tabularx", "таблица"], ["tabular*", "таблица"], ["supertabular", "таблица"],
     ["figure", "рисунок"], ["figure*", "рисунок"], ["thebibliography", "список литературы"],
     ["verbatim", "блок кода"], ["lstlisting", "блок кода"], ["minted", "блок кода"]]
 
@@ -409,14 +429,30 @@
   («With row» от state и (если closes то "" иначе (state.«mode»)) и (state.«formulas») и ""
       и (соединить ["skip:", («Reason of environment» от name)] по "") и («Flat» от line))
 
+тотальная функция «Abstract line»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  пусть body равно («Item or» от («Brace parts» от («After first» от line и "{")) и 1 и "")
+  пусть read равно («Open latex line» от (запись «Typeset» с «mode» равным "" и «formulas» равным (state.«formulas»)
+      и «held» равным (state.«held») и «rows» равным (state.«rows»)) и body)
+  (запись «Typeset» с «mode» равным "preamble" и «formulas» равным (read.«formulas»)
+      и «held» равным (read.«held») и «rows» равным (read.«rows»))
+
+тотальная функция «Preamble line»
+  принимает state: «Typeset», line: строка
+  возвращает «Typeset»
+  если («Flat» от line) начинается с "\\abstract"
+    то («Abstract line» от state и line)
+    иначе («With row» от state и (если line содержит "\\begin{document}" то "" иначе "preamble")
+        и (state.«formulas») и "" и "gone" и "")
+
 тотальная функция «Latex line»
   принимает state: «Typeset», raw: строка
   возвращает «Typeset»
-  пусть line равно («Without comment» от raw)
+  пусть line равно («Replaced in» от («Without comment» от raw) и "\\\\[" и "\\\\ [")
   пусть mode равно (state.«mode»)
   если mode равен "preamble"
-    то («With row» от state и (если line содержит "\\begin{document}" то "" иначе "preamble")
-        и (state.«formulas») и "" и "gone" и "")
+    то («Preamble line» от state и line)
     иначе (если mode начинается с "skip:" то («Skipped latex line» от state и line и («After first» от mode и "skip:"))
         иначе («Latex by mode» от state и line))
 
@@ -427,18 +463,317 @@
     то «Inside display» от state и line и («After first» от (state.«mode») и "math:")
     иначе «Open latex line» от state и line
 
+объект «Braces»
+  «inside»: список строки
+  «rest»: список строки
+  «depth»: число
+
+тотальная функция «Brace step»
+  принимает held: «Braces», sign: строка
+  возвращает «Braces»
+  пусть depth равно (held.«depth»)
+  пусть next равно (если sign равен "{" то (depth плюс 1) иначе (если sign равен "}" то (depth минус 1) иначе depth))
+  если depth меньше 1
+    то (запись «Braces» с «inside» равным (held.«inside») и «rest» равным (добавить sign к (held.«rest»))
+        и «depth» равным 0)
+    иначе (запись «Braces» с «inside» равным (если next меньше 1 то (held.«inside»)
+        иначе (добавить sign к (held.«inside»))) и «rest» равным (held.«rest») и «depth» равным next)
+
+тотальная функция «Brace parts»
+  принимает text: строка
+  возвращает список строки
+  пример «What a brace holds and what stands behind it, with braces inside counted»
+    дано text равно "a{b}c} d}"
+    ожидается ["a{b}c", " d}", "да"]
+  пример «A brace that is not closed»
+    дано text равно "a{b"
+    ожидается ["a{b", "", "нет"]
+  пусть held равно (свёртка (разложить text на символы) начиная с (запись «Braces» с «inside» равным пустой список
+      и «rest» равным пустой список и «depth» равным 1) как held и sign → «Brace step» от held и sign)
+  [(соединить (held.«inside») по ""), (соединить (held.«rest») по ""),
+    (если (held.«depth») меньше 1 то "да" иначе "нет")]
+
+тотальная функция «Ends a sentence»
+  принимает text: строка
+  возвращает признак
+  пусть last равно (свёртка (разложить («Flat» от text) на символы) начиная с "" как found и sign → sign)
+  [".", "!", "?"] содержит last
+
+тотальная функция «Footnote step»
+  принимает held: список строки, piece: строка
+  возвращает список строки
+  пусть parts равно («Brace parts» от piece)
+  пусть body равно («Flat» от («Item or» от parts и 1 и ""))
+  пусть note равно (если «Ends a sentence» от body то body иначе (соединить [body, "."] по ""))
+  если («Item or» от parts и 3 и "") равен "да"
+    то [(соединить [(«Item or» от held и 1 и ""), («Item or» от parts и 2 и "")] по ""),
+        (соединить [(«Item or» от held и 2 и ""), " ", note] по "")]
+    иначе [(соединить [(«Item or» от held и 1 и ""), "\\footnote{", piece] по ""), («Item or» от held и 2 и "")]
+
+тотальная функция «Footnotes after»
+  принимает line: строка
+  возвращает строка
+  пример «A footnote goes behind its line as a sentence»
+    дано line равно "Кит дышит\\footnote{Это видно \\emph{всем}} и плавает."
+    ожидается "Кит дышит и плавает. Это видно \\emph{всем}."
+  пример «A footnote that is not closed on the line stays»
+    дано line равно "Кит дышит\\footnote{Это видно"
+    ожидается "Кит дышит\\footnote{Это видно"
+  разбор (разделить line по "\\footnote{")
+    случай пусто
+      то ""
+    случай голова и хвост
+      то (если пусто хвост то line иначе (соединить (свёртка хвост начиная с [голова, ""] как held и piece →
+          «Footnote step» от held и piece) по ""))
+
+тотальная функция «Text has any»
+  принимает text: строка, marks: список строки
+  возвращает признак
+  не (пусто (отфильтровать marks где mark → text содержит mark))
+
+тотальная функция «Definition words»
+  возвращает список строки
+  ["\\newcommand", "\\renewcommand", "\\providecommand", "\\def"]
+
+тотальная функция «Definition of line»
+  принимает line: строка
+  возвращает список строки
+  пример «A command without arguments and what it stands for»
+    дано line равно "\\newcommand{\\kit}{синий {кит}}"
+    ожидается ["\\kit", "0", "синий {кит}"]
+  пример «A command with one argument»
+    дано line равно "\\newcommand{\\vect}[1]{\\mathbf{#1}} % вектор"
+    ожидается ["\\vect", "1", "\\mathbf{#1}"]
+  пример «An escaped percent stays escaped in what the command stands for»
+    дано line равно "\\newcommand{\\tret}{22\\%}"
+    ожидается ["\\tret", "0", "22\\%"]
+  пример «A command with two arguments»
+    дано line равно "\\newcommand{\\share}[2]{#1 из #2}"
+    ожидается ["\\share", "2", "#1 из #2"]
+  пример «A definition without braces around the name»
+    дано line равно "\\def\\RR{\\mathbb{R}}"
+    ожидается ["\\RR", "0", "\\mathbb{R}"]
+  пример «A command of layout is not a word of the author»
+    дано line равно "\\newcommand{\\keepwithnext}{\\@beginparpenalty 10000}"
+    ожидается пустой список
+  пример «A line of prose defines nothing»
+    дано line равно "Кит дышит."
+    ожидается пустой список
+  пусть flat равно («Flat» от («Before first» от («Replaced all» от line и («Escapes»)) и "%"))
+  пусть word равно (свёртка («Definition words») начиная с "" как found и start →
+      если (пусто found) и притом (flat начинается с start) то start иначе found)
+  пусть rest равно («Flat» от («Replaced in» от («After first» от flat и word) и "*" и ""))
+  пусть braced равно (rest начинается с "{")
+  пусть name равно («Flat» от (если braced то («Before first» от («After first» от rest и "{") и "}")
+      иначе («Before first» от («Before first» от rest и "{") и "[")))
+  пусть tail равно («Flat» от (если braced то («After first» от rest и "}") иначе («After first» от rest и name)))
+  пусть count равно (если tail начинается с "[" то («Before first» от («After first» от tail и "[") и "]") иначе "0")
+  пусть after равно (если tail начинается с "[" то («Flat» от («After first» от tail и "]")) иначе tail)
+  пусть parts равно («Brace parts» от («After first» от after и "{"))
+  пусть ready равно ((((не (пусто word)) и притом (name начинается с "\\")) и притом (after начинается с "{"))
+      и притом ((«Item or» от parts и 3 и "") равен "да"))
+  пусть inner равно («Item or» от parts и 1 и "")
+  пусть plain равно (не («Text has any» от inner и ["@", "\\penalty", "\\vspace", "\\hspace", "\\par", "\\begin",
+      "\\end", "\\def", "\\let", "\\if"]))
+  если (ready и притом plain) и притом (["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"] содержит count)
+    то [name, count, («Replaced all» от («Item or» от parts и 1 и "") и (отобразить («Escapes») как pair →
+        [(«Item or» от pair и 2 и ""), («Item or» от pair и 1 и "")]))]
+    иначе пустой список
+
+тотальная функция «Definitions of text»
+  принимает text: строка
+  возвращает список (список строки)
+  (отфильтровать (отобразить (отфильтровать (разделить text по "\n") где line →
+      «Starts with one of» от («Flat» от line) и («Definition words»)) как line → «Definition of line» от line)
+      где definition → не (пусто definition))
+
+тотальная функция «Plain use»
+  принимает held: строка, piece: строка, name: строка, body: строка
+  возвращает строка
+  пусть first равно («Item or» от (разложить piece на символы) и 1 и "")
+  если «Is latin letter» от first
+    то соединить [held, name, piece] по ""
+    иначе (соединить [held, body, (если piece начинается с "{}" то («After first» от piece и "{}") иначе piece)] по "")
+
+тотальная функция «Argument step»
+  принимает held: список строки, place: строка
+  возвращает список строки
+  пусть rest равно («Item or» от held и 2 и "")
+  пусть parts равно («Brace parts» от («After first» от rest и "{"))
+  пусть ready равно (((rest начинается с "{") и притом ((«Item or» от parts и 3 и "") равен "да"))
+      и притом ((«Item or» от held и 3 и "") равен "да"))
+  если ready
+    то [(«Replaced in» от («Item or» от held и 1 и "") и (соединить ["#", place] по "")
+        и («Item or» от parts и 1 и "")), («Item or» от parts и 2 и ""), "да"]
+    иначе [(«Item or» от held и 1 и ""), rest, "нет"]
+
+тотальная функция «Argument use»
+  принимает held: строка, piece: строка, name: строка, body: строка, count: число
+  возвращает строка
+  пусть places равно (отфильтровать (разложить "123456789" на символы)
+      где place → («Number or» от place и 0) не больше count)
+  пусть got равно (свёртка places начиная с [body, piece, "да"] как made и place → «Argument step» от made и place)
+  если («Item or» от got и 3 и "") равен "да"
+    то (соединить [held, («Item or» от got и 1 и ""), («Item or» от got и 2 и "")] по "")
+    иначе соединить [held, name, piece] по ""
+
+тотальная функция «Expanded line»
+  принимает line: строка, definition: список строки
+  возвращает строка
+  пример «A command without arguments, but not a longer command that starts the same»
+    дано line равно "\\kit{} дышит, \\kit, а \\kitty нет"
+    дано definition равно ["\\kit", "0", "кит"]
+    ожидается "кит дышит, кит, а \\kitty нет"
+  пример «A command with one argument»
+    дано line равно "вектор $\\vect{x}$"
+    дано definition равно ["\\vect", "1", "\\mathbf{#1}"]
+    ожидается "вектор $\\mathbf{x}$"
+  пример «A command with two arguments»
+    дано line равно "Ответили \\share{50}{200} человек"
+    дано definition равно ["\\share", "2", "#1 из #2"]
+    ожидается "Ответили 50 из 200 человек"
+  пусть name равно («Item or» от definition и 1 и "")
+  пусть body равно («Item or» от definition и 3 и "")
+  пусть plain равно ((«Item or» от definition и 2 и "") равен "0")
+  разбор (если пусто name то [line] иначе (разделить line по name))
+    случай пусто
+      то ""
+    случай голова и хвост
+      то (свёртка хвост начиная с голова как held и piece →
+          если plain то («Plain use» от held и piece и name и body)
+          иначе («Argument use» от held и piece и name и body
+          и («Number or» от («Item or» от definition и 2 и "") и 1)))
+
+тотальная функция «Expanded once»
+  принимает lines: список строки, definitions: список (список строки)
+  возвращает список строки
+  (отобразить lines как line → если «Starts with one of» от («Flat» от line) и («Definition words»)
+      то line иначе (свёртка definitions начиная с line как held и definition → «Expanded line» от held и definition))
+
+объект «Joining»
+  «done»: список строки
+  «kept»: список строки
+  «open»: строка
+
+тотальная функция «Brace balance»
+  принимает text: строка
+  возвращает число
+  пример «How many braces are left open»
+    дано text равно "a{b{c}"
+    ожидается 1
+  (свёртка (разложить text на символы) начиная с 0 как depth и sign →
+      если sign равен "{" то (depth плюс 1) иначе (если sign равен "}" то (depth минус 1) иначе depth))
+
+тотальная функция «Is left open»
+  принимает line: строка
+  возвращает признак
+  пример «A footnote that is not closed on its line»
+    дано line равно "Кит дышит\\footnote{Это видно"
+    ожидается да
+  пример «A definition that goes on»
+    дано line равно "\\newcommand{\\kit}{"
+    ожидается да
+  пример «A closed line is not»
+    дано line равно "Кит дышит\\footnote{Это видно}."
+    ожидается нет
+  пусть last равно (свёртка (разделить line по "\\footnote{") начиная с "" как found и piece → piece)
+  пусть note равно ((line содержит "\\footnote{")
+      и притом ((«Item or» от («Brace parts» от last) и 3 и "") равен "нет"))
+  пусть definition равно ((«Starts with one of» от («Flat» от line) и («Definition words»))
+      и притом ((«Brace balance» от line) больше 0))
+  (note или definition)
+
+тотальная функция «Joining fresh»
+  принимает held: «Joining», raw: строка, line: строка
+  возвращает «Joining»
+  если «Is left open» от line
+    то (запись «Joining» с «done» равным (held.«done») и «kept» равным [raw] и «open» равным line)
+    иначе (запись «Joining» с «done» равным (добавить raw к (held.«done»)) и «kept» равным пустой список
+        и «open» равным "")
+
+тотальная функция «Joining on»
+  принимает held: «Joining», raw: строка, grown: строка
+  возвращает «Joining»
+  пусть gaps равно (отобразить (held.«kept») как one → "\\date{}")
+  пусть kept равно (добавить raw к (held.«kept»))
+  пусть state равно (если (длина (held.«kept»)) больше 40 то "long"
+      иначе (если «Is left open» от grown то "open" иначе "closed"))
+  если state равен "open"
+    то (запись «Joining» с «done» равным (held.«done») и «kept» равным kept и «open» равным grown)
+    иначе (запись «Joining» с «done» равным (если state равен "long" то («Соединить списки» от (held.«done») и kept)
+        иначе («Соединить списки» от (добавить grown к (held.«done»)) и gaps))
+        и «kept» равным пустой список и «open» равным "")
+
+тотальная функция «Joining step»
+  принимает held: «Joining», raw: строка
+  возвращает «Joining»
+  пусть line равно («Replaced all» от («Without comment» от raw) и (отобразить («Escapes») как pair →
+      [(«Item or» от pair и 2 и ""), («Item or» от pair и 1 и "")]))
+  пусть grown равно (соединить [(held.«open»), " ", («Flat» от line)] по "")
+  если пусто (held.«kept»)
+    то («Joining fresh» от held и raw и line)
+    иначе («Joining on» от held и raw и grown)
+
+тотальная функция «Joined lines»
+  принимает lines: список строки
+  возвращает список строки
+  пример «A footnote of two lines is gathered on its first line, the second stays as an empty service line»
+    дано lines равно ["Кит дышит\\footnote{Это", "видно всем} и плавает.", "Рыба нет."]
+    ожидается ["Кит дышит\\footnote{Это видно всем} и плавает.", "\\date{}", "Рыба нет."]
+  пример «A footnote that is never closed leaves the lines as they were»
+    дано lines равно ["Кит дышит\\footnote{Это", "видно всем."]
+    ожидается ["Кит дышит\\footnote{Это", "видно всем."]
+  пусть held равно (свёртка lines начиная с (запись «Joining» с «done» равным пустой список
+      и «kept» равным пустой список и «open» равным "") как held и line → «Joining step» от held и line)
+  «Соединить списки» от (held.«done») и (held.«kept»)
+
+тотальная функция «Prepared latex»
+  принимает text: строка
+  возвращает строка
+  пример «The lines stay in their places»
+    дано text равно "\\def\\k{кит}\n\\k{} дышит\\footnote{Да}.\nРыба нет."
+    ожидается "\\def\\k{кит}\nкит дышит. Да.\nРыба нет."
+  пусть joined равно («Joined lines» от (разделить text по "\n"))
+  пусть definitions равно («Definitions of text» от (соединить joined по "\n"))
+  пусть lines равно (отобразить joined как line →
+      если line содержит "\\footnote{" то («Footnotes after» от line) иначе line)
+  если пусто definitions
+    то соединить lines по "\n"
+    иначе (соединить («Expanded once» от («Expanded once» от lines и definitions) и definitions) по "\n")
+
+тотальная функция «State of latex»
+  принимает source: строка
+  возвращает «Typeset»
+  пусть text равно («Prepared latex» от source)
+  (свёртка (разделить text по "\n") начиная с (запись «Typeset»
+      с «mode» равным (если text содержит "\\begin{document}" то "preamble" иначе "")
+      и «formulas» равным пустой список и «held» равным "" и «rows» равным пустой список) как state и line →
+      «Latex line» от state и line)
+
 тотальная функция «Rows of latex»
   принимает text: строка
   возвращает список (список строки)
+  пример «A line break with a skip in brackets opens no formula»
+    дано text равно "Первая строка\\\\[1ex] вторая.\nКит дышит."
+    ожидается [["", "Первая строка [1ex] вторая."], ["", "Кит дышит."]]
   пример «The preamble goes, a heading is a border, a formula is one designation, a citation is no word»
     дано text равно (соединить ["\\documentclass{article}", "\\begin{document}", "\\section{Опыт}",
         "Кит дышит \\cite{a}. % заметка", "", "Тогда", "\\[ x = 1. \\]", "\\end{document}"] по "\n")
     ожидается [["gone", ""], ["gone", ""], ["heading", "Опыт"], ["", "Кит дышит."], ["break", ""], ["", "Тогда"],
         ["", "ф01."], ["gone", ""]]
-  ((свёртка (разделить text по "\n") начиная с (запись «Typeset»
-      с «mode» равным (если text содержит "\\begin{document}" то "preamble" иначе "")
-      и «formulas» равным пустой список и «held» равным "" и «rows» равным пустой список) как state и line →
-      «Latex line» от state и line).«rows»)
+  пример «A footnote closed on its line is a sentence of its own after the line»
+    дано text равно "Кит дышит\\footnote{Это видно всем} и плавает."
+    ожидается [["", "Кит дышит и плавает. Это видно всем."]]
+  пример «A command of the author without arguments is replaced by what it stands for»
+    дано text равно "\\newcommand{\\kit}{синий кит}\n\\kit{} дышит, а \\kitty нет."
+    ожидается [["gone", ""], ["", "синий кит дышит, а нет."]]
+  пример «An abstract given in the preamble by a command is read»
+    дано text равно "\\documentclass{article}\n\\abstract{Кит дышит.}\n\\begin{document}\nРыба нет."
+    ожидается [["gone", ""], ["", "Кит дышит."], ["gone", ""], ["", "Рыба нет."]]
+  пример «A footnote of two lines is a sentence after its line»
+    дано text равно "Кит дышит\\footnote{Это\nвидно всем} и плавает.\nРыба нет."
+    ожидается [["", "Кит дышит и плавает. Это видно всем."], ["gone", ""], ["", "Рыба нет."]]
+  («State of latex» от text).«rows»
 
 тотальная функция «Without link»
   принимает made: строка, piece: строка
@@ -555,6 +890,16 @@
     то «Heading of markdown» от state и flat
     иначе «Markdown by mode» от state и line
 
+тотальная функция «State of markdown»
+  принимает text: строка
+  возвращает «Typeset»
+  пусть lines равно (разделить text по "\n")
+  пусть front равно ((«Flat» от («Item or» от lines и 1 и "")) равен "---")
+  (свёртка (если front то («Later lines» от lines) иначе lines) начиная с (запись «Typeset»
+      с «mode» равным (если front то "front" иначе "") и «formulas» равным пустой список и «held» равным ""
+      и «rows» равным (если front то [["gone", ""]] иначе (пустой список))) как state и line →
+      «Markdown line» от state и line)
+
 тотальная функция «Rows of markdown»
   принимает text: строка
   возвращает список (список строки)
@@ -563,12 +908,7 @@
         "1. Книга."] по "\n")
     ожидается [["heading", "Опыт"], ["", "Кит дышит. Тогда ф01."], ["break", ""], ["skip:таблица", "| а | б |"],
         ["break", ""], ["heading", "Литература"], ["skip:список литературы", "1. Книга."]]
-  пусть lines равно (разделить text по "\n")
-  пусть front равно ((«Flat» от («Item or» от lines и 1 и "")) равен "---")
-  ((свёртка (если front то («Later lines» от lines) иначе lines) начиная с (запись «Typeset»
-      с «mode» равным (если front то "front" иначе "") и «formulas» равным пустой список и «held» равным ""
-      и «rows» равным (если front то [["gone", ""]] иначе (пустой список))) как state и line →
-      «Markdown line» от state и line).«rows»)
+  («State of markdown» от text).«rows»
 
 тотальная функция «Later lines»
   принимает lines: список строки
@@ -590,6 +930,21 @@
     то «Rows of latex» от text
     иначе (если kind равен "markdown" то («Rows of markdown» от text)
         иначе (отобразить (разделить text по "\n") как line → ["", line]))
+
+тотальная функция «Formulas of source»
+  принимает kind: строка, text: строка
+  возвращает список строки
+  пример «The formulas of an article in the order of their designations»
+    дано kind равно "latex"
+    дано text равно "При $x > 0$ и $N = 40$ рост есть, и снова $x > 0$."
+    ожидается ["x > 0", "N = 40"]
+  пример «A plain text has none»
+    дано kind равно "plain"
+    дано text равно "Кит дышит."
+    ожидается пустой список
+  если kind равен "latex"
+    то («State of latex» от text).«formulas»
+    иначе (если kind равен "markdown" то ((«State of markdown» от text).«formulas») иначе (пустой список))
 
 тотальная функция «Clean text»
   принимает kind: строка, text: строка

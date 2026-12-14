@@ -2395,3 +2395,4 @@ clashes
 figures
 reserve
 formal
+formulas

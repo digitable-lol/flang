@@ -12,15 +12,15 @@
 `flang check` сопоставляет типы объявлений, проверяет квадраты естественности
 и вычисляет постусловия на примерах. При нарушении естественности выводится
 `FLANG_TRANSFORM_NOT_NATURAL`, при ложном постусловии — `FLANG_PROPERTY`.
-В версии 0.9.3 команды `flang check` и `flang test` проходят для
-`flang/ct/mon-free-forgetful.flang`, `flang/ct/maybe-forgetful-adjunction.flang`
-и `flang/ct/yoneda-preorder.flang`.
 
-<!-- СНЯТО 2026-11-10 примеров-в flang/ct/mon-free-forgetful.flang = 43 -->
-<!-- СНЯТО 2026-11-10 примеров-в flang/ct/maybe-forgetful-adjunction.flang = 46 -->
-<!-- СНЯТО 2026-11-10 примеров-в flang/ct/yoneda-preorder.flang = 23 -->
-Ведомость `check --proof` у `mon-free-forgetful.flang` ставит всем пяти
-утверждениям вердикт «сетка»: они посчитаны, а не доказаны.
+Для проверки выполните `flang check` и `flang test` для каждого файла.
+
+- `flang/ct/mon-free-forgetful.flang` — 43 примера. <!-- СНЯТО 2026-12-15 примеров-в flang/ct/mon-free-forgetful.flang = 43 -->
+- `flang/ct/maybe-forgetful-adjunction.flang` — 46 примеров. <!-- СНЯТО 2026-12-15 примеров-в flang/ct/maybe-forgetful-adjunction.flang = 46 -->
+- `flang/ct/yoneda-preorder.flang` — 23 примера. <!-- СНЯТО 2026-12-15 примеров-в flang/ct/yoneda-preorder.flang = 23 -->
+
+Для `mon-free-forgetful.flang` команда `check --proof` помечает утверждения словом
+«сетка». Проверка на конечном наборе значений не даёт общего доказательства.
 
 ## Срез: сопряжение записывается на конечной части категории
 

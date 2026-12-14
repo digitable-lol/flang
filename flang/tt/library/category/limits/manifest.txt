@@ -57,3 +57,7 @@ flang/tt/library/category/isbell/adjunction.ttsrc 208
 flang/tt/library/category/thin.ttsrc 148
 flang/tt/library/category/indiscrete.ttsrc 167
 flang/tt/library/category/slice.ttsrc 129
+flang/tt/library/category/idempotent.ttsrc 106
+flang/tt/library/category/karoubi.ttsrc 104
+flang/tt/library/category/karoubi-splitting.ttsrc 149
+flang/tt/library/category/karoubi-extension.ttsrc 178

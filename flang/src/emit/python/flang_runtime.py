@@ -1,69 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Digitable (Marat Zimnurov)
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""
-Рантайм flang для бэкенда Python.
+"""Среда выполнения сгенерированных программ flang на Python.
 
-Этот файл печатается бэкендом как есть, байт в байт: он лежит рядом настоящим
-.py, а не строкой внутри emit/python.mjs, поэтому его проверяет сам Python
-(и ruff, если он есть) прямо в репозитории, а правка рантайма не превращается в
-правку экранирования внутри шаблона. Единственное, что бэкенд делает с ним, —
-приписывает шапку «сгенерировано, не редактировать» перед этой строкой.
+Значения типа «число» представлены как float. За текст числа отвечает
+number_text, за сравнение с учётом NaN и знака нуля — same_number.
+Деление на ноль для чисел с плавающей точкой следует правилам IEEE 754.
+Точные числа и машинные слова используют собственные операции.
 
-── Почему рантайм вообще нужен ─────────────────────────────────────────────
-Python выглядит близким к flang (динамические значения, строки в кодовых
-точках, произвольная точность у целых), и ровно поэтому печатать «в лоб» здесь
-опаснее, чем в Go или C: расхождения не видны компилятору, они всплывают
-значением. Их четыре, и все четыре закрыты здесь.
-
-1. ЧИСЛА. В flang все числа — IEEE-754 double (SPEC, раздел 2). В Python есть
-   отдельный тип int неограниченной точности, и `2 ** 70` там точное, а в flang
-   нет. Поэтому число flang — всегда float, а печать числа идёт через
-   number_text: правила ECMAScript Number::toString дословно. repr(1.0) даёт
-   «1.0», str(1e21) — «1e+21», а Number::toString — «1» и «1e+21»; расхождение
-   хотя бы в одном знаке — это расхождение наблюдаемого поведения с
-   интерпретатором, потому что «к строке» от числа видно пользователю.
-
-2. ДЕЛЕНИЕ НА НОЛЬ. В Python `1.0 / 0.0` возбуждает ZeroDivisionError, а flang
-   обязан дать Infinity (SPEC, раздел 5: это значение IEEE-754, а не ошибка).
-   Поэтому вся арифметика идёт через функции рантайма, и деление ловит
-   исключение, а не полагается на процессор.
-
-3. РАВЕНСТВО. Скаляры flang сравниваются как Object.is: NaN равен NaN, 0 не
-   равен −0. В Python ровно наоборот: `nan == nan` ложно, `0.0 == -0.0`
-   истинно. Плюс `True == 1` — истина, потому что bool наследник int. Поэтому
-   значение размечено тегом, а равенство своё (см. equal и same_number).
-
-4. РЕКУРСИЯ. У Python свой предел глубины (sys.setrecursionlimit) и свой стек
-   потока. Он не имеет права подменять собой предел языка: программа обязана
-   сказать FLANG_RECURSION_LIMIT там же, где его говорит интерпретатор, а не
-   раньше и не RecursionError. Поэтому Ctx поднимает предел Python под свой
-   max_depth (ensure_recursion_capacity), а прогонщик исполняет вычисление в
-   потоке с большим стеком (call_with_deep_stack).
-
-── Представление значения: класс с тегом ───────────────────────────────────
-Значения flang (SPEC, раздел 2) — скаляр, список, запись, вариант. Соблазн
-отобразить их на родные типы Python (str, float, bool, None, list, dict) велик,
-но неисполним: bool в Python — подтип int, отдельного «варианта» нет вовсе, а
-структурное равенство пришлось бы всё равно писать своё. Два представления
-одного значения дают два набора расхождений с интерпретатором, поэтому
-представление одно: тег плюс полезная нагрузка.
-
-Типизированный слой поверх него печатает бэкенд — функциями-конструкторами: на
-каждый вариант суммы и на каждую запись своя функция с именованными
-параметрами.
-
-── Ошибки ──────────────────────────────────────────────────────────────────
-Диагностика flang — это код («FLANG_TYPE») и текст, дословно совпадающий с
-интерпретатором. В Python это исключение FlangError: язык устроен так, что
-ошибку здесь несут исключением, а не возвращаемым значением, и напечатанный код
-от этого становится короче ровно на всю обработку ошибок, которая в бэкенде Go
-занимает половину тела каждой функции.
-
-Код — строка, а не перечисление: коды flang перечислимы, но код нарушенного
-постусловия приезжает данными из AST («FTS_UTILITY_PROPERTY» у моделей FTS), и
-перечисление перестало бы быть источником истины ровно там, где важнее всего
-совпасть с ядром.
+Ctx ограничивает глубину вызовов. Прогонщик использует call_with_deep_stack,
+чтобы хватало стека Python до предела flang. FlangError переносит код и
+текст диагностики. Код нарушения постусловия может задать сама программа.
 """
 
 import hashlib
@@ -114,47 +61,23 @@ TAG_WORD = 7
 
 
 class Value:
-    """Значение flang: тег плюс полезная нагрузка.
+    """Значение flang с меткой типа и данными.
 
-    data — по тегу: None у «ничто», float у числа, bool у признака, str у
-    строки, list[Value] у списка, dict[str, Value] у записи и варианта. name —
-    имя варианта (у остальных пустая строка). Порядок полей сохраняется: он
-    наблюдаем при печати значения наружу, хотя на равенство и не влияет
-    (в dict Python порядок вставки гарантирован языком с версии 3.7).
+    Поле name хранит имя варианта. Поля записей и вариантов печатаются
+    в порядке добавления. При сравнении записей порядок не учитывается.
 
-    Значения неизменяемы по договору: ни рантайм, ни напечатанный код не правят
-    ни список, ни словарь после создания, поэтому «хвост» и «добавить» могут
-    делить память с исходным значением там, где это ничего не меняет.
+    Список с end равным None занимает весь массив data. Список с числовым
+    end использует только data[:end]. Массив могут разделять несколько
+    списков. Существующие элементы нельзя менять.
 
-    ── end: длина списка, когда список делит массив с другими ──────────────
-    Список бывает в двух состояниях, и различает их именно end.
+    Только b_append дописывает элемент в конец, если end совпадает с
+    len(data). Новый список получает увеличенный end. Повторный вызов
+    для исходного списка скопирует его часть массива, поскольку прежний
+    end уже меньше len(data). Так последовательные добавления занимают
+    линейное время и сохраняют предыдущие версии списка.
 
-    * ТОЧНЫЙ (end is None) — data и есть содержимое, ровно своей длины. Так
-      выглядят литералы, «отобразить», «отфильтровать», «разделить», «символы»
-      и всё, что построено с нуля.
-    * РАСТУЩИЙ (end — целое) — содержимое это data[:end], а сам список data
-      общий: его конец могут занимать элементы уже ДРУГОГО списка. Так
-      выглядит только то, что выдало «добавить» (см. b_append).
-
-    Инвариант, он же доказательство неизменяемости: элементы data никто не
-    перезаписывает — единственная правка это append В КОНЕЦ, и право на неё
-    имеет ровно один список, тот, чей end совпал с len(data). После append
-    len(data) вырос, значит прежний владелец право потерял НАВСЕГДА (len только
-    растёт), а получил его ровно один новый список. Отсюда: ячейки внутри
-    списка не пишет никто, ячейка за концом занимается не более одного раза, а
-    ветвление двух «добавить» от одного значения даёт два независимых списка —
-    второе «добавить» видит end < len(data) и уходит на копию.
-
-    Зачем это нужно: без общего массива накопление списка n вызовами «добавить»
-    стоит O(n²), потому что каждый вызов копирует весь список. Тогда один шаг
-    вычисления стоит O(длины), и объявленный предел шагов перестаёт ограничивать
-    работу: точка «Строить скобки» от 42 и 0 и 0 и "" и [] при объявленных
-    5 000 000 шагов не отвечала и за 60 с. Тот же приём и по той же причине
-    стоит в бэкендах C (fl_b_dobavit), Rust (Items::grown) и Go (BAppend).
-
-    Читать содержимое списка напрямую через .data нельзя — только через
-    list_items (точная длина) или require_list (то же плюс запрет на рост под
-    ногами обхода).
+    Содержимое даёт list_items. Для обхода используйте require_list,
+    чтобы размер массива не менялся во время чтения.
     """
 
     __slots__ = ("data", "end", "name", "tag")
@@ -938,7 +861,10 @@ def sub(ctx, left, right):
             raise fail(
                 CODE_PROPERTY,
                 "точное дробное ниже нуля значений не имеет: "
-                + _fraction_text(a, b) + " минус " + _fraction_text(c, d) + "; молчаливый ноль запрещён",
+                + _fraction_text(a, b)
+                + " минус "
+                + _fraction_text(c, d)
+                + "; молчаливый ноль запрещён",
             )
         return _fraction_value(a * d - c * b, b * d)
     if _exact_digits(left) and _exact_digits(right):
@@ -948,7 +874,10 @@ def sub(ctx, left, right):
             raise fail(
                 CODE_PROPERTY,
                 "точное целое ниже нуля значений не имеет: "
-                + _exact_text(a) + " минус " + _exact_text(b) + "; молчаливый ноль запрещён",
+                + _exact_text(a)
+                + " минус "
+                + _exact_text(b)
+                + "; молчаливый ноль запрещён",
             )
         return _exact_value(a - b)
     a, b = _arithmetic("sub", left, right)
@@ -1001,7 +930,9 @@ def div(ctx, left, right):
             raise fail(
                 CODE_PROPERTY,
                 "деление на нулевую дробь не определено: "
-                + _fraction_text(a, b) + " делить на " + _fraction_text(c, d),
+                + _fraction_text(a, b)
+                + " делить на "
+                + _fraction_text(c, d),
             )
         return _fraction_value(a * d, b * c)
     a, b = _arithmetic("div", left, right)
@@ -1032,7 +963,10 @@ def mod(ctx, left, right):
         b = _exact_canon(right)
         if b == 0:
             raise fail(
-                CODE_PROPERTY, "остаток от нулевого точного целого не определён: " + _exact_text(a) + " остаток от 0"
+                CODE_PROPERTY,
+                "остаток от нулевого точного целого не определён: "
+                + _exact_text(a)
+                + " остаток от 0",
             )
         return _exact_value(a % b)
     a, b = _arithmetic("mod", left, right)
@@ -1193,9 +1127,12 @@ def _word_from_number(name, number):
 
 def _word_from_digits(form, name, value):
     digits = value.data
-    body = digits[1:] if digits.startswith("-") else digits
+    body = digits.removeprefix("-")
     if body == "" or any(symbol not in "0123456789" for symbol in body):
-        raise fail(CODE_BUILTIN_ARGS, f"«{form}»: строка {describe(value)} — не десятичное целое")
+        raise fail(
+            CODE_BUILTIN_ARGS,
+            f"«{form}»: строка {describe(value)} — не десятичное целое",
+        )
     whole = -_decimal_parse(body) if digits.startswith("-") else _decimal_parse(body)
     if not _word_fits(whole, name):
         raise fail(CODE_OVERFLOW, f"{digits} не помещается в {name}")
@@ -1208,7 +1145,10 @@ def _word_convert(name, value):
     if value.tag == TAG_STRING:
         return _word_from_digits(name, name, value)
     if value.tag != TAG_WORD:
-        raise fail(CODE_BUILTIN_ARGS, f"«{name}»: переводится число или слово, получено {type_name(value)}")
+        raise fail(
+            CODE_BUILTIN_ARGS,
+            f"«{name}»: переводится число или слово, получено {type_name(value)}",
+        )
     whole = word_int(value)
     if not _word_fits(whole, name):
         raise fail(CODE_OVERFLOW, f"{decimal_text(whole)} не помещается в {name}")
@@ -1246,7 +1186,10 @@ def _word_pair(left, right):
 
 def _word_checked(op, left, right, number):
     if not _word_fits(number, left.name):
-        raise fail(CODE_OVERFLOW, f"{word_int(left)} «{op}» {word_int(right)} не помещается в {left.name}")
+        raise fail(
+            CODE_OVERFLOW,
+            f"{word_int(left)} «{op}» {word_int(right)} не помещается в {left.name}",
+        )
     return _word_of_int(left.name, number)
 
 
@@ -1265,7 +1208,12 @@ def _word_divide(op, left, right):
 def _word_halves(left, right):
     width = word_width(left.name)
     product = left.data * right.data
-    return record({"старшая": word(left.name, product >> width), "младшая": word(left.name, product)})
+    return record(
+        {
+            "старшая": word(left.name, product >> width),
+            "младшая": word(left.name, product),
+        }
+    )
 
 
 def _signed_divide(op, left, right):
@@ -1294,9 +1242,15 @@ def _signed_refused(op):
 
 
 WORD_STEPS = {
-    "add": lambda left, right: _word_checked("add", left, right, word_int(left) + word_int(right)),
-    "sub": lambda left, right: _word_checked("sub", left, right, word_int(left) - word_int(right)),
-    "mul": lambda left, right: _word_checked("mul", left, right, word_int(left) * word_int(right)),
+    "add": lambda left, right: _word_checked(
+        "add", left, right, word_int(left) + word_int(right)
+    ),
+    "sub": lambda left, right: _word_checked(
+        "sub", left, right, word_int(left) - word_int(right)
+    ),
+    "mul": lambda left, right: _word_checked(
+        "mul", left, right, word_int(left) * word_int(right)
+    ),
     "div": lambda left, right: _word_divide("div", left, right),
     "mod": lambda left, right: _word_divide("mod", left, right),
     "addWrap": lambda left, right: word(left.name, left.data + right.data),
@@ -1320,18 +1274,32 @@ def _word_arith(op, left, right):
 
 def _word_shift_count(op, left, right):
     if left.tag != TAG_WORD:
-        raise fail(CODE_BUILTIN_ARGS, f"«{op}»: сдвиг на {describe(right)} не меньше ширины {type_name(left)}")
+        raise fail(
+            CODE_BUILTIN_ARGS,
+            f"«{op}»: сдвиг на {describe(right)} не меньше ширины {type_name(left)}",
+        )
     count = -1.0
     if right.tag == TAG_NUMBER:
         count = right.data
     elif right.tag == TAG_WORD:
         whole = word_int(right)
         count = float(whole) if abs(whole) <= EXACT_CEILING else float(EXACT_CEILING)
-    if math.isnan(count) or math.isinf(count) or count < 0.0 or count != math.floor(count):
-        raise fail(CODE_BUILTIN_ARGS, f"«{op}»: величина сдвига — целое не меньше нуля, получено {describe(right)}")
+    if (
+        math.isnan(count)
+        or math.isinf(count)
+        or count < 0.0
+        or count != math.floor(count)
+    ):
+        raise fail(
+            CODE_BUILTIN_ARGS,
+            f"«{op}»: величина сдвига — целое не меньше нуля, получено {describe(right)}",
+        )
     width = word_width(left.name)
     if op.startswith("shift") and count >= width:
-        raise fail(CODE_BUILTIN_ARGS, f"«{op}»: сдвиг на {number_text(count)} не меньше ширины {left.name}")
+        raise fail(
+            CODE_BUILTIN_ARGS,
+            f"«{op}»: сдвиг на {number_text(count)} не меньше ширины {left.name}",
+        )
     return int(count) % width
 
 
@@ -1355,9 +1323,14 @@ def _word_equal(left, right):
     if left.tag == TAG_WORD and right.tag == TAG_WORD:
         return left.name == right.name and left.data == right.data
     if left.tag == TAG_NUMBER:
-        return abs(word_int(right)) <= EXACT_CEILING and float(word_int(right)) == left.data
+        return (
+            abs(word_int(right)) <= EXACT_CEILING
+            and float(word_int(right)) == left.data
+        )
     if right.tag == TAG_NUMBER:
-        return abs(word_int(left)) <= EXACT_CEILING and float(word_int(left)) == right.data
+        return (
+            abs(word_int(left)) <= EXACT_CEILING and float(word_int(left)) == right.data
+        )
     return False
 
 
@@ -1417,7 +1390,10 @@ def b_bit_not(ctx, value):
     if is_signed(value):
         raise _signed_refused("bitNot")
     if value.tag != TAG_WORD:
-        raise fail(CODE_BUILTIN_ARGS, f"«bitNot»: аргумент должен быть словом, получено {type_name(value)}")
+        raise fail(
+            CODE_BUILTIN_ARGS,
+            f"«bitNot»: аргумент должен быть словом, получено {type_name(value)}",
+        )
     return word(value.name, ~value.data)
 
 
@@ -1628,7 +1604,9 @@ def b_char_from_code(ctx, code):
 def b_integer_part(ctx, value):
     if not _exact_fraction(value):
         raise fail(
-            CODE_BUILTIN_ARGS, "«целая часть»: аргумент должен быть точным дробным, получено " + type_name(value)
+            CODE_BUILTIN_ARGS,
+            "«целая часть»: аргумент должен быть точным дробным, получено "
+            + type_name(value),
         )
     top, bottom = _fraction_parts(value)
     return _exact_value(top // bottom if bottom else 0)
@@ -1848,7 +1826,9 @@ def b_split_proven(ctx, source, separator):
 
 def b_char_code_proven(ctx, source):
     """«код символа» доказанно непустой строки."""
-    return Value(TAG_NUMBER, float(ord(_expect_string("код символа", source, "строка")[0])))
+    return Value(
+        TAG_NUMBER, float(ord(_expect_string("код символа", source, "строка")[0]))
+    )
 
 
 def b_head_proven(ctx, value):
@@ -1989,7 +1969,10 @@ def _check_number_type(spec, value, label):
     # порядок, и второй отказ на одном значении был бы вторым текстом про одну
     # беду.
     if spec[4] and math.floor(value.data) != value.data:
-        raise fail(CODE_TYPE, f"{label}: {number_text(value.data)} не целое, а тип {name} — целый")
+        raise fail(
+            CODE_TYPE,
+            f"{label}: {number_text(value.data)} не целое, а тип {name} — целый",
+        )
     if spec[5] and (value.data < spec[6] or value.data > spec[7]):
         raise fail(CODE_TYPE, f"{label}: {number_text(value.data)} вне {name}")
 
@@ -2002,7 +1985,9 @@ def _check_fields(table, start, count, given, label, owner, of_variant):
             if table.types[at][3]:
                 continue
             if of_variant:
-                raise fail(CODE_TYPE, f"{label}: вариант «{owner}» требует поле «{name}»")
+                raise fail(
+                    CODE_TYPE, f"{label}: вариант «{owner}» требует поле «{name}»"
+                )
             raise fail(CODE_TYPE, f"{label}: не задано поле «{name}» записи «{owner}»")
         _check_typed(table, at, given[name], f"{label}.{name}")
 
@@ -2050,7 +2035,9 @@ def _check_typed(table, index, value, label):
         declared = {table.fields[spec[9] + at][0] for at in range(spec[10])}
         for given in value.data:
             if given not in declared:
-                raise fail(CODE_TYPE, f"{label}: запись «{owner}» не имеет поля «{given}»")
+                raise fail(
+                    CODE_TYPE, f"{label}: запись «{owner}» не имеет поля «{given}»"
+                )
         return
     if kind == TYPE_SUM:
         if value.tag not in (TAG_VARIANT, TAG_RECORD):
@@ -2080,4 +2067,6 @@ def check_entry(table, name, args):
     if not declared or len(declared) != len(args):
         return
     for at, param in enumerate(declared):
-        _check_typed(table, param[2], args[at], f"вызов функции «{name}»: аргумент «{param[1]}»")
+        _check_typed(
+            table, param[2], args[at], f"вызов функции «{name}»: аргумент «{param[1]}»"
+        )

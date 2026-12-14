@@ -74,10 +74,11 @@ jobs:
               sed 's/правило «[^»]*»/правило «учебная подделка»/g' "$record" > "$forged"
               grep -q 'правило «учебная подделка»' "$forged"
               status=0
-              check_record "$forged" > "$forged.json" || status=$?
+              check_record "$forged" > "$forged.log" 2>&1 || status=$?
+              cat "$forged.log"
               test "$status" -eq 1
-              jq -e '.diagnostics[0].code == "FLANG_PROOF_CHECK" and
-                (.error | contains("учебная подделка"))' "$forged.json"
+              grep '^{' "$forged.log" |
+                jq -e '.diagnostics[0].code == "FLANG_PROOF_CHECK" and (.error | contains("учебная подделка"))'
               ;;
             target-drift)
               bootstrap/flang run-script target-drift:forgery

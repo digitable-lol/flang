@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        guard: [closed-length, target-drift, tasks, docs, claims, proven]
+        guard: [closed-length, proof-record, target-drift, tasks, docs, claims, proven]
     env:
       LC_ALL: C.UTF-8
     steps:
@@ -47,6 +47,37 @@ jobs:
           case "${{ matrix.guard }}" in
             closed-length)
               bootstrap/flang run-script closed-length:check
+              ;;
+            proof-record)
+              # Сверяем списки правил обоих сверщиков и обещанную длину списка.
+              set -o pipefail
+              rules="$FLANG_TMP/flang-rules"
+              c_rules="$FLANG_TMP/c-rules"
+              checker=flang/proof/checker.flang
+              sed -n '/^тотальная функция «Правила сведения»$/,/^$/p' "$checker" > "$rules.body"
+              grep -o '"[^"]*"' "$rules.body" | LC_ALL=C sort > "$rules"
+              sed -n '/^static const char \*ПРАВИЛА\[\] = {/,/^};/p' flang/proof/checker/checker.c |
+                grep -o '"[^"]*"' | LC_ALL=C sort > "$c_rules"
+              diff -u "$c_rules" "$rules"
+              count=$(wc -l < "$rules")
+              grep -Eq "обеспечивает .*[(]длина результат[)] равен $count([^0-9]|$)" "$rules.body"
+
+              # Меняем только имя правила. Ошибка запуска не считается отказом сверщика.
+              source_file="$PWD/flang/proof/examples/corpus-factorial.flang"
+              record="$FLANG_TMP/factorial.record"
+              forged="$FLANG_TMP/forged.record"
+              bootstrap/flang check "$source_file" --proof --записать "$record"
+              check_record() {
+                bootstrap/flang io flang/proof/check.fscript --timeout 1200000 -- "$source_file" "$1"
+              }
+              check_record "$record"
+              sed 's/правило «[^»]*»/правило «учебная подделка»/g' "$record" > "$forged"
+              grep -q 'правило «учебная подделка»' "$forged"
+              status=0
+              check_record "$forged" > "$forged.json" || status=$?
+              test "$status" -eq 1
+              jq -e '.diagnostics[0].code == "FLANG_PROOF_CHECK" and
+                (.error | contains("учебная подделка"))' "$forged.json"
               ;;
             target-drift)
               bootstrap/flang run-script target-drift:forgery

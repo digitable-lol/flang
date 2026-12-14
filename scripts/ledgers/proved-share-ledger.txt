@@ -2276,6 +2276,7 @@ d4523162d244c95c9f402ed9c77dabc7|1|×|×|×|0|flang/proof/checker/tests/families
 91cd1b95621daea2decbf49c618116bc|1|×|×|×|0|flang/proof/checker/tests/families/free-statement-induction/brackets/string-literal.flang
 540a19d5fb07011c74b1250b93859c6b|4|×|×|×|0|flang/proof/checker/tests/families/free-statement-induction/corrupt/doubling.flang
 57702e40e7a0d22f109e613bfb7afbdd|6|2|4|0|0|flang/proof/checker/tests/families/list-inclusion/inclusion.flang
+02bdaa04c5c32d7e73440d5d4d3b8049|1|1|0|0|0|flang/proof/checker/tests/families/list-inclusion/length.flang
 3656b0b769009f37de36052609c5414b|1|×|×|×|0|flang/proof/checker/tests/families/one-down-one-up/corrupt/at-the-floor.flang
 a2338bd22b15dd4b6c8584d6fd213557|1|×|×|×|0|flang/proof/checker/tests/families/one-down-one-up/corrupt/plus-one.flang
 d7a0fc962f41cc237f8cfe65ab9967b2|1|×|×|×|0|flang/proof/checker/tests/families/one-down-one-up/corrupt/two-up.flang

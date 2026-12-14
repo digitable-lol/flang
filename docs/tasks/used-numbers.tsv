@@ -473,3 +473,5 @@ number	state	title
 7548	done	A proved condition is not discharged as a precondition
 8336	done	A free statement over a list gets no induction
 9949	done	A proved equality does not rewrite the goal under a call
+3377	done	Induction preserves signed zero at the base and cancels one step on descent
+7665	done	Both the kernel and the C checker prove inclusion after copying a list

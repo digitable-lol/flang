@@ -2396,3 +2396,6 @@ figures
 reserve
 formal
 formulas
+circular
+popularity
+tollens

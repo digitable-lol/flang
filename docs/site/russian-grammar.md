@@ -511,8 +511,8 @@ On the judgments of twenty-two articles 30 out of 3418 hit the limit.
 
 - **Proved** for all inputs: adjoints and multiplication of types keep the
   length they should, and one contraction never makes a type longer. See
-  `flang check flang/ct/russian/pregroup.flang --proof`: 9 of 9 proved. The
-  independent check repeated 2 of them; the other 7 are checked by the kernel
+  `flang check flang/ct/pregroup.flang --proof`: 10 of 10 proved. The
+  independent check repeated 3 of them; the other 7 are checked by the kernel
   alone.
 - **Tested only:** the pregroup laws — associativity of multiplication,
   `(aˡ)ʳ = a`, `aˡ · a → 1` — in `flang/ct/russian/category.flang`. The
@@ -608,7 +608,7 @@ gives one verdict:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"Мама читает книгу."}'
-доказано: утверждений 15
+доказано: утверждений 16
 "грамматично: мама: n[им ж ед 3]; читает: n[им ед 3]ʳ · s · n[вин]ˡ; книгу: n[вин ж ед 3]; связи: мама—читает, читает—книгу"
 ```
 
@@ -617,7 +617,7 @@ not. Word order is free, as in Russian:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"книгу мама читает"}'
-доказано: утверждений 15
+доказано: утверждений 16
 "грамматично: книгу: n[вин ж ед 3]; мама: n[им ж ед 3]; читает: n[им ед 3]ʳ · n[вин]ʳ · s; связи: мама—читает, книгу—читает"
 ```
 
@@ -625,16 +625,16 @@ An ungrammatical sentence gets a reason:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама читает книга"}'
-доказано: утверждений 15
+доказано: утверждений 16
 "не грамматично: неверный падеж"
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама читают книгу"}'
-доказано: утверждений 15
+доказано: утверждений 16
 "не грамматично: нет согласования по роду, числу или лицу"
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама книгу"}'
-доказано: утверждений 15
+доказано: утверждений 16
 "не грамматично: нет сказуемого"
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама шьёт"}'
-доказано: утверждений 15
+доказано: утверждений 16
 "не грамматично: неизвестное слово «шьёт»"
 ```
 
@@ -645,7 +645,7 @@ an adverbial in the middle of a sentence, and `«Разборы»` does:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"мама в доме читает"}'
-доказано: утверждений 15
+доказано: утверждений 16
 "не грамматично: типы слов не сводятся к s"
 ```
 
@@ -660,7 +660,7 @@ builds the types for every word order itself:
 
 ```
 $ flang run flang/ct/russian/parse.flang --function '«Типы слова»' --args '{"слово":"читает"}'
-доказано: утверждений 15
+доказано: утверждений 16
 "s · n[им ед 3]ˡ; n[им ед 3]ʳ · s; s · n[вин]ˡ · n[им ед 3]ˡ; n[им ед 3]ʳ · s · n[вин]ˡ; n[вин]ʳ · n[им ед 3]ʳ · s; s · n[им ед 3]ˡ · n[вин]ˡ; n[вин]ʳ · s · n[им ед 3]ˡ; n[им ед 3]ʳ · n[вин]ʳ · s"
 ```
 

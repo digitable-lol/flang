@@ -1,5 +1,5 @@
 модуль «Russian syntax»
-  использует «Russian pregroup» из "pregroup.flang"
+  использует «Pregroup» из "../pregroup.flang"
   использует «Russian lexicon» из "lexicon.flang"
   использует «Russian parser» из "parse.flang"
   использует «Russian syntax graph» из "syntax-graph.flang"

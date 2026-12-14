@@ -320,35 +320,40 @@
       (запись «Отсрочка» с «код» равным "FLANG_PECHAT_BEDY" и «род» равным "снят" и «где» равным [
         (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
           "its-language-and-the-proof-record-uses-signs.md"] по ""),
-        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+        "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
         "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_PRINT_DIAGNOSTICS ",
         "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
         "разбирают переименование именно по этому имени"]),
       (запись «Отсрочка» с «код» равным "FLANG_PECHAT_OTKAZ" и «род» равным "снят" и «где» равным [
         (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
           "its-language-and-the-proof-record-uses-signs.md"] по ""),
-        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+        "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
         "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_PRINT_REFUSED ",
         "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
         "разбирают переименование именно по этому имени"]),
       (запись «Отсрочка» с «код» равным "FLANG_ZAKAZ" и «род» равным "снят" и «где» равным [
         (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
           "its-language-and-the-proof-record-uses-signs.md"] по ""),
-        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+        "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
         "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_EMPTY_ORDER ",
         "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
         "разбирают переименование именно по этому имени"]),
       (запись «Отсрочка» с «код» равным "FLANG_KESH_PRIGOVOROV" и «род» равным "снят" и «где» равным [
         (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
           "its-language-and-the-proof-record-uses-signs.md"] по ""),
-        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+        "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
         "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_VERDICT_CACHE ",
         "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
         "разбирают переименование именно по этому имени"]),
       (запись «Отсрочка» с «код» равным "FLANG_VITKI" и «род» равным "снят" и «где» равным [
         (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
           "its-language-and-the-proof-record-uses-signs.md"] по ""),
-        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+        "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+        "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
         "имя переменной среды рантайма из русского слова латиницей; в 0.9.0 переименована в FLANG_TICKS ",
         "без синонима (ADR-0255, ответ владельца 25 ноября 2026) и ушла из bootstrap/ с печатью 16. ",
         "ADR-0255 и задача 9925 разбирают переименование именно по этому имени"]),
@@ -512,35 +517,40 @@
     (запись «Отсрочка» с «код» равным "FLANG_PECHAT_BEDY" и «род» равным "снят" и «где» равным [
       (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
         "its-language-and-the-proof-record-uses-signs.md"] по ""),
-      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+      "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
       "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_PRINT_DIAGNOSTICS ",
       "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
       "разбирают переименование именно по этому имени"]),
     (запись «Отсрочка» с «код» равным "FLANG_PECHAT_OTKAZ" и «род» равным "снят" и «где» равным [
       (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
         "its-language-and-the-proof-record-uses-signs.md"] по ""),
-      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+      "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
       "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_PRINT_REFUSED ",
       "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
       "разбирают переименование именно по этому имени"]),
     (запись «Отсрочка» с «код» равным "FLANG_ZAKAZ" и «род» равным "снят" и «где» равным [
       (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
         "its-language-and-the-proof-record-uses-signs.md"] по ""),
-      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+      "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
       "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_EMPTY_ORDER ",
       "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
       "разбирают переименование именно по этому имени"]),
     (запись «Отсрочка» с «код» равным "FLANG_KESH_PRIGOVOROV" и «род» равным "снят" и «где» равным [
       (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
         "its-language-and-the-proof-record-uses-signs.md"] по ""),
-      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+      "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
       "имя кода из русских слов латиницей; в 0.9.0 переименован в FLANG_VERDICT_CACHE ",
       "без синонима (ADR-0255, ответ владельца 25 ноября 2026). ADR-0255 и задача 9925 ",
       "разбирают переименование именно по этому имени"]),
     (запись «Отсрочка» с «код» равным "FLANG_VITKI" и «род» равным "снят" и «где» равным [
       (соединить ["docs/adr/0255-no-natural-language-is-the-main-one-a-file-names-",
         "its-language-and-the-proof-record-uses-signs.md"] по ""),
-      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md"] и «почему» равным [
+      "docs/tasks/9925-transliterated-diagnostic-codes-get-english-names.md",
+      "docs/site/releases.md", "docs/site/releases.ru.md"] и «почему» равным [
       "имя переменной среды рантайма из русского слова латиницей; в 0.9.0 переименована в FLANG_TICKS ",
       "без синонима (ADR-0255, ответ владельца 25 ноября 2026) и ушла из bootstrap/ с печатью 16. ",
       "ADR-0255 и задача 9925 разбирают переименование именно по этому имени"]),

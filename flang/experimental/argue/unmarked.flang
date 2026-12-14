@@ -1,0 +1,1505 @@
+модуль «Argue unmarked»
+  использует «Lists» только «Соединить списки»
+  использует «Argue logic» из "logic.flang"
+  использует «Argue claims» из "claims.flang"
+  использует «Argue judge» из "judge.flang"
+  использует «Argue projections» из "projections.flang"
+  использует «Argue links» из "links.flang"
+  использует «Argue clashes» из "clashes.flang"
+  использует «Argue figures» из "figures.flang"
+  использует «Argue tables» из "tables.flang"
+  использует «Argue typeset» из "typeset.flang"
+  использует «Argue formulas» из "formulas.flang"
+  использует «Argue trim» из "trim.flang"
+  использует «Russian guess» из "../../ct/russian/dictionary/guess.flang"
+  использует «Russian meaning» из "../../ct/russian/meaning.flang"
+  использует «Russian meaning text» из "../../ct/russian/meaning-text.flang"
+  использует «Russian sentence» из "../../ct/russian/sentence.flang"
+  использует «Russian line kind» из "../../ct/russian/line-kind.flang"
+
+примечание "Статья без разметки. Текст делится на предложения, предложение — на части по словам вывода и
+причины; каждая часть — суждение. Шаг заводит только названный вывод: слово вывода или причины, отсылка к
+сказанному или раздел выводов; связка «если … то» — одно суждение. Общее понятие шага не заводит: по нему
+выводу подбираются посылки, а пары предложений с общим понятием, между которыми вывода не названо, идут в
+отчёт перечнем без суда ядра. Понятие — лемма существительного по словарю или слово вне словаря, которое по
+окончанию может быть только существительным; понятие, встреченное больше четырёх раз и больше чем в десятой
+доле суждений, посылок не подбирает. Синонимы не угадываются. Заголовки, список литературы и сведения об
+издании в шаги не входят. Найденные шаги судятся в проекциях. Предложение, которое не вошло ни в один шаг,
+названо в отчёте с причиной."
+
+объект «Unit»
+  «label»: строка
+  «sentence»: число
+  «quote»: строка
+  «role»: строка
+  «notions»: список строки
+  «skip»: строка
+  «line»: число
+
+объект «Found step»
+  «step»: «Inference»
+  «how»: строка
+
+объект «Unmarked»
+  «units»: список «Unit»
+  «found»: список «Found step»
+  «projections»: список «Projection»
+  «clashes»: список «Text clash»
+  «figures»: список (список строки)
+  «tables»: список «Table»
+  «named»: список (список строки)
+  «formulas»: список число
+
+объект «Judged found»
+  «found»: «Found step»
+  «answer»: «Answer»
+  «count»: число
+  «under»: признак
+  «shared»: число
+
+тотальная функция «Premise limit»
+  возвращает число
+  пример «A step found by shared notions takes at most three premises»
+    ожидается 3
+  3
+
+тотальная функция «Notions of word»
+  принимает word: «Слово предложения», every: список строки
+  возвращает список строки
+  пусть nouns равно (отобразить (отфильтровать («Чтения слова» от word и every) где reading →
+      reading.часть равен "сущ") как reading → reading.лемма)
+  пусть guessed равно («Чтения по догадке» от word.слово)
+  пусть named равно (пусто (отфильтровать guessed где reading → не (reading.часть равен "сущ")))
+  если ((«Слово введено» от word и every) и притом ((длина word.слово) не меньше 3)) и притом named
+    то [word.слово]
+    иначе nouns
+
+тотальная функция «Notions of quote»
+  принимает quote: строка, every: список строки
+  возвращает список строки
+  пример «A notion is the lemma of a noun; a word outside the dictionary is a notion by its spelling»
+    дано quote равно "Мама шьет куздру"
+    дано every равно ["мама=мама,сущ,им,ж,ед", "шьет=шить,глагол,*,*,ед,3,наст,перех"]
+    ожидается ["мама", "куздру"]
+  («Each once» от (свёртка («Разметить» от quote).слова начиная с (пустой список) как found и word →
+      «Соединить списки» от found и («Notions of word» от word и every)))
+
+тотальная функция «Labelled count»
+  принимает units: список «Unit»
+  возвращает число
+  длина (отфильтровать units где unit → пусто (unit.«skip»))
+
+тотальная функция «Skipped unit»
+  принимает sentence: строка, at: число, skip: строка, line: число
+  возвращает «Unit»
+  (запись «Unit» с «label» равным "" и «sentence» равным at и «quote» равным sentence и «role» равным ""
+      и «notions» равным пустой список и «skip» равным skip и «line» равным line)
+
+тотальная функция «Reference starts»
+  возвращает список строки
+  пример «An explicit reference to what was said opens a conclusion»
+    ожидается ["Из этого следует, что", "Из этого следует", "Отсюда следует, что", "Отсюда следует", "Из этого",
+        "Отсюда", "Это показывает, что", "Это свидетельствует о том, что", "Это означает, что", "На основании этого"]
+  ["Из этого следует, что", "Из этого следует", "Отсюда следует, что", "Отсюда следует", "Из этого",
+      "Отсюда", "Это показывает, что", "Это свидетельствует о том, что", "Это означает, что", "На основании этого"]
+
+тотальная функция «Reference marks»
+  возвращает список строки
+  [" свидетельствует о ", " свидетельствуют о ", " это показывает", "Это показывает", "На основании ",
+      "сделать вывод", "приходим к выводу"]
+
+тотальная функция «Inner cuts»
+  возвращает список (список строки)
+  [[", из чего следует, что ", "посылка", "вывод"], [", откуда следует, что ", "посылка", "вывод"],
+      [", что свидетельствует о том, что ", "посылка", "вывод"], [" объясняется тем, что ", "вывод", "посылка"],
+      [", в связи с чем ", "посылка", "вывод"], [", вследствие чего ", "посылка", "вывод"],
+      [", благодаря чему ", "посылка", "вывод"]]
+
+тотальная функция «Has mark»
+  принимает sentence: строка, marks: список строки
+  возвращает признак
+  пример «A sentence that says what its subject shows»
+    дано sentence равно "Рост цен свидетельствует о дефиците"
+    дано marks равно [" свидетельствует о "]
+    ожидается да
+  не (пусто (отфильтровать marks где mark →
+      (не (пусто mark)) и притом ((длина (разделить sentence по mark)) больше 1)))
+
+тотальная функция «Inner parts»
+  принимает sentence: строка
+  возвращает список «Часть текста»
+  (свёртка («Inner cuts») начиная с (пустой список) как found и row → если пусто found
+      то («Разрезать по слову» от sentence и («Item or» от row и 1 и "") и («Item or» от row и 2 и "")
+      и («Item or» от row и 3 и ""))
+      иначе found)
+
+тотальная функция «Parts of quote»
+  принимает sentence: строка
+  возвращает список «Часть текста»
+  пример «A reference to what was said opens a conclusion»
+    дано sentence равно "Из этого следует, что кит дышит"
+    ожидается [(запись «Часть текста» с цитата равным "кит дышит" и роль равным "отсылка")]
+  пример «A condition with what follows under it is one judgment, not a step»
+    дано sentence равно "Если кит дышит, то кит жив"
+    ожидается [(запись «Часть текста» с цитата равным "Если кит дышит, то кит жив" и роль равным "")]
+  пример «A sentence that says what its subject shows is a conclusion as a whole»
+    дано sentence равно "Рост цен свидетельствует о дефиците"
+    ожидается [(запись «Часть текста» с цитата равным "Рост цен свидетельствует о дефиците"
+        и роль равным "отсылка")]
+  пример «A word of reason inside is read as before»
+    дано sentence равно "Сократ смертен, так как Сократ — человек"
+    ожидается [(запись «Часть текста» с цитата равным "Сократ смертен" и роль равным "вывод"),
+        (запись «Часть текста» с цитата равным "Сократ — человек" и роль равным "посылка")]
+  пример «A plain sentence is one part without a role»
+    дано sentence равно "Сократ — человек"
+    ожидается [(запись «Часть текста» с цитата равным "Сократ — человек" и роль равным "")]
+  пусть after равно («После слова» от sentence и («Reference starts»))
+  пусть referred равно (если пусто after то (пустой список)
+      иначе [(запись «Часть текста» с цитата равным after и роль равным "отсылка")])
+  пусть old равно («Части предложения» от sentence)
+  пусть worded равно (если пусто (отфильтровать old где part → не (пусто part.роль)) то (пустой список) иначе old)
+  пусть whole равно (если «Has mark» от sentence и («Reference marks»)
+      то [(запись «Часть текста» с цитата равным sentence и роль равным "отсылка")] иначе (пустой список))
+  (свёртка [referred, («Inner parts» от sentence), worded, whole, old]
+      начиная с (пустой список) как parts и next → если пусто parts то next иначе parts)
+
+тотальная функция «Heading name»
+  принимает quote: строка
+  возвращает строка
+  пример «Small letters, without the number of a list glued to the heading»
+    дано quote равно "Литература 1"
+    ожидается "литература"
+  (соединить (отфильтровать (отобразить («Pieces of» от («In small letters» от («Replaced in» от quote и ":" и "")))
+      как piece → «Without dots» от piece) где piece → (не (пусто piece))
+      и притом ((«Number or» от piece и (0 минус 1)) меньше 0)) по " ")
+
+тотальная функция «Section names»
+  возвращает список (список строки)
+  [["выводы", "вывод", "заключение", "основные выводы", "выводы и заключение", "заключение и выводы",
+      "выводы и рекомендации"],
+      ["раздел", "введение", "аннотация", "методы", "методика", "материалы и методы", "результаты", "обсуждение",
+      "материалы и методы исследования", "результаты и обсуждение", "результаты исследования",
+      "обсуждение результатов", "постановка задачи"]]
+
+тотальная функция «Section kind»
+  принимает quote: строка
+  возвращает строка
+  пример «The heading of the conclusions»
+    дано quote равно "Выводы."
+    ожидается "выводы"
+  пример «The heading of the list of sources»
+    дано quote равно "Список литературы"
+    ожидается "литература"
+  пример «Another known heading»
+    дано quote равно "Материалы и методы"
+    ожидается "раздел"
+  пример «A sentence is not a heading»
+    дано quote равно "Выводы сделаны по трём опытам"
+    ожидается ""
+  пусть words равно («Heading name» от quote)
+  пусть named равно (свёртка («Section names») начиная с "" как found и row →
+      если row содержит words то («Item or» от row и 1 и "") иначе found)
+  если (пусто named) и притом («Is references heading» от words) то "литература" иначе named
+
+тотальная функция «Section after»
+  принимает section: строка, unit: «Unit»
+  возвращает строка
+  пусть kind равно («Section kind» от (unit.«quote»))
+  пусть heading равно ((unit.«skip») начинается с "заголовок")
+  пусть kept равно ((section равен "литература") и притом (пусто kind))
+  если heading и притом (не kept) то kind иначе section
+
+тотальная функция «Section of»
+  принимает made: список «Unit»
+  возвращает строка
+  пример «The section is named by the last heading»
+    дано made равно [(запись «Unit» с «label» равным "" и «sentence» равным 1 и «quote» равным "Выводы"
+        и «role» равным "" и «notions» равным пустой список и «skip» равным "заголовок раздела" и «line» равным 1)]
+    ожидается "выводы"
+  свёртка made начиная с "" как section и unit → «Section after» от section и unit
+
+тотальная функция «Service marks»
+  возвращает список строки
+  ["@", "©", "удк ", "doi", "orcid", "e-mail", "ключевые слова", "keywords"]
+
+тотальная функция «Skip reason»
+  принимает sentence: строка, section: строка
+  возвращает строка
+  пример «A known heading is not a sentence»
+    дано sentence равно "Выводы"
+    дано section равно ""
+    ожидается "заголовок раздела"
+  пример «A line with an address is about the authors»
+    дано sentence равно "Иванов И. И., ivanov@mail.example"
+    дано section равно ""
+    ожидается "сведения об издании или авторах"
+  пример «Everything under the heading of the sources is the list of sources»
+    дано sentence равно "Петров П. П. Киты. Наука"
+    дано section равно "литература"
+    ожидается "список литературы"
+  пример «A sentence has no reason»
+    дано sentence равно "Кит дышит"
+    дано section равно ""
+    ожидается ""
+  пусть own равно («Причина пропуска» от sentence)
+  пусть service равно (если «Has mark» от («In small letters» от sentence) и («Service marks»)
+      то "сведения об издании или авторах" иначе own)
+  пусть listed равно (если (пусто service) и притом (section равен "литература") то "список литературы" иначе service)
+  если пусто («Section kind» от sentence) то listed иначе "заголовок раздела"
+
+тотальная функция «Role in section»
+  принимает role: строка, section: строка
+  возвращает строка
+  пример «A sentence of the conclusions without a word of its own is a conclusion of the section»
+    дано role равно ""
+    дано section равно "выводы"
+    ожидается "раздел"
+  если (пусто role) и притом (section равен "выводы") то "раздел" иначе role
+
+тотальная функция «Units of sentence»
+  принимает made: список «Unit», sentence: строка, every: список строки, line: число
+  возвращает список «Unit»
+  пусть at равно ((«Last sentence» от made) плюс 1)
+  пусть section равно («Section of» от made)
+  пусть skip равно («Skip reason» от sentence и section)
+  пусть parts равно (если пусто skip то («Parts of quote» от sentence) иначе пустой список)
+  если пусто skip
+    то (свёртка parts начиная с made как grown и part → добавить (запись «Unit»
+        с «label» равным (к строке ((«Labelled count» от grown) плюс 1)) и «sentence» равным at
+        и «quote» равным part.цитата и «role» равным («Role in section» от part.роль и section)
+        и «notions» равным («Notions of quote» от part.цитата и every) и «skip» равным ""
+        и «line» равным line) к grown)
+    иначе (добавить («Skipped unit» от sentence и at и skip и line) к made)
+
+тотальная функция «Last sentence»
+  принимает units: список «Unit»
+  возвращает число
+  свёртка units начиная с 0 как last и unit → unit.«sentence»
+
+тотальная функция «Word starts»
+  принимает sentences: список строки
+  возвращает список число
+  пример «The place of the first word of every sentence among the words of the block»
+    дано sentences равно ["Кит дышит", "Моби — кит"]
+    ожидается [0, 2]
+  («Without last number» от (свёртка sentences начиная с [0] как starts и sentence →
+      добавить ((свёртка starts начиная с 0 как last и start → start) плюс (длина («Pieces of» от sentence)))
+      к starts))
+
+тотальная функция «Without last number»
+  принимает numbers: список число
+  возвращает список число
+  (свёртка numbers начиная с (пустой список) как kept и number →
+      если ((длина kept) плюс 1) меньше (длина numbers) то (добавить number к kept) иначе kept)
+
+тотальная функция «Skip words»
+  принимает block: «Block»
+  возвращает строка
+  пример «A block of several lines names its last line»
+    дано block равно (запись «Block» с «line» равным 11 и «texts» равным ["а", "б", "в"] и «skip» равным "таблица")
+    ожидается "таблица, по строку 13"
+  если (длина (block.«texts»)) больше 1
+    то (соединить [(block.«skip»), ", по строку ", (к строке (((block.«line») плюс (длина (block.«texts»))) минус 1))]
+        по "")
+    иначе (block.«skip»)
+
+тотальная функция «Units of block»
+  принимает made: список «Unit», block: «Block», every: список строки
+  возвращает список «Unit»
+  пусть sentences равно («Sentences of text» от (соединить (block.«texts») по "\n"))
+  пусть counts равно (отобразить (block.«texts») как text → длина («Pieces of» от text))
+  пусть starts равно («Word starts» от sentences)
+  если пусто (block.«skip»)
+    то (свёртка sentences начиная с made как grown и sentence → «Units of sentence» от grown и sentence и every
+        и («Line of word» от counts и («Item or» от starts
+        и (((«Last sentence» от grown) минус («Last sentence» от made)) плюс 1) и 0) и (block.«line»)))
+    иначе (добавить («Skipped unit» от (если (block.«skip») равен "заголовок раздела"
+        то («Flat» от (соединить (block.«texts») по " ")) иначе "")
+        и ((«Last sentence» от made) плюс 1) и («Skip words» от block) и (block.«line»)) к made)
+
+тотальная функция «Every row»
+  принимает rows: список строки
+  возвращает список строки
+  «Соединить списки» от rows и («Соединить списки» от («Пробные слова») и («Пробный словарь»))
+
+тотальная функция «Units of text»
+  принимает path: строка, text: строка, rows: список строки
+  возвращает список «Unit»
+  пример «A sentence with a word of reason gives two judgments with their roles»
+    дано path равно "a.txt"
+    дано text равно "Сократ смертен, так как Сократ — человек."
+    дано rows равно пустой список
+    ожидается [(запись «Unit» с «label» равным "1" и «sentence» равным 1 и «quote» равным "Сократ смертен"
+        и «role» равным "вывод" и «notions» равным ["сократ"] и «skip» равным "" и «line» равным 1),
+        (запись «Unit» с «label» равным "2" и «sentence» равным 1 и «quote» равным "Сократ — человек"
+        и «role» равным "посылка" и «notions» равным ["сократ", "человек"] и «skip» равным "" и «line» равным 1)]
+  пример «A heading of LaTeX is not a sentence, a formula is one notion, and the line of the source is kept»
+    дано path равно "a.tex"
+    дано text равно "\\section{Опыт}\n\nСократ смертен.\nТогда $x > 0$ есть \\cite{a} человек."
+    дано rows равно пустой список
+    ожидается [(запись «Unit» с «label» равным "" и «sentence» равным 1 и «quote» равным "Опыт"
+        и «role» равным "" и «notions» равным пустой список и «skip» равным "заголовок раздела"
+        и «line» равным 1),
+        (запись «Unit» с «label» равным "1" и «sentence» равным 2 и «quote» равным "Сократ смертен"
+        и «role» равным "" и «notions» равным ["сократ"] и «skip» равным "" и «line» равным 3),
+        (запись «Unit» с «label» равным "2" и «sentence» равным 3 и «quote» равным "Тогда ф01 есть человек"
+        и «role» равным "" и «notions» равным ["ф01", "человек"] и «skip» равным "" и «line» равным 4)]
+  пусть every равно («Every row» от rows)
+  (свёртка («Blocks of source» от path и text) начиная с (пустой список) как made и block →
+      «Units of block» от made и block и every)
+
+тотальная функция «Count of notion»
+  принимает units: список «Unit», notion: строка
+  возвращает число
+  длина (отфильтровать units где unit → (unit.«notions») содержит notion)
+
+тотальная функция «Is frequent»
+  принимает units: список «Unit», notion: строка
+  возвращает признак
+  пусть count равно («Count of notion» от units и notion)
+  (count больше 4) и притом ((count умножить на 10) больше («Labelled count» от units))
+
+тотальная функция «Frequent notions»
+  принимает units: список «Unit»
+  возвращает список строки
+  пример «A notion met in more than a tenth of the judgments, and more than four times»
+    дано units равно (отобразить ["1", "2", "3", "4", "5"] как label → запись «Unit» с «label» равным label
+        и «sentence» равным 1 и «quote» равным "" и «role» равным "" и «notions» равным ["время"]
+        и «skip» равным "" и «line» равным 1)
+    ожидается ["время"]
+  пусть every равно («Each once» от (свёртка units начиная с (пустой список) как found и unit →
+      «Соединить списки» от found и (unit.«notions»)))
+  отфильтровать every где notion → «Is frequent» от units и notion
+
+тотальная функция «Inserted row»
+  принимает sorted: список (список строки), row: список строки
+  возвращает список (список строки)
+  пример «A row is put behind the rows that are not larger»
+    дано sorted равно [["а", "1"], ["б", "3"]]
+    дано row равно ["в", "2"]
+    ожидается [["а", "1"], ["в", "2"], ["б", "3"]]
+  пусть own равно («Number or» от («Item or» от row и 2 и "") и 0)
+  («Соединить списки» от (добавить row к (отфильтровать sorted где held →
+      («Number or» от («Item or» от held и 2 и "") и 0) не больше own))
+      и (отфильтровать sorted где held → («Number or» от («Item or» от held и 2 и "") и 0) больше own))
+
+тотальная функция «Ranked notions»
+  принимает units: список «Unit», notions: список строки
+  возвращает список строки
+  пример «The notion met in fewer judgments stands first; a notion met once is left out»
+    дано units равно [(запись «Unit» с «label» равным "1" и «sentence» равным 1 и «quote» равным ""
+        и «role» равным "" и «notions» равным ["кит", "море"] и «skip» равным "" и «line» равным 1),
+        (запись «Unit» с «label» равным "2" и «sentence» равным 2 и «quote» равным ""
+        и «role» равным "" и «notions» равным ["кит"] и «skip» равным "" и «line» равным 1),
+        (запись «Unit» с «label» равным "3" и «sentence» равным 3 и «quote» равным ""
+        и «role» равным "" и «notions» равным ["кит", "море", "лёд"] и «skip» равным "" и «line» равным 1)]
+    дано notions равно ["кит", "море", "лёд"]
+    ожидается ["море", "кит"]
+  пусть counted равно (отобразить (отфильтровать notions где notion → не («Is frequent» от units и notion))
+      как notion → [notion, (к строке («Count of notion» от units и notion))])
+  пусть shared равно (отфильтровать counted где row → («Number or» от («Item or» от row и 2 и "") и 0) больше 1)
+  (отобразить (свёртка shared начиная с (пустой список) как sorted и row → «Inserted row» от sorted и row)
+      как row → «Item or» от row и 1 и "")
+
+тотальная функция «First units»
+  принимает units: список «Unit», count: число
+  возвращает список «Unit»
+  (свёртка units начиная с (пустой список) как kept и unit → если (длина kept) меньше count
+      то (добавить unit к kept)
+      иначе kept)
+
+тотальная функция «Nearest before»
+  принимает earlier: список «Unit», notion: строка
+  возвращает строка
+  (свёртка earlier начиная с "" как found и unit →
+      если (unit.«notions») содержит notion то (unit.«label») иначе found)
+
+тотальная функция «Shared pairs»
+  принимает units: список «Unit», place: число, unit: «Unit»
+  возвращает список (список строки)
+  пусть earlier равно (отфильтровать («First units» от units и (place минус 1)) где other →
+      не (((unit.«role») равен "раздел") и притом ((other.«role») равен "раздел")))
+  (отфильтровать (отобразить («Ranked notions» от units и (unit.«notions»)) как notion →
+      [notion, («Nearest before» от earlier и notion)]) где pair → не (пусто («Item or» от pair и 2 и "")))
+
+тотальная функция «Premises of pairs»
+  принимает pairs: список (список строки)
+  возвращает список строки
+  пример «The nearest judgments of the rarest notions, each once, at most three»
+    дано pairs равно [["море", "4"], ["кит", "4"], ["лёд", "2"], ["снег", "1"], ["ветер", "3"]]
+    ожидается ["4", "2", "1"]
+  (свёртка pairs начиная с (пустой список) как found и pair →
+      если (found содержит («Item or» от pair и 2 и "")) или ((длина found) не меньше («Premise limit»))
+      то found
+      иначе (добавить («Item or» от pair и 2 и "") к found))
+
+тотальная функция «Notions of pairs»
+  принимает pairs: список (список строки), premises: список строки
+  возвращает строка
+  пример «The notions that led to the premises are named in quotes»
+    дано pairs равно [["море", "4"], ["кит", "4"], ["ветер", "3"]]
+    дано premises равно ["4"]
+    ожидается "«море», «кит»"
+  (соединить («Each once» от (отобразить (отфильтровать pairs где pair →
+      premises содержит («Item or» от pair и 2 и "")) как pair →
+      соединить ["«", («Item or» от pair и 1 и ""), "»"] по "")) по ", ")
+
+тотальная функция «Made step»
+  принимает place: число, unit: «Unit», premises: список строки, how: строка
+  возвращает список «Found step»
+  [(запись «Found step» с «step» равным (запись «Inference» с «line» равным place
+      и «conclusion» равным (unit.«label») и «premises» равным premises и «kind» равным "дедукция")
+      и «how» равным how)]
+
+тотальная функция «Partner of»
+  принимает units: список «Unit», unit: «Unit»
+  возвращает список строки
+  (отобразить (отфильтровать units где other → ((other.«sentence») равен (unit.«sentence»))
+      и притом ((other.«role») равен "посылка")) как other → other.«label»)
+
+тотальная функция «Label before»
+  принимает units: список «Unit», place: число
+  возвращает список строки
+  (свёртка («First units» от units и (place минус 1)) начиная с (пустой список) как found и unit →
+      если пусто (unit.«skip») то [(unit.«label»)] иначе found)
+
+тотальная функция «Pairs of premises»
+  принимает units: список «Unit», near: список строки
+  возвращает список (список строки)
+  (свёртка (отфильтровать units где unit → (пусто (unit.«skip»)) и притом (near содержит (unit.«label»)))
+      начиная с (пустой список) как pairs и unit →
+      «Соединить списки» от pairs и («Shared pairs» от units и («Place of» от units и unit) и unit))
+
+тотальная функция «Pairs for step»
+  принимает units: список «Unit», place: число, unit: «Unit», marked: признак
+  возвращает список (список строки)
+  пусть own равно («Shared pairs» от units и place и unit)
+  если marked
+    то («Соединить списки» от own и («Pairs of premises» от units и («Premises of pairs» от own)))
+    иначе own
+
+тотальная функция «How of shared»
+  принимает role: строка, names: строка
+  возвращает строка
+  пример «A conclusion of the section of conclusions names the notions that led to its premises»
+    дано role равно "раздел"
+    дано names равно "«кит»"
+    ожидается "по разделу выводов; посылки — ближайшие прежние предложения вне раздела с общими понятиями: «кит»"
+  пример «A reference without shared notions takes the sentence before»
+    дано role равно "отсылка"
+    дано names равно ""
+    ожидается "по отсылке к сказанному; посылкой взято предыдущее предложение"
+  пусть head равно (свёртка [["итог", "по слову вывода в начале предложения"], ["отсылка", "по отсылке к сказанному"],
+      ["раздел", "по разделу выводов"]] начиная с "" как found и row →
+      если («Item or» от row и 1 и "") равен role то («Item or» от row и 2 и "") иначе found)
+  пусть tail равно (свёртка [["итог", "; посылки — ближайшие прежние предложения с общими понятиями и те, с кем "],
+      ["отсылка", "; посылки — предыдущее предложение, ближайшие прежние с общими понятиями и те, с кем "],
+      ["раздел", "; посылки — ближайшие прежние предложения вне раздела с общими понятиями: "]]
+      начиная с "" как found и row →
+      если («Item or» от row и 1 и "") равен role то («Item or» от row и 2 и "") иначе found)
+  пусть lone равно (если role равен "итог" то "; общих понятий нет, посылкой взято предыдущее"
+      иначе "; посылкой взято предыдущее предложение")
+  пусть more равно (если role равен "раздел" то "" иначе "общие понятия у них: ")
+  если пусто names то (соединить [head, lone] по "") иначе (соединить [head, tail, more, names] по "")
+
+тотальная функция «Taken premises»
+  принимает role: строка, before: список строки, premises: список строки
+  возвращает список строки
+  пример «A reference takes the sentence before it first»
+    дано role равно "отсылка"
+    дано before равно ["4"]
+    дано premises равно ["2", "4"]
+    ожидается ["4", "2"]
+  пример «A conclusion of the section takes no sentence without a shared notion»
+    дано role равно "раздел"
+    дано before равно ["4"]
+    дано premises равно пустой список
+    ожидается пустой список
+  пусть lone равно (если role равен "раздел" то (пустой список) иначе before)
+  если role равен "отсылка"
+    то («Each once» от («Соединить списки» от before и premises))
+    иначе (если пусто premises то lone иначе premises)
+
+тотальная функция «Shared step»
+  принимает units: список «Unit», place: число, unit: «Unit»
+  возвращает список «Found step»
+  пусть role равно (unit.«role»)
+  пусть pairs равно («Pairs for step» от units и place и unit и (["итог", "отсылка"] содержит role))
+  пусть premises равно («Premises of pairs» от pairs)
+  пусть taken равно («Taken premises» от role и («Label before» от units и place) и premises)
+  если (пусто taken) или (не (["итог", "отсылка", "раздел"] содержит role))
+    то пустой список
+    иначе («Made step» от place и unit и taken
+        и («How of shared» от role и («Notions of pairs» от pairs и premises)))
+
+тотальная функция «Steps of unit»
+  принимает units: список «Unit», place: число, unit: «Unit»
+  возвращает список «Found step»
+  пусть partner равно («Partner of» от units и unit)
+  пусть named равно (если пусто partner то (пустой список)
+      иначе («Made step» от place и unit и partner и "по слову вывода или причины внутри предложения"))
+  пусть silent равно ((не (пусто (unit.«skip»))) или ((unit.«role») равен "посылка"))
+  если silent
+    то пустой список
+    иначе (если (unit.«role») равен "вывод" то named иначе («Shared step» от units и place и unit))
+
+тотальная функция «Found steps»
+  принимает units: список «Unit»
+  возвращает список «Found step»
+  пример «A word of reason names the premise; a shared notion alone starts no step»
+    дано units равно [(запись «Unit» с «label» равным "1" и «sentence» равным 1 и «quote» равным ""
+        и «role» равным "вывод" и «notions» равным ["сократ"] и «skip» равным "" и «line» равным 1),
+        (запись «Unit» с «label» равным "2" и «sentence» равным 1 и «quote» равным ""
+        и «role» равным "посылка" и «notions» равным ["сократ", "человек"] и «skip» равным "" и «line» равным 1),
+        (запись «Unit» с «label» равным "3" и «sentence» равным 2 и «quote» равным ""
+        и «role» равным "" и «notions» равным ["человек"] и «skip» равным "" и «line» равным 1)]
+    ожидается [(запись «Found step» с «step» равным (запись «Inference» с «line» равным 1
+        и «conclusion» равным "1" и «premises» равным ["2"] и «kind» равным "дедукция")
+        и «how» равным "по слову вывода или причины внутри предложения")]
+  (свёртка units начиная с (пустой список) как found и unit → «Соединить списки» от found
+      и («Steps of unit» от units и («Place of» от units и unit) и unit))
+
+тотальная функция «Place of»
+  принимает units: список «Unit», unit: «Unit»
+  возвращает число
+  (длина («Units up to» от units и unit))
+
+тотальная функция «Units up to»
+  принимает units: список «Unit», unit: «Unit»
+  возвращает список «Unit»
+  (свёртка units начиная с (пустой список) как kept и other →
+      если (не (пусто kept)) и притом («Same unit» от («Last unit» от kept и other) и unit)
+      то kept
+      иначе (добавить other к kept))
+
+тотальная функция «Last unit»
+  принимает units: список «Unit», fallback: «Unit»
+  возвращает «Unit»
+  свёртка units начиная с fallback как found и unit → unit
+
+тотальная функция «Same unit»
+  принимает left: «Unit», right: «Unit»
+  возвращает признак
+  (((left.«sentence») равен (right.«sentence»)) и притом ((left.«label») равен (right.«label»)))
+
+тотальная функция «Found markup»
+  принимает units: список «Unit», found: список «Found step»
+  возвращает «Markup»
+  (запись «Markup» с «notions» равным пустой список и «names» равным пустой список
+      и «entries» равным (отобразить (отфильтровать units где unit → пусто (unit.«skip»)) как unit →
+      запись «Thesis» с «number» равным (unit.«label») и «line» равным (unit.«sentence») и «formula» равным ""
+      и «quote» равным (unit.«quote») и «quote line» равным (unit.«line») и «terms» равным пустой список)
+      и «steps» равным (отобразить found как one → one.«step») и «faults» равным пустой список
+      и «open» равным пустой список)
+
+тотальная функция «Entries of units»
+  принимает units: список «Unit»
+  возвращает список «Thesis»
+  (отобразить (отфильтровать units где unit → пусто (unit.«skip»)) как unit →
+      запись «Thesis» с «number» равным (unit.«label») и «line» равным (unit.«sentence») и «formula» равным ""
+      и «quote» равным (unit.«quote») и «quote line» равным (unit.«line») и «terms» равным пустой список)
+
+тотальная функция «Joined units»
+  принимает units: список «Unit», links: список (список строки)
+  возвращает список «Unit»
+  (отобразить units как unit → запись «Unit» с «label» равным (unit.«label») и «sentence» равным (unit.«sentence»)
+      и «quote» равным (unit.«quote») и «role» равным (unit.«role»)
+      и «notions» равным («Each once» от (свёртка (unit.«notions») начиная с (unit.«notions») как found и notion →
+      «Соединить списки» от found и («Partners of» от links и notion)))
+      и «skip» равным (unit.«skip») и «line» равным (unit.«line»))
+
+тотальная функция «Sayings of units»
+  принимает units: список «Unit»
+  возвращает список «Saying»
+  пример «Every judgment with the words of the one before it»
+    дано units равно [(запись «Unit» с «label» равным "1" и «sentence» равным 1 и «quote» равным "Кит дышит"
+        и «role» равным "" и «notions» равным ["кит"] и «skip» равным "" и «line» равным 1),
+        (запись «Unit» с «label» равным "2" и «sentence» равным 2 и «quote» равным "Он плавает"
+        и «role» равным "" и «notions» равным пустой список и «skip» равным "" и «line» равным 2)]
+    ожидается [(запись «Saying» с «label» равным "1" и «quote» равным "Кит дышит" и «before» равным ""
+        и «line» равным 1 и «notions» равным ["кит"]),
+        (запись «Saying» с «label» равным "2" и «quote» равным "Он плавает" и «before» равным "Кит дышит"
+        и «line» равным 2 и «notions» равным пустой список)]
+  (свёртка (отфильтровать units где unit → пусто (unit.«skip»)) начиная с (пустой список) как made и unit →
+      добавить (запись «Saying» с «label» равным (unit.«label») и «quote» равным (unit.«quote»)
+      и «before» равным (свёртка made начиная с "" как found и saying → saying.«quote»)
+      и «line» равным (unit.«line») и «notions» равным (unit.«notions»)) к made)
+
+тотальная функция «Figure rows of»
+  принимает units: список «Unit»
+  возвращает список (список строки)
+  (отобразить (отфильтровать units где unit → пусто (unit.«skip»)) как unit →
+      [(unit.«label»), (к строке (unit.«line»)), (unit.«quote»)])
+
+тотальная функция «Skipped rows of»
+  принимает units: список «Unit»
+  возвращает список (список строки)
+  (отобразить (отфильтровать units где unit → не (пусто (unit.«skip»))) как unit →
+      [(unit.«label»), (к строке (unit.«line»)), (unit.«quote»)])
+
+тотальная функция «All figure findings»
+  принимает path: строка, text: строка, rows: список (список строки)
+  возвращает список (список строки)
+  пусть formulas равно («Formulas of source» от («Kind of path» от path) и text)
+  пусть read равно («Rows with formulas» от rows и formulas)
+  («Соединить списки» от («Соединить списки» от («Figure findings» от read) и («Sum findings» от rows и formulas))
+      и («Table findings» от («Tables of source» от path и text) и text и read))
+
+тотальная функция «Listed findings»
+  принимает path: строка, text: строка, rows: список (список строки)
+  возвращает список (список строки)
+  пусть formulas равно («Formulas of source» от («Kind of path» от path) и text)
+  («Соединить списки» от («Same name findings» от rows и formulas)
+      и («Near table findings» от («Tables of source» от path и text) и («Rows with formulas» от rows и formulas)))
+
+тотальная функция «Listed of kind»
+  принимает reading: «Unmarked», kind: строка
+  возвращает список (список строки)
+  отфильтровать (reading.«named») где finding → («Item or» от finding и 1 и "") равен kind
+
+тотальная функция «Table note»
+  принимает reading: «Unmarked»
+  возвращает строка
+  если пусто (reading.«tables»)
+    то ""
+    иначе (соединить [" ", («Table count line» от (reading.«tables»)), " В таблице проверено: строка и столбец ",
+        "«итого», «всего», «сумма» против суммы ячеек; столбец процентов против ста; доля против «k из N» ",
+        "той же строки; число предложения, которое ссылается на таблицу, против её ячеек; «достоверно» в таком ",
+        "предложении против столбца p; число предложения, которое называет словами заголовков строку и столбец ",
+        "одной таблицы, против их ячейки. Объединённая ячейка занимает свои столбцы; таблица с неровными ",
+        "строками по столбцам не проверяется."] по "")
+
+тотальная функция «Formula note»
+  принимает reading: «Unmarked»
+  возвращает строка
+  пусть counts равно (reading.«formulas»)
+  если («Item or» от counts и 1 и 0) равен 0
+    то ""
+    иначе (соединить [" Формул: ", (к строке («Item or» от counts и 1 и 0)), ", из них прочитано хотя бы частично ",
+        (к строке («Item or» от counts и 2 и 0)), "; чисел из формул в проверках: ",
+        (к строке («Item or» от counts и 3 и 0)), ". Из формулы читается число, число с единицей или процентом, ",
+        "«имя = число», «имя < > ≤ ≥ ≈ число», диапазон, степень десяти, знак минус и равенство из чисел; ",
+        "остальное остаётся обозначением."] по "")
+
+тотальная функция «Listed lines»
+  принимает found: список (список строки), words: строка
+  возвращает список строки
+  если пусто found
+    то пустой список
+    иначе («Соединить списки» от ["", words, ""] и (отобразить found как finding → «Figure line» от finding))
+
+тотальная функция «Named lines»
+  принимает reading: «Unmarked»
+  возвращает список строки
+  («Соединить списки» от («Listed lines» от («Listed of kind» от reading и "одна величина, разные числа")
+      и (соединить ["Одна величина названа разными числами — перечень, в счёт ошибок ",
+      "не идёт: имя величины взято из формулы, а условия, при которых она названа, не сравнивались."] по ""))
+      и («Listed lines» от («Listed of kind» от reading и "число рядом с таблицей")
+      и (соединить ["Число предложения рядом с числом таблицы — перечень, в счёт ошибок не идёт: предложение ",
+      "на таблицу не ссылается, связь найдена по близости чисел или по одному слову заголовка строки."] по "")))
+
+тотальная функция «Figure section»
+  принимает reading: «Unmarked»
+  возвращает список строки
+  пусть units равно (reading.«units»)
+  («Section» от "Числа" и (соединить ["Проверено только то, что считается из самого текста: сумма долей одной ",
+      "разбивки, «k из N (p %)», «в N раз», «с A до B» при словах роста и спада, «достоверно» при названном p, ",
+      "части после «из них». У каждой находки — строка текста и сам расчёт. Чисел в суждениях: ",
+      (к строке («Count of figures» от («Figure rows of» от units))),
+      "; в строках, которые не участвуют (заголовки, сведения об издании, список литературы, таблицы), — ",
+      (к строке («Count of figures» от («Skipped rows of» от units))),
+      ", из них проверены только числа прочитанных таблиц.", («Table note» от reading),
+      («Formula note» от reading)] по "")
+      и («Соединить списки» от (отобразить (reading.«figures») как finding → «Figure line» от finding)
+      и («Named lines» от reading)))
+
+тотальная функция «Clash section»
+  принимает reading: «Unmarked», proved: список строки
+  возвращает список строки
+  («Соединить списки» от ["## Противоречия между суждениями", ""] и («Clash lines» от (reading.«clashes») и proved))
+
+тотальная функция «Unmarked of»
+  принимает path: строка, text: строка, rows: список строки
+  возвращает «Unmarked»
+  пусть read равно («Units of text» от path и text и rows)
+  пусть units равно («Joined units» от read и («Links of entries» от («Entries of units» от read) и rows))
+  пусть found равно («Found steps» от units)
+  (запись «Unmarked» с «units» равным units и «found» равным found
+      и «projections» равным («Projections of» от («Found markup» от units и found) и rows)
+      и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
+      и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
+      и «tables» равным («Tables of source» от path и text)
+      и «named» равным («Listed findings» от path и text и («Figure rows of» от read))
+      и «formulas» равным («Formula counts» от («Figure rows of» от read)
+      и («Formulas of source» от («Kind of path» от path) и text)))
+
+тотальная функция «Formal of»
+  принимает path: строка, text: строка, rows: список строки
+  возвращает «Unmarked»
+  пусть read равно («Units of text» от path и text и rows)
+  (запись «Unmarked» с «units» равным read и «found» равным пустой список и «projections» равным пустой список
+      и «clashes» равным («Text clashes of» от («Sayings of units» от read) и («Frequent notions» от read) и rows)
+      и «figures» равным («All figure findings» от path и text и («Figure rows of» от read))
+      и «tables» равным («Tables of source» от path и text)
+      и «named» равным («Listed findings» от path и text и («Figure rows of» от read))
+      и «formulas» равным («Formula counts» от («Figure rows of» от read)
+      и («Formulas of source» от («Kind of path» от path) и text)))
+
+тотальная функция «Formal table»
+  принимает reading: «Unmarked», proved: список строки
+  возвращает строка
+  (соединить (отобразить («Соединить списки» от («Clash section» от reading и proved) и («Figure section» от reading))
+      как line → соединить ["формально\t", line] по "") по "\n")
+
+тотальная функция «Unmarked programs»
+  принимает reading: «Unmarked»
+  возвращает список строки
+  («Programs once» от («Соединить списки» от («Projection jobs» от (reading.«projections»))
+      и («Clash jobs» от (reading.«clashes»))))
+
+тотальная функция «Labels in steps»
+  принимает found: список «Found step»
+  возвращает список строки
+  («Each once» от (свёртка found начиная с (пустой список) как labels и one →
+      «Соединить списки» от labels и («Labels of step» от (one.«step»))))
+
+тотальная функция «Outside reason»
+  принимает units: список «Unit», unit: «Unit»
+  возвращает строка
+  пусть shared равно (отфильтровать (unit.«notions») где notion → («Count of notion» от units и notion) больше 1)
+  пусть lonely равно (если пусто shared то "понятия предложения больше нигде не встречаются"
+      иначе "общие понятия с другими предложениями есть, но вывода между ними не названо")
+  пусть plain равно (если (unit.«role») равен "раздел"
+      то "предложение раздела выводов: предложений вне раздела с общим понятием не найдено" иначе lonely)
+  если не (пусто (unit.«skip»))
+    то (соединить ["не предложение: ", (unit.«skip»)] по "")
+    иначе (если пусто (unit.«notions») то "в предложении не найдено понятий" иначе plain)
+
+объект «Linked»
+  «later»: строка
+  «earlier»: список строки
+  «names»: строка
+
+тотальная функция «Linked of unit»
+  принимает units: список «Unit», unit: «Unit»
+  возвращает список «Linked»
+  пусть pairs равно («Shared pairs» от units и («Place of» от units и unit) и unit)
+  пусть earlier равно («Premises of pairs» от pairs)
+  если пусто earlier
+    то пустой список
+    иначе [(запись «Linked» с «later» равным (unit.«label») и «earlier» равным earlier
+        и «names» равным («Notions of pairs» от pairs и earlier))]
+
+тотальная функция «Linked of»
+  принимает reading: «Unmarked»
+  возвращает список «Linked»
+  пример «Two sentences with a shared notion and no word of inference are listed, not judged»
+    дано reading равно (запись «Unmarked» с «units» равным [(запись «Unit» с «label» равным "1"
+        и «sentence» равным 1 и «quote» равным "" и «role» равным "" и «notions» равным ["кит"] и «skip» равным ""
+        и «line» равным 1), (запись «Unit» с «label» равным "2" и «sentence» равным 2 и «quote» равным ""
+        и «role» равным "" и «notions» равным ["кит"] и «skip» равным "" и «line» равным 2)]
+        и «found» равным пустой список и «projections» равным пустой список
+        и «clashes» равным пустой список и «figures» равным пустой список и «tables» равным пустой список
+        и «named» равным пустой список и «formulas» равным пустой список)
+    ожидается [(запись «Linked» с «later» равным "2" и «earlier» равным ["1"] и «names» равным "«кит»")]
+  пусть concluded равно (отобразить (reading.«found») как one → (one.«step»).«conclusion»)
+  (свёртка (отфильтровать (reading.«units») где unit → (пусто (unit.«skip»))
+      и притом (не (concluded содержит (unit.«label»)))) начиная с (пустой список) как made и unit →
+      «Соединить списки» от made и («Linked of unit» от (reading.«units») и unit))
+
+тотальная функция «Linked line»
+  принимает linked: «Linked»
+  возвращает строка
+  пример «The later sentence, the earlier ones and what they share»
+    дано linked равно (запись «Linked» с «later» равным "5" и «earlier» равным ["3", "2"] и «names» равным "«кит»")
+    ожидается "- [5] и [3], [2] — общие понятия: «кит»"
+  (соединить ["- [", (linked.«later»), "] и ", (соединить (отобразить (linked.«earlier») как label →
+      соединить ["[", label, "]"] по "") по ", "), " — общие понятия: ", (linked.«names»)] по "")
+
+тотальная функция «Linked json»
+  принимает linked: «Linked»
+  возвращает строка
+  (соединить ["    {\"later\": ", («Quoted» от (linked.«later»)), ", \"earlier\": ",
+      («Quoted list» от (linked.«earlier»)), ", \"notions\": ", («Quoted» от (linked.«names»)), "}"] по "")
+
+тотальная функция «Outside units»
+  принимает reading: «Unmarked»
+  возвращает список «Unit»
+  пусть labels равно («Labels in steps» от (reading.«found»))
+  отфильтровать (reading.«units») где unit → (не (пусто (unit.«skip»))) или (не (labels содержит (unit.«label»)))
+
+тотальная функция «Main conclusion»
+  принимает found: список «Found step»
+  возвращает строка
+  пример «The conclusion of the last step found by a word of inference»
+    дано found равно [(запись «Found step» с «step» равным (запись «Inference» с «line» равным 2
+        и «conclusion» равным "2" и «premises» равным ["1"] и «kind» равным "дедукция")
+        и «how» равным "по слову вывода в начале предложения; посылки"),
+        (запись «Found step» с «step» равным (запись «Inference» с «line» равным 3
+        и «conclusion» равным "3" и «premises» равным ["2"] и «kind» равным "дедукция")
+        и «how» равным "по общему понятию: «кит»")]
+    ожидается "2"
+  пусть chosen равно («Main steps» от found)
+  (свёртка chosen начиная с "" как label и one → (one.«step»).«conclusion»)
+
+тотальная функция «Main ways»
+  возвращает список строки
+  ["по слову вывода в начале", "по отсылке", "по разделу выводов"]
+
+тотальная функция «Main steps»
+  принимает found: список «Found step»
+  возвращает список «Found step»
+  (свёртка («Main ways») начиная с found как chosen и way →
+      если пусто (отфильтровать found где one → (one.«how») начинается с way) то chosen
+      иначе (отфильтровать found где one → (one.«how») начинается с way))
+
+тотальная функция «Main words»
+  принимает found: список «Found step»
+  возвращает строка
+  пример «Without steps of the section of conclusions the last word of inference names the main conclusion»
+    дано found равно [(запись «Found step» с «step» равным (запись «Inference» с «line» равным 2
+        и «conclusion» равным "2" и «premises» равным ["1"] и «kind» равным "дедукция")
+        и «how» равным "по слову вывода в начале предложения; посылки")]
+    ожидается "вывод последнего шага, найденного по слову вывода в начале предложения"
+  (свёртка [["по слову вывода в начале", "вывод последнего шага, найденного по слову вывода в начале предложения"],
+      ["по отсылке", "вывод последнего шага, найденного по отсылке к сказанному"],
+      ["по разделу выводов", "вывод последнего шага из раздела выводов"]]
+      начиная с "вывод последнего найденного шага: раздела выводов и слов вывода в начале предложений нет"
+      как words и row →
+      если пусто (отфильтровать found где one → (one.«how») начинается с («Item or» от row и 1 и "-")) то words
+      иначе («Item or» от row и 2 и ""))
+
+тотальная функция «Under main»
+  принимает found: список «Found step»
+  возвращает список строки
+  пример «What the main conclusion rests on, through every step»
+    дано found равно [(запись «Found step» с «step» равным (запись «Inference» с «line» равным 2
+        и «conclusion» равным "2" и «premises» равным ["1"] и «kind» равным "дедукция") и «how» равным ""),
+        (запись «Found step» с «step» равным (запись «Inference» с «line» равным 4
+        и «conclusion» равным "4" и «premises» равным ["3"] и «kind» равным "дедукция") и «how» равным ""),
+        (запись «Found step» с «step» равным (запись «Inference» с «line» равным 5
+        и «conclusion» равным "5" и «premises» равным ["2"] и «kind» равным "дедукция")
+        и «how» равным "по слову вывода в начале предложения")]
+    ожидается ["5", "2", "1"]
+  пусть main равно («Main conclusion» от found)
+  (свёртка («Перевернуть» от found) начиная с (если пусто main то (пустой список) иначе [main]) как under и one →
+      если under содержит ((one.«step»).«conclusion»)
+      то («Each once» от («Соединить списки» от under и ((one.«step»).«premises»)))
+      иначе under)
+
+тотальная функция «Lack key»
+  принимает line: строка
+  возвращает строка
+  пример «The reading is not a part of what is lacking»
+    дано line равно "следует, если «а» и «б» — одно понятие (при прочтении 1.2; доказано ядром)"
+    ожидается "следует, если «а» и «б» — одно понятие"
+  «Item or» от (разделить line по " (при прочтении ") и 1 и line
+
+тотальная функция «Lack keys»
+  принимает answer: «Answer»
+  возвращает список строки
+  «Each once» от (отобразить (answer.«details») как line → «Lack key» от line)
+
+тотальная функция «Shared lack»
+  принимает answers: список «Answer», answer: «Answer»
+  возвращает число
+  (свёртка («Lack keys» от answer) начиная с 0 как most и key → если (длина (отфильтровать answers
+      где other → («Lack keys» от other) содержит key)) больше most
+      то (длина (отфильтровать answers где other → («Lack keys» от other) содержит key))
+      иначе most)
+
+тотальная функция «Judged found of»
+  принимает reading: «Unmarked», proved: список строки
+  возвращает список «Judged found»
+  пусть answers равно (отобразить (reading.«projections») как projection → «Answer of» от projection и proved)
+  пусть failing равно (отфильтровать answers где answer → (answer.«code») равен "none")
+  пусть under равно («Under main» от (reading.«found»))
+  (свёртка (reading.«found») начиная с (пустой список) как made и one → добавить (запись «Judged found»
+      с «found» равным one
+      и «answer» равным («Answer at» от answers и ((длина made) плюс 1))
+      и «count» равным («Count at» от (reading.«projections») и ((длина made) плюс 1))
+      и «under» равным (under содержит ((one.«step»).«conclusion»))
+      и «shared» равным («Shared lack» от failing и («Answer at» от answers и ((длина made) плюс 1)))) к made)
+
+тотальная функция «No answer»
+  возвращает «Answer»
+  (запись «Answer» с «code» равным "unchecked" и «reason» равным "шаг не судился"
+      и «tally» равным [0, 0, 0, 0, 0] и «details» равным пустой список)
+
+тотальная функция «Answer at»
+  принимает answers: список «Answer», place: число
+  возвращает «Answer»
+  («Last answer» от («First answers» от answers и place))
+
+тотальная функция «First answers»
+  принимает answers: список «Answer», count: число
+  возвращает список «Answer»
+  (свёртка answers начиная с (пустой список) как kept и answer → если (длина kept) меньше count
+      то (добавить answer к kept)
+      иначе kept)
+
+тотальная функция «Last answer»
+  принимает answers: список «Answer»
+  возвращает «Answer»
+  свёртка answers начиная с («No answer») как found и answer → answer
+
+тотальная функция «Count at»
+  принимает projections: список «Projection», place: число
+  возвращает число
+  («Item or» от (отобразить projections как projection → projection.«count») и place и 0)
+
+тотальная функция «Code rank»
+  принимает code: строка
+  возвращает число
+  пример «No reading follows stands above some readings follow»
+    дано code равно "none"
+    ожидается 0
+  (свёртка [["some", "1"], ["unchecked", "2"], ["any", "3"]] начиная с 0 как rank и row →
+      если («Item or» от row и 1 и "") равен code то («Number or» от («Item or» от row и 2 и "") и 0) иначе rank)
+
+тотальная функция «Order key»
+  принимает judged: «Judged found»
+  возвращает число
+  пусть shared равно (если (judged.«shared») больше 999 то 999 иначе (judged.«shared»))
+  пусть loose равно ((длина (разделить ((judged.«answer»).«reason») по "понятие вывода не связано")) больше 1)
+  (((((если loose то 0 иначе 1) умножить на 10000000) плюс ((если judged.«under» то 0 иначе 1) умножить на 1000000))
+      плюс ((999 минус shared) умножить на 10)) плюс («Code rank» от ((judged.«answer»).«code»)))
+
+тотальная функция «Ordered found»
+  принимает judged: список «Judged found»
+  возвращает список «Judged found»
+  пусть rows равно (свёртка judged начиная с (пустой список) как made и one →
+      добавить [(к строке ((длина made) плюс 1)), (к строке («Order key» от one))] к made)
+  пусть sorted равно (свёртка rows начиная с (пустой список) как held и row → «Inserted row» от held и row)
+  (свёртка sorted начиная с (пустой список) как made и row → «Соединить списки» от made
+      и («Found at» от judged и («Number or» от («Item or» от row и 1 и "") и 0)))
+
+тотальная функция «Found at»
+  принимает judged: список «Judged found», place: число
+  возвращает список «Judged found»
+  («Second of» от (свёртка judged начиная с [(пустой список), (пустой список)] как held и one →
+      [(добавить one к («Item or» от held и 1 и пустой список)),
+      (если ((длина («Item or» от held и 1 и пустой список)) плюс 1) равен place то [one]
+      иначе («Item or» от held и 2 и пустой список))]))
+
+тотальная функция «Second of»
+  принимает held: список (список «Judged found»)
+  возвращает список «Judged found»
+  «Item or» от held и 2 и пустой список
+
+тотальная функция «Short quote»
+  принимает quote: строка
+  возвращает строка
+  пример «A short quote is kept whole»
+    дано quote равно "Кит дышит"
+    ожидается "Кит дышит"
+  если (длина quote) больше 200
+    то (соединить [(подстрока quote с 1 по 200), "…"] по "")
+    иначе quote
+
+тотальная функция «Quote of label»
+  принимает units: список «Unit», label: строка
+  возвращает строка
+  (свёртка units начиная с "" как found и unit →
+      если ((unit.«label») равен label) и притом (пусто (unit.«skip»)) то («Short quote» от (unit.«quote»))
+      иначе found)
+
+тотальная функция «Line of label»
+  принимает units: список «Unit», label: строка
+  возвращает строка
+  (свёртка units начиная с "" как found и unit →
+      если ((unit.«label») равен label) и притом (пусто (unit.«skip»)) то (к строке (unit.«line»)) иначе found)
+
+тотальная функция «Step head»
+  принимает step: «Inference»
+  возвращает строка
+  пример «The conclusion and the premises by their labels»
+    дано step равно (запись «Inference» с «line» равным 3 и «conclusion» равным "3" и «premises» равным ["1", "2"]
+        и «kind» равным "дедукция")
+    ожидается "[3] из [1], [2]"
+  (соединить ["[", (step.«conclusion»), "] из ", (соединить (отобразить (step.«premises») как label →
+      соединить ["[", label, "]"] по "") по ", ")] по "")
+
+тотальная функция «Tally words»
+  принимает answer: «Answer», count: число
+  возвращает строка
+  пусть tally равно (answer.«tally»)
+  (соединить ["сочетаний прочтений: ", (к строке count), " — следует ", (к строке («Item or» от tally и 1 и 0)),
+      ", не следует ", (к строке («Item or» от tally и 2 и 0)), ", посылки противоречат друг другу ",
+      (к строке («Item or» от tally и 3 и 0)), ", не решено ",
+      (к строке ((«Item or» от tally и 4 и 0) плюс («Item or» от tally и 5 и 0)))] по "")
+
+тотальная функция «Is loose»
+  принимает judged: «Judged found»
+  возвращает признак
+  (длина (разделить ((judged.«answer»).«reason») по "понятие вывода не связано")) больше 1
+
+тотальная функция «Unnamed premise»
+  принимает judged: «Judged found»
+  возвращает строка
+  (свёртка ((judged.«answer»).«details») начиная с "" как found и words →
+      если (пусто found) и притом (words начинается с "не хватает посылки: ")
+      то («Replaced in» от words и "не хватает посылки: " и "") иначе found)
+
+тотальная функция «Standing of»
+  принимает judged: «Judged found»
+  возвращает строка
+  пусть code равно ((judged.«answer»).«code»)
+  пусть lacking равно (если «Is loose» от judged то "error" иначе "unnamed_premise")
+  если code равен "any"
+    то "follows"
+    иначе (если code равен "unchecked" то "unchecked" иначе lacking)
+
+тотальная функция «Standing words»
+  принимает code: строка, named: признак
+  возвращает строка
+  пример «A conclusion that follows under no reading stands on a premise the author did not name»
+    дано code равно "none"
+    дано named равно да
+    ожидается "вывод держится на неназванной посылке"
+  пример «A conclusion that follows under some readings»
+    дано code равно "some"
+    дано named равно нет
+    ожидается "вывод следует не при каждом прочтении"
+  если code равен "some"
+    то (если named то "при части прочтений вывод держится на неназванной посылке"
+        иначе "вывод следует не при каждом прочтении")
+    иначе (если named то "вывод держится на неназванной посылке"
+        иначе "вывод из названных посылок не следует, неназванная посылка не подобрана")
+
+тотальная функция «Standing said»
+  принимает judged: «Judged found»
+  возвращает строка
+  пусть said равно («Answer said» от ((judged.«answer»).«code») и ((judged.«answer»).«reason»))
+  если «Is loose» от judged
+    то said
+    иначе (соединить [(«Standing words» от ((judged.«answer»).«code») и (не (пусто («Unnamed premise» от judged)))),
+        " (", said, ")"] по "")
+
+тотальная функция «Detail said»
+  принимает words: строка
+  возвращает строка
+  пример «The lacking premise is named as the one the author did not name»
+    дано words равно "не хватает посылки: `кит(Моби)` (при прочтении 1.1; с ней шаг доказан ядром)"
+    ожидается "неназванная посылка: `кит(Моби)` (при прочтении 1.1; с ней шаг доказан ядром)"
+  если words начинается с "не хватает посылки: "
+    то («Replaced in» от words и "не хватает посылки: " и "неназванная посылка: ")
+    иначе words
+
+тотальная функция «Finding lines»
+  принимает units: список «Unit», judged: «Judged found», number: число
+  возвращает список строки
+  пусть step равно ((judged.«found»).«step»)
+  пусть answer равно (judged.«answer»)
+  пусть more равно (если (judged.«shared») больше 1
+      то [(соединить ["- того же не хватает шагам: ", (к строке (judged.«shared»))] по "")] иначе (пустой список))
+  («Соединить списки» от («Соединить списки» от [(соединить ["### ", (к строке number), ". ", («Step head» от step),
+      ": ", («Standing said» от judged)] по ""), "",
+      (соединить ["- вывод [", (step.«conclusion»), "], строка ", («Line of label» от units и (step.«conclusion»)),
+      ": «", («Quote of label» от units и (step.«conclusion»)), "»"] по "")]
+      и (отобразить (step.«premises») как label → соединить ["- посылка [", label, "], строка ",
+      («Line of label» от units и label), ": «", («Quote of label» от units и label), "»"] по ""))
+      и («Соединить списки» от («Соединить списки» от [(соединить ["- как найден шаг: ", ((judged.«found»).«how»)]
+      по ""), (если judged.«under» то "- место: под главным выводом" иначе "- место: вне главного вывода"),
+      (соединить ["- ", («Tally words» от answer и (judged.«count»))] по "")]
+      и (отобразить («Соединить списки» от (отфильтровать [(answer.«reason»)] где words → не (пусто words))
+      и (answer.«details»)) как line → соединить ["- ", («Detail said» от line)] по ""))
+      и («Соединить списки» от more и [""])))
+
+тотальная функция «Plain line»
+  принимает judged: «Judged found»
+  возвращает строка
+  пусть reason равно ((judged.«answer»).«reason»)
+  (соединить ["- ", («Step head» от ((judged.«found»).«step»)), " — ", ((judged.«found»).«how»),
+      (если пусто reason то "" иначе (соединить ["; ", reason] по ""))] по "")
+
+тотальная функция «Unit line»
+  принимает unit: «Unit»
+  возвращает строка
+  (соединить ["- [", (unit.«label»), "] (предложение ", (к строке (unit.«sentence»)), ", строка ",
+      (к строке (unit.«line»)), ") «",
+      («Short quote» от (unit.«quote»)), "»"] по "")
+
+тотальная функция «Outside line»
+  принимает units: список «Unit», unit: «Unit»
+  возвращает строка
+  (соединить ["- ", (если пусто (unit.«label») то "" иначе (соединить ["[", (unit.«label»), "] "] по "")),
+      "(предложение ", (к строке (unit.«sentence»)), ", строка ", (к строке (unit.«line»)), ") ",
+      (если пусто (unit.«quote») то "" иначе (соединить ["«", («Short quote» от (unit.«quote»)), "» "] по "")), "— ",
+      («Outside reason» от units и unit)] по "")
+
+тотальная функция «Count of code»
+  принимает judged: список «Judged found», code: строка
+  возвращает число
+  длина (отфильтровать judged где one → ((one.«answer»).«code») равен code)
+
+тотальная функция «Count of how»
+  принимает found: список «Found step», start: строка
+  возвращает число
+  длина (отфильтровать found где one → (one.«how») начинается с start)
+
+тотальная функция «Read units»
+  принимает reading: «Unmarked»
+  возвращает число
+  пусть read равно (свёртка (reading.«projections») начиная с (пустой список) как labels и projection →
+      «Соединить списки» от labels и (отобразить (отфильтровать (projection.«quotes») где quote →
+      не (пусто (quote.«forms»))) как quote → quote.«label»))
+  длина («Each once» от read)
+
+тотальная функция «Summary line»
+  принимает judged: список «Judged found»
+  возвращает строка
+  (соединить ["шагов ", (к строке (длина judged)), ": следует при любом прочтении ",
+      (к строке («Count of code» от judged и "any")), ", при некоторых ",
+      (к строке («Count of code» от judged и "some")), ", ни при каком ",
+      (к строке («Count of code» от judged и "none")), ", не проверено ",
+      (к строке («Count of code» от judged и "unchecked")), "\n"] по "")
+
+тотальная функция «Links of reading»
+  принимает reading: «Unmarked»
+  возвращает список (список строки)
+  «Links of projections» от (reading.«projections»)
+
+тотальная функция «Count of relation»
+  принимает links: список (список строки), relation: строка
+  возвращает число
+  длина (отфильтровать links где link → («Item or» от link и 4 и "") равен relation)
+
+тотальная функция «Count of reason»
+  принимает judged: список «Judged found», mark: строка
+  возвращает число
+  пусть sought равно (если пусто mark то "понятие вывода не связано" иначе mark)
+  длина (отфильтровать judged где one → (длина (разделить ((one.«answer»).«reason») по sought)) больше 1)
+
+тотальная функция «Used link lines»
+  принимает judged: список «Judged found»
+  возвращает список строки
+  пусть rows равно (свёртка judged начиная с (пустой список) как found и one →
+      «Соединить списки» от found и (отобразить (отфильтровать ((one.«answer»).«details») где words →
+      words начинается с "связка: ") как words → [words, («Step head» от ((one.«found»).«step»))]))
+  пусть named равно («Each once» от (отобразить rows как row → «Item or» от row и 1 и ""))
+  (отобразить named как words → соединить ["- ", words, " — нужна шагам: ",
+      (соединить (отобразить (отфильтровать rows где row → («Item or» от row и 1 и "") равен words) как row →
+      «Item or» от row и 2 и "") по "; ")] по "")
+
+тотальная функция «Head lines»
+  принимает path: строка, reading: «Unmarked», judged: список «Judged found», proved: список строки
+  возвращает список строки
+  пусть units равно (reading.«units»)
+  пусть found равно (reading.«found»)
+  пусть main равно («Main conclusion» от found)
+  пусть sentences равно (свёртка units начиная с 0 как last и unit → unit.«sentence»)
+  [(соединить ["# Проверка рассуждения без разметки: ", path] по ""), "",
+    (соединить ["Статью читала только грамматика. Команда разметки и языковая модель не вызывались. ",
+    "Шаг заводит только названный вывод: слово вывода или причины, отсылка к сказанному или раздел выводов. ",
+    "Связка «если … то» — одно суждение, а не шаг. Общее понятие шага не заводит: по нему выводу подбираются ",
+    "посылки. ",
+    "Каждый шаг проверен ядром при каждом сочетании прочтений его предложений."] по ""), "",
+    (соединить ["- предложений: ", (к строке sentences), ", из них не предложения: ",
+    (к строке (длина (отфильтровать units где unit → не (пусто (unit.«skip»)))))] по ""),
+    (соединить ["- суждений: ", (к строке («Labelled count» от units)), ", из них вошли в шаги ",
+    (к строке (длина («Labels in steps» от found))), ", прочитаны грамматикой среди вошедших ",
+    (к строке («Read units» от reading))] по ""),
+    (соединить ["- шагов найдено: ", (к строке (длина found)), " — по слову вывода ",
+    (к строке («Count of how» от found и "по слову вывода в начале")), ", по слову внутри предложения ",
+    (к строке («Count of how» от found и "по слову вывода или причины")), ", по отсылке к сказанному ",
+    (к строке («Count of how» от found и "по отсылке")), ", по разделу выводов ",
+    (к строке («Count of how» от found и "по разделу выводов"))] по ""),
+    (соединить ["- связаны понятием, но вывода не названо: ", (к строке (длина («Linked of» от reading)))] по ""),
+    (соединить ["- понятия, встреченные больше четырёх раз и больше чем в десятой доле суждений, ",
+    "посылок не подбирают: ",
+    (если пусто («Frequent notions» от units) то "нет" иначе (соединить («Frequent notions» от units) по ", "))]
+    по ""),
+    (соединить ["- ответы: следует при любом прочтении ", (к строке («Count of code» от judged и "any")),
+    ", при некоторых ", (к строке («Count of code» от judged и "some")), ", ни при каком ",
+    (к строке («Count of code» от judged и "none")), ", не проверено ",
+    (к строке («Count of code» от judged и "unchecked"))] по ""),
+    (соединить ["- из них: следует только при отождествлении, которое сделал сам автор, — ",
+    (к строке («Count of reason» от judged и "следует только при отождествлении")),
+    "; понятие вывода не связано с понятием посылки нигде в тексте — ",
+    (к строке («Count of reason» от judged и "понятие вывода не связано")),
+    "; не следует при неполном перечне прочтений — ",
+    (к строке («Count of reason» от (отфильтровать judged где one → ((one.«answer»).«code») равен "none")
+    и "перечень прочтений неполон"))] по ""),
+    (соединить ["- связок понятий в тексте: ", (к строке (длина («Links of reading» от reading))),
+    " — одно понятие ", (к строке («Count of relation» от («Links of reading» от reading) и "одно")),
+    ", включение ", (к строке («Count of relation» от («Links of reading» от reading) и "включение")),
+    ", только названо (в суд не идёт) ",
+    (к строке («Count of relation» от («Links of reading» от reading) и "перечень")),
+    ", неоднозначных отсылок ",
+    (к строке («Count of relation» от («Links of reading» от reading) и "неоднозначно"))] по ""),
+    (соединить ["- не участвует в рассуждении: ", (к строке (длина («Outside units» от reading)))] по ""),
+    (соединить ["- слов вне словаря в суждениях шагов: ", (к строке (длина («Introduced of» от reading))),
+    (соединить (отобразить («Share warning» от reading) как line → соединить [". ", line] по "") по "")] по ""),
+    (соединить ["- пар суждений с признаком противоположности: ", (к строке (длина (reading.«clashes»))),
+    "; находок в числах: ", (к строке (длина (reading.«figures»)))] по ""),
+    (соединить ["- ", («Error words» от reading и judged и proved)] по ""),
+    (если пусто main то "- главный вывод: не найден — в статье не найдено ни одного шага"
+    иначе (соединить ["- главный вывод: [", main, "] «", («Quote of label» от units и main), "» (",
+    («Main words» от found), ")"] по "")), ""]
+
+тотальная функция «Section»
+  принимает title: строка, note: строка, lines: список строки
+  возвращает список строки
+  пример «An empty section says so»
+    дано title равно "Находки"
+    дано note равно "по порядку"
+    дано lines равно пустой список
+    ожидается ["## Находки", "", "нет", ""]
+  («Соединить списки» от [(соединить ["## ", title] по ""), ""]
+      и (если пусто lines то ["нет", ""]
+      иначе («Соединить списки» от (если пусто note то (пустой список) иначе [note, ""])
+      и («Соединить списки» от lines и [""]))))
+
+тотальная функция «Findings of»
+  принимает judged: список «Judged found»
+  возвращает список «Judged found»
+  «Ordered found» от (отфильтровать judged где one → ["none", "some"] содержит ((one.«answer»).«code»))
+
+тотальная функция «Errors of»
+  принимает judged: список «Judged found»
+  возвращает список «Judged found»
+  отфильтровать («Findings of» от judged) где one → «Is loose» от one
+
+тотальная функция «Held of»
+  принимает judged: список «Judged found»
+  возвращает список «Judged found»
+  отфильтровать («Findings of» от judged) где one → не («Is loose» от one)
+
+тотальная функция «Clash errors»
+  принимает reading: «Unmarked», proved: список строки
+  возвращает число
+  длина (отфильтровать (reading.«clashes») где clash → ["any", "some"] содержит («Clash code» от clash и proved))
+
+тотальная функция «Error count»
+  принимает reading: «Unmarked», judged: список «Judged found», proved: список строки
+  возвращает число
+  (((длина («Errors of» от judged)) плюс («Clash errors» от reading и proved)) плюс (длина (reading.«figures»)))
+
+тотальная функция «Error words»
+  принимает reading: «Unmarked», judged: список «Judged found», proved: список строки
+  возвращает строка
+  (соединить ["ошибок: ", (к строке («Error count» от reading и judged и proved)),
+      " — понятие вывода не связано с понятием посылки ", (к строке (длина («Errors of» от judged))),
+      ", противоречий ", (к строке («Clash errors» от reading и proved)), ", в числах ",
+      (к строке (длина (reading.«figures»))), "; выводов на неназванной посылке: ",
+      (к строке (длина («Held of» от judged)))] по "")
+
+тотальная функция «Finding sections»
+  принимает units: список «Unit», findings: список «Judged found»
+  возвращает список строки
+  (свёртка findings начиная с (пустой список) как lines и one → «Соединить списки» от lines
+      и («Finding lines» от units и one и («Number of finding» от findings и one)))
+
+тотальная функция «Introduced of»
+  принимает reading: «Unmarked»
+  возвращает список строки
+  «Introduced words» от (reading.«projections»)
+
+тотальная функция «Share warning»
+  принимает reading: «Unmarked»
+  возвращает список строки
+  пусть labels равно («Labels in steps» от (reading.«found»))
+  («Introduced warning» от («Introduced of» от reading) и (отобразить (отфильтровать (reading.«units») где unit →
+      (пусто (unit.«skip»)) и притом (labels содержит (unit.«label»))) как unit → unit.«quote»))
+
+тотальная функция «Unmarked report»
+  принимает path: строка, reading: «Unmarked», proved: список строки
+  возвращает строка
+  пусть units равно (reading.«units»)
+  пусть judged равно («Judged found of» от reading и proved)
+  пусть labels равно («Labels in steps» от (reading.«found»))
+  пусть order равно (соединить ["Ошибка шага — вывод, понятие которого не связано с понятием посылки нигде в тексте. ",
+      "Противоречия между суждениями и несходящиеся числа — тоже ошибки: они в двух разделах ниже."] по "")
+  пусть held равно (соединить ["Шаг, который из названных посылок не следует, — не ошибка: вывод держится на посылке, ",
+      "которой автор не назвал. Она названа у шага; верна ли она, решает читатель. Сначала шаг под главным ",
+      "выводом; затем тот, которому не хватает того же, что и другим шагам. Ниже — связки, с которыми шаги ",
+      "судились: автор отождествил понятия сам, инструмент это только прочёл; каждая названа один раз."] по "")
+  пусть words равно («Introduced of» от reading)
+  (соединить («Соединить списки» от («Head lines» от path и reading и judged и proved)
+      и («Соединить списки» от («Section» от "Ошибки" и order и («Finding sections» от units и («Errors of» от judged)))
+      и («Соединить списки» от («Clash section» от reading и proved)
+      и («Соединить списки» от («Figure section» от reading)
+      и («Соединить списки» от («Section» от "На чём держится рассуждение" и held
+      и («Соединить списки» от («Finding sections» от units и («Held of» от judged)) и («Used link lines» от judged)))
+      и («Соединить списки» от («Section» от "Связки понятий, найденные в тексте"
+      и (соединить ["Связки взяты только из формальных признаков: определение автора, слово в скобках, ",
+      "именование через тире. Отсылки «этот X» и местоимением, «X, то есть Y» только названы: в суд они не идут. ",
+      "Синонимы по смыслу не угадываются."]
+      по "")
+      и (отобразить («Links of reading» от reading) как link → соединить ["- ", («Link words» от link)] по ""))
+      и («Соединить списки» от («Section» от "Шаги, которые следуют при любом прочтении" и ""
+      и (отобразить (отфильтровать judged где one → ((one.«answer»).«code») равен "any") как one →
+      «Plain line» от one))
+      и («Соединить списки» от («Section» от "Не проверено" и "У каждого шага названа причина."
+      и (отобразить (отфильтровать judged где one → ((one.«answer»).«code») равен "unchecked") как one →
+      «Plain line» от one))
+      и («Соединить списки» от («Section» от "Связаны понятием, но вывода не названо"
+      и "У этих предложений есть общее понятие, но слова вывода между ними нет: ядро их не судило."
+      и (отобразить («Linked of» от reading) как linked → «Linked line» от linked))
+      и («Соединить списки» от («Section» от "Не участвует в рассуждении"
+      и "Эти предложения не вошли ни в один шаг; причина названа у каждого."
+      и (отобразить («Outside units» от reading) как unit → «Outside line» от units и unit))
+      и («Соединить списки» от («Section» от "Суждения, вошедшие в шаги" и ""
+      и (отобразить (отфильтровать units где unit → (пусто (unit.«skip»)) и притом (labels содержит (unit.«label»)))
+      как unit → «Unit line» от unit))
+      и («Section» от "Слова, введённые как понятия"
+      и "Этих слов нет в словаре: грамматика ввела их как понятия, смысл их не известен."
+      и (если пусто words то (пустой список) иначе [(соединить words по ", ")]))))))))))))) по "\n")
+
+тотальная функция «Number of finding»
+  принимает findings: список «Judged found», one: «Judged found»
+  возвращает число
+  (длина («Findings up to» от findings и ((one.«found»).«step»).«line»))
+
+тотальная функция «Findings up to»
+  принимает findings: список «Judged found», line: число
+  возвращает список «Judged found»
+  (свёртка findings начиная с (пустой список) как kept и one →
+      если (не (пусто kept)) и притом (((«Last found» от kept и one).«step»).«line») равен line
+      то kept
+      иначе (добавить one к kept))
+
+тотальная функция «Last found»
+  принимает findings: список «Judged found», fallback: «Judged found»
+  возвращает «Found step»
+  (свёртка findings начиная с fallback как found и one → one).«found»
+
+тотальная функция «Quoted»
+  принимает text: строка
+  возвращает строка
+  пример «Quotes, backslashes and line ends are escaped»
+    дано text равно "он \"сказал\"\nда\\нет"
+    ожидается "\"он \\\"сказал\\\"\\nда\\\\нет\""
+  (соединить ["\"", (свёртка [["\\", "\\\\"], ["\"", "\\\""], ["\n", "\\n"], ["\r", "\\r"], ["\t", "\\t"]]
+      начиная с text как held и row → «Replaced in» от held и (элемент 1 в row) и (элемент 2 в row)), "\""] по "")
+
+тотальная функция «Quoted list»
+  принимает words: список строки
+  возвращает строка
+  пример «Strings in square brackets»
+    дано words равно ["а", "б"]
+    ожидается "[\"а\", \"б\"]"
+  соединить ["[", (соединить (отобразить words как word → «Quoted» от word) по ", "), "]"] по ""
+
+тотальная функция «Flag words»
+  принимает flag: признак
+  возвращает строка
+  если flag то "true" иначе "false"
+
+тотальная функция «Unit json»
+  принимает unit: «Unit», reason: строка
+  возвращает строка
+  (соединить ["    {\"label\": ", («Quoted» от (unit.«label»)), ", \"sentence\": ", (к строке (unit.«sentence»)),
+      ", \"line\": ", (к строке (unit.«line»)),
+      ", \"role\": ", («Quoted» от (unit.«role»)), ", \"quote\": ", («Quoted» от (unit.«quote»)),
+      ", \"notions\": ", («Quoted list» от (unit.«notions»)),
+      (если пусто reason то "" иначе (соединить [", \"reason\": ", («Quoted» от reason)] по "")), "}"] по "")
+
+тотальная функция «Found json»
+  принимает judged: «Judged found», place: число
+  возвращает строка
+  пусть step равно ((judged.«found»).«step»)
+  пусть answer равно (judged.«answer»)
+  пусть tally равно (answer.«tally»)
+  (соединить ["    {\"order\": ", (к строке place), ", \"conclusion\": ", («Quoted» от (step.«conclusion»)),
+      ", \"premises\": ", («Quoted list» от (step.«premises»)),
+      ", \"found_by\": ", («Quoted» от ((judged.«found»).«how»)),
+      ", \"answer\": ", («Quoted» от (answer.«code»)),
+      ", \"answer_words\": ", («Quoted» от («Answer said» от (answer.«code») и (answer.«reason»))),
+      ", \"standing\": ", («Quoted» от («Standing of» от judged)),
+      ", \"unnamed_premise\": ", («Quoted» от («Unnamed premise» от judged)),
+      ", \"reason\": ", («Quoted» от (answer.«reason»)),
+      ", \"combinations\": ", (к строке (judged.«count»)),
+      ", \"follows\": ", (к строке («Item or» от tally и 1 и 0)),
+      ", \"fails\": ", (к строке («Item or» от tally и 2 и 0)),
+      ", \"premises_clash\": ", (к строке («Item or» от tally и 3 и 0)),
+      ", \"undecided\": ", (к строке («Item or» от tally и 4 и 0)),
+      ", \"too_large\": ", (к строке («Item or» от tally и 5 и 0)),
+      ", \"under_main_conclusion\": ", («Flag words» от (judged.«under»)),
+      ", \"lacks_the_same_as_steps\": ", (к строке (judged.«shared»)),
+      ", \"details\": ", («Quoted list» от (answer.«details»)), "}"] по "")
+
+тотальная функция «Clash json»
+  принимает clash: «Text clash», proved: список строки
+  возвращает строка
+  пусть tally равно («Clash tally» от clash и proved)
+  пусть code равно («Clash code» от clash и proved)
+  (соединить ["    {\"left\": ", («Quoted» от ((clash.«left»).«label»)), ", \"right\": ",
+      («Quoted» от ((clash.«right»).«label»)), ", \"left_line\": ", (к строке ((clash.«left»).«line»)),
+      ", \"right_line\": ", (к строке ((clash.«right»).«line»)), ", \"sign\": ",
+      («Quoted» от («Sign words» от (clash.«sign»))), ", \"differs\": ",
+      («Quoted list» от ((clash.«sign»).«differs»)), ", \"answer\": ", («Quoted» от code),
+      ", \"answer_words\": ", («Quoted» от («Clash said» от code и («Is partial» от clash и tally))),
+      ", \"reason\": ", («Quoted» от («Clash reason» от clash и tally)), ", \"clash\": ",
+      (к строке («Item or» от tally и 1 и 0)), ", \"consistent\": ", (к строке («Item or» от tally и 2 и 0)),
+      ", \"too_large\": ", (к строке («Item or» от tally и 3 и 0)), ", \"undecided\": ",
+      (к строке («Item or» от tally и 4 и 0)), "}"] по "")
+
+тотальная функция «Figure json»
+  принимает finding: список строки
+  возвращает строка
+  (соединить ["    {\"kind\": ", («Quoted» от («Item or» от finding и 1 и "")), ", \"judgment\": ",
+      («Quoted» от («Item or» от finding и 2 и "")), ", \"line\": ", («Item or» от finding и 3 и "0"),
+      ", \"words\": ", («Quoted» от («Item or» от finding и 4 и "")), "}"] по "")
+
+тотальная функция «Unmarked json»
+  принимает path: строка, reading: «Unmarked», proved: список строки
+  возвращает строка
+  пусть units равно (reading.«units»)
+  пусть judged равно («Judged found of» от reading и proved)
+  пусть ordered равно («Ordered found» от judged)
+  пусть labels равно («Labels in steps» от (reading.«found»))
+  пусть rows равно (свёртка ordered начиная с (пустой список) как made и one →
+      добавить («Found json» от one и ((длина made) плюс 1)) к made)
+  (соединить ["{\n  \"mode\": \"no-markup\",\n  \"article\": ", («Quoted» от path),
+      ",\n  \"markup_command_called\": false,\n  \"main_conclusion\": ",
+      («Quoted» от («Main conclusion» от (reading.«found»))),
+      ",\n  \"main_conclusion_chosen_as\": ", («Quoted» от («Main words» от (reading.«found»))),
+      ",\n  \"judgments\": [\n", (соединить (отобразить (отфильтровать units где unit →
+      (пусто (unit.«skip»)) и притом (labels содержит (unit.«label»))) как unit → «Unit json» от unit и "") по ",\n"),
+      "\n  ],\n  \"errors\": {\"total\": ", (к строке («Error count» от reading и judged и proved)),
+      ", \"conclusion_notion_unlinked\": ", (к строке (длина («Errors of» от judged))),
+      ", \"contradictions\": ", (к строке («Clash errors» от reading и proved)),
+      ", \"figures\": ", (к строке (длина (reading.«figures»))),
+      "},\n  \"conclusions_on_unnamed_premise\": ", (к строке (длина («Held of» от judged))),
+      ",\n  \"steps\": [\n", (соединить rows по ",\n"),
+      "\n  ],\n  \"linked_by_notion_not_judged\": [\n", (соединить (отобразить («Linked of» от reading)
+      как linked → «Linked json» от linked) по ",\n"),
+      "\n  ],\n  \"frequent_notions\": ", («Quoted list» от («Frequent notions» от units)),
+      ",\n  \"not_in_reasoning\": [\n", (соединить (отобразить («Outside units» от reading) как unit →
+      «Unit json» от unit и («Outside reason» от units и unit)) по ",\n"),
+      "\n  ],\n  \"introduced_words\": ", («Quoted list» от («Introduced of» от reading)),
+      ",\n  \"introduced_warning\": ", («Quoted list» от («Share warning» от reading)),
+      ",\n  \"notion_links\": [\n", (соединить (отобразить («Links of reading» от reading) как link →
+      соединить ["    {\"left\": ", («Quoted» от («Item or» от link и 1 и "")), ", \"right\": ",
+      («Quoted» от («Item or» от link и 2 и "")), ", \"kind\": ", («Quoted» от («Item or» от link и 3 и "")),
+      ", \"relation\": ", («Quoted» от («Item or» от link и 4 и "")), ", \"line\": ",
+      («Quoted» от («Item or» от link и 5 и "")), ", \"words\": ", («Quoted» от («Link words» от link)), "}"] по "")
+      по ",\n"), "\n  ],\n  \"links_used\": ", («Quoted list» от («Used link lines» от judged)),
+      ",\n  \"contradictions\": [\n", (соединить (отобразить (reading.«clashes») как clash →
+      «Clash json» от clash и proved) по ",\n"),
+      "\n  ],\n  \"figures\": [\n", (соединить (отобразить (reading.«figures») как finding →
+      «Figure json» от finding) по ",\n"),
+      "\n  ],\n  \"tables\": [\n", (соединить (отобразить (reading.«tables») как table →
+      соединить ["    {\"number\": ", (к строке (table.«number»)), ", \"line\": ", (к строке (table.«line»)),
+      ", \"label\": ", («Quoted» от (table.«label»)), ", \"rows\": ", (к строке (длина (table.«rows»))),
+      ", \"merged_or_uneven\": ", («Flag words» от (table.«ragged»)), ", \"cells_with_numbers\": ",
+      (к строке (длина («Cells with figures» от table))), "}"] по "") по ",\n"),
+      "\n  ],\n  \"formulas\": {\"total\": ", (к строке («Item or» от (reading.«formulas») и 1 и 0)),
+      ", \"read\": ", (к строке («Item or» от (reading.«formulas») и 2 и 0)), ", \"numbers_added\": ",
+      (к строке («Item or» от (reading.«formulas») и 3 и 0)), "},\n  \"same_name_different_numbers\": [\n",
+      (соединить (отобразить («Listed of kind» от reading и "одна величина, разные числа") как finding →
+      «Figure json» от finding) по ",\n"), "\n  ],\n  \"number_near_table\": [\n",
+      (соединить (отобразить («Listed of kind» от reading и "число рядом с таблицей") как finding →
+      «Figure json» от finding) по ",\n"),
+      "\n  ],\n  \"figures_in_judgments\": ", (к строке («Count of figures» от («Figure rows of» от units))),
+      ",\n  \"figures_not_checked\": ", (к строке («Count of figures» от («Skipped rows of» от units))),
+      "\n}\n"] по "")
+
+тотальная функция «Unmarked summary»
+  принимает reading: «Unmarked», proved: список строки
+  возвращает строка
+  пусть judged равно («Judged found of» от reading и proved)
+  (соединить [(«Replaced in» от («Summary line» от judged) и "\n" и ""), "; ",
+      («Error words» от reading и judged и proved), "\n"] по "")

@@ -1,0 +1,25 @@
+flang/tt/library/logic/basic.ttsrc: ПРОВЕРЕНО — объявлений 19; аксиомы: Quot.sound (оба ядра)
+flang/tt/library/category/basic.ttsrc: ПРОВЕРЕНО — объявлений 42; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/recursor-every-constructor.ttsrc: ПРОВЕРЕНО — объявлений 26; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/level-under-successor.ttsrc: ПРОВЕРЕНО — объявлений 46; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/field-of-computed-type.ttsrc: ПРОВЕРЕНО — объявлений 48; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/pattern-family.ttsrc: ПРОВЕРЕНО — объявлений 22; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/field-after-parenthesis-and-level-offset.ttsrc: ПРОВЕРЕНО — объявлений 28; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/level-positions.ttsrc: ПРОВЕРЕНО — объявлений 48; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/tree-value-against-definition.ttsrc: ПРОВЕРЕНО — объявлений 24; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/proof-irrelevance.ttsrc: ПРОВЕРЕНО — объявлений 21; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/structure-eta.ttsrc: ПРОВЕРЕНО — объявлений 24; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/quotient-descent-on-class.ttsrc: ПРОВЕРЕНО — объявлений 24; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/recursor-into-function.ttsrc: ПРОВЕРЕНО — объявлений 21; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/lambda-under-projection.ttsrc: ПРОВЕРЕНО — объявлений 25; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/unfold-quotient-goal.ttsrc: ПРОВЕРЕНО — объявлений 23; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/level-of-function-point.ttsrc: ПРОВЕРЕНО — объявлений 21; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/notation-row-by-type.ttsrc: ПРОВЕРЕНО — объявлений 26; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/family-index-computation.ttsrc: ПРОВЕРЕНО — объявлений 23; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/family-index-recursion.ttsrc: ПРОВЕРЕНО — объявлений 27; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/large-elimination.ttsrc: ПРОВЕРЕНО — объявлений 22; аксиомы: Quot.sound (оба ядра)
+flang/tt/tests/elab/level-refusal.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 13: строка 13, столбец 39: здесь ждали уровень
+flang/tt/tests/elab/proposition-structure-data-field.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 5: структура «Свидетель» объявлена в Утв, а поле «точка» — не утверждение: такое поле из доказательства не достать; объявите структуру в Тип или сделайте поле утверждением
+flang/tt/tests/elab/large-elimination-refused-two.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 16: уровни вселенных не сошлись: (след (след 0)) и 0
+flang/tt/tests/elab/large-elimination-refused-data.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 18: уровни вселенных не сошлись: (след u) и 0
+flang/tt/tests/elab/large-elimination-refused-index-under-function.ttsrc: НЕ ПРИНЯТО — ОТКАЗ — строка 19: уровни вселенных не сошлись: (след u) и 0

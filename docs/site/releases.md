@@ -6,6 +6,155 @@ An entry has four lists: **Soundness fixes**, **Breaking changes**, **Improvemen
 
 The entries below are about the language, not about the work on it. What has landed on the trunk since the last release is shown by the [merge journal](../changelog.html) (in Russian); every commit subject is in the [commit journal](../journal.html).
 
+## 0.9.3 — 6 December 2026
+
+**flang gains a dependent type theory and a category theory library: two independent kernels accept every theorem.**
+
+### Improvements
+
+- [type theory] A new proof kernel `flang/tt/kernel`: a strict part of the Lean 4 type theory, about 5800 lines of flang
+- [type theory] The elaborator `flang/tt/elab` turns a proof written by a person in Russian into terms for the kernel
+- [type theory] A theorem counts only when both kernels accept it: the flang kernel and the Lean 4 kernel
+- [type theory] The library `flang/tt/library`: 330 files, 3082 declarations, checked whole in one run of about 45 minutes
+- [category theory] The Yoneda lemma, adjunctions and their uniqueness, limits and colimits, Kan extensions, ends, monads and Eilenberg–Moore algebras
+- [category theory] Freyd's adjoint functor theorem and Beck's monadicity theorem
+- [category theory] Mac Lane's coherence theorem for monoidal categories, proved in full
+- [category theory] Reconstruction of a monoid from the category of its actions (Tannaka for monoids) and the Isbell adjunction
+- [algebra] Abelian groups and modules form abelian categories; divisible groups are injective by Baer's criterion
+- [algebra] The hom functor from a projective generator of an abelian category is exact, faithful and full
+- [order] Zorn's lemma and the Hausdorff maximal principle
+
+### Known issues
+
+- The Gabriel–Ulmer theorem is proved under the assumption that the category of left exact functors is cocomplete; the proof of the assumption is in progress
+- The Freyd–Mitchell embedding is proved so far for abelian categories with a projective generator; the general case is in progress
+- The small object argument and the Grothendieck construction are not yet assembled into final theorems
+- The type theory is not yet wired into `flang check`: the script `flang/tt/tools/check-library.fscript` checks the library
+
+## 0.9.2 — 5 December 2026
+
+**A false law over the signed integer gets a counterexample, the kernel splits a goal by membership of a character in a string.**
+
+### Soundness fixes
+
+- [standard library] `result.flang` proves all 15 of its 15 claims, including the parser of one digit with a fallback value (was 13)
+
+### Breaking changes
+
+- `flang check --proof` exits with code 1 when it finds a counterexample to a postcondition; before, such a postcondition was only «not proved»
+
+### Improvements
+
+- [proofs] The FLANG_COUNTEREXAMPLE error: for a false postcondition about order over `exact signed integer` the kernel names the values that break it
+- [proofs] Example: for «a + b ≥ a» the compiler answers «b = −1», for «a − b = b − a» it answers «a = 1, b = 0»
+- [proofs] The `requires` conditions count: a law that holds only under its precondition gets no counterexample
+- [proofs] A new kernel rule: a goal with «a string literal contains t» and a condition on the length of t is split into cases, one per character
+- [proofs] The rule works for a literal of ASCII characters with at most 16 distinct ones; this is how the digit parser is proved
+- [proofs] Both independent checkers, in C and in Lean, replay the new rule; three forged records using it are refused
+
+### Known issues
+
+- The counterexample search covers only postconditions without quantifiers, in functions whose body introduces no names
+- The law «a ≤ b or b ≤ a» over the signed integer is not proved yet
+- `number` is still a floating-point number; the meaning changes in later releases
+
+## 0.9.1 — 4 December 2026
+
+**Words for exact and floating numbers and a warning that `number` will change meaning, fast small integers, the kernel proves order over the signed integer.**
+
+### Soundness fixes
+
+- [proof checking] The proved-share check reads the `check --proof` summary again: the compiler no longer prints «— доказано» lines
+- [run] `flang run` prints a small `exact signed integer` as a number
+- [pages] The releases page may name the codes renamed in 0.9.0
+
+### Breaking changes
+
+- `exactly` and `to floating` are now keywords: as a name they need guillemets, `«exactly»`
+- `flang check` prints a line with the warning count; scripts that compare the whole output need fixing
+
+### Improvements
+
+- [numbers] New words: `floating-point number` (the same as today's `number`), `fraction`, `divided whole by`, `exactly`, `to floating`
+- [numbers] The same words in Russian: `число с плавающей точкой`, `дробное`, `делить нацело`, `точно`, `к плавающей`
+- [numbers] `a divided whole by b` rounds down, like `//` in Python: −7 whole by 2 gives −4
+- [numbers] `fraction`, `exactly` and `to floating` are reserved for now: the compiler names them and refuses with a clear message; the next release computes them
+- [numbers] The FLANG_DEPRECATED warning: `number` in a type position and the division of two integers change meaning once numbers become exact
+- [numbers] The warning does not change the exit code; `--explain` names the places, `--silence FLANG_DEPRECATED` turns it off
+- [speed] A small `exact signed integer` skips long arithmetic: 1.9 times slower than `number` in the evaluator, 2.1 in C (was 4.8 and 11.7)
+- [proofs] The kernel proves the ring laws over `exact signed integer`: commutativity and associativity of addition and multiplication, distribution, subtraction
+- [proofs] The kernel proves order over `exact signed integer`: «a ≤ b and b ≤ c, so a ≤ c», «a ≤ b, so a + c ≤ b + c», the larger of two
+- [proofs] Both independent checkers, in C and in Lean, replay the new rules; forged records using them are refused
+
+### Known issues
+
+- For a false law over the signed integer (say «a + b ≥ a») the compiler says «not proved» without the counterexample «b = −1»; that comes in 0.9.2
+- The law «a ≤ b or b ≤ a» over the signed integer is not proved yet
+- `number` is still a floating-point number; the meaning changes in later releases
+
+## 0.9.0 — 30 November 2026
+
+**A total function can no longer fail on a builtin, a signed integer without a ceiling, the kernel proves counters terminate by itself.**
+
+### Soundness fixes
+
+- [proof checking] The independent check in C refuses six more kinds of forged proof records
+- [proof checking] The second independent check reads formulas as trees and no longer accepts forgeries it used to pass
+- [proof checking] Both checks read field values of records and lists in a proof record
+- [Lean] The Lean model reads 564 of 603 example blocks (was 511); three forged blocks are now refuted
+
+### Breaking changes
+
+- A builtin that can fail at run time inside a total function is now the error FLANG_NOT_TOTAL with code 1. In 0.8.0 it was a warning
+- This covers dividing a word by zero, the head of an empty list, `element` outside a list, `substring` past the end and others
+- Example: the body `substring word from 1 to 1` of `total function «First letter»` with `word: string` no longer passes `flang check`
+- Way 1, check before the call: `if (length word) is greater than 0 then substring word from 1 to 1 else ""`
+- Way 2, a condition on the arguments: `requires «word is not empty» (length word) is greater than 0`. A call with an empty word gives `FLANG_PRECONDITION`
+- Way 3, the error as a value: a type with variants `«Letter» contains letter: string` and `«Empty word»`, and the branch `else variant «Empty word»`
+- Way 4, drop the mark: `function «First letter»` instead of `total function «First letter»`. Termination of such a function is not checked
+- A file is written in one language: only its keywords count. In a Russian file `н plus н` gives FLANG_FILE_LANGUAGE with a hint how to write it
+- The line `// surface: en` (or ru, eo, zh) before the first line of the program names the language; without it the majority of keywords wins
+- A word of another language is now a name: in a Russian file a parameter may be called `result`
+- Six codes made of Russian words got English names, the old names are gone
+- FLANG_PECHAT_OTKAZ → FLANG_PRINT_REFUSED, FLANG_PECHAT_BEDY → FLANG_PRINT_DIAGNOSTICS, FLANG_ZAKAZ → FLANG_EMPTY_ORDER
+- FLANG_FACTCHECK_НЕТ_ОТВЕТА → FLANG_FACTCHECK_NO_ANSWER, the environment variable FLANG_VITKI → FLANG_TICKS
+- FLANG_KESH_PRIGOVOROV → FLANG_VERDICT_CACHE; this code was already withdrawn and is not printed
+- Scripts that look for the old codes in the output or set FLANG_VITKI need the new names
+
+### Improvements
+
+- [types] A new type `exact signed integer`: an integer with no upper or lower bound, like `int` in Python
+- [types] A value is written `exact signed integer -7`, a big one as a string of digits: `exact signed integer "-1180591620717411303424"`
+- [types] Division and remainder round down: `-7` divided by `2` is `-4`, `7` modulo `-2` is `-1`; a zero divisor gives FLANG_PROPERTY
+- [types] The type does not mix with `number` or the words `u8`…`u64` without an explicit conversion, and has no bitwise operations
+- [code generation] Every target (C, C++, Go, Rust, Java, C#, Python, Elixir, JavaScript) computes this type exactly
+- [termination] The kernel derives by itself that the measure `limit minus place` of a counter growing to a bound decreases; no `--trust` needed
+- [termination] Example: `decreases limit minus place`, the branch `if place is at least limit then total`
+- [termination] and the call `«Sum from to» of (place plus 1) and limit and (total plus place)` in the other branch
+- [types] Under the condition `place is less than limit` the value `place plus 1` has the type `nat` again
+- [proofs] `flang check --proof --record file --record-version 2` writes a proof record with keys shared by all languages of the source
+- [playground] Python to flang translation: the «Python → flang» tab, the kernel checks every translated function
+- [playground] The C translation reads `bool` and `_Bool` and skips `stdbool.h`, `stdint.h`, `limits.h`, `stddef.h` silently
+- [playground] A vim mode in the editor, off by default; commands `:check`, `:proof`, `:run`, `:emit`, `:test`
+- [playground] «Your own text»: eight example texts; a sentence that states nothing is shown with the reason
+- [playground] The «Your own language (DSL)» tile with discount rules, a calculator and an order state machine
+- [playground] Each of the 10 setups has a ladder of 5–10 examples from simple to hard, 60 in all; each step adds one idea
+- [site] A reference card a language model can use to write flang programs
+- [tools] A clone of the repository has a formatter, `flang/format`: it drops extra «guillemets» around local names and wraps lines at 120
+
+### Known issues
+
+- The proof kernel does not know the type `exact signed integer`: claims about it stay declared, not proved
+- The divisor `(exact signed integer -2)` in a total function counts as a possible zero and gives FLANG_NOT_TOTAL; a literal divisor `2` passes
+- The kernel derives a counter's measure only when the call is the whole branch; `place plus («Sum» of …)` stays without a termination proof
+- A counter's measure is derived only over `nat`: over `number`, past 2^53 adding one does not change the value
+- Without `--proof`, the termination line of `flang check` counts a function whose measure was not derived as terminating; the exact count is in `--proof`
+- The text of FLANG_NOT_TOTAL is printed in Russian even with English messages
+- The Python translation keeps integers as `number` (double precision), not as `exact signed integer`
+- The Lean model must check at least 26 blocks by a theorem instead of 29: it has no model of the termination check yet
+- The full count of what you have to trust from source to binary is not run by CI; the count grew and is over its recorded limits
+- For example, the decision kernel grew by 0.7 %, the run-time code in C by 3.6 %; the C compiler is not measured
+
 ## 0.8.0 — 25 November 2026
 
 **A short `flang check` report, an honest count of unproved termination, C without libc and Russian text analysis in the playground.**

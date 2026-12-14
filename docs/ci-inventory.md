@@ -62,6 +62,7 @@ gh run list --commit "$(git rev-parse HEAD)"
 | `falsifier` | falsifier | ubuntu-latest | 30 | — |
 | `storozha` | guards-selftest | ubuntu-latest | 45 | — |
 | `storozha-2` | guards-selftest-2 | ubuntu-latest | 30 | — |
+| `storozha-3` | guards-selftest-3 | ubuntu-latest | 45 | — |
 | `guards-called-again` | guards-called-again | ubuntu-latest | 30 | — |
 | `splicing-on-pull-request` | splicing-on-pull-request | ubuntu-latest | 60 | `github.event_name == 'pull_request'` |
 | `guards-without-a-caller` | guards-without-a-caller | ubuntu-latest | 30 | — |

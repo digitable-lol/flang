@@ -4281,3 +4281,29 @@ theorem «Выч✗-нет-на-свидетеле-не-отсутствие» :
     ∃ (P : «Знач» → Prop) (t : «Знач»), ¬ P t ∧ ∃ m, P m :=
   ⟨fun m => m = «кон» 1, «кон» 0, by decide, «кон» 1, rfl⟩
 
+
+/-- Р9: разбор случаев по членству в строке. Строка — список знаков; у строки `т`
+    длины 1, входящей в литерал `L` (`т <:+: L`), есть знак `c ∈ L` с `т = [c]`. Отсюда
+    разбор полон: цель, доказанная при длине не 1, при длине 1 вне `L` и на каждой
+    односимвольной строке знака `L`, верна у всякой строки. Охрана длины — посылка `h1`. -/
+theorem «Р9» (L : List Char) (P : List Char → Prop)
+    (h1 : ∀ t : List Char, t.length ≠ 1 → P t)
+    (h2 : ∀ t : List Char, t.length = 1 → ¬ t <:+: L → P t)
+    (h3 : ∀ c ∈ L, P [c]) : ∀ t, P t := by
+  intro t
+  match t with
+  | [] => exact h1 [] (by simp)
+  | x :: y :: r => exact h1 (x :: y :: r) (by simp)
+  | [x] =>
+    by_cases hin : [x] <:+: L
+    · exact h3 x (hin.subset (List.mem_singleton_self x))
+    · exact h2 [x] rfl hin
+
+/-- Без охраны длины разбор неполон: `"01"` входит в `"01"`, но не есть строка одного
+    знака, и цель «не "01"» верна вне литерала и на каждом его знаке, а на `"01"` ложна. -/
+theorem «Р9-без-охраны-ложно» :
+    ∃ (L : List Char) (P : List Char → Prop), (∀ t, ¬ t <:+: L → P t) ∧ (∀ c ∈ L, P [c]) ∧ ¬ ∀ t, P t :=
+  ⟨['0', '1'], fun t => t ≠ ['0', '1'],
+   fun t ht heq => ht (heq ▸ List.infix_refl _),
+   fun c _ heq => by simp at heq,
+   fun h => h ['0', '1'] rfl⟩

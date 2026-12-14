@@ -4325,6 +4325,16 @@ fl_status compiler_flang_sozdat_vetvlenie(fl_ctx *ctx, fl_value est,
                                           fl_value prinyato, fl_value prichina,
                                           fl_value *out, fl_error *error);
 
+/* Запись FTS «Круг членства»: «допущения», «объявления», «определения», «программа», «витков». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_krug_chlenstva(fl_ctx *ctx,
+                                               fl_value dopuscheniya,
+                                               fl_value obyavleniya,
+                                               fl_value opredeleniya,
+                                               fl_value programma,
+                                               fl_value vitkov, fl_value *out,
+                                               fl_error *error);
+
 /* Запись FTS «Знак и его отрицание»: «знак», «отрицание». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_znak_i_ego_otricanie(fl_ctx *ctx, fl_value znak,
@@ -106844,6 +106854,44 @@ fl_status compiler_flang_svesti_hodami(fl_ctx *ctx, fl_value itog,
                                        fl_error *error);
 
 /*
+ * Функция flang «Членство или счёт».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param itog — «итог»: «Сведение»
+ * @param chlenstvom — «членством»: «Сведение»
+ * @param zaklyuchenie — «заключение»: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_chlenstvo_ili_schyot(fl_ctx *ctx, fl_value itog,
+                                              fl_value chlenstvom,
+                                              fl_value zaklyuchenie,
+                                              fl_value krug, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Свести после счёта по кругу».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param itog — «итог»: «Сведение»
+ * @param ishod — «исход»: «Исход счёта»
+ * @param zaklyuchenie — «заключение»: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_svesti_posle_schyota_po_krugu(fl_ctx *ctx,
+                                                       fl_value itog,
+                                                       fl_value ishod,
+                                                       fl_value zaklyuchenie,
+                                                       fl_value krug,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
  * Функция flang «Свести после счёта».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -107059,6 +107107,363 @@ fl_status compiler_flang_svod_sluchaev(fl_ctx *ctx, fl_value itog,
 fl_status compiler_flang_sluchay_ne_svedyon(fl_ctx *ctx, fl_value itog,
                                             fl_value imya, fl_value svedenie,
                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Разбором членства».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_razborom_chlenstva(fl_ctx *ctx, fl_value *result,
+                                            fl_error *error);
+
+/*
+ * Функция flang «Предел членства».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: число
+ */
+fl_status compiler_flang_predel_chlenstva(fl_ctx *ctx, fl_value *result,
+                                          fl_error *error);
+
+/*
+ * Функция flang «Подходит членству».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param imya — «имя»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_podhodit_chlenstvu(fl_ctx *ctx, fl_value uzel,
+                                            fl_value imya, fl_value *result,
+                                            fl_error *error);
+
+/*
+ * Функция flang «Найти для членства».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param imya — «имя»: «Значение»
+ * @return значение: «Может быть узел»
+ */
+fl_status compiler_flang_nayti_dlya_chlenstva(fl_ctx *ctx, fl_value uzel,
+                                              fl_value imya, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Значения написанных полей».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param polya — «поля»: список: «Поле значения»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_znacheniya_napisannyh_poley(fl_ctx *ctx,
+                                                     fl_value polya,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Найти для членства в списке».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Найдено или дальше»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param elementy — «элементы»: список: «Значение»
+ * @param imya — «имя»: «Значение»
+ * @return значение: «Может быть узел»
+ */
+fl_status compiler_flang_nayti_dlya_chlenstva_v_spiske(fl_ctx *ctx,
+                                                       fl_value elementy,
+                                                       fl_value imya,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Найдено или дальше».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Найти для членства в списке»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param naydeno — «найдено»: «Может быть узел»
+ * @param dalshe — «дальше»: список: «Значение»
+ * @param imya — «имя»: «Значение»
+ * @return значение: «Может быть узел»
+ */
+fl_status compiler_flang_naydeno_ili_dalshe(fl_ctx *ctx, fl_value naydeno,
+                                            fl_value dalshe, fl_value imya,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Строка из ascii».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroka — «строка»: строка
+ * @return значение
+ */
+fl_status compiler_flang_stroka_iz_ascii(fl_ctx *ctx, fl_value stroka,
+                                         fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Разные знаки».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroka — «строка»: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_raznye_znaki(fl_ctx *ctx, fl_value stroka,
+                                      fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Добавить новый знак».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param znaki — «знаки»: список: строка
+ * @param znak — «знак»: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_dobavit_novyy_znak(fl_ctx *ctx, fl_value znaki,
+                                            fl_value znak, fl_value *result,
+                                            fl_error *error);
+
+/*
+ * Функция flang «Литерал строки ядра».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param znachenie — «значение»: строка
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_literal_stroki_yadra(fl_ctx *ctx, fl_value znachenie,
+                                              fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Строковый литерал ascii».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_strokovyy_literal_ascii(fl_ctx *ctx, fl_value uzel,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Доводы членства».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param dovody — «доводы»: список: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_dovody_chlenstva(fl_ctx *ctx, fl_value dovody,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Это членство».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_eto_chlenstvo(fl_ctx *ctx, fl_value uzel,
+                                       fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Довод членства».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chlen — «член»: «Значение»
+ * @param nomer — «номер»: число
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_dovod_chlenstva(fl_ctx *ctx, fl_value chlen,
+                                         fl_value nomer, fl_value *result,
+                                         fl_error *error);
+
+/*
+ * Функция flang «Довод членства по номеру».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param dovody — «доводы»: список: «Значение»
+ * @param nomer — «номер»: число
+ * @param zapasnoy — «запасной»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_dovod_chlenstva_po_nomeru(fl_ctx *ctx, fl_value dovody,
+                                                   fl_value nomer,
+                                                   fl_value zapasnoy,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Это длина имени».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param imya — «имя»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_eto_dlina_imeni(fl_ctx *ctx, fl_value uzel,
+                                         fl_value imya, fl_value *result,
+                                         fl_error *error);
+
+/*
+ * Функция flang «Это охрана длины».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param imya — «имя»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_eto_ohrana_dliny(fl_ctx *ctx, fl_value uzel,
+                                          fl_value imya, fl_value *result,
+                                          fl_error *error);
+
+/*
+ * Функция flang «Свести членством».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param itog — «итог»: «Сведение»
+ * @param zaklyuchenie — «заключение»: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_svesti_chlenstvom(fl_ctx *ctx, fl_value itog,
+                                           fl_value zaklyuchenie, fl_value krug,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Членство в цели».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param itog — «итог»: «Сведение»
+ * @param cel — «цель»: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_chlenstvo_v_celi(fl_ctx *ctx, fl_value itog,
+                                          fl_value cel, fl_value krug,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Членство с охраной».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param itog — «итог»: «Сведение»
+ * @param cel — «цель»: «Значение»
+ * @param chlen — «член»: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_chlenstvo_s_ohranoy(fl_ctx *ctx, fl_value itog,
+                                             fl_value cel, fl_value chlen,
+                                             fl_value krug, fl_value *result,
+                                             fl_error *error);
+
+/*
+ * Функция flang «Случаи членства».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param cel — «цель»: «Значение»
+ * @param chlen — «член»: «Значение»
+ * @param ohrana — «охрана»: «Значение»
+ * @param znaki — «знаки»: список: строка
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_sluchai_chlenstva(fl_ctx *ctx, fl_value cel,
+                                           fl_value chlen, fl_value ohrana,
+                                           fl_value znaki, fl_value *result,
+                                           fl_error *error);
+
+/*
+ * Функция flang «Знаком на месте».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param cel — «цель»: «Значение»
+ * @param imya — «имя»: «Значение»
+ * @param znak — «знак»: строка
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_znakom_na_meste(fl_ctx *ctx, fl_value cel,
+                                         fl_value imya, fl_value znak,
+                                         fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Свести все случаи».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Следующий случай членства»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param celi — «цели»: список: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_svesti_vse_sluchai(fl_ctx *ctx, fl_value celi,
+                                            fl_value krug, fl_value *result,
+                                            fl_error *error);
+
+/*
+ * Функция flang «Случай членства».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param cel — «цель»: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_sluchay_chlenstva(fl_ctx *ctx, fl_value cel,
+                                           fl_value krug, fl_value *result,
+                                           fl_error *error);
+
+/*
+ * Функция flang «Следующий случай членства».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Свести все случаи»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param pervyy — «первый»: «Сведение»
+ * @param prochie — «прочие»: список: «Значение»
+ * @param krug — «круг»: «Круг членства»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_sleduyuschiy_sluchay_chlenstva(fl_ctx *ctx,
+                                                        fl_value pervyy,
+                                                        fl_value prochie,
+                                                        fl_value krug,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Свод членства».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param itog — «итог»: «Сведение»
+ * @param pod — «под»: «Сведение»
+ * @return значение: «Сведение»
+ */
+fl_status compiler_flang_svod_chlenstva(fl_ctx *ctx, fl_value itog,
+                                        fl_value pod, fl_value *result,
+                                        fl_error *error);
 
 /*
  * Функция flang «Внутренним условием».
@@ -122081,6 +122486,100 @@ fl_status compiler_flang_bedy_granic_funkcii(fl_ctx *ctx, fl_value funkciya,
  */
 fl_status compiler_flang_bedy_granic(fl_ctx *ctx, fl_value funkcii,
                                      fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Постусловие без кванторов».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param postuslovie — «постусловие»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_postuslovie_bez_kvantorov(fl_ctx *ctx,
+                                                   fl_value postuslovie,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Имя результата постусловия».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param postuslovie — «постусловие»: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_imya_rezultata_postusloviya(fl_ctx *ctx,
+                                                     fl_value postuslovie,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Допущения прочтены линейно».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param dopuscheniya — «допущения»: список: «Значение»
+ * @param obyavleniya — «объявления»: список: «Значение»
+ * @param funkcii — «функции»: список: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_dopuscheniya_prochteny_lineyno(fl_ctx *ctx,
+                                                        fl_value dopuscheniya,
+                                                        fl_value obyavleniya,
+                                                        fl_value funkcii,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Контрпример постусловия».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param funkciya — «функция»: «Значение»
+ * @param postuslovie — «постусловие»: «Значение»
+ * @param funkcii — «функции»: список: «Значение»
+ * @return значение: строка
+ */
+fl_status
+compiler_flang_kontrprimer_postusloviya(fl_ctx *ctx, fl_value funkciya,
+                                        fl_value postuslovie, fl_value funkcii,
+                                        fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Беда контрпримера постусловия».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param funkciya — «функция»: «Значение»
+ * @param postuslovie — «постусловие»: «Значение»
+ * @param kontrprimer — «контрпример»: строка
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_beda_kontrprimera_postusloviya(fl_ctx *ctx,
+                                                        fl_value funkciya,
+                                                        fl_value postuslovie,
+                                                        fl_value kontrprimer,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Беды контрпримера».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param funkciya — «функция»: «Значение»
+ * @param postuslovie — «постусловие»: «Значение»
+ * @param funkcii — «функции»: список: «Значение»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_bedy_kontrprimera(fl_ctx *ctx, fl_value funkciya,
+                                           fl_value postuslovie,
+                                           fl_value funkcii, fl_value *result,
+                                           fl_error *error);
+
+/*
+ * Функция flang «Беды контрпримеров».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param funkcii — «функции»: список: «Значение»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_bedy_kontrprimerov(fl_ctx *ctx, fl_value funkcii,
+                                            fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Имя примитива двоичного».

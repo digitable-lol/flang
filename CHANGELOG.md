@@ -11,6 +11,112 @@
 готовая запись журнала. Правки, от которых язык снаружи не меняется, —
 планы, спецификации, тесты, скрипты, — сосчитаны, но не перечислены.
 
+## 0.9.3 — 7 декабря 2026
+
+- chore(release): sha256 of the 0.9.3 archive (`9efe15f`)
+- chore(release): version 0.9.3 and its release notes (`7349ef0`)
+- chore(tt): the lean type theory checker file is named in english words (`ea3665b`)
+- chore(release): the tap follows 0.9.2 (`c520309`)
+- feat(tt): reader fixes the three axiom statements and lists axioms (`2e2bbae`)
+- feat(tt): lean reader dumps the environment and reads projections (`1072a74`)
+- feat(tt): record format and lean-kernel reader prototype (`fb05fa7`)
+
+Ещё 624 правки языка снаружи не меняют.
+
+## 0.9.2 — 6 декабря 2026
+
+- chore(release): sha256 of the 0.9.2 archive (`b3dd2ad`)
+- chore(release): version 0.9.2 and its release notes (`c9d4043`)
+- chore(seed): the seed carries the counterexample and rule R9 (`0fc3291`)
+- chore(release): the tap and the pages follow 0.9.1 (`76966a9`)
+- docs(adr): decision 0277 accepts the kernel rule for literal membership (`1c751b0`)
+- test(proof): the honest membership record is the one the kernel prints (`eb89d88`)
+- fix(stdlib): the digit parser with a fallback is written out directly (`f7af259`)
+- feat(proof): the kernel splits a goal by membership in a string literal (`f33b275`)
+- chore(proof): the counterexample probe is counted, its words plain (`fe02338`)
+- feat(proof): a false signed-integer law names its counterexample (`3111ee1`)
+
+Ещё 5 правок языка снаружи не меняют.
+
+## 0.9.1 — 4 декабря 2026
+
+- chore(release): the deprecation warning code is stable once 0.9.1 is out (`8f4a62d`)
+- chore(release): sha256 of the 0.9.1 archive (`8e931fb`)
+- chore(release): version 0.9.1 and its release notes (`9efed65`)
+- chore(release): the tap and the pages follow 0.9.0 (`16eaaea`)
+- chore(seed): the seed carries linear arithmetic over the signed integer (`1cbea1f`)
+- chore(proof): probe names, share rows and counted numbers follow 7320 (`83a1327`)
+- feat(proof): linear arithmetic reads the signed exact integer (`00e9c66`)
+- fix(messages): the deprecation count matches its catalog line (`2dc8c36`)
+- chore(seed): the seed carries the exact-numbers batch (`5e5d01b`)
+- chore(tree): counts, ledgers and line marks follow the number words (`e6dc12f`)
+- fix(types): a sum of integers divided by an integer also warns (`9ecd001`)
+- fix(run): flang run prints a small exact signed integer (`b2d92be`)
+- refactor(checker): shared helpers bring checker.c under its ceiling (`5fe676c`)
+- feat(proof): the ring rule proves laws over the signed exact integer (`4723e33`)
+- feat(numbers): exact and floating number words exist and warn (`e0a5715`)
+- perf(runtime-c): arithmetic on two small signed integers goes direct (`a47f1eb`)
+- perf(interpret): small exact signed integers skip the digit path (`36be1d4`)
+- perf(runtime-c): small exact signed integers skip the digit path (`1336414`)
+
+Ещё 25 правок языка снаружи не меняют.
+
+## 0.9.0 — 2 декабря 2026
+
+- chore(release): sha256 of the 0.9.0 archive (`19a3987`)
+- chore(release): version 0.9.0 and its release notes (`0dd34a3`)
+- fix(run): flang run prints the value of an exact signed integer (`6183204`)
+- feat(playground): every setup has a ladder of examples, simple to hard (`13fa5f4`)
+- fix(tree): the checks CI runs follow the builtin error (`ec78f2d`)
+- refactor(russian): two merged places keep within the lint limits (`854cdf4`)
+- chore(numbers): the marks, names and ceilings follow the rebase (`aad44a2`)
+- fix(tree): the code that came to dev with the batch checks its builtins (`1669494`)
+- chore(numbers): the records and ledgers follow print batch 17 (`8a3d609`)
+- chore(seed): the seed carries print batch 17 (`4f8cac7`)
+- fix(tree): total functions check the condition of each builtin call (`bbc1690`)
+- fix(types)!: a builtin that may fail in a total function is an error (`c9fe060`)
+- chore(checker): the ceiling follows the refactored checker, 14 362 (`e1407e3`)
+- refactor(checker): shared helpers remove 123 lines of the C checker (`2089bb2`)
+- docs(adr): the owner decides seven proposals and the totality path (`a0fe23d`)
+- test(argue): the article probe counts fourteen pieces in with-sources (`6888df2`)
+- test(llm-card): the proofs grammar probe states a proposition checked (`9768f57`)
+- chore(checker): the trusted checker ceiling grows by the term reader (`89cbd10`)
+- fix(checker): both checkers read expansion blocks and generic claims (`afe2051`)
+- docs(site): a reference card lets a model write flang (`7074cdb`)
+- feat(playground): own text says why a sentence states nothing (`e9a7fc2`)
+- fix(argue): the meaning reader takes the sentences the page counts (`357447e`)
+- feat(russian): own text skips bibliography and reads stressed words (`8e28fc4`)
+- feat(russian): the grammar reads imperatives and colons (`ddadab7`)
+- chore(tables): four typing holes are closed, links and tasks follow (`0a52686`)
+- test(checker): the new probes pass the bracket and file name guards (`bc5b747`)
+- fix(lean): the second checker enters field values and lists (`48c1eac`)
+- fix(checker): a field value is a term, a leaf row is parsed whole (`99c2eb4`)
+- fix(lean): the second checker reads terms as trees, refuses forgeries (`d5508ae`)
+- fix(checker): the C checker refuses six classes of forged records (`28753f6`)
+- feat(lean): the model reads 564 of 603 blocks of the corpus (`e63416d`)
+- docs(parity): the Lean comparison carries the numbers of 0.8.0 (`e55e190`)
+- chore(seed): the seed carries the lexer speed fix of print batch 16 (`583687c`)
+- perf(lexer): the language of a file asks the surface table once per word (`d95f470`)
+- test(probes): the signed integer probes are judged by the printed binary (`a22ee5e`)
+- chore(seed): the seed carries print batch 16 (`b1f4eea`)
+- fix(lean): the model reads an empty list in brackets as the empty list (`aeff9f3`)
+- chore(checker): the trusted checker ceiling grows by the v2 reader (`6ca0872`)
+- chore(tree): guards, ledgers and counts follow the one-language change (`32ea298`)
+- feat(record): proof record version 2 in keys and signs, read by checker (`7f38119`)
+- feat(lexer)!: a file is written in one language and may name it (`eb252f5`)
+- refactor(tree): keywords of another language used as names get quotes (`3c9a571`)
+- fix(codes)!: six transliterated codes get English names (`a230309`)
+- test(probes): signed integer programs judged by the compiler sources (`f8e288b`)
+- feat(emit): every target runtime computes the exact signed integer (`de19144`)
+- feat(self): a signed integer without a ceiling divides rounding down (`b3933f3`)
+- fix(tables): the rule table counts 127 rules from decisions (`7459f85`)
+- feat(kernel): a counter measure n - i descends by a derived rule, Mer2 (`776589f`)
+- feat(playground): bool in C translates, the DSL examples get a tile (`2647dcb`)
+- feat(playground): the playground translates Python into flang (`41eb0d3`)
+- chore(release): the tap and the pages follow 0.8.0 (`c0cd283`)
+
+Ещё 75 правок языка снаружи не меняют.
+
 ## 0.8.0 — 25 ноября 2026
 
 - docs(codes): the code of 0.8.0 becomes stable (`a7719b8`)

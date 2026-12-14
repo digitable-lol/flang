@@ -290,7 +290,7 @@ An error line is `FLANG_CODE in file F, line L, column C: text`. Fix the first o
 - `FLANG_PROOF_STEP`: a step of a `theorem` does not follow
 - `FLANG_OVERFLOW`: a literal or a result does not fit its exact type
 
-The compiler's table has 212 codes; these 14 are the ones an ordinary program meets.
+The compiler's table has 213 codes; these 14 are the ones an ordinary program meets.
 
 ## 6. The loop
 

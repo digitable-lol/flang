@@ -1,0 +1,5 @@
+flang/tt/examples/logic-prelude.ttsrc
+flang/tt/examples/category-basics.ttsrc
+flang/tt/examples/binary-product.ttsrc
+flang/tt/examples/adjunction-coproduct.ttsrc
+flang/tt/examples/abelian-group-ring.ttsrc

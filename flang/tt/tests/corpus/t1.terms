@@ -1,0 +1,316 @@
+; Corpus source for stage T1 of the type-theory checker.
+; Notation: see flang/tt/tools/generate-records.py.  Expected verdicts are NOT written
+; here: they come from the Lean kernel (t1/lean-verdicts.tsv, see flang/tt/tools/Makefile).
+; In every record sibling `a` is the base; the other siblings differ from it in one place.
+
+; ---------------------------------------------------------------- universe levels
+(level-pair "max commutes" (u v) (max u v) (max v u) u (max u u))
+(level-pair "max idempotent" (u) (max u u) u (s u))
+(level-pair "max zero left" (u) (max 0 u) u 0)
+(level-pair "max zero right" (u) (max u 0) u (s u))
+(level-pair "max associates" (u v w) (max (max u v) w) (max u (max v w)) (max u v))
+(level-pair "succ distributes over max" (u v) (s (max u v)) (max (s u) (s v)) (max (s u) v))
+(level-pair "max absorbs the smaller" (u) (max u (s u)) (s u) u)
+(level-pair "max of offsets of one parameter" (u) (max (+ u 2) (+ u 1)) (+ u 2) (+ u 1))
+(level-pair "max of numerals" () (max 1 2) 2 1 3)
+(level-pair "imax u 0 = 0" (u) (imax u 0) 0 u)
+(level-pair "imax into successor is max" (u v) (imax u (s v)) (max u (s v)) (s v) (imax u v))
+(level-pair "imax zero left" (u) (imax 0 u) u 0)
+(level-pair "imax of a parameter with itself" (u) (imax u u) u (s u))
+(level-pair "imax one left (needs case split on u)" (u) (imax 1 u) u (max 1 u))
+(level-pair "imax of parameters" (u v) (imax u v) (imax u v) (max u v) (imax v u))
+(level-pair "imax over max on the right" (u v w) (imax u (max v w)) (max (imax u v) (imax u w)) (max u (max v w)))
+(level-pair "imax over imax on the right" (u v w) (imax u (imax v w)) (max (imax u w) (imax v w)) (imax (max u v) w) (imax (imax u v) w))
+(level-pair "imax with max on the left" (u v w) (imax (max u v) w) (max (imax u w) (imax v w)) (max (max u v) w))
+(level-pair "succ is injective" (u v) (s u) (s u) (+ u 2) (s v))
+(level-pair "imax of equal successors" (u) (imax (s u) (s u)) (s u) u)
+(level-pair "imax into one" (u) (imax u 1) (max u 1) u)
+(level-pair "max of u and imax u v" (u v) (max u (imax u v)) (max u v) (imax u v))
+(level-pair "max of imax u v and v" (u v) (max (imax u v) v) (imax u v) (max u v))
+(level-pair "parameters are distinct" (u v) u u v 0)
+(level-pair "zero is not a parameter" (u) 0 0 u)
+(level-pair "succ of imax" (u v) (s (imax u v)) (s (imax u v)) (imax (s u) (s v)) (max (s u) (s v)))
+(random-levels 30)
+
+; ---------------------------------------------------------------- sorts and Pi
+(record sort "Sort u : Sort (u+1), no cumulativity"
+  (def S (u) (Sort (alt (+ u 2) (s u) (+ u 3) (max (+ u 2) 0))) (Sort (s u))))
+(record sort "Prop : Type"
+  (def S () (alt Type Prop (Sort 2)) Prop))
+(record sort "Pi lives in imax"
+  (def Arrow (u v) (pi (A (Sort u)) (B (Sort v)) (Sort (alt (imax u v) (max u v) (imax v u) v)))
+    (lam (A (Sort u)) (B (Sort v)) (-> A B))))
+(record sort "Pi into Prop is a Prop (impredicativity)"
+  (def All (u) (pi (A (Sort u)) (P (-> A Prop)) (alt Prop (Sort u) Type (Sort (imax u 0))))
+    (lam (A (Sort u)) (P (-> A Prop)) (pi (x A) (P x)))))
+(record sort "Pi over Prop of a Prop"
+  (def False () (alt Prop Type) (pi (P Prop) P)))
+(record sort "Pi over Type of a Type is large"
+  (def Big () (alt (Sort 2) Type Prop) (pi (A Type) A)))
+(record sort "Pi domain must be a type"
+  (def D () Type (pi (x (alt Prop (lam (y Prop) y))) Prop)))
+(record sort "Pi codomain must be a type"
+  (def D () Type (pi (P Prop) (alt Prop (lam (y Prop) y)))))
+(record sort "Pi with a universe parameter: Sort u -> Sort u"
+  (def D (u) (Sort (alt (s u) (+ u 2) u (max (s u) u))) (-> (Sort u) (Sort u))))
+(record sort "dependent Pi over a type family"
+  (def D (u v) (pi (A (Sort u)) (B (-> A (Sort v))) (Sort (alt (imax u v) (max u v))))
+    (lam (A (Sort u)) (B (-> A (Sort v))) (pi (x A) (B x)))))
+
+; ---------------------------------------------------------------- lambda and application
+(prelude id
+  (def id (u) (pi (A (Sort u)) (x A) A) (lam (A (Sort u)) (x A) x)))
+
+(record lambda "polymorphic identity"
+  (def id (u) (pi (A (Sort u)) (x A) A) (lam (A (Sort u)) (x A) (alt x A (bvar 2)))))
+(record lambda "constant combinator"
+  (def K () (pi (A Type) (B Type) (x A) (y B) A) (lam (A Type) (B Type) (x A) (y B) (alt x y A))))
+(record lambda "application of a function variable"
+  (def ap () (pi (A Type) (B Type) (f (-> A B)) (x A) B)
+    (lam (A Type) (B Type) (f (-> A B)) (x A) (alt (f x) (f f) (x f) (f x x) f))))
+(record lambda "dependent application picks the argument"
+  (def dap () (pi (A Type) (B (-> A Type)) (f (pi (x A) (B x))) (a A) (b A) (B a))
+    (lam (A Type) (B (-> A Type)) (f (pi (x A) (B x))) (a A) (b A) (f (alt a b)))))
+(record lambda "identity at a universe instance"
+  (use id)
+  (def p () (-> Prop Prop) (alt ((const id 1) Prop) ((const id 2) Prop) ((const id 1) Type) ((const id 0) Prop))))
+(record lambda "a sort is not a function"
+  (def p () Type (alt Prop (Prop Prop))))
+(record lambda "binder type must be a type"
+  (def p () (-> Prop Prop) (lam (x (alt Prop (lam (y Prop) y))) x)))
+(record lambda "binder type compared exactly"
+  (def p () (-> Prop Prop) (lam (x (alt Prop Type)) x)))
+(record lambda "composition"
+  (def comp () (pi (A Type) (B Type) (C Type) (g (-> B C)) (f (-> A B)) (x A) C)
+    (lam (A Type) (B Type) (C Type) (g (-> B C)) (f (-> A B)) (x A) (alt (g (f x)) (f (g x)) (g x)))))
+(record lambda "lambda where a Pi is declared"
+  (def p () (alt (-> Prop Prop) (lam (x Prop) Prop)) (lam (x Prop) x)))
+(record lambda "Pi used as a value of a function type"
+  (def p () (alt Prop Type (-> Prop Prop)) (pi (x Prop) x)))
+(record lambda "type of the declaration must be a type"
+  (def p () (alt (-> Prop Prop) (lam (x Prop) x)) (lam (x Prop) x)))
+(record lambda "self application"
+  (def w () (pi (A Type) (alt (f (-> A A)) (f A)) (x A) A) (lam (A Type) (alt (f (-> A A)) (f A)) (x A) (f x))))
+
+; ---------------------------------------------------------------- let
+(record let "let value is used by typing (zeta); the same with a beta-redex is refused"
+  (def z () (pi (P Prop) (h P) P)
+    (lam (P Prop) (alt (let (T Prop P) (lam (h P) ((lam (y T) y) h)))
+                       ((lam (T Prop) (lam (h P) ((lam (y T) y) h))) P)))))
+(record let "let value must have the declared type"
+  (def z () Type (let (x (alt Type Prop (Sort 2)) Prop) x)))
+(record let "let body type is instantiated with the value"
+  (def z () (alt (-> Prop Prop) (-> Type Type)) (let (A Type Prop) (lam (x A) x))))
+(record let "unused let"
+  (def z () Type (let (x (alt Type Prop) Prop) Prop)))
+(record let "nested lets"
+  (def z () (-> Prop Prop) (let (A Type Prop) (let (B Type (alt A Type)) (lam (x A) ((lam (y B) y) x))))))
+(record let "let in the declared type"
+  (def z () (let (A Type (alt Prop Type)) (-> A A)) (lam (x Prop) x)))
+(record let "let under a binder refers to the bound variable"
+  (def z () (pi (A Type) (x A) A) (lam (A Type) (x A) (let (y (alt A Type) x) y))))
+(record let "let type must be a type"
+  (def z () Type (let (x (alt Type (lam (y Prop) y)) Prop) Prop)))
+(record let "let variable out of scope after the body"
+  (def z () Type (alt (let (x Type Prop) x) ((let (x Type Prop) (lam (y Type) y)) (bvar 0)))))
+(record let "let of a function, applied"
+  (def z () (-> Prop Prop) (let (f (-> Prop Prop) (lam (x Prop) x)) (lam (p Prop) (alt (f p) (f f))))))
+
+; ---------------------------------------------------------------- conversion: beta, delta, eta
+(prelude leibniz
+  (def Eq (u) (pi (A (Sort u)) (a A) (b A) Prop)
+    (lam (A (Sort u)) (a A) (b A) (pi (P (-> A Prop)) (h (P a)) (P b))))
+  (def refl (u) (pi (A (Sort u)) (a A) ((const Eq u) A a a))
+    (lam (A (Sort u)) (a A) (P (-> A Prop)) (h (P a)) h)))
+
+(record conversion "beta in a hypothesis type"
+  (def c () (pi (A Type) (Q (-> A Prop)) (a A) (b A) (h (Q ((lam (x A) x) (alt a b)))) (Q a))
+    (lam (A Type) (Q (-> A Prop)) (a A) (b A) (h (Q ((lam (x A) x) (alt a b)))) h)))
+(record conversion "beta with two arguments"
+  (def c () (pi (A Type) (Q (-> A Prop)) (a A) (b A) (h (Q ((lam (x A) (y A) (alt x y)) a b))) (Q a))
+    (lam (A Type) (Q (-> A Prop)) (a A) (b A) (h (Q ((lam (x A) (y A) (alt x y)) a b))) h)))
+(record conversion "beta under a binder"
+  (def c () (pi (A Type) (a A) (Q (-> (-> A A) Prop)) (h (Q (lam (z A) ((lam (x A) x) (alt z a))))) (Q (lam (z A) z)))
+    (lam (A Type) (a A) (Q (-> (-> A A) Prop)) (h (Q (lam (z A) ((lam (x A) x) (alt z a))))) h)))
+(record conversion "delta: a definition unfolds to compare types"
+  (alt (def A () Type Prop) (def A () (Sort 2) Type))
+  (def f () (-> A A) (lam (x Prop) x)))
+(record conversion "delta: chain of definitions"
+  (def A1 () Type Prop) (def A2 () Type A1) (def A3 () Type A2) (def A4 () Type A3)
+  (def A5 () Type (alt A4 A4 (-> A4 A4)))
+  (def f () (-> A5 A1) (lam (x (alt Prop A3 Prop)) x)))
+(record conversion "delta: definition with arguments"
+  (def Fn () (-> Type Type Type) (lam (A Type) (B Type) (-> A B)))
+  (def g () (Fn Prop (alt Prop Type)) (lam (x Prop) x)))
+(record conversion "delta: both sides are different constants"
+  (def A () Type Prop) (def B () Type (alt Prop (-> Prop Prop)))
+  (def f () (-> A B) (lam (x A) x)))
+(record conversion "delta: same constant, different arguments"
+  (def F () (-> Type Type) (lam (X Type) X))
+  (def f () (pi (X Type) (Y Type) (x (F X)) (F (alt X Y))) (lam (X Type) (Y Type) (x (F X)) x)))
+(record conversion "delta: a constant function ignores its argument"
+  (def F () (-> Type Type) (lam (X Type) (alt Prop X)))
+  (def f () (pi (X Type) (Y Type) (x (F X)) (F Y)) (lam (X Type) (Y Type) (x (F X)) x)))
+(record conversion "delta: definitions at different universe instances"
+  (def S (u) (Sort (+ u 2)) (Sort (s u)))
+  (def a () (const S (alt 0 1 0)) (alt Prop Prop Type))
+  (def b () (const S 1) Type))
+(record conversion "delta: universe instance in a level-polymorphic definition"
+  (def S (u) (Sort (+ u 2)) (Sort (s u)))
+  (def a (v) (const S (alt (s v) v (max v 1))) (Sort (s v))))
+(record conversion "delta: instances with equal but differently written levels"
+  (use id)
+  (def a (u) (pi (A (Sort u)) (Q (-> (-> A A) Prop)) (h (Q ((const id (max u u)) A))) (Q ((const id (alt u (s u) (imax u u))) A)))
+    (lam (A (Sort u)) (Q (-> (-> A A) Prop)) (h (Q ((const id (max u u)) A))) h)))
+(record conversion "eta: f is (lam x, f x), expanded side in the hypothesis"
+  (def e () (pi (A Type) (B Type) (f (-> A B)) (g (-> A B)) (Q (-> (-> A B) Prop)) (h (Q (lam (x A) ((alt f g) x)))) (Q f))
+    (lam (A Type) (B Type) (f (-> A B)) (g (-> A B)) (Q (-> (-> A B) Prop)) (h (Q (lam (x A) ((alt f g) x)))) h)))
+(record conversion "eta: expanded side in the goal"
+  (def e () (pi (A Type) (B Type) (f (-> A B)) (g (-> A B)) (Q (-> (-> A B) Prop)) (h (Q f)) (Q (lam (x A) ((alt f g) x))))
+    (lam (A Type) (B Type) (f (-> A B)) (g (-> A B)) (Q (-> (-> A B) Prop)) (h (Q f)) h)))
+(record conversion "eta: two arguments"
+  (def e () (pi (A Type) (f (-> A A A)) (Q (-> (-> A A A) Prop)) (h (Q (lam (x A) (y A) (f (alt x y) (alt y x))))) (Q f))
+    (lam (A Type) (f (-> A A A)) (Q (-> (-> A A A) Prop)) (h (Q (lam (x A) (y A) (f (alt x y) (alt y x))))) h)))
+(record conversion "eta: dependent function"
+  (def e () (pi (A Type) (B (-> A Type)) (f (pi (x A) (B x))) (Q (-> (pi (x A) (B x)) Prop)) (h (Q (lam (x A) (f x)))) (Q f))
+    (lam (A Type) (B (-> A Type)) (f (pi (x A) (B x))) (Q (-> (pi (x A) (B x)) Prop)) (h (Q (lam (x A) (f x)))) h)))
+(record conversion "eta: (lam x, f x x) is not f"
+  (def e () (pi (A Type) (f (-> A A A)) (Q (-> (-> A A) Prop)) (a A) (h (Q (lam (x A) (f (alt a x) x)))) (Q (f a)))
+    (lam (A Type) (f (-> A A A)) (Q (-> (-> A A) Prop)) (a A) (h (Q (lam (x A) (f (alt a x) x)))) h)))
+(record conversion "eta against a definition (delta then eta)"
+  (def I () (-> Prop Prop) (lam (x Prop) x))
+  (def e () (pi (Q (-> (-> Prop Prop) Prop)) (h (Q (lam (x Prop) (I (alt x Prop))))) (Q I))
+    (lam (Q (-> (-> Prop Prop) Prop)) (h (Q (lam (x Prop) (I (alt x Prop))))) h)))
+(record conversion "eta: binder type of the expansion is ignored or not"
+  (def e () (pi (f (-> Prop Prop)) (Q (-> (-> Prop Prop) Prop)) (h (Q (lam (x (alt Prop ((lam (T Type) T) Prop))) (f x)))) (Q f))
+    (lam (f (-> Prop Prop)) (Q (-> (-> Prop Prop) Prop)) (h (Q (lam (x (alt Prop ((lam (T Type) T) Prop))) (f x)))) h)))
+(record conversion "proof irrelevance: two proofs of one Prop (not in the T1 list)"
+  (def pi1 () (pi (P Prop) (Q (-> P Prop)) (h1 P) (h2 P) (hq (Q h1)) (Q (alt h1 h2)))
+    (lam (P Prop) (Q (-> P Prop)) (h1 P) (h2 P) (hq (Q h1)) hq)))
+(record conversion "no irrelevance for elements of a Type"
+  (def pi2 () (pi (P (alt Prop Type)) (Q (-> P Prop)) (h1 P) (h2 P) (hq (Q h1)) (Q h2))
+    (lam (P (alt Prop Type)) (Q (-> P Prop)) (h1 P) (h2 P) (hq (Q h1)) hq)))
+(record conversion "Leibniz equality by reflexivity up to beta"
+  (use leibniz)
+  (def r () (pi (A Type) (a A) (b A) ((const Eq 1) A ((lam (x A) x) a) (alt a b))) (lam (A Type) (a A) (b A) ((const refl 1) A a))))
+(record conversion "conversion of Pi types: domains compared"
+  (def c () (pi (Q (-> Type Prop)) (h (Q (-> Prop (alt Prop Type)))) (Q (-> Prop Prop)))
+    (lam (Q (-> Type Prop)) (h (Q (-> Prop (alt Prop Type)))) h)))
+(record conversion "conversion of sorts under a predicate"
+  (def c (u) (pi (Q (-> (Sort (+ u 2)) Prop)) (h (Q (Sort (max u (s u))))) (Q (Sort (alt (s u) u (+ u 1)))))
+    (lam (Q (-> (Sort (+ u 2)) Prop)) (h (Q (Sort (max u (s u))))) h)))
+
+; ---------------------------------------------------------------- theorems
+(record theorem "theorem type must be a Prop"
+  ((alt thm thm def thm) t () (alt (pi (P Prop) (h P) P) (-> Prop Prop) (-> Prop Prop) (pi (A Type) (x A) A))
+    (alt (lam (P Prop) (h P) h) (lam (P Prop) P) (lam (P Prop) P) (lam (A Type) (x A) x))))
+(record theorem "theorem type is a Prop only after delta"
+  (def MyProp () Type Prop)
+  (def True () (alt MyProp Prop Type) (alt (pi (P Prop) (h P) P) (pi (P Prop) (h P) P) Prop))
+  (thm t () True (alt (lam (P Prop) (h P) h) (lam (P Prop) (h P) h) (lam (P Prop) (h P) h))))
+(record theorem "theorem with a universe parameter: Sort (imax u 0) is Prop"
+  (thm t (u) (pi (A (Sort u)) (P Prop) (h P) (alt P A)) (lam (A (Sort u)) (P Prop) (h P) h)))
+(record theorem "theorem value must have the stated type"
+  (thm t () (pi (P Prop) (Q Prop) (h P) (alt P Q)) (lam (P Prop) (Q Prop) (h P) h)))
+(record theorem "a theorem is used by a later theorem"
+  (thm t1 () (pi (P Prop) (h P) P) (lam (P Prop) (h P) h))
+  (thm t2 () (pi (P Prop) (h P) P) (lam (P Prop) (h P) ((alt t1 t2 t0) P h))))
+(record theorem "theorem value unfolds in conversion (or irrelevance hides it)"
+  (thm t1 () (pi (P Prop) (h P) P) (lam (P Prop) (h P) h))
+  (def c () (pi (Q (-> (pi (P Prop) (h P) P) Prop)) (hq (Q t1)) (Q (lam (P Prop) (h P) (alt h (t1 P h)))))
+    (lam (Q (-> (pi (P Prop) (h P) P) Prop)) (hq (Q t1)) hq)))
+(record theorem "theorem with a let (existing sample, with a broken sibling)"
+  (thm t () (pi (P Prop) (h P) P) (lam (P Prop) (let (T Prop (alt P Prop)) (lam (h T) h)))))
+(record theorem "theorem whose type lives in Sort (imax 1 u) with u a parameter"
+  (thm t (u) (pi (A Type) (B (Sort (alt 0 u))) (b B) B) (lam (A Type) (B (Sort (alt 0 u))) (b B) b)))
+
+; ---------------------------------------------------------------- constants and environment
+(record constant "reference to a later constant"
+  (alt (def b () Type Prop) (def a () Type b) (def a () Type b))
+  (alt (def a () Type b) (def b () Type Prop) (def c () Type Prop)))
+(record constant "self reference"
+  (def a () Type (alt Prop a)))
+(record constant "self reference in the type"
+  (def a () (alt Type a) Prop))
+(record constant "number of level arguments"
+  (use id)
+  (def p () (-> Prop Prop) ((alt (const id 1) (const id) (const id 1 1) (const id 1 2)) Prop)))
+(record constant "duplicate declaration name"
+  (def a () Type Prop)
+  (def (alt b a) () Type Prop))
+(record constant "duplicate name: definition then theorem"
+  (def a () Type Prop)
+  (thm (alt b a) () (pi (P Prop) (h P) P) (lam (P Prop) (h P) h)))
+(record constant "universe parameter not declared"
+  (def S (alt (u) () (v)) (Sort (+ u 2)) (Sort (s u))))
+(record constant "universe parameter not declared, in the type only"
+  (def S (alt (u) ()) (-> (Sort u) Type) (lam (A (Sort (alt u u))) Prop)))
+(record constant "universe parameter declared twice / unused"
+  (def S (alt (u) (u u) (u v) (v u)) (Sort (+ u 2)) (Sort (s u))))
+(record constant "level argument with an undeclared parameter"
+  (use id)
+  (def p (alt (u) ()) (pi (A (Sort u)) (x A) A) ((alt (const id u) (const id u)))))
+(record constant "bound variable out of range in the value"
+  (def a () (-> Prop Prop) (lam (x Prop) (alt x (bvar 1) (bvar 7)))))
+(record constant "bound variable out of range at top level"
+  (def a () Type (alt Prop (bvar 0))))
+(record constant "bound variable out of range in the type"
+  (def a () (alt Type (bvar 0)) Prop))
+(record constant "bound variable out of range in a binder type"
+  (def a () (-> Prop Prop) (lam (x (alt Prop (bvar 0))) x)))
+(record constant "bound variable out of range in an unused let value"
+  (def a () Type (let (x Type (alt Prop (bvar 3))) Prop)))
+(record constant "level-polymorphic constant used at two instances in one term"
+  (use id)
+  (def p () (-> Prop Prop) ((const id (alt 1 2 0)) (-> Prop Prop) ((const id 1) Prop))))
+(record constant "definition and use with two universe parameters, order matters"
+  (def Arrow (u v) (pi (A (Sort u)) (B (Sort v)) (Sort (imax u v))) (lam (A (Sort u)) (B (Sort v)) (-> A B)))
+  (def p () (Sort 2) ((const Arrow (alt 2 1 2 2) (alt 1 2 2 1)) Type (alt Prop Prop Type Type))))
+(record constant "name with dots, and a name reused for a variable"
+  (def (alt A.b.c A.b.c) () Type Prop)
+  (def d () (-> (alt A.b.c A.b) Type) (lam (A.b.c A.b.c) Prop)))
+
+; ---------------------------------------------------------------- reader-level format checks
+(record format "declared count of declarations"
+  (def a () Type Prop)
+  (end (alt 1 2 0)))
+
+; ---------------------------------------------------------------- deep terms and fuel
+(record deep "application spine of 1000"
+  (def d () (pi (f (pis 1000 x Prop Prop)) (a Prop) Prop)
+    (lam (f (pis 1000 x Prop Prop)) (a Prop) (spine (alt 1000 1001 999) f a))))
+(record deep "lambda nest of 1000"
+  (def d () (pis 1000 x Prop Prop) (lams (alt 1000 1000 999) x Prop (alt x Prop x))))
+(record deep "function iterated 1000 times"
+  (def d () (pi (f (-> Prop Prop)) (x Prop) Prop) (lam (f (-> Prop Prop)) (x Prop) (iter 1000 f (alt x f)))))
+(record deep "beta chain of 1000 identities"
+  (def d () (pi (A Type) (Q (-> A Prop)) (a A) (b A) (h (Q (iter 1000 (lam (x A) x) a))) (Q (alt a b)))
+    (lam (A Type) (Q (-> A Prop)) (a A) (b A) (h (Q (iter 1000 (lam (x A) x) a))) h)))
+(record deep "lambda nest of 10000 and spine of 10000"
+  (def d () (pis 10000 x Prop Prop) (lams 10000 x Prop (alt x Prop))))
+
+(prelude church
+  (use leibniz)
+  (def N () (Sort 2) (pi (A Type) (f (-> A A)) (x A) A))
+  (def add () (-> N N N) (lam (m N) (n N) (A Type) (f (-> A A)) (x A) (m A f (n A f x))))
+  (def mul () (-> N N N) (lam (m N) (n N) (A Type) (f (-> A A)) (x A) (m A (n A f) x)))
+  (def c2 () N (lam (A Type) (f (-> A A)) (x A) (iter 2 f x)))
+  (def c10 () N (lam (A Type) (f (-> A A)) (x A) (iter 10 f x)))
+  (def c20 () N (lam (A Type) (f (-> A A)) (x A) (iter 20 f x))))
+
+(record deep "Church arithmetic: 2 + 2 = 4"
+  (use church)
+  (thm t () ((const Eq 2) N (add c2 c2) (lam (A Type) (f (-> A A)) (x A) (iter (alt 4 5) f x)))
+    ((const refl 2) N (lam (A Type) (f (-> A A)) (x A) (iter 4 f x)))))
+(record deep "Church arithmetic: 10 * 10 = 100"
+  (use church)
+  (thm t () ((const Eq 2) N (mul c10 c10) (lam (A Type) (f (-> A A)) (x A) (iter (alt 100 101 99) f x)))
+    ((const refl 2) N (mul c10 c10))))
+(record deep "Church arithmetic: 20 * 20 * 2 + 10 = 810"
+  (use church)
+  (thm t () ((const Eq 2) N (add (mul (mul c20 c20) c2) c10) (lam (A Type) (f (-> A A)) (x A) (iter (alt 810 811) f x)))
+    ((const refl 2) N (lam (A Type) (f (-> A A)) (x A) (iter 810 f x)))))
+(record deep "Church arithmetic: both sides are products, 20 * 10 = 10 * 20"
+  (use church)
+  (thm t () ((const Eq 2) N (mul c20 c10) (mul c10 (alt c20 c10)))
+    ((const refl 2) N (mul c20 c10))))

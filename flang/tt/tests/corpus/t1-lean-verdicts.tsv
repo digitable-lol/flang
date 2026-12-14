@@ -1,0 +1,378 @@
+constant-001-a	принято	
+constant-001-b	отказ	kernel:unknownConstant
+constant-001-c	отказ	kernel:unknownConstant
+constant-002-a	принято	
+constant-002-b	отказ	kernel:unknownConstant
+constant-003-a	принято	
+constant-003-b	отказ	kernel:unknownConstant
+constant-004-a	принято	
+constant-004-b	отказ	kernel:other
+constant-004-c	отказ	kernel:other
+constant-004-d	отказ	kernel:other
+constant-005-a	принято	
+constant-005-b	отказ	kernel:alreadyDeclared
+constant-006-a	принято	
+constant-006-b	отказ	kernel:alreadyDeclared
+constant-007-a	принято	
+constant-007-b	отказ	kernel:other
+constant-007-c	отказ	kernel:other
+constant-008-a	принято	
+constant-008-b	отказ	kernel:other
+constant-009-a	принято	
+constant-009-b	отказ	kernel:other
+constant-009-c	принято	
+constant-009-d	принято	
+constant-010-a	принято	
+constant-010-b	отказ	kernel:other
+constant-011-a	принято	
+constant-011-b	отказ	kernel:other
+constant-011-c	отказ	kernel:other
+constant-012-a	принято	
+constant-012-b	отказ	kernel:other
+constant-013-a	принято	
+constant-013-b	отказ	kernel:other
+constant-014-a	принято	
+constant-014-b	отказ	kernel:other
+constant-015-a	принято	
+constant-015-b	отказ	kernel:other
+constant-016-a	принято	
+constant-016-b	отказ	kernel:appTypeMismatch
+constant-016-c	отказ	kernel:appTypeMismatch
+constant-017-a	принято	
+constant-017-b	отказ	kernel:appTypeMismatch
+constant-017-c	принято	
+constant-017-d	отказ	kernel:appTypeMismatch
+constant-018-a	принято	
+constant-018-b	отказ	kernel:unknownConstant
+conversion-001-a	принято	
+conversion-001-b	отказ	kernel:declTypeMismatch
+conversion-002-a	принято	
+conversion-002-b	отказ	kernel:declTypeMismatch
+conversion-003-a	принято	
+conversion-003-b	отказ	kernel:declTypeMismatch
+conversion-004-a	принято	
+conversion-004-b	отказ	kernel:declTypeMismatch
+conversion-005-a	принято	
+conversion-005-b	принято	
+conversion-005-c	отказ	kernel:declTypeMismatch
+conversion-006-a	принято	
+conversion-006-b	отказ	kernel:appTypeMismatch
+conversion-007-a	принято	
+conversion-007-b	отказ	kernel:declTypeMismatch
+conversion-008-a	принято	
+conversion-008-b	отказ	kernel:declTypeMismatch
+conversion-009-a	принято	
+conversion-009-b	отказ	kernel:declTypeMismatch
+conversion-010-a	принято	
+conversion-010-b	отказ	kernel:declTypeMismatch
+conversion-010-c	отказ	kernel:declTypeMismatch
+conversion-011-a	принято	
+conversion-011-b	отказ	kernel:declTypeMismatch
+conversion-011-c	отказ	kernel:declTypeMismatch
+conversion-012-a	принято	
+conversion-012-b	отказ	kernel:appTypeMismatch
+conversion-012-c	принято	
+conversion-013-a	принято	
+conversion-013-b	отказ	kernel:declTypeMismatch
+conversion-014-a	принято	
+conversion-014-b	отказ	kernel:declTypeMismatch
+conversion-015-a	принято	
+conversion-015-b	отказ	kernel:declTypeMismatch
+conversion-016-a	принято	
+conversion-017-a	принято	
+conversion-017-b	отказ	kernel:declTypeMismatch
+conversion-018-a	принято	
+conversion-018-b	отказ	kernel:appTypeMismatch
+conversion-019-a	принято	
+conversion-019-b	принято	
+conversion-020-a	принято	
+conversion-020-b	принято	
+conversion-021-a	принято	
+conversion-021-b	отказ	kernel:declTypeMismatch
+conversion-022-a	принято	
+conversion-022-b	отказ	kernel:declTypeMismatch
+conversion-023-a	принято	
+conversion-023-b	отказ	kernel:appTypeMismatch
+conversion-024-a	принято	
+conversion-024-b	отказ	kernel:appTypeMismatch
+conversion-024-c	принято	
+deep-001-a	принято	
+deep-001-b	отказ	kernel:funExpected
+deep-001-c	отказ	kernel:declTypeMismatch
+deep-002-a	принято	
+deep-002-b	отказ	kernel:declTypeMismatch
+deep-002-c	отказ	kernel:declTypeMismatch
+deep-003-a	принято	
+deep-003-b	отказ	kernel:appTypeMismatch
+deep-004-a	принято	
+deep-004-b	отказ	kernel:declTypeMismatch
+deep-005-a	принято	
+deep-005-b	отказ	kernel:declTypeMismatch
+deep-006-a	принято	
+deep-006-b	отказ	kernel:declTypeMismatch
+deep-007-a	принято	
+deep-007-b	отказ	kernel:declTypeMismatch
+deep-007-c	отказ	kernel:declTypeMismatch
+deep-008-a	принято	
+deep-008-b	отказ	kernel:declTypeMismatch
+deep-009-a	принято	
+deep-009-b	отказ	kernel:declTypeMismatch
+format-001-a	принято	
+format-001-b	отказ	reader:в конце записи заявлено объявлений 2, ядро приняло 1
+format-001-c	отказ	reader:в конце записи заявлено объявлений 0, ядро приняло 1
+lambda-001-a	принято	
+lambda-001-b	отказ	kernel:declTypeMismatch
+lambda-001-c	отказ	kernel:other
+lambda-002-a	принято	
+lambda-002-b	отказ	kernel:declTypeMismatch
+lambda-002-c	отказ	kernel:declTypeMismatch
+lambda-003-a	принято	
+lambda-003-b	отказ	kernel:appTypeMismatch
+lambda-003-c	отказ	kernel:funExpected
+lambda-003-d	отказ	kernel:funExpected
+lambda-003-e	отказ	kernel:declTypeMismatch
+lambda-004-a	принято	
+lambda-004-b	отказ	kernel:declTypeMismatch
+lambda-005-a	принято	
+lambda-005-b	отказ	kernel:appTypeMismatch
+lambda-005-c	отказ	kernel:appTypeMismatch
+lambda-005-d	отказ	kernel:appTypeMismatch
+lambda-006-a	принято	
+lambda-006-b	отказ	kernel:funExpected
+lambda-007-a	принято	
+lambda-007-b	отказ	kernel:typeExpected
+lambda-008-a	принято	
+lambda-008-b	отказ	kernel:declTypeMismatch
+lambda-009-a	принято	
+lambda-009-b	отказ	kernel:appTypeMismatch
+lambda-009-c	отказ	kernel:appTypeMismatch
+lambda-010-a	принято	
+lambda-010-b	отказ	kernel:typeExpected
+lambda-011-a	принято	
+lambda-011-b	отказ	kernel:declTypeMismatch
+lambda-011-c	отказ	kernel:declTypeMismatch
+lambda-012-a	принято	
+lambda-012-b	отказ	kernel:typeExpected
+lambda-013-a	принято	
+lambda-013-b	отказ	kernel:funExpected
+let-001-a	принято	
+let-001-b	отказ	kernel:appTypeMismatch
+let-002-a	принято	
+let-002-b	отказ	kernel:letTypeMismatch
+let-002-c	отказ	kernel:letTypeMismatch
+let-003-a	принято	
+let-003-b	отказ	kernel:declTypeMismatch
+let-004-a	принято	
+let-004-b	отказ	kernel:letTypeMismatch
+let-005-a	принято	
+let-005-b	отказ	kernel:letTypeMismatch
+let-006-a	принято	
+let-006-b	отказ	kernel:letTypeMismatch
+let-007-a	принято	
+let-007-b	отказ	kernel:letTypeMismatch
+let-008-a	принято	
+let-008-b	отказ	kernel:typeExpected
+let-009-a	принято	
+let-009-b	отказ	kernel:other
+let-010-a	принято	
+let-010-b	отказ	kernel:appTypeMismatch
+level-001-a	принято	
+level-001-b	отказ	kernel:declTypeMismatch
+level-001-c	отказ	kernel:declTypeMismatch
+level-002-a	принято	
+level-002-b	отказ	kernel:declTypeMismatch
+level-002-c	отказ	kernel:declTypeMismatch
+level-003-a	принято	
+level-003-b	отказ	kernel:declTypeMismatch
+level-004-a	принято	
+level-004-b	отказ	kernel:declTypeMismatch
+level-005-a	принято	
+level-005-b	отказ	kernel:declTypeMismatch
+level-006-a	принято	
+level-006-b	отказ	kernel:declTypeMismatch
+level-007-a	принято	
+level-007-b	отказ	kernel:declTypeMismatch
+level-008-a	принято	
+level-008-b	отказ	kernel:declTypeMismatch
+level-009-a	принято	
+level-009-b	отказ	kernel:declTypeMismatch
+level-010-a	принято	
+level-010-b	отказ	kernel:declTypeMismatch
+level-011-a	принято	
+level-011-b	отказ	kernel:declTypeMismatch
+level-012-a	принято	
+level-012-b	отказ	kernel:declTypeMismatch
+level-013-a	принято	
+level-013-b	отказ	kernel:declTypeMismatch
+level-014-a	принято	
+level-014-b	отказ	kernel:declTypeMismatch
+level-015-a	принято	
+level-015-b	отказ	kernel:declTypeMismatch
+level-016-a	принято	
+level-016-b	отказ	kernel:declTypeMismatch
+level-017-a	принято	
+level-017-b	отказ	kernel:declTypeMismatch
+level-017-c	отказ	kernel:declTypeMismatch
+level-018-a	принято	
+level-018-b	отказ	kernel:declTypeMismatch
+level-018-c	отказ	kernel:declTypeMismatch
+level-019-a	принято	
+level-019-b	отказ	kernel:declTypeMismatch
+level-020-a	принято	
+level-020-b	отказ	kernel:declTypeMismatch
+level-021-a	отказ	kernel:declTypeMismatch
+level-021-b	отказ	kernel:declTypeMismatch
+level-021-c	отказ	kernel:declTypeMismatch
+level-022-a	отказ	kernel:declTypeMismatch
+level-022-b	отказ	kernel:declTypeMismatch
+level-022-c	отказ	kernel:declTypeMismatch
+level-023-a	принято	
+level-023-b	отказ	kernel:declTypeMismatch
+level-024-a	принято	
+level-024-b	отказ	kernel:declTypeMismatch
+level-025-a	принято	
+level-025-b	отказ	kernel:declTypeMismatch
+level-026-a	принято	
+level-026-b	отказ	kernel:declTypeMismatch
+level-027-a	принято	
+level-027-b	отказ	kernel:declTypeMismatch
+level-028-a	принято	
+level-028-b	отказ	kernel:declTypeMismatch
+level-029-a	принято	
+level-029-b	отказ	kernel:declTypeMismatch
+level-029-c	отказ	kernel:declTypeMismatch
+level-030-a	принято	
+level-030-b	отказ	kernel:declTypeMismatch
+level-030-c	отказ	kernel:declTypeMismatch
+level-031-a	отказ	kernel:declTypeMismatch
+level-031-b	отказ	kernel:declTypeMismatch
+level-032-a	отказ	kernel:declTypeMismatch
+level-032-b	отказ	kernel:declTypeMismatch
+level-033-a	отказ	kernel:declTypeMismatch
+level-033-b	отказ	kernel:declTypeMismatch
+level-033-c	отказ	kernel:declTypeMismatch
+level-034-a	отказ	kernel:declTypeMismatch
+level-034-b	отказ	kernel:declTypeMismatch
+level-034-c	отказ	kernel:declTypeMismatch
+level-035-a	отказ	kernel:declTypeMismatch
+level-035-b	отказ	kernel:declTypeMismatch
+level-036-a	отказ	kernel:declTypeMismatch
+level-036-b	отказ	kernel:declTypeMismatch
+level-037-a	принято	
+level-037-b	отказ	kernel:declTypeMismatch
+level-037-c	отказ	kernel:declTypeMismatch
+level-038-a	принято	
+level-038-b	отказ	kernel:declTypeMismatch
+level-038-c	отказ	kernel:declTypeMismatch
+level-039-a	принято	
+level-039-b	отказ	kernel:declTypeMismatch
+level-040-a	принято	
+level-040-b	отказ	kernel:declTypeMismatch
+level-041-a	отказ	kernel:declTypeMismatch
+level-041-b	отказ	kernel:declTypeMismatch
+level-042-a	отказ	kernel:declTypeMismatch
+level-042-b	отказ	kernel:declTypeMismatch
+level-043-a	отказ	kernel:declTypeMismatch
+level-043-b	отказ	kernel:declTypeMismatch
+level-044-a	отказ	kernel:declTypeMismatch
+level-044-b	отказ	kernel:declTypeMismatch
+level-045-a	отказ	kernel:declTypeMismatch
+level-045-b	отказ	kernel:declTypeMismatch
+level-046-a	отказ	kernel:declTypeMismatch
+level-046-b	отказ	kernel:declTypeMismatch
+level-047-a	принято	
+level-047-b	отказ	kernel:declTypeMismatch
+level-047-c	отказ	kernel:declTypeMismatch
+level-048-a	принято	
+level-048-b	отказ	kernel:declTypeMismatch
+level-048-c	отказ	kernel:declTypeMismatch
+level-049-a	принято	
+level-049-b	отказ	kernel:declTypeMismatch
+level-050-a	принято	
+level-050-b	отказ	kernel:declTypeMismatch
+level-051-a	принято	
+level-051-b	отказ	kernel:declTypeMismatch
+level-051-c	отказ	kernel:declTypeMismatch
+level-052-a	принято	
+level-052-b	отказ	kernel:declTypeMismatch
+level-052-c	отказ	kernel:declTypeMismatch
+random-001-a	принято	
+random-002-a	принято	
+random-003-a	отказ	kernel:declTypeMismatch
+random-004-a	принято	
+random-005-a	отказ	kernel:declTypeMismatch
+random-006-a	принято	
+random-007-a	принято	
+random-008-a	принято	
+random-009-a	принято	
+random-010-a	принято	
+random-011-a	отказ	kernel:declTypeMismatch
+random-012-a	отказ	kernel:declTypeMismatch
+random-013-a	отказ	kernel:declTypeMismatch
+random-014-a	отказ	kernel:declTypeMismatch
+random-015-a	принято	
+random-016-a	отказ	kernel:declTypeMismatch
+random-017-a	отказ	kernel:declTypeMismatch
+random-018-a	принято	
+random-019-a	принято	
+random-020-a	отказ	kernel:declTypeMismatch
+random-021-a	принято	
+random-022-a	отказ	kernel:declTypeMismatch
+random-023-a	принято	
+random-024-a	отказ	kernel:declTypeMismatch
+random-025-a	принято	
+random-026-a	принято	
+random-027-a	отказ	kernel:declTypeMismatch
+random-028-a	отказ	kernel:declTypeMismatch
+random-029-a	отказ	kernel:declTypeMismatch
+random-030-a	принято	
+sort-001-a	принято	
+sort-001-b	отказ	kernel:declTypeMismatch
+sort-001-c	отказ	kernel:declTypeMismatch
+sort-001-d	принято	
+sort-002-a	принято	
+sort-002-b	отказ	kernel:declTypeMismatch
+sort-002-c	отказ	kernel:declTypeMismatch
+sort-003-a	принято	
+sort-003-b	отказ	kernel:declTypeMismatch
+sort-003-c	отказ	kernel:declTypeMismatch
+sort-003-d	отказ	kernel:declTypeMismatch
+sort-004-a	принято	
+sort-004-b	отказ	kernel:declTypeMismatch
+sort-004-c	отказ	kernel:declTypeMismatch
+sort-004-d	принято	
+sort-005-a	принято	
+sort-005-b	отказ	kernel:declTypeMismatch
+sort-006-a	принято	
+sort-006-b	отказ	kernel:declTypeMismatch
+sort-006-c	отказ	kernel:declTypeMismatch
+sort-007-a	принято	
+sort-007-b	отказ	kernel:typeExpected
+sort-008-a	принято	
+sort-008-b	отказ	kernel:typeExpected
+sort-009-a	принято	
+sort-009-b	отказ	kernel:declTypeMismatch
+sort-009-c	отказ	kernel:declTypeMismatch
+sort-009-d	принято	
+sort-010-a	принято	
+sort-010-b	отказ	kernel:declTypeMismatch
+theorem-001-a	принято	
+theorem-001-b	отказ	kernel:thmTypeIsNotProp
+theorem-001-c	принято	
+theorem-001-d	отказ	kernel:thmTypeIsNotProp
+theorem-002-a	принято	
+theorem-002-b	принято	
+theorem-002-c	отказ	kernel:thmTypeIsNotProp
+theorem-003-a	принято	
+theorem-003-b	отказ	kernel:thmTypeIsNotProp
+theorem-004-a	принято	
+theorem-004-b	отказ	kernel:declTypeMismatch
+theorem-005-a	принято	
+theorem-005-b	отказ	kernel:unknownConstant
+theorem-005-c	отказ	kernel:unknownConstant
+theorem-006-a	принято	
+theorem-006-b	принято	
+theorem-007-a	принято	
+theorem-007-b	отказ	kernel:letTypeMismatch
+theorem-008-a	принято	
+theorem-008-b	отказ	kernel:thmTypeIsNotProp

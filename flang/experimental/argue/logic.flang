@@ -1131,3 +1131,68 @@
       то запись «Search» с «found» равным нет и «truths» равным пустой список
     случай голова и хвост
       то запись «Search» с «found» равным да и «truths» равным голова
+
+тотальная функция «Dictionary marker»
+  возвращает строка
+  пример «The line the command writes in place of the rows when it has found no dictionary»
+    ожидается "словарь: не найден"
+  "словарь: не найден"
+
+тотальная функция «Dictionary note»
+  возвращает строка
+  (соединить ["Словарь не найден: слова, которых нет в малом встроенном списке, читаются догадкой по окончанию. ",
+      "Результату верить нельзя. Собрать словарь: flang run-script playground:dictionary; ",
+      "каталог готового словаря называет ключ --dictionary."] по "")
+
+тотальная функция «Noted lines»
+  принимает lines: список строки
+  возвращает список строки
+  (свёртка lines начиная с (пустой список) как made и line → если ((длина made) равен 1)
+      то («Соединить списки» от made и ["", (соединить ["**", («Dictionary note»), "**"] по ""), line])
+      иначе (добавить line к made))
+
+тотальная функция «Noted report»
+  принимает report: строка, missing: признак
+  возвращает строка
+  пример «A report with the dictionary found stays as it is»
+    дано report равно "# Отчёт\n\nтекст"
+    дано missing равно нет
+    ожидается "# Отчёт\n\nтекст"
+  пример «A report in JSON gets a field of its own»
+    дано report равно "{\n  \"a\": 1\n}"
+    дано missing равно да
+    ожидается (соединить ["{\n  \"dictionary\": \"not found: ", («Dictionary note»), "\",\n  \"a\": 1\n}"] по "")
+  пример «A report in JSON on one line gets the field too»
+    дано report равно "{\"format\": {\"b\": 1}}"
+    дано missing равно да
+    ожидается (соединить ["{\"dictionary\": \"not found: ", («Dictionary note»), "\", \"format\": {\"b\": 1}}"] по "")
+  пусть brief равно (соединить ["## Коротко\n\n- **", («Dictionary note»), "**\n"] по "")
+  пусть json равно (соединить ["{\n  \"dictionary\": \"not found: ", («Dictionary note»), "\",\n"] по "")
+  пусть plain равно (если (длина (разделить report по "## Коротко\n\n")) больше 1
+      то («Replaced in» от report и "## Коротко\n\n" и brief)
+      иначе (соединить («Noted lines» от (разделить report по "\n")) по "\n"))
+  пусть flat равно (соединить ["{\"dictionary\": \"not found: ", («Dictionary note»), "\", "] по "")
+  пусть shaped равно (если report начинается с "{\n" то («Replaced in» от report и "{\n" и json)
+      иначе (если report начинается с "{\"format\": " то («Replaced in» от report и "{\"format\": "
+      и (соединить [flat, "\"format\": "] по "")) иначе plain))
+  если missing то shaped иначе report
+
+тотальная функция «Introduced warning»
+  принимает introduced: список строки, quotes: список строки
+  возвращает список строки
+  пример «More than a fifth of the words outside the dictionary is said aloud»
+    дано introduced равно ["куздра", "бокр"]
+    дано quotes равно ["Куздра будланула бокра", "Кит дышит"]
+    ожидается [(соединить ["Слов вне словаря больше пятой части слов текста: 2 из 5. Словарь не подключён ",
+        "или не знает языка статьи; результату верить нельзя."] по "")]
+  пример «A few words outside the dictionary are not a warning»
+    дано introduced равно ["куздра"]
+    дано quotes равно ["Куздра плавает в море у берега", "Кит дышит"]
+    ожидается пустой список
+  пусть words равно («Each once» от (свёртка quotes начиная с (пустой список) как found и quote →
+      «Соединить списки» от found и («Pieces of» от quote)))
+  если ((длина introduced) умножить на 5) больше (длина words)
+    то [(соединить ["Слов вне словаря больше пятой части слов текста: ", (к строке (длина introduced)), " из ",
+        (к строке (длина words)), ". Словарь не подключён или не знает языка статьи; результату верить нельзя."]
+        по "")]
+    иначе пустой список

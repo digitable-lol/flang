@@ -885,9 +885,64 @@ def «Исх».«тождествоПоТелу» (s : «Исх») («чья» �
     | none => false
     | some (L, P) => «равенствоПравилами» { «исх» := s, «чья» := «чья» } L P [] [] 4
 
+/-- Случай разбора по членству в строке (`случай_членства` сверщика на C): выбор снят известными
+    условиями (иначе цель берётся целиком), итог — `да`, равенство одинаковых сторон или посчитанный
+    признак. `some true` — сошлось, `some false` — случай ЛОЖЕН, `none` — не взялся. -/
+def «случайЧленства» (c : «Счёт») (g : String) («усл» : List (String × Bool)) : Option Bool :=
+  let t := match «пфВыбрать» g («усл».map (fun (u, v) => («т» u, v))) 0 with
+    | .ok t => t
+    | .error _ => «т» g
+  let same := match «разрезРавенства» t with
+    | some (l, p) => «т» l = «т» p
+    | none => false
+  if t = "да" || same then some true else
+  match «значениеС» c t with
+  | .«приз» b => some b
+  | _ => none
+
+/-- Разбор случаев по членству в строке (Р9, `членство_по_телу` сверщика на C): цель по телу несёт
+    `"L" содержит т` (L — латинские буквы и цифры) и охрану `( длина т ) не равен 1` либо `равен 1`.
+    Случаи: длина не 1; длина 1 и не член; т = "c" на каждый знак L. `.ok true` — сошлось,
+    `.ok false` — не взялся, `.error` — беда: охраны нет либо случай ложен. -/
+def «членствоПоТелу» (c : «Счёт») («чья» «цель» : String) : Except String Bool := do
+  let s := c.«исх»
+  let some (a, b) := s.«блокС» «чья» | return false
+  let body := s.«телоРазбора» a b
+  if body = "" || !«кавычкиЧисты» body then return false
+  let g := «вместо» («поляРезультатаВыбором» («поляРезультата» («т» «цель») body) body) "результат" body
+  if «естьСвязыватель» g then return false
+  let some pre := (g.splitOn "\" содержит ").head? | return false
+  if (g.splitOn "\" содержит ").length < 2 then return false
+  let post := (g.drop (pre.length + "\" содержит ".length)).toString
+  let lc := (pre.toList.reverse.takeWhile (· ≠ '"')).reverse
+  if lc.isEmpty || lc.length = pre.length || !lc.all (fun ch => ch.isAlphanum) then return false
+  let L := String.ofList lc
+  let t := String.ofList (post.toList.takeWhile (fun ch => ch ≠ ' ' && ch ≠ ')'))
+  if t = "" || t.toList.contains '"' || (t.splitOn "«").length > 1 then return false
+  let «член» := s!"\"{L}\" содержит {t}"
+  let neq := s!"( длина {t} ) не равен 1"
+  let eq := s!"( длина {t} ) равен 1"
+  let «нет1» := (g.splitOn neq).length > 1
+  if !«нет1» && (g.splitOn eq).length < 2 then
+    throw s!"правило «разбор случаев по членству в строке», а охраны длины {t} нет"
+  let o := if «нет1» then neq else eq
+  let «знаки» := lc.foldl (fun acc ch => if acc.contains ch then acc else acc ++ [ch]) []
+  let rs := [«случайЧленства» c g [(o, «нет1»)], «случайЧленства» c g [(o, !«нет1»), («член», false)]] ++
+    «знаки».map (fun ch =>
+      let q := s!"\"{ch}\""
+      «случайЧленства» c («заменитьСлово» g t q)
+        [(s!"( длина {q} ) {if «нет1» then "не равен" else "равен"} 1", !«нет1»), (s!"\"{L}\" содержит {q}", true)])
+  if rs.contains (some false) then throw s!"случай разбора по членству в строке «{L}» ЛОЖЕН"
+  return rs.all (· = some true)
+
 def «крюкиПоТелу» (c : «Счёт») (m : «Место») : «ИтогКрюков» := Id.run do
   let s := c.«исх»
   let mut r : «ИтогКрюков» := {}
+  if «ёлочка» ((m.«свои».find? (·.startsWith "правило «")).getD "") 1 = "разбор случаев по членству в строке" then
+    return match «членствоПоТелу» c m.«чья» m.«цель» with
+      | .ok true => { r with «снял» := "членство" }
+      | .ok false => r
+      | .error b => { r with «беды» := [s!"утверждение «{m.«имя»}»: {b}"] }
   if !m.«свои».any (fun l => l.startsWith "посылка " || l.startsWith "принцип ") then
     match «кванторПодСвязкойПроигран» c m with
     | (1, _) => return { r with «снял» := "разбор" }

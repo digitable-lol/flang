@@ -704,9 +704,9 @@ jobs:
   # Шаги «Run kernel examples» и «Run stdlib examples» выше зовут `flang test`
   # на двух
   # каталогах, и `flang/self/` среди них нет. Каталог при этом не пустой: 69
-  # файлов и 7010 примеров, объявленных внутри функций.
+  # файлов и 7015 примеров, объявленных внутри функций.
   # СНЯТО 2026-11-26 файлов flang/self/*.flang = 69 (print batch 15)
-  # СНЯТО 2026-12-02 примеров-в flang/self/*.flang = 7010 (linear arithmetic over the signed exact integer, task 7320)
+  # СНЯТО 2026-12-04 примеров-в flang/self/*.flang = 7015 (wave 3: the counterexample and rule R9)
   #
   # Единственная работа, которая до них добралась бы, — `korpus` ниже
   # (`flang test . --ledger` внутри `обход-примеров.sh`). Она закрыта условием
@@ -2261,11 +2261,8 @@ jobs:
       - name: Build proof checker
         run: make -C flang/proof/checker
 
-      - name: Check the russian pregroup grammar on its probe sentences
-        # ADR-0109: 75 sentences, each answered by flang run on flang/ct/russian/parse.flang.
-        run: bootstrap/flang io flang/proof/probes/russian-grammar/run.fscript --plan Binary --timeout 900000
-        env:
-          LC_ALL: C.UTF-8
+      # Проба русской прегрупповой грамматики (ADR-0109) отсюда уехала в работу
+      # `storozha-3` ниже: причина и замер — над ней.
 
       - name: Check the russian dictionary on its probe word forms
         # ADR-0249: each word form is answered by flang run on flang/ct/russian/dictionary/features.flang,
@@ -2374,6 +2371,12 @@ jobs:
       - name: Check the exact signed integer
         run: bootstrap/flang run-script signed-integer:probe
 
+      # КОНТРПРИМЕР К ЛОЖНОМУ ЗАКОНУ НАД ЦЕЛЫМ СО ЗНАКОМ (задача 7320): ложный
+      # закон — FLANG_COUNTEREXAMPLE с названными значениями; верный закон и
+      # закон, верный только при своём «требует», — ни одного такого отказа.
+      - name: Check the counterexample over the signed integer
+        run: bootstrap/flang run-script linear-counterexample:probe
+
       # ЯЗЫК ФАЙЛА (ADR-0255): слово чужого языка — отказ FLANG_FILE_LANGUAGE,
       # пометка языка, ничья большинства, запись доказательства второй версии.
       - name: Check the file language
@@ -2438,6 +2441,54 @@ jobs:
           git checkout -- "$g"
         env:
           FLANG_BIN: ${{ github.workspace }}/bootstrap/flang
+
+  # Третья часть сторожей: одна проба русской прегрупповой грамматики. До
+  # 5 декабря 2026 она шла первым шагом `storozha-2` и одна занимала больше
+  # половины её срока: 820 с, 947 с и 1050 с в трёх заходах (47519377475,
+  # вторая попытка; 47519372000 и 47519377475, первые попытки). Оба первых
+  # захода сняты потолком на 30-й минуте — один на шаге вложенного объекта,
+  # другой на шаге памяти ядра, — а повтор прошёл за 1486 с: брака в коде нет,
+  # не было запаса. Шаг один и на части не делится, поэтому он вынесен целиком.
+  # Худший случай здесь: сборка двоичного без кеша 258 с, чекер 15 с, проба
+  # 1050 с — около 22,5 мин; потолок 45 минут, как у `storozha`. У `storozha-2`
+  # без этой пробы худший случай — около 19 мин (остальные шаги самого
+  # медленного захода и та же сборка без кеша) при потолке 30. Двоичный и
+  # чекер берутся тем же путём, что в двух соседних работах.
+  storozha-3:
+    name: guards-selftest-3
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check verdict cache
+        uses: ./.github/actions/release-without-cache
+      - name: Restore binary cache
+        id: kesh-dvoichnogo
+        uses: actions/cache@v4
+        with:
+          path: |
+            bootstrap/flang
+            bootstrap/libcompiler_flang.a
+          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
+      - name: Build bootstrap
+        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
+        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+      - name: Verify cached binary
+        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
+        run: |
+          set -u
+          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
+            echo "::warning::двоичный из кеша не запускается — собираю заново"
+            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+          fi
+      - name: Build proof checker
+        run: make -C flang/proof/checker
+
+      - name: Check the russian pregroup grammar on its probe sentences
+        # ADR-0109: 75 sentences, each answered by flang run on flang/ct/russian/parse.flang.
+        run: bootstrap/flang io flang/proof/probes/russian-grammar/run.fscript --plan Binary --timeout 900000
+        env:
+          LC_ALL: C.UTF-8
 
   # ── СТОРОЖА, КОТОРЫХ НЕ ЗВАЛ НИКТО (issue 488) ───────────────────────────────
   #
@@ -2652,7 +2703,8 @@ jobs:
   # Наборы проб проверки рассуждений в тексте с разметкой идут своей работой:
   # в `guards-selftest` с её потолком в 45 минут они не помещаются. Замер на
   # машине разработки, 22 ноября 2026: `argue:probe` — 400 с, набор одной
-  # команды — 443 с, сверка с грамматикой — 60 с; вместе 15 минут.
+  # команды — 443 с, сверка с грамматикой — 60 с; вместе 15 минут. Набор одной
+  # команды с тех пор вырос и идёт отдельной работой `argue-article-probes`.
   argue-probes:
     name: argue-probes
     runs-on: ubuntu-latest
@@ -2681,6 +2733,43 @@ jobs:
         run: bootstrap/flang run-script argue:probe
         env:
           FLANG_TMP: ${{ runner.temp }}
+      - name: Check the crosscheck of a markup against the grammar, forgeries included
+        # ADR-0251: a form with swapped parts, a lost negation or another quantifier must come out as a difference.
+        run: bootstrap/flang io flang/proof/probes/argue-crosscheck/run.fscript --plan Binary --timeout 900000
+        env:
+          FLANG_TMP: ${{ runner.temp }}
+
+  # Набор проб одной команды от статьи до отчёта. Отделён от `argue-probes`
+  # 8 декабря 2026: с 23 статьями в наборе обе части вместе перестали
+  # помещаться в 45 минут (на машине сборки набор шёл втрое дольше, чем на
+  # машине разработки). Тогда же запуск сторожа и запуск проекций вынесены в
+  # лёгкие планы, которые не читают грамматику: набор на машине разработки
+  # стал короче — числа в описании PR 711. С пробами таблиц набор на машине
+  # сборки шёл от 26 до 45 с лишним минут (PR 715), потому что статья считалась
+  # заново на каждое ожидание: 187 запусков на 57 статей. Теперь статья
+  # считается один раз, и статьи идут разом по числу ядер; на машине разработки
+  # набор занял 213 с вместо 1265 с при одном запуске на статью.
+  argue-article-probes:
+    name: argue-article-probes
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LC_ALL: C.UTF-8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check verdict cache
+        uses: ./.github/actions/release-without-cache
+      - name: Restore binary cache
+        id: binary-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            bootstrap/flang
+            bootstrap/libcompiler_flang.a
+          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
+      - name: Build bootstrap
+        if: steps.binary-cache.outputs.cache-hit != 'true'
+        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
       # Одна команда от статьи до отчёта (ADR-0253): карта рассуждения, допущения,
       # выброшенная цитата, разметка командой по частям, отчёт в JSON, пропущенный
       # шаг, роды шага и источник суждений. Программы перевода и языковая модель
@@ -2689,9 +2778,15 @@ jobs:
         run: bootstrap/flang run-script argue:article:probe
         env:
           FLANG_TMP: ${{ runner.temp }}
-      - name: Check the crosscheck of a markup against the grammar, forgeries included
-        # ADR-0251: a form with swapped parts, a lost negation or another quantifier must come out as a difference.
-        run: bootstrap/flang io flang/proof/probes/argue-crosscheck/run.fscript --plan Binary --timeout 900000
+      # Программа проекций под командой собирается компилятором C; если сборка не
+      # вышла, расчёт молча уходит под `flang io` и пробы зеленеют на медленном
+      # пути. 7 декабря 2026 так прошла голова, где план не проходил проверку
+      # типов: статья считалась 1340 с вместо 67 с. Этот шаг краснеет сам.
+      - name: Check that the projections plan builds into a C program
+        run: |
+          bootstrap/flang emit flang/experimental/argue-projections.fscript --target c --out "$FLANG_TMP/argue-projections-c" --no-check
+          make -s -C "$FLANG_TMP/argue-projections-c" CFLAGS='-std=c99 -O1'
+          test -x "$FLANG_TMP/argue-projections-c/flang_cli"
         env:
           FLANG_TMP: ${{ runner.temp }}
 

@@ -1389,6 +1389,7 @@ postconditions
 postgres
 postgresql
 power
+practice
 preadditive
 precedence
 precondition

@@ -476,3 +476,4 @@ number	state	title
 3377	done	Induction preserves signed zero at the base and cancels one step on descent
 7665	done	Both the kernel and the C checker prove inclusion after copying a list
 8576	done	Printed C builds without libc or POSIX threads in freestanding mode
+1747	done	Arithmetic rejects unsupported weight operations and mixed decimal scales

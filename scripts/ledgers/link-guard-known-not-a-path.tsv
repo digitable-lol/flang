@@ -41,6 +41,12 @@ docs/guide/how-to-write-flang.md	tax.flang	иллюстративное имя �
 docs/guide/how-to-write-flang.md	nalog.flang	иллюстративное имя файла в примере страницы, не файл дерева
 docs/guide/how-to-write-flang.ru.md	tax.flang	иллюстративное имя файла в примере страницы, не файл дерева
 docs/guide/how-to-write-flang.ru.md	nalog.flang	иллюстративное имя файла в примере страницы, не файл дерева
+docs/site/first-proof.md	change-before.flang	учебный файл, который читатель создаёт при прохождении первого доказательства
+docs/site/first-proof.md	total-before.flang	учебный файл, который читатель создаёт при прохождении первого доказательства
+docs/site/first-proof.md	total-broken.flang	учебный файл, который читатель создаёт при прохождении первого доказательства
+docs/site/first-proof.ru.md	change-before.flang	учебный файл, который читатель создаёт при прохождении первого доказательства
+docs/site/first-proof.ru.md	total-before.flang	учебный файл, который читатель создаёт при прохождении первого доказательства
+docs/site/first-proof.ru.md	total-broken.flang	учебный файл, который читатель создаёт при прохождении первого доказательства
 docs/site/troubleshooting.md	./bootstrap/flang	собранный двоичный, а не файл дерева: bootstrap/flang не отслеживается
 docs/site/troubleshooting.ru.md	./bootstrap/flang	собранный двоичный, а не файл дерева: bootstrap/flang не отслеживается
 docs/editors/vscode/README.md	.vscode/tasks.json	локальный: редакторский файл, не в дереве

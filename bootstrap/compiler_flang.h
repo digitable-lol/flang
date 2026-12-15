@@ -101052,6 +101052,33 @@ fl_status compiler_flang_razbor_kak_est(fl_ctx *ctx, fl_value uzel,
                                         fl_error *error);
 
 /*
+ * Функция flang «Признак разбора переменной».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param cel — «цель»: «Значение»
+ * @param sluchai — «случаи»: список: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_priznak_razbora_peremennoy(fl_ctx *ctx, fl_value uzel,
+                                                    fl_value cel,
+                                                    fl_value sluchai,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Общий признак».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param telo — «тело»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_obschiy_priznak(fl_ctx *ctx, fl_value uzel,
+                                         fl_value telo, fl_value *result,
+                                         fl_error *error);
+
+/*
  * Функция flang «Шаг поля ядра».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -136538,6 +136565,74 @@ fl_status compiler_flang_svyortkoy_po_imeni(fl_ctx *ctx, fl_value obyazatelstvo,
                                             fl_value parametr,
                                             fl_value oplachennoe,
                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Открытые случаи индукции».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param programma — «программа»: «Значение»
+ * @param uzly — «узлы»: список: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_otkrytye_sluchai_indukcii(fl_ctx *ctx,
+                                                   fl_value programma,
+                                                   fl_value uzly,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Разбор открытой цели».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param programma — «программа»: «Значение»
+ * @param cel — «цель»: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_razbor_otkrytoy_celi(fl_ctx *ctx, fl_value programma,
+                                              fl_value cel, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Посылки открытой цели».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param programma — «программа»: «Значение»
+ * @param cel — «цель»: «Значение»
+ * @param f — «ф»: «Значение»
+ * @param imya — «имя»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_posylki_otkrytoy_celi(fl_ctx *ctx, fl_value programma,
+                                               fl_value cel, fl_value f,
+                                               fl_value imya, fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Не выведенные случаи».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param programma — «программа»: «Значение»
+ * @param princip — «принцип»: «Значение»
+ * @param cel — «цель»: строка
+ * @param imya — «имя»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_ne_vyvedennye_sluchai(fl_ctx *ctx, fl_value programma,
+                                               fl_value princip, fl_value cel,
+                                               fl_value imya, fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Открытая посылка».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param programma — «программа»: «Значение»
+ * @param posylka — «посылка»: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_otkrytaya_posylka(fl_ctx *ctx, fl_value programma,
+                                           fl_value posylka, fl_value *result,
+                                           fl_error *error);
 
 /*
  * Функция flang «Случаями по имени».

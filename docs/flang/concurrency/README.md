@@ -1,26 +1,32 @@
-# flang · concurrency — модель процессов
+# Процессы и конкурентность
 
-Код — в `flang/concurrency/`; остальная проза о нём — здесь же, рядом.
+Начните с [объявления процесса и обработчика](../../site/processes.ru.md).
+Для первого запуска используйте [пример с работником и учётчиком](../../../flang/concurrency/examples/supervision.flang).
 
-| что описано | где |
-|---|---|
-| надзор, ящик, запас витков, горячая замена | [`docs/flang/concurrency/RESILIENCE.md`](RESILIENCE.md) |
-| узлы, связь, размещение | [`docs/flang/concurrency/DISTRIBUTED.md`](DISTRIBUTED.md) |
-| сам язык процессов: `процесс`, `надзор`, поручения | [`docs/flang/concurrency/SPEC.md`](SPEC.md) |
-| свойства во времени: перебор конечной модели | [`docs/flang/concurrency/temporal.md`](temporal.md) |
+```sh
+bootstrap/flang test flang/concurrency/examples/supervision.flang
+```
 
-## Что в каталоге
+В примере два теста функций и три сценария. Один из сценариев проверяет,
+что при перезапуске работника у учётчика сохраняются принятые сообщения.
 
-- `scheduler.flang`, `supervisor.flang`, `wire.flang`, `link.flang`, `hotswap-node.flang` — сама модель;
-- `examples/` — исполняемые примеры; файлы с `-forged` — подделки: они ОБЯЗАНЫ быть отвергнуты,
-  и код отказа обязан назвать причину (`FLANG_TYPE`, `FLANG_PROCESS`);
-- `services/` — службы поверх модели;
-- `bin/` — хозяин узла на языках целей печати;
-- `temporal/` — перебор конечной модели процессов, записи перебора и их сверка;
-- `bench/` — стенды замера; разбор каждого файла и числа — в задаче 5821 и `docs/tree-inventory.md`.
+| Задача | Документ |
+| --- | --- |
+| Описать сообщения, действия, очереди и перезапуск | [Модель процессов](SPEC.md) |
+| Проверить отказ и выбрать стратегию надзора | [Отказоустойчивость](RESILIENCE.md) |
+| Распределить процессы между узлами | [Размещение и связь](DISTRIBUTED.md) |
+| Проверить свойство на конечном множестве состояний | [Свойства во времени](temporal.md) |
+| Выполнить независимые вычисления над коллекцией | [Параллельное отображение и свёртка](parallel-map-and-monoid-fold.md) |
 
-## Чем проверяется
+## Исходный код и примеры
 
-- `flang check <файл> --быстро` — типы, тотальность, примеры;
-- комментариев в `.flang` здесь нет и быть не должно — `scripts/guards/no-comments-guard.fscript`;
-- ссылки — `scripts/guards/link-guard.fscript`, числа в прозе — `scripts/guards/prose-numbers-guard.fscript`.
+В каталоге [flang/concurrency](../../../flang/concurrency) находятся
+[модель планировщика](../../../flang/concurrency/scheduler.flang),
+[правила надзора](../../../flang/concurrency/supervisor.flang) и
+[модель связи между узлами](../../../flang/concurrency/link.flang).
+
+В [примерах](../../../flang/concurrency/examples) есть отрицательные
+тесты. Например, [доступ к состоянию другого узла](../../../flang/concurrency/examples/distributed-foreign-state-forged.flang)
+должен завершиться ошибкой проверки. Работу с вводом и выводом показывают
+[примеры служб](../../../flang/concurrency/services).
+Методика измерений описана в [тестах производительности](../../scheduler-benchmark.md).

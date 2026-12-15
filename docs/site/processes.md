@@ -38,10 +38,20 @@ example to their closest Erlang/OTP equivalents.
 
 ## Write the handler
 
-The handler is an ordinary function marked `тотальная` (total): the compiler
-checks that it always terminates. It takes the state and a message and returns
-a record with two fields: the new state and a list of actions.
-Branch on the message with `разбор` (pattern matching):
+The handler receives the current state and one message. It returns a
+record with the new state and a list of actions. Declare the result type
+with these two fields.
+
+```flang
+объект «Отклик работника»
+  «состояние»: «Счёт»
+  «действия»: список «Действие»
+```
+
+The built-in action type `«Действие»` is available in modules that declare
+a process. Here the worker increments a counter and sends the new value to
+the recorder. The other two commands stop the worker. This excerpt from
+`supervision.flang` omits the postcondition and the unit test.
 
 ```flang
 тотальная функция «шаг работника»
@@ -50,22 +60,22 @@ Branch on the message with `разбор` (pattern matching):
   разбор сообщение
     случай вариант «прибавить» с «сколько» как сколько
       пусть новое равно (запись «Счёт» с «всего» равным (счёт.«всего» плюс сколько))
-      запись «Отклик работника» с «состояние» равным новое и «действия» равным []
+      пусть отметка равно (вариант «отправить» с «кому» равным "Учётчик" и «что» равным (вариант «записать» с «текст» равным (к строке новое.«всего»)))
+      запись «Отклик работника» с «состояние» равным новое и «действия» равным [отметка]
+    случай вариант «подавиться» с «почему» как почему
+      запись «Отклик работника» с «состояние» равным счёт и «действия» равным [
+        (вариант «остановить» с «почему» равным почему)]
+    случай вариант «закончить»
+      запись «Отклик работника» с «состояние» равным счёт и «действия» равным [
+        (вариант «остановить» с «почему» равным "норма")]
 ```
 
-You declare the return record yourself, with exactly these two fields:
-
-```flang
-объект «Отклик работника»
-  «состояние»: «Счёт»
-  «действия»: список «Действие»
-```
-
-The type `«Действие»` (action) is built into the language: it appears as soon
-as the file declares a process. Because the handler is a pure function, you
-test it like any other function, with `пример` (unit tests), and the compiler can
-prove `обеспечивает` (postconditions) about it — for example, "the handler
-always returns exactly one action".
+The compiler checks termination for handlers marked `тотальная`. For
+other handlers, specify a step budget after the function name, as in
+`обрабатывает «разобрать пакет» с запасом 2000 витков`.
+Exhausting that budget fails the process with `FLANG_BUDGET_EXHAUSTED`.
+Put the process under supervision. See
+`flang/concurrency/examples/budget.flang`.
 
 ## Send a message
 
@@ -113,10 +123,12 @@ involved. Any other reason is a failure, and the supervisor decides what to do.
 | `«остановить»` (stop) | it no longer runs |
 | `«передать выше»` (escalate) | the supervisor above decides |
 
-`порог отказов N за M миллисекунд иначе «стратегия»` is the restart limit:
-while there are at most N failures within M milliseconds, the process strategy
-applies; failure N+1 inside the window switches to the fallback strategy after
-`иначе`. Another supervisor may stand under a supervisor:
+The supervisor counts failures in a sliding window. Here the worker can
+restart twice within 5,000 milliseconds. A third failure in the same window
+triggers the fallback strategy after `иначе`, which stops the worker.
+Test scenarios use virtual time.
+
+A supervisor can supervise another supervisor.
 
 ```flang
 надзор «Цех»
@@ -166,35 +178,27 @@ elixir` refuses such a program with code 1.
 
 ## Check the program
 
-```bash
-$ flang check flang/concurrency/examples/supervision.flang
-модуль «Цех и учёт»: функций 4, из них с доказанным завершением 4; типов 7
-объявления эти сверены НЕ ДО КОНЦА — processes, supervisors, runs: сверено, что имена сходятся, … НЕ сверено одно: достижим ли отказ ВНУТРИ тотальной функции … Адресат «отправить», названный вычислением, не судится …
-flang/concurrency/examples/supervision.flang: проверено НЕ ДО КОНЦА — разбор, типы, завершаемость, ядро и примеры прошли
-$ echo $?
-2
+Run each command separately from the repository root.
+
+```sh
+flang check flang/concurrency/examples/supervision.flang
+flang test flang/concurrency/examples/supervision.flang
 ```
 
-The first line: the module has 4 functions, and termination of all four is
-proved. Exit code 2 and the words "не до конца", printed in capitals, mean "checked, but not
-completely". The handlers, their types and their unit tests are checked; for
-`процесс` and `надзор` the compiler checks names and message types. Two things
-it does not check, and the second line names them: whether a handler marked
-`тотальная` can end with an error, and a recipient name computed at run time.
+For this file, `check` exits with **2** for a partial check. The compiler
+checks message types and literal process names. It cannot determine every
+possible failure in a total handler or resolve a recipient name computed
+at run time.
 
-`flang test` runs the unit tests of the handlers:
+`test` runs two function examples and three `прогон` scenarios. It reports
+five passing tests and exits with **0**. In the first scenario the worker
+adds 4, notifies the recorder and fails. After the restart the worker's
+counter is back at 0. The recorder still has the entry `"4"`.
 
-```bash
-$ flang test flang/concurrency/examples/supervision.flang
-flang/concurrency/examples/supervision.flang: примеров 5, прошло 5, не прошло 0
-$ echo $?
-0
-```
-
-The file also has `прогон` blocks: scenarios that send messages to processes
-under a fixed random seed. Neither `flang check` nor `flang test` runs them, and
-the result is not compared with their `ожидается` lines. The scenarios are
-included in the code generated into C.
+To see a test fail, make a copy of the file and change the worker's expected
+counter in the first scenario from 0 to 4. The command `flang test` exits
+with **1** and reports the scenario, seed, actual state and expected state.
+A scenario with `семя от 1 до 1000` runs once for each seed in that range.
 
 ## Which targets run processes
 
@@ -203,8 +207,9 @@ included in the code generated into C.
 | `c`, `elixir`, `js`, `ts` | the code is generated together with a scheduler |
 | `cpp`, `csharp`, `go`, `java`, `python`, `rust` | `flang emit` fails with exit code 1: the target has no scheduler |
 
-The compiler itself does not run processes: they run in the generated C,
-Elixir, JavaScript or TypeScript.
+Run `flang test` to check the scenarios before generating code. To verify
+a specific target, build and run the generated program. Support for actions
+and mailbox limits varies by target.
 
 ## Nodes
 

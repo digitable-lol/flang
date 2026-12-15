@@ -133,7 +133,10 @@
 тотальная функция «Emit script»
   возвращает строка
   соединить [
-    "t=$0; o=$1; shift; jobs=''; for f; do n=$(basename \"$f\" .flang); ",
+    "t=$0; o=$1; shift; ",
+    "mkdir -p \"$o/$t\" || exit 1; ",
+    "printf 'root = true\\n' > \"$o/$t/.editorconfig\" || exit 1; ",
+    "jobs=''; for f; do n=$(basename \"$f\" .flang); ",
     "(bootstrap/flang emit \"$f\" --target \"$t\" --out \"$o/$t/$n\" >/dev/null 2>\"$o/$t.$n.err\" || ",
     "{ echo \"emit $t: $f\" >&2; sed -n '1,3p' \"$o/$t.$n.err\" >&2; exit 1; }) & jobs=\"$jobs $!\"; done; ",
     "failed=0; for job in $jobs; do wait \"$job\" || failed=1; done; exit \"$failed\""] по ""

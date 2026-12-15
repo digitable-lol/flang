@@ -65,7 +65,7 @@
       ["Semantics/Cases", "Semantics/Cases"], ["Semantics/Lengths", "Semantics/Lengths"],
       ["Semantics/Closed", "Semantics/Closed"], ["Semantics/Requirement", "Semantics/Requirement"],
       ["Semantics/Validate", "Semantics/Validate"], ["Semantics/Run", "Semantics/Run"],
-      ["CategoryPaths", "CategoryPaths"], ["ExactQuotient", "ExactQuotient"],
+      ["CategoryPaths", "CategoryPaths"], ["ExactQuotient", "ExactQuotient"], ["Segal", "Segal"],
       ["RecordFormat", "RecordFormat"], ["Soundness", "Soundness"]]
   [["Binary64", "Binary64"], ["Model", "Модель"], ["Rules", "Правила"], ["Term", "Терм"],
     ["Record", "Запись"], ["Acceptance", "Приёмка"], ["Consistency", "Состоятельность"], ["Half", "Половина"],
@@ -81,7 +81,7 @@
     ["Semantics/Cases", "Semantics/Cases"], ["Semantics/Lengths", "Semantics/Lengths"],
     ["Semantics/Closed", "Semantics/Closed"], ["Semantics/Requirement", "Semantics/Requirement"],
     ["Semantics/Validate", "Semantics/Validate"], ["Semantics/Run", "Semantics/Run"],
-    ["CategoryPaths", "CategoryPaths"], ["ExactQuotient", "ExactQuotient"],
+    ["CategoryPaths", "CategoryPaths"], ["ExactQuotient", "ExactQuotient"], ["Segal", "Segal"],
     ["RecordFormat", "RecordFormat"], ["Soundness", "Soundness"]]
 
 тотальная функция «Standard axioms»
@@ -247,6 +247,7 @@
     "import Semantics.Ceiling\nimport Semantics.Cases\nimport Semantics.Lengths\n",
     "import Semantics.Closed\nimport Semantics.Requirement\n",
     "import ExactQuotient\n",
+    "import Segal\n",
     "#print axioms «Эталон».«композиция-завершается»\n",
     "#print axioms «Эталон».«композиция-над-рекурсией-завершается»\n",
     "#print axioms «Эталон».«таблица-постоянна»\n",
@@ -285,7 +286,8 @@
     "#print axioms «Форма».«собрать-по-форме»\n",
     "#print axioms «Опора».«набор-состоятелен»\n",
     "#print axioms Flang.ExactQuotient.restore\n",
-    "#print axioms Flang.ExactQuotient.correct\n"] по "")
+    "#print axioms Flang.ExactQuotient.correct\n",
+    "#print axioms Flang.Segal.Simplicial.characterization\n"] по "")
   пусть axioms равно [(«Write» от "axioms file" и («In work» от "axioms.lean" и answers) и text),
     («Lean run» от "axioms" и "axioms.lean" и answers)]
   пусть compiler равно («Setting of» от "compiler" и "cc" и answers)

@@ -732,9 +732,9 @@ b191b765603843509872cea954ea2e5d|19|×|×|×|0|docs/examples/db/postgres-plan.fl
 91e94ce23391b2ba4c1aaf29cd7806fc|33|—|—|—|0|docs/examples/db/postgres-scram-plan.flang
 91e94ce23391b2ba4c1aaf29cd7806fc|33|—|—|—|0|docs/examples/db/postgres-scram-plan.flang
 91e94ce23391b2ba4c1aaf29cd7806fc|33|—|—|—|0|docs/examples/db/postgres-scram-plan.flang
-0d747f31e1b62c3a93ee003bf7e32763|23|11|12|0|0|docs/examples/db/redis-plan.flang
-0d747f31e1b62c3a93ee003bf7e32763|23|11|12|0|0|docs/examples/db/redis-plan.flang
-0d747f31e1b62c3a93ee003bf7e32763|23|11|12|0|0|docs/examples/db/redis-plan.flang
+23609d5401f49d73bf53a1efdd1bb968|23|14|9|0|0|docs/examples/db/redis-plan.flang
+23609d5401f49d73bf53a1efdd1bb968|23|14|9|0|0|docs/examples/db/redis-plan.flang
+23609d5401f49d73bf53a1efdd1bb968|23|14|9|0|0|docs/examples/db/redis-plan.flang
 9dfd6da9c9e163af5414ecb6fb0c0022|1|0|0|1|0|docs/examples/db/sqlite-insert.flang
 9dfd6da9c9e163af5414ecb6fb0c0022|1|0|0|1|0|docs/examples/db/sqlite-insert.flang
 9dfd6da9c9e163af5414ecb6fb0c0022|1|0|0|1|0|docs/examples/db/sqlite-insert.flang

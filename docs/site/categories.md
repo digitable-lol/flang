@@ -1,9 +1,52 @@
 # Categories and functors
 
-Use `flang check --proof` to inspect the laws of a category, functor or
-natural transformation. A single report can contain proofs, checks on
-examples and laws the compiler could not check. The examples below show
-how to distinguish them.
+Use a `.flang` program to implement operations on objects and arrows.
+Run `flang check --proof` to see which laws the compiler proved, which
+it tested on examples and which it could not check.
+
+## When to use a `.ttsrc` module
+
+Choose the type theory library to prove a theorem for every category
+satisfying given assumptions. An arrow from `A` to `B` belongs to
+`Hom(A, B)`. Composition of `f : A → B` with `g : B → C` produces
+`g ∘ f : A → C`. This type checks the endpoints. A proof of associativity
+must also show that both ways of composing three arrows are equal.
+
+For example, the groupoid module proves that the inverse of an identity
+arrow is the identity. To check it, follow the
+[build instructions for the type theory library](https://github.com/digitable-lol/flang/blob/dev/docs/flang/type-theory-library.ru.md)
+(in Russian). Then run the command below from the repository root.
+Pass the dependencies first and the module to check last.
+
+```sh
+lib=flang/tt/library
+plan=flang/tt/tools/check-library.fscript
+PATH="$PWD/bootstrap:$PATH" flang io "$plan" --plan Проверка --timeout 1200000 -- \
+  "$lib/logic/basic.ttsrc" "$lib/category/basic.ttsrc" \
+  "$lib/category/isomorphism.ttsrc" "$lib/category/mono-epi.ttsrc" \
+  "$lib/category/groupoid.ttsrc"
+```
+
+The command produces a `.ttr` proof record. The flang and Lean kernels
+check it independently. Look for the last line of `result`.
+
+```text
+flang/tt/library/category/groupoid.ttsrc: ПРОВЕРЕНО — объявлений 78; аксиомы: Quot.sound (оба ядра)
+```
+
+The final marker `(оба ядра)` means both kernels accepted the record.
+The count includes declarations from the dependencies. The line also
+lists the axioms used, here `Quot.sound`.
+
+The [category theory guide](https://github.com/digitable-lol/flang/blob/dev/docs/ct/categories.md)
+(in Russian) works through the Grothendieck construction. Given a
+pseudofunctor `F : C → Cat`, the category `∫ F` has objects `(c, x)`
+with `x` in `F(c)`. The arrow `(f, id)` from `(c, x)` to
+`(d, F(f)(x))` is a cocartesian lift of `f : c → d`. Every arrow from
+`(c, x)` over `g ∘ f` factors uniquely through this lift by an arrow
+over `g`.
+
+The remaining examples use `.flang` programs.
 
 ## What the compiler does with each declaration
 

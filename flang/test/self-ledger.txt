@@ -53,9 +53,9 @@ flang/self/partialorder.flang	356 356 0 23
 flang/self/processes.flang	328 328 0 39
 flang/self/proof-initial.flang	вне присмотра 94
 flang/self/proof-kernel.flang	вне присмотра 182
-flang/self/proof-record.flang	1177 1177 0 882
+flang/self/proof-record.flang	1179 1179 0 884
 flang/self/proof.flang	593 593 0 273
-flang/self/proofterm.flang	3372 3372 0 99
+flang/self/proofterm.flang	3374 3374 0 99
 flang/self/repl/repl.flang	вне присмотра 14
 flang/self/setoid-oracle.flang	вне присмотра 3
 flang/self/setoid.flang	365 365 0 51

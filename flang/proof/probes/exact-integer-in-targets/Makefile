@@ -4,22 +4,16 @@
 #
 #   make -s c          собрать и прогнать водителя цели «c»
 #
-# Каждое правило печатает СЕМЬ строк «опыт<таб>разряды<таб>десятичное», и план
-# сверяет их целиком. Нет инструментов цели или нет в рантайме сложения разрядов
-# — правило печатает одну строку «skip<таб>причина» и выходит с кодом 0: проба
-# обязана различать «плохо» и «не проверено».
-#
-# Рантайм берётся НЕ из дерева, а из вывода `flang emit`: пробе нужны те байты,
-# которые цель получает на руки. Печатается программа на точном целом, а если
-# двоичный этого слова ещё не знает — простая, только ради рантайма; тогда у
-# целей «js» и «ts» напечатанного `$exactCanon` не будет, и они честно «skip».
+# План сверяет семь строк ответа целиком. Если нет инструментов цели,
+# правило сообщает «skip» и причину. Восемь целей могут получить рантайм
+# и из простой программы. Для JS и TS нужна программа на точных целых.
+# Ошибка её печати, сборки или запуска прерывает проверку.
 
 KOREN := $(abspath ../../../..)
 FLANG := $(KOREN)/bootstrap/flang
 VODILY := $(abspath drivers)
 TOCHNOE := $(abspath programs/sum-beyond-the-ceiling.flang)
 PROSTOE := $(abspath programs/plain.flang)
-BEZSEMENI := рантайм JS печатается из flang/self/emit-js.flang и достаётся только печатью программы на точном целом: нужно семя после задачи 1908
 
 # Каталог рантайма: цели «cpp» и «ts» берут его у чужой цели («c» и «js»),
 # поэтому им называется общий каталог, а не свой, — так требует сам печатник.
@@ -34,18 +28,23 @@ RT_elixir := $(KOREN)/flang/src/emit/elixir
 RT_js := $(KOREN)/flang/src/emit/js
 RT_ts := $(KOREN)/flang/src/emit
 
+define KATALOG
+d=$$(mktemp -d "$${TMPDIR:-/tmp}/exact-$(1).XXXXXX") || exit 2; \
+trap 'rm -rf "$$d"' EXIT INT TERM;
+endef
+
 # Напечатать программу цели $(1) в $$d/p. Сначала точным целым, потом простой.
 define PECHAT
-d=$$(mktemp -d "$${TMPDIR:-/tmp}/exact-$(1).XXXXXX") || exit 2; \
-trap 'rm -rf "$$d"' EXIT INT TERM; \
+$(call KATALOG,$(1)) \
 "$(FLANG)" emit "$(TOCHNOE)" --target $(1) --out "$$d/p" --runtime "$(RT_$(1))" > "$$d/e" 2>&1 \
   || "$(FLANG)" emit "$(PROSTOE)" --target $(1) --out "$$d/p" --runtime "$(RT_$(1))" > "$$d/e" 2>&1 \
   || { printf 'skip\tпечать не прошла: %s\n' "$$(head -1 "$$d/e")"; exit 0; };
 endef
 
-# Есть ли в напечатанном рантайме JS сложение разрядов.
-define EST_JS
-grep -q exactCanon "$$d/p/flang_runtime.js" 2> /dev/null || { printf 'skip\t$(BEZSEMENI)\n'; exit 0; };
+define PECHAT_JS
+$(call KATALOG,$(1)) \
+"$(FLANG)" emit "$(TOCHNOE)" --target $(1) --no-cli --out "$$d/p" --runtime "$(RT_$(1))" > "$$d/e" 2>&1 \
+  || { cat "$$d/e" >&2; exit 1; };
 endef
 
 .PHONY: c cpp python go java csharp rust elixir js ts
@@ -147,25 +146,25 @@ elixir:
 	$(call PECHAT,elixir) \
 	elixir "$(VODILY)/driver.exs" "$$d/p/flang_runtime.ex"
 
+# JS встраивает рантайм в единственный модуль. Его функция «Сумма»
+# вызывает $add. Передаём её прежнему водителю под ожидаемым именем.
 js:
 	@command -v node > /dev/null 2>&1 || { printf 'skip\tнет node\n'; exit 0; }; \
-	$(call PECHAT,js) \
-	$(EST_JS) \
-	printf '{"type":"module"}\n' > "$$d/p/package.json" \
-	  && node "$(VODILY)/driver.mjs" "$$d/p/flang_runtime.js"
+	set -e; $(call PECHAT_JS,js) \
+	set -- "$$d/p"/*.js; test "$$#" -eq 1; \
+	printf 'export { summa as $$add } from "./%s";\n' "$$(basename "$$1")" > "$$d/p/add.mjs"; \
+	node "$(VODILY)/driver.mjs" "$$d/p/add.mjs"
 
-# Собирается в ПОДКАТАЛОГ: с --outDir рядом с входом tsc отказывается
-# перезаписывать flang_runtime.js (TS5055), а рантайм нужен обоим — и сборке
-# (ввоз имён), и прогону (сам код).
+# TS печатает отдельный рантайм. Компилируем его вместе с водителем.
+# При отсутствии tsc запускаем компилятор из пакета typescript.
 ts:
-	@{ command -v node > /dev/null 2>&1 && command -v npx > /dev/null 2>&1; } \
-	  || { printf 'skip\tнет node или npx\n'; exit 0; }; \
-	$(call PECHAT,ts) \
-	$(EST_JS) \
-	mkdir -p "$$d/t/vyvod" && cp "$$d/p/flang_runtime.js" "$$d/t/" \
-	  && cp "$$d/p/flang_runtime.js" "$$d/t/vyvod/" && cp "$(VODILY)/driver.ts" "$$d/t/" \
-	  && printf '{"type":"module"}\n' > "$$d/t/vyvod/package.json" && cd "$$d/t" \
-	  && { npx --yes tsc driver.ts --target es2020 --module es2020 --moduleResolution bundler \
-	       --allowJs --checkJs false --outDir vyvod > /dev/null 2>&1 || true; } \
-	  && { [ -f vyvod/driver.js ] || { printf 'skip\tнет tsc: npx не достал typescript\n'; exit 0; }; } \
-	  && node vyvod/driver.js
+	@command -v node > /dev/null 2>&1 || { printf 'skip\tнет node\n'; exit 0; }; \
+	if command -v tsc > /dev/null 2>&1; then set -- tsc; \
+	elif command -v npx > /dev/null 2>&1; then set -- npx --yes --package=typescript@6.0.3 tsc; \
+	else printf 'skip\tнет tsc и npx\n'; exit 0; fi; \
+	set -e; $(call PECHAT_JS,ts) \
+	cp "$$d/p/flang_runtime.js" "$(VODILY)/driver.ts" "$$d/"; cd "$$d"; \
+	"$$@" driver.ts --target es2020 --module es2020 --moduleResolution bundler \
+	  --allowJs --checkJs false --outDir vyvod; \
+	cp p/package.json vyvod/; \
+	node vyvod/driver.js

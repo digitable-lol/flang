@@ -1,0 +1,137 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { categoryExamples, changedExample, verifyExamples } from './category-practice.mjs';
+
+const groups = [
+  ['base', 'Категории', 'Categories', 542, 239, 0],
+  ['examples', 'Группоиды и моноиды', 'Groupoids and monoids', 121, 218, 0],
+  ['functors', 'Функторы', 'Functors', 786, 233, 0],
+  ['free', 'Свободные категории', 'Free categories', 928, 81, 0],
+  ['internal', 'Внутренние категории', 'Internal categories', 318, 243, 1],
+  ['monoidal', 'Моноидальные категории', 'Monoidal categories', 417, 78, 1],
+  ['enriched', 'Обогащение', 'Enrichment', 672, 86, 1],
+  ['tannaka', 'Реконструкция', 'Reconstruction', 177, 69, 1],
+  ['karoubi', 'Оболочка Каруби', 'Karoubi envelope', 1052, 214, 1],
+  ['limits', 'Пределы и копределы', 'Limits and colimits', 342, 378, 2],
+  ['adjunction', 'Сопряжения', 'Adjunctions', 583, 385, 2],
+  ['kan', 'Расширения Кана', 'Kan extensions', 625, 529, 2],
+  ['monad', 'Монады', 'Monads', 150, 525, 2],
+  ['big', 'Монадичность', 'Monadicity', 390, 548, 2],
+  ['factorization', 'Факторизации', 'Factorizations', 117, 371, 2],
+  ['grothendieck', 'Конструкция Гротендика', 'Grothendieck construction', 1063, 367, 3],
+  ['yoneda', 'Йонеда и Исбелл', 'Yoneda and Isbell', 824, 370, 3],
+  ['types', 'Функторы в типы', 'Type-valued functors', 842, 526, 3],
+  ['gabriel-ulmer', 'Габриэль — Ульмер', 'Gabriel–Ulmer', 1074, 516, 3],
+];
+
+function group(path) {
+  const [dir] = path.split('/');
+  if (dir === 'isbell') return 'yoneda';
+  if (path.includes('/')) return dir;
+  if (/^(grothendieck|internal|enriched|free|karoubi)/.test(dir)) return dir.split('-')[0];
+  if (/^(hom-|representable|yoneda|elements)/.test(dir)) return 'yoneda';
+  if (/^(groupoid|core$|indiscrete|monoid-object|one-object|thin)/.test(dir)) return 'examples';
+  if (/^(functor|natural-|whiskering|full-faithful|equivalence)/.test(dir)) return 'functors';
+  if (/^(idempotent|retract-)/.test(dir)) return 'karoubi';
+  if (dir === 'quiver-representation') return 'free';
+  if (dir === 'types') return 'types';
+  return 'base';
+}
+
+export function readCategories(root) {
+  const dir = join(root, 'flang/tt/library/category');
+  const files = readdirSync(dir, {recursive: true}).filter(f => f.endsWith('.ttsrc')).sort();
+  const names = new Map();
+  const modules = files.map((file, id) => {
+    const path = file.slice(0, -6);
+    const lines = readFileSync(join(dir, file), 'utf8').split(/\r?\n/);
+    const title = lines.find(s => s.startsWith('модуль '))?.match(/«(.+)»/)?.[1];
+    if (!title || names.has(title)) throw Error('Invalid category module ' + file);
+    names.set(title, id);
+    const links = [], entries = [];
+    for (const [i, line] of lines.entries()) {
+      const match = /^(теорема|определение|структура|индуктивный тип) «(.+?)»/.exec(line);
+      if (match) {
+        const excerpt = [];
+        for (const row of lines.slice(i)) {
+          if (!row.trim()) break;
+          if (excerpt.length === 16) { excerpt.push('…'); break; }
+          excerpt.push(row);
+        }
+        entries.push([match[1], match[2], i + 1, excerpt.join('\n')]);
+      }
+      else if (/^(теорема|определение|структура|индуктивный) /.test(line))
+        throw Error('Unknown declaration in ' + file + ' on line ' + (i + 1));
+      const link = /^подключить «(.+)»/.exec(line);
+      if (link) links.push(link[1]);
+    }
+    const topic = group(path);
+    if (!groups.some(g => g[0] === topic)) throw Error('Unknown category topic ' + topic);
+    return {path,title,topic,links,entries};
+  });
+  for (const m of modules) m.links = m.links.filter(name => names.has(name)).map(name => names.get(name));
+  for (const [key] of groups) if (!modules.some(m => m.topic === key)) throw Error('Empty topic ' + key);
+  verifyExamples(groups, modules);
+  return {groups,modules};
+}
+
+const asset = file => readFileSync(new URL(file, import.meta.url), 'utf8');
+
+export function categoryPage(data, {language, commit, mark, icon, fallback}) {
+  const ru = language === 'ru';
+  const t = (a,b) => ru ? a : b;
+  const title = t('Теория категорий', 'Category theory');
+  const source = 'https://github.com/digitable-lol/flang/blob/' + (commit || 'main') + '/flang/tt/library/category/';
+  const json = JSON.stringify({...data,source}).replaceAll('<','\\u003c');
+  return `<!doctype html>
+<html lang="${language}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title} · flang</title>
+<link rel="icon" href="${icon}">
+<style>${asset('category-map.css')}</style>
+</head>
+<body>
+<header>
+  <a class="brand" data-doc href="index.html">${mark}flang</a>
+  <h1>${title}</h1>
+  <form role="search">
+    <label for="q" aria-hidden="true">⌕</label>
+    <input id="q" autocomplete="off" type="search" spellcheck="false"
+      aria-label="${t('Поиск по библиотеке', 'Search library')}"
+      placeholder="${t('Найти модуль или теорему', 'Find a module or theorem')}">
+    <kbd>/</kbd>
+  </form>
+  <a data-doc href="categories.html">${t('Справочник','Guide')}</a>
+  <a id="language" hreflang="${t('en','ru')}" href="${t('en/', '../')}category-map.html">${t('EN','RU')}</a>
+  <button id="theme" aria-label="${t('Сменить тему','Switch theme')}">◐</button>
+</header>
+<nav>
+  <div id="trail"></div>
+  <div class="tabs">
+    <button id="graph" aria-pressed="true">${t('Граф','Graph')}</button>
+    <button id="list" aria-pressed="false">${t('Список','List')}</button>
+    <button id="practice" aria-pressed="false">${t('Практика','Practice')}</button>
+  </div>
+</nav>
+<main>
+  <div id="stage" tabindex="0" role="region" aria-label="${title}">
+    <div id="world"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
+    <div class="zoom">
+      <button id="out" aria-label="${t('Отдалить','Zoom out')}">−</button>
+      <button id="fit" title="${t('Вписать граф','Fit graph')}">100%</button>
+      <button id="in" aria-label="${t('Приблизить','Zoom in')}">+</button>
+    </div>
+    <div id="key"></div>
+    <div id="tip" hidden></div>
+  </div>
+  <aside id="panel" hidden></aside>
+  <section id="lab" hidden></section>
+  <section id="directory" hidden></section>
+  <noscript>${fallback}</noscript>
+</main>
+<script type="application/json" id="data">${json}</script>
+<script>(() => {\n${categoryExamples}\n${changedExample}\n${asset('category-map.js')}\n})();</script>
+</body></html>`;
+}

@@ -206,7 +206,7 @@ body {
 .top {
   position: sticky; top: 0; z-index: 5;
   display: flex; align-items: center; gap: 1rem;
-  padding: .85rem 1.5rem;
+  padding: .7rem 1.5rem;
   background: var(--surface);
   border-bottom: 1px solid var(--rule);
 }
@@ -226,10 +226,8 @@ body {
    Шапка от него не растёт: строка `flang` и без знака выше 24 пикселей. */
 .brand .znak { width: 24px; height: 24px; flex: none; }
 
-.tagline {
-  color: var(--faint); font-size: .85rem; flex: 1; min-width: 0;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+.map-link { font-size: .88rem; font-weight: 500; text-decoration: none; white-space: nowrap; color: var(--muted) }
+.map-link:hover { color: var(--accent) }
 .version, .github {
   font-size: .8rem; text-decoration: none; white-space: nowrap;
   padding: .15rem .5rem; border: 1px solid var(--line); border-radius: 999px;
@@ -243,23 +241,12 @@ body {
    #8FADE9), норма 4,5:1. */
 .try {
   font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap;
-  padding: .3rem .8rem; border-radius: 999px;
+  padding: .3rem .8rem; border-radius: 6px;
   background: var(--accent); color: var(--surface); border: 1px solid var(--accent);
 }
 .try:hover, .try:focus-visible { filter: brightness(1.12); color: var(--surface); }
 .try .try-short { display: none; }
 
-/* Первый экран главной: «попробовать» и «установить» рядом, под заголовком. */
-.content .cta { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin: 0 0 1.6rem; }
-.content .cta a { text-decoration: none; font-weight: 600; border-radius: 6px; padding: .6rem 1.15rem; white-space: nowrap; }
-.content .cta .cta-try { background: var(--accent); color: var(--surface); border: 1px solid var(--accent); font-size: 1.05rem; }
-.content .cta .cta-try:hover, .content .cta .cta-try:focus-visible { filter: brightness(1.12); color: var(--surface); }
-.content .cta .cta-install { border: 1px solid var(--rule); color: var(--accent); background: var(--surface); }
-.content .cta .cta-install:hover { background: var(--accent-bg); }
-.content .cta .cta-note { flex-basis: 100%; color: var(--muted); font-size: .88rem; }
-
-/* Переключатель языка. Стоит рядом с переключателем темы и выглядит как он же:
-   это две кнопки одного рода — «показать то же самое иначе». */
 .lang {
   border: 1px solid var(--rule); color: var(--muted); text-decoration: none;
   border-radius: 3px; padding: .15rem .5rem; font-size: .8rem;
@@ -333,20 +320,26 @@ body {
 }
 
 .side {
-  position: sticky; top: 53px;
-  max-height: calc(100vh - 53px);
+  position: sticky; top: var(--top-height, 60px);
+  max-height: calc(100vh - var(--top-height, 60px));
   overflow-y: auto;
-  padding: 1.6rem 1.2rem 3rem;
+  padding: 1.2rem 1.05rem 3rem;
   background: var(--sidebar);
   border-right: 1px solid var(--rule);
   font-size: .89rem;
 }
 
-.nav-group { margin-bottom: 1.4rem; }
+.side, .toc { scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+.side details { margin: 0; border: 0; padding: 0; }
 .nav-title {
-  font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--faint); font-weight: 700; margin-bottom: .45rem;
+  color: var(--ink); font-size: .89rem; font-weight: 600; cursor: pointer;
+  padding: .5rem .3rem; display: flex; align-items: center; justify-content: space-between;
 }
+.nav-title::-webkit-details-marker { display: none; }
+.nav-title::after { content: ''; width: 6px; height: 6px; transform: rotate(-45deg); border: solid var(--faint); border-width: 0 1.5px 1.5px 0; margin-right: .4rem; }
+.nav-title:hover, .nav-group[open] summary { color: var(--accent); }
+.nav-group[open] summary::after { transform: rotate(45deg); }
+.nav-group[open] ul { margin: .2rem 0 .85rem .3rem; border-left: 1px solid var(--rule); padding-left: .95rem; }
 .side ul { list-style: none; margin: 0; padding: 0; }
 .side li { margin: 0; }
 .side a {
@@ -361,27 +354,28 @@ body {
 /* Дверь во внутреннюю половину сайта: одна строка внизу меню, отчёркнутая от
    разделов. Она намеренно тише прочих пунктов — за ней замеры и база знаний,
    и тому, кто пришёл посмотреть язык, они не нужны. */
-.nav-dver { border-top: 1px solid var(--rule); padding-top: 1rem; margin-bottom: 0; }
+.nav-dver { margin-top: 1rem; border-top: 1px solid var(--rule); padding-top: 1rem; margin-bottom: 0; }
 .nav-dver a { color: var(--faint); font-size: .84rem; }
 
 /* ── Содержание ────────────────────────────────────────────────────── */
 
 .content {
-  padding: 2.5rem 3rem 6rem;
+  padding: 2.4rem clamp(1.5rem, 4vw, 4rem) 6rem;
   min-width: 0;
-  max-width: 78ch;
+  max-width: 91ch;
+  width: 100%; margin-inline: auto; overflow-wrap: anywhere;
 }
 
 .content h1 {
-  font-family: var(--serif);
-  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  font-family: var(--sans);
+  font-size: clamp(1.8rem, 3.5vw, 2.3rem);
   line-height: 1.15; font-weight: 600; letter-spacing: -.015em;
   text-wrap: balance;
   margin: 0 0 1.4rem;
 }
 
 .content h2 {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 1.5rem; line-height: 1.25; font-weight: 600;
   text-wrap: balance;
   margin: 2.8rem 0 .8rem;
@@ -552,8 +546,8 @@ body {
 /* ── Оглавление справа ─────────────────────────────────────────────── */
 
 .toc {
-  position: sticky; top: 53px;
-  max-height: calc(100vh - 53px); overflow-y: auto;
+  position: sticky; top: var(--top-height, 60px);
+  max-height: calc(100vh - var(--top-height, 60px)); overflow-y: auto;
   padding: 2.6rem 1.2rem 3rem 0;
   font-size: .82rem;
 }
@@ -609,7 +603,7 @@ body {
     border-bottom: 1px solid var(--rule); padding: 1rem 1.2rem;
   }
   .content { padding: 1.8rem 1.2rem 4rem; }
-  .tagline { display: none; }
+  .map-link { display: none; }
   .version, .github { display: none; }
   .try { padding: .25rem .65rem; margin-right: auto; }
   .try .try-long { display: none; }
@@ -617,10 +611,9 @@ body {
   /* С кнопкой песочницы шапка в строку не влезает: поиск уходит второй
      строкой во всю ширину, а первая — знак, «Попробовать», язык и тема. */
   .top { flex-wrap: wrap; gap: .6rem .8rem; padding: .7rem 1rem; }
-  .poisk { order: 10; flex-basis: 100%; }
-  /* Подзаголовок ушёл — поле поиска забирает освободившуюся ширину и остаётся
-     тем, ради чего в шапку смотрят с телефона. */
-  .poisk { flex: 1; }
+  .poisk { order: 10; }
+
+  .top .poisk { flex: 1 1 100%; }
   .poisk input { width: 100%; max-width: none; }
 }
 
@@ -641,7 +634,7 @@ body {
 .menu:hover, .menu[aria-expanded="true"] { background: var(--accent-bg); color: var(--accent); }
 .pg-page .shell { display: block; max-width: none; }
 .pg-page .side {
-  position: fixed; top: 53px; left: 0; bottom: 0; z-index: 6; width: min(var(--side-w), 86vw);
+  position: fixed; top: var(--top-height, 60px); left: 0; bottom: 0; z-index: 6; width: min(var(--side-w), 86vw);
   max-height: none; transform: translateX(-102%); visibility: hidden; transition: transform .15s ease, visibility .15s;
 }
 .pg-page.pg-menu-open .side { transform: none; visibility: visible; box-shadow: 8px 0 28px rgba(0, 0, 0, .22); }
@@ -686,7 +679,7 @@ body {
 .content .pg-panels { flex: 1 1 auto; min-height: 12rem; padding: .9rem 1rem 1.5rem; font-size: .92rem; }
 .content .pg-panels p { margin: 0 0 .7rem; }
 @media (min-width: 1000px) {
-  .pg-page .content .playground { height: calc(100vh - 53px); min-height: 32rem; }
+  .pg-page .content .playground { height: calc(100vh - var(--top-height, 60px)); min-height: 32rem; }
   .content .pg-work { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .content .pg-left { border-right: 1px solid var(--rule); }
   .content .pg-editors { height: auto; min-height: 0; }
@@ -1028,3 +1021,50 @@ body {
 .content .lib-internal > pre { max-height: 32rem; overflow: auto; }
 .content pre.lang-sig { padding: .7rem 1rem; margin: 0 0 1rem; }
 .content pre.lang-sig code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Navigation and reading on narrow screens. */
+html { scroll-padding-top: calc(var(--top-height,60px) + 1rem) }
+.top .brand { font-size: 1.24rem; letter-spacing: -.05em }
+.top .brand .znak { color: var(--accent) }
+.top .github { border: 0; font-size: .88rem; padding: 0; color: var(--muted) }
+.top .version { border-radius: 5px }
+.top .poisk { margin-inline: auto; min-width: 0 }
+.top .poisk input { width: min(29vw,25rem); padding: .44rem .75rem; border-radius: 6px }
+.top .poisk:not(:focus-within)::after { content: "/"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%); border: 1px solid var(--rule); border-radius: 4px; padding: 0 .4rem; color: var(--faint); pointer-events: none; font-size: .75rem }
+.content .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: .2rem }
+.content h2 { padding-top: 1.25rem }
+.content pre { overflow-x: auto; border-radius: 8px; overflow-wrap: normal }
+.side a.here { border-radius: 5px }
+.top :focus-visible, .side :focus-visible, .toc :focus-visible, .content a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.bottom { padding: 1.4rem 1.6rem; font-size: .82rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .55rem 1rem; overflow-wrap: anywhere }
+.bottom p { margin: 0 }
+@media (min-width: 761px) { body:not(.pg-page) .menu { display: none } }
+@media (max-width: 1020px) {
+  .top { gap: .75rem }
+  .top .github, .top .menu-word { display: none }
+}
+@media (max-width: 900px) { .top .version { display: none } }
+@media (max-width: 760px) {
+  .shell { grid-template-columns: minmax(0,1fr) }
+  .side {
+    position: fixed; top: var(--top-height,100px); left: 0; bottom: 0; z-index: 6;
+    width: min(310px,88vw); visibility: hidden; transform: translateX(-105%);
+    background: var(--surface); overscroll-behavior: contain; max-height: none;
+  }
+  .pg-menu-open .side { visibility: visible; transform: none; box-shadow: 8px 0 28px rgba(0,0,0,.2) }
+  .top { padding: .65rem 1rem; justify-content: space-between }
+  .top .poisk input { width: 100%; max-width: none; font-size: 16px }
+  .top .try { margin: 0 }
+  .top .brand { margin-right: auto }
+  .top .menu { padding: .18rem .45rem }
+  .content { font-size: .98rem; padding: 1.6rem 1.2rem 4rem }
+  .content h2 { font-size: 1.35rem }
+  .content table { display: block; max-width: 100%; overflow-x: auto }
+}
+@media (max-width: 400px) {
+  .top { padding: .6rem .65rem; gap: .5rem }
+  .top .brand { font-size: 1rem }
+  .top .try { padding: .2rem .4rem; font-size: .78rem }
+  .top .lang { padding-inline: .2rem }
+  .content { padding-inline: 1rem }
+}

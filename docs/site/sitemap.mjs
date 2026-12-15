@@ -33,7 +33,7 @@ export const РАЗДЕЛЫ = [
       { адрес: 'first-proof.html', имя: 'Первое доказательство', из: 'docs/site/first-proof.ru.md' },
       { адрес: 'playground.html', имя: 'Песочница', из: 'docs/site/playground.ru.md' },
       { адрес: 'editor.html', имя: 'Настройка редактора', из: 'docs/site/editor.ru.md' },
-      { адрес: 'troubleshooting.html', имя: 'Если не работает', из: 'docs/site/troubleshooting.ru.md' },
+      { адрес: 'troubleshooting.html', имя: 'Диагностика ошибок', из: 'docs/site/troubleshooting.ru.md' },
     ],
   },
   {
@@ -46,9 +46,9 @@ export const РАЗДЕЛЫ = [
       { адрес: 'tour-types.html', имя: 'Свои типы', из: 'docs/site/tour-types.ru.md' },
       { адрес: 'tour-loops-and-classes.html', имя: 'Циклы, классы, интерфейсы', из: 'docs/site/tour-loops-and-classes.ru.md' },
       { адрес: 'flang-for-rust-and-typescript-users.html', имя: 'flang для знающих Rust или TypeScript', из: 'docs/site/flang-for-rust-and-typescript-users.ru.md' },
-      { адрес: 'surface-sugar.html', имя: 'Во что переписываются циклы и классы', из: 'docs/guide/surface-sugar.ru.md' },
+      { адрес: 'surface-sugar.html', имя: 'Преобразование циклов и классов', из: 'docs/guide/surface-sugar.ru.md' },
       { адрес: 'totality.html', имя: 'Тотальность: завершение функций подробно', из: 'docs/guide/totality.ru.md' },
-      { адрес: 'which-construct.html', имя: 'Какую конструкцию когда брать', из: 'docs/site/which-construct.ru.md' },
+      { адрес: 'which-construct.html', имя: 'Выбор конструкции', из: 'docs/site/which-construct.ru.md' },
       { адрес: 'dsl.html', имя: 'Свой язык за 30 минут', из: 'docs/site/dsl.ru.md' },
       { адрес: 'how-to-write-flang.html', имя: 'Как писать на flang', из: 'docs/guide/how-to-write-flang.ru.md' },
       { адрес: 'learning.html', имя: 'Что читать дальше', из: 'docs/site/learning.ru.md' },
@@ -103,10 +103,11 @@ export const РАЗДЕЛЫ = [
       { адрес: 'database.html', имя: 'Базы данных', из: 'docs/site/database.ru.md' },
       { адрес: 'unicode-text.html', имя: 'Текст по Юникоду', из: 'docs/guide/unicode-text.ru.md' },
       { адрес: 'categories.html', имя: 'Категории и функторы', из: 'docs/site/categories.ru.md' },
+      { адрес: 'category-map.html', имя: 'Карта теории категорий', из: 'docs/site/category-map.ru.md' },
     ],
   },
   {
-    имя: 'Печать в другие языки', англ: 'Targets',
+    имя: 'Генерация кода', англ: 'Targets',
     страницы: [
       { адрес: 'emit-walkthrough.html', имя: 'Сгенерировать программу на C и JavaScript', из: 'docs/guide/emit-walkthrough.ru.md' },
       { адрес: 'typescript-target.html', имя: 'Цель TypeScript', из: 'docs/guide/typescript-target.ru.md' },

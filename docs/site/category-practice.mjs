@@ -1,0 +1,237 @@
+// Shipped verbatim in the offline map. A row is [input, left side, right side].
+// Values are indices in a finite set. Every check enumerates its stated domain.
+export function categoryExamples(t) {
+  const range = n => Array.from({length:n}, (_,i)=>i);
+  const two = range(2), three = range(3);
+  const field = (name,values,n=3,keys=range(values.length)) =>
+    ({name,values,choices:range(n),keys});
+  const bit = (name,value=0) => field(name,[value],2,['']);
+  const pairs = (xs,ys,fn) => xs.flatMap(x=>ys.map(y=>fn(x,y)));
+  const triangle = (a,b,c,f,g,h) => ['triangle',[a,b,c],[f,g,h]];
+  const square = (a,b,c,d,f,g,h,k) => ['square',[a,b,c,d],[f,g,h,k]];
+  const fork = (a,b,c,f,g) => ['fork',[a,b,c],[f,g]];
+  const chain = (a,b,c,f,g) => ['chain',[a,b,c],[f,g]];
+  const pair = (a,b,f,g) => ['pair',[a,b],[f,g]];
+  const permutations = [1,2,0];
+  const sorted = a => a[0]<=a[1] && a[1]<=a[2];
+  return {
+    base:{
+      path:'basic', ref:'category', name:t('Композиция функций','Function composition'),
+      idea:t('В категории множеств стрелки — функции. Если f ведёт из A в B, а g из B в C, их композиция отправляет x в g(f(x)). Треугольник коммутирует, когда прямая стрелка h даёт тот же ответ для каждого x.',
+        'Arrows in the category of sets are functions. Follow f from A to B, then g from B to C. The triangle commutes when the direct arrow h gives the same answer for every input x.'),
+      task:t('Измени f(1). Какой элемент таблицы h нужно исправить?','Change f(1). Which entry of h needs to change?'),
+      diagram:triangle('A','B','C','f','g','h'),
+      fields:[field('f',permutations),field('g',[2,1,0]),field('h',[1,0,2])],
+      law:'g(f(x)) = h(x)',
+      check:([f,g,h])=>three.map(x=>['x = '+x,g[f[x]],h[x]])
+    },
+    examples:{
+      path:'groupoid',ref:'groupoid',name:t('Обратная стрелка','Inverse arrows'),
+      idea:t('В группоиде у каждой стрелки есть обратная. У биекций трёхэлементного множества обе композиции с обратной возвращают исходную точку. Проверить нужно оба порядка.',
+        'In a groupoid every arrow has an inverse. For a bijection of a three-element set, composing with its inverse returns the input. Check both orders.'),
+      task:t('Отправь две точки в одну. Можно ли теперь подобрать g?','Send two inputs to the same point. Can any choice of g undo this?'),
+      diagram:pair('A','B','f','g'),
+      fields:[field('f',permutations),field('g',[2,0,1])],
+      law:'g ∘ f = id_A,   f ∘ g = id_B',
+      check:([f,g])=>three.flatMap(x=>[['g(f('+x+'))',g[f[x]],x],['f(g('+x+'))',f[g[x]],x]])
+    },
+    functors:{
+      path:'functor',ref:'functor',name:t('Функтор между порядками','Functors between orders'),
+      idea:t('Рассмотрим цепь 0 ≤ 1 ≤ 2 как категорию. Из x в y есть единственная стрелка, если x ≤ y, иначе стрелок нет. Функтор в такую же цепь обязан сохранить каждое сравнение.',
+        'View 0 ≤ 1 ≤ 2 as a category. There is one arrow from x to y when x ≤ y and none otherwise. A functor to the same chain must preserve every comparison.'),
+      task:t('Склей две соседние точки, затем переставь крайние. Когда пропадает нужная стрелка?','Merge two adjacent points, then swap the endpoints. When is a required arrow missing?'),
+      diagram:chain('0','1','2','≤','≤'),
+      fields:[field('F',[0,1,2])],law:'x ≤ y  ⇒  F(x) ≤ F(y)',
+      check:([f])=>three.flatMap(x=>three.slice(x).map(y=>[x+' ≤ '+y+' → '+f[x]+' ≤ '+f[y],f[x]<=f[y],true]))
+    },
+    free:{
+      path:'free',ref:'free%20category',name:t('Слова из стрелок','Words of arrows'),
+      idea:t('Пусть у графа одна вершина и две петли a и b. В свободной категории стрелки — слова из этих букв. Можно склеивать пути, пустое слово служит единицей. Равенство путей означает посимвольное совпадение.',
+        'Take a graph with one vertex and two loops a and b. Its free category has words as arrows. Composition concatenates words, with the empty word as identity. Paths agree exactly when their letters agree in order.'),
+      task:t('Сравни ab и ba. Замени одну из петель пустым путём ε.','Compare ab and ba. Replace either loop with the empty path ε.'),
+      diagram:triangle('•','•','•','p','q','r'),
+      fields:['p','q','r'].map((name,i)=>({name,values:[['a','b','ab'][i]],choices:['ε','a','b','ab','ba','aa','bb'],keys:['']})),
+      law:'p · q = r',
+      check:([[p],[q],[r]])=>[['p · q', (p+q).replaceAll('ε','')||'ε',r]]
+    },
+    internal:{
+      path:'internal',ref:'internal%2Bcategory',name:t('Какие стрелки можно соединить?','Which arrows compose?'),
+      idea:t('Внутренняя категория задаёт объекты и стрелки внутри другой категории. В Set возьмём два объекта и по одной стрелке между каждой парой. Пары для композиции образуют расслоенное произведение по цели и источнику.',
+        'An internal category describes its objects and arrows inside an ambient category. In Set take two objects and one arrow for every ordered pair. Composable pairs form a pullback over target and source.'),
+      task:t('Задай концы двух стрелок. Если середина совпала, какой должна быть третья стрелка?','Set the endpoints of two arrows. When the middle endpoints match, which third arrow completes the triangle?'),
+      diagram:triangle('x','y','z','f','g','h'),
+      fields:[field('f',[0,1],2,['s','t']),field('g',[1,0],2,['s','t']),field('h',[0,0],2,['s','t'])],
+      law:'t(f) = s(g),   h = (s(f), t(g))',
+      check:([f,g,h])=>f[1]!==g[0]?[['t(f) = s(g)',f[1],g[0]]]:[['s(h) = s(f)',h[0],f[0]],['t(h) = t(g)',h[1],g[1]]]
+    },
+    monoidal:{
+      path:'monoidal/coherence-reduction',ref:'monoidal%2Bcategory',name:t('Пятиугольник Маклейна','Mac Lane’s pentagon'),
+      idea:t('У четырёх множителей пять расстановок скобок. Ассоциатор меняет (AB)C на A(BC). Аксиома пятиугольника требует, чтобы два пути от ((AB)C)D до A(B(CD)) давали одну стрелку.',
+        'Four factors have five bracketings. The associator changes (AB)C into A(BC). The pentagon axiom requires the two paths from ((AB)C)D to A(B(CD)) to give the same arrow.'),
+      task:t('В каждой вершине два значения. На ребре 0 оставляет бит на месте, 1 меняет его. Переключи одно ребро и восстанови равенство на другом. Это проверка одной диаграммы.',
+        'Each vertex holds a bit. An edge marked 0 keeps it and 1 flips it. Change one edge and restore equality using another. This tests a single diagram.'),
+      note:t('В модуле о сведении когерентности обе стрелки продолжают до нормальной формы. Главная лемма отождествляет продолжения, после чего общую обратимую стрелку можно сократить.',
+        'The coherence reduction module extends both arrows to normal form. Its main lemma identifies the extensions, so the common invertible arrow can be cancelled.'),
+      diagram:['pentagon',['((AB)C)D','(A(BC))D','A((BC)D)','A(B(CD))','(AB)(CD)'],['a','b','c','d','e']],
+      fields:['a','b','c','d','e'].map(k=>bit(k)),law:'c ∘ b ∘ a = e ∘ d',
+      check:([[a],[b],[c],[d],[e]])=>two.map(x=>['x = '+x,x^a^b^c,x^d^e])
+    },
+    enriched:{
+      path:'enriched',ref:'enriched%20category',name:t('Расстояние как объект стрелок','Distance as a hom-object'),
+      idea:t('При обогащении над неотрицательными расстояниями с обратным порядком тензор — сложение. Композиция даёт неравенство треугольника. Здесь расстояния симметричны, а расстояние до себя равно нулю.',
+        'Enrich over nonnegative distances with the order reversed and addition as tensor. Composition gives the triangle inequality. Here distances are symmetric and every self-distance is zero.'),
+      task:t('Увеличь AC до 5. Как придётся изменить обход через B?','Increase AC to 5. How must the detour through B change?'),
+      diagram:triangle('A','B','C','AB','BC','AC'),
+      fields:['AB','BC','AC'].map((k,i)=>field(k,[[2,1,3][i]],6,[''])),
+      law:'d(x,z) ≤ d(x,y) + d(y,z)',
+      check:([[a],[b],[c]])=>[a,b,c].map((x,i)=>[['AB','BC','AC'][i]+' · '+x+' ≤ '+(a+b+c-x),x<=a+b+c-x,true])
+    },
+    tannaka:{
+      path:'tannaka/reconstruction',ref:'Tannaka%2Bduality',name:t('Восстановление сдвига','Recover a translation'),
+      idea:t('Группа ℤ/3 действует на себе сложением. Отображение u, которое коммутирует со всеми правыми сдвигами, определяется одним числом u(0). В библиотеке этот шаг используется при восстановлении моноида по его действиям.',
+        'The group ℤ/3 acts on itself by addition. A map u commuting with every right translation is determined by u(0). The library uses this step in reconstructing a monoid from its actions.'),
+      task:t('Выбери другое u(0). Восстанови два остальных значения по сложению по модулю 3.','Choose a different u(0). Recover the other two values by addition modulo 3.'),
+      diagram:square('x','x + k','u(x)','u(x + k)','+ k','u','u','+ k'),
+      fields:[field('u',permutations)],law:'u(x + k) = u(x) + k   (mod 3)',
+      check:([u])=>pairs(three,three,(x,k)=>['x = '+x+', k = '+k,u[(x+k)%3],(u[x]+k)%3])
+    },
+    karoubi:{
+      path:'karoubi',ref:'Karoubi%20envelope',name:t('Идемпотент','Idempotents'),
+      idea:t('Стрелка e из X в X называется идемпотентом, если повторное применение ничего не меняет. В Set она оставляет каждую точку своего образа на месте. В оболочке Каруби пара (X, e) становится объектом с единицей e.',
+        'An endomorphism e of X is idempotent when repeating it changes nothing. In Set it fixes every point in its image. In the Karoubi envelope the pair (X, e) becomes an object with identity e.'),
+      task:t('Сделай 2 неподвижной точкой. Сколько теперь точек в образе?','Make 2 a fixed point. How many points are now in the image?'),
+      diagram:triangle('X','X','X','e','e','e'),
+      fields:[field('e',[0,1,1])],law:'e(e(x)) = e(x)',
+      check:([e])=>three.map(x=>['x = '+x,e[e[x]],e[x]])
+    },
+    limits:{
+      path:'limits/binary-product',ref:'limit',name:t('Произведение в цепи','A product in a chain'),
+      idea:t('Произведение двух объектов — предел диаграммы из двух объектов без стрелок между ними. В цепи 0 ≤ 1 ≤ 2 кандидат p должен лежать ниже a и b. Из любой другой нижней грани в p должна вести стрелка.',
+        'A product is the limit of a diagram of two objects with no arrows between them. In 0 ≤ 1 ≤ 2 a candidate p must lie below both a and b. Every other lower bound must have an arrow to p.'),
+      task:t('Опусти p с 1 до 0. Проекции остались. Из какой нижней грани нет стрелки в p?','Lower p from 1 to 0. The projections survive. Which lower bound has no arrow to p?'),
+      diagram:fork('p','a','b','π₁','π₂'),
+      fields:['a','b','p'].map((k,i)=>field(k,[[1,2,1][i]],3,[''])),
+      law:'x ≤ p  ⇔  x ≤ a ∧ x ≤ b',
+      check:([[a],[b],[p]])=>three.map(x=>['x = '+x,x<=p,x<=a && x<=b])
+    },
+    adjunction:{
+      path:'adjunction/basic',ref:'adjoint%20functor',name:t('Сопряжённые монотонные функции','Adjoint monotone maps'),
+      idea:t('Для двух цепей сопряжение L ⊣ R означает, что стрелка из L(x) в y существует ровно тогда, когда есть стрелка из x в R(y). Для каждого y правое сопряжённое выбирает наибольший x с L(x) ≤ y.',
+        'On chains an adjunction L ⊣ R says that an arrow from L(x) to y exists exactly when one exists from x to R(y). For each y the right adjoint picks the greatest x with L(x) ≤ y.'),
+      task:t('Положи L(1) = 1 и подбери R. Почему нельзя оставить R(0) = 1?','Set L(1) = 1 and find R. Why can R(0) no longer be 1?'),
+      diagram:pair('X','Y','L','R'),
+      fields:[field('L',[0,0,2]),field('R',[1,1,2])],
+      law:'L(x) ≤ y  ⇔  x ≤ R(y)',
+      check:([l,r])=>pairs(three,three,(x,y)=>['x = '+x+', y = '+y,l[x]<=y,x<=r[y]])
+    },
+    kan:{
+      path:'kan/left-extension',ref:'Kan%2Bextension',name:t('Пропущенная точка','The missing point'),
+      idea:t('Вложим подцепь {0, 2} в цепь {0, 1, 2}. Левое расширение Кана монотонной F в ту же цепь в точке y берёт максимум значений F на точках не выше y. Получается наименьшее продолжение.',
+        'Include the subchain {0, 2} in {0, 1, 2}. At y the left Kan extension of a monotone F into the same chain takes the maximum of F over points at or below y. This is the least extension.'),
+      task:t('Замени H(1) на 1. Функция монотонна, но является ли она наименьшей?','Change H(1) to 1. The map is still monotone. Is it least?'),
+      diagram:triangle('{0, 2}','{0, 1, 2}','{0, 1, 2}','i','H','F'),
+      fields:[field('F',[0,2],3,[0,2]),field('H',[0,0,2])],law:'H(y) = max { F(x) | i(x) ≤ y }',
+      check:([f,h])=>f[0]>f[1]?[['F(0) ≤ F(2)',false,true]]:three.map(y=>['y = '+y,h[y],f[y===2?1:0]])
+    },
+    monad:{
+      path:'monad/basic',ref:'monad',name:t('Замыкание на цепи','Closure on a chain'),
+      idea:t('Монада на частично упорядоченном множестве — оператор замыкания. Он монотонен, для каждого x есть стрелка x → T(x), а повторное замыкание даёт тот же результат.',
+        'A monad on a poset is a closure operator. It is monotone, each x has an arrow to T(x), and closing a second time gives the same result.'),
+      task:t('Попробуй T = [1, 2, 2]. Какой закон нарушен при x = 0?','Try T = [1, 2, 2]. Which law fails for x = 0?'),
+      diagram:triangle('x','Tx','TTx','η','η','η ∘ η'),
+      fields:[field('T',[1,1,2])],law:'x ≤ Tx,   TTx = Tx,   T0 ≤ T1 ≤ T2',
+      check:([f])=>[['T0 ≤ T1 ≤ T2',sorted(f),true],...three.flatMap(x=>[[x+' ≤ T'+x,x<=f[x],true],['TT'+x+' = T'+x,f[f[x]],f[x]]])]
+    },
+    big:{
+      path:'big/monadicity-theorem',ref:'monadicity%20theorem',name:t('Какие объекты являются алгебрами?','Which objects are algebras?'),
+      idea:t('Монадичность означает, что функтор сравнения даёт эквивалентность с категорией алгебр. Для замыкания T = [1, 1, 2] на цепи 0 ≤ 1 ≤ 2 алгебре нужна стрелка Tx → x. Она существует ровно у неподвижных точек.',
+        'Monadicity means the comparison functor is an equivalence with the category of algebras. For the closure T = [1, 1, 2] on 0 ≤ 1 ≤ 2 an algebra requires an arrow Tx → x. Only fixed points have one.'),
+      task:t('Выбери объекты полной подкатегории. Бит 1 включает объект. Сравни набор с алгебрами этой монады.','Select a full subcategory. Set a bit to 1 to include that object. Compare the selection with the algebras of T.'),
+      diagram:pair('x','Tx','η','α'),
+      fields:[field('S',[0,1,1],2)],law:'x ∈ S  ⇔  T(x) ≤ x',
+      check:([s])=>three.map(x=>['x = '+x,!!s[x],[1,1,2][x]<=x])
+    },
+    factorization:{
+      path:'factorization/basic',ref:'factorization%2Bsystem',name:t('Через образ','Through the image'),
+      idea:t('Функцию h = [0, 2, 0] можно разложить на сюръекцию p на два элемента и инъекцию i в три элемента. Цель p нумерует точки образа. Нумерацию можно менять.',
+        'Factor h = [0, 2, 0] as a surjection p onto two points and an injection i into three points. The target of p numbers the points of the image. This numbering is a choice.'),
+      task:t('Поменяй значения i местами. Перенумеруй p так, чтобы восстановить h.','Swap the values of i. Renumber p to recover h.'),
+      diagram:triangle('X','I','Y','p','i','h'),
+      fields:[field('p',[0,1,0],2),field('i',[0,2])],law:'i ∘ p = h,   im(p) = I,   i(0) ≠ i(1)',
+      check:([p,i])=>[['|im(p)|',new Set(p).size,2],['i(0) ≠ i(1)',i[0]!==i[1],true],...three.map(x=>['x = '+x,i[p[x]],[0,2,0][x]])]
+    },
+    grothendieck:{
+      path:'grothendieck-lift',ref:'Grothendieck%2Bconstruction',name:t('Подъём из слоя','Lifting from a fibre'),
+      idea:t('Над каждым из двух объектов A и B лежит дискретная категория с тремя точками. Стрелке u соответствует функция F(u) между слоями. В конструкции Гротендика из (A, x) над u ведёт единственная стрелка, в (B, F(u)(x)).',
+        'Each base object A and B carries a discrete category of three points. An arrow u acts by a function F(u) between fibres. In the Grothendieck construction the unique arrow over u from (A, x) ends at (B, F(u)(x)).'),
+      task:t('Перенеси точку 2 в другую точку слоя B и выбери для неё новую цель y.','Move point 2 to another point of the fibre at B and choose its new target y.'),
+      diagram:square('(A, x)','(B, y)','A','B','ũ','π','π','u'),
+      fields:[field('F(u)',permutations),field('y',permutations)],law:'y(x) = F(u)(x)',
+      check:([u,y])=>three.map(x=>['x = '+x,y[x],u[x]])
+    },
+    yoneda:{
+      path:'yoneda',ref:'Yoneda%20lemma',name:t('Значение на единице','Value at the identity'),
+      idea:t('Для F из C в Set естественное преобразование из Hom(A, −) в F определяется элементом a = α(id_A). В категории с одной нетождественной стрелкой u из A в B осталось вычислить α(u).',
+        'For F from C to Set a natural transformation from Hom(A, −) to F is determined by a = α(id_A). When u from A to B is the only nonidentity arrow, it remains to find α(u).'),
+      task:t('Измени a. Подбери b = α(u) по таблице F(u), чтобы квадрат коммутировал.','Change a. Use the table of F(u) to find b = α(u) that makes the square commute.'),
+      diagram:square('{id_A}','{u}','F(A)','F(B)','u ∘ −','α_A','α_B','F(u)'),
+      fields:[field('F(u)',permutations),field('a',[1],3,['']),field('b',[2],3,[''])],
+      law:'F(u)(a) = b',
+      check:([f,[a],[b]])=>[['a = '+a,f[a],b]]
+    },
+    types:{
+      path:'types/pointwise-product',ref:'functor%2Bcategory',name:t('Произведение функторов','A product of functors'),
+      idea:t('Произведение функторов в множества вычисляется поточечно. На стрелке u каждая координата движется по своей функции. Здесь F(u) меняет бит, G(u) его сохраняет.',
+        'Products of set-valued functors are computed pointwise. Along an arrow u each coordinate follows its own map. Here F(u) flips a bit and G(u) keeps it.'),
+      task:t('Задай образ каждой пары. Проверь, что обе проекции коммутируют с действием u.','Set the image of each pair. Check that both projections commute with the action of u.'),
+      diagram:square('F×G','F×G','F','F','P(u)','π₁','π₁','F(u)'),
+      fields:[{name:'P',keys:['00','01','10','11'],values:['10','11','00','01'],choices:['00','01','10','11']}],
+      law:'P(u)(x,y) = (F(u)(x), G(u)(y))',
+      check:([p])=>pairs(two,two,(x,y)=>['('+x+', '+y+')',p[2*x+y],String(1-x)+y])
+    },
+    'gabriel-ulmer':{
+      path:'gabriel-ulmer/evaluate-filtered',ref:'Gabriel%E2%80%93Ulmer%2Bduality',
+      name:t('На каком шаге видна функция?','When does a map appear?'),
+      idea:t('Объект K конечно представим, когда Hom(K, −) сохраняет фильтрованные копределы. Для конечного множества K и растущей цепи множеств образ функции в объединение уже содержится на одном шаге.',
+        'An object K is finitely presentable if Hom(K, −) preserves filtered colimits. For a finite set K and an increasing chain of sets, the image of a map into the union already lies in a single stage.'),
+      task:t('На шаге n доступны числа от 0 до n. Задай f на трёх точках и найди самый ранний шаг, через который проходит вся функция.','At stage n the numbers 0 to n are available. Choose f on three points and find the earliest stage through which the whole map factors.'),
+      diagram:triangle('K','Xₙ','⋃ Xᵢ','fₙ','ιₙ','f'),
+      fields:[field('f',[0,1,2],5),field('n',[2],5,[''])],law:'n = max { f(x) | x ∈ K }',
+      check:([f,[n]])=>[...three.map(x=>['f('+x+') ≤ n',f[x]<=n,true]),['n = max f',n,Math.max(...f)]]
+    }
+  };
+}
+
+// A one-cell edit gives a reproducible counterexample, including in the offline copy.
+export function changedExample(example) {
+  const values = example.fields.map(f=>f.values.slice());
+  for(const [i,f] of example.fields.entries()){
+    for(const [j,value] of f.values.entries()){
+      for(const next of f.choices){
+        values[i][j]=next;
+        if(example.check(values).some(([,a,b])=>a!==b))return values;
+      }
+      values[i][j]=value;
+    }
+  }
+  throw Error('Missing counterexample for '+example.path);
+}
+
+export function verifyExamples(groups, modules) {
+  for(const language of ['ru','en']){
+    const examples=categoryExamples((a,b)=>language==='ru'?a:b);
+    for(const [id] of groups){
+      const example=examples[id];
+      if(!example || !modules.some(m=>m.path===example.path && m.topic===id))
+        throw Error('Missing practice module for '+id);
+      for(const f of example.fields){
+        if(f.keys.length!==f.values.length||f.values.some(v=>!f.choices.includes(v)))
+          throw Error('Invalid inputs for '+id);
+      }
+      const rows=example.check(example.fields.map(f=>f.values));
+      if(!rows.length || rows.some(([,a,b])=>a===undefined || a!==b))
+        throw Error('Invalid example for '+id);
+      changedExample(example);
+    }
+  }
+}

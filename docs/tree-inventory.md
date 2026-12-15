@@ -1,27 +1,21 @@
-# Опись дерева по языкам: 264 файла вне flang, долг вне JavaScript — 46 при потолке 63
-<!-- СНЯТО 2026-11-30 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 264 (the example ladders of the playground: six C and six Python inputs of the translators) -->
+# Опись дерева по языкам: 268 файлов вне flang, долг вне JavaScript — 46 при потолке 63
+<!-- СНЯТО 2026-12-15 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 268 (карта теории категорий и навигация сайта) -->
 
 Страница считает всё, что в дереве написано не на flang, по языкам и отделяет
 долг — файлы, которые можно и нужно перевести на flang, — от остального.
 
-Запуск 30 ноября 2026 на ветке с лестницами примеров песочницы, поверх коммита `698aeeac7`:
+На 15 декабря 2026 года опись содержит следующие результаты.
 
 ```
 $ bootstrap/flang run-script inventory:languages
-опись дерева по языкам: файлов вне flang 264, строк 1599811
+опись дерева по языкам: файлов вне flang 268, строк 1612352
 …
 ДОЛГ ВНЕ JavaScript: файлов 46, строк 4434, потолок файлов 63
 ```
 
-Двенадцать новых файлов — ступени лестниц песочницы на C и Python в
-`docs/examples/playground/`. Их переводит во flang сама песочница, поэтому долгом они не
-считаются, как и файлы `flang/foreign/c/corpus/` и `flang/foreign/python/corpus/`.
-
-Код возврата 0: долг ниже потолка. Запуск занял 113 с и 482 МБ на машине,
-занятой другими запусками. После строки о долге команда печатает каждый файл
-долга с языком и числом строк. Ту же проверку ведёт на каждый пуш работа `build`
-в `.github/workflows/binary.yml` (шаги «Check tree inventory» и «Check inventory
-table»).
+План перечисляет файлы, для которых предусмотрена замена на flang.
+Число таких файлов проверяет задача `build` в
+[`binary.yml`](../.github/workflows/binary.yml).
 
 ## Зачем эта опись понадобилась
 
@@ -39,10 +33,10 @@ table»).
 | C++ | 2 | 527 | 1 | 105 <!-- СНЯТО 2026-10-04 файлов *.cpp,*.cc,*.hpp,*.hh = 2 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-10-11 строк-в *.cpp,*.cc,*.hpp,*.hh = 527 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp, 107 строк) --><!-- СНЯТО 2026-10-04 долг файлов/строк C++ = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C++ до него не было, снято 2026-10-04) --> |
 | Python | 47 | 4 250 | 0 | 0 <!-- СНЯТО 2026-11-30 файлов *.py = 47 (the example ladders of the playground: six Python inputs of the translator) --><!-- СНЯТО 2026-12-15 строк-в *.py = 4250 (git ls-files + wc -l, 7a917d6) --> |
 | HTML | 6 | 412 | 0 | 0 <!-- СНЯТО 2026-10-08 файлов *.html = 6 --><!-- СНЯТО 2026-10-08 строк-в *.html = 412 --> |
-| CSS | 2 | 1 031 | 0 | 0 <!-- СНЯТО 2026-10-24 файлов *.css = 2 (site playground: KaTeX vendored under docs/site/vendor/katex (katex.min.js, katex.min.css), the text kind rule text-kind.flang, the shell .text command in flang_repl.c and its seed copy) --><!-- СНЯТО 2026-11-30 строк-в *.css = 1031 (the example ladders of the playground: the line that names the step in the editor) --> |
+| CSS | 3 | 1 270 | 0 | 0 <!-- СНЯТО 2026-12-15 файлов *.css = 3 (карта теории категорий и навигация сайта) --><!-- СНЯТО 2026-12-15 строк-в *.css = 1270 (карта теории категорий и навигация сайта) --> |
 | awk | 1 | 76 | 1 | 76 <!-- СНЯТО 2026-08-31 файлов *.awk = 1 --><!-- СНЯТО 2026-10-11 строк-в *.awk = 76 --> |
 | Erlang | 1 | 69 | 0 | 0 <!-- СНЯТО 2026-08-31 файлов *.erl = 1 --><!-- СНЯТО 2026-08-31 строк-в *.erl = 69 --> |
-| JavaScript | 43 | 29 638 | считает [`javascript-inventory.md`](javascript-inventory.md) <!-- СНЯТО 2026-11-17 файлов *.js,*.mjs = 43 (library module pages: docs/site/library-pages.mjs and library-catalog.mjs printed by the site build) --><!-- СНЯТО 2026-12-15 строк-в *.js,*.mjs = 29638 (git ls-files + wc -l, форматирование рантаймов) --> ||
+| JavaScript | 46 | 30 616 | считает [`javascript-inventory.md`](javascript-inventory.md) <!-- СНЯТО 2026-12-15 файлов *.js,*.mjs = 46 (карта теории категорий и навигация сайта) --><!-- СНЯТО 2026-12-15 строк-в *.js,*.mjs = 30616 (карта теории категорий и навигация сайта) --> ||
 | Java | 8 | 4 972 | 1 | 66 <!-- СНЯТО 2026-10-04 файлов *.java = 8 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.java — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-11-26 строк-в *.java = 4972 (exact signed integer, ADR-0258) --><!-- СНЯТО 2026-10-04 долг файлов/строк Java = 1/69 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.java — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в Java до него не было, снято 2026-10-04) --> |
 | C# | 8 | 5 605 | 1 | 74 <!-- СНЯТО 2026-10-04 файлов *.cs = 8 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.cs — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-12-15 строк-в *.cs = 5605 (явный отказ от неиспользуемого контекста) --><!-- СНЯТО 2026-10-04 долг файлов/строк C# = 1/77 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/Driver.cs — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C# до него не было, снято 2026-10-04) --> |
 | Elixir | 4 | 5 542 | 0 | 0 <!-- СНЯТО 2026-10-04 файлов *.ex = 4 (мера сужена с *.ex,*.exs до *.ex: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.exs опись языком Elixir не считает — правило «Язык пути» знает только *.ex; само число то же) --><!-- СНЯТО 2026-12-15 строк-в *.ex = 5542 (git ls-files + wc -l, форматирование рантаймов) --> |

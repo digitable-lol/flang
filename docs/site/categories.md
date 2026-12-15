@@ -1,5 +1,9 @@
 # Categories and functors
 
+Choose a topic on the [category theory map](category-map.html).
+In Practice, edit a function and compare two paths in a diagram.
+In List, look up a theorem by name and follow the link to its proof.
+
 Use a `.flang` program to implement operations on objects and arrows.
 Run `flang check --proof` to see which laws the compiler proved, which
 it tested on examples and which it could not check.

@@ -21,6 +21,7 @@
 // в никуда. Молчаливое ухудшение —
 // то, ради чего этот проект вообще существует.
 
+import { categoryPage, readCategories } from './category-map.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, copyFileSync, cpSync, statSync } from 'node:fs';
 import { join, dirname, basename, relative } from 'node:path';
@@ -156,14 +157,12 @@ function происхождение() {
     const дата = гит(['log', '-1', '--format=%cd', '--date=short']);
     const ствол = ['refs/heads/main', 'refs/remotes/origin/main'].find((р) => есть(['rev-parse', '-q', '--verify', р]));
     const наСтволе = ствол ? есть(['merge-base', '--is-ancestor', 'HEAD', ствол]) : null;
-    return { дерево, дата, наСтволе };
+    return { дерево, дата, наСтволе, commit: гит(['rev-parse', 'HEAD']) };
   } catch {
     return { дерево: null, дата: null, наСтволе: null };
   }
 }
 const ПРОИСХОЖДЕНИЕ = происхождение();
-/** Дата сборки. ISO, а не прописью: это отметка машины, а не фраза прозы. */
-const СОБРАНО = new Date().toISOString().slice(0, 10);
 
 // ── Заголовок страницы берётся из первого заголовка первого уровня ──────────
 const первыйЗаголовок = (текст) => {
@@ -835,11 +834,9 @@ for (const с of страницы) {
   }
 }
 
-// Кнопка «Попробовать в браузере» стоит в шапке каждой страницы и ведёт в
-// песочницу своего языка; «Установить» на главной — на установку. Страниц нет —
-// кнопки вели бы в никуда, и сборка отказывает так же, как на битой ссылке.
+// Ссылки шапки и главной проверяются на обоих языках.
 for (const язык of ['ru', 'en']) {
-  for (const адрес of [адресПесочницы(язык), адресУстановки(язык)]) {
+  for (const адрес of [адресПесочницы(язык), адресУстановки(язык), язык === 'en' ? 'en/category-map.html' : 'category-map.html']) {
     if (!адресаСтраниц.has(адрес)) беды.push(`кнопка шапки или главной ведёт в никуда: ${адрес}`);
   }
 }
@@ -906,12 +903,13 @@ function боковое(текущий, язык) {
     const свои = страницы.filter((с) => с.раздел === имяРаздела && (с.язык ?? 'ru') === язык && !с.внеМеню);
     if (!свои.length) continue;
     const подпись = язык === 'en' ? (английскиеИмена.get(имяРаздела) ?? имяРаздела) : имяРаздела;
-    части.push(`<div class="nav-group"><div class="nav-title">${экранировать(подпись)}</div><ul>`);
+    const открыт = свои.some((с) => с.адрес === текущий);
+    части.push(`<details class="nav-group"${открыт ? ' open' : ''}><summary class="nav-title">${экранировать(подпись)}</summary><ul>`);
     for (const с of свои) {
-      const текущая = с.адрес === текущий ? ' class="here"' : '';
+      const текущая = с.адрес === текущий ? ' class="here" aria-current="page"' : '';
       части.push(`<li><a${текущая} href="${относительно(текущий, с.адрес)}">${экранировать(с.имя)}</a></li>`);
     }
-    части.push('</ul></div>');
+    части.push('</ul></details>');
   }
   if (!яВнутри) {
     const адрес = язык === 'en' ? `en/${ДВЕРЬ_УЧАСТНИКАМ}` : ДВЕРЬ_УЧАСТНИКАМ;
@@ -992,44 +990,40 @@ const ЗНАЧОК =
 const СЛОВА = {
   ru: {
     кСодержанию: 'К содержанию',
-    подзаголовок: 'компилятор доказывает, что программа не зациклится',
+    карта: 'Теория категорий',
     разделы: 'Разделы',
     тема: 'Сменить тему',
-    другой: 'English',
-    попробовать: 'Попробовать в браузере',
-    попробоватьКратко: 'Попробовать',
-    попробоватьЧто: 'Песочница: проверить силлогизм, формулу или программу прямо во вкладке, ничего не устанавливая',
+    другой: 'EN',
+    попробовать: 'Песочница',
+    попробоватьКратко: 'Песочница',
+    попробоватьЧто: 'Открыть редактор в браузере',
     установить: 'Установить',
     поиск: 'Поиск по документации',
-    поискКратко: 'Поиск',
+    поискКратко: 'Поиск по документации',
     документация: 'Документация flang',
     дерево: 'дерево',
     от: 'от',
     собрано: 'собрано',
     безДерева: 'дерево не названо — сборка не из git',
     внеСтвола: 'не на стволе',
-    дверь: 'Тем, кто делает язык →',
+    дверь: 'Участие в разработке →',
     наГлавную: 'flang, на главную',
     исходники: 'Исходники на GitHub',
     выпуск: 'выпуск',
-    делает: (кто) => `Язык делает ${кто}`,
-    лицензия: (имя, год) => `лицензия ${имя}, © ${год}, дословный текст — <code>LICENSE</code> в корне дерева`,
-    исходники: 'исходники',
-    обОшибке: 'об ошибке',
-    вИсходниках: 'issues того же репозитория',
+    обОшибке: 'Сообщить об ошибке',
   },
   en: {
     кСодержанию: 'Skip to content',
-    подзаголовок: 'the compiler proves your program cannot hang',
+    карта: 'Category theory',
     разделы: 'Sections',
     тема: 'Switch theme',
-    другой: 'Русский',
-    попробовать: 'Try in the browser',
-    попробоватьКратко: 'Try it',
-    попробоватьЧто: 'Playground: check a syllogism, a formula or a program right in the tab, nothing to install',
+    другой: 'RU',
+    попробовать: 'Playground',
+    попробоватьКратко: 'Playground',
+    попробоватьЧто: 'Open the editor in your browser',
     установить: 'Install',
     поиск: 'Search the documentation',
-    поискКратко: 'Search',
+    поискКратко: 'Search documentation',
     документация: 'flang documentation',
     дерево: 'tree',
     от: 'of',
@@ -1040,11 +1034,7 @@ const СЛОВА = {
     наГлавную: 'flang, home',
     исходники: 'Sources on GitHub',
     выпуск: 'release',
-    делает: (кто) => `The language is made by ${кто}`,
-    лицензия: (имя, год) => `${имя}, © ${год}, the verbatim text is <code>LICENSE</code> at the root of the tree`,
-    исходники: 'source',
-    обОшибке: 'bug reports',
-    вИсходниках: 'issues in the same repository',
+    обОшибке: 'Report an issue',
   },
 };
 
@@ -1059,45 +1049,24 @@ const СЛОВА = {
  */
 function оПроекте(сл) {
   const адрес = (ссылка, текст) => `<a href="${экранировать(ссылка)}">${экранировать(текст)}</a>`;
-  const части = [
-    экранировать(сл.делает(ПРАВА.кто ?? '')),
-    сл.лицензия(экранировать(ПРАВА.лицензия ?? ''), экранировать(ПРАВА.год ?? '')),
-    `${сл.исходники} — ${адрес(ПАКЕТ.исходники ?? '', (ПАКЕТ.исходники ?? '').replace(/^https?:\/\//u, ''))}`,
-    `${сл.обОшибке} — ${адрес(ПАКЕТ.ошибки ?? '', сл.вИсходниках)}`,
-  ];
-  return части.join(' · ');
+  const репозиторий = (ПАКЕТ.исходники ?? '').replace(/\.git$/u, '');
+  return [
+    `© ${экранировать(ПРАВА.год ?? '')} ${экранировать(ПРАВА.кто ?? '')}`,
+    адрес(`${репозиторий}/blob/main/LICENSE`, ПРАВА.лицензия ?? 'LICENSE'),
+    адрес(репозиторий, сл.исходники),
+    адрес(ПАКЕТ.ошибки ?? '', сл.обОшибке),
+  ].join(' · ');
 }
 
-/**
- * Строка происхождения — одна на страницу, ставит её сборка.
- *
- * Что в ней есть: версия документации (она же версия выпуска), коммит дерева и
- * дата. Чего в ней нет: рассказа о том, когда агент что-то мерил. Числа
- * страницы сняты на ЭТОМ дереве и никаким другим быть не могут — за это
- * отвечает `bootstrap/flang run-script numbers:check`, и сказано это один раз на отдельной
- * странице, а не на каждой.
- */
-function происхождениеСтроки(с, сл) {
+function происхождениеСтроки(сл) {
   const части = [`${сл.документация} ${ВЕРСИЯ}`];
-  if (ПРОИСХОЖДЕНИЕ.дерево) {
-    // «Сбоку от ствола» называется вслух, «на стволе» — нет: подвал говорит о
-    // необычном, а обычное молчит. Неизвестное (ствола в клоне не нашлось) тоже
-    // молчит: сказать «сбоку» там, где не смотрели, — та же ложь наоборот.
-    const где = ПРОИСХОЖДЕНИЕ.наСтволе === false ? ` (${сл.внеСтвола})` : '';
-    части.push(`${сл.дерево} <code>${ПРОИСХОЖДЕНИЕ.дерево}</code>${где} ${сл.от} ${ПРОИСХОЖДЕНИЕ.дата}`);
-  } else {
-    части.push(сл.безДерева);
+  if (ПРОИСХОЖДЕНИЕ.commit) {
+    const url = `https://github.com/digitable-lol/flang/commit/${ПРОИСХОЖДЕНИЕ.commit}`;
+    части.push(`<a href="${url}"><code>${ПРОИСХОЖДЕНИЕ.дерево}</code></a>`, ПРОИСХОЖДЕНИЕ.дата);
   }
-  части.push(`${сл.собрано} ${СОБРАНО}`);
   return части.join(' · ');
 }
 
-/**
- * Кнопка песочницы. В шапке она на каждой странице, кроме самой песочницы:
- * там она вела бы туда же, где человек уже стоит. На главной под заголовком
- * стоят две кнопки — «попробовать» и «установить»: первый экран отвечает на
- * вопрос «что сделать прямо сейчас», и попробовать можно, ничего не ставя.
- */
 function адресПесочницы(язык) { return язык === 'en' ? 'en/playground.html' : 'playground.html'; }
 function адресУстановки(язык) { return язык === 'en' ? 'en/install.html' : 'install.html'; }
 function попробовать(с, сл) {
@@ -1105,22 +1074,15 @@ function попробовать(с, сл) {
   if (с.адрес === адресПесочницы(язык)) return '';
   return `<a class="try" href="${относительно(с.адрес, адресПесочницы(язык))}" title="${экранировать(сл.попробоватьЧто)}"><span class="try-long">${экранировать(сл.попробовать)}</span><span class="try-short">${экранировать(сл.попробоватьКратко)}</span></a>`;
 }
-function сПризывом(с, сл) {
-  const язык = с.язык ?? 'ru';
-  if (с.адрес !== (язык === 'en' ? 'en/index.html' : 'index.html')) return с.html;
-  const конец = с.html.indexOf('</h1>');
-  if (конец < 0) return с.html;
-  const призыв =
-    `\n<p class="cta">` +
-    `<a class="cta-try" href="${относительно(с.адрес, адресПесочницы(язык))}">${экранировать(сл.попробовать)} →</a>` +
-    `<a class="cta-install" href="${относительно(с.адрес, адресУстановки(язык))}">${экранировать(сл.установить)}</a>` +
-    `<span class="cta-note">${экранировать(сл.попробоватьЧто)}</span></p>`;
-  return с.html.slice(0, конец + 5) + призыв + с.html.slice(конец + 5);
-}
-
+const categories = readCategories(КОРЕНЬ);
 function страницаЦеликом(с) {
   const язык = с.язык ?? 'ru';
   const сл = СЛОВА[язык];
+  if (с.адрес === 'category-map.html' || с.адрес === 'en/category-map.html') {
+    return categoryPage(categories, {
+      language: язык, commit: ПРОИСХОЖДЕНИЕ.commit, mark: ЗНАК, icon: ЗНАЧОК, fallback: с.html,
+    });
+  }
   const заголовок = `${с.имя} · flang`;
   const корень = относительно(с.адрес, '');
   /* Страница песочницы — рабочее место во всю ширину окна: левое меню свёрнуто
@@ -1147,60 +1109,66 @@ function страницаЦеликом(с) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${экранировать(заголовок)}</title>
 <link rel="icon" href="${ЗНАЧОК}">
-<link rel="stylesheet" href="${корень}style.css">${рабочееМесто ? `
-<noscript><style>.pg-page .side { position: static; transform: none; visibility: visible; } .pg-page .menu { display: none; }</style></noscript>` : ''}
+<link rel="stylesheet" href="${корень}style.css">
+<noscript><style>.menu { display: none } .shell .side, .pg-page .side { position: static; transform: none; visibility: visible; max-height: none; }</style></noscript>
 </head>
 <body${рабочееМесто ? ' class="pg-page"' : ''}>
 <a class="skip" href="#soderzhanie">${сл.кСодержанию}</a>
 <header class="top">
-  ${рабочееМесто ? `<button class="menu" type="button" aria-expanded="false" aria-controls="razdely" title="${сл.разделы}"><span aria-hidden="true">☰</span><span class="menu-word">${сл.разделы}</span></button>` : ''}
+  <button class="menu" type="button" aria-expanded="false" aria-controls="razdely" title="${сл.разделы}"><span aria-hidden="true">☰</span><span class="menu-word">${сл.разделы}</span></button>
   <a class="brand" href="${относительно(с.адрес, язык === 'en' ? 'en/index.html' : 'index.html')}" aria-label="${сл.наГлавную}">${ЗНАК}<span>flang</span></a>
-  <span class="tagline">${сл.подзаголовок}</span>
   <a class="version" href="${относительно(с.адрес, язык === 'en' ? 'en/releases.html' : 'releases.html')}" title="${экранировать(сл.выпуск)} ${ВЕРСИЯ}">${ВЕРСИЯ}</a>
+  ${поиск}
+  <a class="map-link" href="${относительно(с.адрес, язык === 'en' ? 'en/category-map.html' : 'category-map.html')}">${сл.карта}</a>
   <a class="github" href="https://github.com/digitable-lol/flang" rel="noopener" aria-label="${экранировать(сл.исходники)}" title="${экранировать(сл.исходники)}">GitHub</a>
   ${попробовать(с, сл)}
-  ${поиск}
   ${переключатель}
   <button class="theme" type="button" aria-label="${сл.тема}">◐</button>
 </header>
 <div class="shell">
   <nav class="side" id="razdely" aria-label="${сл.разделы}">${боковое(с.адрес, язык)}</nav>
-  <main id="soderzhanie" class="content">${сПризывом(с, сл)}</main>
+  <main id="soderzhanie" class="content">${с.html}</main>
   ${рабочееМесто ? '' : оглавлениеСправа(с.оглавление, язык)}
 </div>
 <footer class="bottom">
   <p class="about">${оПроекте(сл)}</p>
-  <p class="origin">${происхождениеСтроки(с, сл)}</p>
+  <p class="origin">${происхождениеСтроки(сл)}</p>
 </footer>
 <script>
 (function () {
   var к = document.documentElement;
-  var с = localStorage.getItem('flang-tema');
+  var с;
+  try { с = localStorage.getItem('flang-tema'); } catch {}
   if (с) к.setAttribute('data-theme', с);
   document.querySelector('.theme').addEventListener('click', function () {
     var было = к.getAttribute('data-theme');
     var тёмная = было ? было === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
     var стало = тёмная ? 'light' : 'dark';
     к.setAttribute('data-theme', стало);
-    localStorage.setItem('flang-tema', стало);
+    try { localStorage.setItem('flang-tema', стало); } catch {}
   });
 })();
-</script>${рабочееМесто ? `
+</script>
 <script>
 (function () {
   var меню = document.querySelector('.menu');
   if (!меню) return;
+  var шапка = document.querySelector('.top');
+  new ResizeObserver(function () {
+    document.documentElement.style.setProperty('--top-height', шапка.offsetHeight + 'px');
+  }).observe(шапка);
   var открыть = function (да) {
     document.body.classList.toggle('pg-menu-open', да);
     меню.setAttribute('aria-expanded', да ? 'true' : 'false');
+    if (да) document.querySelector('.side summary')?.focus();
   };
   меню.addEventListener('click', function () { открыть(!document.body.classList.contains('pg-menu-open')); });
-  document.addEventListener('keydown', function (с) { if (с.key === 'Escape') открыть(false); });
+  document.addEventListener('keydown', function (с) { if (с.key === 'Escape' && меню.getAttribute('aria-expanded') === 'true') { открыть(false); меню.focus(); } });
   document.addEventListener('click', function (с) {
     if (!с.target.closest('.menu') && !с.target.closest('.side')) открыть(false);
   });
 })();
-</script>` : ''}
+</script>
 <script src="${корень}search.js" defer></script>${естьПесочница(с) ? `
 <script type="application/json" id="flang-lexicon">${JSON.stringify(ЛЕКСИКОН.слова).replace(/</g, '\\u003c')}</script>
 <script type="application/json" id="flang-library">${вРазметку(МОДУЛИ_БИБЛИОТЕКИ)}</script>

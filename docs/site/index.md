@@ -5,6 +5,8 @@ which inputs it accepts and what must hold about its result. The compiler
 runs the examples and tries to prove the result satisfies the specification
 for every permitted input.
 
+[Install flang](install.html) · [First program](getting-started.html) · [Language reference](language.html)
+
 ## Sum a list
 
 Save this program as `sum.flang` or run it in the browser.
@@ -104,3 +106,4 @@ check your version with `flang --version`.
 | Write a function and run tests | [Your first program](getting-started.html) |
 | Learn the syntax | [Language tour](tour-functions.html) and [language reference](language.html) |
 | Find a function or command | [Standard library](stdlib.html) and [command line](cli.html) |
+| Study category theory | [Graph, module index and practice](category-map.html) |

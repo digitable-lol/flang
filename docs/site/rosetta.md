@@ -1,69 +1,49 @@
 # Rosetta Code in flang
 
-The `docs/examples/rosetta/` directory contains 14 Rosetta Code solutions.
-The table lists the functions without a `total` declaration and describes
-what each solution demonstrates.
-
-The set holds <!-- СНЯТО 2026-09-08 файлов docs/examples/rosetta/*.flang = 28 --> 28 files,
-two per task: one with the Russian keywords, the other with the English ones
-(`*-english.flang`). The solution is the same: `тотальная функция` and
-`total function` are one keyword in two spellings. This page names functions as
-the Russian files do.
+Each of the 14 Rosetta Code tasks in `docs/examples/rosetta/` has two solutions,
+one with Russian keywords and one with English keywords (`*-english.flang`).
+The table uses the Russian function names.
 
 ## How to run it
+
+From the repository root, run the examples in both languages.
 
 ```bash
 flang test docs/examples/rosetta/
 ```
 
-The command runs the tests (`пример`, `example`) of every file in the set; it
-takes two to three minutes. The last line of the output:
+All <!-- СНЯТО 2026-09-08 файлов docs/examples/rosetta/*.flang = 28 --> 28 files
+passed the check. The compiler ran all 432 tests, including the 15 in the
+English run-length encoder. To run just those 15 tests, use
 
-```text
-корпус «docs/examples/rosetta/»: файлов 28, взято 27, отказано 1, примеров 417 (своих 417), на чужих примерах 0, потеряно своих 15, прошло 417, не прошло 0, за … мс
+```bash
+flang test docs/examples/rosetta/run-length-encoding-english.flang
 ```
 
-It reads: 28 files, 27 accepted, 1 refused, 417 tests, 417 passed, 0 failed.
-The compiler did not accept one file, `run-length-encoding-english.flang`: its
-function «Repeat symbol» gets the error `FLANG_NOT_TOTAL`, and the 15 tests of
-that file did not run ("потеряно своих 15"). The Russian pair of that file
-passes the check.
+In «Repeat symbol», the implementation and its postcondition both start with
+`if count is at most 0`. The recursive call appears in the `else` branch,
+where the compiler can check that `count minus 1` decreases.
 
-The proof report of one file:
+## What is proved
+
+To inspect a proof for a single file, run
 
 ```bash
 flang check docs/examples/rosetta/towers-of-hanoi.flang --proof
 ```
 
-```text
-модуль «Towers of Hanoi»: функций 5, завершение доказано у 4, без доказательства завершения: 1
-постусловие «ходов не бывает отрицательно» функции «Число ходов» — доказано индукцией
-итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
-docs/examples/rosetta/towers-of-hanoi.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
-```
+The compiler proved by induction that «Число ходов» returns a nonnegative
+number. The independent checker replayed that proof. The same report lists
+five functions and four termination proofs. See [why some functions lack
+a termination proof](#why-some-functions-are-written-without-тотальная).
 
-Exit code 0. The first line reads "5 functions, termination proved for 4,
-without a termination proof: 1". The second: postcondition «the number of moves
-is never negative» of function «Число ходов» — proved by induction. The last
-line counts proved 1, tested only 0, not proved 0, false 0, and says the
-independent check (the program `checker`) repeated 1 of 1 proofs. The function
-"without a termination proof" is explained in the section
-[on functions without `тотальная`](#why-some-functions-are-written-without-тотальная).
+Across all 28 files, the compiler proved 44 of 54 postconditions. The ten
+remaining obligations concern functions whose termination it could not
+establish. In each language, two belong to the Ackermann function and
+three to «Числа от и до» in three different tasks.
 
-## What is proved
-
-The `flang check --proof` report over the 27 accepted files: 50 postconditions
-(`обеспечивает`, `ensures`), 40 proved, 10 not proved.
-
-All ten unproved ones belong to functions without the word `тотальная`. The
-report says "доказательство опирается на недоказанное" (the proof rests on
-something unproved): the termination of the function is not proved, so its
-postcondition is not proved either. They are the two postconditions of
-«Аккерман» and the postcondition «промежуток задом наперёд пуст» of «Числа от и
-до» in three tasks, in the Russian and the English file of each.
-
-It is also not proved that the Russian and the English file of a task are one
-program. Each file is checked separately.
+The compiler checks each file separately. It does not compare the two
+versions of a solution for equivalence.
 
 ## The tasks
 

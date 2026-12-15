@@ -51,7 +51,8 @@ total function «Repeat symbol»
   accepts symbol: string, count: number
   returns string
   ensures «no repeats gives the empty string» if count is at most 0 then (result equals "") else true
-  ensures «otherwise the symbol stands before the remaining repeats» if not (count is at most 0) then (result equals (join symbol with («Repeat symbol» of symbol and (count minus 1)))) else true
+  ensures «otherwise the symbol stands before the remaining repeats» if count is at most 0
+    then true else (result equals (join symbol with («Repeat symbol» of symbol and (count minus 1))))
   example «Three times»
     given symbol equals "W"
     given count equals 3

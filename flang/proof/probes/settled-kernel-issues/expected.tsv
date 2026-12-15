@@ -9,3 +9,5 @@ field-under-two-matches.flang	proof	0	доказано 2, условно
 field-under-two-matches-false.flang	proof	3	доказано 1, условно
 sign-of-zero-in-a-mismatch.flang	check	1	ожидалось -0, получено 0
 same-name-postconditions.flang	proof	0	ПРОВЕРЕНО САМОСТОЯТЕЛЬНО
+nested-constant-flag.flang	proof	0	доказано 1, условно
+nested-different-flags.flang	proof	3	доказано 0, условно

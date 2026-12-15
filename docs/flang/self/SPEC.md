@@ -13,7 +13,7 @@
 ## Состав каталога
 
 <!-- СНЯТО 2026-11-24 файлов flang/self/*.flang = 69 (print batch 15) --> 69 файлов `.flang`,
-<!-- СНЯТО 2026-12-15 строк-в flang/self/*.flang = 158721 (self checks, Han identifiers and word ranges) --> 158 721 строк
+<!-- СНЯТО 2026-12-15 строк-в flang/self/*.flang = 158739 (self checks, Han names, word diagnostics and constant case selection) --> 158 739 строк
 Имя модуля — первая строка файла; здесь оно повторено, чтобы читать
 `использует «…»` в других файлах без поиска.
 

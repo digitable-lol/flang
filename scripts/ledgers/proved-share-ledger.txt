@@ -2336,6 +2336,8 @@ b5d11eeb8fe6f46aa6df900690f9c4c8|1|0|0|1|0|flang/proof/checker/tests/families/su
 19f7f29d531f35d162651c1639840076|2|×|×|×|0|flang/proof/probes/settled-kernel-issues/programs/field-under-two-matches.flang
 156c1894e74a46fc39f9f84cbc8e4b1d|1|×|×|×|0|flang/proof/probes/settled-kernel-issues/programs/nat-equality-false.flang
 4e8304bd34a18688e885fa234d71379f|1|×|×|×|0|flang/proof/probes/settled-kernel-issues/programs/nat-equality-two-matches.flang
+7065863668614e1c7d7923f0c46402ec|1|×|×|×|0|flang/proof/probes/settled-kernel-issues/programs/nested-constant-flag.flang
+854cd73de51f4a5e8eb187a6f72e0df3|1|×|×|×|0|flang/proof/probes/settled-kernel-issues/programs/nested-different-flags.flang
 466333241a214adf679b84947f968475|2|×|×|×|0|flang/proof/probes/written-steps/programs/branch-capture-false.flang
 af1475ce6f065045a2a80947b00c076d|5|×|×|×|0|flang/proof/probes/written-steps/programs/functor-square-false-link.flang
 e207fbc06882d172c6f22e6bad1a1059|5|×|×|×|0|flang/proof/probes/written-steps/programs/functor-square.flang

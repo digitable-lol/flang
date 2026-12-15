@@ -7,7 +7,8 @@
 примечание "Статья в LaTeX или Markdown читается без посторонних программ. Разметка набора снимается построчно:
 строка исходного файла остаётся строкой, поэтому у каждого предложения есть номер строки. Заголовок раздела —
 граница, а не предложение. Формула заменяется одним обозначением: одна и та же формула — одним и тем же.
-Ссылка на источник или на номер уходит. Таблица, рисунок, список литературы и блок кода целиком идут в то,
+Ссылка на источник или на номер после предлога заменяется именем из её ключа, иначе уходит. Таблица, рисунок,
+список литературы и блок кода целиком идут в то,
 что не участвует в рассуждении. Простой текст — один блок с первой строки."
 
 объект «Typeset»
@@ -24,6 +25,8 @@
 объект «Scan»
   «kept»: список строки
   «command»: признак
+  «named»: признак
+  «option»: признак
 
 объект «Block»
   «line»: число
@@ -155,7 +158,11 @@
   пример «Runs of spaces close up and no space stands before a mark»
     дано text равно " Кит   дышит , а рыба  ."
     ожидается "Кит дышит, а рыба."
-  «Replaced all» от («Flat» от text) и [[" ,", ","], [" .", "."], [" ;", ";"], [" :", ":"]]
+  пример «Brackets left empty go»
+    дано text равно "Закон ( ) верен [], и рост () есть."
+    ожидается "Закон верен, и рост есть."
+  («Flat» от («Replaced all» от («Flat» от text)
+      и [["( )", ""], ["()", ""], ["[ ]", ""], ["[]", ""], [" ,", ","], [" .", "."], [" ;", ";"], [" :", ":"]]))
 
 тотальная функция «Escapes»
   возвращает список (список строки)
@@ -185,14 +192,27 @@
   пусть code равно (если (длина sign) равен 1 то (код символа sign) иначе 0)
   (((code не меньше 65) и притом (code не больше 90)) или ((code не меньше 97) и притом (code не больше 122)))
 
+тотальная функция «Scan of»
+  принимает kept: список строки, command: признак, named: признак, option: признак
+  возвращает «Scan»
+  (запись «Scan» с «kept» равным kept и «command» равным command и «named» равным named
+      и «option» равным option)
+
+тотальная функция «Plain sign»
+  принимает held: «Scan», sign: строка
+  возвращает «Scan»
+  если (held.«named») и притом (sign равен "[")
+    то («Scan of» от (held.«kept») и нет и нет и да)
+    иначе («Scan of» от (если sign равен "\\" то (добавить " " к (held.«kept»)) иначе (добавить sign к (held.«kept»)))
+        и (sign равен "\\") и нет и нет)
+
 тотальная функция «Scanned sign»
   принимает held: «Scan», sign: строка
   возвращает «Scan»
   пусть named равно ((held.«command») и притом ((«Is latin letter» от sign) или (sign равен "*")))
-  если named
-    то held
-    иначе (запись «Scan» с «kept» равным (если sign равен "\\" то (добавить " " к (held.«kept»))
-        иначе (добавить sign к (held.«kept»))) и «command» равным (sign равен "\\"))
+  если held.«option»
+    то («Scan of» от (held.«kept») и нет и нет и (не (sign равен "]")))
+    иначе (если named то («Scan of» от (held.«kept») и да и да и нет) иначе («Plain sign» от held и sign))
 
 тотальная функция «Without commands»
   принимает text: строка
@@ -200,21 +220,134 @@
   пример «The name of a command goes, what it holds stays»
     дано text равно "Это \\emph{важно} и \\LaTeX."
     ожидается "Это  {важно} и  ."
-  (соединить (свёртка (разложить text на символы) начиная с (запись «Scan» с «kept» равным пустой список
-      и «command» равным нет) как held и sign → «Scanned sign» от held и sign).«kept» по "")
+  пример «What stands in square brackets right after the name of a command goes with it»
+    дано text равно "\\newrefcontext[labelprefix=.] Кит \\[ дышит."
+    ожидается "  Кит  [ дышит."
+  (соединить (свёртка (разложить text на символы) начиная с («Scan of» от (пустой список) и нет и нет и нет)
+      как held и sign → «Scanned sign» от held и sign).«kept» по "")
+
+тотальная функция «Reference commands»
+  возвращает список строки
+  ["cite", "citep", "citet", "citeauthor", "citeyear", "ref", "eqref", "pageref", "autoref"]
+
+тотальная функция «Key sign»
+  принимает sign: строка
+  возвращает строка
+  пусть code равно (если (длина sign) равен 1 то (код символа sign) иначе 0)
+  если «Is latin letter» от sign
+    то («In small letters» от sign)
+    иначе (если (code не меньше 48) и притом (code не больше 57)
+        то («Item or» от ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"] и (code минус 47) и "") иначе "")
+
+тотальная функция «Reference name»
+  принимает keys: строка
+  возвращает строка
+  пример «The key of a source becomes a name of small Latin letters»
+    дано keys равно "Ivanov:2020"
+    ожидается "ivanovcaca"
+  пример «Several keys give several names»
+    дано keys равно "a1, fig:b"
+    ожидается "ab, figb"
+  пример «A key without letters and digits still gives a name»
+    дано keys равно "—"
+    ожидается "ref"
+  (соединить (отобразить (разделить keys по ",") как key → «Name or» от (соединить (отобразить
+      (разложить key на символы) как sign → «Key sign» от sign) по "")) по ", ")
+
+тотальная функция «Name or»
+  принимает name: строка
+  возвращает строка
+  если пусто name то "ref" иначе name
+
+тотальная функция «Lead words»
+  возвращает список строки
+  ["в", "во", "из", "на", "по", "к", "у", "от", "о", "об", "с", "со", "см.", "см", "(см.", "рис.", "рис", "табл.",
+    "таб.", "гл.", "разд.", "согласно", "формуле", "уравнении", "уравнению", "уравнения"]
+
+тотальная функция «Last words»
+  принимает text: строка
+  возвращает список строки
+  пример «The last two words in front, a tie of LaTeX counted as a space»
+    дано text равно "см. на рис.~"
+    ожидается ["на", "рис."]
+  (свёртка (отфильтровать (разделить («Replaced in» от text и "~" и " ") по " ") где word → не (пусто word))
+      начиная с ["", ""] как found и word → [(«Item or» от found и 2 и ""), word])
+
+тотальная функция «Stays named»
+  принимает before: строка
+  возвращает признак
+  пример «After a preposition the name of the source stays»
+    дано before равно "описан в "
+    ожидается да
+  пример «After a full word the reference goes»
+    дано before равно "Кит дышит "
+    ожидается нет
+  пример «After a conjunction the name stays if a name stands in front of it»
+    дано before равно "описан в  ivanov  и "
+    ожидается да
+  пример «After a conjunction it goes if the reference in front has gone»
+    дано before равно "в работах ⟦r⟧ и "
+    ожидается нет
+  пусть last равно («In small letters» от («Item or» от («Last words» от before) и 2 и ""))
+  если ["и", "или", "а"] содержит last
+    то (не (["⟦r⟧", ""] содержит («Item or» от («Last words» от before) и 1 и "")))
+    иначе ((«Lead words») содержит last)
+
+тотальная функция «Named piece»
+  принимает made: строка, piece: строка
+  возвращает строка
+  (соединить [made, " ", (если «Stays named» от made то («Reference name» от («Before first» от piece и "}"))
+      иначе "⟦r⟧"), " ", («After first» от piece и "}")] по "")
+
+тотальная функция «Named spans»
+  принимает text: строка, open: строка
+  возвращает строка
+  пример «A citation after a preposition is replaced by the name of its key»
+    дано text равно "описан в \\cite{ivanov} и \\cite{b2}."
+    дано open равно "\\cite{"
+    ожидается "описан в  ivanov  и  bc ."
+  пример «A citation after a full word leaves a mark to be taken off»
+    дано text равно "Кит дышит \\cite{a}."
+    дано open равно "\\cite{"
+    ожидается "Кит дышит  ⟦r⟧ ."
+  разбор (если пусто open то [text] иначе (разделить text по open))
+    случай пусто
+      то ""
+    случай голова и хвост
+      то (свёртка хвост начиная с голова как made и piece → «Named piece» от made и piece)
+
+тотальная функция «Without marks of references»
+  принимает text: строка
+  возвращает строка
+  пример «A reference that has gone takes its conjunction with it»
+    дано text равно "в работах  ⟦r⟧  и  ⟦r⟧ , а также  ⟦r⟧ ."
+    ожидается "в работах , а также ."
+  пример «A text without such marks is not touched»
+    дано text равно "Кит  дышит."
+    ожидается "Кит  дышит."
+  если text содержит "⟦r⟧"
+    то («Replaced all» от («Flat» от text) и [[" и ⟦r⟧", ""], [" или ⟦r⟧", ""], [", ⟦r⟧", ""], [" ⟦r⟧", ""],
+        ["⟦r⟧", ""]])
+    иначе text
 
 тотальная функция «Dropped commands»
   возвращает список строки
-  ["cite", "citep", "citet", "citeauthor", "citeyear", "ref", "eqref", "pageref", "autoref", "label", "footnote",
-    "url", "vspace", "hspace", "includegraphics", "bibliographystyle", "bibliography", "input", "include"]
+  ["label", "footnote", "url", "vspace", "hspace", "includegraphics", "bibliographystyle", "bibliography", "input",
+    "include"]
 
 тотальная функция «Without references»
   принимает text: строка
   возвращает строка
-  пример «A citation and a reference are not words»
+  пример «A citation and a reference become names, so the sentence stays whole»
     дано text равно "Как показано в \\cite[с.~5]{ivanov} и на рис.~\\ref{f1}, рост есть."
-    ожидается "Как показано в  и на рис.~, рост есть."
-  (свёртка («Dropped commands») начиная с text как held и name →
+    ожидается "Как показано в  ivanov  и на рис.~ fb , рост есть."
+  пример «A label is not a word and leaves nothing»
+    дано text равно "Рост есть\\label{eq:1}."
+    ожидается "Рост есть."
+  пусть named равно (свёртка («Reference commands») начиная с text как held и name →
+      «Named spans» от («Cut spans» от held и (соединить ["\\", name, "["] по "") и "]"
+      и (соединить ["\\", name] по "")) и (соединить ["\\", name, "{"] по ""))
+  (свёртка («Dropped commands») начиная с («Without marks of references» от named) как held и name →
       «Cut spans» от («Cut spans» от held и (соединить ["\\", name, "["] по "") и "]"
       и (соединить ["\\", name] по "")) и (соединить ["\\", name, "{"] по "") и "}" и "")
 
@@ -239,14 +372,32 @@
   (свёртка (разделить marked по "$") начиная с (запись «Spans» с «out» равным "" и «formulas» равным formulas
       и «inside» равным нет) как held и piece → «Formula step» от held и piece)
 
+тотальная функция «After opening»
+  принимает piece: строка
+  возвращает строка
+  пусть rest равно («After first» от piece и "}")
+  если rest начинается с "[" то («After first» от rest и "]") иначе rest
+
+тотальная функция «Without openings»
+  принимает text: строка
+  возвращает строка
+  пример «The opening of an environment goes together with what stands in square brackets after it»
+    дано text равно "\\begin{refsection}[my.bib] Кит \\begin{center}дышит."
+    ожидается " Кит дышит."
+  разбор (разделить text по "\\begin{")
+    случай пусто
+      то ""
+    случай голова и хвост
+      то (свёртка хвост начиная с голова как made и piece → соединить [made, («After opening» от piece)] по "")
+
 тотальная функция «Plain of latex»
   принимает text: строка
   возвращает строка
   пример «Commands, braces and typographic marks of LaTeX are taken off»
     дано text равно "Это \\emph{важно}~--- и ``точно''."
     ожидается "Это важно — и «точно»."
-  («Tidy» от («Replaced all» от («Without commands» от («Cut spans» от («Cut spans» от
-      («Replaced all» от («Without references» от text) и [["\\\\", " "]]) и "\\begin{" и "}" и "")
+  («Tidy» от («Replaced all» от («Without commands» от («Cut spans» от («Without openings» от
+      («Replaced all» от («Without references» от text) и [["\\\\", " "]]))
       и "\\end{" и "}" и "")) и («Соединить списки» от [["{", ""], ["}", ""], ["~", " "], ["---", "—"],
       ["--", "—"], ["``", "«"], ["''", "»"], ["<<", "«"], [">>", "»"], [" ,", ","], [" .", "."]]
       и («Escapes back»))))

@@ -97,7 +97,7 @@ defmodule HozyainUzla do
   defp json_tekst(false), do: "false"
   defp json_tekst(nil), do: "null"
   defp json_tekst(chislo) when is_integer(chislo), do: Integer.to_string(chislo)
-  defp json_tekst(chislo) when is_float(chislo), do: Float.to_string(chislo)
+  defp json_tekst(chislo) when is_float(chislo), do: Flang.Rt.number_text(chislo)
 
   # ── провод: те же метки, что у узла на JavaScript ─────────────────────────
   # Перевод, а не решение: правило «у каждого значения метка одной буквой» живёт
@@ -116,6 +116,10 @@ defmodule HozyainUzla do
   defp chislo_naruzhu(:nan), do: "NaN"
   defp chislo_naruzhu(:inf), do: "+∞"
   defp chislo_naruzhu(:ninf), do: "-∞"
+  defp chislo_naruzhu(chislo) when is_float(chislo) and chislo == 0.0 do
+    if Flang.Rt.sign_bit(chislo) == 1, do: "-0", else: 0
+  end
+
   defp chislo_naruzhu(chislo), do: chislo
 
   defp raskodirovat(["н"]), do: Flang.Rt.nothing()

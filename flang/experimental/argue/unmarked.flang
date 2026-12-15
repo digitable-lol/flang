@@ -133,6 +133,59 @@
       и («Item or» от row и 3 и ""))
       иначе found)
 
+тотальная функция «Without last word»
+  принимает text: строка
+  возвращает строка
+  пусть words равно (разделить text по " ")
+  (соединить (свёртка words начиная с (пустой список) как kept и word →
+      если ((длина kept) плюс 1) меньше (длина words) то (добавить word к kept) иначе kept) по " ")
+
+тотальная функция «Without loose end»
+  принимает text: строка
+  возвращает строка
+  пример «A conjunction left at the cut goes with its comma»
+    дано text равно "Чувствительность выше, а"
+    ожидается "Чувствительность выше"
+  пример «A part that ends with a full word stays»
+    дано text равно "Сократ смертен"
+    ожидается "Сократ смертен"
+  пример «A lone conjunction stays, there is nothing else»
+    дано text равно "и"
+    ожидается "и"
+  пусть cut равно («Without last word» от text)
+  если (["и", "а", "но", "или"] содержит («Item or» от («Last words» от text) и 2 и "")) и притом (не (пусто cut))
+    то («Without sign at end» от cut и ",")
+    иначе text
+
+тотальная функция «Without sign at end»
+  принимает text: строка, sign: строка
+  возвращает строка
+  пример «A comma at the end goes»
+    дано text равно "выше,"
+    дано sign равно ","
+    ожидается "выше"
+  пусть signs равно (разложить text на символы)
+  если («Item or» от signs и (длина signs) и "") равен sign
+    то (соединить (свёртка signs начиная с (пустой список) как kept и one →
+        если ((длина kept) плюс 1) меньше (длина signs) то (добавить one к kept) иначе kept) по "")
+    иначе text
+
+тотальная функция «Unwrapped»
+  принимает sentence: строка
+  возвращает строка
+  пример «A remark in square brackets is read without them»
+    дано sentence равно "[Так у автора.]"
+    ожидается "Так у автора."
+  пример «A bracket opened and not closed in the sentence goes»
+    дано sentence равно "[Дополнение этого года"
+    ожидается "Дополнение этого года"
+  пример «Brackets inside a sentence stay»
+    дано sentence равно "Кит [так] дышит"
+    ожидается "Кит [так] дышит"
+  если sentence начинается с "["
+    то («Without sign at end» от («After first» от sentence и "[") и "]")
+    иначе sentence
+
 тотальная функция «Parts of quote»
   принимает sentence: строка
   возвращает список «Часть текста»
@@ -160,8 +213,9 @@
   пусть worded равно (если пусто (отфильтровать old где part → не (пусто part.роль)) то (пустой список) иначе old)
   пусть whole равно (если «Has mark» от sentence и («Reference marks»)
       то [(запись «Часть текста» с цитата равным sentence и роль равным "отсылка")] иначе (пустой список))
-  (свёртка [referred, («Inner parts» от sentence), worded, whole, old]
+  (отобразить (свёртка [referred, («Inner parts» от sentence), worded, whole, old]
       начиная с (пустой список) как parts и next → если пусто parts то next иначе parts)
+      как part → запись «Часть текста» с цитата равным («Without loose end» от part.цитата) и роль равным part.роль)
 
 тотальная функция «Heading name»
   принимает quote: строка
@@ -222,6 +276,64 @@
   возвращает список строки
   ["@", "©", "удк ", "doi", "orcid", "e-mail", "ключевые слова", "keywords"]
 
+тотальная функция «Is word sign»
+  принимает sign: строка
+  возвращает признак
+  пусть code равно (если (длина sign) равен 1 то (код символа sign) иначе 0)
+  (((не (sign равен («In small letters» от sign))) или ((code не меньше 48) и притом (code не больше 57)))
+      или (((code не меньше 97) и притом (code не больше 122))
+      или ((code не меньше 1072) и притом (code не больше 1105))))
+
+тотальная функция «Has no words»
+  принимает sentence: строка
+  возвращает признак
+  пример «A bracket and a colon are not words»
+    дано sentence равно "] :"
+    ожидается да
+  пример «A designation of a formula is a word»
+    дано sentence равно "ф79"
+    ожидается нет
+  пусто (отфильтровать (разложить sentence на символы) где sign → «Is word sign» от sign)
+
+тотальная функция «Is capital word»
+  принимает word: строка
+  возвращает признак
+  (не (пусто word)) и притом (пусто (отфильтровать (разложить word на символы) где sign →
+      sign равен («In small letters» от sign)))
+
+тотальная функция «Capitals in front»
+  принимает sentence: строка
+  возвращает число
+  пример «Words in capitals are counted up to the first other word»
+    дано sentence равно "КИТЫ СЕВЕРНЫХ МОРЕЙ В статье"
+    ожидается 4
+  («Item or» от (свёртка (разделить sentence по " ") начиная с [0, 0] как held и word →
+      если ((«Item or» от held и 2 и 0) равен 0) и притом («Is capital word» от word)
+      то [((«Item or» от held и 1 и 0) плюс 1), 0] иначе [(«Item or» от held и 1 и 0), 1]) и 1 и 0)
+
+тотальная функция «Has initial»
+  принимает word: строка
+  возвращает признак
+  пример «An initial stuck to a surname»
+    дано word равно "В.А.Иванов,"
+    ожидается да
+  пример «An abbreviation in small letters is not an initial»
+    дано word равно "т.е."
+    ожидается нет
+  (word содержит ".") и притом (не (пусто (отфильтровать (разделить word по ".") где part →
+      ((длина part) равен 1) и притом (не (part равен («In small letters» от part))))))
+
+тотальная функция «Institution marks»
+  возвращает список строки
+  ["университет", "институт", "академи"]
+
+тотальная функция «Is article head»
+  принимает sentence: строка
+  возвращает признак
+  ((«Capitals in front» от sentence) больше 4) или (((длина (отфильтровать (разделить sentence по " ")
+      где word → «Has initial» от word)) больше 2)
+      и притом («Has mark» от («In small letters» от sentence) и («Institution marks»)))
+
 тотальная функция «Skip reason»
   принимает sentence: строка, section: строка
   возвращает строка
@@ -241,8 +353,25 @@
     дано sentence равно "Кит дышит"
     дано section равно ""
     ожидается ""
-  пусть own равно («Причина пропуска» от sentence)
-  пусть service равно (если «Has mark» от («In small letters» от sentence) и («Service marks»)
+  пример «Marks alone are not a sentence»
+    дано sentence равно "]"
+    дано section равно ""
+    ожидается "в предложении нет слов"
+  пример «A title in capitals stuck to the first sentence is the head of the article»
+    дано sentence равно "КИТЫ СЕВЕРНЫХ МОРЕЙ И ОКЕАНОВ В статье дано описание китов"
+    дано section равно ""
+    ожидается "сведения об издании или авторах"
+  пример «Three authors with initials beside a university are the head of the article»
+    дано sentence равно "Киты у берегов В.А.Иванов, Э.А.Петров, М.Д.Сидорова Северный университет, Мурманск"
+    дано section равно ""
+    ожидается "сведения об издании или авторах"
+  пример «A sentence that names people by initials stays a sentence»
+    дано sentence равно "Последователь Л. Нэмира историк Р. Уолкотт и Дж. Пламб спорили о партиях"
+    дано section равно ""
+    ожидается ""
+  пусть own равно (если «Has no words» от sentence то "в предложении нет слов" иначе («Причина пропуска» от sentence))
+  пусть service равно (если («Has mark» от («In small letters» от sentence) и («Service marks»))
+      или («Is article head» от sentence)
       то "сведения об издании или авторах" иначе own)
   пусть listed равно (если (пусто service) и притом (section равен "литература") то "список литературы" иначе service)
   если пусто («Section kind» от sentence) то listed иначе "заголовок раздела"
@@ -262,7 +391,8 @@
   пусть at равно ((«Last sentence» от made) плюс 1)
   пусть section равно («Section of» от made)
   пусть skip равно («Skip reason» от sentence и section)
-  пусть parts равно (если пусто skip то («Parts of quote» от sentence) иначе пустой список)
+  пусть parts равно (если пусто skip то (отфильтровать («Parts of quote» от («Unwrapped» от sentence))
+      где part → не («Has no words» от part.цитата)) иначе пустой список)
   если пусто skip
     то (свёртка parts начиная с made как grown и part → добавить (запись «Unit»
         с «label» равным (к строке ((«Labelled count» от grown) плюс 1)) и «sentence» равным at

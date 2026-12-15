@@ -117,7 +117,9 @@ markup off.
 | the LaTeX preamble, service commands, comments `%` and `<!-- -->`, the Markdown header between `---` lines | drops |
 | a section heading: `\section{…}`, `# …` | takes as a border; a heading is not a sentence of the reasoning |
 | a formula: `$…$`, `\[…\]`, `$$…$$`, the environments `equation`, `align` and the like | replaces with one designation — `ф01`, `ф02`, …; the same formula gets the same designation; simple things in it are read for the checks of numbers — see «Formulas» |
-| a reference: `\cite{…}`, `\ref{…}`, `[@key]` | drops; a reference is not a word |
+| a reference of LaTeX: `\cite{…}`, `\ref{…}` | after a preposition and after «см.», «рис.», «табл.» replaces it with a name made of its key: «описан в `\cite{Ivanov:2020}`» is read as «описан в ivanovcaca», the digits of the key become letters; elsewhere drops it together with the conjunction in front of it and with the brackets left empty. The name is not a notion and does not link sentences |
+| a reference of Markdown: `[@key]` | drops; a reference is not a word |
+| what stands in square brackets right after the name of a command or after `\begin{…}` | drops together with the command |
 | a footnote `\footnote{…}`, on one line or on several | puts it as a sentence of its own right after the line where it opens |
 | the author's own command, up to nine arguments: `\newcommand{\name}[2]{…}`, `\def\name{…}`; the definition may take several lines | puts in what it stands for |
 | an abstract given by the command `\abstract{…}` before `\begin{document}` | reads as text |
@@ -410,7 +412,7 @@ A step gets one of four answers:
 
 The reasons for «не проверено»: the grammar did not parse a quote; it parsed
 the quote but built no form; there are more than a hundred combinations of
-forms; a combination holds more than sixteen elementary statements; the kernel
+forms; a combination holds more than twenty elementary statements; the kernel
 did not confirm the answer. The report names the number of combinations and
 the number left unchecked.
 
@@ -440,7 +442,7 @@ On twelve scientific articles 70 of the 129 steps of the markup got the answer
 «не следует», 25 of them over an incomplete list of readings, and 59 got «не
 проверено»: in 28 the grammar did not parse at least one quote, in 15 there
 were more than a hundred combinations, in 7 no form was built, in 4 every
-combination was larger than twenty elementary statements (the limit then; it is sixteen now), in 2 one quote had
+combination was larger than twenty elementary statements (the limit is the same now), in 2 one quote had
 too many readings, 3 have no premises. The command took the
 dictionary by itself, as the section «The dictionary» says; it was given no
 other data about the words. No step got an answer «следует». The reason is that
@@ -601,7 +603,7 @@ Every check reads only its own form of writing:
 
 | Check | What is read | What is not read |
 | --- | --- | --- |
-| the sum of shares | three or more numbers with «%» in one judgment, off by at most ten points | shares spread over several sentences; two shares |
+| the sum of shares | three or more numbers with «%» in one judgment, off by at most ten points | shares spread over several sentences; two shares; a range and a bound — a number after «от», «до», «более», «менее», «свыше», «около» is not taken for a share of a split |
 | «k из N (p %)» | one «k из N» and one share in brackets in the same judgment | a share without brackets; several «k из N» in one judgment |
 | «в N раз» | exactly two other numbers followed by one and the same word | numbers of different measures or without a measure |
 | the direction | «с A до B» and a word of rise or fall in the same judgment | «от A к B», «A против B» |
@@ -680,6 +682,13 @@ in the table itself:
   «средний возраст в контрольной группе» with the row «Контрольная» and the
   column «Возраст» — its number is compared with the cell where they cross:
   `в предложении 33, а в табл. 1 в строке 2 «Контрольная» и столбце 2 «Возраст» названо 31`.
+  The column is chosen by the heading words that the headings of the other
+  columns do not have: with the columns «Число больных» and «Число
+  здоровых» the word «число» decides nothing, «больных» does. A percent of
+  the sentence against a share under one is written in percents: `в
+  предложении 58,9 %, а в табл. 2 в строке 3 «Новый» и столбце 2
+  «Достоверность» названо 0,579 — это 57,9 %`; such a discrepancy does not
+  go to the listing «число рядом с таблицей» a second time.
   There is no finding if the number of the sentence stands in any other cell
   of that table or differs from the cell more than twice. An uncertainty in
   brackets — `0.579(6)` — widens the cell: 57.3–58.5 % agree with it.
@@ -789,7 +798,22 @@ that lies next to the article is not read in this check.
 flang run-script argue:article -- docs/examples/argue/readings.txt --no-markup --out report.md
 ```
 
-The text is cut into sentences. Only a named conclusion starts a step, and
+The text is cut into sentences at a full stop, a question mark and an
+exclamation mark. A full stop after an initial or a usual shortening —
+«г.», «в.», «см.», «рис.», «т. е.» — does not end a sentence. It does in
+three cases, if a word with a capital follows: after a unit that stands at
+a number («на 1 см. Проволока должна…», «до 50 с. Для подавления…»), after
+«и т. д.» and «и т. п.», after one small Latin letter («в момент t.
+Тогда…»). After a year or a century («1991 г.», «XVIII в.») it does only
+if the next word is also met in the same text with a small letter: «1991
+г. Вместе с тем» is cut, «к началу XVIII в. Англия» is not. A sentence made
+of marks alone — «]», «:» — is not a sentence; a square bracket in front
+of it is taken off; a conjunction left at the edge of a part cut at a word
+of conclusion («…выше, а») goes. A title in capitals and a line with three
+authors beside a named university, stuck to the first sentence, go to what
+takes no part in the reasoning.
+
+Only a named conclusion starts a step, and
 every step says how it was found. The words «можно сделать вывод» and
 «приходим к выводу» count as a reference too:
 
@@ -935,14 +959,13 @@ connective itself and does not draw the consequence from the condition. Such a
 sentence can serve as a premise of another conclusion.
 
 On twelve scientific articles, again with the dictionary of the section «The
-dictionary» and no other data about the words, 75 steps were found without a
+dictionary» and no other data about the words, 77 steps were found without a
 markup: 27 by a word of inference at the start of a
-sentence, 28 by a word inside a sentence, 14 by a reference to what was said,
-6 by the section of conclusions. Conclusions on an unnamed premise: 33, and for 21 of them the premise
-is found and named; «не проверено» — 42 (one step moved here when the limit of
-elementary statements in a combination went down from twenty to sixteen), and in 27 of those the grammar did
+sentence, 30 by a word inside a sentence, 14 by a reference to what was said,
+6 by the section of conclusions. Conclusions on an unnamed premise: 36, and for 26 of them the premise
+is found and named; «не проверено» — 41, and in 22 of those the grammar did
 not parse at least one sentence. There is one error, in numbers. While a step
-«не следует» was itself counted as an error, there were 35. There are 699 pairs linked by a notion
+«не следует» was itself counted as an error, there were 35. There are 688 pairs linked by a notion
 without a named conclusion; while a shared notion started a step by itself,
 there were 946 steps, and nearly all of them were such pairs. The model's
 markup of the same articles has 129 steps. Without a markup 17 of them were
@@ -973,17 +996,18 @@ and without seeing the reports.
 | What | How many |
 | --- | --- |
 | tables read | 31, all by their real columns; numbers in cells 697 |
-| steps | 172: on an unnamed premise 39 (the premise is named for 21), not checked 133 |
+| steps | 171: on an unnamed premise 41 (the premise is named for 24), not checked 130 |
 | pairs with a mark of opposition | 515, all set aside by a reservation |
-| errors | 7, all in numbers |
-| time per article | from 44 seconds to 11 minutes; for eight of ten, up to two minutes |
+| errors | 6, all in numbers |
+| time per article | from 46 seconds to 11 minutes; for eight of ten, a little over two minutes at most |
 
-Six of the seven errors are true. In one article five columns of the row
+All six errors are true. In one article five columns of the row
 «Всего» are not equal to the sum of the cells:
 `сумма 13 ячеек = 212, а в строке 15 «Всего» названо 224`. In another the text
-names 484630 with a reference to a table, and the table has 485253. The
-seventh is false: «от 5 % до 20 %» and «до 70 %» are bounds of estimates, not
-parts of one whole, but the command added them up as a split.
+names 484630 with a reference to a table, and the table has 485253. There
+used to be a seventh, a false one: «от 5 % до 20 %» and «до 70 %» are bounds
+of estimates, not parts of one whole, and the command added them up as a
+split; now a range and a bound do not go into the sum of shares.
 
 Against the flaws written down beforehand: 2 of 127 are found in full, the
 same total of the table and the number in the text; for 3 more the command
@@ -994,9 +1018,9 @@ sentences, or a comparison with a table the sentence does not refer to. One
 such case, 58.9 % in the abstract and 0.579 in the table, the command did not
 see because the sentence does not refer to the table. The contradictions (20)
 are said in different words. The hidden premises and the conclusions that do
-not follow (41) lie in steps that are not checked: for 70 of 133 the grammar
-did not tie the words of a sentence together, for 13 there are too many
-readings.
+not follow (41) lie in steps that are not checked: for 88 of 130 the grammar
+did not parse at least one sentence, for 19 there are more than a hundred
+combinations of forms.
 
 What of formulas and typesetting is read in these ten articles and what is
 not:
@@ -1004,7 +1028,7 @@ not:
 | What | How many |
 | --- | --- |
 | distinct formulas | 1061, of them read at least in part 212 |
-| numbers from formulas in the checks | 344 on top of 607 numbers of the text |
+| numbers from formulas in the checks | 345 on top of 607 numbers of the text |
 | cells of tables with a number | 697; before numbers below zero were read — 573 |
 | footnotes as a sentence of their own | 33 of 33 |
 | the author's own commands put in | 140 places; definitions taken 39 of 47 |
@@ -1067,7 +1091,8 @@ minutes, and no more than four minutes for half of the articles. The report
 on such an article takes 36 to 144 KB.
 
 The parsing of sentences is done by a separate program. On the first run flang
-translates it to C and builds it with the compiler `cc`; this takes about a minute,
+translates it to C and builds it with the compiler `cc`; this takes about two minutes
+— a minute and a half and up to 3.7 GB of memory for the translation to C, half a minute for the build —
 and the built program stays in the directory `.flang-cache/argue` until the
 sources change. Without `cc` the parsing runs unbuilt and takes minutes for
 every quote.
@@ -1228,10 +1253,10 @@ The tool has a set of test texts with expected reports. It is run with
 `flang run-script argue:probe`.
 
 The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 209 expectations
+set of its own, `flang run-script argue:article:probe`; all its 227 expectations
 hold: 16 of them about steps under different readings, 63 about the check
 without a markup, 25 about contradictions and numbers, 23 about articles in
-LaTeX and Markdown, 23 about tables, 14 about formulas and 8 about a number of a sentence without a reference to a table. Each article of
+LaTeX and Markdown, 23 about tables, 14 about formulas, 13 about a number of a sentence without a reference to a table and 13 about leftovers of typesetting and ends of sentences. Each article of
 the set is read once and the articles run in parallel — no more than eight at
 a time and no more than free memory allows; with eight at a time the set takes
 four minutes.

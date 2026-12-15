@@ -61,3 +61,7 @@ flang/tt/library/category/factorization/iteration-successor.ttsrc    268
 flang/tt/library/category/factorization/iteration-successor-step.ttsrc    269
 flang/tt/library/category/small-categories.ttsrc    80
 flang/tt/library/category/equivalence-composition.ttsrc    126
+flang/tt/library/category/internal-reindex.ttsrc    135
+flang/tt/library/category/enriched.ttsrc    123
+flang/tt/library/category/enriched-functor.ttsrc    125
+flang/tt/library/category/enriched-natural.ttsrc    131

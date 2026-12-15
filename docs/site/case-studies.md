@@ -1,8 +1,7 @@
 # Leetcode tasks: the solution and what is proved about it
 
-`docs/examples/leetcode/` holds 82 solutions to leetcode tasks. This page takes
-three of them apart and shows what the compiler proved about each and what it
-did not.
+Three LeetCode solutions illustrate different approaches to termination.
+The files are part of the 82 solutions in `docs/examples/leetcode/`.
 
 | task | what it shows |
 | --- | --- |

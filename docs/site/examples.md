@@ -1,12 +1,9 @@
-# The catalogue of examples
+# Examples
 
-What ready-made flang programs are there, and how do you run them? They are all
-in the `docs/examples/` directory of the repository: <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 461 (the example ladders of the playground) --> 461 `.flang` files.
-To run them yourself, clone the repository and install `flang`
-([Installation](install.html)).
-
-The number of files comes from the command
-`git -c core.quotepath=false ls-files docs/examples | grep -c '\.flang$'` → <!-- СНЯТО 2026-11-29 файлов docs/examples/*.flang = 461 (the example ladders of the playground) --> 461.
+Clone the repository and [install flang](install.html) to run the programs
+under `docs/examples/`. Run the commands below from the repository root.
+Choose a program from the [examples by topic](#sets-by-topic) or follow
+the links to the corresponding guides.
 
 ## How to run them
 

@@ -1,10 +1,8 @@
 # Rosetta Code in flang
 
-Which Rosetta Code tasks are solved in flang, and what is proved about the
-solutions? There are 14 solutions in the `docs/examples/rosetta/` directory of
-the repository. In seven of them every function is declared `тотальная` (total),
-that is, always terminates; in seven some functions are written without that
-word.
+The `docs/examples/rosetta/` directory contains 14 Rosetta Code solutions.
+The table lists the functions without a `total` declaration and describes
+what each solution demonstrates.
 
 The set holds <!-- СНЯТО 2026-09-08 файлов docs/examples/rosetta/*.flang = 28 --> 28 files,
 two per task: one with the Russian keywords, the other with the English ones

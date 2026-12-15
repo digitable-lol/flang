@@ -2,10 +2,10 @@
 
 # How to write flang
 
-What does good flang code look like? Below are six habits the standard library
-is written by. All of them are shown on one function. Save it as `price.flang`
-(`неотрицательное` is the non-negative integer type, `требует` is requires,
-`обеспечивает` is ensures, `пример` is a test):
+Use a discount calculation to practise naming functions, choosing types,
+writing a contract and adding examples. Save the program as `price.flang`.
+Here `неотрицательное` denotes a non-negative integer, `требует` introduces
+a precondition and `обеспечивает` introduces a postcondition.
 
 ```flang
 модуль «Цены»

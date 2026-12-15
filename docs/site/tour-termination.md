@@ -1,13 +1,11 @@
 # Functions that always terminate
 
-What does the word `тотальная` before a function mean, and what do you do when
-the compiler answers `FLANG_NOT_TOTAL`? The fourth page of the tour, 5–10
-minutes long. It follows
-[Branching, matching and recursion](tour-branching-and-recursion.html).
+Marking a function `тотальная` asks the compiler to check termination.
+In the next example the compiler reports `FLANG_NOT_TOTAL` even though
+the function returns the expected value for the sample input. Changing
+the parameter type makes the lower bound explicit.
 
-`тотальная функция` ("total function") is a function for which the compiler
-has proved that it terminates on any arguments. Rust and TypeScript have no
-such check; there, endless recursion is found at run time.
+This chapter follows [Branching, matching and recursion](tour-branching-and-recursion.html).
 
 ## Recursion that may not end
 

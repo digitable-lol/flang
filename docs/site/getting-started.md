@@ -1,8 +1,8 @@
 # Your first program
 
-How do you write a function in flang, check it and run it? Four steps: a file,
-a check, the tests, a run. You need `flang` installed —
-[how to install it](install.html).
+Write a function that doubles a non-negative integer, test it with a single
+input and prove a bound for all valid inputs. [Install flang](install.html)
+before running the commands.
 
 ## Write
 
@@ -25,7 +25,7 @@ What each part does:
 
 | Part | Familiar name | What the compiler does with it |
 | --- | --- | --- |
-| `total` | a function that always terminates | proves termination; if it cannot, the file fails the check |
+| `total` | termination declaration | checks termination, which follows here from the absence of recursion |
 | `accepts` / `returns` | parameter and result types | checks them before anything runs |
 | `ensures` | postcondition | tries to prove it for every input; the name in `«…»` is required, messages refer to the postcondition by it |
 | `example` | a unit test inside the function | runs it on every check |
@@ -37,47 +37,41 @@ tells your name from a keyword.
 
 ## Check
 
+By default, the compiler reports results in Russian. Set `FLANG_LANG=en`
+to get English summaries from `check`. The output below is abbreviated.
+
 ```bash
-flang check hello.flang
+FLANG_LANG=en flang check hello.flang
 ```
 
 ```text
-модуль «Hello»: функций 1, из них с доказанным завершением 1; типов 0
-предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-hello.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 1); замечаний нет
+module «Hello»: functions 1, with termination proved 1; types 0
+FLANG_DEPRECATED warnings: 1 …
+hello.flang: verified — proved 1, only tested 0, not proved 0 (postconditions and statements: 1); no problems found
 ```
 
-Exit code 0. The compiler writes its messages in Russian with either keyword
-spelling. The first line reads "module «Hello»: 1 function, 1 of them proved to
-terminate; 0 types". The last reads "checked — proved 1, tested only 0, not
-proved 0 (1 postcondition); no errors".
-The middle line warns that the meaning of `number` changes in a coming
-release; the exit code stays the same.
+The compiler proved termination and the postcondition. It exited with code 0.
+The warning refers to `number`. Add `--explain` to see which declaration uses it.
 
 ### Why the parameter has the type `nat`
 
-Replace the parameter type with `number` in `hello.flang` and check again:
+Change `accepts n: nat` to `accepts n: number` and check again.
 
 ```bash
-flang check hello.flang
+FLANG_LANG=en flang check hello.flang
 ```
-
-The compiler answers:
 
 ```text
-модуль «Hello»: функций 1, из них с доказанным завершением 1; типов 0
-FLANG_BOUND_ON_NAN в файле hello.flang, строка 6, столбец 3: постусловие
-«the doubled value is at least the original» функции «Twice» ЛОЖНО, и контрпример назван:
-«n» объявлен типом «число», а «не число» живёт в этом типе и стоит ВНЕ ПОРЯДКА
 …
-hello.flang: не проверено — замечаний 1
+FLANG_BOUND_ON_NAN in file hello.flang, line 6, column 3: postcondition «the doubled value is at least the original» of function «Twice» is FALSE …
+…
+hello.flang: not verified — problems found: 1
 ```
 
-Exit code 1. The message reads: line 6, column 3, the postcondition is false,
-and the counterexample is NaN. The type `number` is a floating-point number and
-includes NaN. NaN is neither greater nor less than any number, so the
-postcondition fails for it. The type `nat` is an integer from 0 to 2⁵³−1 and
-has no NaN. Put `nat` back.
+The check exits with code 1. The floating-point type `number` includes NaN.
+Adding NaN to itself produces NaN, and the comparison `NaN >= NaN` is false.
+Negative numbers would also violate the bound. Restore `nat`, which accepts
+integers from 0 to 2⁵³−1.
 
 ## Run the tests
 
@@ -102,9 +96,9 @@ flang run hello.flang --function Twice --args '{"n": 21}'
 42
 ```
 
-Exit code 0. The first line reads "proved: 1 postcondition". The second is the
-result. When a file has a postcondition without a proof, `run` computes
-nothing.
+The compiler reports one proved postcondition. The function returns 42
+and the command exits with code 0. By default, `run` rejects programs with
+unproved postconditions.
 
 On the command line the function name is written without guillemets. `--args`
 takes a JSON object whose keys are the parameter names from the `accepts` line.
@@ -124,31 +118,25 @@ function was not computed.
 
 ## See what is proved
 
-The `--proof` flag adds a proof report to the check:
-
 ```bash
-flang check hello.flang --proof
+FLANG_LANG=en flang check hello.flang --proof
 ```
 
 ```text
-модуль «Hello»: функций 1, завершение доказано у 1
-постусловие «the doubled value is at least the original» функции «Twice» — доказано
-итог: постусловий и утверждений 1 — доказано 1, проверено только на тестах 0, не доказано 0
 …
-hello.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
+module «Hello»: functions 1, termination proved for 1
+постусловие «the doubled value is at least the original» функции «Twice» — доказано
+total: postconditions and statements 1 — proved 1, only tested 0, not proved 0
+hello.flang: verified — proved 1, only tested 0, not proved 0, false 0 (postconditions and statements: 1); the independent check replayed 0 of 1 — exit code 0
 ```
 
-Exit code 0. The report names each postcondition and the answer about it. The
-second line reads "postcondition «…» of function «Twice» — proved": it holds
-for all inputs, and the test with 2 is one case. The line "итог" and the last
-line count the postconditions of the file: proved 1, tested only 0, not proved 0,
-false 0. "Независимая проверка" is the independent check, a separate program
-that repeats proofs; it did not repeat this one ("0 из 1"), and that does not
-change the exit code. The playground in the browser cannot start it and prints
-two more lines about that; the page leaves them out with "…".
+The individual result still appears in Russian. The word `доказано` means
+the compiler proved the bound for every `nat`. The example tested only 2.
 
-What to do when the compiler does not prove a postcondition by itself is shown
-in [Your first proof](first-proof.html).
+The independent checker replayed zero of the proofs in this file. To require
+independent verification, add `--independent`. See [Proof checking](trust.html)
+for the difference and [Your first proof](first-proof.html) for a case that
+needs a precondition.
 
 ## Code in another language
 

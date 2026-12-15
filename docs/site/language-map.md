@@ -1,9 +1,8 @@
 # Map of the language constructs
 
-Which word of the language is written inside which. Every word is a node of a
-diagram; the diagrams go layer by layer, from the file down to single
-operations. Which construct to take for which task is on the page
-[Which construct to use when](which-construct.html).
+Follow the diagrams from a module to its declarations, expressions and
+individual operations. For examples by task, see
+[Choosing a construct](which-construct.html).
 
 ## How to read it
 

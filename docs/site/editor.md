@@ -1,8 +1,7 @@
 # Setting up your editor
 
-How do you get flang highlighting, completion and errors in your editor? The
-language server is part of the compiler and starts with `flang lsp --stdio`.
-There is nothing to install separately.
+The flang compiler includes a language server for completion and diagnostics.
+Set the server command to `flang lsp --stdio` in your editor.
 
 | Editor | Highlighting | Server |
 | --- | --- | --- |

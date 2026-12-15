@@ -1,10 +1,8 @@
-# Embedding flang in someone else's program
+# Calling flang from other languages
 
-How do you call a function written in flang from a program in another language?
-The `flang emit` command generates source code in your language: a static
-library in C, a module in JavaScript, a module in Python. That code goes into
-your project as an ordinary file. The flang compiler is not needed while it
-runs.
+Generate source files with `flang emit` and add them to the host application.
+For C you can build a static library. For JavaScript and Python you can
+import the generated module. The application runs without the flang compiler.
 
 There are {{цели.поАнглийски}} emit targets: {{цели.список}}.
 
@@ -351,8 +349,8 @@ FlangError | FLANG_RECURSION_LIMIT | функция «Numbers from and to» ис
 ```
 
 A direct call computes on the JavaScript stack. Deep recursion can exhaust it
-before reaching the declared depth limit. The module answers with the same
-`FLANG_RECURSION_LIMIT` error and a different text:
+before reaching the declared depth limit. The module reports
+`FLANG_RECURSION_LIMIT` with a message about the JavaScript stack.
 
 ```
 прямой вызов 9000: FLANG_RECURSION_LIMIT | функция «Numbers from and to» исчерпала стек хозяина

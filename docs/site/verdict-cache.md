@@ -1,9 +1,8 @@
 # The proof cache
 
-How not to prove the same thing on every run. `flang check` and `flang emit`
-prove the postconditions anew each time. The cache keeps the answers of the
-proof kernel on disk and returns them until something the answer depends on
-changes. The cache is off by default.
+When enabled, the proof cache stores results on disk. Subsequent
+`flang check` and `flang emit` commands can reuse a result while the inputs
+it depends on remain unchanged. The cache is disabled by default.
 
 ## How to turn it on
 

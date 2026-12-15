@@ -2,20 +2,19 @@
 
 # Known limits
 
-What flang does not do and does not guarantee, and what to write instead. This
-page is a reference: find your case by the headings.
+This page covers limits of type checking, proofs, code generation and I/O.
+For compiler messages with a `FLANG_…` code, see the
+[diagnostics reference](../site/diagnostics.md).
 
-## What flang does not guarantee
+## Scope of verification
 
-### The compiler is not proved as a whole
+### Source and generated code
 
-CompCert is a C compiler with a proof that every program it outputs behaves
-like its source. flang has no such proof. The proofs of flang are about the
-flang program, and the code generator can be wrong.
-
-In exchange, each generated C program is checked. The command
-`translation:validate` compares it with a reference, a description of the
-meaning of the language in Lean, and gives a verdict for every function:
+A proof of a postcondition applies to the flang function.
+There is no general proof of compiler correctness. To validate generated
+C code separately, run `flang run-script translation:validate`.
+This command compares the behaviour of each function with a model of
+the language semantics in Lean and reports a result for each function.
 
 | Verdict | What it means |
 | --- | --- |
@@ -306,17 +305,18 @@ response is limited to 1,048,576 bytes. Datagrams are IPv4 only.
 **A generated program does not perform every effect.** In `c`, `go`, `python`
 and `rust` a plan is started with `flang_cli --plan <name>`. It performs the
 effects for files, directories, environment variables and arguments. For
-network, processes, time, random numbers and the screen it answers with the
-error `FLANG_IO_NOT_WIRED` or `FLANG_IO_NO_SCREEN`. Run such a plan with
+network, processes, time, random numbers and the screen, the runtime reports
+`FLANG_IO_NOT_WIRED` or `FLANG_IO_NO_SCREEN`. Run such a plan with
 `flang io`.
 
 ## Category declarations
 
-The compiler tests the laws of `категория` and `изоморфизм` on values from the
-examples and does not prove them. The laws of a `моноид` over `число` and
-`строка` are only tested too, and `flang check --proof` returns exit code 3.
-The laws of a `монада` and the laws of `отобразить` over a list are proved.
-Details: [Categories and functors](../site/categories.md).
+The compiler needs examples and an equality declaration to check
+category laws. It tests inverse morphisms in an isomorphism on example
+values. For some declarations, including the «Maybe» monad, the kernel
+can also derive laws for all values. Inspect individual results with
+`flang check --proof --explain`. See [Categories and functors](../site/categories.md)
+for worked examples.
 
 ## Processes
 

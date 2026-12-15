@@ -1,9 +1,8 @@
 # flang for Rust and TypeScript users
 
-How is flang like the languages you know, what does it lack and what does it
-add? Below are a table of equivalents, one example in three languages and two
-lists of differences. Every construct is covered step by step in the
-[language tour](tour-functions.html).
+Compare the same function in Rust, TypeScript and flang. The table maps
+familiar constructs to their flang equivalents. For guided exercises,
+see the [language tour](tour-functions.html).
 
 ## Table of equivalents
 
@@ -130,13 +129,15 @@ values; the test with five kilometres is one particular case.
 
 ## What flang does not have
 
-Every row was checked by running the compiler.
+The table uses files with Russian keywords. The English type `null`
+has a single value and is written `ничто` in Russian. For an optional
+result, define a type with two variants.
 
-| Familiar | What the compiler answers | What to write |
+| Familiar | Compiler diagnostic | What to write |
 | --- | --- | --- |
 | a mutable variable, `let mut`, `x = x + 1` | `FLANG_UNKNOWN_NAME` for `let`, `FLANG_PARSE` for `=` | a new `пусть` line, `свёртка`, or `цикл` with a `храним` line |
 | exceptions, `throw`, `panic!` | `FLANG_UNKNOWN_NAME`: there is no such word | a type with a variant for the error, and `разбор` at the caller |
-| `null`, `undefined` | `FLANG_UNKNOWN_NAME`: there is no such word | a type with the variants "present" and "absent" |
+| `undefined` | `FLANG_UNKNOWN_NAME` if the name is undeclared | a type with the variants "present" and "absent" |
 | a lambda as a value: `let f = \|x\| x * 2` | `FLANG_UNKNOWN_NAME` | a declared function passed as `функция «Name»` |
 | class inheritance | `FLANG_PARSE` | `интерфейс` and several classes |
 | the signs `+`, `*`, `==` | `FLANG_PARSE` | the words `плюс`, `умножить на`, `равен` |

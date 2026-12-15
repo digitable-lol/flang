@@ -1,8 +1,7 @@
-# Operations: what does what
+# Operations by type
 
-The [glossary](../glossary.html) (in Russian) answers "what does this word mean". This page
-answers a different question: **"I have a list and I need the sum without
-duplicates — what do I write?"**
+Find operations by input type, including lists, strings, sets and numbers.
+The [glossary](../glossary.html) lists alternative keyword spellings.
 
 All the code on this page is in one file, `docs/examples/operations.flang`.
 Its examples run with one command:

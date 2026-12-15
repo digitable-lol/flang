@@ -1,8 +1,8 @@
 # Loops, classes, interfaces
 
-How do you write a familiar loop and a class in a language without mutable
-variables? The sixth and last page of the tour, 5–10 minutes long. It follows
-[Your own types](tour-types.html).
+Write a loop over immutable state, then define a class and an interface.
+Use the [types from the previous chapter](tour-types.html) to follow the
+compiler's translation of these constructs.
 
 `цикл` (loop), `класс` (class) and `интерфейс` (interface) are shorthand. The
 compiler rewrites them into what you already know: functions, records, types
@@ -59,8 +59,8 @@ The lines of a loop:
 | `дальше: сумма станет …, штук станет …` | new values for the next step | assignments in the loop body |
 | `в конце expression` | the result of the loop when it has ended | the value after the loop |
 
-A `пока` loop needs a bound: without one the compiler answers with the error
-`FLANG_SUGAR_LOOP`. There are two bounds:
+A `пока` loop without a bound causes `FLANG_SUGAR_LOOP`.
+You can specify a bound in either of two ways.
 
 - `убывает осталось` names an expression that must decrease on every step, as
   on [the fourth page of the tour](tour-termination.html). The decrease is
@@ -179,8 +179,8 @@ and four types. Where each one comes from:
 | `интерфейс «Скидка»` | the type `«Скидка»` with a variant per class that says `есть «Скидка»` |
 | a method of the interface | the function `«Скидка: Вычет»` with `разбор` over the classes |
 
-An interface method without a body is required of every class: without it the
-compiler answers with the error `FLANG_SUGAR_INTERFACE`. A method with a
+Each class must implement every interface method that lacks a body.
+Omitting such a method causes `FLANG_SUGAR_INTERFACE`. A method with a
 body is the default implementation: `«Купон»` does not declare `«Название»` and
 gets `"скидка"`.
 

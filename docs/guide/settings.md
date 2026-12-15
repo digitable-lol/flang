@@ -1,8 +1,8 @@
 # Settings: the `.flangrc` file
 
-`.flangrc` is the project's settings file: which language `flang check` answers in, what to do
-with an unproved program, which library modules may be imported, the linter limits and the
-project's short commands.
+Set project defaults in `.flangrc`. You can choose a language for
+diagnostics, set the policy for unproved claims, restrict library imports,
+configure lint checks and define commands for `flang run-script`.
 
 ## What the file looks like
 

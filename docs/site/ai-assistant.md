@@ -1,15 +1,12 @@
 # The flang service for an AI assistant
 
-`flang --mcp-mode` is an MCP service. Through it an assistant checks a flang
-program and learns what is proved about it. The service reads JSON-RPC from
-standard input, one message per line, and answers on standard output. There is
-no `Content-Length` framing as in LSP.
+Run `flang --mcp-mode` to expose compiler checks and proof reports to an
+MCP client. The server reads one JSON-RPC message per line from standard
+input and writes its replies to standard output. It does not use LSP
+`Content-Length` headers.
 
-The service is started by the assistant, not by a person. Started by hand, it
-prints nothing and waits for lines on its input.
-
-The service answers in Russian, like the compiler; the answers are quoted here
-as they are.
+On a manual start, the server waits for the first request. The examples
+below show the messages in Russian as returned by the compiler.
 
 ## How to connect it
 

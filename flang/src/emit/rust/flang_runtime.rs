@@ -818,11 +818,7 @@ impl Ctx {
         let base = self.stack_base.get();
         /* Стек растёт вниз почти везде, но «почти» здесь не годится: разность
         берётся по модулю, и направление роста перестаёт быть допущением. */
-        let used = if point < base {
-            base - point
-        } else {
-            point - base
-        };
+        let used = base.abs_diff(point);
         if used > self.stack_seen.get() {
             let step = used - self.stack_seen.get();
             if step > self.stack_step.get() {
@@ -2789,7 +2785,7 @@ pub fn b_hash256(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
 /// `unwrap()`, потому что паника рантайма не является отказом языка.
 pub fn b_char_from_code(_ctx: &Ctx, code: Value) -> Result<Value, Error> {
     let point = expect_integer("символ по коду", &code, "код")?;
-    if point < 0.0 || point > 1_114_111.0 {
+    if !(0.0..=1_114_111.0).contains(&point) {
         return Err(fail(
             CODE_BUILTIN_ARGS,
             format!(
@@ -3386,8 +3382,7 @@ fn check_counted_type(spec: &Type, value: &Value, label: &str) -> Result<(), Err
 
 fn check_fields(
     table: &EntryTable,
-    from: usize,
-    count: usize,
+    (from, count): (usize, usize),
     given: &[Field],
     take: bool,
     label: &str,
@@ -3495,8 +3490,7 @@ fn check_typed(
             Value::Record(fields) => {
                 let taken = check_fields(
                     table,
-                    spec.field_from,
-                    spec.field_count,
+                    (spec.field_from, spec.field_count),
                     fields,
                     take,
                     label,
@@ -3539,8 +3533,7 @@ fn check_typed(
                 )),
                 Some((variant, data)) => check_fields(
                     table,
-                    variant.field_from,
-                    variant.field_count,
+                    (variant.field_from, variant.field_count),
                     &data.fields,
                     false,
                     label,

@@ -141,15 +141,75 @@
       то если «Is truth» от («Folded» от formula) и нет то [truths] иначе пустой список
     случай голова и хвост
       то («Model or» от formula и голова и хвост и truths
-          и (если «Is truth» от formula и да то пустой список
+          и (если «Is closed» от formula и atoms то пустой список
           иначе («Models against» от («Fixed» от formula и голова и да) и хвост и (добавить голова к truths))))
 
 тотальная функция «Model or»
   принимает formula: «Formula», atom: строка, rest: список строки, truths: список строки, found: список (список строки)
   возвращает список (список строки)
-  если (не (пусто found)) или («Is truth» от formula и да)
+  если ((не (пусто found)) или (не ((«Atoms of» от formula) содержит atom))) или («Is closed» от formula и rest)
     то found
     иначе («Models against» от («Fixed» от formula и atom и нет) и rest и truths)
+
+тотальная функция «Forced»
+  принимает formula: «Formula», wanted: признак
+  возвращает список (список строки)
+  пример «For a conditional to fail its condition must hold and its outcome must not»
+    дано formula равно (вариант «Implies» с left равным (вариант «Atom» с name равным "а" и terms равным пустой список)
+        и right равным (вариант «Atom» с name равным "б" и terms равным пустой список))
+    дано wanted равно нет
+    ожидается [["а", "да"], ["б", "нет"]]
+  пример «A conditional that must hold forces nothing by itself»
+    дано formula равно (вариант «Implies» с left равным (вариант «Atom» с name равным "а" и terms равным пустой список)
+        и right равным (вариант «Atom» с name равным "б" и terms равным пустой список))
+    дано wanted равно да
+    ожидается пустой список
+  разбор formula
+    случай вариант «Truth» с holds как value
+      то пустой список
+    случай вариант «Atom» с name как name и terms как terms
+      то [[(«Atom text» от name и terms), (если wanted то "да" иначе "нет")]]
+    случай вариант «Not» с inner как inner
+      то «Forced» от inner и (не wanted)
+    случай вариант «And» с left как left и right как right
+      то (если wanted то («Соединить списки» от («Forced» от left и да) и («Forced» от right и да))
+          иначе (пустой список))
+    случай вариант «Or» с left как left и right как right
+      то (если wanted то (пустой список)
+          иначе («Соединить списки» от («Forced» от left и нет) и («Forced» от right и нет)))
+    случай вариант «Implies» с left как left и right как right
+      то (если wanted то (пустой список)
+          иначе («Соединить списки» от («Forced» от left и да) и («Forced» от right и нет)))
+
+тотальная функция «Pressed»
+  принимает formula: «Formula», rounds: список строки
+  возвращает «Formula»
+  пример «What must hold for the formula to fail is put in, round after round»
+    дано formula равно (вариант «Implies»
+        с left равным (вариант «And» с left равным (вариант «Atom» с name равным "а" и terms равным пустой список)
+        и right равным (вариант «Implies» с left равным (вариант «Atom» с name равным "а" и terms равным пустой список)
+        и right равным (вариант «Atom» с name равным "б" и terms равным пустой список)))
+        и right равным (вариант «Atom» с name равным "б" и terms равным пустой список))
+    дано rounds равно ["а", "б"]
+    ожидается вариант «Truth» с holds равным да
+  (свёртка rounds начиная с formula как held и round →
+      свёртка («Forced» от held и нет) начиная с held как fixed и literal →
+      «Fixed» от fixed и («Item or» от literal и 1 и "") и ((«Item or» от literal и 2 и "") равен "да"))
+
+тотальная функция «Is closed»
+  принимает formula: «Formula», atoms: список строки
+  возвращает признак
+  пример «A formula that cannot fail is closed without trying every value»
+    дано formula равно (вариант «Implies» с left равным (вариант «Atom» с name равным "а" и terms равным пустой список)
+        и right равным (вариант «Atom» с name равным "а" и terms равным пустой список))
+    дано atoms равно ["а"]
+    ожидается да
+  пример «A formula that can fail is not»
+    дано formula равно (вариант «Implies» с left равным (вариант «Atom» с name равным "а" и terms равным пустой список)
+        и right равным (вариант «Atom» с name равным "б" и terms равным пустой список))
+    дано atoms равно ["а", "б"]
+    ожидается нет
+  («Is truth» от formula и да) или («Is truth» от («Pressed» от formula и atoms) и да)
 
 объект «Split derivation»
   «held»: список «Formula»

@@ -659,6 +659,67 @@ structure «Место» where
   «доказанные» : List String := []
   «объявленные» : List String := []
 
+def «всеЭлементыВ» (o : String) : Option (String × String × String) :=
+  match «сверху» («ужатьТ» o) ":" with
+  | l :: r :: rest =>
+    let u := «ужатьТ» (" : ".intercalate (r :: rest))
+    let lv := «ужатьТ» l
+    if !lv.startsWith "для всех " then none else
+    match «надвоеВ» (lv.«сн» 9) "из" with
+    | some (p, ls) => if p ≠ "" && !((p.splitOn " ").length > 1) && ls ≠ "" && u ≠ "" then some (p, ls, u) else none
+    | none => none
+  | _ => none
+
+/-- Выделить ровно одно добавление с любой стороны списка. -/
+def «добавлениеВ» (t : String) : Option (String × String) :=
+  let u := «ужатьТ» t
+  if u.startsWith "добавить " then «приписатьКуски» ("приписать " ++ «словаС» u 1)
+  else «приписатьКуски» u
+
+/-- Шаг сохраняет длину, когда к хвосту либо к значению той же функции на
+    хвосте добавлен один элемент. У вызова аргумент индукции остаётся на месте. -/
+def «шагДлиныСписка» (t f tail : String) (i n : Nat) : Bool := Id.run do
+  let some (_, rest) := «добавлениеВ» t | return false
+  if rest = tail then return true
+  let call := s!"«{f}» от "
+  if !rest.startsWith call then return false
+  let args := «сверху» (rest.«сн» call.length) "и"
+  return args.length = n && «ужатьТ» (args.getD i "") = tail
+
+/-- У пустого списка нет элементов, длина равна нулю. В непустом случае
+    проверяем обе ветви для длины, а для включения — сохранение самой головы
+    и вызов на хвосте. Имена головы и хвоста берём из разбора. -/
+def «Исх».«индукцияПоСписку» (s : «Исх») (f g po : String) (ps : List String) : Bool := Id.run do
+  let d := s.«доводы» f
+  let some i := d.«голые».idxOf? po | return false
+  if d.«голые».length ≠ d.«типы».length || !(d.«типы».getD i "").startsWith "список " then return false
+  let len := match «разрезРавенства» («т» g) with
+    | some (l, r) => «ужатьТ» l = "длина результат" && «ужатьТ» r = s!"длина {po}"
+    | none => false
+  if !len then
+    let some (x, xs, body) := «всеЭлементыВ» («т» g) | return false
+    if d.«голые».length ≠ 1 || xs ≠ po || x = po || x = "результат" || body ≠ s!"результат содержит {x}" then return false
+  let [base, step] := ps | return false
+  if «вариантПосылки» base ≠ "пусто" || «вариантПосылки» step ≠ "голова и хвост" ||
+     «слово» («после» base "вид ") 1 ≠ "base" || «слово» («после» step "вид ") 1 ≠ "step" then return false
+  if «правилоПосылки» base ≠ (if len then "тождество после переписки допущением" else "все элементы по построению") ||
+     «правилоПосылки» step ≠ (if len then "разбор цели по условию" else "все элементы по построению") then return false
+  let some (a, b) := s.«блокС» f | return false
+  let some (r, xs) := s.«строкаРазбора» a b | return false
+  if xs ≠ po || (s.«найтиЛюбое» a b po).isSome then return false
+  let some ci := s.«случайРазбора» r b "пусто" | return false
+  let some cj := s.«случайРазбора» r b "голова и хвост" | return false
+  if !(«т» (s.«телоСлучая» ci b) ∈ [«т» "[]", "пустой список"]) then return false
+  let [h, tail] := «связанныеСлучая» («словаС» (s.«строка» cj) 1) | return false
+  if h = tail || h = po || tail = po then return false
+  let t := «т» (s.«телоСлучая» cj b)
+  if len then
+    let some (_, yes, no) := «разрезВыбора» t | return false
+    let kept := fun arm => «шагДлиныСписка» arm f tail i d.«голые».length
+    return kept yes && kept no
+  let some (head, rest) := «добавлениеВ» t | return false
+  return head = h && rest = «т» s!"«{f}» от {tail}"
+
 def «проигратьУзел» (c : «Счёт») (m : «Место») : «Узел» := Id.run do
   let s := c.«исх»
   let mut pr := (m.«свои».find? (·.startsWith "принцип тип ")).getD ""
@@ -680,9 +741,11 @@ def «проигратьУзел» (c : «Счёт») (m : «Место») : «�
   let nos := «слово» («после» pr "носитель ") 1
   if m.«высказывание».isSome && nos = "algebra" && !«естьТ» («т» g) "результат" then
     return s.«узелВысказывания» c m.«имя» g pr pos
+  let post := m.«высказывание».isNone && m.«свои».contains "вид postcondition" && m.«свои».contains "теоремы нет"
+  if post && nos = "algebra" && «ёлочка» pr 1 = "список" && s.«индукцияПоСписку» m.«чья» g («ёлочка» pr 2) pos then
+    return .«проигран» false
   if nos = "algebra" then return s.«узелАлгебры» c m.«чья» g pr pos
   if nos = "fold" then return s.«узелСвёртки» m.«чья» g pr pos
-  let post := m.«высказывание».isNone && m.«свои».contains "вид postcondition" && m.«свои».contains "теоремы нет"
   return s.«узелОтрезка» m.«имя» m.«чья» g pr pos post
 
 def «атомВарианта» (x «тег» : String) : String := «ужатьТ» («т» s!"{x} равен ( вариант «{«тег»}» )")
@@ -755,17 +818,6 @@ def «захватВСв» («у» «п» «чем» : String) : Bool :=
     if (ws.getD i "" = "для" && ws.getD (i + 1) "" = "всех") || (ws.getD i "" = "есть" && ws.getD (i + 1) "" = "такой")
     then some («заменить» (ws.getD (i + 2) "") "," "") else none
   «естьСвязыватель» «у» || names.any fun n => n = «п» || «естьТ» «чем» n
-
-def «всеЭлементыВ» (o : String) : Option (String × String × String) :=
-  match «сверху» («ужатьТ» o) ":" with
-  | l :: r :: rest =>
-    let u := «ужатьТ» (" : ".intercalate (r :: rest))
-    let lv := «ужатьТ» l
-    if !lv.startsWith "для всех " then none else
-    match «надвоеВ» (lv.«сн» 9) "из" with
-    | some (p, ls) => if p ≠ "" && !((p.splitOn " ").length > 1) && ls ≠ "" && u ≠ "" then some (p, ls, u) else none
-    | none => none
-  | _ => none
 
 def «отборВ» (l : String) : Option (String × String × String) :=
   let u := «ужатьТ» l

@@ -499,14 +499,36 @@ def «поСтрогоПоложителен» («условие» «по» : St
   else if tail.startsWith "меньше " then (match «числоТочно» (tail.«сн» 7) with | some v => v > 0 | none => false)
   else false
 
-def «Исх».«узелОтрезка» (s : «Исх») («имя» «чья» «цель» «принцип» : String) («посылки» : List String) : «Узел» := Id.run do
+/-- В ветви спуска натуральное число не меньше единицы. Вычитание единицы
+    точно, а умножение на число не меньше единицы не округляет положительное
+    произведение до нуля. Проверяем всю ветвь, чтобы имя довода не было затенено. -/
+def «Исх».«строгийСпуск» (s : «Исх») («чья» po : String) (ls : List String) : Bool :=
+  let d := s.«доводы» «чья»
+  let body := (ls.filter (· ≠ "")).dropWhile «объявление?С»
+  d.«голые» = [po] && «названоНатуральным» (d.«типы».headD "") &&
+    match body with
+    | [cond, yes, no] => «т» cond = s!"если {po} не больше 0" && yes.startsWith "то " && no.startsWith "иначе "
+    | _ => false
+
+def «Исх».«узелОтрезка» (s : «Исх») («имя» «чья» «цель» «принцип» : String)
+    («посылки» : List String) («постусловие» : Bool) : «Узел» := Id.run do
   let po := «ёлочка» «принцип» 2
   let nos := «слово» («после» «принцип» "носитель ") 1
   let shag := «номерПосле» «принцип» "шаг "
-  if nos ≠ "segment" || «посылки».length ≠ 2 || shag < 1 || «цель» ≠ "результат не меньше 0" then return .«мимо»
-  if «посылки».any (fun l => let p := «правилоПосылки» l; p ≠ "" && p ≠ "неотрицательность по построению") then return .«мимо»
+  let strict := «цель» = "результат больше 0"
+  if nos ≠ "segment" || «посылки».length ≠ 2 || shag < 1 then return .«мимо»
+  if strict then
+    if !«постусловие» || shag ≠ 1 || «ёлочка» «принцип» 1 ≠ "неотрицательное" then return .«мимо»
+    let base := «посылки».headD ""
+    let step := «посылки».getD 1 ""
+    if «слово» («после» base "вид ") 1 ≠ "base" || «правилоПосылки» base ≠ "вычисление замкнутой цели" ||
+       «слово» («после» step "вид ") 1 ≠ "step" || «правилоПосылки» step ≠ "линейная арифметика" then return .«мимо»
+  else
+    if «цель» ≠ "результат не меньше 0" then return .«мимо»
+    if «посылки».any (fun l => let p := «правилоПосылки» l; p ≠ "" && p ≠ "неотрицательность по построению") then return .«мимо»
   let some (a, b) := s.«блокС» «чья» | return .«мимо»
   let ls := (List.range' a (b - a)).map (s.«строка» ·)
+  if strict && !s.«строгийСпуск» «чья» po (ls.drop 1) then return .«мимо»
   let ifs := ls.filter (·.startsWith "если ")
   let ths := ls.filter (·.startsWith "то ")
   let els := ls.filter (·.startsWith "иначе ")
@@ -526,8 +548,8 @@ def «Исх».«узелОтрезка» (s : «Исх») («имя» «чья�
   let nat := s.«доводСДном» a b po
   let nn := fun (t : String) => match «числоТочно» t with | some v => v ≥ 0 | none => nat && t = po
   let sm := «разрез» tsp "плюс"
-  if sm.«есть» && «ужатьТ» sm.«право» = call && nn («ужатьТ» sm.«лево») then return .«проигран» false
-  if sm.«есть» && «ужатьТ» sm.«лево» = call && nn («ужатьТ» sm.«право») then return .«проигран» false
+  if !strict && sm.«есть» && «ужатьТ» sm.«право» = call && nn («ужатьТ» sm.«лево») then return .«проигран» false
+  if !strict && sm.«есть» && «ужатьТ» sm.«лево» = call && nn («ужатьТ» sm.«право») then return .«проигран» false
   let pr := «разрез» tsp "умножить на"
   if pr.«есть» && nat && «поСтрогоПоложителен» usl po then
     if «ужатьТ» pr.«право» = call && «ужатьТ» pr.«лево» = po then return .«проигран» false
@@ -660,7 +682,8 @@ def «проигратьУзел» (c : «Счёт») (m : «Место») : «�
     return s.«узелВысказывания» c m.«имя» g pr pos
   if nos = "algebra" then return s.«узелАлгебры» c m.«чья» g pr pos
   if nos = "fold" then return s.«узелСвёртки» m.«чья» g pr pos
-  return s.«узелОтрезка» m.«имя» m.«чья» g pr pos
+  let post := m.«высказывание».isNone && m.«свои».contains "вид postcondition" && m.«свои».contains "теоремы нет"
+  return s.«узелОтрезка» m.«имя» m.«чья» g pr pos post
 
 def «атомВарианта» (x «тег» : String) : String := «ужатьТ» («т» s!"{x} равен ( вариант «{«тег»}» )")
 
@@ -968,7 +991,14 @@ def «крюкиПоТелу» (c : «Счёт») (m : «Место») : «Ит�
   -- факты цели — только постусловию своей функции: у утверждения функции нет (как у сверщика на C)
   if «разборомЦели» c m.«свои» m.«чья» m.«цель» (if m.«высказывание».isSome then none else some m.«доказанные») then return { r with «снял» := "разбор" }
   if s.«разборомСлучаев» c m.«свои» m.«чья» m.«цель» then return { r with «снял» := "разбор_случаев" }
-  if m.«свои».any (·.startsWith "посылка ") then return r
+  if m.«свои».any (·.startsWith "посылка ") then
+    -- Если доказательство положительности не сошлось, вычисление на малых
+    -- доводах может его опровергнуть. Принять узел по этой пробе нельзя.
+    if r.«беды».isEmpty && m.«высказывание».isNone && m.«цель» = "результат больше 0" &&
+       m.«свои».any (fun l => l.startsWith "принцип тип " && «слово» («после» l "носитель ") 1 = "segment") then
+      if let some k := «контрпример» c m.«свои» m.«чья» m.«цель» then
+        return { r with «беды» := [s!"утверждение «{m.«имя»}» ЛОЖНО: при {k} цель «{m.«цель»}» не держится"] }
+    return r
   if s.«свёрткаНеДлиннее» m.«чья» m.«цель» then return { r with «снял» := "свёртка" }
   if s.«началоОтВызванной» m.«доказанные» m.«чья» m.«цель» then return { r with «снял» := "начало_от_вызванной" }
   if s.«цельОтВызванной» m.«доказанные» m.«чья» m.«цель» then return { r with «снял» := "цель_от_вызванной" }

@@ -120,7 +120,7 @@ flang check <file.flang> [--proof [--json] [--strict] [--independent] [--record 
 | `--independent` (`--независимо`) | with `--proof`: exit `0` only if the independent check repeated every proof; otherwise exit `3` |
 | `--record <file>` (`--записать`) | with `--proof`: write the proofs themselves to a file. A separate program, `checker`, re-checks it |
 | `--record-version 2` | with `--record`: write the file in the second version of the format, with English keys ([Proof record](record-format.html)); without the flag, the first |
-| `--explain` (`--подробно`) | detailed output. With `--proof`, the full report instead of the short one; for an unproved postcondition, the list of rules the proof kernel tried |
+| `--explain` (`--подробно`) | with `--proof`, shows the full report, including the rules tried and any open induction cases |
 | `--fast` (`--быстро`) | only names, types, exhaustiveness of `разбор` (match) and termination. Proofs and examples do not run; the output lists what was skipped, exit `4`. Together with `--proof` it is a call error |
 | `--step-limit N` (`--предел-шагов`) | raise the step limit for this run; needed for `--proof --json` on very large files. `check` has no `--max-steps` flag |
 | `--depth-limit N` (`--предел-глубины`) | raise the call depth limit for this run. `emit` has a similar flag, `--max-depth`, but that one writes the limit into the generated program |
@@ -218,6 +218,20 @@ for the file: here one postcondition, only tested on 3 examples, so "not
 everything is proved" (`доказано не всё`). `независимая проверка повторила K
 из N` says how many proofs the `checker` program confirmed. If it is absent,
 the line says so, and the exit code does not change.
+
+When a function matches on a parameter, `--proof --explain` lists the induction
+cases that remain unproved. To see an example, run this command from the
+repository root.
+
+```bash
+flang check flang/proof/probes/settled-kernel-issues/programs/read-after-write.flang --proof --explain
+```
+
+The function `«Записать»` replaces a list element. The checker proves that
+the length stays the same. The second postcondition still needs a proof
+that reading the same index returns the value just written. The line
+`шаг «голова и хвост»` identifies the induction step for a nonempty list.
+The command exits with code `3`.
 
 The last output line and the exit code:
 

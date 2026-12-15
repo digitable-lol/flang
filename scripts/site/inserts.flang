@@ -503,8 +503,15 @@
     дано arguments равно "check a.flang"
     ожидается соединить ["o=$(bootstrap/flang check a.flang 2>&1; printf x%s $?); c=${o##*x}; ",
       "printf %s \"${o%x*}\" | sed \"s#$(pwd -P)/##g\"; exit \"$c\""] по ""
-  соединить ["o=$(bootstrap/flang ", arguments, " 2>&1; printf x%s $?); c=${o##*x}; ",
-    "printf %s \"${o%x*}\" | sed \"s#$(pwd -P)/##g\"; exit \"$c\""] по ""
+  если arguments начинается с "run "
+    то соединить [
+      "t=$(mktemp \"${FLANG_TMP:-${TMPDIR:-/tmp}}/flang-insert.XXXXXXXX\") || exit 1; trap 'rm -f \"$t\"' 0; ",
+      "o=$(bootstrap/flang ", arguments, " 2>\"$t\"; printf x%s $?); c=${o##*x}; ",
+      "{ sed -E '/^шагов ([0-9 ]+ из [0-9 ]+ [(][0-9]+ %[)]|не считают [(]предел снят[)]), ",
+      "идёт «[^»]+»(, ([0-9]+ МиБ|[0-9]+,[0-9] ГиБ))?$/d' \"$t\"; printf %s \"${o%x*}\"; } | ",
+      "sed \"s#$(pwd -P)/##g\"; exit \"$c\""] по ""
+    иначе соединить ["o=$(bootstrap/flang ", arguments, " 2>&1; printf x%s $?); c=${o##*x}; ",
+      "printf %s \"${o%x*}\" | sed \"s#$(pwd -P)/##g\"; exit \"$c\""] по ""
 
 тотальная функция «Shell rules»
   принимает rest: строка

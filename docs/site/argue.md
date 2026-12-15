@@ -1,26 +1,33 @@
-# Check the reasoning in a text
+# Checking reasoning in a text
 
-The command `flang run-script argue:article` takes an article in LaTeX or
-Markdown and writes a report on its reasoning: which of the
-author's conclusions follow from the premises, which do not, what the main
-conclusion rests on and what the author took without proof.
+`flang run-script argue:article` extracts the text of a Russian article
+from LaTeX or Markdown. Its report links conclusions to premises and
+shows which inferences the proof kernel accepted, rejected or could
+not check. A valid inference says nothing about the truth of its
+premises.
 
-The tool is experimental. It is not part of an installed flang and runs only
-from a clone of the repository, through `flang run-script`. What does not work
-in it today is said in the section ["What is checked about the tool itself"](#what-is-checked-about-the-tool-itself).
+The command is experimental and requires a repository checkout. Run it
+from the repository root. Choose a method for identifying claims and
+the connections between them.
+
+- Supply a markup file written by a person or a model. flang verifies
+  quotations against the source before submitting each step to the
+  proof kernel.
+- Configure a command to produce the markup. flang invokes it on the
+  extracted text.
+- Use `--no-markup` to let the Russian grammar identify candidate claims
+  and inferences. This mode can miss connections or suggest spurious
+  ones.
+
+If `article.claims` is next to `article.tex`, use the following command.
 
 ```bash
 flang run-script argue:article -- article.tex
 ```
 
-flang does not read free text by itself. A language model or a human writes
-down what each sentence claims and what is inferred from what, in a markup
-file. flang does the rest: it takes the text out of the file, calls your markup
-command, compares every quote of the markup with the text, hands every step of
-the reasoning to the proof kernel and puts the report together.
-
-The checked texts are Russian, so the markup keywords and the report are in
-Russian too. The examples below are shown as they are.
+The report and markup use Russian. The [English argument analyser](#english-arguments)
+accepts plain text through a separate command. See also
+[What is checked about the tool itself](#what-is-checked-about-the-tool-itself).
 
 ## What is in the report
 
@@ -34,7 +41,7 @@ Russian too. The examples below are shown as they are.
 | Не доказательство (not a proof) | steps the markup itself calls less than a strict inference: a generalisation, a correlation, an appeal to authority, a step from significance, a step from a sample, a plausible step |
 | Ядро не решило (not decided) | the steps the kernel did not check, each with its reason |
 | Все шаги (all steps) | the table of steps with the kernel's verdict |
-| Шаги при разных прочтениях (steps under different readings) | only with the key `--projections`: the same steps judged by the forms of the grammar instead of the forms of the markup |
+| Шаги при разных прочтениях (steps under different readings) | with `--projections`: the same steps judged by the forms of the grammar instead of the forms of the markup |
 | Покрытие: маркеры вывода вне разметки (coverage) | sentences with a word of inference («следовательно», «значит») that the markup did not touch |
 | Словарь понятий (glossary) | the notions of the article and the words whose meaning shifted |
 | Кем прочитано (who read it) | for every sentence: who wrote down its meaning |
@@ -106,174 +113,153 @@ The only failure in this text is a shifted term. The word «надёжным» i
 defined in the first sentence as "answers every request", and in the fifth it
 means "liked by the users".
 
-## The input: LaTeX and Markdown
+## LaTeX and Markdown input
 
-An article is given as typeset text: a `.tex` or `.md` file. The command reads
-such a file by itself, without other programs, and takes the typesetting
-markup off.
+For `.tex` and `.md` files, flang extracts text without an external
+converter. It preserves source line numbers so that you can locate a
+passage in the original article. For `article.tex`, the extracted text
+is saved as `article.argue.txt` alongside the report.
 
-| In the source | What the command does with it |
+| Source | Treatment |
 | --- | --- |
-| the LaTeX preamble, service commands, comments `%` and `<!-- -->`, the Markdown header between `---` lines | drops |
-| a section heading: `\section{…}`, `# …` | takes as a border; a heading is not a sentence of the reasoning |
-| a formula: `$…$`, `\[…\]`, `$$…$$`, the environments `equation`, `align` and the like | replaces with one designation — `ф01`, `ф02`, …; the same formula gets the same designation; simple things in it are read for the checks of numbers — see «Formulas» |
-| a reference of LaTeX: `\cite{…}`, `\ref{…}` | after a preposition and after «см.», «рис.», «табл.» replaces it with a name made of its key: «описан в `\cite{Ivanov:2020}`» is read as «описан в ivanovcaca», the digits of the key become letters; elsewhere drops it together with the conjunction in front of it and with the brackets left empty. The name is not a notion and does not link sentences |
-| a reference of Markdown: `[@key]` | drops; a reference is not a word |
-| what stands in square brackets right after the name of a command or after `\begin{…}` | drops together with the command |
-| a footnote `\footnote{…}`, on one line or on several | puts it as a sentence of its own right after the line where it opens |
-| the author's own command, up to nine arguments: `\newcommand{\name}[2]{…}`, `\def\name{…}`; the definition may take several lines | puts in what it stands for |
-| an abstract given by the command `\abstract{…}` before `\begin{document}` | reads as text |
-| emphasis: `\emph{…}`, `\textbf{…}`, `**…**`, `*…*`; a link `[words](address)` | keeps the words |
-| a table | leaves out of the reasoning, but reads by cells and compares the numbers, see «Tables» |
-| a figure, the list of sources, a code block | leaves out of the reasoning; the check without a markup names them in the section «Не участвует в рассуждении» |
-| a list item | reads as a paragraph of its own |
+| LaTeX preamble, formatting commands, `%` and `<!-- -->` comments, Markdown front matter between `---` lines | Removed. |
+| `\section{…}` or `# …` | Marks a section boundary. Headings are excluded from the sentence count. |
+| `$…$`, `\[…\]`, `$$…$$`, `equation`, `align` and similar environments | Each distinct formula gets an identifier such as `ф01`. The numeric checks can interpret some simple expressions. See [Formulas](#formulas). |
+| `\cite{…}` and `\ref{…}` | After a preposition or «см.», «рис.» or «табл.», flang substitutes a name derived from the key, spelling digits as letters. For example, «описан в `\cite{Ivanov:2020}`» becomes «описан в ivanovcaca». Such names never connect sentences. Elsewhere the reference, any preceding conjunction and empty brackets are removed. |
+| `[@key]` | Removed. |
+| Optional arguments in square brackets after a command or `\begin{…}` | Removed with the command. |
+| `\footnote{…}` spanning one or more lines | Added as a sentence after the opening line. |
+| `\newcommand{\name}[2]{…}`, `\def\name{…}` | Expanded for macros with up to nine parameters. |
+| `\abstract{…}` before `\begin{document}` | Included as text. |
+| `\emph{…}`, `\textbf{…}`, `**…**`, `*…*`, `[words](address)` | The words are retained. |
+| Tables | The cells are processed separately for numeric comparisons. See [Tables](#tables). |
+| Figures, references and code blocks | Excluded from the reasoning. In `--no-markup` mode they appear under «Не участвует в рассуждении». |
+| List items | Each becomes a paragraph. |
 
-A line of the source stays a line of the clean text, so the report names the
-place in the `.tex` or `.md` file by its line number. The clean text is saved
-next to the report: for `article.tex` it is `article.argue.txt`.
+The report includes the sentence number and the source line.
 
 ```
 - [4] (предложение 5, строка 9) «При ф01 кит плавает»
 - (предложение 6, строка 11) — не предложение: таблица, по строку 13
 ```
 
-What the reading does not do: it does not pull in files named by `\input`;
-it does not expand a layout command (`\vspace`, `\penalty`, service ones with
-`@`); a footnote or a definition longer than forty lines is left as it is.
-A word broken by a hyphen at the end of a line is not
-joined: the input is a typeset source, and it has no such breaks. A file with another extension, except those named
-below, is read as plain text.
+The extractor does not read files referenced by `\input` or expand
+layout commands such as `\vspace`, `\penalty` and internal commands
+containing `@`. It leaves footnotes and definitions longer than forty
+lines intact. Words split by a hyphen at a line break stay split.
+File extensions other than those listed here are treated as plain text.
 
-## The fallback: PDF, Word and other formats
+## PDF, Word and other formats
 
-This way is kept for the case when there is no LaTeX or Markdown source. The
-quality of the text is not guaranteed here: turning a PDF into text leaves
-hyphenated words, running heads and scraps of tables, and the command does not
-repair them.
-
-A file with the extension `.pdf` is turned into text by the program
-`pdftotext`; `.docx`, `.odt`, `.rtf`, `.html`, `.epub` and `.fb2` files by
-`pandoc`.
-
-When the program is missing, the command stops and says what to install:
+Use `pdftotext` for `.pdf` files and `pandoc` for `.docx`, `.odt`,
+`.rtf`, `.html`, `.epub` and `.fb2`. flang runs the converter and
+reports a missing dependency before attempting to check the text.
 
 ```
 для PDF нужна программа pdftotext, она не найдена. Поставьте пакет poppler-utils:
 в Debian и Ubuntu — sudo apt install poppler-utils, в macOS — brew install poppler.
 ```
 
-The text taken out of the file is saved next to the report: for `article.pdf`
-it is `article.argue.txt`. The quotes of the markup are compared with that
-file.
+Check the extracted text before marking up the article. For `article.pdf`,
+flang matches quotations against `article.argue.txt`. Page headers,
+hyphenated words and parts of tables may remain in the file. If the PDF
+contains only page images, run OCR first, for example with `ocrmypdf`.
 
-Tables are saved apart, in `article.argue.tables.txt`. From Word and HTML
-documents tables are taken whole and do not get into the text for the markup.
-A PDF has no tables as such: the command looks for them by the layout of
-columns on the page and may miss a table or take columns of text for one.
+Tables go into `article.argue.tables.txt`. The converter separates Word
+and HTML tables from the article text. For PDF input, flang estimates
+the positions of columns. It may miss a table or mistake columns of
+ordinary text for one.
 
-When a PDF holds no text but only pictures of pages, the command says so. Such
-a file has to be recognised first, for example with `ocrmypdf`.
+## Providing markup
 
-## The markup
+**Existing file.** By default, flang looks for `article.claims` next
+to the article. Use `--claims <file>` to specify a different path.
 
-The command takes the markup in one of two ways.
-
-**A finished file.** If `article.claims` lies next to the article, it is
-taken. The key `--claims <file>` names another place.
-
-**A markup command.** flang does not call a language model and keeps no access
-keys. You name the command that does:
+**External command.** The option `--markup-cmd` runs a command of your
+choice. flang does not store credentials for language models. The
+command receives the article text, so check where it sends that text.
 
 ```bash
 flang run-script argue:article -- article.pdf --markup-cmd "claude -p"
 ```
 
-The markup command gets a ready task on its standard input: the instruction
-from `docs/examples/argue/claims-prompt.md` and the text of the article. It
-has to print the markup. Any program that reads a task from its input and
-prints the model's answer will do. The answer is saved as `article.claims`;
-the previous file stays as `article.claims.bak`.
+The command receives the instructions from
+`docs/examples/argue/claims-prompt.md` and the extracted article on
+standard input. It must write the markup to standard output. flang
+saves the result as `article.claims` and keeps the previous version
+as `article.claims.bak`.
 
-Commands that were run:
-
-| Command | What it does |
+| Option | Effect |
 | --- | --- |
-| `--markup-cmd "claude -p"` | hands the task to Claude Code |
-| `--markup-cmd "claude -p --model haiku"` | the same with a fast model |
-| `--markup-cmd 'cat markup/part$FLANG_ARGUE_PART.claims'` | puts in a markup you wrote yourself for every part |
+| `--markup-cmd "claude -p"` | Sends the input to Claude Code. |
+| `--markup-cmd "claude -p --model haiku"` | Selects the Haiku model. |
+| `--markup-cmd 'cat markup/part$FLANG_ARGUE_PART.claims'` | Reads a separate local markup file for each part. |
 
-To avoid typing the key every time, set the environment variable
-`FLANG_ARGUE_MARKUP_CMD`. It takes effect only when no finished markup lies
-next to the article. The key `--markup-cmd` marks the article anew on every
-run.
+`--markup-cmd` regenerates the markup on every run. To generate it
+only when the file is missing, set `FLANG_ARGUE_MARKUP_CMD` instead.
+If neither source is available, supply markup or select `--no-markup`.
 
-With neither a markup file nor a command, flang stops and lists both ways.
+### Long articles
 
-### A long article
+By default, flang splits articles longer than 12,000 characters at
+paragraph boundaries, starting a new part at a section boundary where
+possible. Each part receives the concepts and assertions from previous
+parts. This lets a step refer to an earlier assertion and keeps the
+glossary consistent.
 
-An article longer than 12,000 characters is marked in parts. A part ends at
-the border of a paragraph, and a new section starts a new part where it can.
-Every next part gets the notions and the judgments of the earlier ones, so the
-article has one glossary and a step may refer to a judgment from another part.
+Use `--part-size <characters>` to change the limit. The markup command
+receives four environment variables.
 
-The key `--part-size <characters>` changes the size of a part. The markup
-command can read the variables `FLANG_ARGUE_PART` and `FLANG_ARGUE_PARTS` —
-the number of the part and how many there are — and `FLANG_ARGUE_PROMPT_FILE`
-and `FLANG_ARGUE_TEXT_FILE`, the files with the task and with the text of the
-part.
+| Variable | Value |
+| --- | --- |
+| `FLANG_ARGUE_PART` | Current part number |
+| `FLANG_ARGUE_PARTS` | Total number of parts |
+| `FLANG_ARGUE_PROMPT_FILE` | Path to the instructions |
+| `FLANG_ARGUE_TEXT_FILE` | Path to the text of the current part |
 
-### Quotes
+### Quotations
 
-Every judgment of the markup has a quote — the words of the text it is taken
-from. flang compares the quote with the text word for word, up to spaces
-and line breaks.
-
-An entry whose quote is not in the text does not stop the check. The judgment
-and the steps that rest on it are dropped, and the report lists them in the
-section «Выброшено из разметки»:
+Every assertion in the markup needs a quotation. flang checks for an
+exact match apart from whitespace and line breaks. If the quotation
+is missing from the source, flang excludes the assertion and dependent
+steps, lists them under «Выброшено из разметки» and continues.
 
 ```
 - суждение [2] (строка 10 разметки): цитаты нет в тексте дословно: «Пингвин — это птица»
 - шаг [3] из [1], [2] (строка 13 разметки): опирается на выброшенное суждение [2]
 ```
 
-If you write the markup yourself or write your own markup command, cut the
-quotes out of the text with a program and do not retype them. A retyped quote
-differs from the text in a quotation mark, a dash or a hyphenated word, and
-the judgment is lost.
-
-Other mistakes of the markup stop the check and name the line: an undeclared
-notion, a judgment without a quote, a reference to a judgment that does not
-exist.
+Copy quotations from the extracted text. A different quotation mark,
+dash or word break may prevent a match. Other errors, such as a missing
+quotation field, an undeclared concept or a reference to a nonexistent
+assertion, stop the check. The error message includes the line number.
 
 ## How to read the report
 
-**The main conclusion** is the final conclusion that the most steps lead to.
-On a tie the last one in the text is taken. The other final conclusions are
-named on the next line.
+**Main conclusion.** flang selects the final conclusion supported
+by the largest number of steps. A tie goes to the last such conclusion
+in the text. The next line lists the other final conclusions.
 
-**The map.** The mark «принято без вывода» stands at a judgment the author
-derives from nothing. The mark «разобрано выше» means the judgment is already
-opened in the map; a vicious circle is shown this way too. The bold mark
-«ниже есть шаг, который не следует» stands at a final conclusion with at
-least one unproved step under it.
+**Argument map.** «Принято без вывода» marks a claim with no derivation.
+«Разобрано выше» refers to a claim already expanded in the diagram.
+This can also indicate a cycle. The label «ниже есть шаг, который не
+следует» marks a conclusion that depends on a failed inference.
 
-**Failures and assumptions.** A strict step that lacks one premise goes to
-the assumptions: most often the author takes that premise for obvious. The
-report names it and says which conclusions lose their ground if it is false.
-The failures hold what one premise does not mend: a contradiction, a circle, a
-shifted term, a conclusion without premises. Whether the missing premise is
-obvious is for the reader to decide: flang does not know.
+**Failures and assumptions.** If one additional premise would suffice,
+the report suggests it and lists the conclusions that depend on it.
+Check whether the suggested premise is reasonable. A contradiction,
+a cycle, a shift in terminology or a conclusion without premises goes
+in the failures section.
 
-A step marked «допущение» goes to the assumptions too. The markup uses this
-kind for a conclusion that rests on a general rule the text does not state:
-"the grass is wet, so it rained". If the kernel proved such a step, there is
-no unstated rule, and the step is not listed among the assumptions.
+The markup can also label an inference «допущение» (assumption),
+for example “The grass is wet, so it rained.” If the kernel proves
+such an inference from the stated premises, the report omits it from
+the assumptions.
 
-**Not a proof.** These are the steps the markup itself calls less than a
-strict inference. For each the report says why a step of that kind does not
-prove its conclusion and which premises it usually lacks. For a step marked
-«выборка» (a sample):
+**Non-deductive steps.** The markup can classify a step as an
+extrapolation from a sample (`выборка`), a correlation or another
+non-deductive inference. The report explains what further assumptions
+the inference would require. The following example concerns a sample.
 
 ```
 - **Что не так:** шаг помечен в разметке как «выборка»: то, что верно для обследованных, верно для остальных, только если выборка на них похожа.
@@ -319,7 +305,7 @@ grammar confirmed 22 judgments of 702. The report names the reason for each,
 most often that the words of the quote did not connect into a sentence. An
 unknown word is never the reason: it is introduced as a notion, and the report
 lists such words under the count. What the grammar reads is described on the
-page [Russian grammar as a pregroup](russian-grammar.html).
+page [Pregroup grammar for Russian](russian-grammar.html).
 
 **Outside the article.** The reference list, a summary in another language,
 headings, table rows and scraps of recognition are not counted as sentences
@@ -335,39 +321,39 @@ The report's words about the kernel:
 
 ## The dictionary
 
-The features of words — part of speech, case, gender, number — are taken from
-the OpenCorpora dictionary. The dictionary is not part of the repository; it
-is built once by the command `flang run-script playground:dictionary`. The
-build downloads 17 MB and takes two or three minutes; the dictionary lands in
-the directory `docs/site/out/playground/dictionary`. The command
-`argue:article` takes it from there by itself: it finds the words of the
-article in it and passes their features to the comparison with the grammar, to
-the key `--projections` and to the key `--no-markup`. No key is needed for
-that. A dictionary in another directory is named by the key
-`--dictionary <directory>`.
+The Russian parser uses OpenCorpora for part of speech, case, gender
+and number. Run `flang run-script playground:dictionary` once to build
+the dictionary. This downloads about 17 MB and normally takes a few
+minutes. `argue:article` searches `docs/site/out/playground/dictionary`
+automatically. To choose another location, set `FLANG_ARGUE_DICTIONARY`
+or pass `--dictionary <directory>`. The option takes precedence over
+that variable. If `FLANG_ARGUE_WORDS` is set, the command reads a
+prepared list of entries from that file instead of searching a directory.
 
-When there is no dictionary the command still runs, but says so in the first
-line of the report and on the error stream:
+The dictionary supplies word features for checking the markup against
+the grammar and for the `--projections` and `--no-markup` modes. If the
+dictionary is missing, the command still runs and prints a warning in
+the report and on standard error.
 
 ```
 Словарь не найден: слова, которых нет в малом встроенном списке, читаются догадкой по окончанию. Результату верить нельзя. Собрать словарь: flang run-script playground:dictionary; каталог готового словаря называет ключ --dictionary.
 ```
 
-Without the dictionary almost every word is read by its ending: a noun may be
-taken for a verb, sentences are not parsed, steps stay without an answer. Such
-a report cannot be trusted. The report also warns when the words outside the
-dictionary are more than a fifth of the words of the text.
+Without the dictionary, the parser relies on word endings. It can
+mistake nouns for verbs, fail to parse a sentence or leave a step
+unchecked. If more than a fifth of the words are missing from the
+dictionary, the report also contains a warning.
 
-## A step under different readings
+## Checking alternative readings
 
-The form of a judgment in the markup is written by a model or a human, and it
-may render the sentence wrongly. The key `--projections` checks the steps once
-more, without the forms of the markup. The flang grammar reads the quote of
-every judgment of a step and gives all the logical forms it gets. The kernel
-checks the step under every combination of forms, one per quote. Only one
-thing is taken from the markup: which judgments the step connects.
+A quoted sentence may have several interpretations. `--projections`
+uses the markup to identify the premises and conclusion of each
+step. The grammar derives logical forms from the quotations. The
+kernel checks combinations of those forms, one per quotation, up
+to the limits below.
 
-The text is in `docs/examples/argue/readings.txt`, the markup lies next to it:
+The following example uses `docs/examples/argue/readings.txt` and
+its companion markup file.
 
 ```
 Кит дышит. Моби — кит. Следовательно, Моби дышит. Моби — кит, значит, Моби — рыба.
@@ -436,21 +422,22 @@ combinations of a step and for at most six pairs of notions in each. For the
 same three combinations the report names the premise the step lacks («не
 хватает посылки»), when the kernel proved the step with it.
 
-Without the key `--projections` the section is absent.
+This section appears only with `--projections`.
 
-On twelve scientific articles 70 of the 129 steps of the markup got the answer
-«не следует», 25 of them over an incomplete list of readings, and 59 got «не
-проверено»: in 28 the grammar did not parse at least one quote, in 15 there
-were more than a hundred combinations, in 7 no form was built, in 4 every
-combination was larger than twenty elementary statements (the limit is the same now), in 2 one quote had
-too many readings, 3 have no premises. The command took the
-dictionary by itself, as the section «The dictionary» says; it was given no
-other data about the words. No step got an answer «следует». The reason is that
-the grammar names notions by the words of the sentence itself, and in
-scientific prose a premise and a conclusion are usually said in different
-words.
+A run on twelve scientific articles evaluated 129 steps with the
+default dictionary. For 70 steps, the conclusion did not follow under
+any interpretation tested. In 25 of those cases the list of readings
+was incomplete. None of the tested steps received a positive verdict.
+A premise and its conclusion often express the same concept in
+different words, which the grammar may treat as distinct concepts.
 
-### Links of notions
+The remaining 59 steps could not be checked. For 28, at least one
+quotation failed to parse. Another 15 exceeded a hundred combinations,
+7 had no logical form, 4 exceeded twenty atomic propositions for every
+combination, 2 had too many readings of a single quotation, and 3 had
+no premises.
+
+### Linking concepts
 
 An author often names one notion by different words: «каталепсия» and
 «синдром», «галоперидол» and «нейролептик». The kernel does not link different
@@ -495,16 +482,16 @@ A link a step was checked with is an assumption: the author made the notions
 one, flang only read it. All such links are listed once in the section «На чём
 держится рассуждение», and all the links found in the section «Связки понятий,
 найденные в тексте». A link is applied once: from «A — это B» and «B — это C»
-flang does not conclude that A and C are one notion. With a markup the links
-are looked for in the quotes of the markup, without a markup in every sentence
-of the article; without a markup linked notions also count as shared when
+flang does not conclude that A and C are one notion. With markup the links
+are looked for in the quotes of the markup, without markup in every sentence
+of the article; without markup linked notions also count as shared when
 premises are picked.
 
 On twelve scientific articles 50 links «one notion» were found without a
 markup (38 by a word in brackets, 12 by a definition), 2 inclusions, 19 links
 listed without a check and 66 ambiguous references. No step began to follow
 with these links: the steps lack a whole premise, not a name of a notion, and
-in 27 steps of 75 the grammar did not parse a sentence. With a markup, on the
+in 27 steps of 75 the grammar did not parse a sentence. With markup, on the
 same articles, one step of 129 got the answer «понятие вывода не связано», and
 it is a false one: the quote of the conclusion starts with «что», and the
 grammar put a wrong subject there.
@@ -518,11 +505,11 @@ called an assumption.
 
 ### Contradictions and numbers
 
-Two kinds of flaws are looked for without a model and without steps:
-contradictions between judgments and numbers that do not agree. Both sections
-are always in the report without a markup, and in the report with a markup
-under the key `--projections`; in both cases they are taken from the text of
-the article, not from the markup.
+The command looks for contradictions between statements and for
+inconsistent numbers in the article text. These checks do not require
+a language model or a list of inferences. With `--no-markup` the
+report always includes both sections. With markup, add `--projections`
+to include them.
 
 **Contradictions.** A pair of judgments is checked when they share a notion
 that is not frequent and carry a formal mark of opposition:
@@ -605,7 +592,7 @@ Every check reads only its own form of writing:
 | --- | --- | --- |
 | the sum of shares | three or more numbers with «%» in one judgment, off by at most ten points | shares spread over several sentences; two shares; a range and a bound — a number after «от», «до», «более», «менее», «свыше», «около» is not taken for a share of a split |
 | «k из N (p %)» | one «k из N» and one share in brackets in the same judgment | a share without brackets; several «k из N» in one judgment |
-| «в N раз» | exactly two other numbers followed by one and the same word | numbers of different measures or without a measure |
+| «в N раз» | exactly two other numbers followed by the same word | numbers of different measures or without a measure |
 | the direction | «с A до B» and a word of rise or fall in the same judgment | «от A к B», «A против B» |
 | reliability | «p», a sign and a number; the threshold comes from the words «порог», «уровень», «критический» beside the p or from a sentence about the accepted level | a p said in words; reliability said in the next sentence |
 | parts and the whole | «из них» and two or more whole numbers after it; the whole is the last whole number before «из них» in the same sentence or the only whole number of the sentence before | a whole further than one sentence away; parts without the words «из них» |
@@ -770,15 +757,15 @@ goes through the values of a parameter (`K = 60`, `K = 50`, `K = 40`) or sets
 starting values in another calculation. That is why it is a listing and not
 findings.
 
-### A word the dictionary does not have
+### Unknown words
 
-A word that is neither in the dictionary nor in the lists of function words
-does not stop the parse. flang introduces it as a notion: the part of speech,
-case, number and gender are taken from the ending, and every fitting variant
-becomes a separate reading. A word with a digit, a word without a vowel and a
-word of at most three letters is read as a label, a noun that does not
-inflect. In a form such a word stands as written: `плавает(куздра)`. flang
-does not know its meaning and says so in the section «Кем прочитано»:
+For a word missing from both the dictionary and the function word
+lists, flang infers part of speech, case, number and gender from the
+ending. Each possible combination produces a separate reading. A word
+containing a digit, lacking a vowel or consisting of at most three
+letters is treated as an indeclinable noun. The resulting formula
+keeps the original spelling, as in `плавает(куздра)`. The «Кем
+прочитано» section lists the unknown words.
 
 ```
 Слов, которых нет в словаре: 1. Каждое введено как понятие, смысл не известен; признаки слову даны по окончанию: «куздра».
@@ -787,12 +774,12 @@ does not know its meaning and says so in the section «Кем прочитано
 A dictionary word is not touched by the guess: only a word the dictionary says
 nothing about is read by its ending.
 
-## A check without a markup
+## Checking an article without markup
 
-The key `--no-markup` checks an article without a markup and without a
-language model. The markup command is not called, even when the environment
-variable `FLANG_ARGUE_MARKUP_CMD` names one; no network is needed. A markup
-that lies next to the article is not read in this check.
+`--no-markup` analyses the text locally. It ignores any existing
+markup file and skips the external command even when
+`FLANG_ARGUE_MARKUP_CMD` is set. This mode does not require network
+access.
 
 ```bash
 flang run-script argue:article -- docs/examples/argue/readings.txt --no-markup --out report.md
@@ -845,7 +832,7 @@ the lines about the edition and the authors (a mail address, a UDC code, key
 words) enter no step and are named in the section «Не участвует в
 рассуждении».
 
-The steps found are judged as with the key `--projections`: the grammar reads
+The parser checks each candidate step as in `--projections` mode. It reads
 every sentence, and the kernel checks the step under every combination of
 readings. The head of the report on the example:
 
@@ -937,7 +924,7 @@ a heading, an entry of the list of sources or a line about the edition; no
 notions were found in it; its notions occur nowhere else; it shares notions
 but no conclusion is named between the sentences.
 
-With the key `--json` the same report comes out in JSON: the fields
+Use `--json` for machine-readable output. The fields
 `judgments`, `steps`, `linked_by_notion_not_judged`, `frequent_notions`,
 `not_in_reasoning`, `main_conclusion`, `introduced_words`, `contradictions`,
 `figures`, `tables`, `errors`, `conclusions_on_unnamed_premise`, `formulas`
@@ -951,105 +938,109 @@ and `details`. The field `standing` is one of `follows`, `unnamed_premise`,
 "errors": {"total": 6, "conclusion_notion_unlinked": 0, "contradictions": 0, "figures": 6}
 ```
 
-What this check does not do. It does not look for a shifted term or a circle
-in the reasoning: the check with a markup does that. A conclusion the author marked
-neither by a word nor by a section is not a step for it. A sentence with the
-connective «если …, то …» is one judgment, not a step: the author asserts the
-connective itself and does not draw the consequence from the condition. Such a
-sentence can serve as a premise of another conclusion.
+To check for circular reasoning or changes in terminology, use markup.
+Without markup, the tool can miss a conclusion that lacks a cue word,
+a reference or a section heading. It treats an `if … then …` sentence
+as one conditional statement. That statement can be a premise of a
+later inference.
 
-On twelve scientific articles, again with the dictionary of the section «The
-dictionary» and no other data about the words, 77 steps were found without a
-markup: 27 by a word of inference at the start of a
-sentence, 30 by a word inside a sentence, 14 by a reference to what was said,
-6 by the section of conclusions. Conclusions on an unnamed premise: 36, and for 26 of them the premise
-is found and named; «не проверено» — 41, and in 22 of those the grammar did
-not parse at least one sentence. There is one error, in numbers. While a step
-«не следует» was itself counted as an error, there were 35. There are 688 pairs linked by a notion
-without a named conclusion; while a shared notion started a step by itself,
-there were 946 steps, and nearly all of them were such pairs. The model's
-markup of the same articles has 129 steps. Without a markup 17 of them were
-found with the same conclusion and the same premises, 20 more with the same
-conclusion and a part of the premises, 20 with the same conclusion and other
-premises; for 52 the conclusion is found in the text but no step leads to it:
-the author named it neither by a word of inference, nor by a reference, nor by
-a section; for 20 the conclusion could not be matched to any sentence. Of the
-28 flaws a careful reader found in three of these articles, the check without
-a markup found none in full and touched two in part: it named the same
-sentence as unsupported, but not the same reason. The report on an article
-takes from 29 to 102 KB, the check from forty seconds to two minutes. These
-articles came from PDF files, that is, by the fallback way.
+### Evaluation on PDF articles
 
-### A measurement on articles in LaTeX
+A run on twelve scientific articles extracted from PDF used the
+default dictionary and no additional word data. Each article took
+40 seconds to two minutes and produced a report of 29 to 102 KB.
 
-The second set is ten Russian scientific articles in LaTeX source from the
-open archive arXiv: epidemiology, machine learning, statistics of elections,
-physics of the Sun, quantum computing, networks, cosmic rays, an accelerator
-experiment. The search went by the mark of the language over ten sections of
-the archive: 216 entries are marked as Russian, sources were fetched for 48,
-12 of them were typeset LaTeX, 10 were taken. The set has no articles in
-Markdown. Before the command was run, every article was read and its flaws
-were written down: 127 over ten articles. The reader was not an outside
-person but the same language model that wrote this check, in separate runs
-and without seeing the reports.
+The analyser identified 77 steps. It found 27 by a marker at the
+start of a sentence, 30 by a marker inside a sentence, 14 by a reference
+to an earlier passage and 6 in conclusions sections. It attributed 36
+inferences to unstated premises and proposed an explicit premise in
+26 cases. Of 41 unchecked steps, 22 included a sentence that the
+grammar could not parse.
 
-| What | How many |
+The report flagged one numerical error and listed 688 pairs of
+sentences linked only by a shared concept. Earlier versions counted
+35 errors when a failed inference counted as an error, and 946 steps
+when a shared concept sufficed to propose an inference.
+
+The model-generated markup contained 129 steps for the same articles.
+
+| Match between markup and automatic analysis | Steps |
+| --- | ---: |
+| Same conclusion and premises | 17 |
+| Same conclusion and some shared premises | 20 |
+| Same conclusion but different premises | 20 |
+| Conclusion present in the text without an identified inference | 52 |
+| Could not match the conclusion to a sentence | 20 |
+
+A separate review identified 28 potential problems in three of the
+articles. The automatic analysis reproduced none in full. In two cases
+it questioned the same sentence for a different reason.
+
+### Evaluation on LaTeX articles
+
+The second sample contained ten Russian research articles from arXiv.
+A search across ten subject areas returned 216 records tagged as
+Russian. Of the 48 sources downloaded, 12 contained LaTeX suitable for
+processing. Ten were selected. The sample contained no Markdown files.
+
+Before the test, the language model used to implement the check
+identified 127 potential issues in the ten articles. It analysed
+them in separate sessions without seeing the tool’s output. This
+comparison lacks independent human annotations.
+
+| Measurement | Result |
 | --- | --- |
-| tables read | 31, all by their real columns; numbers in cells 697 |
-| steps | 171: on an unnamed premise 41 (the premise is named for 24), not checked 130 |
-| pairs with a mark of opposition | 515, all set aside by a reservation |
-| errors | 6, all in numbers |
-| time per article | from 46 seconds to 11 minutes; for eight of ten, a little over two minutes at most |
+| Tables | 31 with explicit columns and 697 numeric cell values |
+| Inferences | 41 relied on an unstated premise, identified in 24 cases. Another 130 were unchecked. |
+| Potential contradictions | 515 pairs, all excluded by qualifications in the text |
+| Reported errors | Six numerical discrepancies |
+| Time per article | 46 seconds to 11 minutes. Eight took about two minutes or less. |
 
-All six errors are true. In one article five columns of the row
-«Всего» are not equal to the sum of the cells:
-`сумма 13 ячеек = 212, а в строке 15 «Всего» названо 224`. In another the text
-names 484630 with a reference to a table, and the table has 485253. There
-used to be a seventh, a false one: «от 5 % до 20 %» and «до 70 %» are bounds
-of estimates, not parts of one whole, and the command added them up as a
-split; now a range and a bound do not go into the sum of shares.
+Five discrepancies concerned columns whose values did not add up to
+the totals reported in one table. In one column the 13 cells added up
+to 212 and the total read 224. Another article cited a table value
+as 484630 when the cell contained 485253. The check excludes ranges
+and upper bounds from sums of percentages. An earlier version
+incorrectly combined “5% to 20%” and “up to 70%” as shares of one
+whole.
 
-Against the flaws written down beforehand: 2 of 127 are found in full, the
-same total of the table and the number in the text; for 3 more the command
-named the same conclusion as resting on an unnamed premise but did not name
-the reason; 122 are not found. Of the 38 flaws in numbers 2 are found: the
-rest need a calculation by formulas, a comparison of numbers from different
-sentences, or a comparison with a table the sentence does not refer to. One
-such case, 58.9 % in the abstract and 0.579 in the table, the command did not
-see because the sentence does not refer to the table. The contradictions (20)
-are said in different words. The hidden premises and the conclusions that do
-not follow (41) lie in steps that are not checked: for 88 of 130 the grammar
-did not parse at least one sentence, for 19 there are more than a hundred
-combinations of forms.
+The six discrepancies correspond to two of the 127 annotated issues,
+both numerical. In three other cases the tool identified the same
+conclusion as depending on an unstated premise, without identifying
+the reason. It missed the remaining 122 issues.
 
-What of formulas and typesetting is read in these ten articles and what is
-not:
+- Of 38 numerical issues, two were detected. Others required evaluating
+  formulas or comparing values across sentences or tables without an
+  explicit reference.
+- The 20 potential contradictions used different wording.
+- The 41 claims involving hidden premises or unsupported conclusions
+  occurred in unchecked steps. Among all 130 unchecked steps, 88 had a
+  sentence the grammar could not parse and 19 exceeded a hundred
+  combinations of logical forms.
 
-| What | How many |
+| Extraction or comparison | Result |
 | --- | --- |
-| distinct formulas | 1061, of them read at least in part 212 |
-| numbers from formulas in the checks | 345 on top of 607 numbers of the text |
-| cells of tables with a number | 697; before numbers below zero were read — 573 |
-| footnotes as a sentence of their own | 33 of 33 |
-| the author's own commands put in | 140 places; definitions taken 39 of 47 |
-| entries «one quantity, different numbers» | 7, no errors among them |
-| new findings from formulas | 0; false new ones 0 as well |
-| entries «a number beside a table» | 1, and it is true: 58.9 % in the abstract against 0.579 in the table |
-| findings by heading words without a reference to a table | 0 |
+| Distinct formulas | 1,061, of which 212 were at least partially interpreted |
+| Numbers included in the checks | 345 from formulas in addition to 607 from the text |
+| Numeric table cells | 697, compared with 573 before handling negative values |
+| Footnotes extracted as separate sentences | 33 of 33 |
+| User-defined macros | 39 of 47 definitions recognised, 140 expansions |
+| Different values for the same quantity | Seven candidates, all false positives |
+| Additional errors identified from formulas | None |
+| Candidate match by numeric proximity | One, 58.9% in the abstract and 0.579 in the table |
+| Matches inferred from headings without a table reference | None |
 
-Formulas added numbers and no findings: the discrepancies written down in
-advance do not sit in simple formulas. The discrepancy of 58.9 % in the
-abstract against 0.579 in the table is found as a listing entry, not as a
-finding: the abstract there is in English, it has no heading words, and the
-link is by the closeness of the numbers alone. The link by heading words did
-not fire once on these articles, neither rightly nor wrongly. What stays
-unread is the list of the next works: 849 formulas with fractions, indices
-that are expressions and the author's own notation; layout commands and
-definitions with an optional argument.
+The abstract used English and shared no heading words with the table.
+The report listed the two close values for inspection without labelling
+them as an error. The parser could not interpret 849 formulas involving
+fractions, expressions in indices and custom notation. Other gaps include
+layout commands and macro definitions with an optional argument.
 
-## The report for programs
+## JSON output
 
-The key `--json` writes the same report as JSON, into `article.argue.json`:
+`--json` writes the report as JSON. The default name for an input file
+`article.tex` is `article.argue.json`. Use `--out` to choose a different
+path.
 
 ```bash
 flang run-script argue:article -- docs/examples/argue/service.txt --json --out report.json
@@ -1058,7 +1049,7 @@ flang run-script argue:article -- docs/examples/argue/service.txt --json --out r
 The top-level fields: `summary`, `theses`, `steps`, `failures`,
 `implied_premise_steps`, `map`, `assumptions`, `glossary`, `readers`,
 `dropped`, `skipped`, `tables`, `outside_article_text`, `uncovered_markers`,
-`boundary`. The key `--projections` adds the field `projections`. A step
+`boundary`. The option `--projections` adds the field `projections`. A step
 looks like this:
 
 ```json
@@ -1082,26 +1073,22 @@ did not start, the reason stands in `projections.fault`.
 
 ## Time and limits
 
-The small example above takes about half a minute: the steps are checked in 18
-seconds, and the rest goes to the comparison with the grammar and to building
-the report.
-A real article takes longer: on twelve scientific articles of 7 to 25 thousand characters the
-check of a finished markup took from a minute and a third to ten
-minutes, and no more than four minutes for half of the articles. The report
-on such an article takes 36 to 144 KB.
+The sample took about 30 seconds, including 18 seconds to check the
+inferences. For twelve articles of 7,000 to 25,000 characters with
+existing markup, times ranged from about 80 seconds to ten minutes.
+Half took four minutes or less. The reports occupied 36 to 144 KB.
 
-The parsing of sentences is done by a separate program. On the first run flang
-translates it to C and builds it with the compiler `cc`; this takes about two minutes
-— a minute and a half and up to 3.7 GB of memory for the translation to C, half a minute for the build —
-and the built program stays in the directory `.flang-cache/argue` until the
-sources change. Without `cc` the parsing runs unbuilt and takes minutes for
-every quote.
+On the first run, flang translates the sentence parser to C and
+builds it with `cc`. In the benchmark, translation took about
+90 seconds and up to 3.7 GB of memory. Compilation took about
+30 seconds. The executable stays in `.flang-cache/argue` until the
+sources change. Without `cc`, interpreting the parser may take several
+minutes per quotation.
 
-The key `--projections` adds 11 to 23 seconds to the check of an article.
-
-Marking by a model comes on top of that. An article of 7 thousand characters
-was marked by `claude -p` in about half a minute; an article of 25 thousand
-characters, three parts, in about five minutes.
+The `--projections` option added 11 to 23 seconds per article.
+Generating markup with `claude -p` took about 30 seconds for an
+article of 7,000 characters and about five minutes for an article of
+25,000 characters split into three parts.
 
 The time of checking the steps stands in the report itself, in the section
 «Коротко», and the command prints the whole time as its last line.
@@ -1117,8 +1104,8 @@ what was left out in the section «Не досчитано».
 | `FLANG_ARGUE_MEMORY` | memory of the check | 16G |
 | `FLANG_ARGUE_KERNEL_SECONDS` | time of the kernel for one proof | 600 |
 
-The key `--jobs <number>` sets how many proofs the kernel checks at once;
-eight by default.
+Use `--jobs <number>` to set the number of proofs checked
+concurrently. The default is eight.
 
 ## The markup format
 
@@ -1198,7 +1185,7 @@ It does not judge:
 - a step with comparisons that has more than three quantities or more than
   four different comparisons;
 - a form where the kind of quantifier changes more than once, and a comparison
-  where one quantity is multiplied by another: a markup with them is refused,
+  where one quantity is multiplied by another: markup containing them is rejected,
   and the message names the line;
 - the truth of the premises: only the link between premises and conclusion is
   checked;
@@ -1224,51 +1211,94 @@ a form with a change of quantifier kind the named things are sometimes not
 enough for a proof nor for a counterexample; the answer is then «ядро не
 решило».
 
-## What the check does not promise
+## Interpreting the results
 
-- **The truth of the premises is not checked.** flang judges the link between
-  premises and conclusion. A false premise from which the conclusion follows
-  gives the verdict "follows".
-- **The markup may distort the meaning.** The logical form of a sentence is
-  written by a model or a human. flang checks the quote, not whether the form
-  renders its meaning. The quote stands next to the form in the report so that
-  the reader can check.
-- **It is not promised that every error of reasoning is found.** Every marked
-  step is checked by the kernel or named as unchecked. Every sentence the
-  markup did not touch is named in the section «Кем прочитано».
-- **The main conclusion and the main assumption are chosen by counting
-  steps**, not by the meaning of the article. The author may have meant
-  another one.
+- The kernel checks the inference from the stated premises. The premises
+  themselves can be false.
+- The report places the quoted text next to its logical form. Compare
+  them. A quotation can be exact even if the form misrepresents it.
+- A report can miss an error. Check which steps were left unverified and
+  which sentences the markup omitted under «Кем прочитано».
+- The main conclusion and assumption are selected by counting steps. The
+  author may have intended another conclusion to be central.
 
-## The strict check of a finished markup
+## Validating a markup file
 
-The command `flang run-script argue -- text.txt` checks a text with a finished
-markup. The first quote that is not in the text stops the check. It is handy
-while a markup is written and mended by hand. Its report is shorter: it has no
-map, no assumptions and no glossary.
+Use `flang run-script argue -- text.txt` when editing a markup file by
+hand. A quotation missing from the source stops the check immediately.
+This shorter report omits the argument map, assumptions and glossary.
 
 ## What is checked about the tool itself
 
-The tool has a set of test texts with expected reports. It is run with
-`flang run-script argue:probe`.
+| Command | Scope |
+| --- | --- |
+| `flang run-script argue:probe` | 40 expectations for texts with existing markup. |
+| `flang run-script argue:article:probe` | 227 expectations for article extraction, alternative readings, analysis without markup, contradictions, numbers, tables and formulas. |
 
-The set passes: all 40 expectations hold. The command `argue:article` has a
-set of its own, `flang run-script argue:article:probe`; all its 227 expectations
-hold: 16 of them about steps under different readings, 63 about the check
-without a markup, 25 about contradictions and numbers, 23 about articles in
-LaTeX and Markdown, 23 about tables, 14 about formulas, 13 about a number of a sentence without a reference to a table and 13 about leftovers of typesetting and ends of sentences. Each article of
-the set is read once and the articles run in parallel — no more than eight at
-a time and no more than free memory allows; with eight at a time the set takes
-four minutes.
+The article tests process each input once and run up to eight in parallel,
+subject to available memory. One run with eight workers took about four
+minutes. The separate timing and coverage measurements above used
+external collections. The repository excludes those articles, so these
+commands cannot reproduce the measurements.
 
-The examples on this page were run with the current compiler, and the output
-above comes from those runs. The time and the counts on the articles of both sets were
-measured on a machine busy with other runs; the articles
-are not in the repository, so that measurement cannot be repeated with a
-command from the repository.
+## English arguments
+
+For short arguments in English, run the `Judge` plan from the root of
+the repository. It accepts a plain text file with a path relative to
+the repository root. The English plan and the Russian article
+analyser have separate interfaces. It requires neither a `.claims` file nor an external
+markup command.
+
+```bash
+bootstrap/flang io flang/proof/probes/english-reasoning/run.fscript \
+  --plan Judge --max-steps 100000000000 -- \
+  flang/proof/probes/english-reasoning/texts/affirming-the-consequent.txt
+```
+
+The file contains “All men are mortal. Socrates is mortal. Therefore,
+Socrates is a man.” The conclusion does not follow. An individual could
+be mortal without being a man. The command exits with code 1. The
+report identifies `affirming-the-consequent` and gives the counterexample
+`socrates: man = no, mortal = yes`.
+
+To compare outcomes, substitute another filename from the same directory.
+
+| File | Verdict | Exit code | Explanation |
+| --- | --- | --- | --- |
+| `barbara.txt` | `follows` | 0 | All men are mortal and all Greeks are men, so all Greeks are mortal. |
+| `affirming-the-consequent.txt` | `does-not-follow` | 1 | The premises allow a counterexample. |
+| `popularity.txt` | `not-judged` | 3 | The premise uses `most`, which the translator cannot represent. |
+
+`flang io` wraps the report in JSON. On success, decode the JSON string
+in `result` on standard output. For the other two examples, read the
+JSON diagnostic on standard error and decode its `error` string. Progress
+messages may precede the diagnostic. The diagnostic codes are
+`FLANG_REASONING_DOES_NOT_FOLLOW` and `FLANG_REASONING_CANNOT_LOOK`,
+respectively.
+
+The report includes `premises`, `conclusion` and `verdict`. Check
+`unparsed` for unsupported statements and `fallacy` for a possible error
+in the argument. `map.claims` and `map.arguments` describe the argument
+structure. `map.graph` contains the nodes and edges, and `map.mermaid`
+contains the diagram source.
+
+The analyser recognises markers such as `therefore` and `because`,
+categorical statements with `all`, `no` or `some` and simple
+`if … then …` arguments. A marker can identify a proposed inference
+without establishing its validity. Quantifiers such as `most`, `many`
+and `few` are outside this model. A compound premise such as
+`since A and B, C` can be split incorrectly. Check the extracted claims
+and the [sentence analysis](russian-grammar.html#english-words-and-sentences)
+before interpreting the verdict.
+
+For programmatic use, `flang/ct/english/argument.flang` exposes
+`«Kernel program of»`, `«Reasoning json»` and `«Reasoning words»`.
+These functions accept `en` as their language code. For other codes,
+the first returns an empty program and the report functions explain
+why the argument was left unjudged.
 
 ## Further
 
 - [How it is proved](how-proofs-work.html) — what "proved by the kernel" means.
 - [What the kernel proves by itself](what-the-kernel-accepts.html) — the limits of the kernel for programs.
-- [A grammar of Russian on pregroups](russian-grammar.html) — how flang parses a Russian sentence.
+- [Pregroup grammar for Russian](russian-grammar.html) — how flang parses a Russian sentence.

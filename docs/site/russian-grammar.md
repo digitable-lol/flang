@@ -1,24 +1,25 @@
-# Russian grammar as a pregroup
+# Pregroup grammar for Russian
 
-This page shows how to parse a Russian sentence in flang. Every word has a
-type, the types are multiplied, and the sentence is grammatical when the
-product reduces to the single type `s`, "sentence". This is Lambek's pregroup
-grammar.
+The parser assigns types to words and combines them in sentence order.
+If the product of those types reduces to `s`, the grammar accepts the
+sentence. This is Lambek’s pregroup grammar. Acceptance depends on the
+lexicon and the rules implemented in the parser.
 
-The grammar is experimental. It is not part of an installed flang: the program
-is in the directory `flang/ct/russian/` of the repository, and the commands
-below are run from the root of its clone. The test sets are run through
-`flang run-script`. How much the grammar reads on a large text is said in the
-section ["What is checked and what is not"](#what-is-checked-and-what-is-not).
+Run the commands below from the root of a flang checkout. These experimental
+modules live in `flang/ct/russian/` and are separate from the installed
+compiler. Choose an entry point according to the result you need.
 
-There are two entry points. `«Разобрать»` in `parse.flang` gives one verdict on
-a simple sentence made of the words of its own dictionary. `«Разборы»` in
-`sentence.flang` reads sentences of scientific prose — prepositional groups
-anywhere, coordination, subordinate clauses, participial phrases, brackets and
-numbers — and returns every parse, not one.
+| Function | Module | Result |
+| --- | --- | --- |
+| `«Разобрать»` | `parse.flang` | A single decision for a simple sentence from a small lexicon. |
+| `«Разборы»` | `sentence.flang` | Alternative parses of a sentence, including prepositional phrases, coordination and subordinate clauses. |
+| `«Разобрать подробно»` | `sentence.flang` | A readable description of the parses, word types and dependencies. |
 
-The answers are in Russian, like the data: `разборов 2` means two parses, `не
-разобрано` means not parsed, `связи` are the links between words.
+The examples use Russian output. `разборов 2` means two parses,
+`не разобрано` means no parse was found, and `связи` lists the
+dependencies. For coverage and limitations, see
+[What is checked and what is not](#what-is-checked-and-what-is-not).
+For English input, use the [English parser](#english-words-and-sentences).
 
 ## Parse a sentence of an article
 
@@ -28,15 +29,18 @@ $ flang run flang/ct/russian/sentence.flang --trust --function '«Разобра
 "разборов 1: в: r · n[предл ж ед 3]ˡ; статье: n[предл ж ед 3]; раскрываются: rʳ · s[мн 3] · n[им мн 3]ˡ; основные: a[им мн]; вопросы: a[им мн]ʳ · n[им мн 3]; связи: вопросы→основные определение, раскрываются→вопросы подлежащее, в→статье предлог, раскрываются→в обстоятельство"
 ```
 
-("The article sets out the main questions.") The key `--trust` is required.
-Termination of one parsing function, «Собрать куски», is not proved, and
-without the key `flang run` does not start such a program. The first line says
-just that: «на веру» means "without proof". The answer has three parts: the number of parses, the type of every word and the
-links. A link reads "head→dependent role": `раскрываются→вопросы подлежащее`
-is "sets out → questions, subject".
+The example means “The article discusses the main questions.” The
+`--trust` option permits execution even though termination of the
+parsing function `«Собрать куски»` has not been proved. The first
+line reports that the command skipped proof checking.
 
-A sentence that reads several ways gets all its parses. Here the prepositional
-group belongs either to the verb or to the noun:
+The result gives the number of parses, types of the words and links
+between them. Read a link as `head→dependent role`. For example,
+`раскрываются→вопросы подлежащее` marks `вопросы` (questions) as
+the subject of `раскрываются` (are discussed).
+
+In the following sentence, the prepositional phrase can attach to
+the verb or to the noun.
 
 ```
 $ flang run flang/ct/russian/sentence.flang --trust --function '«Разобрать подробно»' --args '{"предложение":"Мама в доме читает книгу."}'
@@ -44,15 +48,15 @@ $ flang run flang/ct/russian/sentence.flang --trust --function '«Разобра
 "разборов 2: мама: n[им ж ед 3]; в: r · n[предл м ед 3]ˡ; доме: n[предл м ед 3]; читает: rʳ · n[им ж ед 3]ʳ · s[ед 3] · n[вин ж ед 3]ˡ; книгу: n[вин ж ед 3]; связи: читает→книгу дополнение, в→доме предлог, читает→в обстоятельство, читает→мама подлежащее || мама: n[им ж ед 3] · rˡ; в: r · n[предл м ед 3]ˡ; доме: n[предл м ед 3]; читает: n[им ж ед 3]ʳ · s[ед 3] · n[вин ж ед 3]ˡ; книгу: n[вин ж ед 3]; связи: читает→книгу дополнение, в→доме предлог, мама→в предложное определение, читает→мама подлежащее"
 ```
 
-Parses are separated by `||`. The program returns all of them, ordered by
-cost: the cheapest comes first. The cost is the sum of distances between
-linked words. An object before the predicate, a subject after it, a
-prepositional group attached to a noun, an apposition and a predicate without
-a copula raise it. The order is a guess: the first parse is not necessarily
-the right one.
+The separator `||` divides the alternatives. The parser ranks them by
+increasing cost, starting with the sum of distances between linked
+words. It adds penalties for an object before the predicate, a subject
+after it, a prepositional phrase modifying a noun, an apposition or a
+predicate without a copula. The lowest cost need not correspond to the
+intended meaning.
 
-A conclusion word gets a link of its own, so a step of reasoning is visible
-without a dictionary:
+The parser gives conclusion markers such as `следовательно` (therefore)
+a distinct link.
 
 ```
 $ flang run flang/ct/russian/sentence.flang --trust --function '«Разобрать подробно»' --args '{"предложение":"Следовательно, система работает."}'
@@ -90,17 +94,17 @@ $ flang run flang/ct/russian/sentence.flang --trust --function '«Разобра
 | `превышен предел работы` | the parse was stopped: the sentence is too ambiguous |
 | `предложение длиннее предела` | the sentence has more than 60 words |
 
-The reasons about agreement and case are looked for only in sentences of up to
-12 words. Without those checks almost any long sentence parses, so the reason
-would say nothing.
+The parser tries to isolate agreement and case errors only for sentences
+of up to twelve words. Relaxing those constraints on a longer sentence
+would yield too many possible parses for a useful diagnosis.
 
-The word named in the answer is the first one that no piece of a parse started
-at the beginning of the sentence could reach. It is often the place of the
-mistake, but not always.
+The reported word is the first point that no partial parse starting at
+the beginning of the sentence can reach. The underlying error may occur
+earlier.
 
-## The answer for a program
+## Structured output
 
-`«Разборы»` returns the same answer as a value, not a string:
+`«Разборы»` returns a value with fields that a program can inspect.
 
 ```
 $ flang run flang/ct/russian/sentence.flang --trust --function '«Разборы»' --args '{"предложение":"Система не является проблемой."}'
@@ -169,7 +173,7 @@ The record itself also has the fields `вид` — `предложение`, `н
 `повеление`, `придаточное`, or empty when there is no parse — and `полно`:
 whether every parse tree is in the list.
 
-## All readings or not all
+## Incomplete lists of readings
 
 The logical forms of a sentence are built by `«Прочитать»` from `meaning.flang`.
 It takes the trees from `«Все разборы по словарю»` and turns each into a form:
@@ -180,9 +184,10 @@ $ flang run flang/ct/russian/meaning.flang --trust --function '«Прочита�
 "форм 3: читать(мама, книга) | все x: если мама(x), то читать(x, книга) | все x: если мама(x) и в_дом(x), то читать(x, книга)"
 ```
 
-When there are more trees than are kept, the answer says so itself. Below is
-the answer of the built program (how to build it is in "What it costs") to a
-sentence with six prepositional groups, which has 550 ways to build a parse:
+If the parser discards trees, the output indicates that the list of
+readings is incomplete. The following sentence has six prepositional
+phrases and 550 possible parses. Build the executable for `meaning.flang`
+as described in [Running the parser on an article](#running-the-parser-on-an-article).
 
 ```
 $ printf '%s\n' '{"fn":"Прочитать","args":[{"s":"Автор в статье рассматривает проблему формирования системы управления в статье о системе в разделе в доме."}]}' | build/meaning/flang_cli
@@ -462,11 +467,12 @@ A full stop after one capital letter is always taken for the stop of an
 initial. So «…время Т. Координатор отслеживает…» stays one sentence. After
 «г.» and «в.» the sentence does not end either, even when a new one follows.
 
-## What it costs
+## Running the parser on an article
 
-`flang run` checks the program itself before it runs, so one sentence takes
-about twenty seconds and a long one takes minutes. For a whole article, build the
-program into an executable:
+`flang run` checks the program on every invocation. In one benchmark,
+processing a sentence this way took about twenty seconds, and a long
+sentence could take minutes. For multiple sentences, compile the
+parser once and send it a JSON request per line.
 
 ```
 $ flang emit flang/ct/russian/sentence.flang --target c --out build/russian --cli --max-steps 1000000000000
@@ -475,104 +481,134 @@ $ printf '%s\n' '{"fn":"Разобрать подробно","args":[{"s":"Ма�
 {"ok":true,"value":{"s":"разборов 1: мама: n[им ж ед 3]; читает: n[им ж ед 3]ʳ · s[ед 3] · n[вин ж ед 3]ˡ; книгу: n[вин ж ед 3]; связи: читает→книгу дополнение, читает→мама подлежащее"}}
 ```
 
-The key `--max-steps` raises the step limit of the built program: without it
-the limit is one million, and a long sentence is refused with
-`FLANG_RECURSION_LIMIT`. The built program reads requests one per line.
-`meaning.flang` with the function `«Прочитать»` is built the same way.
+The option `--max-steps` sets the execution limit in the generated
+program. A long sentence can exceed the default limit and trigger
+`FLANG_RECURSION_LIMIT`. For logical forms, build a second executable
+that exposes `«Прочитать»`.
 
-On twelve scientific articles the built program answered twice for each of the
-1687 units of text: with a parse of 24 trees and with the forms after the second
-pass. Both answers together took 0.03 seconds at the median and at most 5.9
-seconds, counting the start of the process; a whole article took 8 to 37
-seconds. Before the second pass and the rules of this section the same articles
-took 6 to 46 seconds: the second pass added no time, because trees that have no
-room in the list are no longer built.
+```bash
+flang emit flang/ct/russian/meaning.flang --target c --out build/meaning --cli --max-steps 1000000000000
+make -C build/meaning
+```
 
-Under `flang run` the second pass is expensive. The sentence «Автор
-рассматривает проблему формирования системы управления в статье о системе в
-разделе.», with 75 ways to build a parse, takes `«Прочитать»` 1 minute 19
-seconds and 5.1 GiB of memory. For a text, build the program.
+A benchmark on twelve scientific articles processed 1,687 text units.
+For each unit, it obtained a parse with up to 24 trees and the logical
+forms after a second pass. The two operations together took a median
+of 0.03 seconds and a maximum of 5.9 seconds, including process startup.
+An entire article took 8 to 37 seconds. An earlier implementation took
+6 to 46 seconds on the same articles.
 
-For a page in a browser the same program is built into JavaScript:
+For comparison, under `flang run`, `«Прочитать»` took 79 seconds and
+5.1 GiB of memory to process a sentence with 75 possible parses,
+«Автор рассматривает проблему формирования системы управления в статье
+о системе в разделе.»
+
+For a browser, compile the parser to JavaScript.
 
 ```
 $ flang emit flang/ct/russian/sentence.flang --target js --out build/russian-js
 ```
 
-No changes are needed for that: the parsing functions read nothing and write
-nothing. The time of the JavaScript version has not been measured since the
-rules of this section.
+The parsing functions perform no I/O. There is no recent timing
+measurement for the JavaScript version.
 
-A parse does not hang. It counts how many pairs of pieces of the sentence it
-has compared and stops at 80,000 pairs with the reason `превышен предел работы`.
-On the judgments of twenty-two articles 30 out of 3418 hit the limit.
+The parser stops after comparing 80,000 pairs of sentence fragments
+and reports `превышен предел работы`. In a sample of 3,418 statements
+from twenty-two articles, 30 reached this limit.
 
 ## What is checked and what is not
 
-- **Proved** for all inputs: adjoints and multiplication of types keep the
-  length they should, and one contraction never makes a type longer. See
-  `flang check flang/ct/pregroup.flang --proof`: 10 of 10 proved. The
-  independent check repeated 3 of them; the other 7 are checked by the kernel
-  alone.
-- **Tested only:** the pregroup laws — associativity of multiplication,
-  `(aˡ)ʳ = a`, `aˡ · a → 1` — in `flang/ct/russian/category.flang`. The
-  `--proof` report on that file: 10 postconditions and laws, 1 proved, 9
-  tested only; exit code 3.
-- **Checked by a test set** of simple sentences: 75 sentences, 39 grammatical
-  and 36 not. Run: `flang run-script russian-grammar:probe`.
-- **Checked by a test set** of scientific prose: 337 sentences on 170 kinds of
-  constructions, 228 must parse and 109 must not. Run:
-  `flang run-script russian-sentence:probe`.
-- **Measured on a large text** before the rules of this section: 44,687
-  sentences of a linguistic reference dictionary, with word features from the
-  full dictionary. 33.0 % of the definition sentences and 24.7 % of the other
-  sentences parsed. The dictionary knows 96.1 % of the running words. This
-  measurement has not been repeated since.
-- **Measured on twelve scientific articles**, 1687 units of text: a line of an
-  article is cut into sentences by `«Предложения текста»`; word features come
-  from the OpenCorpora dictionary. The texts come from recognised printed
-  pages, and 48 words torn by line breaks were repaired by hand in the copies
-  of the texts beforehand. A word the dictionary does not know is read by its
-  ending. 772 units with a predicate are parsed whole; before the rules of
-  this section and without reading by ending it was 656 on the same texts.
-  Another 671 are headings and captions parsed as nominative sentences, and 3
-  are subordinate clauses without a main clause. 241 are not parsed: in 106
-  the words do not link, 77 have no predicate (table rows, reference lists,
-  cut lines), 36 have a wrong case, 11 hit the work limit, 6 have no words, 3
-  are longer than 60 words, 2 have no agreement.
-  The dictionary in this measurement was supplied by a separate measuring
-  program: for every article a list of dictionary lines for its words was made
-  beforehand. The `argue:article` command does not attach the OpenCorpora
-  dictionary by itself: it takes lines only from the file named in the
-  `FLANG_ARGUE_WORDS` variable, and without it reads almost every word by its
-  ending and parses noticeably less.
-- **Measured on the judgments of twenty-two articles**, 3418 judgments: the
-  twelve earlier articles and ten articles typeset in LaTeX. The judgments come
-  from the command `argue:article --no-markup` with its own dictionary. 2740
-  judgments (80.2 %) parse whole; before the rules on an adverb from a short
-  adjective, abbreviations, «такого рода» and the ones after them in the table
-  above it was 2687 (78.6 %). 678 do not parse: in 466 the words do not link,
-  69 have no predicate, 53 have a wrong case, 30 hit the work limit, 20 are
-  longer than 60 words, 19 have no words, 18 have no agreement, 3 have an
-  unknown word. Of the 53 judgments parsed for the first time the first form is
-  right in 25, right but empty in 6 («видно», «заключить»), wrong in 18, and 4
-  have no form; checked by reading, one reader.
-- **The list of trees is not always complete.** Of the 772 parsed sentences
-  with a predicate 573 have the complete list of trees. The other 199 have more
-  than 400 ways to build a parse, their forms are built from the 24 cheapest
-  trees, and the answer says so. Before the change the list stopped at 24 trees
-  for 271 sentences of 656, and the answer was silent about it.
-- **The order of parses is a guess.** On 30 sentences labelled by hand the
-  first parse was right in 19. This was measured before the rules of this
-  section and has not been repeated since.
-- **Checked by nothing:** that the reason given is the one a person would
-  give.
+To distinguish proofs from tests, compare two reports from the
+repository root.
 
-The texts of the articles and of the reference dictionary are not in the
-repository. Neither measurement on them can be repeated with a command from
-the repository.
+```bash
+bootstrap/flang check flang/ct/pregroup.flang --proof
+bootstrap/flang check flang/ct/russian/category.flang --proof --explain
+```
 
-What the grammar does not read yet:
+The first command exits with code 0. The kernel proves ten
+postconditions. For example, taking an adjoint preserves length,
+multiplication adds lengths and a contraction cannot increase length.
+The independent checker replays three of the ten proofs.
+
+The second command exits with code 3. Read the report in three parts.
+
+- The seven explicit postconditions are checked only on examples.
+  These include `(aˡ)ʳ = a` and `aˡ · a → 1`.
+- The category and monoid declarations each pass finite tests. The
+  report counts 448 triples of arrows for the category and 64 triples
+  of elements for the monoid.
+- The kernel also treats the monoid laws as claims over all values.
+  It proves the **right identity** law for type multiplication. The
+  left identity and associativity laws remain unproved. This accounts
+  for the one proof in the final summary.
+
+See the [category theory library](https://github.com/digitable-lol/flang/blob/dev/docs/ct/categories.md)
+for the definitions and other examples.
+
+The language tests use sentences with expected results.
+
+| Command | Test cases |
+| --- | --- |
+| `flang run-script russian-grammar:probe` | 75 simple sentences, 39 expected to pass and 36 to fail. |
+| `flang run-script russian-sentence:probe` | 337 sentences from scientific prose covering 170 constructions. The parser should accept 228 and reject 109. |
+
+### Coverage and ambiguity
+
+The source articles and dictionary used for the following measurements
+are outside the repository. The test commands above cannot reproduce
+these figures. They describe coverage of particular samples, not the
+accuracy of the parser on new input.
+
+| Sample | Result |
+| --- | --- |
+| 44,687 sentences from a linguistic reference dictionary | An earlier grammar parsed 33.0% of definitions and 24.7% of other sentences. The lexicon covered 96.1% of words. |
+| 1,687 units from twelve scientific articles | The parser recognised 772 complete sentences with a predicate, 671 headings and captions as nominative sentences, and three subordinate clauses without a main clause. It could not parse 241 units. |
+| 3,418 statements from twenty-two articles | The parser recognised 2,740 whole statements (80.2%). The earlier grammar recognised 2,687 (78.6%). |
+
+The twelve articles came from OCR. The benchmark corrected 48 words
+split across lines, used `«Предложения текста»` for sentence boundaries
+and prepared OpenCorpora entries for each article. An earlier version
+without inference from word endings recognised 656 complete sentences
+with a predicate.
+
+For the third sample, `argue:article --no-markup` processed the same
+twelve articles and ten LaTeX articles. `argue:article` searches
+`docs/site/out/playground/dictionary` for OpenCorpora by default. Use
+`--dictionary` to select a directory. If `FLANG_ARGUE_WORDS` is set,
+the command reads entries directly from that file. See
+[The dictionary](argue.html#the-dictionary).
+
+| Reason no parse was found | Twelve articles | Twenty-two articles |
+| --- | ---: | ---: |
+| No valid links between words | 106 | 466 |
+| Missing predicate | 77 | 69 |
+| Case mismatch | 36 | 53 |
+| Work limit | 11 | 30 |
+| More than 60 words | 3 | 20 |
+| No words | 6 | 19 |
+| Agreement failure | 2 | 18 |
+| Unknown word | 0 | 3 |
+| **Total** | **241** | **678** |
+
+A successful parse does not establish that the logical form matches
+the author’s meaning. One reviewer assessed the 53 statements newly
+parsed in the third sample. In 25 cases the first form was correct,
+in 6 it was correct but uninformative, in 18 it was incorrect and
+in 4 no form was available.
+
+Of the 772 sentences with a predicate, 573 had complete lists of trees.
+The other 199 allowed more than 400 parses each. For these sentences
+the parser used the 24 lowest-cost trees and reported that it had
+omitted alternatives. An earlier version stopped at 24 without a
+warning for 271 of the 656 recognised sentences.
+
+In a separate earlier evaluation, the highest-ranked parse matched
+the manual annotation in 19 of 30 sentences. That evaluation has not
+been repeated. The diagnostic reasons for failed parses have not been
+compared with human explanations.
+
+### Unsupported constructions
 
 - questions with a question word («Почему система работает?»);
 - an infinitive sentence («Решить задачу.») and a part of a sentence cut off by
@@ -613,7 +649,7 @@ $ flang run flang/ct/russian/parse.flang --function «Разобрать» --arg
 ```
 
 ("Mum reads a book.") `грамматично` means grammatical, `не грамматично` means
-not. Word order is free, as in Russian:
+ungrammatical. The grammar also accepts an object before the subject.
 
 ```
 $ flang run flang/ct/russian/parse.flang --function «Разобрать» --args '{"предложение":"книгу мама читает"}'
@@ -664,11 +700,45 @@ $ flang run flang/ct/russian/parse.flang --function '«Типы слова»' --
 "s · n[им ед 3]ˡ; n[им ед 3]ʳ · s; s · n[вин]ˡ · n[им ед 3]ˡ; n[им ед 3]ʳ · s · n[вин]ˡ; n[вин]ʳ · n[им ед 3]ʳ · s; s · n[им ед 3]ˡ · n[вин]ˡ; n[вин]ʳ · s · n[им ед 3]ˡ; n[им ед 3]ʳ · n[вин]ʳ · s"
 ```
 
+## English words and sentences
+
+The English parser in `flang/ct/english/` uses the same pregroup
+operations as the Russian parser. Each language supplies its own
+morphology and lexical types. Run these commands from the repository root.
+
+```bash
+bootstrap/flang run flang/ct/english/morphology.flang --function Analyze --args '{"word":"went"}'
+bootstrap/flang run flang/ct/english/parse.flang --function Parse --args '{"sentence":"The dog sleeps."}'
+bootstrap/flang run flang/ct/english/parse.flang --function Parse --args '{"sentence":"The dogs sleeps."}'
+```
+
+- `Analyze` identifies `went` as an irregular past-tense form of `go`.
+  A word may have several analyses. The last field gives the source of
+  each reading, such as `irregular`, `rule` or `guess`.
+- `Parse` accepts `The dog sleeps.` and returns a type for each word
+  and links between words. The subject and verb agree in number.
+- For `The dogs sleeps.` the result is
+  `not grammatical: words do not agree in number or person`. The
+  flang program itself runs successfully and returns this diagnostic.
+
+The lexicon covers common nouns, verbs, adjectives and function words.
+The analyser can infer a class from a suffix and marks the result
+`guessed by form`. Unknown words can prevent a parse. The parser
+does not cover arbitrary technical notation, comma-separated lists
+or reduced relative clauses such as `the method used here`.
+
+After each word the search retains at most 24 candidate states. If it
+discarded alternatives and found no parse, it returns `not judged`.
+That result leaves grammaticality open.
+
+To check whether a conclusion follows from its premises, use
+[English arguments](argue.html#english-arguments).
+
 ## Where next
 
 - [Parsing an utterance against a concept graph](russian-syntax.html) — the same
   dictionary checks agreement between word forms in an analysis of a sentence.
-- [The category surface](categories.html) — what the compiler does with a
+- [Categories and monoids](categories.html) — what the compiler does with a
   declared category and monoid.
 - [What is proved and what is not](what-is-proved.html) — the same boundary
   across the whole language.

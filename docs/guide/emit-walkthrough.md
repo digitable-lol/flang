@@ -1,10 +1,10 @@
 [Back to README](../../README.md) · [Documentation index](../README.md) · [Русский](emit-walkthrough.ru.md)
 
-# Print a program into C and JavaScript
+# Generate C and JavaScript from flang
 
-`flang emit` prints a checked program as source text in another language: the module, a runtime,
-a driver and a build file. Below, one program — the position where a value belongs in a sorted
-list — is printed into C and JavaScript, built and run.
+The example finds the insertion position of a value in a sorted list.
+Use `flang emit` to generate C and JavaScript, then run both versions
+with the same inputs.
 
 ## The program
 
@@ -61,9 +61,10 @@ $ flang emit insert.flang --target js --out out-js
 напечатано файлов 3, байт 57659, в out-js
 ```
 
-Before printing, `emit` checks the program: parsing, types, termination and the proof kernel.
-It does not run the examples — `flang test insert.flang` does. A postcondition proved for all
-inputs is left out of the printed code; an unproved one is printed as a run-time check.
+Before generating code, `emit` checks syntax, types, termination and
+proofs. Run the examples separately with `flang test insert.flang`.
+Here the compiler proves both postconditions and omits the corresponding
+runtime checks. Unproved postconditions retain their runtime checks.
 
 ## What is in the directory
 

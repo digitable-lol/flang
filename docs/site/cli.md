@@ -1,8 +1,9 @@
 # Command reference
 
-Which commands `flang` has, which flags they take, what they print and which
-exit code they return. The text the program itself prints for `--help` is at
-the [end of the page](#the-full-help-text).
+Use `flang check` to validate a file, `flang test` to run examples and
+`flang run` to call a function. Select a command below for its arguments,
+options, output and exit codes. The [full help text](#the-full-help-text)
+is also available with `flang --help`.
 
 ## Cheat sheet
 
@@ -242,8 +243,8 @@ holds one of four outcomes:
 The same line counts postconditions in other words: `сетка N` — only tested;
 `объявлено, не доказано` — neither a proof nor examples.
 
-In CI use `--proof --strict`: only it answers with exit `3` for a file in which
-there is nothing to prove.
+To reject a file with no claims in CI, use `--proof --strict`. This
+combination returns code 3 when there is nothing to prove.
 
 ### A false postcondition
 

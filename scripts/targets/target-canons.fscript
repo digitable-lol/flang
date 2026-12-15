@@ -133,8 +133,10 @@
 тотальная функция «Emit script»
   возвращает строка
   соединить [
-    "t=$0; o=$1; shift; for f; do n=$(basename \"$f\" .flang); ",
-    "bootstrap/flang emit \"$f\" --target \"$t\" --out \"$o/$t/$n\" >/dev/null 2>&1 & done; wait"] по ""
+    "t=$0; o=$1; shift; jobs=''; for f; do n=$(basename \"$f\" .flang); ",
+    "(bootstrap/flang emit \"$f\" --target \"$t\" --out \"$o/$t/$n\" >/dev/null 2>\"$o/$t.$n.err\" || ",
+    "{ echo \"emit $t: $f\" >&2; sed -n '1,3p' \"$o/$t.$n.err\" >&2; exit 1; }) & jobs=\"$jobs $!\"; done; ",
+    "failed=0; for job in $jobs; do wait \"$job\" || failed=1; done; exit \"$failed\""] по ""
 
 тотальная функция «Tree»
   принимает answers: список «Answer»
@@ -310,16 +312,35 @@
   возвращает список строки
   отфильтровать («All tools») где tool → не ((«Exit code of» от (соединить "tool " с tool) и answers) равен 0)
 
+тотальная функция «Failed emissions»
+  принимает answers: список «Answer»
+  возвращает список строки
+  пример «No failure before printing starts»
+    дано answers равно пустой список
+    ожидается пустой список
+  пример «One failed target prevents recording an incomplete corpus»
+    дано answers равно [запись «Answer» с «name» равным "emit c" и «reply» равным (вариант «Процесс завершён» с
+        код равным 1 и вывод равным "" и ошибки равным "emit c: broken.flang"),
+      запись «Answer» с «name» равным "emit go" и «reply» равным (вариант «Процесс завершён» с
+        код равным 0 и вывод равным "" и ошибки равным "")]
+    ожидается ["не напечатана цель c: emit c: broken.flang"]
+  пусть failed равно (отфильтровать («Targets») где target →
+      («Answered» от (соединить "emit " с target) и answers) и притом
+      (не ((«Exit code of» от (соединить "emit " с target) и answers) равен 0)))
+  отобразить failed как target → соединить ["не напечатана цель ", target, ": ",
+      («Errors of» от (соединить "emit " с target) и answers)] по ""
+
 тотальная функция «Obstacles»
   принимает answers: список «Answer»
   возвращает список строки
   пусть missing равно («Missing tools» от answers)
+  пусть failed равно («Failed emissions» от answers)
   пусть «no tree» равно («Answered» от "tree" и answers) и притом (пусто («Tree» от answers))
   пусть «no work» равно («Answered» от "work" и answers) и притом (пусто («Work» от answers))
   пусть named равно (соединить ["НЕ ИЗМЕРЯЛ: нет инструментов — ", (соединить missing по ", ")] по "")
   «Gathered words» от («Applying» от [(«When» от «no tree» и ["корень дерева узнать не удалось"]),
     («When» от (не (пусто missing)) и [named]),
-    («When» от «no work» и ["не создался рабочий каталог"])])
+    («When» от «no work» и ["не создался рабочий каталог"]), («When» от (не (пусто failed)) и failed)])
 
 тотальная функция «Is clear»
   принимает answers: список «Answer»

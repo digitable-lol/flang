@@ -1,13 +1,13 @@
 # Memory allocator
 
-`docs/examples/allocator/allocator.flang` is a memory allocator written as a pure
-function. This page explains how it is built, how to run it and what is proved
-about it.
+The allocator in `docs/examples/allocator/allocator.flang` is a pure function.
+Its input includes the current allocation state, so you can test allocation
+and deallocation without reserving real memory.
 
-The heap is data: a list of free segments and the total size. A request is a
-value: «Взять» (take) so many, or «Вернуть» (return) an address and a length.
-The allocator is the function «Шаг кучи» (heap step). It returns the new heap,
-an address and the flag «удалось» (succeeded):
+The heap stores its total size and a list of free segments. Pass the
+«Взять» variant and a length to «Шаг кучи» to allocate a segment. To free one,
+pass «Вернуть» with an address and a length. The function returns an updated
+heap, an address and a success flag.
 
 ```flang fragment
 тотальная функция «Шаг кучи»
@@ -15,24 +15,11 @@ an address and the flag «удалось» (succeeded):
   возвращает «Отклик кучи»
 ```
 
-The function does not touch memory. It answers what is now to be considered
-taken. The UART driver `docs/examples/driver/uart.flang` and the [MSI
-driver](msi-driver.html) are built the same way.
+The UART driver (`docs/examples/driver/uart.flang`) and the [MSI driver](msi-driver.html)
+use the same state transition model. The runtime still needs `malloc` before it
+can create the first heap value.
 
-The program does not replace `malloc`: the runtime built from C needs memory
-before the first «Куча» value exists.
-
-## What is in the file
-
-One file.
-It holds 25 functions, 37 examples and 90 postconditions.
-
-Types: «Отрезок» (segment: start, length), «Куча» (heap: free segments, total),
-«Запрос» (request: the variants «Взять» and «Вернуть»), «Отклик кучи» (heap
-reply: heap, address, succeeded). The function «Размер кучи» returns the heap
-size: 4096.
-
-What the functions do:
+## Heap operations
 
 * **«Выдать»** (allocate) walks the free segments with a fold («Пройти
   свободные», step «Шаг выдачи»). It takes the first segment no shorter than the
@@ -64,86 +51,51 @@ allocation) takes 64 units from a new heap of 4096:
 {"куча":{"свободные":[{"начало":64,"длина":4032}],"всего":4096},"адрес":0,"удалось":true}
 ```
 
-The first line says the program was run without checking proofs: that is what
-`--trust` does. The second is the answer: address 0 was handed out, and the
-segment from 64 of length 4032 stays free. Without `--trust`, `run` ends with
-exit code 3.
+The `--trust` option allows execution without checking proofs. The allocation
+succeeds at address 0 and leaves 4032 units free starting at address 64.
+Without `--trust`, `run` exits with code 3.
 
-### The file does not pass the check of flang 0.8.0
+## Check the model
 
-`flang check` and `flang test` end with exit code 1 on this file:
-
-```
-FLANG_NOT_TOTAL в файле docs/examples/allocator/allocator.flang, строка 329, столбец 94: тотальная функция «Сколько просят»: вызов «Адрес возврата» в цикле «Сколько просят» → «Адрес возврата» → «Длина возврата» не убывает — …
-…
-docs/examples/allocator/allocator.flang: примеры не запускались — программа не прошла проверку
+```sh
+flang test docs/examples/allocator/allocator.flang
+flang check docs/examples/allocator/allocator.flang --proof --explain
 ```
 
-There are four errors, all in the postconditions of three functions: «Сколько
-просят», «Адрес возврата» and «Длина возврата». The postcondition of each calls
-the other two, and the compiler treats this as mutual recursion that does not
-decrease. The bodies of these functions are not recursive. The last line says
-the examples were not run because the program did not pass the check. Until the
-file is fixed, `flang test` runs no examples and `flang check --proof` prints no
-report.
+All 37 examples pass. The compiler proves 82 of the 90 postconditions and the
+independent checker replays 41 of those proofs. Eight postconditions have
+only been tested, so `check --proof` exits with code 3.
 
-## What is proved and what is not
-
-The numbers in this section were obtained with an earlier compiler that accepted
-the file. They have not been re-checked on 0.8.0.
-
-All 25 functions are declared with the word `тотальная` (total), and their
-bodies are not recursive. Of the 90 postconditions 82 are proved and eight are
-tested only. The independent check replayed 42 proofs out of 82.
-
-**Proved for all inputs** — what is written as an equality or as a condition on
-a flag:
-
-- if there is no room, the heap did not change;
-- a return of zero length and a return beyond the end of the heap are rejected,
-  and the heap does not change;
-- the allocated address is the start of a free segment;
-- the remainder takes the place of the taken segment;
-- a returned segment enters the list in order of starts;
-- all three steps in a row on a new heap, including the validity of the heap
-  after every step and "the free amount fell by exactly what was handed out".
-
-**Proved by induction over the fold**: «просят столько же, сколько запросили»
-(as much is asked as was requested) and «свободных отрезков остаётся столько же»
-(the number of free segments stays the same) for «Пройти свободные»,
-«возвращаемый отрезок по дороге не меняется» (the returned segment does not
-change on the way) for «Пройти вставку». For induction the fold has to run over
-the list argument itself. This is why «Пройти свободные» takes a list of
-segments and not a heap.
-
-**Tested only** — eight postconditions written with an inequality or a
-subtraction:
-
-| postcondition | function |
+| Function | What remains unproved |
 |---|---|
-| `конец не левее начала` | «Конец отрезка» |
-| `НИЧЕГО НЕ ПОТЕРЯНО: остаток плюс выданное — прежняя длина` | «Остаток отрезка» |
-| `ВНУТРИ КУЧИ: адрес не левее начала отрезка` | «Выдать из отрезка» |
-| `ВНУТРИ КУЧИ: конец выданного не правее конца отрезка` | «Выдать из отрезка» |
-| `НЕ ПЕРЕСЕКАЮТСЯ: конец выданного не правее начала остатка` | «Выдать из отрезка» |
-| `НЕ ПЕРЕСЕКАЮТСЯ: выданное и остаток — по проверке` | «Выдать из отрезка» |
-| `НИЧЕГО НЕ ПОТЕРЯНО: остаток плюс выданное — прежняя длина отрезка` | «Выдать из отрезка» |
-| `ГРАНИЦА НЕ ПЯТИТСЯ: прежняя не правее новой` | «Шаг годности» |
+| «Конец отрезка» | The end of a segment is at or after its start |
+| «Остаток отрезка» | The allocated length plus the remaining length equals the original length |
+| «Выдать из отрезка» | Both bounds of the allocation, two formulations of disjointness and conservation of length |
+| «Шаг годности» | The boundary never moves backwards |
 
-They say, in order: the end is not left of the start; remainder plus allocated
-equals the old length; the allocated piece lies inside the segment; the piece
-and the remainder do not overlap; the boundary does not move back.
+Check the input types before changing the proof. The length field has type
+`число` (number), which permits negative values. Given a start of 10 and a
+length of −2, «Конец отрезка» returns 8. The result equals the start plus
+the length, but it precedes the start.
 
-There is one reason: the proof kernel cannot reason about inequalities. It does
-not know that "not greater" is reflexive, that addition is monotone, or that
-"(a minus b) plus b equals a". The same thought written as an equality ("the
-remainder starts exactly where the allocated piece ends") is proved. Hence the
-rule: write segment bounds as equalities.
+### Contracts for helper functions
 
-The fields «начало» (start) and «длина» (length) have the type `число`
-(number), not `неотрицательное` (non-negative): the sum of two `неотрицательное`
-values has the type `число` in the language. So the postcondition "the end is
-not left of the start" is false for a negative length and cannot be proved.
+«Сколько просят» returns zero for a «Вернуть» request. Its postcondition
+expresses the two allowed cases directly.
+
+```flang fragment
+обеспечивает «при возврате ноль» (результат равен 0) или (запрос равен (вариант «Взять» с сколько равным результат))
+```
+
+A nonzero result requires a «Взять» request of precisely that length.
+Comparing the request with the variant avoids calls to «Адрес возврата» and
+«Длина возврата». Their own postconditions already refer to «Сколько просят».
+Calling them here would create a cycle and cause `FLANG_NOT_TOTAL`.
+
+«Пройти свободные» folds over its list argument. Induction on this list
+proves that the requested size and the number of free segments remain
+unchanged throughout the traversal. The compiler checks the first two
+allocations and the first deallocation on a fresh heap by evaluation.
 
 ## What is not here
 

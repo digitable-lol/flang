@@ -1,9 +1,8 @@
 # How to read the proof report
 
-This page answers the question: what does each line of the output of
-`flang check <file> --proof` mean. The output below comes from
-`flang {{выпуск.версия}}`; `…` marks an omission. The compiler writes its
-messages in Russian, so every line is translated here.
+Run `flang check <file> --proof` to see which claims the compiler proved,
+tested or left open. The examples use the default Russian output.
+An ellipsis (`…`) marks omitted text.
 
 ## The short report
 
@@ -181,12 +180,13 @@ proof".
 | `постоянным шагом` | an argument of type `число` (number) decreases by a constant | yes |
 | `объявленной мерой` | the expression in the `убывает` (decreases) line decreases | yes |
 
-`число` is binary64. Above 2⁵³ subtracting one does not change it, so in the
-last two cases the compiler leaves a check in the code.
+`число` is binary64. For some values above 2⁵³, subtracting one rounds
+back to the original value. In the last two examples, generated code checks
+for progress at run time.
 
-For a function with `убывает` termination is accepted without proof. What
-follows from that for the rest of the report:
-[What you are trusting](trust.html#a-known-error-a-function-with-убывает).
+A declared measure can also be proved statically. In this example the
+compiler could not establish that it decreases. See
+[Declared measures and termination](trust.html#declared-measures-and-termination).
 
 A function whose recursive call does not decrease an argument is the error
 `FLANG_NOT_TOTAL`, and no report is printed. If the function really may run
@@ -287,21 +287,28 @@ the step with that number. Step 1 takes from the type `неотрицатель�
 the price is at least zero. Step 5 puts the function body in place of the word
 `результат`.
 
-The compiler writes the same steps to a file with the key `--record <file>`.
-The file format: [The proof record](record-format.html).
+Save the steps with `--record <file>`. See the [proof record
+format](record-format.html) for the meaning of each field.
 
 ## Exit codes
 
-| Command | Code 0 | Code 1 | Code 3 |
-| --- | --- | --- | --- |
-| `flang check file` | no errors; an unproved postcondition is allowed | an error | — |
-| `flang check file --strict` | no errors, and everything is proved | an error | something is not proved |
-| `flang check file --proof` | everything is proved, or there are no postconditions | an error | something is not proved, or termination is accepted without proof |
-| `flang check file --proof --strict` | there are postconditions, and all are proved | an error, a refuted postcondition included | something is not proved, or there are no postconditions |
-| `flang check file --proof --independent` | the independent check repeated every proof | an error | it did not repeat at least one |
+A syntax error, type error or refuted postcondition gives exit code 1.
+Code 2 means that a requested check is unsupported. For example, the
+compiler needs a definition of morphism equality to check associativity
+in a [category](categories.html). Otherwise, the exit code depends on
+the flags and on the evidence available for each claim.
 
-With the key `--strict` the `--proof` command prints the detailed report. In
-CI use `flang check file --proof --strict`.
+| Command | Treatment of unproved claims |
+| --- | --- |
+| `flang check file` | An unproved postcondition alone does not cause a failure. The command can return 0 even if only examples have been checked. |
+| `flang check file --strict` | Returns 3 if at least one claim remains unproved. |
+| `flang check file --proof` | Returns 3 if a claim remains unproved, a law was only tested, or termination was accepted without a proof. |
+| `flang check file --proof --strict` | Returns 3 under the same conditions as `--proof` and also if there are no claims to prove. |
+| `flang check file --proof --independent` | Returns 3 under the same conditions as `--proof` and also if independent verification cannot replay at least one proof. |
+
+Use `flang check file --proof --strict` in CI to require a nonempty
+set of proved claims. Add `--explain` to inspect individual proof steps.
+The [command reference](cli.html#check) lists other exit codes.
 
 ## The report for programs
 

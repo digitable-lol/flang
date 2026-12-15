@@ -1,17 +1,13 @@
 # The link shortener: a service and a client
 
-This page shows an example made of two flang programs: how to run each, what it
-answers and what is proved about it.
+The service in `docs/examples/web/shortener/` creates short links and
+counts visits. To try a single request, use the file-based plan. For
+multiple requests, start the HTTP server with a log on disk.
 
-- **The service** — `docs/examples/web/shortener/`. It takes the text of an
-  HTTP request and returns the text of the response. It does not open the
-  socket: `flang io` accepts connections, carrying out the effects of a plan —
-  commands for the host.
-- **The client** — `docs/examples/web/shortener-client/`. A form, a list of
-  links and a visit counter in a browser tab.
-
-The programs are written in the Russian words of flang, and their routes,
-messages and report lines are Russian too; they are quoted here as they are.
+The browser client in `docs/examples/web/shortener-client/` is a separate
+example. Its tests run offline. The supplied configuration serves the client
+and the API on different ports. Requests from the client page to the API
+will fail in this configuration.
 
 ## The files of the service
 
@@ -51,11 +47,10 @@ flang test docs/examples/web/shortener/server.flang
 ```
 
 ```
-docs/examples/web/shortener/server.flang: примеров 329, прошло 329, не прошло 0
+docs/examples/web/shortener/server.flang: примеров 334, прошло 334, не прошло 0
 ```
 
-329 examples, 329 passed. The count includes the examples of the imported
-modules.
+The count includes examples from imported modules.
 
 ### One request through files
 
@@ -83,18 +78,11 @@ Content-Length: 3
 к1
 ```
 
-The flag `--in-dir` forbids the plan any path outside the program's directory.
-The flag `--trust` is needed because not every postcondition of the service is
-proved. Without it `flang io` returns exit code 3:
-
-```
-не доказано: утверждений 163: доказано 92, сетка 69, на веру 2 — запуск только по явному согласию: --на-веру
-```
-
-Of 163 postconditions 92 are proved, 69 are checked on tests only («сетка»)
-and 2 are accepted without proof. `--на-веру` is the Russian spelling of
-`--trust`. The 163 include the postconditions of every imported module,
-together with the HTTP library.
+The `--in-dir` option restricts file operations to the program directory.
+Without `--trust`, `flang io` exits with code 3. Of 163 postconditions across
+all imported modules and the program itself, 93 are proved, 68 tested only
+and 2 accepted without proof. With `--trust`, the command executes the plan
+without checking proofs.
 
 ### The service with a log, on a socket
 
@@ -196,43 +184,23 @@ replied «Записано» (written). This is visible in the function «Пос
 flang check docs/examples/web/shortener/service.flang --proof
 ```
 
-```
-docs/examples/web/shortener/service.flang: доказано не всё — доказано 5, проверено только на тестах 3, не доказано 0, ложно 0 (постусловий и утверждений 8); независимая проверка повторила 0 из 5 — код возврата 3
-docs/examples/web/shortener/service.flang: независимая проверка не повторила ни одного: файл ввозит модули, а такие файлы независимая проверка пока не проверяет
-…
-модуль «Link service»: функций 24, завершение доказано у 24
-…
-итог: постусловий и утверждений 8 — доказано 5, проверено только на тестах 3, не доказано 0
-```
+The compiler proves termination for all 28 functions in the service module.
+It proves five of the eight postconditions. The other three have only been
+tested, so `check --proof` exits with code 3. The independent checker does
+not replay proofs for this module with imports.
 
-Of the eight postconditions of the file five are proved and three are checked
-on tests only; hence exit code 3. Termination is proved for all 24 functions.
-The independent check replayed none of the proofs: it does not yet check files
-that import other modules.
-
-Proved for all inputs:
-
-| postcondition | function |
+| Result | Condition |
 |---|---|
-| «код ответа из объявленного набора» (the status code is from the declared set) | «Код исхода» |
-| «пояснение кода непусто» (the reason phrase is not empty) | «Код исхода» |
-| «успех исхода и успех кода — одно и то же» (a successful outcome and a successful code are the same thing) | «Исход успешен» |
-| «октетов от одного до четырёх» (one to four octets) | «Октетов в знаке» |
-| «печать ответа начинается версией, кодом и пояснением» (the response starts with the version, the code and the reason) | «Напечатать ответ службы» |
+| Proved | The status code belongs to the declared set |
+| Proved | The reason phrase is nonempty |
+| Proved | The outcome and status code agree on success |
+| Proved | Encoding a character takes one to four octets |
+| Proved | The response starts with the version, status code and reason phrase |
+| Tests only | The truncated text stays within the limit |
+| Tests only | The response body stays within the declared limit |
+| Tests only | The response specifies the body length in octets |
 
-The first three are proved by case analysis on the type «Исход»: it has ten
-variants, and each one is considered.
-
-Checked on tests only:
-
-| postcondition | function |
-|---|---|
-| «урезанное не длиннее предела» (the truncated text is no longer than the limit) | «Урезать» |
-| «тело ответа не длиннее заявленного предела» (the response body is no longer than the declared limit) | «Тело решения» |
-| «в печати ответа длина тела названа в октетах» (the response gives the body length in octets) | «Напечатать ответ службы» |
-
-All three are about a slice of a string and about a substring; the proof kernel
-has no rules for them.
+The first three proofs cover all ten variants of «Исход» (outcome).
 
 The other files:
 

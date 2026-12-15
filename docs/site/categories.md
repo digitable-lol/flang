@@ -1,16 +1,15 @@
 # Categories and functors
 
-This page answers the question: which declarations of structures does flang
-have, and what does the compiler do with the laws of each. There are seven:
-`моноид` (monoid), `монада` (monad), `морфизм` (morphism), `категория`
-(category), `функтор` (functor), `преобразование` (natural transformation),
-`изоморфизм` (isomorphism).
+Use `flang check --proof` to inspect the laws of a category, functor or
+natural transformation. A single report can contain proofs, checks on
+examples and laws the compiler could not check. The examples below show
+how to distinguish them.
 
 ## What the compiler does with each declaration
 
 | Declaration | What the compiler does |
 |---|---|
-| `монада` | the kernel proves three laws for all values; a counterexample is searched on the values from the examples |
+| `монада` | the kernel attempts to prove three laws. The compiler searches for a counterexample among the examples |
 | statements about `отобразить` (map) over a list | identity and fusion of two maps are proved by the kernel |
 | `функтор`, `преобразование` | the laws are handed to the kernel as statements; the report names each unproved one |
 | `моноид` | the laws are handed to the kernel as statements; over `число` and `строка` they are not proved and are checked on tests only |
@@ -18,13 +17,13 @@ have, and what does the compiler do with the laws of each. There are seven:
 | `категория` without equality | the laws are not checked; `flang check` says so and exits with code 2 |
 | `закон` (law) on a morphism | its examples are run by `flang test` |
 
-A law gets one of three answers:
+If no violation was found, check the status of each law.
 
 | Answer | What it means |
 |---|---|
 | proved | the kernel derived the law for all values of the type |
 | checked on tests only | the law was computed on the values from the examples, with no violations |
-| not checked | there are no values to check on; exit code 2 |
+| not checked | required information such as morphism equality is missing. Exit code 2 |
 
 In the compiler output the three answers look like this:
 
@@ -91,17 +90,17 @@ $ flang check maybe.flang --proof --explain; echo "код $?"
 код 0
 ```
 
-The kernel proved all three laws: left unit, right unit and associativity. What
-is proved shows only with the key `--proof`. The command
-`flang check maybe.flang` without the key prints one line about the monad:
+The kernel proves left identity, right identity and associativity.
+Use `--proof --explain` to see a result for each law. Running
+`flang check maybe.flang` gives a shorter report for the monad.
 
 ```text
 монада «Возможно»: сетка 3 значений, троек 3, нарушений 0 — ПОСЧИТАНО НА СЕТКЕ, не доказано
 ```
 
-This line reports the check on the values from the examples. Examples on `возврат` or `соединение` are required. Without
-them there is nothing to check on, and the compiler answers with the error
-`FLANG_MONAD`.
+This line reports only the checks on values from examples.
+Provide examples for `возврат` or `соединение`. If neither function
+has examples, the compiler reports `FLANG_MONAD`.
 
 ## The list functor
 
@@ -188,8 +187,8 @@ $ flang check monoid.flang; echo "код $?"
 код 0
 ```
 
-The laws of both monoids are checked on tests only. Five values are five
-values: a sixth may break the law.
+The compiler tried 5³ triples for addition and 4³ for concatenation.
+A law may still fail for inputs outside those samples.
 
 ```text
 $ flang check monoid.flang --proof --explain; echo "код $?"
@@ -201,17 +200,33 @@ $ flang check monoid.flang --proof --explain; echo "код $?"
 код 3
 ```
 
-There are eight laws: five for «Сумма» with its inverse and three for
-«Склейка». The kernel proved none, so the exit code is 3. For «Сумма» the
-reason is the type: `число` is a binary float, addition rounds, and the sum is
-not associative above 2⁵³. The report suggests the type `точное целое` (exact
-integer). Over it the kernel proves the laws of addition.
+There are five laws for «Сумма» with its inverse and three for
+«Склейка». All eight remain unproved, so the exit code is 3.
+
+For «Сумма», rounding breaks associativity. Take `a = 2⁵³`, `b = 1`
+and `c = −2⁵³`. In binary64, `a + b` rounds to `a`. This gives
+`(a + b) + c = 0`, whereas `a + (b + c) = 1`. Use `точное целое`
+(exact integer) for the kernel to prove the laws of integer addition.
 
 ## A category
 
-A category is a set of objects, morphisms between them, and a rule of equality
-for the values of each object. The file `shipments.flang` describes an order, a
-shipment and an invoice:
+A [category](https://ncatlab.org/nlab/show/category) has objects and
+morphisms between them. For `f : A → B` and `g : B → C`, the composite
+`g ∘ f` goes from `A` to `C`. Composition must be associative. Each
+object has an identity morphism that leaves other morphisms unchanged
+under composition.
+
+| Law | Equation |
+| --- | --- |
+| Identity at the source | `f ∘ id_A = f` |
+| Identity at the target | `id_B ∘ f = f` |
+| Associativity for `h : C → D` | `h ∘ (g ∘ f) = (h ∘ g) ∘ f` |
+
+In `shipments.flang` the objects are types for orders, shipments and
+invoices. The morphisms are functions or compositions of functions.
+For each type, give the compiler a function that compares two values.
+It uses this equality to compare the results of applying morphisms
+to the inputs from the examples.
 
 ```flang
 модуль «Shipments»
@@ -309,18 +324,12 @@ On the values from the examples the compiler checks:
 | a transformation | the square commutes |
 | an isomorphism | the forward and the inverse morphisms undo each other |
 
-The values come from the examples on the morphisms. The report names their
-number: here 5 values on 3 objects. «Стрелка» (arrow) in the output is a
-morphism.
+Read the counts as well as the exit code. This report lists five
+values across three objects, but `троек стрелок 0` means there were
+no composable triples of morphisms to test. Exit code 0 therefore
+gives no evidence for associativity in this run.
 
-An isomorphism is declared by a pair of morphisms. A fragment of the file
-`flang/ct/order-shipment.flang` in the repository:
-
-```flang fragment
-изоморфизм «Отгрузка и накладная» из «Отгрузка» в «Накладная»
-  прямой морфизм «выписать»
-  обратный морфизм «по накладной»
-```
+For a pair of inverse morphisms, see [Isomorphism](#isomorphism).
 
 ## A violated law
 
@@ -378,6 +387,255 @@ in the repository it is the line:
 The full form of every declaration and all the error codes are described in the
 file `docs/ct/spec.md` in the repository. Examples are in the directory
 `flang/ct/`.
+
+## Isomorphism
+
+A payment can be converted to a receipt and recovered from it.
+The `isomorphism` declaration relates two morphisms. If `f` issues
+a receipt and `g` recovers the payment, then `g(f(p)) = p` for each
+payment `p` and `f(g(r)) = r` for each receipt `r`. The example
+preserves both the amount in cents and the refund flag.
+
+Run the next three programs from a repository checkout.
+
+```sh
+cd docs/examples/reference/en/
+flang test orders-and-payments.flang
+flang test order-pairs.flang
+flang test order-circles.flang
+```
+
+All five examples in `orders-and-payments.flang` pass. The command
+`flang check orders-and-payments.flang` tests the inverse laws on two
+values. It exits with code 2 because the categories «Orders» and
+«Payments» lack an equality declaration. This limits the checks
+on the category laws.
+
+```flang insert docs/examples/reference/en/orders-and-payments.flang
+module «Orders and payments»
+
+object «Order»
+  amount is number
+  cancelled is number
+
+object «Payment»
+  cents is number
+  refunded is number
+
+object «Receipt»
+  cents is number
+  refunded is number
+
+total function «Cancel order»
+  accepts order: «Order»
+  returns «Order»
+  example «a plain order is cancelled»
+    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
+    expected record «Order» with amount equal to 500 and cancelled equal to 1
+  record «Order» with amount equal to order.amount and cancelled equal to 1
+
+total function «Refund payment»
+  accepts payment: «Payment»
+  returns «Payment»
+  example «a plain payment is refunded»
+    given payment equals record «Payment» with cents equal to 50000 and refunded equal to 0
+    expected record «Payment» with cents equal to 50000 and refunded equal to 1
+  record «Payment» with cents equal to payment.cents and refunded equal to 1
+
+total function «Payment for order»
+  accepts order: «Order»
+  returns «Payment»
+  example «units become cents»
+    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
+    expected record «Payment» with cents equal to 50000 and refunded equal to 0
+  record «Payment» with cents equal to (order.amount times 100) and refunded equal to order.cancelled
+
+total function «Receipt for payment»
+  accepts payment: «Payment»
+  returns «Receipt»
+  example «cents go into the receipt»
+    given payment equals record «Payment» with cents equal to 50000 and refunded equal to 0
+    expected record «Receipt» with cents equal to 50000 and refunded equal to 0
+  record «Receipt» with cents equal to payment.cents and refunded equal to payment.refunded
+
+total function «Payment for receipt»
+  accepts receipt: «Receipt»
+  returns «Payment»
+  example «cents come back into the payment»
+    given receipt equals record «Receipt» with cents equal to 50000 and refunded equal to 0
+    expected record «Payment» with cents equal to 50000 and refunded equal to 0
+  record «Payment» with cents equal to receipt.cents and refunded equal to receipt.refunded
+
+morphism «issue» from «Payment» to «Receipt»
+  gives «Receipt for payment»
+
+morphism «by receipt» from «Receipt» to «Payment»
+  gives «Payment for receipt»
+
+morphism «cancel order» from «Order» to «Order»
+  gives «Cancel order»
+
+morphism «refund payment» from «Payment» to «Payment»
+  gives «Refund payment»
+
+identity «Order»
+identity «Payment»
+identity «Receipt»
+
+category «Orders»
+  morphism «cancel order»
+
+category «Payments»
+  morphism «refund payment»
+
+isomorphism «Payment and receipt» from «Payment» to «Receipt»
+  forward morphism «issue»
+  inverse morphism «by receipt»
+
+functor «Order to payment» from «Orders» to «Payments»
+  object «Order» maps to «Payment» gives «Payment for order»
+  morphism «cancel order» maps to morphism «refund payment»
+```
+
+## Bifunctor
+
+The functor «Order to payment» maps an order cancellation to a payment
+refund. The bifunctor «Pair» takes two orders. It maps a pair of
+cancellation morphisms to a single morphism that cancels both orders.
+Inspect the pair in the example to see how the operation applies to each
+component.
+
+All four examples in `order-pairs.flang` pass. Here too, the categories
+lack equality declarations, so `flang check order-pairs.flang` exits
+with code 2.
+
+```flang insert docs/examples/reference/en/order-pairs.flang
+module «Order pairs»
+
+object «Order»
+  amount is number
+  cancelled is number
+
+object «Payment»
+  cents is number
+  refunded is number
+
+object «Order pair»
+  first is «Order»
+  second is «Order»
+
+total function «Cancel order»
+  accepts order: «Order»
+  returns «Order»
+  example «an ordinary order is cancelled»
+    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
+    expected record «Order» with amount equal to 500 and cancelled equal to 1
+  record «Order» with amount equal to order.amount and cancelled equal to 1
+
+total function «Refund payment»
+  accepts payment: «Payment»
+  returns «Payment»
+  example «an ordinary payment is refunded»
+    given payment equals record «Payment» with cents equal to 50000 and refunded equal to 0
+    expected record «Payment» with cents equal to 50000 and refunded equal to 1
+  record «Payment» with cents equal to payment.cents and refunded equal to 1
+
+total function «Cancel both»
+  accepts pair: «Order pair»
+  returns «Order pair»
+  example «both orders are cancelled»
+    given pair equals record «Order pair» with first equal to (record «Order» with amount equal to 500 and cancelled equal to 0) and second equal to (record «Order» with amount equal to 300 and cancelled equal to 0)
+    expected record «Order pair» with first equal to (record «Order» with amount equal to 500 and cancelled equal to 1) and second equal to (record «Order» with amount equal to 300 and cancelled equal to 1)
+  record «Order pair» with first equal to («Cancel order» of pair.first) and second equal to («Cancel order» of pair.second)
+
+total function «Payment for order»
+  accepts order: «Order»
+  returns «Payment»
+  example «roubles become kopecks»
+    given order equals record «Order» with amount equal to 500 and cancelled equal to 0
+    expected record «Payment» with cents equal to 50000 and refunded equal to 0
+  record «Payment» with cents equal to (order.amount times 100) and refunded equal to order.cancelled
+
+morphism «cancel order» from «Order» to «Order»
+  gives «Cancel order»
+
+morphism «refund payment» from «Payment» to «Payment»
+  gives «Refund payment»
+
+morphism «cancel both» from «Order pair» to «Order pair»
+  gives «Cancel both»
+
+identity «Order»
+identity «Payment»
+identity «Order pair»
+
+category «Orders»
+  morphism «cancel order»
+  morphism «cancel both»
+
+category «Payments»
+  morphism «refund payment»
+
+functor «Order to payment» from «Orders» to «Payments»
+  object «Order» maps to «Payment» gives «Payment for order»
+    field «amount» maps to field «cents»
+    field «cancelled» maps to field «refunded»
+  morphism «cancel order» maps to morphism «refund payment»
+
+bifunctor «Pair» from «Orders» and «Orders» to «Orders»
+  objects «Order» and «Order» map to «Order pair»
+  morphisms «cancel order» and «cancel order» map to morphism «cancel both»
+```
+
+## Embeddings and intersections
+
+Urgent and paid orders have different types. Both embeddings map into
+the common type «Order», where the images can be compared. The intersection
+consists of pairs with equal images. In the examples, order number 2
+appears in both sets. This construction over a common object is a pullback.
+
+All three examples in `order-circles.flang` pass. The default check
+returns 0. Running `flang check order-circles.flang --proof` returns 3
+because the laws of both embeddings and the intersection have been tested
+on examples only.
+
+```flang insert docs/examples/reference/en/order-circles.flang
+module «Order circles»
+
+object «Order»
+  number is number
+  urgency is number
+
+object «Urgent»
+  number is number
+
+object «Paid»
+  number is number
+
+total function «Urgent order»
+  accepts urgent: «Urgent»
+  returns «Order»
+  example «the first»
+    given urgent equals record «Urgent» with number equal to 1
+    expected record «Order» with number equal to 1 and urgency equal to 1
+  example «the second»
+    given urgent equals record «Urgent» with number equal to 2
+    expected record «Order» with number equal to 2 and urgency equal to 1
+  record «Order» with number equal to urgent.number and urgency equal to 1
+
+total function «Paid order»
+  accepts paid: «Paid»
+  returns «Order»
+  example «the second»
+    given paid equals record «Paid» with number equal to 2
+    expected record «Order» with number equal to 2 and urgency equal to 1
+  record «Order» with number equal to paid.number and urgency equal to 1
+
+embedding «Urgent among orders» from «Urgent» to «Order» gives «Urgent order»
+embedding «Paid among orders» from «Paid» to «Order» gives «Paid order»
+
+intersection «Urgent and paid» from «Urgent» and «Paid» to «Order»
+```
 
 ## Next
 

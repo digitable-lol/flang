@@ -1,17 +1,21 @@
 # Language reference
 
-This page answers one question: what each construct of the language means and
-how it is written. Every construct has its form, an example, what the compiler
-checks, and its limits.
+Each section lists the syntax, examples and limits of compiler checks.
+Follow the declaration you need to write or understand.
 
-| Question | Page |
+| Task | Section |
 | --- | --- |
-| I have a task — which construct do I use | [Which construct to use when](which-construct.html) |
-| what does this word mean | [Glossary](../glossary.html) — in Russian |
-| I have a list and need a sum without duplicates — what do I write | [Operations](operations.html) |
-| show me from zero, step by step | [Tutorial](tutorial.html) |
-| what does "proved" mean, and how does it differ from "checked" | [Why and how](proofs.html) |
-| the full language contract | [Language specification](../spec.html) — in Russian |
+| Import a library | [Module and imports](#module-and-imports) |
+| Declare parameters and a result | [Function](#function) and [types](#types) |
+| Compute a value | [Expressions](#expressions) and [collection operations](operations.html) |
+| Pass a function as an argument | [Functions as values](#functions-as-values) |
+| Check recursive calls | [Totality and measures](#totality-and-measures) |
+| Specify an input or result condition | [Contracts and proofs](#contracts-and-proofs) |
+| Handle messages | [Processes and supervision](#processes-and-supervision) |
+
+Start with the [language tour](tour-functions.html) for guided examples.
+The [glossary](../glossary.html) maps keywords across languages.
+The [language specification](../spec.html) describes the rules in Russian.
 
 ## Glossary: flang words and the usual terms
 
@@ -21,23 +25,24 @@ checks, and its limits.
 | `разбор … случай` | pattern matching | `match` in Rust and Python |
 | `если … то … иначе` | if as an expression | the ternary operator |
 | `пусть` | constant | `const` |
-| `отобразить`, `отфильтровать`, `свёртка` | map, filter, reduce | the same in JavaScript and Python |
+| `отобразить`, `отфильтровать`, `свёртка` | map, filter, reduce | JavaScript array methods and Python iterators |
 | `объект` and `запись` | a struct with fields and its value | dataclass, interface |
 | `пример` | a unit test inside the function | doctest |
 | `требует` | precondition: what must hold on input | an assert at the top of a function |
-| `обеспечивает` | postcondition: what holds for the result on every input | an assert at the end, but checked for all inputs |
-| `тотальная функция` | a function the compiler has proved to terminate | — |
+| `обеспечивает` | condition on the result when all preconditions hold | `ensures` in Dafny |
+| `тотальная функция` | a request to check termination | — |
 | `теорема` | a proof you write yourself | — |
 | `план` | effects: the function returns a command ("read the file"), the host executes it and calls the function again with the response | reducer, state machine |
 
-The proof kernel ("the kernel" below) is the part of the compiler that proves
-postconditions for all inputs, not only for the examples.
+The proof kernel checks whether a postcondition follows from the function
+body, parameter types and preconditions. Run `flang check <file> --proof`
+to inspect the result.
 
 ## How to read the examples
 
-Every example with a `module` line is a whole program, and it passes
-`flang check file.flang`. A block without a `module` line shows one declaration
-of such a program, or one form.
+Save a complete example, including the `module` or `модуль` line, as
+`file.flang` and run `flang check file.flang`. Examples without a module
+header illustrate individual declarations or expressions.
 
 Exit codes of `flang check` on the examples of this page:
 
@@ -46,10 +51,10 @@ Exit codes of `flang check` on the examples of this page:
 | 0 | parsing, types, termination and examples passed |
 | 1 | there is an error; it is named by a `FLANG_…` code |
 | 2 | all of the above passed, but the laws of some declarations were not computed; the examples of categories without their own equality and the examples of processes answer this way |
-| 3 | only with `--proof`: at least one postcondition is not proved |
+| 3 | with `--proof`, a proof obligation or a required independent check is incomplete |
 
-A block without highlighting is compiler output. The compiler prints in Russian
-whatever language the file is written in. The word at the start of a line
+A block without highlighting is compiler output. Output defaults to Russian.
+Use `FLANG_LANG=en` for English summaries from `check`. The word at the start of a line
 (`FLANG_TYPE`, `FLANG_PROOF_STEP`) is the error code; the codes are explained in
 the [Diagnostics reference](diagnostics.html).
 
@@ -64,12 +69,14 @@ Words of the output that appear below:
 | «ведомость» | the proof report |
 | «на веру» | accepted without proof |
 
-A keyword has four spellings: Russian, English, Esperanto and Chinese. A file
-uses one of them. The line `// surface: en` at the top names the language of the
-file; without it, the language with most keywords in the file wins. A word of
-another language in the file is an ordinary name. There are
-{{словарь.понятий}} concepts; all spellings are in the
-[Glossary](../glossary.html) (in Russian).
+A source file uses one language for keywords. Set it explicitly with a
+header such as `// surface: en`, or let the compiler infer it from the
+most frequent keyword spellings. A keyword from another language can
+serve as an identifier.
+
+The [glossary](../glossary.html) lists {{словарь.понятий}} concepts.
+Of these, {{словарь.наЧетырёх}} have spellings in all four languages
+(Russian, English, Esperanto and Chinese).
 
 Names of modules, functions, types, examples and postconditions are written in
 guillemets `«…»`, whichever spelling the keywords use.
@@ -275,7 +282,7 @@ Limits:
   `«GCD»` of 12 and 18 gives 6; of 1.5 and 0.7 it stops with `FLANG_MEASURE`;
 - the kernel does not derive the descent of a declared measure, so the
   termination of such a function counts as not proved. `flang run` runs it only
-  with the key `--trust`.
+  with `--trust`.
 
 ## The body: four forms
 
@@ -1405,7 +1412,7 @@ A value of the interface is `вариант «Квадрат» с значени
 `flang check` without keys does not report whether postconditions are proved.
 `flang check --proof` does: it prints the proof report and returns code 3 if at
 least one postcondition is not proved. `flang run` runs a program with an
-unproved postcondition only with the key `--trust`.
+unproved postcondition only with `--trust`.
 
 ### `requires` — a precondition
 

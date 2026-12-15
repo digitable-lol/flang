@@ -249,8 +249,8 @@ gh run list --commit "$(git rev-parse HEAD)"
 
 ## Матрицы
 
-- `slow-guards.yml`, работа `guard` — шесть проверок: `closed-length`,
-  `target-drift`, `tasks`, `docs`, `claims`, `proven`.
+- В `slow-guards.yml` работа `guard` запускает `closed-length`, `proof-record`,
+  `target-drift`, `tasks`, `docs`, `claims` и `proven`.
 - `install-path.yml`, работа `put` — `ubuntu-latest` и `macos-latest`.
 - `release.yml`, работа `prebuilt` — четыре сборки: linux x86_64
   (`ubuntu-24.04`), linux aarch64 (`ubuntu-24.04-arm`), macos arm64 (`macos-15`),

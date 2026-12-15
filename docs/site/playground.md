@@ -5,11 +5,11 @@ The playground needs JavaScript and a browser with WebAssembly. Without them the
 compiler in a terminal does the same checks: flang check file.flang --proof.
 ```
 
-The playground runs flang in this tab: the editor is on the left, the compiler's answer
-on the right. Nothing to install. The text in the editor is not sent to a server.
+Enter a program in the editor on the left and run a check. The result
+appears on the right. The compiler runs in the browser.
 
-The tiles above the editor are setups. A setup is a workplace for one activity: a starter
-text, a main button and the tabs on the right. Each setup has its own section below.
+Choose a setup above the editor. Each setup provides a starting program,
+a primary command and a set of result tabs.
 
 | Setup | What it does | Address |
 |---|---|---|

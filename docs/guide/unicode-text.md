@@ -2,11 +2,14 @@
 
 # Unicode text
 
-A string in flang is a sequence of Unicode code points, and `равен` compares code points. Two
-spellings of one letter, `é` as the code point U+00E9 and `e` followed by U+0301, are two
-different strings until the program normalizes them. Normalization, graphemes, case folding and
-decoding of bytes come from the library; it is written in flang from the tables of the Unicode
-Character Database, version 17.0.0. The file `text.flang`:
+String equality (`равен`) compares Unicode code points. The letter
+`é` can be written as U+00E9 or as U+0065 followed by U+0301.
+The two strings compare unequal. To compare them for canonical
+equivalence, normalize both to NFC first.
+
+The standard library supports normalization, grapheme segmentation,
+case folding and byte decoding using Unicode 17.0.0 data.
+Save the example as `text.flang`.
 
 ```flang
 модуль «Unicode text»
@@ -50,7 +53,7 @@ Character Database, version 17.0.0. The file `text.flang`:
   «Раскодировать из» от "KOI8-R" и байты
 ```
 
-```
+```text
 $ flang test text.flang
 text.flang: примеров 191, прошло 191, не прошло 0
 $ flang run text.flang --function '«Из КОИ-8»' --args '{"байты":[237,201,210]}'
@@ -58,9 +61,9 @@ $ flang run text.flang --function '«Из КОИ-8»' --args '{"байты":[237
 {"вариант":"Раскодировано","текст":"Мир"}
 ```
 
-There are 191 examples, not four: `flang test` also runs the examples of the imported library
-modules. The line «доказано: утверждений 37» counts the proved postconditions of the file and
-of those modules.
+The test count includes the four examples in this file and the
+examples from imported modules. The number of proved claims also
+includes claims from those modules.
 
 ## Modules
 
@@ -73,20 +76,22 @@ of those modules.
 
 ## Decoding
 
-«Раскодировать из» knows `UTF-8`, `UTF-16LE`, `UTF-16BE`, `UTF-16` (by the byte order mark;
+The function «Раскодировать из» supports `UTF-8`, `UTF-16LE`, `UTF-16BE`, `UTF-16` (by the byte order mark;
 big-endian without one), `UTF-32LE`, `UTF-32BE`, `UTF-32`, `CP1251` (also `windows-1251`),
 `KOI8-R` and `Latin-1` (also `ISO-8859-1`).
 
-Bytes that cannot be read give the variant «Отказ раскодирования» with the number of the first
-bad byte and the reason in words; bad bytes are not replaced with anything:
+On failure the function returns the variant `«Отказ раскодирования»`.
+The `место` field gives the one-based index of the first invalid byte.
+The `причина` field explains the error. In this example, 300 falls
+outside the range 0–255.
 
-```
+```text
 $ flang run text.flang --function '«Из КОИ-8»' --args '{"байты":[300]}'
 доказано: утверждений 37
 {"вариант":"Отказ раскодирования","место":1,"причина":"не байт: число вне 0…255 или дробное"}
 ```
 
-## Cost
+## Table lookup
 
 Table lookup is a binary search inside a page of 256 code points, a few dozen interpreter steps.
 A text whose code points are all below U+0300 or ordinary Cyrillic letters is already in NFC and

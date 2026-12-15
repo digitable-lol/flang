@@ -1,18 +1,12 @@
 # flang for Lean and Dafny users
 
-This page answers the question: how does a proof in flang differ from Lean 4
-and Dafny, and when to pick which tool.
+The example below specifies a maximum in three languages. In flang and
+Dafny the specification is part of the function contract. In Lean 4 it
+appears in separate theorems.
 
-In short: flang is closer to Dafny than to Lean. You write preconditions and
-postconditions on functions, and the compiler looks for the proof itself. It
-does not reach the level of Lean: it proves less, and less independent code
-checks it.
-
-| Task | What to take |
-| --- | --- |
-| Formalise mathematics, prove an arbitrary theorem | Lean 4 |
-| Prove properties of an algorithm with loops and a heap, ready to hint the solver | Dafny |
-| Write application code and check bounds, lengths, money without hand-written proofs | flang |
+The comparison concerns ordinary flang programs and their postconditions.
+The separate dependent type theory library checks mathematical proofs
+with both flang and Lean 4.
 
 ## One example in three languages
 

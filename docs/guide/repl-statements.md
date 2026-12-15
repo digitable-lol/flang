@@ -2,13 +2,10 @@
 
 # The shell: statements and syllogisms
 
-The `flang` shell (`flang repl`) judges a claim as soon as it is entered. There
-are three ways to enter one: declare a statement in the language, type an
-argument in Russian sentences with the `.syllogism` command, or paste any text
-with the `.text` command — the shell works out whether it is a program, a
-formula or a piece of reasoning. The decision and
-its limits are in
-[ADR-0148](../adr/0148-the-shell-judges-statements-and-syllogisms.md).
+Use `flang repl` to check a statement interactively. Enter a flang
+declaration, use `.syllogism` for a Russian argument or use `.text` to
+let the shell distinguish code, a formula and a prose argument.
+See [how the shell handles statements](../adr/0148-the-shell-judges-statements-and-syllogisms.md).
 
 Every session below was taken from a run: it was fed to the shell on standard
 input from an empty directory (`NO_COLOR=1 flang repl < session.txt`). The same
@@ -19,21 +16,18 @@ compares their output with `expected.tsv`.
 
 ## Statements
 
-`statement`, `theorem` and `follows` (`утверждение`, `теорема`, `следует`) are
-declarations in the shell. An empty line ends the input. When the input holds a
-statement or a theorem, the shell runs its own binary as
-`flang check --proof --strict --json` on the whole session and answers for every
-claim with one of three lines. The codes are those of `check --proof --strict`
-([ADR-0115](../adr/0115-the-exit-code-of-a-proof-check-names-what-was-proved.md)):
+End a `statement`, `theorem` or `follows` declaration with a blank line.
+For a statement or theorem, the shell runs `flang check --proof --strict --json`
+with all declarations from the session. Each claim receives one of three
+results ([ADR-0115](../adr/0115-the-exit-code-of-a-proof-check-names-what-was-proved.md)).
 
 | Answer | Code | Meaning |
 | --- | --- | --- |
-| `доказано` (proved) | 0 | the kernel derived the claim about every input, and the checker did not object |
-| `опровергнуто` (refuted) | 1 | an input on which the claim is false was found; it follows the words «пример против» |
-| `не доказано` (not proved) | 3 | there is no proof; the second line carries the ledger's words about what was missing |
+| `доказано` (proved) | 0 | The kernel derived the claim for every admissible input and the proof passed verification. |
+| `опровергнуто` (refuted) | 1 | A counterexample follows the words «пример против». |
+| `не доказано` (not proved) | 3 | The check did not establish the claim. |
 
-The line under the answer carries the ledger's words: which rule proved the
-claim, or why it was not proved.
+The next line identifies the proof rule or explains why the proof failed.
 
 ```
 утверждение «сложение перестановочно»

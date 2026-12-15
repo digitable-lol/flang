@@ -1,8 +1,8 @@
 # Lists and strings
 
-How do you walk a list in a language without mutable variables, and how do you
-build a string from parts? The second page of the tour, 5–10 minutes long. It
-follows [Functions and tests](tour-functions.html).
+Compute a shopping cart total, apply a discount to each price and select
+prices above a threshold. Then use string operations to format a receipt
+and count words. This chapter builds on [functions and tests](tour-functions.html).
 
 ## Three ways to walk a list
 

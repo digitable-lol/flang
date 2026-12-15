@@ -3,7 +3,7 @@
 **Состояние:** заменено
 [ADR-0101](0101-the-binary-host-speaks-tls-with-the-printed-language-client.md): `https` у
 «Запросить» исполняет клиент TLS, написанный на языке, а не `curl` (задача
-[0048](../tasks/0048-tls-is-assembled-end-to-end.md) сделана). Ниже — решение 22 августа 2026,
+[0048](https://github.com/digitable-lol/flang/blob/6be99bd257c14d881d117fe94ba743831d5be845/docs/tasks/0048-tls-is-assembled-end-to-end.md) сделана). Ниже — решение 22 августа 2026,
 каким оно было.
 **Дата:** 22 августа 2026
 **Основание:** хозяин двоичного `flang/src/emit/c/flang_repl.c`, словарь эффектов

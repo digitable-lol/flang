@@ -2,11 +2,9 @@
 
 # What loops and classes are rewritten into
 
-How to write loops and classes is shown on the tour page
-[Loops, classes, interfaces](../site/tour-loops-and-classes.md). This page
-answers a different question: what the compiler rewrites `цикл` (loop), `класс`
-(class) and `интерфейс` (interface) into, what proves termination and which
-errors there are.
+The compiler expands loops, classes and interfaces before checking types
+and termination. To practise writing these constructs first, see
+[Loops, classes and interfaces](../site/tour-loops-and-classes.md).
 
 The compiler rewrites these forms into plain flang: functions, records, types
 with variants. Then it checks the result: types, termination, proofs. An error

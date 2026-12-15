@@ -1,9 +1,8 @@
 # Comparison on classic lemmas
 
-This page answers the question: which lemmas from Coq and Lean textbooks does
-the flang kernel prove by itself. We took 75 lemmas about natural numbers and
-lists. Each is rewritten in flang as a function with a postcondition and
-checked with `flang {{выпуск.версия}}`.
+This benchmark tests automatic reasoning about natural numbers and lists.
+It covers 75 lemmas from Coq and Lean. The table distinguishes proofs for
+every input, conditional proofs and results based on examples alone.
 
 ## The result
 

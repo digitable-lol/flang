@@ -1,8 +1,7 @@
 # What to read next
 
-In what order should you read the documentation? Below is a route of five
-steps, from installation to your own program with proofs. Each step says what
-you can do after it. Steps 1–3 take about half an hour.
+If you are new to flang, start with installation and your first function.
+If you already have a project, use the task index below.
 
 ## The main route
 

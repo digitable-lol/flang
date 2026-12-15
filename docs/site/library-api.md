@@ -1,8 +1,7 @@
 # Function reference: module pages
 
-The function reference of the library is split into pages, one per module.
-Below is a link to the page of every module. Modules grouped by task are on
-the [Standard library](stdlib.html) page.
+Choose a module to look up its exported functions, argument types and
+results. To find a module by task, use the [standard library guide](stdlib.html).
 
 ## Modules
 

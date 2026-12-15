@@ -1,62 +1,58 @@
-# Which construct to use when
+# Choosing a language construct
 
-This page answers one question: which construct to take for a task. Find the
-task in the "Quick pick" table and open the example by its number. Every example
-is a whole file; the command and its output stand under it.
+Use the table to find a task and follow its numbered link to a worked
+example. The [language reference](language.html) covers syntax and
+terminology. The [language map](language-map.html) shows how the
+constructs fit together.
 
-What each construct means and how it is written is in the
-[Language reference](language.html); the table of flang words and the usual
-terms is there too. Every keyword in one diagram is the
-[Map of the language constructs](language-map.html).
-
-The programs below use the Russian keywords: they are the files of the
-repository as they are. The compiler prints in Russian whatever language the
-file is written in; the words of its output are translated under the blocks.
+These examples use the Russian keywords and default compiler output.
+Set `FLANG_LANG=en` for English summaries from `check`.
 
 ## Quick pick
 
 | What you need | What to write | Example |
 | --- | --- | --- |
-| choose by the kind of a value | a `тип` with variants and `разбор` | 1 |
-| a value may be absent (Optional) | a type «Есть / Нет» and `разбор` | 2 |
-| return an error (Result) | a type «Успех / Отказ» with a code and a reason | 3 |
-| parse a number from a string | `к числу или беда` and `разбор` | 4 |
-| several steps, each may fail | every step returns a Result, the next one matches on it | 5 |
-| walk a list and exit early | recursion: `разбор` into `пусто` and `голова и хвост` | 6 |
-| walk a tree | `разбор` and recursive calls on the parts | 7 |
-| compute a total over a list (reduce) | `свёртка` | 8, 9 |
-| convert every item (map) | `отобразить` | 10 |
-| keep the items that fit (filter) | `отфильтровать` | 11 |
-| find the first item that fits (find) | `отфильтровать` and `разбор` | 12 |
-| look a value up by a key | a table of records, `отфильтровать`, `разбор` | 13 |
-| check several rules (validation) | a list of rules and `отфильтровать` | 14 |
-| one condition, two outcomes | `если … то … иначе` | 15 |
-| repeat N times | recursion over a number with `если` as the exit | 16 |
-| name an intermediate value | `пусть` | 17 |
-| change a field of an object | build a new record | 18 |
-| split a string into words | `разделить … по …` | 19 |
-| count money without rounding errors | the type `сотых` | 20 |
-| pass a function as an argument (callback) | `функция «Имя»` | 21 |
-| guarantee a property of every item of the result | `обеспечивает … для всех … из результат` | 22 |
-| forbid bad arguments | `требует` | 23 |
-| prove what the compiler could not | `теорема` and `индукция по` | 24 |
-| state a property apart from a function | `утверждение` | 25 |
-| read a file | `план` and the command «Прочитать файл» | 26 |
-| run an external program | `план` and the command «Запустить процесс» | 27 |
-| make an HTTP request | `план` and the command «Запросить» | 28 |
-| build your own small language (a DSL) | a type with variants and an interpreter function; for your own syntax, the module `«Parsing»` | 29 |
+| choose by the kind of a value | a `тип` with variants and `разбор` | [1](#1-match-the-variants-of-a-type) |
+| a value may be absent (Optional) | a type «Есть / Нет» and `разбор` | [2](#2-handle-a-missing-value) |
+| return an error (Result) | a type «Успех / Отказ» with a code and a reason | [3](#3-return-an-error) |
+| parse a number from a string | `к числу или беда` and `разбор` | [4](#4-parse-a-number-from-a-string) |
+| several steps, each may fail | every step returns a Result, the next one matches on it | [5](#5-handle-errors-across-several-calls) |
+| walk a list and exit early | recursion: `разбор` into `пусто` and `голова и хвост` | [6](#6-stop-a-list-traversal-early) |
+| walk a tree | `разбор` and recursive calls on the parts | [7](#7-traverse-a-tree) |
+| compute totals over a list (reduce) | `свёртка` | [8](#8-compute-a-total-over-a-list), [9](#9-compute-two-totals-in-one-pass) |
+| convert every item (map) | `отобразить` | [10](#10-transform-each-item) |
+| keep the matching items (filter) | `отфильтровать` | [11](#11-filter-items-by-a-condition) |
+| find the first matching item (find) | `отфильтровать` and `разбор` | [12](#12-find-the-first-matching-item) |
+| look a value up by a key | a table of records, `отфильтровать`, `разбор` | [13](#13-look-up-a-value-by-key) |
+| check several rules (validation) | a list of rules and `отфильтровать` | [14](#14-check-several-conditions) |
+| one condition, two outcomes | `если … то … иначе` | [15](#15-choose-between-two-values) |
+| repeat N times | recursion over a number with `если` as the exit | [16](#16-repeat-an-operation-n-times) |
+| name an intermediate value | `пусть` | [17](#17-name-an-intermediate-result) |
+| change a field of an object | build a new record | [18](#18-update-a-record-field) |
+| split a string into words | `разделить … по …` | [19](#19-split-a-string-into-words) |
+| count money without rounding errors | the type `сотых` | [20](#20-calculate-a-monetary-amount-in-hundredths) |
+| pass a function as an argument (callback) | `функция «Имя»` | [21](#21-pass-a-function-as-an-argument) |
+| guarantee a property of every item of the result | `обеспечивает … для всех … из результат` | [22](#22-specify-a-property-of-each-result-item) |
+| restrict the inputs | `требует` | [23](#23-restrict-the-inputs) |
+| prove what the compiler could not | `теорема` and `индукция по` | [24](#24-write-a-proof-by-hand) |
+| state a property apart from a function | `утверждение` | [25](#25-declare-a-standalone-claim) |
+| read a file | `план` and the command «Прочитать файл» | [26](#26-read-a-file) |
+| run an external program | `план` and the command «Запустить процесс» | [27](#27-run-an-external-program) |
+| make an HTTP request | `план` and the command «Запросить» | [28](#28-make-an-http-request) |
+| build your own small language (a DSL) | a type with variants and an interpreter function; for your own syntax, the module `«Parsing»` | [29](#29-define-a-domain-specific-language) |
 
-## The main rule: branch on the kind of a value with `разбор`
+## Pattern matching and conditional expressions
 
-When the code chooses by what kind of value it has, write `разбор` (match), not
-a chain of `если … иначе если` (if, else if). There are two reasons:
+Use `разбор` (pattern matching) when the operation depends on the variant
+of a value. The compiler can check that the match covers the entire type.
+Use `если` for a Boolean condition such as a numeric comparison.
 
 | Reason | With `разбор` | With a chain of `если` |
 | --- | --- | --- |
-| a forgotten case | the error `FLANG_MATCH_NOT_EXHAUSTIVE` | falls into the last `иначе` without an error |
+| missing variant | the error `FLANG_MATCH_NOT_EXHAUSTIVE` | falls into the last `иначе` without an error |
 | proving a postcondition | the kernel goes through the variants of the type and checks each | only what also holds for the last `иначе` is proved |
 
-## The chooser
+## Decision tree
 
 Go from top to bottom and stop at the first "yes".
 
@@ -108,7 +104,7 @@ flowchart TD
   I1 -->|no| I2{Does the condition ask<br>what kind the value is<br>or whether a list is empty?}
   I2 -->|yes| N1[разбор]
   I2 -->|no| N2[если is in its place]
-  I1 -->|yes| I3{Do all the branches compare<br>one and the same value?}
+  I1 -->|yes| I3{Do all the branches compare<br>the same value?}
   I3 -->|no| N3[a list of rules]
   I3 -->|yes| I4{Is the list of values fixed<br>and known in advance?}
   I4 -->|yes| N4[a type with variants and разбор]
@@ -212,8 +208,8 @@ docs/examples/guide/ladder-as-match.flang: проверено — доказан
 «доказано индукцией» means "proved by induction".
 
 In the `если` chain the postcondition "greater than zero" is false: the example
-with the typo violates it, and `flang check` answers with the error
-`FLANG_EXAMPLE` with `FLANG_PROPERTY` inside.
+with the typo violates it. In this case `flang check` reports
+`FLANG_PROPERTY` inside `FLANG_EXAMPLE`.
 
 ### The same with a table
 
@@ -464,11 +460,10 @@ $ echo $?
 
 ## Examples
 
-The commands run from the root of the repository. Under an example with
-postconditions stands the output of `flang check --proof`, under the others the
-output of `flang check`.
+Run the commands from the repository root. Use `flang check --proof`
+for examples with postconditions and `flang check` for the others.
 
-### 1. I want to choose by the kind of value
+### 1. Match the variants of a type
 
 A `тип` with variants (an enum with data) and `разбор` (match) over it. A
 missing variant is the error `FLANG_MATCH_NOT_EXHAUSTIVE`. The kernel proves the
@@ -525,7 +520,7 @@ $ flang check docs/examples/guide/choose-by-variant.flang --proof
 docs/examples/guide/choose-by-variant.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 2. I want to handle a value that may be absent
+### 2. Handle a missing value
 
 A type of two variants — «Есть» (some) with data and «Нет» (none) — and
 `разбор`. This is an Optional. `ничто` (null) is not used for this: the compiler
@@ -563,7 +558,7 @@ $ flang check docs/examples/guide/absent-value.flang
 docs/examples/guide/absent-value.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 3. I want to return an error
+### 3. Return an error
 
 A result type with the variants «Успех» (success) and «Отказ» (failure, with a
 code and a reason), that is, a Result. flang has no exceptions: an error is an
@@ -615,7 +610,7 @@ $ flang check docs/examples/guide/refusal.flang
 docs/examples/guide/refusal.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 4. I want to parse a number from a string without crashing
+### 4. Parse a number from a string
 
 `к числу или беда` (to number or failure) and `разбор` over its result. On a bad
 string the form does not stop execution; it returns one of two variants:
@@ -652,7 +647,7 @@ $ flang check docs/examples/guide/parse-number.flang
 docs/examples/guide/parse-number.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 5. I want to do several steps, each of which may fail
+### 5. Handle errors across several calls
 
 Every step returns a Result, and the next step matches on it with `разбор`. The
 error of the first failed step reaches the end of the chain without `если` and
@@ -741,7 +736,7 @@ $ flang check docs/examples/guide/chain-of-steps.flang --proof
 docs/examples/guide/chain-of-steps.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 6. I want to walk a list and stop before its end
+### 6. Stop a list traversal early
 
 Recursion with `разбор` over the list. The case `пусто` (empty) is the exit; the
 case `голова и хвост` (head and tail) handles the head and calls itself on the
@@ -778,7 +773,7 @@ $ flang check docs/examples/guide/walk-list.flang --proof
 docs/examples/guide/walk-list.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
-### 7. I want to walk a tree
+### 7. Traverse a tree
 
 `разбор` over the variants of a node and recursive calls on its parts. A part of
 a tree is smaller than the tree, so `убывает` (decreases) is not written.
@@ -817,7 +812,7 @@ $ flang check docs/examples/guide/walk-tree.flang --proof
 docs/examples/guide/walk-tree.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 8. I want to compute a total over a list
+### 8. Compute a total over a list
 
 `свёртка` (fold, reduce). The list is finite and there is one pass, so
 termination needs no proof.
@@ -847,7 +842,7 @@ $ flang check docs/examples/guide/fold-total.flang --proof
 docs/examples/guide/fold-total.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 9. I want to compute two totals in one pass
+### 9. Compute two totals in one pass
 
 A `свёртка` whose accumulator is a record with two fields. The step is a
 separate function with its own example. The step returns a new accumulator;
@@ -886,7 +881,7 @@ $ flang check docs/examples/guide/fold-record.flang
 docs/examples/guide/fold-record.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 10. I want to convert every item
+### 10. Transform each item
 
 `отобразить` (map). The kernel proves the postcondition about the length of the
 result by itself.
@@ -913,7 +908,7 @@ $ flang check docs/examples/guide/map-each.flang --proof
 docs/examples/guide/map-each.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 11. I want to keep the items that fit
+### 11. Filter items by a condition
 
 `отфильтровать` (filter).
 
@@ -939,7 +934,7 @@ $ flang check docs/examples/guide/keep-matching.flang --proof
 docs/examples/guide/keep-matching.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 12. I want to find the first item that fits
+### 12. Find the first matching item
 
 `отфильтровать`, then `разбор` over the result: `пусто` means nothing was found,
 `голова и хвост` means the head is the first item that fits. "Not found" is a
@@ -976,7 +971,7 @@ $ flang check docs/examples/guide/find-first.flang
 docs/examples/guide/find-first.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 13. I want to look a value up by a key
+### 13. Look up a value by key
 
 A table of records (a list of "key and value" objects), `отфильтровать` by the
 key and `разбор` over the result. A new key adds a row of data; no further
@@ -1025,7 +1020,7 @@ $ flang check docs/examples/guide/lookup-table.flang --proof
 docs/examples/guide/lookup-table.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 14. I want to check several conditions in a row
+### 14. Check several conditions
 
 A list of rules. Every rule is a variant of a type, checking one rule is a
 `разбор`, checking all of them is an `отфильтровать`. The result holds all the
@@ -1111,13 +1106,13 @@ $ flang check docs/examples/guide/rule-list.flang --proof
 docs/examples/guide/rule-list.flang: проверено — доказано 3, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 3); независимая проверка повторила 2 из 3 — код возврата 0
 ```
 
-### 15. I want to choose one of two by one condition
+### 15. Choose between two values
 
 `если … то … иначе`. The kernel proves the postcondition by taking both
 branches apart. The file and its output are `two-outcomes.flang` in the section
 "Do not replace `если` with `разбор` over yes and no" above.
 
-### 16. I want to repeat N times
+### 16. Repeat an operation N times
 
 Recursion over a number of type `неотрицательное` (nat): every call lowers the
 counter by 1, and the exit is an `если`. It replaces a `for` loop. The kernel
@@ -1152,7 +1147,7 @@ $ flang check docs/examples/guide/count-down.flang --proof
 docs/examples/guide/count-down.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 17. I want to name an intermediate value
+### 17. Name an intermediate result
 
 `пусть` (`const`). The name gets its value once and cannot be reassigned.
 
@@ -1181,7 +1176,7 @@ $ flang check docs/examples/guide/bind-name.flang
 docs/examples/guide/bind-name.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 18. I want to change a field of a record
+### 18. Update a record field
 
 Build a new record with the changed field. Values are immutable; a field does
 not change in place. That the other fields stayed the same is written in
@@ -1214,7 +1209,7 @@ $ flang check docs/examples/guide/build-record.flang --proof
 docs/examples/guide/build-record.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 19. I want to split a string into words
+### 19. Split a string into words
 
 `разделить … по …` (split). In the example an `отфильтровать` after it keeps the
 words longer than three letters.
@@ -1240,7 +1235,7 @@ $ flang check docs/examples/guide/split-text.flang --proof
 docs/examples/guide/split-text.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
-### 20. I want to count money without a rounding error
+### 20. Calculate a monetary amount in hundredths
 
 The type `сотых` (hundredths) for the amount on input. The amount is stored as
 an integer count of cents, so there are no rounding errors of the float kind.
@@ -1265,7 +1260,7 @@ $ flang check docs/examples/guide/exact-money.flang
 docs/examples/guide/exact-money.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 21. I want to pass a function to another function
+### 21. Pass a function as an argument
 
 `функция «Имя»` is a reference to a declared function. Some arguments can be
 fixed in advance by name: `функция «Прибавить» с слагаемое равным 10`. There are
@@ -1309,7 +1304,7 @@ $ flang check docs/examples/guide/function-value.flang
 docs/examples/guide/function-value.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-### 22. I want to guarantee a property of every item of the result
+### 22. Specify a property of each result item
 
 `обеспечивает … для всех … из результат:` is a postcondition about every item of
 the resulting list. No `теорема` is needed: the kernel proves both
@@ -1339,7 +1334,7 @@ $ flang check docs/examples/guide/promise.flang --proof
 docs/examples/guide/promise.flang: проверено — доказано 2, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 2 из 2 — код возврата 0
 ```
 
-### 23. I want to forbid bad arguments
+### 23. Restrict the inputs
 
 `требует` is a precondition. The caller must make it true: in the example the
 second function calls the first, and the kernel proved both postconditions.
@@ -1378,7 +1373,7 @@ $ flang check docs/examples/guide/precondition.flang --proof
 docs/examples/guide/precondition.flang: проверено — доказано 2, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 2 из 2 — код возврата 0
 ```
 
-### 24. I want to prove what the compiler could not
+### 24. Write a proof by hand
 
 A `теорема` with `индукция по` is a proof you write yourself. The induction goes
 over the variants of your type; `убывает` is not needed.
@@ -1427,7 +1422,7 @@ $ flang check docs/examples/guide/theorem.flang --proof
 docs/examples/guide/theorem.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-### 25. I want to state a property apart from a function
+### 25. Declare a standalone claim
 
 An `утверждение` is a condition written apart from a function. The kernel proves
 it exactly like `обеспечивает`.
@@ -1452,14 +1447,12 @@ $ flang check docs/examples/guide/statement.flang --proof
 docs/examples/guide/statement.flang: проверено — доказано 2, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 2); независимая проверка повторила 2 из 2 — код возврата 0
 ```
 
-### 26. I want to read a file
+### 26. Read a file
 
-A `план` (plan). The function does not read the file itself: it returns the
-command «Прочитать файл» (read file), the host executes it and calls the function
-again with the response. So all the logic is ordinary functions, checked by
-examples without a disk. Only the command `flang io` works with a real file. In
-its output the command and the response of the host stand as a pair in the field
-`log`: «поручение» is the command, «отклик» is the response.
+A plan returns a request to read a file. The host reads the file and
+calls the function again with its reply. This lets you test the handler
+by supplying replies directly. Run `flang io` to use a real file. Each
+entry in `log` contains the request and its reply.
 
 ```flang insert docs/examples/guide/read-file.flang
 модуль «Read file»
@@ -1524,7 +1517,7 @@ $ flang io docs/examples/guide/read-file.flang --plan "Сосчитать стр
 {"plan":"Сосчитать строки","result":3,"orders":1,"log":[{"поручение":{"variant":"Прочитать файл","fields":{"путь":"words.txt"}},"отклик":{"variant":"Прочитано","fields":{"содержимое":"раз\nдва\nтри\n"}}}]}
 ```
 
-### 27. I want to run an external program
+### 27. Run an external program
 
 A `план` with the command «Запустить процесс» (run process). A non-zero exit
 code of the program is an ordinary result, not a launch error. A process stopped
@@ -1591,7 +1584,7 @@ $ flang io docs/examples/guide/run-process.flang --plan "Спросить у п�
 {"plan":"Спросить у потомка","result":"привет\n","orders":1,"log":[{"поручение":{"variant":"Запустить процесс","fields":{"программа":"echo","аргументы":["привет"]}},"отклик":{"variant":"Процесс завершён","fields":{"код":0,"вывод":"привет\n","ошибки":""}}}]}
 ```
 
-### 28. I want to make an HTTP request
+### 28. Make an HTTP request
 
 A `план` with the command «Запросить» (request). The output below was produced
 where nobody listens at the address of the example. The network error came into
@@ -1656,7 +1649,7 @@ $ echo $?
 1
 ```
 
-### 29. I want my own small language (a DSL)
+### 29. Define a domain-specific language
 
 A type with variants is the grammar of the language, functions whose names are
 phrases are its words, and a function with `разбор` is the interpreter. The

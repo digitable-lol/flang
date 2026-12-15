@@ -1,9 +1,13 @@
 # Reference semantics in Lean
 
-The reference semantics is an executable definition of flang in Lean 4. It lives in
-`flang/proof/lean/Binary64.lean` and `flang/proof/lean/Semantics/`, and it is the yardstick of
-[ADR-0136](adr/0136-a-reference-semantics-in-lean-is-the-yardstick-for-the-checker-and-the-print.md):
-the interpreter, the C print and the model of the checker must agree with it.
+The implementation in `flang/proof/lean/Binary64.lean` and
+`flang/proof/lean/Semantics/` defines the behaviour of the supported
+flang expressions in Lean 4. You can run it on the syntax tree produced
+by `flang ast` and compare the result with the interpreter or generated C.
+
+[ADR-0136](adr/0136-a-reference-semantics-in-lean-is-the-yardstick-for-the-checker-and-the-print.md)
+describes the intended relationship between this definition and the
+proof checker. The theorems below cover parts of that relationship.
 
 ## Numbers: `Binary64.lean`
 
@@ -90,19 +94,27 @@ reference (exact fractions, `хеш256`).
 count of arguments to match, the free names of the body to be its parameters, and no argument
 name to be bound inside the body. The last two theorems show that each condition is needed.
 
-## Agreement with the binary
+## Comparing implementations
 
-`bootstrap/flang run-script lean:reference` runs `flang/proof/lean/reference.fscript`:
+From a repository checkout with Lean and a built compiler, run
 
-1. builds `Binary64.lean`, `Semantics/Eval.lean` and `Semantics/Json.lean`;
-2. prints every file of `flang/proof/examples` with `flang ast` and evaluates every `пример`
-   with the reference; an example of a file the binary takes must give the expected value;
-3. generates a program of four hundred number expressions over literals at the corners of
-   binary64, runs it with the binary and with the reference, and compares the printed values
-   text for text, which needs the reference to print numbers as the binary does;
-4. compares the binary64 operations with the hardware.
+```sh
+bootstrap/flang run-script lean:reference
+```
 
-The plan fails on any disagreement. The same step runs in the Lean crosscheck workflow.
+The plan `flang/proof/lean/reference.fscript` runs the following checks.
+
+1. Build `Binary64.lean`, `Semantics/Eval.lean` and `Semantics/Json.lean`.
+2. Read the files in `flang/proof/examples` using `flang ast`. For each
+   accepted file, evaluate the examples in Lean and compare their values
+   with the expected results.
+3. Evaluate generated numeric expressions at the limits of binary64
+   in both implementations. Compare the formatted values exactly.
+4. Compare the binary64 operations with hardware results.
+
+Any disagreement fails the check. The Lean crosscheck workflow also
+runs this plan. See [translation validation](translation-validation.md)
+for comparisons with generated C.
 
 ## Outside the theorems
 

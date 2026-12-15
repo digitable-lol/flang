@@ -1,11 +1,18 @@
 [Back to README](../../README.md) · [Documentation index](../README.md)
 
-# Why this exists
+# From a business rule to Python code
 
-Here the rule is written once, in a form a domain expert can read
-(an excerpt from [`docs/examples/library-api/lib/fine.flang`](../examples/library-api/lib/fine.flang)):
+A library charges 50 for an overdue book, adds 150 for a delay of at
+least 14 days and adds another 300 for an overdue rare book. The maximum
+fine is 500.
+
+In the [Fine module](../examples/library-api/lib/fine.flang), the function
+«Рассчитать штраф» (calculate the fine) implements the fee schedule.
+The postcondition sets the upper bound.
 
 ```flang
+модуль «Fine»
+
 объект «Просроченная выдача»
   «дней просрочки»: число
   «книга редкая»: признак
@@ -17,6 +24,15 @@ Here the rule is written once, in a form a domain expert can read
   пример «Вернули вовремя»
     дано «выдача» равно (запись «Просроченная выдача» с «дней просрочки» равным 0 и «книга редкая» равным нет)
     ожидается 0
+  пример «Вовремя, хотя книга редкая»
+    дано «выдача» равно (запись «Просроченная выдача» с «дней просрочки» равным 0 и «книга редкая» равным да)
+    ожидается 0
+  пример «Просрочка на три дня»
+    дано «выдача» равно (запись «Просроченная выдача» с «дней просрочки» равным 3 и «книга редкая» равным нет)
+    ожидается 50
+  пример «Просрочка на две недели»
+    дано «выдача» равно (запись «Просроченная выдача» с «дней просрочки» равным 14 и «книга редкая» равным нет)
+    ожидается 200
   пример «Две недели и редкая книга»
     дано «выдача» равно (запись «Просроченная выдача» с «дней просрочки» равным 14 и «книга редкая» равным да)
     ожидается 500
@@ -28,30 +44,35 @@ Here the rule is written once, in a form a domain expert can read
   («за просрочку» плюс «за долгую») плюс «за редкую»
 ```
 
-There are no braces, arrows or semicolons: nesting is set by indentation, operations are written
-in words, and names of several words go in guillemets.
+## Check the fee schedule
 
-Three more things are written next to the body of the function. The **examples** are part of the
-declaration, not tests in a neighbouring file: `flang test` finds them itself. **`обеспечивает`**
-is a postcondition: a statement about the result on every input. **`тотальная`** is a word the
-compiler checks. Either it proves termination itself (by composition, by structure, or by an exact
-step over a non-negative integer), or it makes the author name the decreasing expression
-(`убывает`) and then inserts a runtime check. The second is not a proof: `flang check` exits 0,
-`flang check --proof` exits 3, and a run stops with the error `FLANG_MEASURE` if the expression
-did not decrease. `flang check --proof --explain` names the method for each function; details are
-in [How the compiler proves that a function terminates](totality.md).
-
-From one source you get the implementation, the examples and the checks in ten languages. The
-`обеспечивает` line becomes a postcondition in the emitted code.
-
-```bash
-flang emit docs/examples/library-api/lib/fine.flang --target python --out вывод
+```sh
+flang test docs/examples/library-api/lib/fine.flang
+flang check docs/examples/library-api/lib/fine.flang --proof --explain
 ```
 
-produces `вывод/fine.py`, and there is no postcondition check in it. The kernel proved
-«Штраф ограничен» for all inputs (`flang check docs/examples/library-api/lib/fine.flang --proof
---explain`: «доказано сведением цели с телом функции», exit 0), and a proved postcondition is
-not emitted. With `--no-check` the kernel is not run, and then `вывод/fine.py` contains:
+Examples check individual calculations. For a rare book returned 14 days
+late, all three charges apply and the fine reaches 500. The postcondition
+requires that the function never return more than 500. The compiler proves
+this bound. The independent checker does not replay this particular proof.
+
+In a copy of the file, try raising the rare book surcharge from 300 to 350.
+The same input now produces 550, violating both the expected example result
+and the upper bound.
+
+## Compare the generated code
+
+Run these commands from the repository root and compare the function in
+the two output directories.
+
+```sh
+flang emit docs/examples/library-api/lib/fine.flang --target python --out out
+flang emit docs/examples/library-api/lib/fine.flang --target python --out unchecked --no-check
+```
+
+By default the compiler omits the run-time check for this proved
+postcondition. With `--no-check` the compiler skips source analysis.
+The generated function in this version checks the bound at run time.
 
 ```python
     # постусловие «Штраф ограничен»
@@ -64,6 +85,9 @@ not emitted. With `--no-check` the kernel is not run, and then `вывод/fine.
         )
 ```
 
-`FLANG_PROPERTY` is the language's own error code, and the message text is the language's too. A
-Python service, a Go service and a C program emitted from this function answer the same input
-with the same error.
+The call to `rt.post` checks the condition before returning the result.
+A violation raises `FLANG_PROPERTY`. Run `flang test` separately in CI
+because `emit` does not execute examples.
+
+See also [termination checks](totality.md)
+and [integration with other languages](../site/embedding.md).

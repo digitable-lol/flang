@@ -1,15 +1,15 @@
 # Your first proof
 
-How do you prove that a function is correct on every input? In ten minutes you
-will write a function, let the compiler find a bug in it, fix the bug and write
-a proof. You need `flang` installed ([Installation](install.html)).
+[Install flang](install.html) and check a function that calculates change.
+Use a counterexample to find a missing precondition, then prove a postcondition
+of a recursive function by induction.
 
 If you know Dafny or SPARK: `требует` and `обеспечивает` work like `requires`
 and `ensures`. If you know Lean or Coq: a `теорема` is a proof written step by
 step, and the compiler checks each step; there are no tactics and no search.
 
-The code on this page uses the Russian keyword spelling. The compiler writes
-its messages in Russian, and each one is translated under its block.
+The code on this page uses the Russian keyword spelling. The commands use
+the default Russian messages. Translations follow each block.
 
 | Russian keyword | English spelling |
 | --- | --- |
@@ -53,8 +53,6 @@ The test passes: 100 − 90 = 10. Check the file:
 ```bash
 flang check change.flang
 ```
-
-The compiler answers:
 
 ```text
 модуль «Till»: функций 1, из них с доказанным завершением 1; типов 0
@@ -158,8 +156,6 @@ a non-empty one gives the first price plus the total of the rest.
 ```bash
 flang check total.flang --proof
 ```
-
-The compiler answers:
 
 ```text
 модуль «Till»: функций 1, завершение доказано у 1
@@ -276,8 +272,6 @@ The compiler checks every step of a theorem. Delete the line `требует` fr
 ```bash
 flang check total.flang --proof
 ```
-
-The compiler answers:
 
 ```text
 FLANG_PROOF_INDUCTION_STEP в файле total.flang, строка 23, столбец 10: шаг 1, база «пусто» теоремы «итог не отрицателен»: «по предположению» стоит в базе «пусто», где предположения индукции нет: … а предусловий у функции не объявлено ни одного… Полный текст: тот же вызов с ключом --explain.

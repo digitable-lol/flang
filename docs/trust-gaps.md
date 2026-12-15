@@ -1,117 +1,93 @@
-# What flang trusts and how the four gaps close
+# What a proof covers
 
-Two independent programs check every proof in flang, yet between the source and the running
-program some links are still taken on faith. This page names them: what is trusted now, which
-gap that leaves, and which stage closes it. Each gap has its decision in an ADR.
+Run `flang check file --proof` to compare the number of claims proved
+by the kernel with the number replayed independently. These counts
+can differ. Add `--independent` to require replay of every proof.
+Combine `--strict` with `--proof` to reject files that have no claims.
 
-## What is trusted now
+The result concerns the flang source under the language model. Applying
+it to a running program requires additional evidence. The following
+checks address different parts of that argument.
 
-| link | held by | gap |
-|---|---|---|
-| proof kernel | nothing on its own: its verdict counts only when the checker replays the record (ADR-0073) | — |
-| C checker `flang/proof/checker/checker.c` | verdict comparison with the second checker in Lean on the records that have a source: 798 of 858, with 13 disagreements, each listed with its reason in `flang/proof/tables/second-checker-disagreements.tsv` | 4 |
-| second checker in Lean `flang/proof/checker/second/` | theorems for 47 of the 52 paths by which it accepts a record (`lean-soundness:check`); the other 5 paths are judged by code without a theorem | 4 |
-| value model `flang/proof/lean/Model.lean` | human reading: integers instead of binary64, rounding given by two properties | 4 |
-| record reading `flang/proof/lean/RecordReader.lean` | verdict comparison | 4 |
-| C print `flang/self/emit-c.flang` | translation protocol and the matcher `flang/translation/matcher.c`, by structure; by meaning, a comparison with the reference for every function (ADR-0163): over the whole domain where it is finite, by equal decision trees where the symbolic walk reads the function, on witnesses otherwise | 1 |
-| runtime `flang/src/emit/c/flang_runtime.c` | examples and probes | 1 |
-| C compiler | nothing; CompCert builds the printed code but the build does not select it | 1 |
-| processes, mailboxes, scheduler, host | `прогон` blocks over seeds; the kernel knows nothing about processes; fairness is neither an assumption nor a theorem | 2 |
-| laws of the category surface | value grids and the examples of `закон` blocks; the kernel proves only the monoid and the ring over the exact integer | 3 |
+## Generating C
 
-## Gap 1. The C print — [ADR-0124](adr/0124-the-c-print-is-checked-per-program-by-structure-and-by-contract.md)
+The generator `flang/self/emit-c.flang` produces C source.
+The tool `flang/translation/matcher.c` checks its structure.
+[Translation validation](translation-validation.md) compares the C
+function with its [reference semantics in Lean](reference-semantics.md).
+The scope of agreement depends on the comparison method.
 
-Every printed program is checked twice. The matcher checks structure: the C text is built
-from print rules node by node. The contract checks meaning: for each function the print emits
-a CBMC contract from its `принимает`, `требует` and `обеспечивает`, and CBMC proves it on the
-C text for all inputs, assuming the contracts of the callees and of the runtime. The runtime is
-held by a contract table that is proved against the runtime itself once per runtime change.
-Print rule templates get lemmas against the reference semantics (gap 4).
+| Method | Scope of agreement |
+| --- | --- |
+| Exhaustive enumeration of a finite domain | Every input in that domain. |
+| Symbolic comparison | Matching decision trees under the stated assumptions for supported expressions. |
+| Sampling | Only the inputs that were compared. |
 
-Until the contracts exist, meaning is held by translation validation against the reference
-([ADR-0163](adr/0163-the-printed-c-is-validated-function-by-function-against-the-reference.md),
-[how it works](translation-validation.md)): every function of the printed C runs on witnesses
-drawn from its types, and its answer is compared with the answer of the reference semantics.
-Where the domain of a function is finite, the witnesses are the whole domain, and agreement
-holds for every input. Otherwise the decision tree of the printed C is
-compared with the decision tree of the reference, and equal trees hold for every input too.
+Checking one program cannot establish the correctness of the generator
+on arbitrary inputs. Parsing, the C runtime
+`flang/src/emit/c/flang_runtime.c`, the host and the C compiler introduce
+additional assumptions. Results for C do not carry over to other targets.
 
-| stage | closes |
-|---|---|
-| 1 | contracts of functions over numbers and flags, without changing the print |
-| 2 | the print emits the contracts itself |
-| 3 | the runtime leaves the trusted base for the functions the print calls |
-| 4 | contracts over lists, strings, records |
-| 5 | print rule templates are proved |
-| 6 | the C compiler is CompCert |
+[ADR-0163](adr/0163-the-printed-c-is-validated-function-by-function-against-the-reference.md)
+describes translation validation.
+[ADR-0124](adr/0124-the-c-print-is-checked-per-program-by-structure-and-by-contract.md)
+proposes checking function and runtime contracts with CBMC and using
+CompCert. Those steps are part of the design. Running `flang emit` alone
+does not perform them.
 
-Still trusted: the host `flang_repl.c`, the concurrency runtime, CBMC and its solver, the
-nine other print targets.
+## Processes and scheduling
 
-## Gap 2. Properties over time — [ADR-0125](adr/0125-properties-over-time-are-invariants-and-measures-and-finite-models-are-explored.md)
+The scheduler affects the order in which messages are handled.
+Replaying a schedule checks only that sequence of events.
+The code in `flang/concurrency/temporal/` implements the bounded search
+of a finite model described in
+[ADR-0165](adr/0165-always-properties-of-a-finite-process-model-are-explored-to-a-bound-and-never-called-proved.md).
+A log lets you replay a counterexample. Absence of a violation up to
+the search bound leaves longer executions unresolved.
 
-A supervisor gets a `свойство` block with four forms: `всегда` (always), `когда-нибудь`
-(eventually), `до тех пор, пока` (until), `в ответ на … когда-нибудь` (whenever … eventually).
-The kernel gets no new logic: `всегда` reduces to a one-step invariant of every handler,
-`когда-нибудь` to a decreasing measure under a named fairness assumption. Finite models are
-explored over every scheduler choice; a counterexample is a schedule replayed as a log.
-Fairness of the reference scheduler becomes a theorem.
+[ADR-0125](adr/0125-properties-over-time-are-invariants-and-measures-and-finite-models-are-explored.md)
+describes proofs of invariants and progress properties. A claim that
+an event eventually occurs needs explicit assumptions about scheduling
+fairness and responses from the environment.
 
-| stage | closes |
-|---|---|
-| 1 | invariant rule theorem in Lean; invariants of five processes given to the kernel as plain functions |
-| 2 | `прогон` blocks run |
-| 3 | `всегда` in the language, in the record, in both checkers |
-| 4 | finite model exploration: deadlock, lost letter, mailbox overflow are caught |
-| 5 | `когда-нибудь`, `в ответ на`, `до тех пор`; fairness is a theorem |
-| 6 | effects: host response as branching or assumption, `разрешает` |
+## Categories and algebraic laws
 
-Stage 4 starts first, outside the compiler: [ADR-0165](adr/0165-always-properties-of-a-finite-process-model-are-explored-to-a-bound-and-never-called-proved.md)
-explores `всегда` over a finite process model written as data, writes each verdict as a
-record, replays every counterexample step by step and never calls a bounded exploration
-proved (`flang/concurrency/temporal/`).
+How a law is checked depends on the form of the claim.
 
-Still trusted: fairness of the C concurrency runtime and the outside world answering an
-order, both named as assumptions in the record.
+- For [declarations in a program](site/categories.md), inspect each
+  law in the report. The kernel can prove monad laws, for instance,
+  while checking inverse morphisms uses values from examples only.
+- For [abstract category theorems](flang/category-proofs.ru.md)
+  (in Russian), the checker validates steps in a path equality.
+  An example in one category cannot establish a result for all categories.
 
-## Gap 3. Category laws — [ADR-0126](adr/0126-category-laws-close-in-two-works-and-the-remainder-is-named.md)
+Check how the declaration was translated into a claim, which type the
+claim concerns and which steps were replayed. Associativity of integer
+addition, for example, does not imply associativity of rounded binary64
+addition. See [ADR-0126](adr/0126-category-laws-close-in-two-works-and-the-remainder-is-named.md).
 
-Laws of declarations become kernel theorems, abstract category theory is proved in Lean, path
-equalities are decided by a decision procedure. What remains after these two works is named
-and split between them: functor laws, naturality, all monad and coherence laws; a record of
-the path decision that the checkers replay; the bridge "a generated statement is an instance
-of the abstract law"; extensionality. Laws over `число` are never declared proved.
+## Independent checking and semantics
 
-| stage | closes |
-|---|---|
-| 1 | one table "declaration × law × verdict" |
-| 2 | functor, naturality and monad laws are kernel theorems |
-| 3 | the path decision is replayed |
-| 4 | law generation leaves the trusted base |
-| 5 | laws over functions |
+The [C checker](flang/proof/checker/README.md) matches a proof record
+to its source and replays supported steps. A separate implementation
+in Lean is in `flang/proof/checker/second/`. Run the following commands
+from the repository root.
 
-## Gap 4. The checker and the semantics — [ADR-0136](adr/0136-a-reference-semantics-in-lean-is-the-yardstick-for-the-checker-and-the-print.md)
+```sh
+bootstrap/flang run-script checker:second
+bootstrap/flang run-script lean-soundness:check
+bootstrap/flang run-script lean:reference
+```
 
-The reference is a semantics of flang in Lean: an executable definition of the language with
-IEEE 754 binary64 numbers, strings as UTF-8 bytes, lists, records and sums. The theorem of the
-second checker is carried up to it: an accepted record means the statement is true of the
-program in the reference semantics. The C checker stays as the fast path and the build gate,
-tied to the second checker by verdict comparison.
+The first command compares the checkers on a collection of records.
+Known disagreements are listed in
+`flang/proof/tables/second-checker-disagreements.tsv`.
+The second checks theorem coverage for the checking rules.
+The third compares reference evaluation with compiler results.
 
-| stage | closes |
-|---|---|
-| 1 | binary64 rounding on integers is a lawful model instance |
-| 2 | the reference runs the core language; corpus examples are compared with the binary |
-| 3 | the model world is built from the reference; the derivation block is proved against it |
-| 4 | the other record blocks |
-| 5 | strings and fractions |
-| 6 | record reading leaves the trusted base |
-
-The reference of stage 2 is the common ground for gaps 1, 2 and 3. What the reference is today
-and what is proved about it: [reference-semantics.md](reference-semantics.md).
-
-## What stays trusted when every stage is done
-
-The Lean kernel and its compiler; the reference semantics as the definition of what a flang
-program means; CBMC and its solver; CompCert; the host and the concurrency runtime in C; the
-outside world's answer and the fairness of the C runtime scheduler as named assumptions.
+Agreement on a corpus cannot detect errors shared by both implementations.
+Theorems about the model have assumptions of their own. In particular,
+the connection between the model and the source program and the accuracy
+of record parsing need separate justification. See the
+[trusted base](flang/proof/checker/trusted-base.md) and
+[ADR-0136](adr/0136-a-reference-semantics-in-lean-is-the-yardstick-for-the-checker-and-the-print.md).

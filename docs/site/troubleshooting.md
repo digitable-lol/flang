@@ -1,8 +1,8 @@
 # If it does not work
 
-What do you do when `flang` does not install, does not start or answers
-something unclear? In the tables, the left column is what you see on the
-screen, then the cause and what to type. Messages are quoted verbatim.
+Find the symptom in the first column and follow the steps in the last
+column. If the compiler reported a `FLANG_…` code, look it up in the
+[diagnostics reference](diagnostics.html).
 
 ## Installing and building
 

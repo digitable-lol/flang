@@ -1,9 +1,21 @@
 # Документация flang
 
-Указатель по каталогу `docs/`. Файл `.md` без языкового суффикса — английский или
-русский по тому, на каком написан; файл с окончанием .ru.md — русская редакция одноимённого .md. `README.md` и
-`SPEC.md` рядом с кодом называются так, потому что GitHub показывает их титульной
-страницей каталога.
+[Документация на русском](https://digitable-lol.github.io/flang/) ·
+[English documentation](https://digitable-lol.github.io/flang/en/)
+
+| Задача | Русский | English |
+| --- | --- | --- |
+| Установить компилятор | [Установка](site/install.ru.md) | [Installation](site/install.md) |
+| Проверить и запустить программу | [Первая программа](site/getting-started.ru.md) | [Your first program](site/getting-started.md) |
+| Изучить синтаксис | [Справочник](site/language.ru.md) | [Language reference](site/language.md) |
+| Найти команду или код ошибки | [Команды](site/cli.ru.md) · [Диагностика](site/diagnostics.ru.md) | [Commands](site/cli.md) · [Diagnostics](site/diagnostics.md) |
+| Подключить библиотеку | [Стандартная библиотека](site/stdlib.ru.md) · [Модули](site/packages.ru.md) | [Standard library](site/stdlib.md) · [Modules](site/packages.md) |
+| Разобрать доказательство | [Отчёт](site/how-proofs-work.ru.md) · [Независимая проверка](site/trust.ru.md) | [Proof report](site/how-proofs-work.md) · [Independent replay](site/trust.md) |
+| Работать с категориями | [Категории и функторы](site/categories.ru.md) | [Categories and functors](site/categories.md) |
+
+Ссылки внутри исходных страниц сайта с окончанием `.html` работают
+в опубликованной документации. Ссылки ниже ведут к файлам репозитория.
+В именах файлов русской версии перед расширением Markdown стоит суффикс `.ru`.
 
 ## Язык
 
@@ -24,7 +36,8 @@
 | [`story-set-check.md`](story-set-check.md) | проверка каталога пользовательских историй: противоречия, пропуски и повторы |
 | [`flang/`](flang) | контракты слоёв: `SPEC.md` языка, ядра доказательств, процессов, ядра вычислителя; [доводы против аксиом в ядре](flang/proof/axioms.md) |
 | [`flang/rationale.md`](flang/rationale.md) | почему так устроено: замеры и отвергнутые пути за решениями, у которых нет своего ADR |
-| [`ct/`](ct/README.md) | контракты категорной записи: правила, множества, законы |
+| [`ct/`](ct/README.md) | категорные объявления и [теоремы о равенстве стрелок](ct/theorems.md) |
+| [Теория типов](flang/type-theory.ru.md) | [язык записи](flang/type-theory-surface.ru.md), [библиотека](../flang/tt/library), [формат доказательства](flang/type-theory-record.ru.md) |
 | [`specifications/`](specifications/README.md) | язык доказательств и слой отказов |
 | [`fspec/`](fspec/clarifications.md) | уточнения к спецификациям пакетов `fspec/` |
 
@@ -55,27 +68,27 @@
 | Файл | О чём |
 |---|---|
 | [`repository-layout.md`](repository-layout.md) · [ru](repository-layout.ru.md) | раскладка репозитория |
-| [`bootstrap-point.md`](bootstrap-point.md) | каталог `bootstrap/`: компилятор, напечатанный в C99 |
+| [`bootstrap-point.md`](bootstrap-point.md) | каталог `bootstrap/`: компилятор, сгенерированный на C99 |
 | [`commit-messages.md`](commit-messages.md) | правило сообщений коммитов |
 | [`releasing.md`](releasing.md) | как выпустить версию: шаги по порядку, с командами |
 | [`zero-bug-policy.md`](zero-bug-policy.md) | что делается с дефектом |
 | [`prose-numbers.md`](prose-numbers.md) | числа в прозе и их приметы |
-| [`playground-internals.md`](playground-internals.md) | песочница сайта: сетапы, формат ссылки, проверки и швы для расширения |
+| [`playground-internals.md`](playground-internals.md) | песочница сайта: настройка, формат ссылки, проверки и расширение |
 | [`page-examples.md`](page-examples.md) | проверка примеров на страницах: какой блок обязан собраться, какой — отказать |
-| [`reprint-cost.md`](reprint-cost.md), [`reprint-runs-start-from-a-clean-tree.md`](reprint-runs-start-from-a-clean-tree.md) | перепечатка семени: цена и порядок захода |
+| [`reprint-cost.md`](reprint-cost.md), [`reprint-runs-start-from-a-clean-tree.md`](reprint-runs-start-from-a-clean-tree.md) | генерация компилятора: ресурсы и порядок запуска |
 | [`scheduler-benchmark.md`](scheduler-benchmark.md) | сколько процессов держит планировщик |
 | [`services-in-production.md`](services-in-production.md) | службы на flang в работе: где живут, как обновляются, что в них ломалось |
 | [`registry-list-format.md`](registry-list-format.md) | формат файла `registry.list`, который раздаёт служба реестра |
-| [`benchmarks/`](benchmarks/README.md) | приборы замеров: цена доказательства, скорость, кеш приговоров |
+| [`benchmarks/`](benchmarks/README.md) | измерение времени доказательства и влияния кеша |
 
 ## Записи, которые читают проверки
 
 | Файл | Кто читает |
 |---|---|
 | [`tree-inventory.md`](tree-inventory.md) | опись дерева по языкам — `bootstrap/flang run-script inventory:check` |
-| [`ci-inventory.md`](ci-inventory.md) | опись работ CI по файлам `.github/workflows/`; итог запусков в ней не записан. Сторож кодов `flang/scripts/code-guard.fscript` ищет в ней имена кодов отказа |
+| [`ci-inventory.md`](ci-inventory.md) | опись работ CI по файлам `.github/workflows/`; итог запусков в ней не записан. Проверка кодов `flang/scripts/code-guard.fscript` ищет в ней имена кодов отказа |
 | [`javascript-inventory.md`](javascript-inventory.md) | опись JavaScript в дереве |
 | [`jargon.json`](jargon.json) | внутренние слова и тексты для читателя — `bootstrap/flang run-script jargon:check`; как писать страницу для посетителя — [`guide/writing-documentation.ru.md`](guide/writing-documentation.ru.md) |
-| [`reprint-ledger.tsv`](reprint-ledger.tsv) | ведомость заходов перепечатки — `scripts/seed/reprint-freshness.fscript` |
+| [`reprint-ledger.tsv`](reprint-ledger.tsv) | журнал генерации компилятора — `scripts/seed/reprint-freshness.fscript` |
 
 [`README.ru.md`](README.ru.md) — русская редакция корневого `README.md`, а не этой страницы.

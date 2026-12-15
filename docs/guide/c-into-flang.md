@@ -1,12 +1,11 @@
 [Back to README](../../README.md) · [Documentation index](../README.md)
 
-# C code in flang: translation, kernel check, round trip and a draft spec
+# Translating C functions to flang
 
-The translator reads functions written in C, prints their translation into flang and hands
-the translation to the kernel. Every verdict here is about the **translation**: "the
-translation of function X has property P". For a verdict about the translation to say
-anything about the C itself, the translation is printed back into C and compared with the
-source on a grid of inputs.
+The translator converts a subset of C into flang. A proof applies to
+the translated function. To compare it with the original, generate C
+from the translation and run both versions on the same inputs.
+Agreement on these inputs does not establish equivalence for all inputs.
 
 ## How to run it
 

@@ -1,8 +1,8 @@
 # What a proof is in flang
 
-This page answers the question: what does the word «доказано» (proved) in the
-compiler output mean, and when do you need it. Five minutes to read. To try
-the same by hand step by step, see the lesson [First proof](first-proof.html).
+A postcondition specifies what a function must return for every permitted input.
+The proof report distinguishes a proof from a successful example.
+Try both in [Your first proof](first-proof.html).
 
 ## A test and a proof
 
@@ -43,7 +43,7 @@ flang check discount.flang --proof
 discount.flang: проверено — доказано 1, … независимая проверка повторила 1 из 1 — код возврата 0
 ```
 
-The compiler writes its messages in Russian. Line one: the module has one
+The examples use the default Russian messages. Line one: the module has one
 function, and it always terminates. Line two is the answer to the
 postcondition: «доказано» means "proved". Lines three and four are the
 counters for the file (proved 1, tested only 0, not proved 0) and the exit
@@ -78,7 +78,7 @@ How the compiler finds such an input and how a precondition fixes it: sections
 A precondition is checked at compile time at every call site. At run time it
 is checked once, where data comes in from outside. An unproved postcondition is
 checked on every return from the function. `flang run` starts a program with
-such a postcondition only with the key `--trust`; without it the exit code
+such a postcondition only with `--trust`; without it the exit code
 is 3.
 
 A proved postcondition does not get into the generated code if the function has

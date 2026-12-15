@@ -1,8 +1,7 @@
-# How to bring a flang file to one shape
+# Formatting flang source files
 
-This page answers one question: what the flang formatter changes, when it refuses to
-change anything, and how to run it. The formatter is written in flang and runs as a
-project shortcut.
+Run `flang run-script fmt:check <path>` from a clone of the repository
+to preview formatting changes. The `fmt` command writes them to disk.
 
 ## What it changes
 

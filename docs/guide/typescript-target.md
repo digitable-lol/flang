@@ -1,8 +1,8 @@
 # The TypeScript target
 
-`flang emit --target ts` prints a program as TypeScript. Function bodies, the runner and the
-runtime are the same as for target `js`; the one addition is that every function, record and sum
-type carries its declared type.
+The `flang emit --target ts` command generates TypeScript declarations
+for functions, records and variants. The generated module uses the
+JavaScript runtime and command-line runner.
 
 ```flang
 модуль «Shapes»

@@ -1,18 +1,16 @@
 # Specs: a business rule that is proved
 
-This page shows how to write a business rule as a line of a program and what
-the compiler proves about it. The rule stands at a function after the word
-`обеспечивает` (ensures). Change the function so that the rule no longer
-holds, and the check fails.
+Use `обеспечивает` (ensures) to specify a business rule as a postcondition.
+Run `flang check --proof` after changing the implementation to check whether
+the rule still follows from the code.
 
 The example is a marketplace API made of three services and a gateway, in the
 directory `docs/examples/web/marketplace/` of the repository. The ordinary
 command `flang check` checks it. The programs are written in the Russian words
 of flang and are quoted as they are.
 
-The spec catalogue in the section ["A second rule must not cancel the first"](#a-second-rule-must-not-cancel-the-first) is experimental. Its check
-runs only from a clone of the repository, through `flang run-script`, and it
-fails today.
+Checking [dependencies between rules](#a-second-rule-must-not-cancel-the-first)
+is experimental and requires a repository clone.
 
 ## What a rule looks like
 
@@ -195,25 +193,19 @@ docs/examples/web/marketplace/catalog.flang: не проверено — вед�
 
 This part is experimental and works only in a clone of the repository.
 
-Rules grow in number. The directory `fspec/spec/` of the repository holds 43
-specs of a business domain. A new spec brings in the one it rests on with a
-`использует` (uses) line. The check of the catalogue answers a question that
-`flang check` on one file does not see: did the earlier rule stay proved after
-the new one arrived.
+The `использует` (uses) declaration imports an earlier rule.
+A successful check of the current file alone cannot detect the loss of
+a postcondition from a previous revision. The `fspec/` catalogue keeps
+a snapshot of the original claims for comparison.
 
-```
+```bash
 flang run-script specs:check
 ```
 
-Today the command answers `бед в системе спек: 78` ("errors in the spec
-system: 78") and exit code 1. 69 of the 78 errors are of one kind: the check
-does not find the earlier spec's postcondition in the new spec. The cause is
-that the `check --proof` report does not contain the postconditions of the
-modules a file uses. So the error appears on every spec with a `использует`
-line, even when nobody cancelled a rule.
-
-How the catalogue is built and what exactly it compares is described on the
-page [The spec catalogue](spec-catalog.html).
+If the check reports a missing claim from an imported module,
+check that module separately. The current report may contain only
+local claims. See the [specification catalogue](spec-catalog.html)
+for an example and limitations.
 
 ## A rule in another language
 

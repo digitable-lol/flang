@@ -1,16 +1,12 @@
 # For language developers
 
-This page is for changing flang itself. If you came to write in it, go here:
-[Install](install.html) → [Your first program](getting-started.html)
-→ [Tutorial](tutorial.html).
+Use the [repository layout](https://github.com/digitable-lol/flang/blob/main/docs/repository-layout.md) to locate a component.
+Read the relevant design decisions and open tasks before changing the
+compiler. Most identifiers and project documents are in Russian.
+Contributions in English are welcome. Write commit messages in English.
 
-Everything internal is collected here: decisions, tasks, working plans and how
-the compiler is built. Pages for users of the language link to internal
-documents only through this page.
-
-The tree is written in Russian: identifiers and most of the prose. Commit
-messages are English. An English form of the language exists and lexes to the same
-identifiers. A patch written in English is accepted.
+To learn flang, start with [installation](install.html),
+[your first program](getting-started.html) or the [tutorial](tutorial.html).
 
 ## What is where
 
@@ -20,7 +16,7 @@ identifiers. A patch written in English is accepted.
 | Working roadmap | [`docs/ROADMAP.md`](https://github.com/digitable-lol/flang/blob/main/docs/ROADMAP.md) | stages of work, measurements, what the language does not have (in Russian) |
 | Decisions | [`docs/adr/`](https://github.com/digitable-lol/flang/tree/main/docs/adr) | why it is done this way: one decision, one numbered file |
 | Tasks | [`docs/tasks/`](https://github.com/digitable-lol/flang/tree/main/docs/tasks) | what is in progress and what is free: one task, one file |
-| Repository layout | [Repository layout](project-layout.html) | which directory is responsible for what |
+| Repository layout | [Repository layout](https://github.com/digitable-lol/flang/blob/main/docs/repository-layout.md) | which directory is responsible for what |
 | Lists of checks and files | [`docs/ci-inventory.md`](https://github.com/digitable-lol/flang/blob/main/docs/ci-inventory.md), [`docs/tree-inventory.md`](https://github.com/digitable-lol/flang/blob/main/docs/tree-inventory.md) | which checks run in CI and what the tree consists of |
 | Numbers in documents | [`docs/prose-numbers.md`](https://github.com/digitable-lol/flang/blob/main/docs/prose-numbers.md) | how to mark a number so an automatic check re-measures it |
 | Building the compiler | [The compiler builds itself](bootstrap-circle.html), [`docs/reprint-cost.md`](https://github.com/digitable-lol/flang/blob/main/docs/reprint-cost.md) | how the compiler rebuilds itself and what it costs |
@@ -126,6 +122,6 @@ to reproduce it.
 - [Categories and functors](../spec-cat.html) — what the binary judges and what it does not.
 - [Processes and fault tolerance](../spec-conc.html) — the whole process model.
 - [Kernel specification](../spec-proof.html) — what the proof kernel accepts.
-- [Repository layout](../project-layout.html) — what lives where.
+- [Repository layout](https://github.com/digitable-lol/flang/blob/main/docs/repository-layout.md) — what lives where.
 - [Developing the language](../developing.html) — how something new gets added.
 - [Known limitations](../limits.html) — what the language cannot do and knows it.

@@ -1,13 +1,11 @@
 [Back to README](../../README.md) · [Documentation index](../README.md)
 
-# A formula with quantifiers or in LaTeX: write it, translate it, have the kernel judge it
+# Formulas with quantifiers and LaTeX
 
-A flang statement can be written in the usual mathematical notation — with
-quantifiers or in LaTeX — and turned into a flang statement that the kernel judges.
-And back: every flang statement that fits the notation prints in both notations.
-The translator stands outside the trusted base: what you trust is the kernel's word,
-not the translator. The decision and its limits are in
-[ADR-0106](../adr/0106-a-formula-enters-and-leaves-through-an-untrusted-notation-translator.md).
+Write a claim in mathematical notation or LaTeX and translate it to flang.
+Inspect the translated claim before reading the proof result. The kernel
+checks the generated expression. A translation error can therefore change
+the claim being checked. See the [translator design](../adr/0106-a-formula-enters-and-leaves-through-an-untrusted-notation-translator.md).
 
 ## How to call it
 

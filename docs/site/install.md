@@ -1,8 +1,8 @@
 # Installing
 
-How do you install `flang` on your machine and check that it works? There are
-five ways, listed in the table below. Latest release — **{{выпуск.версия}}**
-([release on GitHub](https://github.com/digitable-lol/flang/releases/latest)).
+Choose an installation method for your system. The latest release is
+[flang {{выпуск.версия}}](https://github.com/digitable-lol/flang/releases/latest).
+After installation, run `flang --version` to verify which executable is on your path.
 
 | Way | What it installs | Needed on the machine |
 | --- | --- | --- |
@@ -148,10 +148,10 @@ flang check two.flang
 two.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
 ```
 
-Exit code 0. The last line ends with "no errors". For a file with errors the
-last line is `не проверено — замечаний N` ("not checked — N errors") and the
-exit code is 1. The middle line warns that the meaning of `number` changes in
-a coming release; the exit code stays the same.
+Exit code 0 confirms a successful check. The file has no postconditions.
+The `FLANG_DEPRECATED` warning refers to `number`. Run
+`FLANG_LANG=en flang check two.flang --explain` for details with
+an English summary.
 
 ```bash
 flang run two.flang --function Two

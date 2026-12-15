@@ -1,14 +1,13 @@
 # Processes, supervision, distribution
 
-Processes in flang work like Erlang/OTP processes: each one has its own state
-and a mailbox, handles one message at a time, and talks to the others only by
-messages. A supervisor restarts a process that failed. The difference from
-Erlang: a handler is a pure function. It does not send anything itself; it
-returns the new state and a list of actions ("send this message", "stop"), and
-the scheduler performs them.
+Each process has private state and a mailbox. It handles one message at a
+time. The handler is a pure function that returns updated state and a list
+of actions. The scheduler performs these actions, which can include sending
+messages and stopping a process. A supervisor can restart a failed process.
 
-This page builds a small program of two processes under a supervisor. Every
-piece comes from `flang/concurrency/examples/supervision.flang`.
+The example in `flang/concurrency/examples/supervision.flang` uses two
+processes and one supervisor. The table maps the declarations in that
+example to their closest Erlang/OTP equivalents.
 
 | In flang | Erlang/OTP |
 | --- | --- |

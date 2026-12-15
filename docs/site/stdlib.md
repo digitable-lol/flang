@@ -1,8 +1,8 @@
 # Standard library
 
-Which module to take for a task and how to import it. The library has
-{{библиотека.файлов}} modules and {{библиотека.функций}} functions. Every
-module has its own page: functions, their conditions and an example.
+The standard library contains {{библиотека.функций}} functions in
+{{библиотека.файлов}} modules. Select a module to see the signatures,
+contracts and usage examples for its functions.
 
 ## Modules by task
 

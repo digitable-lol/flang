@@ -71,10 +71,8 @@ on:
       - 'docs/site/playground.js'
       - 'docs/site/search.js'
       - '.flangrc'
-  # На КАЖДОМ запросе слияния, без фильтра `paths`. Ссылки сайта ведут не
-  # только в docs/: переезд каталога исходников ломает их, не трогая ни одного
-  # документа (так было с переездами задачи 1418). А стоит проверка две минуты:
-  # двоичный с -O0 и две сборки сайта в памяти.
+  # Переезд исходников может сломать ссылки из документации.
+  # Поэтому на запросах проверяем сайт при любых изменениях.
   pull_request:
   # Позволяет опубликовать вручную, не дожидаясь правки документов.
   workflow_dispatch:
@@ -464,7 +462,8 @@ jobs:
             exit 1
           fi
 
-      - if: github.event_name != 'pull_request'
+      # Передаём песочницу только в тех запусках, где её забирает pack.
+      - if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playground

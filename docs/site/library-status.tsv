@@ -2430,7 +2430,7 @@ flang/stdlib/numbers.flang		Цифры	у числа меньше десяти �
 flang/stdlib/numbers.flang		Шаг суммы цифр	шаг суммы цифр прибавляет ровно цифру	доказано
 flang/stdlib/numbers.flang		Сумма цифр	у однозначного целого сумма цифр — оно само	сетка
 flang/stdlib/numbers.flang		Сумма цифр	сумма цифр сохраняет остаток от девяти	сетка
-flang/stdlib/numtree.flang	53ef0c09c6c5b8b3fc5a9673d43624d3ab5dd27ef66f939ddb8ee335a723a983	Добавить число		доказано структурой
+flang/stdlib/numtree.flang	c7bf24baa8cb700d30e74ae281d627ceba7397c565f76c17e76cdbd2bdd149bb	Добавить число		доказано структурой
 flang/stdlib/numtree.flang		Дерево из чисел		доказано композицией
 flang/stdlib/numtree.flang		Есть число		доказано структурой
 flang/stdlib/numtree.flang		Обход по порядку		доказано структурой
@@ -2440,6 +2440,7 @@ flang/stdlib/numtree.flang		Добавить число	добавленное �
 flang/stdlib/numtree.flang		Добавить число	добавление растит дерево ровно на одно число	сетка
 flang/stdlib/numtree.flang		Добавить число	в пустое дерево добавляется ровно одна развилка с этим числом	доказано
 flang/stdlib/numtree.flang		Дерево из чисел	в дереве ровно столько чисел, сколько в списке	сетка
+flang/stdlib/numtree.flang		Дерево из чисел	из пустого списка	доказано
 flang/stdlib/numtree.flang		Есть число	в пустом дереве не находится ничего	доказано
 flang/stdlib/numtree.flang		Есть число	поиск не выдумывает чисел, а в дереве из одной развилки и не промахивается	сетка
 flang/stdlib/numtree.flang		Обход по порядку	обход не короче высоты дерева	сетка

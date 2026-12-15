@@ -64,4 +64,8 @@ flang/tt/library/category/karoubi-extension.ttsrc 178
 flang/tt/library/category/retract-restriction.ttsrc 131
 flang/tt/library/category/karoubi-restriction.ttsrc 158
 flang/tt/library/category/equivalence-criterion.ttsrc 117
+flang/tt/library/category/functor-category-iso.ttsrc 99
 flang/tt/library/category/karoubi-universal.ttsrc 238
+flang/tt/library/category/induced.ttsrc 78
+flang/tt/library/category/free-naturality.ttsrc 130
+flang/tt/library/category/quiver-representation.ttsrc 171

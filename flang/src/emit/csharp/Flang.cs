@@ -311,6 +311,7 @@ public static class Flang
     /// <summary>Доступ к полю записи.</summary>
     public static Value FieldGet(Ctx ctx, Value target, string name)
     {
+        _ = ctx;
         if (target.Tag == Value.TagVariant)
         {
             // Поле СУММЫ ИЗ ОДНОГО ВАРИАНТА. Что вариант ровно один, проверила проверка типов, поэтому сюда приезжает значение, у которого поле есть. Отказ ниже остаётся прежним: он про сумму из двух и более.
@@ -340,6 +341,7 @@ public static class Flang
     /// </summary>
     public static Value VariantField(Ctx ctx, Value target, string name)
     {
+        _ = ctx;
         return Value.Lookup(target.Fields, name)
             ?? throw Fail(
                 FlangError.CodeUnknownName,
@@ -349,6 +351,7 @@ public static class Flang
     /// <summary>Условие «если»: обязано быть признаком.</summary>
     public static bool Cond(Ctx ctx, Value value)
     {
+        _ = ctx;
         if (value.Tag != Value.TagFlag)
         {
             throw Fail(
@@ -361,6 +364,7 @@ public static class Flang
     /// <summary>Условие «отфильтровать»: обязано быть признаком.</summary>
     public static bool Keep(Ctx ctx, Value value)
     {
+        _ = ctx;
         if (value.Tag != Value.TagFlag)
         {
             throw Fail(
@@ -373,6 +377,7 @@ public static class Flang
     /// <summary>Значение постусловия: обязано быть признаком.</summary>
     public static bool Post(Ctx ctx, Value value, string property, string function)
     {
+        _ = ctx;
         if (value.Tag != Value.TagFlag)
         {
             throw Fail(
@@ -393,6 +398,7 @@ public static class Flang
     /// </remarks>
     public static bool Pre(Ctx ctx, Value value, string property, string function)
     {
+        _ = ctx;
         if (value.Tag != Value.TagFlag)
         {
             throw Fail(
@@ -429,6 +435,7 @@ public static class Flang
     /// </summary>
     public static Value[] RequireList(Ctx ctx, Value value, string label)
     {
+        _ = ctx;
         if (value.Tag != Value.TagList)
         {
             throw Fail(
@@ -625,6 +632,7 @@ public static class Flang
 
     public static Value Add(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             return WordArith("add", left, right);
@@ -645,6 +653,7 @@ public static class Flang
 
     public static Value Sub(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             return WordArith("sub", left, right);
@@ -683,6 +692,7 @@ public static class Flang
 
     public static Value Mul(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             return WordArith("mul", left, right);
@@ -703,6 +713,7 @@ public static class Flang
 
     public static Value Div(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             return WordArith("div", left, right);
@@ -725,6 +736,7 @@ public static class Flang
 
     public static Value Mod(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             return WordArith("mod", left, right);
@@ -747,6 +759,7 @@ public static class Flang
 
     public static Value BIntegerPart(Ctx ctx, Value value)
     {
+        _ = ctx;
         if (!ExactFraction(value))
         {
             throw Fail(
@@ -764,6 +777,7 @@ public static class Flang
     /// </summary>
     public static Value Percent(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         Arithmetic("percent", left, right);
         return Value.Number(UnsignedZero((left.Num / 100) * right.Num));
     }
@@ -771,6 +785,7 @@ public static class Flang
     /// <summary>«больше».</summary>
     public static Value Gt(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             Value[] pair = WordPair(left, right);
@@ -788,6 +803,7 @@ public static class Flang
     /// <summary>«меньше».</summary>
     public static Value Lt(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             Value[] pair = WordPair(left, right);
@@ -805,6 +821,7 @@ public static class Flang
     /// <summary>«не меньше».</summary>
     public static Value Gte(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             Value[] pair = WordPair(left, right);
@@ -822,6 +839,7 @@ public static class Flang
     /// <summary>«не больше».</summary>
     public static Value Lte(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagWord || right.Tag == Value.TagWord)
         {
             Value[] pair = WordPair(left, right);
@@ -908,6 +926,7 @@ public static class Flang
     /// <summary>«соединить» как двуместная операция над строками.</summary>
     public static Value Concat(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag != Value.TagString || right.Tag != Value.TagString)
         {
             throw Fail(
@@ -1306,6 +1325,7 @@ public static class Flang
 
     public static Value BBitNot(Ctx ctx, Value value)
     {
+        _ = ctx;
         if (value.Tag != Value.TagWord)
         {
             throw Fail(
@@ -1446,6 +1466,7 @@ public static class Flang
     /// <summary>«длина»: строка в кодовых точках, список в элементах.</summary>
     public static Value BLength(Ctx ctx, Value value)
     {
+        _ = ctx;
         if (value.Tag == Value.TagString)
         {
             return Value.Number(CodePointLength(value.Str));
@@ -1511,6 +1532,7 @@ public static class Flang
     /// </summary>
     public static Value BJoin(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagList)
         {
             string separator = ExpectString("соединить", right, "разделитель");
@@ -1569,6 +1591,7 @@ public static class Flang
     /// </summary>
     public static Value BCharacters(Ctx ctx, Value source)
     {
+        _ = ctx;
         string value = ExpectString("символы", source, "строка");
         var points = new List<Value>();
         int index = 0;
@@ -1594,6 +1617,7 @@ public static class Flang
     /// </remarks>
     public static Value BCharCode(Ctx ctx, Value source)
     {
+        _ = ctx;
         string value = ExpectString("код символа", source, "строка");
         if (value.Length == 0)
         {
@@ -1612,6 +1636,7 @@ public static class Flang
     /// </remarks>
     public static Value BCharFromCode(Ctx ctx, Value code)
     {
+        _ = ctx;
         double point = ExpectInteger("символ по коду", code, "код");
         if (point < 0 || point > 1114111)
         {
@@ -1639,6 +1664,7 @@ public static class Flang
     /// </remarks>
     public static Value BHash256(Ctx ctx, Value text)
     {
+        _ = ctx;
         string body = ExpectString("хеш256", text, "строка");
         byte[] svod = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(body));
         StringBuilder outText = new(64);
@@ -1651,6 +1677,7 @@ public static class Flang
 
     public static Value BSplit(Ctx ctx, Value source, Value separator)
     {
+        _ = ctx;
         string value = ExpectString("разделить", source, "строка");
         string mark = ExpectString("разделить", separator, "разделитель");
         if (mark.Length == 0)
@@ -1679,6 +1706,7 @@ public static class Flang
     /// <summary>«содержит»: подстрока в строке либо значение в списке.</summary>
     public static Value BContains(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         if (left.Tag == Value.TagList)
         {
             for (int index = 0; index < Value.Size(left); index++)
@@ -1702,6 +1730,7 @@ public static class Flang
     /// <summary>«начинается с».</summary>
     public static Value BStartsWith(Ctx ctx, Value source, Value prefix)
     {
+        _ = ctx;
         string value = ExpectString("начинается с", source, "строка");
         string start = ExpectString("начинается с", prefix, "префикс");
         if (!value.StartsWith(start, StringComparison.Ordinal))
@@ -1826,6 +1855,7 @@ public static class Flang
     /// <summary>«к числу».</summary>
     public static Value BToNumber(Ctx ctx, Value source)
     {
+        _ = ctx;
         if (source.Tag == Value.TagWord)
         {
             return WordToNumber(source);
@@ -1890,6 +1920,7 @@ public static class Flang
     /// </summary>
     public static Value BToString(Ctx ctx, Value value)
     {
+        _ = ctx;
         return value.Tag switch
         {
             Value.TagString => value,
@@ -1906,6 +1937,7 @@ public static class Flang
     /// <summary>«пусто».</summary>
     public static Value BEmpty(Ctx ctx, Value value)
     {
+        _ = ctx;
         if (value.Tag == Value.TagList)
         {
             return Value.Flag(Value.Size(value) == 0);
@@ -1922,6 +1954,7 @@ public static class Flang
     /// <summary>«голова».</summary>
     public static Value BHead(Ctx ctx, Value value)
     {
+        _ = ctx;
         Value list = ExpectList("голова", value, "аргумент");
         if (Value.Size(list) == 0)
         {
@@ -1937,6 +1970,7 @@ public static class Flang
     /// </summary>
     public static Value BTail(Ctx ctx, Value value)
     {
+        _ = ctx;
         Value list = ExpectList("хвост", value, "аргумент");
         if (Value.Size(list) == 0)
         {
@@ -1957,6 +1991,7 @@ public static class Flang
     /// <summary>«разделить … по …» с доказанно непустым разделителем.</summary>
     public static Value BSplitProven(Ctx ctx, Value source, Value separator)
     {
+        _ = ctx;
         string value = ExpectString("разделить", source, "строка");
         string mark = ExpectString("разделить", separator, "разделитель");
         var parts = new List<Value>();
@@ -1984,6 +2019,7 @@ public static class Flang
     /// пустоту, а не меру, которой считается первая кодовая точка.</remarks>
     public static Value BCharCodeProven(Ctx ctx, Value source)
     {
+        _ = ctx;
         string value = ExpectString("код символа", source, "строка");
         return Value.Number(PointWidth(value, 0) == 2 ? char.ConvertToUtf32(value, 0) : value[0]);
     }
@@ -1991,6 +2027,7 @@ public static class Flang
     /// <summary>«голова» доказанно непустого списка.</summary>
     public static Value BHeadProven(Ctx ctx, Value value)
     {
+        _ = ctx;
         Value list = ExpectList("голова", value, "аргумент");
         // Ветвь пустого списка недостижима — непустота доказана при печати; читается
         // нулевой элемент тем же способом, что в BHead, чтобы у двух дорог не
@@ -2001,6 +2038,7 @@ public static class Flang
     /// <summary>«хвост» доказанно непустого списка.</summary>
     public static Value BTailProven(Ctx ctx, Value value)
     {
+        _ = ctx;
         Value list = ExpectList("хвост", value, "аргумент");
         int n = Value.Size(list);
         var next = new Value[n == 0 ? 0 : n - 1];
@@ -2098,6 +2136,7 @@ public static class Flang
     /// <summary>«остаток от».</summary>
     public static Value BRemainder(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         double a = ExpectNumber("остаток от", left, "делимое");
         double b = ExpectNumber("остаток от", right, "делитель");
         return Value.Number(UnsignedZero(a % b));
@@ -2112,6 +2151,7 @@ public static class Flang
     /// <summary>«процентов от»: (процент / 100) * значение, порядок ядра.</summary>
     public static Value BPercentOf(Ctx ctx, Value left, Value right)
     {
+        _ = ctx;
         double a = ExpectNumber("процентов от", left, "процент");
         double b = ExpectNumber("процентов от", right, "значение");
         return Value.Number(UnsignedZero((a / 100) * b));

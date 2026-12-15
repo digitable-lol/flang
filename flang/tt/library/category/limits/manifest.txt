@@ -61,3 +61,7 @@ flang/tt/library/category/idempotent.ttsrc 106
 flang/tt/library/category/karoubi.ttsrc 104
 flang/tt/library/category/karoubi-splitting.ttsrc 149
 flang/tt/library/category/karoubi-extension.ttsrc 178
+flang/tt/library/category/retract-restriction.ttsrc 131
+flang/tt/library/category/karoubi-restriction.ttsrc 158
+flang/tt/library/category/equivalence-criterion.ttsrc 117
+flang/tt/library/category/karoubi-universal.ttsrc 238

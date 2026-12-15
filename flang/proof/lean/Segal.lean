@@ -507,3 +507,238 @@ theorem characterization (X : Simplicial.{u}) : X.SegalCondition ↔
 end Simplicial
 
 end Flang.Segal
+
+/- Spans with an explicit apex. Compose left to right, using the pullback
+   of the two inner legs. A 2-cell fixes both feet. -/
+namespace Flang.Segal
+
+universe u
+
+structure Span (X Y : Type u) where
+  apex : Type u
+  l : apex → X
+  r : apex → Y
+
+namespace Span
+
+variable {X Y Z W V : Type u}
+variable {A A' A'' : Span X Y} {B B' B'' : Span Y Z} {C C' : Span Z W} {D : Span W V}
+
+structure Cell (A A' : Span X Y) where
+  val : A.apex → A'.apex
+  left : ∀ a, A'.l (val a) = A.l a
+  right : ∀ a, A'.r (val a) = A.r a
+
+theorem cell_ext {f g : Cell A A'} (h : ∀ a, f.val a = g.val a) : f = g := by
+  cases f; cases g; congr; exact funext h
+
+def unit (A : Span X Y) : Cell A A := ⟨id, fun _ => rfl, fun _ => rfl⟩
+
+def vertical (f : Cell A A') (g : Cell A' A'') : Cell A A'' :=
+  ⟨fun a => g.val (f.val a), fun a => (g.left _).trans (f.left a), fun a => (g.right _).trans (f.right a)⟩
+
+theorem vertical_left (f : Cell A A') : vertical (unit A) f = f := rfl
+theorem vertical_right (f : Cell A A') : vertical f (unit A') = f := rfl
+
+theorem vertical_assoc {E : Span X Y} (f : Cell A A') (g : Cell A' A'') (h : Cell A'' E) :
+    vertical (vertical f g) h = vertical f (vertical g h) := rfl
+
+structure Pair (A : Span X Y) (B : Span Y Z) where
+  fst : A.apex
+  snd : B.apex
+  mid : A.r fst = B.l snd
+
+def lift {P : Type u} (a : P → A.apex) (b : P → B.apex) (h : ∀ p, A.r (a p) = B.l (b p)) :
+    P → Pair A B := fun p => ⟨a p,b p,h p⟩
+
+theorem pullback {P : Type u} (a : P → A.apex) (b : P → B.apex) (h : ∀ p, A.r (a p) = B.l (b p)) :
+    ∃ k : P → Pair A B, (∀ p, (k p).fst = a p) ∧ (∀ p, (k p).snd = b p) ∧
+      ∀ j : P → Pair A B, (∀ p, (j p).fst = a p) → (∀ p, (j p).snd = b p) → j = k := by
+  refine ⟨lift a b h, fun _ => rfl, fun _ => rfl, ?_⟩
+  intro j u v
+  funext p
+  have ha := u p
+  have hb := v p
+  unfold lift
+  cases e : j p with
+  | mk x y m =>
+    rw [e] at ha hb
+    cases ha; cases hb; rfl
+
+def diagonal (X : Type u) : Span X X := ⟨X,id,id⟩
+
+def join (A : Span X Y) (B : Span Y Z) : Span X Z :=
+  ⟨Pair A B, fun p => A.l p.fst, fun p => B.r p.snd⟩
+
+def horizontal (f : Cell A A') (g : Cell B B') : Cell (join A B) (join A' B') :=
+  ⟨fun p => ⟨f.val p.fst, g.val p.snd, (f.right _).trans (p.mid.trans (g.left _).symm)⟩,
+   fun p => f.left p.fst, fun p => g.right p.snd⟩
+
+theorem horizontal_unit : horizontal (unit A) (unit B) = unit (join A B) := rfl
+
+theorem interchange (f : Cell A A') (g : Cell B B') (h : Cell A' A'') (k : Cell B' B'') :
+    vertical (horizontal f g) (horizontal h k) = horizontal (vertical f h) (vertical g k) := rfl
+
+def alpha (A : Span X Y) (B : Span Y Z) (C : Span Z W) :
+    Cell (join (join A B) C) (join A (join B C)) :=
+  ⟨fun p => ⟨p.fst.fst,⟨p.fst.snd,p.snd,p.mid⟩,p.fst.mid⟩, fun _ => rfl, fun _ => rfl⟩
+
+def unalpha (A : Span X Y) (B : Span Y Z) (C : Span Z W) :
+    Cell (join A (join B C)) (join (join A B) C) :=
+  ⟨fun p => ⟨⟨p.fst,p.snd.fst,p.mid⟩,p.snd.snd,p.snd.mid⟩, fun _ => rfl, fun _ => rfl⟩
+
+def lam (A : Span X Y) : Cell (join (diagonal X) A) A :=
+  ⟨fun p => p.snd, fun p => p.mid.symm, fun _ => rfl⟩
+
+def rho (A : Span X Y) : Cell (join A (diagonal Y)) A :=
+  ⟨fun p => p.fst, fun _ => rfl, fun p => p.mid⟩
+
+def unlam (A : Span X Y) : Cell A (join (diagonal X) A) :=
+  ⟨fun a => ⟨A.l a,a,rfl⟩, fun _ => rfl, fun _ => rfl⟩
+
+def unrho (A : Span X Y) : Cell A (join A (diagonal Y)) :=
+  ⟨fun a => ⟨a,A.r a,rfl⟩, fun _ => rfl, fun _ => rfl⟩
+
+theorem associator_iso :
+    vertical (alpha A B C) (unalpha A B C) = unit _ ∧ vertical (unalpha A B C) (alpha A B C) = unit _ :=
+  ⟨rfl,rfl⟩
+
+theorem left_iso : vertical (lam A) (unlam A) = unit _ ∧ vertical (unlam A) (lam A) = unit _ := by
+  refine ⟨cell_ext ?_,rfl⟩
+  rintro ⟨x,a,h⟩
+  change x = A.l a at h
+  subst x; rfl
+
+theorem right_iso : vertical (rho A) (unrho A) = unit _ ∧ vertical (unrho A) (rho A) = unit _ := by
+  refine ⟨cell_ext ?_,rfl⟩
+  rintro ⟨a,y,h⟩
+  change A.r a = y at h
+  subst y; rfl
+
+theorem left_natural (f : Cell A A') :
+    vertical (lam A) f = vertical (horizontal (unit (diagonal X)) f) (lam A') := rfl
+
+theorem right_natural (f : Cell A A') :
+    vertical (rho A) f = vertical (horizontal f (unit (diagonal Y))) (rho A') := rfl
+
+theorem natural (f : Cell A A') (g : Cell B B') (h : Cell C C') :
+    vertical (alpha A B C) (horizontal f (horizontal g h)) =
+    vertical (horizontal (horizontal f g) h) (alpha A' B' C') := rfl
+
+theorem triangle :
+    vertical (alpha A (diagonal Y) B) (horizontal (unit A) (lam B)) = horizontal (rho A) (unit B) := rfl
+
+theorem pentagon :
+    vertical (vertical (horizontal (alpha A B C) (unit D)) (alpha A (join B C) D))
+      (horizontal (unit A) (alpha B C D)) =
+    vertical (alpha (join A B) C D) (alpha A B (join C D)) := rfl
+
+structure Monad (T : Span X X) where
+  eta : Cell (diagonal X) T
+  mu : Cell (join T T) T
+  left : vertical (horizontal eta (unit T)) mu = lam T
+  right : vertical (horizontal (unit T) eta) mu = rho T
+  assoc : vertical (horizontal mu (unit T)) mu =
+    vertical (vertical (alpha T T T) (horizontal (unit T) mu)) mu
+
+end Span
+
+open Span
+
+def arrows (G : Graph) : Span G.V G.V := ⟨G.E,G.s,G.t⟩
+
+variable {G H : Graph}
+
+def Category.toMonad (K : Category G) : Span.Monad (arrows G) where
+  eta := ⟨K.one,K.src_one,K.tgt_one⟩
+  mu := ⟨fun p => K.mul p.fst p.snd p.mid, fun p => K.src _ _ _, fun p => K.tgt _ _ _⟩
+  left := by
+    apply cell_ext
+    rintro ⟨x,f,h⟩
+    change x = G.s f at h
+    subst x
+    exact K.left f
+  right := by
+    apply cell_ext
+    rintro ⟨f,x,h⟩
+    change G.t f = x at h
+    subst x
+    exact K.right f
+  assoc := cell_ext fun p => K.assoc p.fst.fst p.fst.snd p.snd p.fst.mid p.mid
+
+def recover (M : Span.Monad (arrows G)) : Category G where
+  one := M.eta.val
+  src_one := M.eta.left
+  tgt_one := M.eta.right
+  mul f g h := M.mu.val ⟨f,g,h⟩
+  src f g h := M.mu.left ⟨f,g,h⟩
+  tgt f g h := M.mu.right ⟨f,g,h⟩
+  left f := congrArg (fun c => c.val ⟨G.s f,f,rfl⟩) M.left
+  right f := congrArg (fun c => c.val ⟨f,G.t f,rfl⟩) M.right
+  assoc f g h a b := congrArg (fun c => c.val ⟨⟨f,g,a⟩,h,b⟩) M.assoc
+
+theorem recover_category (K : Category G) : recover K.toMonad = K := rfl
+theorem recover_monad (M : Span.Monad (arrows G)) : (recover M).toMonad = M := rfl
+
+/- Varying the feet together gives the usual functors. These are maps
+   over a function on objects, with squares for the unit and multiplication.
+   They are not arbitrary lax morphisms whose underlying 1-cell is a span. -/
+structure Graph.Map (G H : Graph) where
+  obj : G.V → H.V
+  arr : G.E → H.E
+  src : ∀ a, H.s (arr a) = obj (G.s a)
+  tgt : ∀ a, H.t (arr a) = obj (G.t a)
+
+namespace Graph.Map
+
+variable {J : Graph}
+
+def identity (G : Graph) : G.Map G := ⟨id,id,fun _ => rfl,fun _ => rfl⟩
+
+def thenMap (F : G.Map H) (L : H.Map J) : G.Map J :=
+  ⟨fun x => L.obj (F.obj x), fun a => L.arr (F.arr a),
+   fun a => (L.src _).trans (congrArg L.obj (F.src a)),
+   fun a => (L.tgt _).trans (congrArg L.obj (F.tgt a))⟩
+
+theorem composable (F : G.Map H) {a b : G.E} (h : G.t a = G.s b) : H.t (F.arr a) = H.s (F.arr b) :=
+  (F.tgt _).trans ((congrArg F.obj h).trans (F.src _).symm)
+
+def onPairs (F : G.Map H) (p : Span.Pair (arrows G) (arrows G)) : Span.Pair (arrows H) (arrows H) :=
+  ⟨F.arr p.fst, F.arr p.snd, F.composable p.mid⟩
+
+structure Functorial (F : G.Map H) (K : Category G) (L : Category H) : Prop where
+  id : ∀ x, F.arr (K.one x) = L.one (F.obj x)
+  comp : ∀ a b h, F.arr (K.mul a b h) = L.mul (F.arr a) (F.arr b) (F.composable h)
+
+structure RespectsMonad (F : G.Map H) (M : Span.Monad (arrows G)) (N : Span.Monad (arrows H)) : Prop where
+  eta : (fun x => F.arr (M.eta.val x)) = fun x => N.eta.val (F.obj x)
+  mu : (fun p => F.arr (M.mu.val p)) = fun p => N.mu.val (F.onPairs p)
+
+theorem maps_iff (F : G.Map H) (K : Category G) (L : Category H) :
+    F.Functorial K L ↔ F.RespectsMonad K.toMonad L.toMonad := by
+  constructor
+  · intro h
+    exact ⟨funext h.id, funext fun p => h.comp p.fst p.snd p.mid⟩
+  · intro h
+    exact ⟨congrFun h.eta, fun a b e => congrFun h.mu ⟨a,b,e⟩⟩
+
+theorem identity_respects (M : Span.Monad (arrows G)) : (identity G).RespectsMonad M M := ⟨rfl,rfl⟩
+
+theorem composite_respects {F : G.Map H} {L : H.Map J} {M : Span.Monad (arrows G)}
+    {N : Span.Monad (arrows H)} {P : Span.Monad (arrows J)}
+    (f : F.RespectsMonad M N) (g : L.RespectsMonad N P) : (F.thenMap L).RespectsMonad M P :=
+  ⟨funext fun x => (congrArg L.arr (congrFun f.eta x)).trans (congrFun g.eta (F.obj x)),
+   funext fun p => (congrArg L.arr (congrFun f.mu p)).trans (congrFun g.mu (F.onPairs p))⟩
+
+end Graph.Map
+
+theorem segal_iff_span (X : Simplicial.{u}) : X.SegalCondition ↔
+    ∃ (G : Graph.{u}) (M : Span.Monad (arrows G)), Nonempty (Simplicial.Iso X (nerve (recover M))) := by
+  rw [Simplicial.characterization]
+  constructor
+  · rintro ⟨K,C,i⟩
+    exact ⟨K,C.toMonad,i⟩
+  · rintro ⟨K,M,i⟩
+    exact ⟨K,recover M,i⟩
+
+end Flang.Segal

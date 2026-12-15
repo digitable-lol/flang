@@ -287,6 +287,12 @@
     "#print axioms «Опора».«набор-состоятелен»\n",
     "#print axioms Flang.ExactQuotient.restore\n",
     "#print axioms Flang.ExactQuotient.correct\n",
+    "#print axioms Flang.Segal.Span.pullback\n",
+    "#print axioms Flang.Segal.Span.pentagon\n",
+    "#print axioms Flang.Segal.recover_category\n",
+    "#print axioms Flang.Segal.recover_monad\n",
+    "#print axioms Flang.Segal.Graph.Map.maps_iff\n",
+    "#print axioms Flang.Segal.segal_iff_span\n",
     "#print axioms Flang.Segal.Simplicial.characterization\n"] по "")
   пусть axioms равно [(«Write» от "axioms file" и («In work» от "axioms.lean" и answers) и text),
     («Lean run» от "axioms" и "axioms.lean" и answers)]

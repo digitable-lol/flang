@@ -704,94 +704,30 @@ jobs:
   # Шаги «Run kernel examples» и «Run stdlib examples» выше зовут `flang test`
   # на двух
   # каталогах, и `flang/self/` среди них нет. Каталог при этом не пустой: 69
-  # файлов и 7022 примеров, объявленных внутри функций.
+  # файлов и 7028 примеров, объявленных внутри функций.
   # СНЯТО 2026-11-26 файлов flang/self/*.flang = 69 (print batch 15)
-  # СНЯТО 2026-12-15 примеров-в flang/self/*.flang = 7022 (self checks and Han identifiers)
+  # СНЯТО 2026-12-15 примеров-в flang/self/*.flang = 7028 (self checks, Han identifiers and word ranges)
   #
-  # Единственная работа, которая до них добралась бы, — `korpus` ниже
-  # (`flang test . --ledger` внутри `обход-примеров.sh`). Она закрыта условием
-  # «тег или рука», и НА ТЕГЕ ОНА ПАДАЕТ: на трёх последних (v0.7.8, v0.7.9,
-  # v0.7.10, 4 сентября 2026) работа `corpus-examples` шла 2 ч 26 мин и была
-  # снята раннером посреди обхода («The runner has received a shutdown
-  # signal», прогон 33883535490). До сверки ведомости она не дошла ни разу, а
-  # сама ведомость `flang/test/examples-ledger.txt` писалась 24 августа
-  # (`0eec94a7`): три числа в строке вместо нынешних четырёх и 41 файл
-  # `flang/self/` из 61.
-  #
-  # Что это стоило, числом: `flang test flang/self/proofterm.flang` отвечал
-  # «примеры не запускались — программа не прошла проверку». Проверяльщик
-  # термов ввозил «Печать в C» списком `только`, в котором не было «Это
-  # число», а ввезённая им целиком `proof-record.flang` эту функцию зовёт — связыватель
-  # отдаёт всему замыканию список, названный КОРНЕМ. Три FLANG_UNKNOWN_NAME,
-  # два FLANG_NOT_TOTAL, и 1289 примеров (37 своих) не исполнялись никогда.
-  # Правка — два имени в списке ввоза; после неё прошли все 1289.
-  #
-  # ── ПОЧЕМУ ПОФАЙЛОВО, А НЕ ОДНИМ `flang test flang/self/` ─────────────────
-  #
-  # Потому что одним процессом каталог не идёт, и это замерено, а не
-  # предположено: `flang test flang/self/ --ledger` на 256-ядерной машине за
-  # 41 мин 55 с не напечатал НИ ОДНОЙ строки и занял 34,0 ГБ, после чего снят
-  # рукой. У раннера 15,61 ГиБ — то есть его убила бы память, и убила бы молча,
-  # ровно так же, как убивает `korpus`. Пофайлово пик держится на 6,7 ГиБ
-  # (`proofterm.flang`), и это влезает.
-  #
-  # ── ЧТО ПОД ПРИСМОТРОМ И ЧТО НЕТ ──────────────────────────────────────────
-  #
-  # Полный пофайловый обход стоит 2 ч 25 мин на шестидесяти файлах из 61 (сумма
-  # `/usr/bin/time` по каждому, 5 сентября 2026, эта машина), а шестьдесят
-  # первый — `flang/self/bootstrap/compiler.flang` — за 40 минут не кончился и
-  # занял 33 ГБ, снят рукой. Столько на пуш не кладут, и
-  # ведомость `flang/test/self-ledger.txt` держит поимённо, кто гоняется,
-  # а кто нет. Правило отбора: свой пример дешевле трёх секунд прогона — плюс
-  # `proofterm.flang`, взятый исключением, потому что именно его примеры и
-  # оказались мёртвыми, а увидеть это может только он сам.
-  #
-  #   под присмотром           43 файла     55 мин
-  #   прогонов примеров за раз 12530        (из них 4229 — свои у поднадзорных)
-  #   прогоняется своих      4350 из 4453   (98 %)
-  #   НЕ ГОНЯЕТСЯ НИГДЕ        14 файлов, 95 своих примеров
-  #
-  # 12530 прогонов при 4229 своих — это и есть цена пофайлового обхода: примеры
-  # ввезённого замыкания считаются заново у каждого, кто его ввозит. Дешевле
-  # сделать нельзя, не отказавшись от построчной ведомости.
-  #
-  # 4350 больше, чем своих примеров у сорока трёх поднадзорных: полный ввоз
-  # («использует «М»» без «только») тянет за собой все примеры зависимости, и
-  # `proof-kernel.flang`, `proof-initial.flang`, `obligations.flang` едут
-  # вместе с `proofterm.flang`. Число 95 обходчик считает сам, по графу ввоза,
-  # и печатает вместе с именами на каждом прогоне.
-  #
-  # Дорого здесь НЕ прогон примеров, а проверка ввезённого замыкания: `flang
-  # check` тех же файлов стоит столько же, сколько `flang test` (замер по 61
-  # файлу: emit-c 59 с против 50 с, emit-csharp 91 с против 75 с). Поэтому
-  # дешёвого «только проверить, не гоняя» здесь нет и быть не может.
-  #
-  # 55 минут — два независимых прогона самого обходчика на этой машине
-  # 5 сентября 2026: 55 мин 05 с ключом `--write` и 55 мин 19 с сверкой,
-  # обе кодом 0. Ориентир для раннера у нас один и честный: `flang test
-  # flang/core/` идёт здесь 18,2 с против 15 с, названных для раннера выше, —
-  # то есть раннер этой работе не медленнее.
-  #
-  # Отдельной работой, а не шагом в `sborka`: та уже берёт 44 минуты на одних
-  # примерах stdlib (задача 6163), и класть ей на плечи ещё пятьдесят пять
-  # значило бы удвоить самый длинный путь. Здесь работа идёт рядом и в него не
-  # входит. `timeout-minutes: 120` — двойной запас к замеру, а не к догадке.
-  self-examples:
-    name: self-examples
-    # ⚠ УШЛА НА ТЕГ (задача 6890): 55 минут на каждый пуш — тот же разряд
-    # «десятками минут», что и полный обход `korpus`. Примеры `flang/self/**`
-    # (43 файла под присмотром, 4350 своих примеров) на пуше БОЛЬШЕ НЕ
-    # проверяются — только на теге и ручном запуске. Решение, не дыра.
-    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+  # Список файлов и ожидаемые результаты общие для обеих работ.
+  # На 7f9c739fd с flang 0.9.3 proofterm.flang потребовал 19 105 260 КиБ
+  # резидентной памяти. При лимите 11 ГиБ связывание исходников завершилось
+  # с FLANG_MEMORY ещё до запуска примеров. Этот файл проверяет большой раннер.
+  # На машине владельца запускается только код из доверенных веток (задача 9971).
+  self-examples-big-memory:
+    name: self-examples-big-memory
+    if: >-
+      vars.BIG_MEMORY_RUNNER == 'yes' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    runs-on: [self-hosted, big-memory]
+    timeout-minutes: 90
+    env:
+      FLANG_JOBS: "1"
+      FLANG_THREADS: "4"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      # Тот же наблюдатель, что в `sborka`, и по той же причине: обход берёт
-      # до 6,7 ГиБ, и обрыв по памяти обязан быть назван памятью, а не «exit
-      # code 143».
       - name: Watch memory
         run: nohup free -k -s 5 > "$FLANG_TMP/memory-headroom.log" 2>&1 &
         env:
@@ -816,20 +752,67 @@ jobs:
             echo "::warning::двоичный из кеша не запускается — собираю заново"
             make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
           fi
-      # ПРОБА ИДЁТ ПЕРВОЙ И СТОИТ 8 СЕКУНД. Сторож, которого нельзя покрасить,
-      # неотличим от выключенного, а узнать об этом после пятидесяти минут
-      # обхода — узнать поздно. Проба ломает ОДИН пример в КОПИИ
-      # `flang/self/mcp.flang` во временном каталоге (дерево не портится ни на
-      # секунду: на общей машине соседний прогон записал бы подлог как
-      # находку), проверяет `cmp`-ом, что порча легла, и требует от обходчика
-      # кода 1 И ИМЕНИ сломанного примера в отказе — красный код без имени
-      # чинить нечем. Потом та же копия без порчи, и от неё требуется код 0.
+      - name: Run self examples that require more memory
+        run: sh flang/test/обход-self.sh --big-memory
+      - name: Report memory
+        if: always() && hashFiles('bootstrap/flang') != ''
+        run: bootstrap/flang io scripts/memory-headroom.fscript --plan Report -- --status "${{ job.status }}"
+        env:
+          FLANG_TMP: ${{ runner.temp }}
+          FLANG_WATCH_STEP: 5
+
+  self-examples:
+    name: self-examples
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    env:
+      FLANG_JOBS: "1"
+      FLANG_THREADS: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check verdict cache
+        uses: ./.github/actions/release-without-cache
+      - name: Watch memory
+        run: nohup free -k -s 5 > "$FLANG_TMP/memory-headroom.log" 2>&1 &
+        env:
+          FLANG_TMP: ${{ runner.temp }}
+          LC_ALL: C
+      - name: Restore binary cache
+        id: kesh-dvoichnogo
+        uses: actions/cache@v4
+        with:
+          path: |
+            bootstrap/flang
+            bootstrap/libcompiler_flang.a
+          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
+      - name: Build bootstrap
+        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
+        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+      - name: Verify cached binary
+        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
+        run: |
+          set -u
+          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
+            echo "::warning::двоичный из кеша не запускается — собираю заново"
+            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+          fi
+      - name: Require self examples on dev or main at this commit
+        if: >-
+          vars.BIG_MEMORY_RUNNER != 'yes' ||
+          (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main')
+        run: sh flang/test/обход-self.sh --trusted-result
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Probe self examples
         run: sh flang/test/обход-self.sh --подлог
         env:
           FLANG_TMP: ${{ runner.temp }}
       - name: Run self examples
-        run: sh flang/test/обход-self.sh
+        run: sh flang/test/обход-self.sh --hosted
       - name: Report memory
         if: always() && hashFiles('bootstrap/flang') != ''
         run: bootstrap/flang io scripts/memory-headroom.fscript --plan Report -- --status "${{ job.status }}"

@@ -1,21 +1,16 @@
 # Перечень проверок CI: файлы работ и их работы
 
-Страница перечисляет, что лежит в `.github/workflows/`: 16 файлов и 88 работ в
-них. Перечень составлен 27 ноября 2026 чтением этих файлов на коммите
-`ef0fecdac`.
-
-Состояние запусков (какая работа сейчас зелёная, какая красная и сколько идёт)
-на эту дату не измеряли. Его показывает GitHub:
+В каталоге `.github/workflows/` 16 файлов и 92 задания. Матрицы разворачивают
+одно задание в несколько запусков. Чтобы посмотреть состояние запусков для
+ветки или текущего коммита, выполните
 
 ```sh
 gh run list --branch dev --limit 20
 gh run list --commit "$(git rev-parse HEAD)"
 ```
 
-Короткие команды, которые зовут работы, записаны в `.flangrc`: 323 строки
-`script.<имя>`. Их список печатает `bootstrap/flang run-script` без имени.
-Результатов запуска каждой команды на этой странице нет: редакция от 25 августа
-2026 приводила их для версии 0.6.2, и к нынешнему дереву они не относятся.
+Команда `bootstrap/flang run-script` без аргументов показывает именованные
+команды из `.flangrc`.
 
 ## Как читать таблицы
 
@@ -42,11 +37,12 @@ gh run list --commit "$(git rev-parse HEAD)"
 
 ## `binary.yml` — Binary
 
-Запускается: пуш (кроме правок только в `docs/tasks/**`, `.ai/**`); запрос на слияние; ручной запуск. Работ: 24.
+Запускается: пуш (кроме правок только в `docs/tasks/**`, `.ai/**`); запрос на слияние; ручной запуск. Работ: 27.
 
 | работа | имя в интерфейсе | где идёт | срок, мин | условие |
 |---|---|---|---:|---|
 | `sborka` | build | ubuntu-latest | — | — |
+| `self-examples-big-memory` | self-examples-big-memory | self-hosted, big-memory | 90 | `vars.BIG_MEMORY_RUNNER == 'yes' && (github.event_name == 'push' \|\| github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/dev' \|\| github.ref == 'refs/heads/main')` |
 | `self-examples` | self-examples | ubuntu-latest | 120 | `startsWith(github.ref, 'refs/tags/') \|\| github.event_name == 'workflow_dispatch'` |
 | `semya` | seed-fingerprint | ubuntu-latest | 30 | — |
 | `povtorimost` | reprint-determinism | ubuntu-latest | 20 | — |
@@ -66,11 +62,20 @@ gh run list --commit "$(git rev-parse HEAD)"
 | `guards-called-again` | guards-called-again | ubuntu-latest | 30 | — |
 | `splicing-on-pull-request` | splicing-on-pull-request | ubuntu-latest | 60 | `github.event_name == 'pull_request'` |
 | `guards-without-a-caller` | guards-without-a-caller | ubuntu-latest | 30 | — |
+| `argue-article-probes` | argue-article-probes | ubuntu-latest | 45 | — |
 | `argue-probes` | argue-probes | ubuntu-latest | 45 | — |
 | `progony` | runs-not-executed | ubuntu-latest | 25 | — |
 | `plan-rules-asked` | plan-rules-asked | ubuntu-latest | 25 | — |
 | `korpus` | corpus-examples | ubuntu-latest | 180 | `github.event_name == 'workflow_dispatch' \|\| startsWith(github.ref, 'refs/tags/')` |
 | `translation-validation` | translation-validation | ubuntu-latest | 90 | — |
+
+У `proofterm.flang` проверяются и собственные примеры, и примеры из зависимостей.
+Для этого файла нужно больше памяти, чем есть на стандартном раннере GitHub.
+Его проверяет `self-examples-big-memory` на доверенных ветках `dev` и `main`.
+Остальные строки ведомости сверяет `self-examples`. Перед выпуском
+`release:preflight` и работа `release` требуют успешного результата
+`self-examples-big-memory` для того же коммита. Если коммит уже проверен в `dev`,
+выпуск использует этот результат и не ждёт повторной проверки в `main`.
 
 ## `build-macos.yml` — macOS build
 
@@ -82,7 +87,7 @@ gh run list --commit "$(git rev-parse HEAD)"
 
 ## `ci.yml` — CI
 
-Запускается: пуш (ветки `main`, `dev`; метки `v*`); запрос на слияние; ручной запуск. Работ: 33.
+Запускается: пуш (ветки `main`, `dev`; метки `v*`); запрос на слияние; ручной запуск. Работ: 34.
 
 | работа | имя в интерфейсе | где идёт | срок, мин | условие |
 |---|---|---|---:|---|
@@ -115,6 +120,7 @@ gh run list --commit "$(git rev-parse HEAD)"
 | `neznanye-storozha` | uncalled-guards | ubuntu-latest | — | — |
 | `target-link` | link-across-targets | ubuntu-latest | 20 | — |
 | `seed-verdicts` | seed-verdicts | ubuntu-latest | — | — |
+| `behavior-review` | behavior-review | ubuntu-latest | — | — |
 | `python-in` | python-enters-flang | ubuntu-latest | — | — |
 | `uncalled` | checks-nobody-calls | ubuntu-latest | — | — |
 | `registry-resolution` | registry-resolution | ubuntu-latest | — | — |

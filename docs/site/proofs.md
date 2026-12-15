@@ -78,7 +78,7 @@ How the compiler finds such an input and how a precondition fixes it: sections
 A precondition is checked at compile time at every call site. At run time it
 is checked once, where data comes in from outside. An unproved postcondition is
 checked on every return from the function. `flang run` starts a program with
-such a postcondition only with the key `--trust`; without it the exit code
+such a postcondition only with `--trust`; without it the exit code
 is 3.
 
 A proved postcondition does not get into the generated code if the function has

@@ -5,15 +5,6 @@ CHANGELOG.md	obligations.mjs	история: заголовок коммита �
 CHANGELOG.md	src/types.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
 CHANGELOG.md	flang/src/proof.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
 CHANGELOG.md	io.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
-docs/guide/naming.ru.md	moy_kalkulyator.c	учебный/иллюстративный пример на C или Python, не файл проекта
-docs/guide/naming.ru.md	имя-english.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/guide/naming.ru.md	имя.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/guide/project-layout.md	X.ru.md	обозначение расширения/суффикса-конвенции, не имя файла
-docs/guide/project-layout.md	isbn-module.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/guide/project-layout.ru.md	X.ru.md	обозначение расширения/суффикса-конвенции, не имя файла
-docs/guide/project-layout.ru.md	credit-limit.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/guide/project-layout.ru.md	isbn-module.flang	иллюстративное имя в разборе задачи/заметки, не файл
-docs/guide/project-layout.ru.md	late-fee.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/site/changelog.md	flang/test/changelog-page.test.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
 docs/site/changelog.md	compat.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
 docs/site/changelog.md	obligations.mjs	история: заголовок коммита в журнале, напечатанном из git (node scripts/site/build-changelog.mjs); правится только историей
@@ -229,3 +220,7 @@ docs/tasks/8619-small-exact-integers-have-no-fast-path-in-the-evaluator-and-c.md
 docs/tasks/9207-checkers-read-a-file-of-english-statements-as-russian.md	english-only.flang	имя локального файла в примере воспроизведения задачи
 docs/tasks/9278-an-example-takes-four-lines-and-a-record-repeats-every-field.md	one-line-example.flang	имя локального файла в примере воспроизведения задачи
 docs/tasks/9278-an-example-takes-four-lines-and-a-record-repeats-every-field.md	record-from-value.flang	имя локального файла в примере воспроизведения задачи
+docs/guide/naming.md	factorial.c	имя выходного файла команды flang emit для модуля Factorial
+docs/guide/naming.md	Factorial.java	имя выходного файла команды flang emit для модуля Factorial
+docs/guide/naming.ru.md	factorial.c	имя выходного файла команды flang emit для модуля Factorial
+docs/guide/naming.ru.md	Factorial.java	имя выходного файла команды flang emit для модуля Factorial

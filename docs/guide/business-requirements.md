@@ -1,38 +1,22 @@
 [Back to README](../../README.md) · [Documentation index](../README.md)
 
-# Requirements and specifications: what flang gives a business and what it does not
+# Business requirements and function contracts
 
-This page is for whoever decides whether to adopt the language. Every example
-below is a file in the tree, every output comes from a run, and every number
-has its command next to it. If the page promises more than a run shows, that is
-a bug in the page.
+When a business rule changes, review three questions. Does the condition
+express what the customer intended? Does the function satisfy it for every
+permitted input? Do callers meet the preconditions?
 
-All commands are run with the `bootstrap/flang` program from the root of the
-tree.
+## 1. Evaluate the result
 
-## 1. In short: what you get and what you do not
+State a constraint with `ensures` and add examples for boundary values.
+Run `flang check --proof` to distinguish proved conditions, conditions
+tested on examples and claims without a proof. Exit code 3 indicates
+an incomplete proof check.
 
-**You get three things.**
-
-1. A requirement on the program is written **next to the code**, in the words of
-   the domain rule. The compiler reads it, not only a human.
-2. **An unproved postcondition is visible.** `flang check --proof` calls it
-   `не доказано` ("not proved") and exits with code 3. A code comment or a wiki
-   page looks the same whether the rule holds or not.
-3. What has been proved can be **rechecked by another program** that does not
-   use the compiler's code.
-
-**You do not get:**
-
-- completeness. The proof kernel covers a narrow list of kinds of statement,
-  and an ordinary business rule may fall outside it. The boundary is shown in
-  section 5: the kernel does not prove a precondition written as a predicate
-  function at any call site;
-- anything about **state over time, side effects and concurrency**: the
-  language's logic has no such notions;
-- a proof about the **built program**: the proof is tied to the `flang check`
-  command. The translation to C is checked separately and only in part
-  (section 7).
+Compare the formula with the original requirement before accepting a
+change. An upper bound on a discount, for instance, permits a function
+that always returns zero. Even a proved condition can be too weak.
+Run the commands below from the repository root.
 
 ## 2. The requirement sits next to the code
 
@@ -295,7 +279,7 @@ We have none of these items, and no dated plan for them. The
 language provides part of the first item (the requirement is written next to
 the code and checked by a machine) and none of the rest.
 
-## 9. If you are deciding whether to adopt it
+## 9. Assessing suitability for a project
 
 Three questions that a run answers, not this page:
 

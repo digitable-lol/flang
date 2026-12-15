@@ -1,8 +1,8 @@
 # Databases
 
-The library has two drivers: PostgreSQL over the network and SQLite as a file — reading
-and writing. Both are written in flang, and both are checked by tests without a database
-server.
+Use the PostgreSQL driver to exchange messages over a network connection.
+The SQLite driver reads and writes database files directly. Both drivers
+include tests you can run without a database server.
 
 ## Who carries the bytes
 

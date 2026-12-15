@@ -2,15 +2,10 @@
 
 # Surfaces
 
-> The section "Finishing Esperanto and Chinese" describes what the language does
-> not have yet. Everything else is what it has, checked by a run.
-
-One program can be written with four sets of words: Russian, English, Esperanto
-and Chinese. These are not four languages: `если`, `if`, `se` and `如果` are one
-and the same word of the language, and the parser produces one tree. The numbers
-and the full list of gaps are on the page
-[«Четыре поверхности записи»](../surfaces.md) (in Russian); this guide covers only
-how surfaces work and how to use them.
+A flang source file uses one set of keywords. For instance, `если`,
+`if`, `se` and `如果` introduce the same conditional expression in
+Russian, English, Esperanto and Chinese. The [keyword tables](../surfaces.md)
+show which constructs are available in each language.
 
 ## Which surfaces exist
 

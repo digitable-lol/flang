@@ -2,9 +2,9 @@
 
 # What a function call costs
 
-This page answers the question: how to find out how many steps, how much memory
-and how much time a function takes. There are two ways: measure one run, or get
-an upper bound for any input size.
+Use `flang run --cost` to measure the steps, memory and elapsed time
+of a particular call. For supported functions you can also obtain an upper
+bound on the number of steps as a function of input size.
 
 ## Measure one run
 
@@ -55,8 +55,8 @@ bootstrap/flang run-script cost docs/examples/proofs/total.flang \
   напечатанный C: шагов ≤ 101
 ```
 
-The command answers with one JSON line; what is shown above is its `result` field with the
-line breaks expanded. «Толкователь» in the output is the `flang run` interpreter; «напечатанный C» is
+The command prints a single line of JSON. The example shows
+the `result` field with line breaks expanded. «Толкователь» in the output is the `flang run` interpreter; «напечатанный C» is
 the generated C code. For a list of a hundred prices the interpreter takes at
 most 2021 steps. A real run costs no more than the bound and can cost much less.
 
@@ -64,7 +64,7 @@ most 2021 steps. A real run costs no more than the bound and can cost much less.
 | --- | --- |
 | `--function «Имя»` | the function to bound |
 | `--all` | every function of the file, one line each |
-| `--sizes 'н=20,\|xs\|=100'` | substitute sizes and print numbers; without the key only polynomials are printed |
+| `--sizes 'н=20,\|xs\|=100'` | evaluate the polynomials at the given sizes |
 | `--profile <file>` | convert steps into seconds and bytes using a machine profile |
 | `--promise 'polynomial'` | exit code 1 if the declared cost is below the derived one |
 

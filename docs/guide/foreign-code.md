@@ -1,33 +1,20 @@
 [Back to README](../../README.md) · [Documentation index](../README.md)
 
-# flang on foreign code: translate, see the mismatches, extract the specification
+# Porting a Python function to flang
 
-This page describes one exercise: a piece of someone else's code was rewritten in flang, and
-a record was made of **what surfaced along the way, what was proved and what remained
-unproved**. The numbers come from the `bootstrap/flang` program at the root of the tree. All
-the files are in the tree, and every run can be repeated.
+Porting Python's `bisect_left` to flang requires explicit types,
+preconditions and an expected result. The binary search example below
+distinguishes assumptions uncovered during the port from properties
+that the compiler can prove afterwards.
 
-For a subset of C the translation is done by a program, and the match between the translation
-and the source is checked by printing the translation back into C and comparing it on a set of
-inputs — [C code in flang](c-into-flang.md).
-For a subset of Python the translation is done by a program too, and the match is checked by
-comparing the answers of the translation with the answers of Python on a set of inputs —
-[Python in flang](../python-to-flang.md).
+## 1. Scope of the check
 
-## 1. A correction first: errors are found by the rewriting, not by the check
+The `flang check` command analyses the new flang implementation.
+Comparison with the original requires a separate check, such as running
+both implementations on identical inputs. The translators for subsets
+of [C](c-into-flang.md) and [Python](../python-to-flang.md) use this approach.
 
-`flang check` checks **only the new code**, written in flang. It does not read the foreign
-source and does not compare it with the translation. It will not find a bug in your Python.
-
-Mismatches are found earlier. When you write foreign code down with explicit types,
-preconditions and postconditions, **you have to name what the source left implicit.** The
-implicit assumption either cannot be expressed, or it can, and then it is visible that nobody
-ever checked it.
-
-That is why the page describes separately what surfaced during the rewriting (section 3) and
-what the check answered (section 5).
-
-## 2. What was translated
+## 2. The original Python function
 
 The function `bisect_left` from the CPython standard library, Lib/bisect.py — the insertion
 point for a value in a sorted list. It was chosen because it is short, pure (no I/O),
@@ -55,7 +42,7 @@ def bisect_left(a, x, lo=0, hi=None, *, key=None):
 The result of the translation is
 [`docs/examples/usage/lvalue.flang`](../examples/usage/lvalue.flang).
 
-## 3. What surfaced during the rewriting — six places
+## 3. Implicit assumptions in the original function
 
 Five of them are minor; the sixth is the main one.
 
@@ -117,7 +104,7 @@ The translation had to name it:
 The precondition is written, and the file passes the check (exit code 0). Section 4 shows
 what came of it at call sites.
 
-## 4. The precondition is written — and is discharged at no call site
+## 4. Checking preconditions at call sites
 
 [`docs/examples/usage/lvalue-with-call.flang`](../examples/usage/lvalue-with-call.flang)
 calls «Место слева» with a sorted list of literals:
@@ -150,7 +137,7 @@ lists.** A domain predicate is, today, written down and checked at runtime, but 
 checked against it. More on this in
 [Requirements and specifications](business-requirements.md), section 5.
 
-## 5. What the check said
+## 5. Compiler results
 
 The translation without the preconditions on the index range
 ([`lvalue.flang`](../examples/usage/lvalue.flang)):
@@ -189,7 +176,7 @@ Both postconditions — "the result is not left of the low bound" and "the resul
 of the high bound" — are written, checked at runtime and remain unproved. The termination of
 the binary search itself is not proved either: it is checked on every recursive call.
 
-### Trying to strengthen it made things worse
+### Adding slice bounds
 
 Add the three preconditions on the index range that the source assumes (`низ не меньше 0`,
 `верх не больше длины`, `низ не больше верх`), and the file no longer passes the check:
@@ -210,7 +197,7 @@ recursive calls do not prove the function's own precondition. Today the choice i
 these preconditions out, and then the program says no more about them than the source, or
 write them, and then the file fails the check.
 
-## 6. What did not surface, although it was expected
+## 6. Errors that went undetected
 
 The `key=None` branch of `bisect_left` takes a **function as a parameter**. The expectation
 was that it would not translate. It does:
@@ -223,7 +210,7 @@ A function declared by name can be passed as a parameter. What cannot be done is
 function that arrives as data (for example, parsed from a settings file), or writing an
 anonymous function in place of an argument of your own function.
 
-## 7. The specification that came out
+## 7. The resulting contract
 
 Before: one runtime check (`lo < 0`) and a phrase in the docstring. After: six named items,
 each written in the code:
@@ -240,21 +227,15 @@ each written in the code:
 Of the six items, **none is proved**. All six are now **written in the code**, not only in a
 docstring, and some of them are checked at runtime.
 
-## 8. What this means for your repository
+## 8. Review a port
 
-- It makes sense to translate **pure pieces**: calculations, format parsing, data validation
-  rules. Code that mostly changes state and does I/O can be translated, but the check will
-  say nothing about it: the language's logic has no state over time and no side effects.
-- Findings come **from the rewriting, not from the run**. The main finding of this exercise
-  is item 6 of section 3. It was made when the word `требует` had to be written, not from a
-  compiler message.
-- Count on your own code. In this exercise none of the 6 specification items is proved. You
-  will get a different number, and the only way to learn it is to run it.
-- Some code will not be expressible at all. Such tasks in `docs/tasks/` are marked with the
-  line `карта: Чего в языке нет вовсе`; `bootstrap/flang run-script tasks:board` shows their
-  number. The full list is in
-  [Known limits](limits.md).
+1. Identify permitted inputs and the expected result. For a list search,
+   specify the ordering and the slice bounds.
+2. Test both implementations with an empty list, repeated values and
+   boundary indices.
+3. Check each precondition at its call sites. Distinguish run-time checks
+   from proofs obtained before execution.
+4. Save discrepant cases as tests and compare proof reports after a fix.
 
-Related: [Requirements and specifications: what flang gives a business](business-requirements.md) ·
-[Known limits](limits.md) ·
-[How to write flang properly](how-to-write-flang.md)
+See [requirements and contracts](business-requirements.md),
+[known limits](limits.md) and [coding guidelines](how-to-write-flang.md).

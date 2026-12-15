@@ -389,14 +389,15 @@ weaker than `если А то В`. A disjunction in a condition can be split: `�
 
 ## What the report does not say
 
-For an unproved postcondition the report writes «не доказано» or «проверено
-только на тестах» whatever the cause. It does not say which rule was missing,
-not with the key `--explain` either. A false postcondition gets the same answer
-as a true one the kernel did not derive. Before rewriting a postcondition,
-write a test that would break it.
+A counterexample refutes a postcondition. If the compiler finds no
+counterexample and cannot derive a proof, the report shows either
+«не доказано» (unproved) or «проверено только на тестах» (tested only).
+Neither status establishes the truth of the postcondition. Use
+`--explain` to see which rules the kernel tried. Check boundary cases
+for a possible counterexample before rewriting the condition.
 
-A file with many postconditions may run out of steps: the check stops with
-`FLANG_RECURSION_LIMIT`. The key `--step-limit N` raises the limit.
+If checking stops with `FLANG_RECURSION_LIMIT` after exhausting the
+step budget, use `--step-limit N` to raise the limit.
 
 ## The order of work
 

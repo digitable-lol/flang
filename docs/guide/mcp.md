@@ -2,13 +2,9 @@
 
 # Access for an AI assistant: `flang --mcp-mode`
 
-Through this service an AI assistant checks flang programs, and a person reads the
-answers and need not know the language.
-
-This page explains why the service is built the way it is. What it answers to
-each message — verbatim, with the command that produces each answer — is on
-["The service for an AI assistant"](../site/ai-assistant.md); the two pages divide the
-work rather than repeat each other.
+Configure your MCP client to launch `flang --mcp-mode` in the project
+directory. The server exposes program checks and proof reports. For
+request and response examples, see the [MCP reference](../site/ai-assistant.md).
 
 ## How to wire it up
 

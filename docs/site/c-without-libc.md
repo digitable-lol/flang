@@ -1,11 +1,9 @@
 # A verified function inside someone else's C program without libc
 
-How do you call a function verified in flang from an OS kernel, a bootloader or
-firmware — from a place with no libc? The `--freestanding` flag of
-`flang emit --target c` generates C that needs nothing but a C compiler.
-
-The ordinary generated C does not fit there. It brings its own runtime library,
-and that library calls `malloc`, threads and signals.
+Use `flang emit --target c --freestanding` to generate C for an environment
+without libc, such as a kernel, a bootloader or firmware. The default C
+runtime depends on memory allocation, threads and signals. The freestanding
+target supports a smaller subset of the language.
 
 ## Example: a packet header from one word
 

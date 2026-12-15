@@ -131,7 +131,7 @@ values; the test with five kilometres is one particular case.
 
 Every row was checked by running the compiler.
 
-| Familiar | What the compiler answers | What to write |
+| Familiar | Compiler diagnostic | What to write |
 | --- | --- | --- |
 | a mutable variable, `let mut`, `x = x + 1` | `FLANG_UNKNOWN_NAME` for `let`, `FLANG_PARSE` for `=` | a new `пусть` line, `свёртка`, or `цикл` with a `храним` line |
 | exceptions, `throw`, `panic!` | `FLANG_UNKNOWN_NAME`: there is no such word | a type with a variant for the error, and `разбор` at the caller |

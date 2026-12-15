@@ -2,9 +2,9 @@
 
 # How the compiler proves that a function terminates
 
-What does the compiler use to prove that a function marked `тотальная` ends on
-any arguments, and what do you do when it could not? This property is called
-totality. A short introduction with an exercise is
+The `total` keyword asks the compiler to check termination. The check depends
+on how each recursive call changes its arguments. A declared measure can
+require a run-time check. For a first example, see
 [Functions that always terminate](../site/tour-termination.md).
 
 | | `тотальная функция` (total) | plain `функция` |

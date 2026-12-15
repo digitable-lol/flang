@@ -1,14 +1,14 @@
 # Parsing a Russian utterance against a concept graph
 
-The module `flang/ct/russian/syntax.flang` checks an analysis of a Russian
-utterance. The analysis is a text file. Each line is one claim. The module checks
-the claim against two sources: it looks the concept up in a slice of the concept
-graph of the Russian Academy Grammar (1980), and it takes the grammatical tags of
-word forms from the dictionary of the [pregroup grammar](russian-grammar.html).
+Use `flang/ct/russian/syntax.flang` to check an existing analysis
+of a Russian utterance. Write one claim per line. The module looks
+up concepts in a graph derived from the Russian Academy Grammar
+(1980). To check agreement between word forms, it reads grammatical
+tags from the [pregroup grammar dictionary](russian-grammar.html).
 
-The module is experimental. It is not part of an installed flang: the commands
-below are run from the root of a clone of the repository. It holds as many
-concepts and words as the three examples on this page need.
+This experimental module is available in the repository. Run the
+commands from the repository root and install `jq` to read the example
+files. The graph covers the concepts in the three analyses below.
 
 ## Line format
 
@@ -97,7 +97,7 @@ agreement check passes.
 
 ## Where the data comes from
 
-The concepts live in `flang/ct/russian/syntax-graph.flang`. It holds a slice of the
+The file `flang/ct/russian/syntax-graph.flang` contains part of the
 grammar's concept graph: 97 concepts and 126 arrows. The slice holds the concepts
 named in the three files and all their parents along the arrows «вид», «входит в»,
 «является», «деление». Each concept has its paragraph of the grammar and one

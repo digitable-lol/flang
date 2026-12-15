@@ -282,7 +282,7 @@ Limits:
   `«GCD»` of 12 and 18 gives 6; of 1.5 and 0.7 it stops with `FLANG_MEASURE`;
 - the kernel does not derive the descent of a declared measure, so the
   termination of such a function counts as not proved. `flang run` runs it only
-  with the key `--trust`.
+  with `--trust`.
 
 ## The body: four forms
 
@@ -1412,7 +1412,7 @@ A value of the interface is `вариант «Квадрат» с значени
 `flang check` without keys does not report whether postconditions are proved.
 `flang check --proof` does: it prints the proof report and returns code 3 if at
 least one postcondition is not proved. `flang run` runs a program with an
-unproved postcondition only with the key `--trust`.
+unproved postcondition only with `--trust`.
 
 ### `requires` — a precondition
 

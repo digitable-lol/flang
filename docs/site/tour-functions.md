@@ -1,8 +1,9 @@
 # Functions and tests
 
-How do you write a function, call another one from it and check both with
-tests? This is the first of six pages of the language tour, 5–10 minutes long.
-You need `flang` installed and [Your first program](getting-started.html) done.
+Start with a price and a percentage discount. Write one function to
+calculate the discounted price and a second to call it, then use examples
+to check both functions. Follow [Your first program](getting-started.html)
+if you need help setting up the compiler.
 
 The examples use the Russian keywords, the way most flang code is written. Each
 table below gives the meaning of the words it introduces.

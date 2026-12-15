@@ -2,13 +2,10 @@
 
 # The shell: statements and syllogisms
 
-The `flang` shell (`flang repl`) judges a claim as soon as it is entered. There
-are three ways to enter one: declare a statement in the language, type an
-argument in Russian sentences with the `.syllogism` command, or paste any text
-with the `.text` command — the shell works out whether it is a program, a
-formula or a piece of reasoning. The decision and
-its limits are in
-[ADR-0148](../adr/0148-the-shell-judges-statements-and-syllogisms.md).
+Use `flang repl` to check a statement interactively. Enter a flang
+declaration, use `.syllogism` for a Russian argument or use `.text` to
+let the shell distinguish code, a formula and a prose argument.
+See [how the shell handles statements](../adr/0148-the-shell-judges-statements-and-syllogisms.md).
 
 Every session below was taken from a run: it was fed to the shell on standard
 input from an empty directory (`NO_COLOR=1 flang repl < session.txt`). The same

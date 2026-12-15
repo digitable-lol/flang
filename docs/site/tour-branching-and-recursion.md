@@ -1,8 +1,8 @@
 # Branching, matching and recursion
 
-How do you choose one of two values, and how do you walk a list with your own
-function, without the ready-made `свёртка` and `отобразить`? The third page of
-the tour, 5–10 minutes long. It follows
+Use `если` to choose a value based on a condition. Then use `разбор` to
+distinguish an empty list from a nonempty one and write a recursive
+function. Compare the result with the operations in
 [Lists and strings](tour-lists-and-strings.html).
 
 ## One file, three functions
@@ -103,8 +103,8 @@ of a call. A parameter of type `признак` is a condition by itself:
 - `случай голова и хвост` — the list has a first element (`голова`, the head)
   and the rest (`хвост`, the tail).
 
-The compiler requires both cases: without `случай пусто` it answers with the
-error `FLANG_MATCH_NOT_EXHAUSTIVE`.
+Both cases are required. Omitting `случай пусто` causes
+`FLANG_MATCH_NOT_EXHAUSTIVE`.
 
 ## Recursion
 

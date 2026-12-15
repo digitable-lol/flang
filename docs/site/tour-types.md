@@ -1,8 +1,8 @@
 # Your own types
 
-How do you declare a structure with fields, an enumeration with data and a
-"may be missing" value without `null`? The fifth page of the tour, 5–10 minutes
-long. It follows [Functions that always terminate](tour-termination.html).
+Model an order with a record, represent alternatives with variants and
+handle a missing value without `null`. The previous chapter covers
+[termination checks](tour-termination.html).
 
 ## An order: a record and two types with variants
 

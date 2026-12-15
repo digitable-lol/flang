@@ -1,9 +1,9 @@
 # Your own language in 30 minutes
 
-A DSL is a small language for one job: discount rules, formulas, the transitions
-of an order between its states. On this page you build three of them. You will
-see what flang adds: a property of the language is proved once, for every
-program written in it.
+A domain-specific language (DSL) describes operations in one problem
+domain. Build three examples in flang — discount rules, a calculator and
+order transitions. A postcondition on the interpreter can express a
+property shared by all programs accepted by that interpreter.
 
 All files live in `docs/examples/dsl/`. Commands run from the repository root.
 Every file passes `flang check --proof` with code 0, except the ones broken on
@@ -234,8 +234,8 @@ $ flang run docs/examples/dsl/calculator.flang --function "Показать сч
 ```
 
 The whole calculator is [`calculator.flang`](docs/examples/dsl/calculator.flang).
-Every function in it is `тотальная` (total): on any string, a meaningless one
-included, the calculator answers with a number or an error and never hangs.
+All functions are declared `тотальная` (total). The calculator returns a
+number for a valid expression and an error for invalid input.
 
 ```text insert output: test docs/examples/dsl/calculator.flang
 $ flang test docs/examples/dsl/calculator.flang

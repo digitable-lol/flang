@@ -121,7 +121,7 @@ before/order.flang: не проверено — замечаний 1
 
 The beginning of the message names the call and the precondition; that is
 enough. «Снять предусловие» (to discharge a precondition) means to prove it at
-the call site. The middle lists kernel rules. With the key `--explain` the
+the call site. The middle lists kernel rules. With `--explain` the
 message ends with what the function «Счёт» knows: it has no `требует` of its
 own.
 
@@ -581,7 +581,7 @@ the function. That is a working option. Do three things:
 
 - add tests (`пример`) for the edges: the answer «проверено только на тестах»
   (tested only) is better than «не доказано» (not proved);
-- run the program with the key `--trust`: without it `flang run` will not start
+- run the program with `--trust`: without it `flang run` will not start
   a file with an unproved postcondition and returns code 3;
 - in CI decide what you need: `flang check file` allows unproved postconditions,
   `flang check file --proof --strict` does not.

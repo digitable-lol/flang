@@ -480,7 +480,7 @@ $ echo $?
 
 ### FLANG_BOUND_ON_NAN: the type `число` contains NaN
 
-The postcondition looks true, and the kernel answers with a counterexample:
+The kernel finds a counterexample when the argument is NaN.
 
 ```flang refused insert docs/examples/diagnostics/nan.flang
 модуль «Probe»
@@ -502,9 +502,9 @@ $ echo $?
 1
 ```
 
-The type `число` is a floating-point number, and it contains NaN ("not a
-number"). Any arithmetic on NaN gives NaN, and any comparison with NaN is false.
-So for NaN the postcondition does not hold. Three ways to fix it:
+The type `число` admits NaN (not a number). Adding one to NaN gives
+NaN. The condition `результат больше н` (result greater than n)
+is then false. Choose a suitable restriction on the input.
 
 | Way | What to write | Who checks |
 |---|---|---|

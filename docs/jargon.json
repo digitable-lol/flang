@@ -564,7 +564,7 @@
 
     "README.md": 3,
 
-    "docs/README.ru.md": 3,
+    "docs/README.ru.md": 2,
 
     "docs/ct/spec.md": 1,
 
@@ -574,7 +574,7 @@
 
     "docs/glossary.md": 10,
 
-    "docs/guide/bootstrap-circle.md": 1,
+    "docs/guide/bootstrap-circle.md": 0,
 
     "docs/guide/business-requirements.md": 0,
 
@@ -592,11 +592,11 @@
 
     "docs/guide/limits.ru.md": 2,
 
-    "docs/guide/naming.md": 9,
+    "docs/guide/naming.md": 0,
 
-    "docs/guide/naming.ru.md": 24,
+    "docs/guide/naming.ru.md": 0,
 
-    "docs/guide/project-layout.md": 1,
+    "docs/guide/project-layout.md": 0,
 
     "docs/guide/repl-statements.md": 2,
 
@@ -714,7 +714,7 @@
 
     "docs/site/russian-grammar.ru.md": 0,
 
-    "docs/site/russian-syntax.ru.md": 9,
+    "docs/site/russian-syntax.ru.md": 6,
 
     "docs/site/shortener.ru.md": 0,
 

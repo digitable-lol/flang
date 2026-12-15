@@ -54,8 +54,6 @@ The test passes: 100 − 90 = 10. Check the file:
 flang check change.flang
 ```
 
-The compiler answers:
-
 ```text
 модуль «Till»: функций 1, из них с доказанным завершением 1; типов 0
 FLANG_EXAMPLE: FLANG_PROPERTY: постусловие «сдача не отрицательна» функции «Сдача»
@@ -158,8 +156,6 @@ a non-empty one gives the first price plus the total of the rest.
 ```bash
 flang check total.flang --proof
 ```
-
-The compiler answers:
 
 ```text
 модуль «Till»: функций 1, завершение доказано у 1
@@ -276,8 +272,6 @@ The compiler checks every step of a theorem. Delete the line `требует` fr
 ```bash
 flang check total.flang --proof
 ```
-
-The compiler answers:
 
 ```text
 FLANG_PROOF_INDUCTION_STEP в файле total.flang, строка 23, столбец 10: шаг 1, база «пусто» теоремы «итог не отрицателен»: «по предположению» стоит в базе «пусто», где предположения индукции нет: … а предусловий у функции не объявлено ни одного… Полный текст: тот же вызов с ключом --explain.

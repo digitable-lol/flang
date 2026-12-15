@@ -243,8 +243,8 @@ holds one of four outcomes:
 The same line counts postconditions in other words: `сетка N` — only tested;
 `объявлено, не доказано` — neither a proof nor examples.
 
-In CI use `--proof --strict`: only it answers with exit `3` for a file in which
-there is nothing to prove.
+To reject a file with no claims in CI, use `--proof --strict`. This
+combination returns code 3 when there is nothing to prove.
 
 ### A false postcondition
 

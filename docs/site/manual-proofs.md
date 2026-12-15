@@ -290,10 +290,9 @@ flang check maybe-monad.flang --proof --explain
 …
 ```
 
-All three monad laws are proved: left identity, right identity and
-associativity of bind; the last line counts 3 proved, 0 not proved. The short
-report does not list laws one by one, so the detailed one, with the key
-`--explain`, is used here. For a `моноид` associativity and both
+The final line counts three proved laws and no outstanding proofs.
+Use `--explain` to see a separate result for each law of the monad.
+Here the kernel proves left identity, right identity and associativity of bind. For a `моноид` associativity and both
 identities are proved the same way when the values have the type `точное
 целое`. Over `число` the monoid laws are not proved: binary64 addition is not
 associative.

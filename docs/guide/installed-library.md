@@ -1,18 +1,18 @@
 [Back to README](../../README.md) · [Documentation index](../README.md)
 
-# Where flang finds its library and runtimes
+# Standard library and runtime lookup
 
-`flang` reads two kinds of files that are not part of the binary: the standard library
-(`использует «Lists»` without a path) and the runtime sources that `flang emit` copies into
-its output. Both are looked up next to the binary itself, so one rule covers every way of
-installing it.
+The `flang check` command looks for standard library modules imported by
+name. The `flang emit` command also needs the runtime source files for
+the target language. If modules cannot be found after installation,
+check the location of the executable and the environment variables.
 
-## The binary's own directory
+## Installation directory
 
-The binary takes its own path from `argv[0]` (or from `PATH` when it was started by name)
-and resolves symbolic links. `brew`, `asdf` and `install.sh` put a link or a shim into
-`bin/`; the directory that counts is the one holding the real file. Below, `<root>` is the
-parent of that directory.
+The compiler uses `argv[0]` or searches `PATH` to locate the executable,
+then resolves symbolic links. Below, `<root>` is the parent of the
+directory containing that executable. For example, the root for
+`/usr/local/bin/flang` is `/usr/local`.
 
 ## A module named without a path
 
@@ -52,16 +52,14 @@ only the hand-written sources are runtimes.
 | asdf (prebuilt or C archive) | `installs/flang/<v>/bin/flang` | `…/share/flang/stdlib` | `…/share/flang/<t>` |
 | `make install PREFIX=<p>` | `<p>/bin/flang` | `<p>/share/flang/stdlib` | `<p>/share/flang/<t>` |
 
-In the C release archive the contents of `share/flang` are in the `runtime/` directory: one
-subdirectory per target plus `stdlib/`. Every package copies that directory as a whole, so
-the library reaches an install the same way as the runtimes. Releases before 0.7.29 ship no
-`stdlib/`; an install of such a release finds the library only through `FLANG_MODULE_DIR`.
+The C source archive has a `runtime/` directory with source files for
+supported targets and a `stdlib/` directory. The `make install` command
+installs these under `<p>/share/flang`. When installing from a checkout,
+the files come from `flang/src/emit/` and `flang/stdlib/`.
 
-`make install` copies `flang/src/emit/<t>` and `flang/stdlib` of the clone (or `runtime/` of
-the C archive) into `<p>/share/flang`. The rule comes with the bootstrap seed of 0.7.29; an
-older seed installs only `bin`, `lib`, `include` and the manual page, and such an install is
-pointed at the tree by hand: `FLANG_MODULE_DIR=<clone>/flang/stdlib` and
-`--runtime <clone>/flang/src/emit/<t>`.
+For an older installation without `share/flang`, point
+`FLANG_MODULE_DIR` at `<checkout>/flang/stdlib` and use
+`--runtime <checkout>/flang/src/emit/<target>` for the runtime.
 
 ## How it is checked
 

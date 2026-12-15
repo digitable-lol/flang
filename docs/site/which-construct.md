@@ -104,7 +104,7 @@ flowchart TD
   I1 -->|no| I2{Does the condition ask<br>what kind the value is<br>or whether a list is empty?}
   I2 -->|yes| N1[разбор]
   I2 -->|no| N2[если is in its place]
-  I1 -->|yes| I3{Do all the branches compare<br>one and the same value?}
+  I1 -->|yes| I3{Do all the branches compare<br>the same value?}
   I3 -->|no| N3[a list of rules]
   I3 -->|yes| I4{Is the list of values fixed<br>and known in advance?}
   I4 -->|yes| N4[a type with variants and разбор]
@@ -208,8 +208,8 @@ docs/examples/guide/ladder-as-match.flang: проверено — доказан
 «доказано индукцией» means "proved by induction".
 
 In the `если` chain the postcondition "greater than zero" is false: the example
-with the typo violates it, and `flang check` answers with the error
-`FLANG_EXAMPLE` with `FLANG_PROPERTY` inside.
+with the typo violates it. In this case `flang check` reports
+`FLANG_PROPERTY` inside `FLANG_EXAMPLE`.
 
 ### The same with a table
 

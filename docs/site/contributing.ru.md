@@ -1,6 +1,6 @@
 # Для разработчиков языка
 
-Найдите нужный компонент в [описании репозитория](project-layout.html).
+Найдите нужный компонент в [описании репозитория](https://github.com/digitable-lol/flang/blob/main/docs/repository-layout.ru.md).
 Перед изменением компилятора посмотрите принятые решения и открытые задачи.
 Большинство имён и документов проекта написано по-русски. Изменения
 принимаются и на английском языке. Сообщения коммитов пишите по-английски.
@@ -16,7 +16,7 @@
 | Рабочая дорожная карта | [`docs/ROADMAP.md`](https://github.com/digitable-lol/flang/blob/main/docs/ROADMAP.md) | этапы работ, измерения, чего в языке нет |
 | Решения | [`docs/adr/`](https://github.com/digitable-lol/flang/tree/main/docs/adr) | почему сделано так: одно решение — один файл с номером |
 | Задачи | [`docs/tasks/`](https://github.com/digitable-lol/flang/tree/main/docs/tasks) | что в работе и что свободно: одна задача — один файл |
-| Раскладка репозитория | [Раскладка репозитория](project-layout.html) | какой каталог за что отвечает |
+| Раскладка репозитория | [Раскладка репозитория](https://github.com/digitable-lol/flang/blob/main/docs/repository-layout.ru.md) | какой каталог за что отвечает |
 | Перечни проверок и файлов | [`docs/ci-inventory.md`](https://github.com/digitable-lol/flang/blob/main/docs/ci-inventory.md), [`docs/tree-inventory.md`](https://github.com/digitable-lol/flang/blob/main/docs/tree-inventory.md) | какие проверки идут в CI и из чего состоит дерево |
 | Числа в документах | [`docs/prose-numbers.md`](https://github.com/digitable-lol/flang/blob/main/docs/prose-numbers.md) | как помечать число, чтобы его перепроверяла автоматическая проверка |
 | Сборка компилятора | [Компилятор собирает сам себя](bootstrap-circle.html), [`docs/reprint-cost.md`](https://github.com/digitable-lol/flang/blob/main/docs/reprint-cost.md) | как компилятор пересобирает себя и сколько это стоит |
@@ -120,6 +120,6 @@ bootstrap/flang run-script docs:check
 - [Категории и функторы](spec-cat.html) — что двоичный судит и чего не судит.
 - [Процессы и устойчивость](spec-conc.html) — модель процессов целиком.
 - [Спецификация ядра](spec-proof.html) — что ядро доказательств принимает.
-- [Раскладка репозитория](project-layout.html) — что где лежит.
+- [Раскладка репозитория](https://github.com/digitable-lol/flang/blob/main/docs/repository-layout.ru.md) — что где лежит.
 - [Как развивают язык](developing.html) — как добавляется новое.
 - [Известные ограничения](limits.html) — чего язык не умеет и знает об этом.

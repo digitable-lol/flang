@@ -228,6 +228,7 @@ $ echo $?
 | `FLANG_APPLY` | the call has the wrong number of arguments, or what is called is not a function | compare the call with the function header |
 | `FLANG_BUILTIN_ARGS` | a built-in operation got the wrong number of arguments | check the description of the operation |
 | `FLANG_OVERFLOW` | an operation on a fixed-width integer (`u8` … `i64`) does not fit the type or divides by zero | write `с переполнением` where overflow is intended, or take a wider type |
+| `FLANG_OVERFLOW_RISK` | Only with `check --proof`. The operation has a runtime overflow check for fixed-width addition, subtraction, multiplication or signed division (the minimum value divided by −1). The warning goes to `stderr` separately from `FLANG_DEPRECATED` and leaves the exit code unchanged. | Check the operand ranges. The warning identifies a check even when all possible inputs are safe. |
 | `FLANG_MATCH_NOT_EXHAUSTIVE` | a `разбор` does not cover all cases | add the missing `случай` |
 | `FLANG_MATCH_UNREACHABLE` | a case is covered by an earlier one and never runs | remove it or move it up |
 | `FLANG_SCALE` | values of different scale are added or subtracted, for example `сотых` and `тысячных` | bring the values to one scale |

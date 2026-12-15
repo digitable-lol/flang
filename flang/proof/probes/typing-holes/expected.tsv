@@ -143,6 +143,7 @@ total-word-narrowing-out-of-range.flang	proof-strict	1	функция «Байт
 total-word-shift-beyond-width.flang	check	1	функция «Сдвиг байта» объявлена тотальной, а встроенная операция «сдвиг» может отказать
 total-word-shift-beyond-width.flang	proof-strict	1	функция «Сдвиг байта» объявлена тотальной, а встроенная операция «сдвиг» может отказать
 total-word-sum-overflow.flang	check	0	замечаний нет
+total-word-sum-overflow.flang	proof	0	FLANG_OVERFLOW_RISK
 total-exact-remainder-by-zero.flang	check	0	замечаний нет
 total-requirement-takes-head-of-empty-list.flang	check	0	замечаний нет
 variant-named-like-a-builtin-hides-the-number-outcome.flang	check	1	неизвестный тип «Исход числа»

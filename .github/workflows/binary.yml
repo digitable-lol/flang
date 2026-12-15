@@ -667,9 +667,9 @@ jobs:
   # Шаги «Run kernel examples» и «Run stdlib examples» выше зовут `flang test`
   # на двух
   # каталогах, и `flang/self/` среди них нет. Каталог при этом не пустой: 69
-  # файлов и 7030 примеров, объявленных внутри функций.
+  # файлов и 7035 примеров, объявленных внутри функций.
   # СНЯТО 2026-11-26 файлов flang/self/*.flang = 69 (print batch 15)
-  # СНЯТО 2026-12-15 примеров-в flang/self/*.flang = 7030 (self checks, Han names, word ranges and branch comparisons)
+  # СНЯТО 2026-12-15 примеров-в flang/self/*.flang = 7035 (self checks, word ranges, branch comparisons and REPL examples)
   #
   # Список файлов и ожидаемые результаты общие для обеих работ.
   # На 7f9c739fd с flang 0.9.3 proofterm.flang потребовал 19 105 260 КиБ

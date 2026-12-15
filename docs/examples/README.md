@@ -33,3 +33,24 @@ exercise stubs should fail `flang check` until you complete them.
 Часть файлов предназначена для демонстрации ошибок. В частности,
 заготовки упражнений должны выдавать ошибку `flang check`,
 пока вы не допишете код.
+
+## Example step limits / Лимит шагов в примерах
+
+A long-running example can exceed the evaluator's step limit. For
+instance, in flang 0.9.3 `flang check` reports `FLANG_RECURSION_LIMIT`
+for two examples in [revocation.flang](crypto/revocation.flang) at
+the default limit of 40 million steps. To run the examples with a
+higher limit, pass `--max-steps` to `flang test`. The `--step-limit`
+option of `flang check` sets the step limit for the compiler itself.
+
+Вычисление примера может превысить лимит шагов. Например, во flang
+0.9.3 при стандартном лимите в 40 млн шагов команда `flang check`
+сообщает `FLANG_RECURSION_LIMIT` для двух примеров из
+[revocation.flang](crypto/revocation.flang). Чтобы запустить примеры
+с увеличенным лимитом, передайте `--max-steps` команде `flang test`.
+Параметр `--step-limit` команды `flang check` ограничивает число
+шагов самого компилятора.
+
+```sh
+flang test docs/examples/crypto/revocation.flang --max-steps 400000000 --ledger
+```

@@ -69,3 +69,8 @@ flang/tt/library/category/karoubi-universal.ttsrc 238
 flang/tt/library/category/induced.ttsrc 78
 flang/tt/library/category/free-naturality.ttsrc 130
 flang/tt/library/category/quiver-representation.ttsrc 171
+flang/tt/library/category/internal.ttsrc 110
+flang/tt/library/category/internal-composition.ttsrc 115
+flang/tt/library/category/internal-units.ttsrc 119
+flang/tt/library/category/internal-points.ttsrc 121
+flang/tt/library/category/internal-discrete.ttsrc 112

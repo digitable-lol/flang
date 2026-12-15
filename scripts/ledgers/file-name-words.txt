@@ -602,6 +602,7 @@ ever
 every
 exact
 exactly
+exactquotient
 example
 exampled
 examples
@@ -694,6 +695,7 @@ fix
 fixed
 fixes
 flag
+flags
 flang
 flangrc
 flat

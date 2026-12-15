@@ -373,8 +373,6 @@ $ echo $?
 | `FLANG_PROOF_INDUCTION_BRANCH` | a case does not reach the goal | justify this case |
 | `FLANG_PROOF_INDUCTION_STEP` | the induction step does not reach the hypothesis | add `по предположению` and make both sides match exactly |
 | `FLANG_PROOF_INDUCTION_DESCENT` | the induction step goes down by something other than exactly one | go down by exactly one |
-| `FLANG_INITIAL_FAILURE` | no induction rule was built for the type | check that the type is declared with variants |
-| `FLANG_UNCOVERED_FAILURE` | an error case is not handled in a `разбор` | add a case for the error |
 
 ```flang refused insert docs/examples/diagnostics/no-steps.flang
 модуль «Probe»
@@ -653,6 +651,8 @@ flang io план.flang --plan 'Разбор' --no-net --in-dir
 |---|---|---|
 | `FLANG_PROCESS` | the process is declared wrongly | check the declaration |
 | `FLANG_UNKNOWN_PROCESS` | a process names a handler or an initial function that the program does not have | fix the name |
+| `FLANG_INITIAL_FAILURE` | the function that builds the initial process state is not declared total | prove that it terminates without failure and declare it total |
+| `FLANG_UNCOVERED_FAILURE` | an unsupervised process handler can exhaust its step budget | add the process to a supervisor or prove the handler terminates |
 | `FLANG_HANDLER_NOT_TOTAL` | the handler of a process is not declared `тотальная`, and the process names no step allowance | declare the handler `тотальная` or name a step allowance |
 | `FLANG_PROCESS_ACCEPTS` | the process received a message it does not accept | add the kind of message to `принимает` |
 | `FLANG_PROCESS_LIMIT` | the limit on the number of processes was reached | raise the limit or start fewer |

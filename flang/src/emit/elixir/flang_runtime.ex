@@ -384,7 +384,10 @@ defmodule Flang.Rt do
   def describe({:str, value}), do: quote_json(value)
   def describe({:var, name, []}), do: name
   def describe({:var, name, fields}), do: name <> "(" <> field_names(fields) <> ")"
-  def describe({:list, front, back}), do: "список из " <> Integer.to_string(length(front) + length(back))
+
+  def describe({:list, front, back}),
+    do: "список из " <> Integer.to_string(length(front) + length(back))
+
   def describe({:rec, fields}), do: "запись {" <> field_names(fields) <> "}"
   def describe(:nothing), do: "ничто"
   def describe({:flag, true}), do: "да"
@@ -412,6 +415,7 @@ defmodule Flang.Rt do
   def same_number(:nan, :nan), do: true
   def same_number(:nan, _), do: false
   def same_number(_, :nan), do: false
+
   def same_number(a, b) when is_float(a) and is_float(b) do
     if a == 0.0 and b == 0.0, do: sign_bit(a) == sign_bit(b), else: a == b
   end
@@ -461,6 +465,7 @@ defmodule Flang.Rt do
   def equal({:flag, a}, {:flag, b}), do: a === b
   def equal({:str, a}, {:str, b}), do: a === b
   def equal(:nothing, :nothing), do: true
+
   def equal({:list, _, _} = left, {:list, _, _} = right) do
     a = items(left)
     b = items(right)
@@ -653,6 +658,7 @@ defmodule Flang.Rt do
   # 0.цифры × 10^точка.
   defp shortest_digits(value) do
     text = :erlang.float_to_binary(value, [:short])
+
     {mantissa, exponent} =
       case String.split(text, "e") do
         [body] -> {body, 0}
@@ -697,7 +703,10 @@ defmodule Flang.Rt do
         power = point - 1
         mark = if power < 0, do: "-", else: "+"
         tail = "e" <> mark <> Integer.to_string(abs(power))
-        if k == 1, do: digits <> tail, else: String.slice(digits, 0, 1) <> "." <> String.slice(digits, 1, k - 1) <> tail
+
+        if k == 1,
+          do: digits <> tail,
+          else: String.slice(digits, 0, 1) <> "." <> String.slice(digits, 1, k - 1) <> tail
     end
   end
 
@@ -726,7 +735,7 @@ defmodule Flang.Rt do
   defp escape_char(?\f), do: "\\f"
 
   defp escape_char(code) when code < 0x20 do
-    "\\u" <> String.pad_leading(Integer.to_string(code, 16), 4, "0") |> String.downcase()
+    ("\\u" <> String.pad_leading(Integer.to_string(code, 16), 4, "0")) |> String.downcase()
   end
 
   defp escape_char(code), do: <<code::utf8>>
@@ -746,7 +755,11 @@ defmodule Flang.Rt do
   def default_max_steps, do: @default_max_steps
 
   @doc "Готовит контекст вычисления: обнуляет счётчики и ставит пределы."
-  def new_context(index_base \\ @default_index_base, max_depth \\ @default_max_depth, max_steps \\ @default_max_steps) do
+  def new_context(
+        index_base \\ @default_index_base,
+        max_depth \\ @default_max_depth,
+        max_steps \\ @default_max_steps
+      ) do
     Process.put(:flang_index_base, index_base)
     Process.put(:flang_max_depth, max_depth)
     Process.put(:flang_max_steps, max_steps)
@@ -992,8 +1005,14 @@ defmodule Flang.Rt do
   # Поле СУММЫ ИЗ ОДНОГО ВАРИАНТА. Что вариант ровно один, проверила проверка типов, поэтому сюда приезжает значение, у которого поле есть. Отказ ниже остаётся прежним: он про сумму из двух и более.
   def field_get({:var, name, fields}, field) do
     case lookup(fields, field) do
-      {:ok, value} -> value
-      :error -> raise fail(@code_type, "поле «" <> field <> "» нельзя взять у варианта «" <> name <> "» — нужен разбор")
+      {:ok, value} ->
+        value
+
+      :error ->
+        raise fail(
+                @code_type,
+                "поле «" <> field <> "» нельзя взять у варианта «" <> name <> "» — нужен разбор"
+              )
     end
   end
 
@@ -1005,7 +1024,10 @@ defmodule Flang.Rt do
   end
 
   def field_get(value, field) do
-    raise fail(@code_type, "поле «" <> field <> "» можно взять только у записи, получено " <> type_name(value))
+    raise fail(
+            @code_type,
+            "поле «" <> field <> "» можно взять только у записи, получено " <> type_name(value)
+          )
   end
 
   @doc """
@@ -1016,8 +1038,14 @@ defmodule Flang.Rt do
   """
   def variant_field({:var, name, fields}, field) do
     case lookup(fields, field) do
-      {:ok, value} -> value
-      :error -> raise fail(@code_unknown_name, "вариант «" <> name <> "» не содержит поле «" <> field <> "»")
+      {:ok, value} ->
+        value
+
+      :error ->
+        raise fail(
+                @code_unknown_name,
+                "вариант «" <> name <> "» не содержит поле «" <> field <> "»"
+              )
     end
   end
 
@@ -1032,7 +1060,10 @@ defmodule Flang.Rt do
   def keep({:flag, value}), do: value
 
   def keep(value) do
-    raise fail(@code_type, "условие «отфильтровать» должно быть признаком, получено " <> type_name(value))
+    raise fail(
+            @code_type,
+            "условие «отфильтровать» должно быть признаком, получено " <> type_name(value)
+          )
   end
 
   @doc "Значение постусловия: обязано быть признаком."
@@ -1043,7 +1074,8 @@ defmodule Flang.Rt do
             @code_type,
             "постусловие «" <>
               property <>
-              "» функции «" <> function <> "» должно давать признак, получено " <> type_name(value)
+              "» функции «" <>
+              function <> "» должно давать признак, получено " <> type_name(value)
           )
   end
 
@@ -1063,7 +1095,8 @@ defmodule Flang.Rt do
             @code_type,
             "предусловие «" <>
               property <>
-              "» функции «" <> function <> "» должно давать признак, получено " <> type_name(value)
+              "» функции «" <>
+              function <> "» должно давать признак, получено " <> type_name(value)
           )
   end
 
@@ -1074,7 +1107,10 @@ defmodule Flang.Rt do
   def require_list({:list, _, _} = value, _label), do: items(value)
 
   def require_list(value, label) do
-    raise fail(@code_type, "«" <> label <> "» работает только со списком, получено " <> type_name(value))
+    raise fail(
+            @code_type,
+            "«" <> label <> "» работает только со списком, получено " <> type_name(value)
+          )
   end
 
   # ───────────────────────── арифметика как операции языка ──────────────────
@@ -1085,7 +1121,9 @@ defmodule Flang.Rt do
     raise fail(
             @code_type,
             "операция «" <>
-              op <> "» допустима только для чисел, получено " <> type_name(left) <> " и " <> type_name(right)
+              op <>
+              "» допустима только для чисел, получено " <>
+              type_name(left) <> " и " <> type_name(right)
           )
   end
 
@@ -1143,11 +1181,14 @@ defmodule Flang.Rt do
   end
 
   defp exact_digits_of(0), do: []
-  defp exact_digits_of(whole), do: [rem(whole, @exact_base_int) | exact_digits_of(div(whole, @exact_base_int))]
+
+  defp exact_digits_of(whole),
+    do: [rem(whole, @exact_base_int) | exact_digits_of(div(whole, @exact_base_int))]
 
   defp exact_value(whole), do: list(Enum.map(exact_digits_of(whole), &{:num, &1 * 1.0}))
 
-  defp exact_text(whole), do: "[" <> Enum.map_join(exact_digits_of(whole), ", ", &Integer.to_string/1) <> "]"
+  defp exact_text(whole),
+    do: "[" <> Enum.map_join(exact_digits_of(whole), ", ", &Integer.to_string/1) <> "]"
 
   defp exact_fraction?({:list, _, _} = value) do
     case items(value) do
@@ -1232,7 +1273,8 @@ defmodule Flang.Rt do
           raise fail(
                   @code_property,
                   "точное дробное ниже нуля значений не имеет: " <>
-                    fraction_text({a, b}) <> " минус " <> fraction_text({c, d}) <> "; молчаливый ноль запрещён"
+                    fraction_text({a, b}) <>
+                    " минус " <> fraction_text({c, d}) <> "; молчаливый ноль запрещён"
                 )
         end
 
@@ -1316,7 +1358,8 @@ defmodule Flang.Rt do
       if b == 0 do
         raise fail(
                 @code_property,
-                "остаток от нулевого точного целого не определён: " <> exact_text(a) <> " остаток от 0"
+                "остаток от нулевого точного целого не определён: " <>
+                  exact_text(a) <> " остаток от 0"
               )
       end
 
@@ -1353,19 +1396,27 @@ defmodule Flang.Rt do
   end
 
   @doc "«больше»."
-  def gt(left, right) when is_word(left) or is_word(right), do: {:flag, word_order(left, right) == :gt}
+  def gt(left, right) when is_word(left) or is_word(right),
+    do: {:flag, word_order(left, right) == :gt}
+
   def gt(left, right), do: {:flag, order_of(left, right) == :gt}
 
   @doc "«меньше»."
-  def lt(left, right) when is_word(left) or is_word(right), do: {:flag, word_order(left, right) == :lt}
+  def lt(left, right) when is_word(left) or is_word(right),
+    do: {:flag, word_order(left, right) == :lt}
+
   def lt(left, right), do: {:flag, order_of(left, right) == :lt}
 
   @doc "«не меньше»."
-  def gte(left, right) when is_word(left) or is_word(right), do: {:flag, word_order(left, right) in [:gt, :eq]}
+  def gte(left, right) when is_word(left) or is_word(right),
+    do: {:flag, word_order(left, right) in [:gt, :eq]}
+
   def gte(left, right), do: {:flag, order_of(left, right) in [:gt, :eq]}
 
   @doc "«не больше»."
-  def lte(left, right) when is_word(left) or is_word(right), do: {:flag, word_order(left, right) in [:lt, :eq]}
+  def lte(left, right) when is_word(left) or is_word(right),
+    do: {:flag, word_order(left, right) in [:lt, :eq]}
+
   def lte(left, right), do: {:flag, order_of(left, right) in [:lt, :eq]}
 
   @doc "«соединить» как двуместная операция над строками."
@@ -1374,7 +1425,8 @@ defmodule Flang.Rt do
   def concat(left, right) do
     raise fail(
             @code_type,
-            "«соединить» допустимо только для строк, получено " <> type_name(left) <> " и " <> type_name(right)
+            "«соединить» допустимо только для строк, получено " <>
+              type_name(left) <> " и " <> type_name(right)
           )
   end
 
@@ -1413,7 +1465,9 @@ defmodule Flang.Rt do
     else
       raise fail(
               @code_builtin_args,
-              "«" <> name <> "»: " <> role <> " должно быть целым числом, получено " <> number_text(result)
+              "«" <>
+                name <>
+                "»: " <> role <> " должно быть целым числом, получено " <> number_text(result)
             )
     end
   end
@@ -1446,7 +1500,10 @@ defmodule Flang.Rt do
   def b_length({:list, front, back}), do: {:num, (length(front) + length(back)) * 1.0}
 
   def b_length(value) do
-    raise fail(@code_builtin_args, "«длина»: ожидается строка или список, получено " <> type_name(value))
+    raise fail(
+            @code_builtin_args,
+            "«длина»: ожидается строка или список, получено " <> type_name(value)
+          )
   end
 
   @doc """
@@ -1495,13 +1552,15 @@ defmodule Flang.Rt do
       point < 0.0 or point > 1_114_111.0 ->
         raise fail(
                 @code_builtin_args,
-                "«символ по коду»: код " <> number_text(point) <> " вне диапазона Unicode [0, 1114111]"
+                "«символ по коду»: код " <>
+                  number_text(point) <> " вне диапазона Unicode [0, 1114111]"
               )
 
       point >= 55_296.0 and point <= 57_343.0 ->
         raise fail(
                 @code_builtin_args,
-                "«символ по коду»: код " <> number_text(point) <> " — половина суррогатной пары, а не символ"
+                "«символ по коду»: код " <>
+                  number_text(point) <> " — половина суррогатной пары, а не символ"
               )
 
       true ->
@@ -1535,7 +1594,8 @@ defmodule Flang.Rt do
     if at < 0.0 or at >= size do
       raise fail(
               @code_builtin_args,
-              "«символ»: индекс " <> number_text(position) <> " вне строки длиной " <> Integer.to_string(size)
+              "«символ»: индекс " <>
+                number_text(position) <> " вне строки длиной " <> Integer.to_string(size)
             )
     end
 
@@ -1554,7 +1614,8 @@ defmodule Flang.Rt do
     if begin < 0.0 or begin > size do
       raise fail(
               @code_builtin_args,
-              "«подстрока»: начало " <> number_text(start) <> " вне строки длиной " <> Integer.to_string(size)
+              "«подстрока»: начало " <>
+                number_text(start) <> " вне строки длиной " <> Integer.to_string(size)
             )
     end
 
@@ -1607,7 +1668,8 @@ defmodule Flang.Rt do
     raise fail(
             @code_builtin_args,
             "«соединить»: элемент " <>
-              Integer.to_string(index) <> " списка должен быть строкой, получено " <> type_name(other)
+              Integer.to_string(index) <>
+              " списка должен быть строкой, получено " <> type_name(other)
           )
   end
 
@@ -1636,7 +1698,9 @@ defmodule Flang.Rt do
     nachala = nachala_znakov(text)
 
     :binary.matches(text, part)
-    |> Enum.filter(fn {at, len} -> na_granice?(nachala, at) and na_granice?(nachala, at + len) end)
+    |> Enum.filter(fn {at, len} ->
+      na_granice?(nachala, at) and na_granice?(nachala, at + len)
+    end)
   end
 
   # Пустой разделитель до сюда доходит только доказанным путём, где типизатор
@@ -1700,6 +1764,7 @@ defmodule Flang.Rt do
   def b_starts_with(source, prefix) do
     value = expect_string("начинается с", source, "строка")
     start = expect_string("начинается с", prefix, "префикс")
+
     {:flag,
      String.starts_with?(value, start) and na_granice?(nachala_znakov(value), byte_size(start))}
   end
@@ -1757,11 +1822,14 @@ defmodule Flang.Rt do
   defp take_sign([code | rest]) when code == ?+ or code == ?-, do: {rest, true}
   defp take_sign(codes), do: {codes, false}
 
-  defp take_digits([code | rest], seen) when code >= ?0 and code <= ?9, do: take_digits(rest, seen + 1)
+  defp take_digits([code | rest], seen) when code >= ?0 and code <= ?9,
+    do: take_digits(rest, seen + 1)
+
   defp take_digits(codes, seen), do: {codes, seen}
 
   defp take_fraction([?. | rest]) do
     {codes, seen} = take_digits(rest, 0)
+
     # «1.» и «.» недопустимы: после точки обязана быть хотя бы одна цифра, а
     # «.5» допустимо именно потому, что цифры есть после точки.
     {codes, seen > 0, seen}
@@ -1778,13 +1846,18 @@ defmodule Flang.Rt do
   defp take_exponent(codes), do: codes == []
 
   def word(@signed_name, whole), do: {:word, @signed_name, whole}
-  def word(name, bits), do: {:word, name, Bitwise.band(bits, Bitwise.bsl(1, word_width(name)) - 1)}
+
+  def word(name, bits),
+    do: {:word, name, Bitwise.band(bits, Bitwise.bsl(1, word_width(name)) - 1)}
 
   defp word_width(name), do: String.to_integer(binary_part(name, 1, byte_size(name) - 1))
 
   def word_int({:word, "i" <> _ = name, bits}) do
     width = word_width(name)
-    if Bitwise.band(bits, Bitwise.bsl(1, width - 1)) != 0, do: bits - Bitwise.bsl(1, width), else: bits
+
+    if Bitwise.band(bits, Bitwise.bsl(1, width - 1)) != 0,
+      do: bits - Bitwise.bsl(1, width),
+      else: bits
   end
 
   def word_int({:word, _, bits}), do: bits
@@ -1806,7 +1879,10 @@ defmodule Flang.Rt do
     end
 
     whole = trunc(number)
-    if not word_fits(whole, name), do: raise(fail(@code_overflow, shown <> " не помещается в " <> name))
+
+    if not word_fits(whole, name),
+      do: raise(fail(@code_overflow, shown <> " не помещается в " <> name))
+
     word(name, whole)
   end
 
@@ -1818,11 +1894,17 @@ defmodule Flang.Rt do
       end
 
     if not Regex.match?(~r/\A[0-9]+\z/, body) do
-      raise fail(@code_builtin_args, "«" <> name <> "»: строка " <> describe(value) <> " — не десятичное целое")
+      raise fail(
+              @code_builtin_args,
+              "«" <> name <> "»: строка " <> describe(value) <> " — не десятичное целое"
+            )
     end
 
     whole = if negative, do: -String.to_integer(body), else: String.to_integer(body)
-    if not word_fits(whole, name), do: raise(fail(@code_overflow, digits <> " не помещается в " <> name))
+
+    if not word_fits(whole, name),
+      do: raise(fail(@code_overflow, digits <> " не помещается в " <> name))
+
     word(name, whole)
   end
 
@@ -1831,12 +1913,18 @@ defmodule Flang.Rt do
 
   defp word_convert(name, {:word, _, _} = value) do
     whole = word_int(value)
-    if not word_fits(whole, name), do: raise(fail(@code_overflow, describe(value) <> " не помещается в " <> name))
+
+    if not word_fits(whole, name),
+      do: raise(fail(@code_overflow, describe(value) <> " не помещается в " <> name))
+
     word(name, whole)
   end
 
   defp word_convert(name, value) do
-    raise fail(@code_builtin_args, "«" <> name <> "»: переводится число или слово, получено " <> type_name(value))
+    raise fail(
+            @code_builtin_args,
+            "«" <> name <> "»: переводится число или слово, получено " <> type_name(value)
+          )
   end
 
   defp word_pair({:word, name, _} = left, right), do: {left, word_other(name, right)}
@@ -1849,13 +1937,15 @@ defmodule Flang.Rt do
     raise fail(@code_type, name <> " и " <> other <> " не смешиваются")
   end
 
-  defp word_other(name, other), do: raise(fail(@code_type, name <> " и " <> type_name(other) <> " не смешиваются"))
+  defp word_other(name, other),
+    do: raise(fail(@code_type, name <> " и " <> type_name(other) <> " не смешиваются"))
 
   defp word_checked(op, {:word, name, _} = left, right, whole) do
     if not word_fits(whole, name) do
       raise fail(
               @code_overflow,
-              describe(left) <> " «" <> op <> "» " <> describe(right) <> " не помещается в " <> name
+              describe(left) <>
+                " «" <> op <> "» " <> describe(right) <> " не помещается в " <> name
             )
     end
 
@@ -1865,31 +1955,50 @@ defmodule Flang.Rt do
   # Целое со знаком делится вниз, как // и % у Python: остаток со знаком
   # делителя. Слова с шириной делятся с отбрасыванием дробной части — ниже.
   defp word_divide(op, {:word, @signed_name, a}, {:word, _, b}) do
-    if b == 0, do: raise(fail(@code_property, @signed_name <> ": «" <> op <> "» на ноль не определено"))
+    if b == 0,
+      do: raise(fail(@code_property, @signed_name <> ": «" <> op <> "» на ноль не определено"))
+
     word(@signed_name, if(op == "mod", do: Integer.mod(a, b), else: Integer.floor_div(a, b)))
   end
 
   defp word_divide(op, left, right) do
     a = word_int(left)
     b = word_int(right)
-    if b == 0, do: raise(fail(@code_overflow, Integer.to_string(a) <> " «" <> op <> "» 0: деление на ноль"))
+
+    if b == 0,
+      do:
+        raise(fail(@code_overflow, Integer.to_string(a) <> " «" <> op <> "» 0: деление на ноль"))
+
     word_checked(op, left, right, if(op == "mod", do: rem(a, b), else: div(a, b)))
   end
 
   defp word_halves({:word, name, a}, {:word, _, b}) do
     product = a * b
-    {:rec, [{"старшая", word(name, Bitwise.bsr(product, word_width(name)))}, {"младшая", word(name, product)}]}
+
+    {:rec,
+     [
+       {"старшая", word(name, Bitwise.bsr(product, word_width(name)))},
+       {"младшая", word(name, product)}
+     ]}
   end
 
-  defp word_step("add", left, right), do: word_checked("add", left, right, word_int(left) + word_int(right))
-  defp word_step("sub", left, right), do: word_checked("sub", left, right, word_int(left) - word_int(right))
-  defp word_step("mul", left, right), do: word_checked("mul", left, right, word_int(left) * word_int(right))
+  defp word_step("add", left, right),
+    do: word_checked("add", left, right, word_int(left) + word_int(right))
+
+  defp word_step("sub", left, right),
+    do: word_checked("sub", left, right, word_int(left) - word_int(right))
+
+  defp word_step("mul", left, right),
+    do: word_checked("mul", left, right, word_int(left) * word_int(right))
+
   defp word_step("div", left, right), do: word_divide("div", left, right)
   defp word_step("mod", left, right), do: word_divide("mod", left, right)
+
   # Перенос по кругу, двойное произведение и побитовые над словом без ширины
   # смысла не имеют; проверка типов их не пропускает, а здесь — чистый отказ.
-  defp word_step(op, {:word, @signed_name, _}, _) when op not in ["add", "sub", "mul", "div", "mod"],
-    do: signed_refusal(op)
+  defp word_step(op, {:word, @signed_name, _}, _)
+       when op not in ["add", "sub", "mul", "div", "mod"],
+       do: signed_refusal(op)
 
   defp word_step("addWrap", {:word, name, a}, {:word, _, b}), do: word(name, a + b)
   defp word_step("subWrap", {:word, name, a}, {:word, _, b}), do: word(name, a - b)
@@ -1933,14 +2042,18 @@ defmodule Flang.Rt do
     if not is_float(count) or count < 0 or count != Float.floor(count) do
       raise fail(
               @code_builtin_args,
-              "«" <> op <> "»: величина сдвига — целое не меньше нуля, получено " <> describe(right)
+              "«" <>
+                op <> "»: величина сдвига — целое не меньше нуля, получено " <> describe(right)
             )
     end
 
     width = word_width(name)
 
     if String.starts_with?(op, "shift") and count >= width do
-      raise fail(@code_builtin_args, "«" <> op <> "»: сдвиг на " <> number_text(count) <> " не меньше ширины " <> name)
+      raise fail(
+              @code_builtin_args,
+              "«" <> op <> "»: сдвиг на " <> number_text(count) <> " не меньше ширины " <> name
+            )
     end
 
     rem(trunc(count), width)
@@ -1949,7 +2062,8 @@ defmodule Flang.Rt do
   defp word_shift_count(op, left, right) do
     raise fail(
             @code_builtin_args,
-            "«" <> op <> "»: сдвиг на " <> describe(right) <> " не меньше ширины " <> type_name(left)
+            "«" <>
+              op <> "»: сдвиг на " <> describe(right) <> " не меньше ширины " <> type_name(left)
           )
   end
 
@@ -1979,7 +2093,10 @@ defmodule Flang.Rt do
     whole = word_int(value)
 
     if abs(whole) > @word_ceiling do
-      raise fail(@code_overflow, Integer.to_string(whole) <> " за потолком точных чисел 9007199254740991")
+      raise fail(
+              @code_overflow,
+              Integer.to_string(whole) <> " за потолком точных чисел 9007199254740991"
+            )
     end
 
     {:num, whole * 1.0}
@@ -2001,7 +2118,10 @@ defmodule Flang.Rt do
   def b_bit_not({:word, name, bits}), do: word(name, Bitwise.bnot(bits))
 
   def b_bit_not(value) do
-    raise fail(@code_builtin_args, "«bitNot»: аргумент должен быть словом, получено " <> type_name(value))
+    raise fail(
+            @code_builtin_args,
+            "«bitNot»: аргумент должен быть словом, получено " <> type_name(value)
+          )
   end
 
   def b_u8(value), do: word_convert("u8", value)
@@ -2022,7 +2142,10 @@ defmodule Flang.Rt do
     trimmed = trim_js(value)
 
     if not looks_like_number?(trimmed) do
-      raise fail(@code_builtin_args, "«к числу»: строка " <> quote_json(value) <> " не является числом")
+      raise fail(
+              @code_builtin_args,
+              "«к числу»: строка " <> quote_json(value) <> " не является числом"
+            )
     end
 
     # Float.parse не принимает ни ведущий «+», ни запись вида «.5», а на «1e999»
@@ -2033,7 +2156,10 @@ defmodule Flang.Rt do
         {:num, result}
 
       _ ->
-        raise fail(@code_builtin_args, "«к числу»: строка " <> quote_json(value) <> " не является конечным числом")
+        raise fail(
+                @code_builtin_args,
+                "«к числу»: строка " <> quote_json(value) <> " не является конечным числом"
+              )
     end
   end
 
@@ -2083,7 +2209,10 @@ defmodule Flang.Rt do
   def b_empty({:str, value}), do: {:flag, value == ""}
 
   def b_empty(value) do
-    raise fail(@code_builtin_args, "«пусто»: ожидается строка или список, получено " <> type_name(value))
+    raise fail(
+            @code_builtin_args,
+            "«пусто»: ожидается строка или список, получено " <> type_name(value)
+          )
   end
 
   @doc "«голова». Постоянное время: `pop/1` не разворачивает непустое начало."
@@ -2130,6 +2259,7 @@ defmodule Flang.Rt do
   def b_split_proven(source, separator) do
     value = expect_string("разделить", source, "строка")
     mark = expect_string("разделить", separator, "разделитель")
+
     # Через `list/1`, как у `b_split`: список этой цели — очередь Окасаки из
     # ТРЁХ частей `{:list, начало, конец_наоборот}`, и собирать его двучленным
     # кортежем нельзя. Здесь стояло `{:list, …}` без третьей части, и всякий
@@ -2201,7 +2331,8 @@ defmodule Flang.Rt do
     if at < 0.0 or at >= size do
       raise fail(
               @code_builtin_args,
-              "«элемент»: индекс " <> number_text(position) <> " вне списка длиной " <> Integer.to_string(size)
+              "«элемент»: индекс " <>
+                number_text(position) <> " вне списка длиной " <> Integer.to_string(size)
             )
     end
 
@@ -2384,7 +2515,9 @@ defmodule Flang.Rt do
   defp exact_defect(digits) do
     case List.last(digits) do
       {:num, top} when is_float(top) and top == 0.0 ->
-        if minus_zero?(top), do: exact_digit_defect(digits), else: "старший разряд нулевой, а канон требует снять старшие нули"
+        if minus_zero?(top),
+          do: exact_digit_defect(digits),
+          else: "старший разряд нулевой, а канон требует снять старшие нули"
 
       _ ->
         exact_digit_defect(digits)
@@ -2405,15 +2538,24 @@ defmodule Flang.Rt do
     end
   end
 
-  defp digit_defect(_), do: "разряд не написан числом: посчитанное в точное целое без названного перевода не втекает"
+  defp digit_defect(_),
+    do: "разряд не написан числом: посчитанное в точное целое без названного перевода не втекает"
 
-  defp exact_small(digits), do: List.foldr(digits, 0.0, fn {:num, digit}, total -> digit + 4_194_304.0 * total end)
+  defp exact_small(digits),
+    do: List.foldr(digits, 0.0, fn {:num, digit}, total -> digit + 4_194_304.0 * total end)
 
   defp fraction_defect([{:list, _, _} = top, {:list, _, _} = bottom]) do
-    halves_defect(items(top), items(bottom), exact_defect(items(top)), exact_defect(items(bottom)))
+    halves_defect(
+      items(top),
+      items(bottom),
+      exact_defect(items(top)),
+      exact_defect(items(bottom))
+    )
   end
 
-  defp fraction_defect([_, _]), do: "обе половины точного дробного — списки разрядов: числитель и знаменатель"
+  defp fraction_defect([_, _]),
+    do: "обе половины точного дробного — списки разрядов: числитель и знаменатель"
+
   defp fraction_defect(_), do: "точное дробное записывается парой: числитель над знаменателем"
 
   defp halves_defect(_top, _bottom, found, _) when found != nil, do: "числитель: " <> found
@@ -2421,15 +2563,25 @@ defmodule Flang.Rt do
 
   defp halves_defect(top, bottom, nil, nil) do
     cond do
-      bottom == [] -> "знаменатель пуст: ноль внизу не определён"
-      top == [] and bottom == [{:num, 1.0}] -> nil
-      top == [] -> "нулевая дробь записывается пустыми разрядами над [1]"
-      length(top) > 2 or length(bottom) > 2 -> "дробь длиннее двух разрядов в записи не сверяется на сокращённость — получите её вычислением"
-      true -> common_divisor_defect(exact_small(top), exact_small(bottom), 128)
+      bottom == [] ->
+        "знаменатель пуст: ноль внизу не определён"
+
+      top == [] and bottom == [{:num, 1.0}] ->
+        nil
+
+      top == [] ->
+        "нулевая дробь записывается пустыми разрядами над [1]"
+
+      length(top) > 2 or length(bottom) > 2 ->
+        "дробь длиннее двух разрядов в записи не сверяется на сокращённость — получите её вычислением"
+
+      true ->
+        common_divisor_defect(exact_small(top), exact_small(bottom), 128)
     end
   end
 
-  defp common_divisor_defect(_left, _right, 0), do: "сокращённость не установлена за 128 шагов Евклида"
+  defp common_divisor_defect(_left, _right, 0),
+    do: "сокращённость не установлена за 128 шагов Евклида"
 
   defp common_divisor_defect(left, right, steps) when right != 0.0,
     do: common_divisor_defect(right, :math.fmod(left, right), steps - 1)
@@ -2477,7 +2629,9 @@ defmodule Flang.Rt do
       value
       |> items()
       |> Enum.with_index()
-      |> Enum.map(fn {item, at} -> check_typed(table, elem(spec, 8), item, take, "#{label}[#{at}]") end)
+      |> Enum.map(fn {item, at} ->
+        check_typed(table, elem(spec, 8), item, take, "#{label}[#{at}]")
+      end)
 
     if take, do: list(taken), else: value
   end
@@ -2521,7 +2675,18 @@ defmodule Flang.Rt do
     end
 
     variant = elem(variants, found)
-    check_fields(table, elem(variant, 1), elem(variant, 2), given, false, label, elem(variant, 0), true)
+
+    check_fields(
+      table,
+      elem(variant, 1),
+      elem(variant, 2),
+      given,
+      false,
+      label,
+      elem(variant, 0),
+      true
+    )
+
     :ok
   end
 
@@ -2533,7 +2698,16 @@ defmodule Flang.Rt do
     raise fail(@code_type, "#{label} не соответствует типу #{name}")
   end
 
-  defp check_fields({types, fields, _} = table, from, count, given, take, label, owner, of_variant) do
+  defp check_fields(
+         {types, fields, _} = table,
+         from,
+         count,
+         given,
+         take,
+         label,
+         owner,
+         of_variant
+       ) do
     Enum.reduce(0..(count - 1)//1, given, fn index, taken ->
       {field, at} = elem(fields, from + index)
 
@@ -2550,7 +2724,12 @@ defmodule Flang.Rt do
           taken
 
         {_, value} ->
-          List.keyreplace(taken, field, 0, {field, check_typed(table, at, value, take, "#{label}.#{field}")})
+          List.keyreplace(
+            taken,
+            field,
+            0,
+            {field, check_typed(table, at, value, take, "#{label}.#{field}")}
+          )
       end
     end)
   end

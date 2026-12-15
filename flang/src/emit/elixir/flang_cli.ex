@@ -30,7 +30,9 @@ defmodule Flang.Json do
     :bad_json -> :error
   end
 
-  defp skip_spaces(<<symbol, rest::binary>>) when symbol in [?\s, ?\t, ?\n, ?\r], do: skip_spaces(rest)
+  defp skip_spaces(<<symbol, rest::binary>>) when symbol in [?\s, ?\t, ?\n, ?\r],
+    do: skip_spaces(rest)
+
   defp skip_spaces(source), do: source
 
   defp value(<<"{", rest::binary>>), do: object(skip_spaces(rest), [])
@@ -307,7 +309,9 @@ defmodule Flang.Cli do
   def encode_value({:str, value}), do: "{\"s\":" <> Flang.Json.quote_string(value) <> "}"
 
   def encode_value({:word, name, _} = value) do
-    "{\"w\":" <> Flang.Json.quote_string(name) <> ",\"v\":" <> Flang.Json.quote_string(Flang.Rt.describe(value)) <> "}"
+    "{\"w\":" <>
+      Flang.Json.quote_string(name) <>
+      ",\"v\":" <> Flang.Json.quote_string(Flang.Rt.describe(value)) <> "}"
   end
 
   def encode_value({:list, _, _} = value) do
@@ -480,7 +484,11 @@ defmodule Flang.Cli do
       {:error, reason} ->
         # Молчать нельзя, но и падать трассировкой чужого рантайма тоже: отказ
         # называется кодом языка и уезжает в поток ошибок, как всякий другой.
-        IO.binwrite(:standard_error, "FLANG_IO_READ: вход прогонщика не читается: #{inspect(reason)}\n")
+        IO.binwrite(
+          :standard_error,
+          "FLANG_IO_READ: вход прогонщика не читается: #{inspect(reason)}\n"
+        )
+
         1
 
       line ->
@@ -568,7 +576,13 @@ defmodule Flang.Cli do
     if :erlang.band(following, 0xC0) != 0x80 do
       :ne_tekst
     else
-      sobrat(raw, at, step + 1, more, :erlang.bor(:erlang.bsl(point, 6), :erlang.band(following, 0x3F)))
+      sobrat(
+        raw,
+        at,
+        step + 1,
+        more,
+        :erlang.bor(:erlang.bsl(point, 6), :erlang.band(following, 0x3F))
+      )
     end
   end
 

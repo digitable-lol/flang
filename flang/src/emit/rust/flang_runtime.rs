@@ -115,7 +115,10 @@ impl std::error::Error for Error {}
 /// Собирает диагностику. Возвращает значение, а не паникует: вызывающий обязан
 /// уметь отличить нарушение свойства модели от поломки движка.
 pub fn fail(code: &str, message: String) -> Error {
-    Error { code: code.to_string(), message }
+    Error {
+        code: code.to_string(),
+        message,
+    }
 }
 
 // ───────────────────────────── значения ─────────────────────────────
@@ -178,7 +181,11 @@ impl Items {
     /// Список из готового массива.
     pub fn new(data: Vec<Value>) -> Items {
         let end = data.len();
-        Items { data: Rc::new(RefCell::new(data)), start: 0, end }
+        Items {
+            data: Rc::new(RefCell::new(data)),
+            start: 0,
+            end,
+        }
     }
 
     /// Число элементов.
@@ -212,7 +219,9 @@ impl Items {
     /// `grown`), то есть сработает верно, но дороже. Там, где во время обхода
     /// исполняется тело свёртки или «отобразить», берётся `snapshot`.
     pub fn as_slice(&self) -> Ref<'_, [Value]> {
-        Ref::map(self.data.borrow(), |cells| cells.get(self.start..self.end).unwrap_or(&[]))
+        Ref::map(self.data.borrow(), |cells| {
+            cells.get(self.start..self.end).unwrap_or(&[])
+        })
     }
 
     /// Копия элементов: для обхода, внутри которого исполняется код программы.
@@ -239,7 +248,11 @@ impl Items {
         if let Ok(mut cells) = self.data.try_borrow_mut() {
             if cells.len() == self.end && self.end < usize::MAX {
                 cells.push(item);
-                return Items { data: Rc::clone(&self.data), start: self.start, end: self.end + 1 };
+                return Items {
+                    data: Rc::clone(&self.data),
+                    start: self.start,
+                    end: self.end + 1,
+                };
             }
         }
         let mut copy: Vec<Value> = Vec::with_capacity(self.len().saturating_add(1));
@@ -337,17 +350,26 @@ pub fn record(fields: Vec<Field>) -> Value {
 
 /// Вариант суммы типов.
 pub fn variant(name: &str, fields: Vec<Field>) -> Value {
-    Value::Variant(Rc::new(VariantData { name: Rc::from(name), fields }))
+    Value::Variant(Rc::new(VariantData {
+        name: Rc::from(name),
+        fields,
+    }))
 }
 
 /// Поле записи или варианта.
 pub fn field(name: &str, value: Value) -> Field {
-    Field { name: Rc::from(name), value }
+    Field {
+        name: Rc::from(name),
+        value,
+    }
 }
 
 /// Скаляр ли значение (SPEC, раздел 2: строка, число, признак, ничто).
 pub fn is_scalar(value: &Value) -> bool {
-    matches!(value, Value::Nothing | Value::Number(_) | Value::Flag(_) | Value::Text(_))
+    matches!(
+        value,
+        Value::Nothing | Value::Number(_) | Value::Flag(_) | Value::Text(_)
+    )
 }
 
 /// Список ли значение.
@@ -494,9 +516,14 @@ pub fn equal(left: &Value, right: &Value) -> bool {
             видно, что оба живут ровно до конца сравнения и ни одно из них не
             переживает вызов кода программы (его тут и нет). */
             let (left_cells, right_cells) = (a.as_slice(), b.as_slice());
-            left_cells.iter().zip(right_cells.iter()).all(|(one, other)| equal(one, other))
+            left_cells
+                .iter()
+                .zip(right_cells.iter())
+                .all(|(one, other)| equal(one, other))
         }
-        (Value::Variant(a), Value::Variant(b)) => a.name == b.name && fields_equal(&a.fields, &b.fields),
+        (Value::Variant(a), Value::Variant(b)) => {
+            a.name == b.name && fields_equal(&a.fields, &b.fields)
+        }
         (Value::Record(a), Value::Record(b)) => fields_equal(a, b),
         _ => false,
     }
@@ -514,7 +541,10 @@ fn fields_equal(left: &[Field], right: &[Field]) -> bool {
 }
 
 fn lookup<'a>(fields: &'a [Field], name: &str) -> Option<&'a Value> {
-    fields.iter().find(|item| &*item.name == name).map(|item| &item.value)
+    fields
+        .iter()
+        .find(|item| &*item.name == name)
+        .map(|item| &item.value)
 }
 
 // ───────────────────────────── число в текст ─────────────────────────────
@@ -544,9 +574,19 @@ pub fn number_text(value: f64) -> String {
     /* Кратчайшая запись, читающаяся обратно тем же double: ровно то «s», о
     котором говорит спецификация («k как можно меньше»). */
     let shortest = format!("{value:e}");
-    let length = shortest.split('e').next().unwrap_or("").chars().filter(|symbol| *symbol != '.').count();
+    let length = shortest
+        .split('e')
+        .next()
+        .unwrap_or("")
+        .chars()
+        .filter(|symbol| *symbol != '.')
+        .count();
     let nearest = format!("{:.*e}", length.saturating_sub(1), value);
-    let chosen = if nearest.parse::<f64>() == Ok(value) { nearest } else { shortest };
+    let chosen = if nearest.parse::<f64>() == Ok(value) {
+        nearest
+    } else {
+        shortest
+    };
     let (mantissa, exponent_text) = match chosen.split_once('e') {
         Some(parts) => parts,
         None => return format!("{sign}{chosen}"),
@@ -591,7 +631,10 @@ pub fn number_text(value: f64) -> String {
 /// совпадают с границами символов; за пределы длины не выходим никогда.
 fn split_digits(digits: &str, at: usize) -> (&str, &str) {
     let at = at.min(digits.len());
-    (digits.get(..at).unwrap_or(""), digits.get(at..).unwrap_or(""))
+    (
+        digits.get(..at).unwrap_or(""),
+        digits.get(at..).unwrap_or(""),
+    )
 }
 
 /// Строка в кавычках по правилам `JSON.stringify`: ими пользуется
@@ -775,7 +818,11 @@ impl Ctx {
         let base = self.stack_base.get();
         /* Стек растёт вниз почти везде, но «почти» здесь не годится: разность
         берётся по модулю, и направление роста перестаёт быть допущением. */
-        let used = if point < base { base - point } else { point - base };
+        let used = if point < base {
+            base - point
+        } else {
+            point - base
+        };
         if used > self.stack_seen.get() {
             let step = used - self.stack_seen.get();
             if step > self.stack_step.get() {
@@ -896,11 +943,19 @@ pub struct Bounce {
 }
 
 /// Крутит отскоки в цикле, пока шаг не вернёт значение.
-pub fn trampoline(ctx: &Ctx, step: StepFn, args: Vec<Value>, function: &str) -> Result<Value, Error> {
+pub fn trampoline(
+    ctx: &Ctx,
+    step: StepFn,
+    args: Vec<Value>,
+    function: &str,
+) -> Result<Value, Error> {
     let mut step = step;
     let mut args = args;
     loop {
-        let mut bounce = Bounce { next: None, args: Vec::new() };
+        let mut bounce = Bounce {
+            next: None,
+            args: Vec::new(),
+        };
         let value = step(ctx, args, &mut bounce)?;
         match bounce.next {
             None => return Ok(value),
@@ -928,16 +983,25 @@ pub fn field_get(_ctx: &Ctx, target: Value, name: &str) -> Result<Value, Error> 
             Some(value) => Ok(value.clone()),
             None => Err(fail(
                 CODE_TYPE,
-                format!("поле «{name}» нельзя взять у варианта «{}» — нужен разбор", data.name),
+                format!(
+                    "поле «{name}» нельзя взять у варианта «{}» — нужен разбор",
+                    data.name
+                ),
             )),
         },
         Value::Record(fields) => match lookup(fields, name) {
             Some(value) => Ok(value.clone()),
-            None => Err(fail(CODE_UNKNOWN_NAME, format!("запись не содержит поле «{name}»"))),
+            None => Err(fail(
+                CODE_UNKNOWN_NAME,
+                format!("запись не содержит поле «{name}»"),
+            )),
         },
         other => Err(fail(
             CODE_TYPE,
-            format!("поле «{name}» можно взять только у записи, получено {}", type_name(other)),
+            format!(
+                "поле «{name}» можно взять только у записи, получено {}",
+                type_name(other)
+            ),
         )),
     }
 }
@@ -968,7 +1032,10 @@ pub fn cond(_ctx: &Ctx, value: Value) -> Result<bool, Error> {
         Value::Flag(item) => Ok(item),
         other => Err(fail(
             CODE_TYPE,
-            format!("условие «если» должно быть признаком, получено {}", type_name(&other)),
+            format!(
+                "условие «если» должно быть признаком, получено {}",
+                type_name(&other)
+            ),
         )),
     }
 }
@@ -979,7 +1046,10 @@ pub fn keep(_ctx: &Ctx, value: Value) -> Result<bool, Error> {
         Value::Flag(item) => Ok(item),
         other => Err(fail(
             CODE_TYPE,
-            format!("условие «отфильтровать» должно быть признаком, получено {}", type_name(&other)),
+            format!(
+                "условие «отфильтровать» должно быть признаком, получено {}",
+                type_name(&other)
+            ),
         )),
     }
 }
@@ -1026,7 +1096,10 @@ pub fn post(_ctx: &Ctx, value: Value, property: &str, function: &str) -> Result<
 /// форма для хвостовой позиции и для позиции значения развела бы один и тот же
 /// отказ на два места.
 pub fn match_fail(_ctx: &Ctx, value: &Value) -> Result<Value, Error> {
-    Err(fail(CODE_MATCH, format!("разбор не покрывает значение {}", describe(value))))
+    Err(fail(
+        CODE_MATCH,
+        format!("разбор не покрывает значение {}", describe(value)),
+    ))
 }
 
 /// «свёртка», «отобразить» и «отфильтровать» работают только со списком.
@@ -1035,7 +1108,10 @@ pub fn require_list(_ctx: &Ctx, value: Value, label: &str) -> Result<Items, Erro
         Value::List(items) => Ok(items),
         other => Err(fail(
             CODE_TYPE,
-            format!("«{label}» работает только со списком, получено {}", type_name(&other)),
+            format!(
+                "«{label}» работает только со списком, получено {}",
+                type_name(&other)
+            ),
         )),
     }
 }
@@ -1060,7 +1136,10 @@ fn arithmetic(op: &str, left: &Value, right: &Value) -> Result<(f64, f64), Error
 fn ordered(left: &Value, right: &Value) -> Result<(f64, f64), Error> {
     match (left, right) {
         (Value::Number(a), Value::Number(b)) => Ok((*a, *b)),
-        _ => Err(fail(CODE_TYPE, "сравнения порядка допустимы только для чисел".to_string())),
+        _ => Err(fail(
+            CODE_TYPE,
+            "сравнения порядка допустимы только для чисел".to_string(),
+        )),
     }
 }
 
@@ -1070,7 +1149,10 @@ pub const EXACT_BASE: f64 = 4194304.0;
 /// «Разряды ли знач»: список, и каждый элемент — число. Пустой годится.
 fn exact_digits(value: &Value) -> bool {
     match value {
-        Value::List(items) => items.as_slice().iter().all(|item| matches!(item, Value::Number(_))),
+        Value::List(items) => items
+            .as_slice()
+            .iter()
+            .all(|item| matches!(item, Value::Number(_))),
         _ => false,
     }
 }
@@ -1133,7 +1215,11 @@ fn nat_cmp(left: &[f64], right: &[f64]) -> std::cmp::Ordering {
     }
     for index in (0..left.len()).rev() {
         if left[index] != right[index] {
-            return if left[index] < right[index] { std::cmp::Ordering::Less } else { std::cmp::Ordering::Greater };
+            return if left[index] < right[index] {
+                std::cmp::Ordering::Less
+            } else {
+                std::cmp::Ordering::Greater
+            };
         }
     }
     std::cmp::Ordering::Equal
@@ -1142,7 +1228,9 @@ fn nat_cmp(left: &[f64], right: &[f64]) -> std::cmp::Ordering {
 fn nat_add(left: &[f64], right: &[f64]) -> Vec<f64> {
     let wide = left.len().max(right.len());
     let columns: Vec<f64> = (0..wide)
-        .map(|index| left.get(index).copied().unwrap_or(0.0) + right.get(index).copied().unwrap_or(0.0))
+        .map(|index| {
+            left.get(index).copied().unwrap_or(0.0) + right.get(index).copied().unwrap_or(0.0)
+        })
         .collect();
     exact_settle(&columns)
 }
@@ -1153,7 +1241,11 @@ fn nat_sub(left: &[f64], right: &[f64]) -> Vec<f64> {
     for (index, digit) in left.iter().enumerate() {
         let column = digit - right.get(index).copied().unwrap_or(0.0) - borrow;
         borrow = if column < 0.0 { 1.0 } else { 0.0 };
-        out.push(if column < 0.0 { column + EXACT_BASE } else { column });
+        out.push(if column < 0.0 {
+            column + EXACT_BASE
+        } else {
+            column
+        });
     }
     exact_trim(out)
 }
@@ -1276,10 +1368,16 @@ pub fn add(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
     if exact_fraction(&left) && exact_fraction(&right) {
         let (a, b) = fraction_parts(&left);
         let (c, d) = fraction_parts(&right);
-        return Ok(fraction_value(&nat_add(&nat_mul(&a, &d), &nat_mul(&c, &b)), &nat_mul(&b, &d)));
+        return Ok(fraction_value(
+            &nat_add(&nat_mul(&a, &d), &nat_mul(&c, &b)),
+            &nat_mul(&b, &d),
+        ));
     }
     if exact_digits(&left) && exact_digits(&right) {
-        return Ok(nat_value(&nat_add(&exact_canon(&left), &exact_canon(&right))));
+        return Ok(nat_value(&nat_add(
+            &exact_canon(&left),
+            &exact_canon(&right),
+        )));
     }
     let (a, b) = arithmetic("add", &left, &right)?;
     Ok(number(a + b))
@@ -1335,7 +1433,10 @@ pub fn mul(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
         return Ok(fraction_value(&nat_mul(&a, &c), &nat_mul(&b, &d)));
     }
     if exact_digits(&left) && exact_digits(&right) {
-        return Ok(nat_value(&nat_mul(&exact_canon(&left), &exact_canon(&right))));
+        return Ok(nat_value(&nat_mul(
+            &exact_canon(&left),
+            &exact_canon(&right),
+        )));
     }
     let (a, b) = arithmetic("mul", &left, &right)?;
     Ok(number(unsigned_zero(a * b)))
@@ -1384,7 +1485,10 @@ pub fn modulo(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
         if b.is_empty() {
             return Err(fail(
                 CODE_PROPERTY,
-                format!("остаток от нулевого точного целого не определён: {} остаток от 0", nat_text(&a)),
+                format!(
+                    "остаток от нулевого точного целого не определён: {} остаток от 0",
+                    nat_text(&a)
+                ),
             ));
         }
         let (_, rest) = nat_divmod(&a, &b);
@@ -1398,7 +1502,10 @@ pub fn b_integer_part(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
     if !exact_fraction(&value) {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«целая часть»: аргумент должен быть точным дробным, получено {}", type_name(&value)),
+            format!(
+                "«целая часть»: аргумент должен быть точным дробным, получено {}",
+                type_name(&value)
+            ),
         ));
     }
     let (top, bottom) = fraction_parts(&value);
@@ -1417,7 +1524,9 @@ pub fn percent(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
 /// «больше».
 pub fn gt(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
     if is_word(&left) || is_word(&right) {
-        return Ok(flag(word_ordered(&left, &right)? == std::cmp::Ordering::Greater));
+        return Ok(flag(
+            word_ordered(&left, &right)? == std::cmp::Ordering::Greater,
+        ));
     }
     if let Some(order) = exact_order(&left, &right) {
         return Ok(flag(order == std::cmp::Ordering::Greater));
@@ -1429,7 +1538,9 @@ pub fn gt(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
 /// «меньше».
 pub fn lt(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
     if is_word(&left) || is_word(&right) {
-        return Ok(flag(word_ordered(&left, &right)? == std::cmp::Ordering::Less));
+        return Ok(flag(
+            word_ordered(&left, &right)? == std::cmp::Ordering::Less,
+        ));
     }
     if let Some(order) = exact_order(&left, &right) {
         return Ok(flag(order == std::cmp::Ordering::Less));
@@ -1441,7 +1552,9 @@ pub fn lt(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
 /// «не меньше».
 pub fn gte(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
     if is_word(&left) || is_word(&right) {
-        return Ok(flag(word_ordered(&left, &right)? != std::cmp::Ordering::Less));
+        return Ok(flag(
+            word_ordered(&left, &right)? != std::cmp::Ordering::Less,
+        ));
     }
     if let Some(order) = exact_order(&left, &right) {
         return Ok(flag(order != std::cmp::Ordering::Less));
@@ -1453,7 +1566,9 @@ pub fn gte(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
 /// «не больше».
 pub fn lte(_ctx: &Ctx, left: Value, right: Value) -> Result<Value, Error> {
     if is_word(&left) || is_word(&right) {
-        return Ok(flag(word_ordered(&left, &right)? != std::cmp::Ordering::Greater));
+        return Ok(flag(
+            word_ordered(&left, &right)? != std::cmp::Ordering::Greater,
+        ));
     }
     if let Some(order) = exact_order(&left, &right) {
         return Ok(flag(order != std::cmp::Ordering::Greater));
@@ -1550,7 +1665,11 @@ fn word_text(value: &Value) -> String {
 fn word_fits(magnitude: u64, negative: bool, name: &str) -> bool {
     let width = word_width(name);
     if !name.starts_with('i') {
-        return if negative { magnitude == 0 } else { magnitude <= word_mask(width) };
+        return if negative {
+            magnitude == 0
+        } else {
+            magnitude <= word_mask(width)
+        };
     }
     if negative {
         magnitude <= 1u64 << (width - 1)
@@ -1570,11 +1689,17 @@ fn word_from_magnitude(name: &str, magnitude: u64, negative: bool) -> Value {
 fn word_from_number(name: &str, number: f64) -> Result<Value, Error> {
     let shown = number_text(number);
     if !number.is_finite() || number != number.floor() {
-        return Err(fail(CODE_OVERFLOW, format!("{} не целое и в {} не переводится", shown, name)));
+        return Err(fail(
+            CODE_OVERFLOW,
+            format!("{} не целое и в {} не переводится", shown, name),
+        ));
     }
     let magnitude = number.abs();
     if magnitude >= 18446744073709551616.0 || !word_fits(magnitude as u64, number < 0.0, name) {
-        return Err(fail(CODE_OVERFLOW, format!("{} не помещается в {}", shown, name)));
+        return Err(fail(
+            CODE_OVERFLOW,
+            format!("{} не помещается в {}", shown, name),
+        ));
     }
     Ok(word_from_magnitude(name, magnitude as u64, number < 0.0))
 }
@@ -1585,12 +1710,21 @@ fn word_from_digits(name: &str, value: &Value, digits: &str) -> Result<Value, Er
     if body.is_empty() || !body.bytes().all(|symbol| symbol.is_ascii_digit()) {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{}»: строка {} — не десятичное целое", name, describe(value)),
+            format!(
+                "«{}»: строка {} — не десятичное целое",
+                name,
+                describe(value)
+            ),
         ));
     }
     match body.parse::<u64>() {
-        Ok(magnitude) if word_fits(magnitude, negative, name) => Ok(word_from_magnitude(name, magnitude, negative)),
-        _ => Err(fail(CODE_OVERFLOW, format!("{} не помещается в {}", digits, name))),
+        Ok(magnitude) if word_fits(magnitude, negative, name) => {
+            Ok(word_from_magnitude(name, magnitude, negative))
+        }
+        _ => Err(fail(
+            CODE_OVERFLOW,
+            format!("{} не помещается в {}", digits, name),
+        )),
     }
 }
 
@@ -1604,13 +1738,24 @@ fn word_convert(name: &str, value: &Value) -> Result<Value, Error> {
         Value::Word(_, WordBits::Signed(signed)) => signed_into_word(name, signed),
         Value::Word(_, _) => {
             if !word_fits(word_magnitude(value), word_negative(value), name) {
-                return Err(fail(CODE_OVERFLOW, format!("{} не помещается в {}", word_text(value), name)));
+                return Err(fail(
+                    CODE_OVERFLOW,
+                    format!("{} не помещается в {}", word_text(value), name),
+                ));
             }
-            Ok(word_from_magnitude(name, word_magnitude(value), word_negative(value)))
+            Ok(word_from_magnitude(
+                name,
+                word_magnitude(value),
+                word_negative(value),
+            ))
         }
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{}»: переводится число или слово, получено {}", name, type_name(other)),
+            format!(
+                "«{}»: переводится число или слово, получено {}",
+                name,
+                type_name(other)
+            ),
         )),
     }
 }
@@ -1623,9 +1768,17 @@ fn word_pair(left: &Value, right: &Value) -> Result<(Value, Value), Error> {
         Value::Number(number) => word_from_number(name, *number)?,
         Value::Word(other_name, _) if *other_name == name => other.clone(),
         Value::Word(other_name, _) => {
-            return Err(fail(CODE_TYPE, format!("{} и {} не смешиваются", name, other_name)));
+            return Err(fail(
+                CODE_TYPE,
+                format!("{} и {} не смешиваются", name, other_name),
+            ));
         }
-        _ => return Err(fail(CODE_TYPE, format!("{} и {} не смешиваются", name, type_name(other)))),
+        _ => {
+            return Err(fail(
+                CODE_TYPE,
+                format!("{} и {} не смешиваются", name, type_name(other)),
+            ))
+        }
     };
     if first {
         Ok((pattern.clone(), converted))
@@ -1634,12 +1787,25 @@ fn word_pair(left: &Value, right: &Value) -> Result<(Value, Value), Error> {
     }
 }
 
-fn word_result(op: &str, left: &Value, right: &Value, magnitude: u64, negative: bool, spilled: bool) -> Result<Value, Error> {
+fn word_result(
+    op: &str,
+    left: &Value,
+    right: &Value,
+    magnitude: u64,
+    negative: bool,
+    spilled: bool,
+) -> Result<Value, Error> {
     let name = word_parts(left).0;
     if spilled || !word_fits(magnitude, negative, name) {
         return Err(fail(
             CODE_OVERFLOW,
-            format!("{} «{}» {} не помещается в {}", word_text(left), op, word_text(right), name),
+            format!(
+                "{} «{}» {} не помещается в {}",
+                word_text(left),
+                op,
+                word_text(right),
+                name
+            ),
         ));
     }
     Ok(word_from_magnitude(name, magnitude, negative))
@@ -1663,12 +1829,22 @@ fn word_sum(op: &str, left: &Value, right: &Value, subtract: bool) -> Result<Val
 fn word_divide(op: &str, left: &Value, right: &Value) -> Result<Value, Error> {
     let (a, b) = (word_magnitude(left), word_magnitude(right));
     if b == 0 {
-        return Err(fail(CODE_OVERFLOW, format!("{} «{}» 0: деление на ноль", word_text(left), op)));
+        return Err(fail(
+            CODE_OVERFLOW,
+            format!("{} «{}» 0: деление на ноль", word_text(left), op),
+        ));
     }
     if op == "mod" {
         return word_result(op, left, right, a % b, word_negative(left), false);
     }
-    word_result(op, left, right, a / b, word_negative(left) != word_negative(right), false)
+    word_result(
+        op,
+        left,
+        right,
+        a / b,
+        word_negative(left) != word_negative(right),
+        false,
+    )
 }
 
 fn word_halves(left: &Value, right: &Value) -> Value {
@@ -1677,7 +1853,10 @@ fn word_halves(left: &Value, right: &Value) -> Value {
     let product = (a as u128) * (b as u128);
     let width = word_width(name);
     let high = (product >> width) as u64;
-    record(vec![field("старшая", word(name, high)), field("младшая", word(name, product as u64))])
+    record(vec![
+        field("старшая", word(name, high)),
+        field("младшая", word(name, product as u64)),
+    ])
 }
 
 fn word_arith(op: &str, left: &Value, right: &Value) -> Result<Value, Error> {
@@ -1693,7 +1872,14 @@ fn word_arith(op: &str, left: &Value, right: &Value) -> Result<Value, Error> {
         "mul" => {
             let product = (word_magnitude(&left) as u128) * (word_magnitude(&right) as u128);
             let negative = word_negative(&left) != word_negative(&right);
-            word_result(op, &left, &right, product as u64, negative, product >> 64 != 0)
+            word_result(
+                op,
+                &left,
+                &right,
+                product as u64,
+                negative,
+                product >> 64 != 0,
+            )
         }
         "div" | "mod" => word_divide(op, &left, &right),
         "addWrap" => Ok(word(name, a.wrapping_add(b))),
@@ -1703,7 +1889,10 @@ fn word_arith(op: &str, left: &Value, right: &Value) -> Result<Value, Error> {
         "bitAnd" => Ok(word(name, a & b)),
         "bitOr" => Ok(word(name, a | b)),
         "bitXor" => Ok(word(name, a ^ b)),
-        _ => Err(fail(CODE_TYPE, format!("над {} «{}» не определено", name, op))),
+        _ => Err(fail(
+            CODE_TYPE,
+            format!("над {} «{}» не определено", name, op),
+        )),
     }
 }
 
@@ -1728,12 +1917,19 @@ fn word_shift_count(op: &str, left: &Value, right: &Value) -> Result<u32, Error>
     if !is_word(left) {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{}»: сдвиг на {} не меньше ширины {}", op, describe(right), type_name(left)),
+            format!(
+                "«{}»: сдвиг на {} не меньше ширины {}",
+                op,
+                describe(right),
+                type_name(left)
+            ),
         ));
     }
     let count = match right {
         Value::Number(number) => *number,
-        Value::Word(_, _) if word_magnitude(right) > WORD_EXACT_CEILING => WORD_EXACT_CEILING as f64,
+        Value::Word(_, _) if word_magnitude(right) > WORD_EXACT_CEILING => {
+            WORD_EXACT_CEILING as f64
+        }
         Value::Word(_, _) if word_negative(right) => -(word_magnitude(right) as f64),
         Value::Word(_, _) => word_magnitude(right) as f64,
         _ => -1.0,
@@ -1741,7 +1937,11 @@ fn word_shift_count(op: &str, left: &Value, right: &Value) -> Result<u32, Error>
     if !count.is_finite() || count < 0.0 || count != count.floor() {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{}»: величина сдвига — целое не меньше нуля, получено {}", op, describe(right)),
+            format!(
+                "«{}»: величина сдвига — целое не меньше нуля, получено {}",
+                op,
+                describe(right)
+            ),
         ));
     }
     let (name, _) = word_parts(left);
@@ -1749,7 +1949,12 @@ fn word_shift_count(op: &str, left: &Value, right: &Value) -> Result<u32, Error>
     if op.starts_with("shift") && count >= width as f64 {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{}»: сдвиг на {} не меньше ширины {}", op, number_text(count), name),
+            format!(
+                "«{}»: сдвиг на {} не меньше ширины {}",
+                op,
+                number_text(count),
+                name
+            ),
         ));
     }
     Ok((count % width as f64) as u32)
@@ -1764,10 +1969,16 @@ fn word_shift(op: &str, left: &Value, right: &Value) -> Result<Value, Error> {
     let width = word_width(name);
     match op {
         "shiftLeft" => Ok(word(name, bits.checked_shl(step).unwrap_or(0))),
-        "shiftRight" if word_negative(left) => Ok(word(name, !(((!bits) & word_mask(width)) >> step))),
+        "shiftRight" if word_negative(left) => {
+            Ok(word(name, !(((!bits) & word_mask(width)) >> step)))
+        }
         "shiftRight" => Ok(word(name, bits >> step)),
         _ => {
-            let turn = if op == "rotateRight" { (width - step) % width } else { step };
+            let turn = if op == "rotateRight" {
+                (width - step) % width
+            } else {
+                step
+            };
             if turn == 0 {
                 return Ok(left.clone());
             }
@@ -1810,7 +2021,10 @@ fn word_to_number(value: &Value) -> Result<Value, Error> {
     if word_magnitude(value) > WORD_EXACT_CEILING {
         return Err(fail(
             CODE_OVERFLOW,
-            format!("{} за потолком точных чисел 9007199254740991", word_text(value)),
+            format!(
+                "{} за потолком точных чисел 9007199254740991",
+                word_text(value)
+            ),
         ));
     }
     Ok(number(word_number(value)))
@@ -1866,7 +2080,10 @@ pub fn b_bit_not(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
         Value::Word(name, WordBits::Fixed(bits)) => Ok(word(name, !bits)),
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«bitNot»: аргумент должен быть словом, получено {}", type_name(&other)),
+            format!(
+                "«bitNot»: аргумент должен быть словом, получено {}",
+                type_name(&other)
+            ),
         )),
     }
 }
@@ -2232,7 +2449,6 @@ pub fn b_signed(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
     signed_convert(&value)
 }
 
-
 // ───────────────────────────── проверки аргументов ─────────────────────────
 
 fn expect_string<'a>(name: &str, value: &'a Value, role: &str) -> Result<&'a str, Error> {
@@ -2240,7 +2456,10 @@ fn expect_string<'a>(name: &str, value: &'a Value, role: &str) -> Result<&'a str
         Value::Text(item) => Ok(item),
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{name}»: {role} должна быть строкой, получено {}", type_name(other)),
+            format!(
+                "«{name}»: {role} должна быть строкой, получено {}",
+                type_name(other)
+            ),
         )),
     }
 }
@@ -2250,7 +2469,10 @@ fn expect_number(name: &str, value: &Value, role: &str) -> Result<f64, Error> {
         Value::Number(item) => Ok(*item),
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{name}»: {role} должно быть числом, получено {}", type_name(other)),
+            format!(
+                "«{name}»: {role} должно быть числом, получено {}",
+                type_name(other)
+            ),
         )),
     }
 }
@@ -2261,7 +2483,10 @@ fn expect_integer(name: &str, value: &Value, role: &str) -> Result<f64, Error> {
     if !value.is_finite() || value != value.trunc() {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{name}»: {role} должно быть целым числом, получено {}", number_text(value)),
+            format!(
+                "«{name}»: {role} должно быть целым числом, получено {}",
+                number_text(value)
+            ),
         ));
     }
     Ok(value)
@@ -2272,7 +2497,10 @@ fn expect_list<'a>(name: &str, value: &'a Value, role: &str) -> Result<&'a Items
         Value::List(items) => Ok(items),
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«{name}»: {role} должен быть списком, получено {}", type_name(other)),
+            format!(
+                "«{name}»: {role} должен быть списком, получено {}",
+                type_name(other)
+            ),
         )),
     }
 }
@@ -2295,7 +2523,10 @@ pub fn b_length(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
         Value::List(items) => Ok(number(items.len() as f64)),
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«длина»: ожидается строка или список, получено {}", type_name(other)),
+            format!(
+                "«длина»: ожидается строка или список, получено {}",
+                type_name(other)
+            ),
         )),
     }
 }
@@ -2401,7 +2632,10 @@ pub fn b_split(_ctx: &Ctx, source: Value, separator: Value) -> Result<Value, Err
     let string = expect_string("разделить", &source, "строка")?;
     let mark = expect_string("разделить", &separator, "разделитель")?;
     if mark.is_empty() {
-        return Err(fail(CODE_BUILTIN_ARGS, "«разделить»: разделитель не может быть пустым".to_string()));
+        return Err(fail(
+            CODE_BUILTIN_ARGS,
+            "«разделить»: разделитель не может быть пустым".to_string(),
+        ));
     }
     Ok(list(string.split(mark).map(text).collect()))
 }
@@ -2412,7 +2646,12 @@ pub fn b_split(_ctx: &Ctx, source: Value, separator: Value) -> Result<Value, Err
 /// «длина» и «подстрока». Пустая строка даёт пустой список.
 pub fn b_characters(_ctx: &Ctx, source: Value) -> Result<Value, Error> {
     let string = expect_string("символы", &source, "строка")?;
-    Ok(list(string.chars().map(|point| text(&point.to_string())).collect()))
+    Ok(list(
+        string
+            .chars()
+            .map(|point| text(&point.to_string()))
+            .collect(),
+    ))
 }
 
 /// «код символа»: кодовая точка первого символа строки.
@@ -2423,7 +2662,10 @@ pub fn b_char_code(_ctx: &Ctx, source: Value) -> Result<Value, Error> {
     let string = expect_string("код символа", &source, "строка")?;
     match string.chars().next() {
         Some(point) => Ok(number(point as u32 as f64)),
-        None => Err(fail(CODE_BUILTIN_ARGS, "«код символа»: строка пуста".to_string())),
+        None => Err(fail(
+            CODE_BUILTIN_ARGS,
+            "«код символа»: строка пуста".to_string(),
+        )),
     }
 }
 
@@ -2444,7 +2686,12 @@ const SHA256_K: [u32; 64] = [
 fn sha256_block(state: &mut [u32; 8], block: &[u8; 64]) {
     let mut w = [0u32; 64];
     for i in 0..16 {
-        w[i] = u32::from_be_bytes([block[i * 4], block[i * 4 + 1], block[i * 4 + 2], block[i * 4 + 3]]);
+        w[i] = u32::from_be_bytes([
+            block[i * 4],
+            block[i * 4 + 1],
+            block[i * 4 + 2],
+            block[i * 4 + 3],
+        ]);
     }
     for i in 16..64 {
         let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
@@ -2671,7 +2918,10 @@ pub fn b_to_number(_ctx: &Ctx, source: Value) -> Result<Value, Error> {
     if !looks_like_number(trimmed) {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«к числу»: строка {} не является числом", quote_json(string)),
+            format!(
+                "«к числу»: строка {} не является числом",
+                quote_json(string)
+            ),
         ));
     }
     // Ошибка диапазона (1e999) даёт ±inf и обрабатывается следующей проверкой:
@@ -2680,7 +2930,10 @@ pub fn b_to_number(_ctx: &Ctx, source: Value) -> Result<Value, Error> {
     if !parsed.is_finite() {
         return Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«к числу»: строка {} не является конечным числом", quote_json(string)),
+            format!(
+                "«к числу»: строка {} не является конечным числом",
+                quote_json(string)
+            ),
         ));
     }
     Ok(number(parsed))
@@ -2718,7 +2971,10 @@ pub fn b_to_string(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
         Value::Word(_, _) => Ok(text(&word_text(&value))),
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«к строке»: ожидается скаляр, получено {}", type_name(&other)),
+            format!(
+                "«к строке»: ожидается скаляр, получено {}",
+                type_name(&other)
+            ),
         )),
     }
 }
@@ -2730,7 +2986,10 @@ pub fn b_empty(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
         Value::Text(item) => Ok(flag(item.is_empty())),
         other => Err(fail(
             CODE_BUILTIN_ARGS,
-            format!("«пусто»: ожидается строка или список, получено {}", type_name(other)),
+            format!(
+                "«пусто»: ожидается строка или список, получено {}",
+                type_name(other)
+            ),
         )),
     }
 }
@@ -2776,11 +3035,11 @@ pub fn b_char_code_proven(_ctx: &Ctx, source: Value) -> Result<Value, Error> {
 pub fn b_head_proven(_ctx: &Ctx, value: Value) -> Result<Value, Error> {
     let items = expect_list("голова", &value, "аргумент")?;
     /* Ветвь `None` недостижима — непустота доказана при печати. Здесь не
-       `unwrap` и не `unreachable!`: паника из тотальной функции была бы отказом
-       вида, которого нет в множестве отказов языка (`src/failures.mjs`), и
-       восемь целей разошлись бы поведением на ошибке доказательства. Пустое
-       значение — то же, что вернул бы C, читая нулевой элемент пустого
-       массива, и в отличие от него оно определено. */
+    `unwrap` и не `unreachable!`: паника из тотальной функции была бы отказом
+    вида, которого нет в множестве отказов языка (`src/failures.mjs`), и
+    восемь целей разошлись бы поведением на ошибке доказательства. Пустое
+    значение — то же, что вернул бы C, читая нулевой элемент пустого
+    массива, и в отличие от него оно определено. */
     Ok(items.get(0).unwrap_or(Value::Nothing))
 }
 
@@ -2982,7 +3241,12 @@ pub struct EntryTable {
 fn check_number_type(spec: &Type, value: &Value, label: &str) -> Result<(), Error> {
     let found = match value {
         Value::Number(number) if number.is_finite() => *number,
-        _ => return Err(fail(CODE_TYPE, format!("{} не соответствует типу {}", label, spec.name))),
+        _ => {
+            return Err(fail(
+                CODE_TYPE,
+                format!("{} не соответствует типу {}", label, spec.name),
+            ))
+        }
     };
     /* Целость проверяется ДО отрезка и на ней же кончается: у свидетеля тот же
     порядок, и второй отказ на одном значении был бы вторым текстом про одну
@@ -2990,11 +3254,19 @@ fn check_number_type(spec: &Type, value: &Value, label: &str) -> Result<(), Erro
     if spec.integral && found.floor() != found {
         return Err(fail(
             CODE_TYPE,
-            format!("{}: {} не целое, а тип {} — целый", label, number_text(found), spec.name),
+            format!(
+                "{}: {} не целое, а тип {} — целый",
+                label,
+                number_text(found),
+                spec.name
+            ),
         ));
     }
     if spec.bounded && (found < spec.low || found > spec.high) {
-        return Err(fail(CODE_TYPE, format!("{}: {} вне {}", label, number_text(found), spec.name)));
+        return Err(fail(
+            CODE_TYPE,
+            format!("{}: {} вне {}", label, number_text(found), spec.name),
+        ));
     }
     Ok(())
 }
@@ -3038,9 +3310,16 @@ fn fraction_defect(halves: &[Value]) -> Option<String> {
     let (top, bottom) = match halves {
         [Value::List(top), Value::List(bottom)] => (top.as_slice(), bottom.as_slice()),
         [_, _] => {
-            return Some("обе половины точного дробного — списки разрядов: числитель и знаменатель".to_string())
+            return Some(
+                "обе половины точного дробного — списки разрядов: числитель и знаменатель"
+                    .to_string(),
+            )
         }
-        _ => return Some("точное дробное записывается парой: числитель над знаменателем".to_string()),
+        _ => {
+            return Some(
+                "точное дробное записывается парой: числитель над знаменателем".to_string(),
+            )
+        }
     };
     let (top, bottom): (&[Value], &[Value]) = (&top, &bottom);
     if let Some(defect) = exact_defect(top) {
@@ -3073,7 +3352,10 @@ fn fraction_defect(halves: &[Value]) -> Option<String> {
     if steps == 0 {
         Some("сокращённость не установлена за 128 шагов Евклида".to_string())
     } else if left != 1.0 {
-        Some(format!("дробь не сокращена: числитель и знаменатель делятся на {}", number_text(left)))
+        Some(format!(
+            "дробь не сокращена: числитель и знаменатель делятся на {}",
+            number_text(left)
+        ))
     } else {
         None
     }
@@ -3082,14 +3364,22 @@ fn fraction_defect(halves: &[Value]) -> Option<String> {
 fn check_counted_type(spec: &Type, value: &Value, label: &str) -> Result<(), Error> {
     let items = match value {
         Value::List(items) => items.as_slice(),
-        _ => return Err(fail(CODE_TYPE, format!("{} не соответствует типу {}", label, spec.name))),
+        _ => {
+            return Err(fail(
+                CODE_TYPE,
+                format!("{} не соответствует типу {}", label, spec.name),
+            ))
+        }
     };
     let (kind, defect) = match spec.kind {
         TypeKind::Fraction => ("точное дробное", fraction_defect(&items)),
         _ => ("точное целое", exact_defect(&items)),
     };
     match defect {
-        Some(defect) => Err(fail(CODE_TYPE, format!("{} записано не в каноне: {}", kind, defect))),
+        Some(defect) => Err(fail(
+            CODE_TYPE,
+            format!("{} записано не в каноне: {}", kind, defect),
+        )),
         None => Ok(()),
     }
 }
@@ -3113,13 +3403,19 @@ fn check_fields(
             None if of_variant => {
                 return Err(fail(
                     CODE_TYPE,
-                    format!("{}: вариант «{}» требует поле «{}»", label, owner, declared.name),
+                    format!(
+                        "{}: вариант «{}» требует поле «{}»",
+                        label, owner, declared.name
+                    ),
                 ))
             }
             None => {
                 return Err(fail(
                     CODE_TYPE,
-                    format!("{}: не задано поле «{}» записи «{}»", label, declared.name, owner),
+                    format!(
+                        "{}: не задано поле «{}» записи «{}»",
+                        label, declared.name, owner
+                    ),
                 ))
             }
             Some(found) => {
@@ -3136,7 +3432,13 @@ fn check_fields(
     Ok(taken)
 }
 
-fn check_typed(table: &EntryTable, index: usize, value: &Value, take: bool, label: &str) -> Result<Value, Error> {
+fn check_typed(
+    table: &EntryTable,
+    index: usize,
+    value: &Value,
+    take: bool,
+    label: &str,
+) -> Result<Value, Error> {
     let spec = match table.types.get(index) {
         Some(spec) => spec,
         None => return Ok(value.clone()),
@@ -3145,11 +3447,16 @@ fn check_typed(table: &EntryTable, index: usize, value: &Value, take: bool, labe
         return Ok(value.clone());
     }
     let mismatch = || -> Result<Value, Error> {
-        Err(fail(CODE_TYPE, format!("{} не соответствует типу {}", label, spec.name)))
+        Err(fail(
+            CODE_TYPE,
+            format!("{} не соответствует типу {}", label, spec.name),
+        ))
     };
     match spec.kind {
         TypeKind::Number => check_number_type(spec, value, label).map(|_| value.clone()),
-        TypeKind::Exact | TypeKind::Fraction => check_counted_type(spec, value, label).map(|_| value.clone()),
+        TypeKind::Exact | TypeKind::Fraction => {
+            check_counted_type(spec, value, label).map(|_| value.clone())
+        }
         TypeKind::Word => match value {
             Value::Word(name, _) if *name == spec.name => Ok(value.clone()),
             Value::Word(_, _) => mismatch(),
@@ -3172,7 +3479,13 @@ fn check_typed(table: &EntryTable, index: usize, value: &Value, take: bool, labe
             Value::List(items) => {
                 let mut taken = Vec::with_capacity(items.as_slice().len());
                 for (at, item) in items.as_slice().iter().enumerate() {
-                    taken.push(check_typed(table, spec.of, item, take, &format!("{}[{}]", label, at))?);
+                    taken.push(check_typed(
+                        table,
+                        spec.of,
+                        item,
+                        take,
+                        &format!("{}[{}]", label, at),
+                    )?);
                 }
                 Ok(if take { list(taken) } else { value.clone() })
             }
@@ -3180,14 +3493,26 @@ fn check_typed(table: &EntryTable, index: usize, value: &Value, take: bool, labe
         },
         TypeKind::Record => match value {
             Value::Record(fields) => {
-                let taken = check_fields(table, spec.field_from, spec.field_count, fields, take, label, spec.owner, false)?;
+                let taken = check_fields(
+                    table,
+                    spec.field_from,
+                    spec.field_count,
+                    fields,
+                    take,
+                    label,
+                    spec.owner,
+                    false,
+                )?;
                 for field in fields.iter() {
-                    let declared =
-                        (0..spec.field_count).any(|at| table.fields[spec.field_from + at].name == &*field.name);
+                    let declared = (0..spec.field_count)
+                        .any(|at| table.fields[spec.field_from + at].name == &*field.name);
                     if !declared {
                         return Err(fail(
                             CODE_TYPE,
-                            format!("{}: запись «{}» не имеет поля «{}»", label, spec.owner, field.name),
+                            format!(
+                                "{}: запись «{}» не имеет поля «{}»",
+                                label, spec.owner, field.name
+                            ),
                         ));
                     }
                 }
@@ -3208,7 +3533,10 @@ fn check_typed(table: &EntryTable, index: usize, value: &Value, take: bool, labe
                     .map(|variant| (variant, data))
             });
             match found {
-                None => Err(fail(CODE_TYPE, format!("{}: ожидался вариант типа «{}»", label, spec.owner))),
+                None => Err(fail(
+                    CODE_TYPE,
+                    format!("{}: ожидался вариант типа «{}»", label, spec.owner),
+                )),
                 Some((variant, data)) => check_fields(
                     table,
                     variant.field_from,
@@ -3227,11 +3555,20 @@ fn check_typed(table: &EntryTable, index: usize, value: &Value, take: bool, labe
 }
 
 pub fn check_entry(table: &EntryTable, name: &str, args: &mut [Value]) -> Result<(), Error> {
-    let declared = table.params.iter().filter(|param| param.function == name).count();
+    let declared = table
+        .params
+        .iter()
+        .filter(|param| param.function == name)
+        .count();
     if declared == 0 || declared != args.len() {
         return Ok(());
     }
-    for (at, param) in table.params.iter().filter(|param| param.function == name).enumerate() {
+    for (at, param) in table
+        .params
+        .iter()
+        .filter(|param| param.function == name)
+        .enumerate()
+    {
         args[at] = check_typed(
             table,
             param.type_at,

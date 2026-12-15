@@ -240,12 +240,62 @@ m(x,y,z) : H(y, z) ⊗ H(x, y) → H(x, z)
 с одним объектом. Теорема `«Обогащённые эндоморфизмы возвращают моноид»`
 утверждает равенство исходного и полученного таким способом моноидов.
 
+## Конструкция Гротендика
+
+Пусть [псевдофунктор](../../flang/tt/library/category/grothendieck/pseudofunctor.ttsrc)
+`F : C → Cat` задаёт для каждого объекта `c` категорию `F(c)`, а для каждой
+стрелки `f : c → d` функтор `F(f) : F(c) → F(d)`. Категорию `F(c)` называют
+слоем над `c`. [Конструкция Гротендика](https://ncatlab.org/nlab/show/Grothendieck%2Bconstruction)
+собирает слои в одну категорию `∫ F`.
+
+- Объект `(c, x)` состоит из объекта `c` и объекта `x` слоя `F(c)`.
+- Стрелка `(c, x) → (d, y)` состоит из `f : c → d` и `u : F(f)(x) → y` в слое `F(d)`.
+- [Функтор проекции](../../flang/tt/library/category/grothendieck-category.ttsrc)
+  отправляет `(c, x)` в `c`, а `(f, u)` в `f`.
+
+Например, пусть `F` переводит объекты в множества, а стрелки в функции.
+Рассмотрим множества как дискретные категории. Тогда над `f` есть стрелка
+из `(c, x)` в `(d, y)` ровно при `F(f)(x) = y`, и она единственна.
+Так получается [категория элементов](../../flang/tt/library/category/elements.ttsrc).
+
+### Композиция
+
+У псевдофунктора есть естественные изоморфизмы `ι : Id ≅ F(id)` и
+`μ(g, f) : F(g) ∘ F(f) ≅ F(g ∘ f)`. Поэтому единица в `(c, x)`
+имеет вид `(id, ιₓ⁻¹)`. Чтобы составить `(f, u)` и `(g, v)`,
+нужна стрелка с источником `F(g ∘ f)(x)`. Обратная компонента `μ`
+даёт первый переход в слое цели.
+
+```text
+F(g ∘ f)(x)  ── μ(g, f)ₓ⁻¹ ──▶  F(g)(F(f)(x))  ── F(g)(u) ──▶  F(g)(y)  ── v ──▶  z
+```
+
+В [доказательствах законов единицы](../../flang/tt/library/category/grothendieck-units.ttsrc)
+и [ассоциативности](../../flang/tt/library/category/grothendieck-category.ttsrc)
+сначала сравнивают стрелки в базе. От стрелки базы зависит тип второй
+компоненты. Чтобы сравнить компоненты в одном типе, используют
+[перенос вдоль равенства](../../flang/tt/library/category/grothendieck-equality.ttsrc).
+
+### Подъём стрелки
+
+Для `X = (c, x)` и `f : c → d` выберем стрелку `p = (f, id)` из `X`
+в `(d, F(f)(x))`. Она кокартезианна. Пусть `g : d → e`, а `u` — стрелка
+из `X` в `Z` над `g ∘ f`. Тогда существует единственная стрелка `w`
+над `g`, для которой `w ∘ p = u`.
+
+В [модуле о подъёме](../../flang/tt/library/category/grothendieck-lift.ttsrc)
+`«Кокартезианность подъёма Гротендика»` возвращает запись с тремя полями.
+Поле `«фактор»` даёт вторую компоненту `w`, закон `«состав»` доказывает
+равенство, а закон `«единственность»` сравнивает с найденным решением
+любое другое. Так для каждой стрелки базы задан кокартезианный подъём
+с указанным началом.
+
 ## Дальнейшие темы
 
 - [Функторы](../../flang/tt/library/category/functor.ttsrc), [естественные преобразования](../../flang/tt/library/category/natural-transformation.ttsrc), [эквивалентности](../../flang/tt/library/category/equivalence.ttsrc) и [двойственность](../../flang/tt/library/category/opposite.ttsrc).
 - [Лемма Йонеды](../../flang/tt/library/category/yoneda.ttsrc), [представимость](../../flang/tt/library/category/representable.ttsrc) и [категория элементов](../../flang/tt/library/category/elements.ttsrc).
 - [Пределы и копределы](../../flang/tt/library/category/limits), [сопряжения](../../flang/tt/library/category/adjunction), [монады](../../flang/tt/library/category/monad) и [расширения Кана](../../flang/tt/library/category/kan).
-- [Моноидальные категории](../../flang/tt/library/category/monoidal), [факторизации](../../flang/tt/library/category/factorization) и [конструкция Гротендика](../../flang/tt/library/category/grothendieck).
+- [Моноидальные категории](../../flang/tt/library/category/monoidal), [факторизации](../../flang/tt/library/category/factorization) и [псевдофункторы](../../flang/tt/library/category/grothendieck/pseudofunctor.ttsrc).
 
 ## Область применимости
 

@@ -74,7 +74,7 @@ if [ ! -x "$tool" ]; then
 fi
 
 # Число СВОИХ примеров файла — тем же образцом, каким его считает пятый прибор
-# сторожа чисел прозы (`scripts/guards/prose-numbers-guard.sh`, `primerov_v`).
+# сторожа чисел прозы (`scripts/guards/prose-numbers-guard.fscript`, «Measure tail»).
 svoih() { grep -ac '^ *пример «' "$1" 2>/dev/null || true; }
 
 # ── Один проход: прогнать под присмотром, собрать ведомость ─────────────────
@@ -297,4 +297,4 @@ kto=$(printf '%s' "$itog" | cut -f3)
 
 echo "обходчик self: сошлось с ведомостью — под присмотром файлов $pod, прогнано примеров $primerov (своих $svoih_pod), прошло $proshlo"
 echo "обходчик self: НЕ ПРОГОНЯЕТСЯ НИГДЕ — файлов $nepokryto, своих примеров в них $dolg:"
-printf '%s\n' $kto | sed 's|^|  · |'
+printf '%s\n' "$kto" | awk '{for (i = 1; i <= NF; i++) print "  · " $i}'

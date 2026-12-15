@@ -106,7 +106,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 
 > **Значит.** Есть доказательство, что проверка доказательств не принимает ложного. Тестов на подделки для этого мало.
 >
-> **Есть.** У каждого из 93 приёмов программы `checker` есть теорема в Lean 4.
+> **Есть.** У каждого из 94 приёмов программы `checker` есть теорема в Lean 4.
 > Модель на Lean читает 564 из 603 блоков доказательств в записях самого компилятора.
 >
 > **Нет.** 39 блоков модель не читает. Теоремы о коде `checker.c` нет: он связан с моделью сравнением ответов.
@@ -125,8 +125,8 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 **Что доказано выводом.**
 
 - Каждый приём программы `checker` имеет лемму и входит в приёмку Lean:
-  `bootstrap/flang run-script lean-rules:numbers` отвечает «приёмов 93, с леммой 93, в
-  приёмке 93, вне приёмки 0, в долге 0». Таблица `flang/proof/tables/lean-acceptance-debt.tsv`
+  `bootstrap/flang run-script lean-rules:numbers` отвечает «приёмов 94, с леммой 94, в
+  приёмке 94, вне приёмки 0, в долге 0». Таблица `flang/proof/tables/lean-acceptance-debt.tsv`
   пуста, и `lean-rules:check` не даёт появиться приёму без теоремы.
 - Блок `вывод`, принятый второй программой проверки (на Lean), принят и приёмкой модели, и
   его цель следует из окружения.
@@ -241,10 +241,10 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-12-15 строк flang/proof/checker/checker.c = 17692 (shared branch rules and forms by language) --> 17 692 строк;
+<!-- СНЯТО 2026-12-15 строк flang/proof/checker/checker.c = 17697 (replay a maximum proof by O11) --> 17 697 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-11-28 файлов flang/proof/lean/*.lean = 39 (the model reads move blocks by acceptors with theorems) --> 39 файлов,
-<!-- СНЯТО 2026-12-03 строк-в flang/proof/lean/*.lean = 33367 (cases by membership in a string literal, rule R9) --> 33 367 строк.
+<!-- СНЯТО 2026-12-15 строк-в flang/proof/lean/*.lean = 33402 (replay a maximum proof by O11) --> 33 402 строки.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 

@@ -241,7 +241,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-12-03 строк flang/proof/checker/checker.c = 17677 (cases by membership in a string literal, rule R9) --> 17 677 строк;
+<!-- СНЯТО 2026-12-15 строк flang/proof/checker/checker.c = 17692 (shared branch rules and forms by language) --> 17 692 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-11-28 файлов flang/proof/lean/*.lean = 39 (the model reads move blocks by acceptors with theorems) --> 39 файлов,
 <!-- СНЯТО 2026-12-03 строк-в flang/proof/lean/*.lean = 33367 (cases by membership in a string literal, rule R9) --> 33 367 строк.
@@ -442,7 +442,7 @@ SHA-256. Номер версии формата — первая строка ш
 ([ADR-0214](adr/0214-a-package-is-a-link-with-a-hash-and-there-is-no-registry.md)).
 Профили в `.flangrc` выбирают модули библиотеки
 ([ADR-0054](adr/0054-a-profile-in-the-settings-file-selects-library-modules.md)).
-Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-12-03 строк-в flang/stdlib/*.flang = 65557 (cases by membership in a string literal, rule R9) --> 65 557 строк.
+Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-12-15 строк-в flang/stdlib/*.flang = 65608 (exact quotient) --> 65 608 строк.
 
 `link-import:check` собирает программу с импортом по ссылке на чистом HOME. Первая сборка
 скачивает модуль и его соседа и пишет замок. Вторая, без сети и без исходников, даёт тот

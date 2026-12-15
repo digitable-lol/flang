@@ -34,8 +34,8 @@ name: Binary
 #   дым (`--version`, `--help`, `check` одного файла)              3 с
 #   обходчик проверок на flang, 211 проверок                       3 с
 #   СНЯТО 2026-09-13 строк flang/test/ledger.txt = 211
-#   примеры stdlib и ядра, 4452 штуки                     44 мин 07 с
-#   СНЯТО 2026-11-28 примеров-в flang/stdlib/*.flang,flang/core/*.flang = 4452 (print batch 17)
+#   примеры stdlib и ядра, 4460 примеров
+#   СНЯТО 2026-12-15 примеров-в flang/stdlib/*.flang,flang/core/*.flang = 4460 (exact quotient)
 #   ─────────────────────────────────────────────────────────────────
 #   обходчик примеров корпуса, всё дерево                    ДЕСЯТКИ МИНУТ
 #
@@ -58,10 +58,10 @@ name: Binary
 # это ровно та беда, из-за которой `ci.yml` увели с пуша на тег, и повторять её
 # незачем. Язык перед слиянием не остаётся неприкрытым: работа `sborka` выше
 # гоняет на каждый пуш 211 проверок и 184 примера ядра. Примеры `stdlib` (3663
-# из 4452 ниже) с пуша сняты на тег (задача 6890): их прогон брал 44 минуты, и
+# из 4460 ниже) с пуша сняты на тег (задача 6890): прежний прогон брал 44 минуты, и
 # пуш из-за них не влезал в пять минут — та самая утечка, ради которой заведено.
 # СНЯТО 2026-09-13 строк flang/test/ledger.txt = 211
-# СНЯТО 2026-11-28 примеров-в flang/stdlib/*.flang,flang/core/*.flang = 4452 (print batch 17)
+# СНЯТО 2026-12-15 примеров-в flang/stdlib/*.flang,flang/core/*.flang = 4460 (exact quotient)
 # (число 98 стояло здесь ещё дважды после того, как строкой 21 его уже сняли
 #  и назвали протухшим: одна правка прошла по одному месту из трёх.)
 # Здесь же — глубокая сверка всего дерева, и её место там, где решают выпуск.
@@ -365,9 +365,9 @@ jobs:
       # Примеры двух каталогов, которые СХОДЯТСЯ ЦЕЛИКОМ и потому годятся в
       # дешёвый гейт по голому коду возврата, без ведомости:
       #
-      #   flang/stdlib   66 файлов, 4266 примеров, прошли все  44 мин
+      #   flang/stdlib   66 файлов, 4274 примера
       #   СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module)
-      #   СНЯТО 2026-11-28 примеров-в flang/stdlib/*.flang = 4266 (print batch 17)
+      #   СНЯТО 2026-12-15 примеров-в flang/stdlib/*.flang = 4274 (exact quotient)
       #   flang/core      4 файла,  186 примеров, прошли все     15 с
       #   СНЯТО 2026-09-05 файлов flang/core/*.flang = 4
       #   СНЯТО 2026-11-28 примеров-в flang/core/*.flang = 186 (print batch 17)
@@ -2234,7 +2234,7 @@ jobs:
   storozha-2:
     name: guards-selftest-2
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
@@ -2276,6 +2276,25 @@ jobs:
         run: bootstrap/flang io flang/proof/probes/russian-sentence/run.fscript --на-веру --plan Binary
         env:
           LC_ALL: C.UTF-8
+
+      - name: Check the english pregroup grammar on its probe sentences
+        # ADR-0166: 67 sentences parsed in one process; the Forgery plan turns every
+        # expected verdict over and must see all of them diverge.
+        run: |
+          bootstrap/flang io flang/proof/probes/english-grammar/run.fscript --plan Binary --timeout 900000 --max-steps 100000000000
+          bootstrap/flang io flang/proof/probes/english-grammar/run.fscript --plan Forgery --timeout 900000 --max-steps 100000000000
+        env:
+          LC_ALL: C.UTF-8
+
+      - name: Check english arguments are judged by the kernel
+        # ADR-0166: 25 texts; the verdict is the kernel's (flang check --proof --strict),
+        # the Forgery plan shifts the expectations one row down and must turn red.
+        run: |
+          bootstrap/flang io flang/proof/probes/english-reasoning/run.fscript --plan Binary --timeout 900000 --max-steps 100000000000
+          bootstrap/flang io flang/proof/probes/english-reasoning/run.fscript --plan Forgery --timeout 900000 --max-steps 100000000000
+        env:
+          LC_ALL: C.UTF-8
+          FLANG_BIN: ${{ github.workspace }}/bootstrap/flang
 
       - name: Check the exact integer type is in the compiler
         run: bootstrap/flang io flang/proof/probes/exact-integer/run.fscript --plan Binary

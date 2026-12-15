@@ -57,6 +57,7 @@ on:
       - 'flang/proof/probes/syllogism/fallacies/**'
       - 'flang/experimental/ru-morphology.flang'
       - 'flang/ct/russian/**'
+      - 'flang/ct/pregroup.flang'
       - 'flang/experimental/argue/**'
       - 'scripts/russian-dictionary/**'
       - 'scripts/site/reasoning-check-probe.fscript'

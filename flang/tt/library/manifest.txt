@@ -33,3 +33,9 @@ flang/tt/library/category/big/monadic-functor.ttsrc    150
 flang/tt/library/category/product-category.ttsrc    95
 flang/tt/library/category/hom-functor.ttsrc    110
 flang/tt/library/category/elements.ttsrc    154
+flang/tt/library/category/groupoid.ttsrc    78
+flang/tt/library/category/core.ttsrc    106
+flang/tt/library/category/full-subcategory.ttsrc    118
+flang/tt/library/category/free.ttsrc    54
+flang/tt/library/category/free-functor.ttsrc    66
+flang/tt/library/category/arrow.ttsrc    110

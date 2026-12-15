@@ -50,7 +50,7 @@
 
 тотальная функция «Modules»
   возвращает список список строки
-  пример «Thirty three files in the order of their imports»
+  пример «Build the modules in dependency order»
     ожидается [["Binary64", "Binary64"], ["Model", "Модель"], ["Rules", "Правила"], ["Term", "Терм"],
       ["Record", "Запись"], ["Acceptance", "Приёмка"], ["Consistency", "Состоятельность"], ["Half", "Половина"],
       ["RecordReader", "RecordReader"], ["Verdicts", "Verdicts"], ["VerdictCheck", "VerdictCheck"], ["Semantics/Eval",
@@ -65,7 +65,8 @@
       ["Semantics/Cases", "Semantics/Cases"], ["Semantics/Lengths", "Semantics/Lengths"],
       ["Semantics/Closed", "Semantics/Closed"], ["Semantics/Requirement", "Semantics/Requirement"],
       ["Semantics/Validate", "Semantics/Validate"], ["Semantics/Run", "Semantics/Run"],
-      ["CategoryPaths", "CategoryPaths"], ["RecordFormat", "RecordFormat"], ["Soundness", "Soundness"]]
+      ["CategoryPaths", "CategoryPaths"], ["ExactQuotient", "ExactQuotient"],
+      ["RecordFormat", "RecordFormat"], ["Soundness", "Soundness"]]
   [["Binary64", "Binary64"], ["Model", "Модель"], ["Rules", "Правила"], ["Term", "Терм"],
     ["Record", "Запись"], ["Acceptance", "Приёмка"], ["Consistency", "Состоятельность"], ["Half", "Половина"],
     ["RecordReader", "RecordReader"], ["Verdicts", "Verdicts"], ["VerdictCheck", "VerdictCheck"], ["Semantics/Eval",
@@ -80,7 +81,8 @@
     ["Semantics/Cases", "Semantics/Cases"], ["Semantics/Lengths", "Semantics/Lengths"],
     ["Semantics/Closed", "Semantics/Closed"], ["Semantics/Requirement", "Semantics/Requirement"],
     ["Semantics/Validate", "Semantics/Validate"], ["Semantics/Run", "Semantics/Run"],
-    ["CategoryPaths", "CategoryPaths"], ["RecordFormat", "RecordFormat"], ["Soundness", "Soundness"]]
+    ["CategoryPaths", "CategoryPaths"], ["ExactQuotient", "ExactQuotient"],
+    ["RecordFormat", "RecordFormat"], ["Soundness", "Soundness"]]
 
 тотальная функция «Standard axioms»
   возвращает список строки
@@ -244,6 +246,7 @@
       "import «Половина»\nimport Semantics.Unfold\nimport Semantics.Numbers\nimport RecordFormat\nimport Soundness\n",
     "import Semantics.Ceiling\nimport Semantics.Cases\nimport Semantics.Lengths\n",
     "import Semantics.Closed\nimport Semantics.Requirement\n",
+    "import ExactQuotient\n",
     "#print axioms «Эталон».«композиция-завершается»\n",
     "#print axioms «Эталон».«композиция-над-рекурсией-завершается»\n",
     "#print axioms «Эталон».«таблица-постоянна»\n",
@@ -280,7 +283,9 @@
     "#print axioms «Опора».«вывод-по-модели»\n",
     "#print axioms «Опора».«запись-состоятельна»\n",
     "#print axioms «Форма».«собрать-по-форме»\n",
-    "#print axioms «Опора».«набор-состоятелен»\n"] по "")
+    "#print axioms «Опора».«набор-состоятелен»\n",
+    "#print axioms Flang.ExactQuotient.restore\n",
+    "#print axioms Flang.ExactQuotient.correct\n"] по "")
   пусть axioms равно [(«Write» от "axioms file" и («In work» от "axioms.lean" и answers) и text),
     («Lean run» от "axioms" и "axioms.lean" и answers)]
   пусть compiler равно («Setting of» от "compiler" и "cc" и answers)

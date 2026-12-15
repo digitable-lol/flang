@@ -1,56 +1,41 @@
 [Back to README](../README.md) · [Documentation index](README.md) · [По-русски](python-to-flang.ru.md)
 
-# Python in flang: a translator you do not have to trust
+# Translating Python functions to flang
 
-The translator reads a program written in a small part of Python and prints the same
-program in flang. You do not have to believe the translator: `flang check` judges the
-printed text, and a separate run compares the answers of the translation with the
-answers of Python itself on a set of inputs. This is the rule of
-[ADR-0058](adr/0058-a-foreign-language-enters-through-an-untrusted-translator.md),
-the same one the [C translator](guide/c-into-flang.md) follows.
+The translator accepts a subset of Python and produces a flang module.
+Run `flang check` on the result to check the generated program. Compare
+its output with Python on representative inputs to test whether the
+translation preserves the behaviour of the source. These checks serve
+different purposes. Neither proves equivalence for all inputs.
 
-The translator is written in flang, not in Python. In the browser it runs as
-JavaScript printed from flang, so the page needs no Python. Python is needed in one
-place only: to know what the original program answers when the answers are compared.
+## Translate a function
 
-## How to call it
+Run this command from the root of a source checkout with a built
+compiler. Only the comparison tests need `python3`.
 
-```
-bootstrap/flang run-script foreign-python:demo
-```
-
-translates every program of `flang/foreign/python/corpus`, checks each translation
-with `flang check`, compares the answers with Python and tries three lying versions of
-the translator. It needs `python3` on the machine. Temporary files go under `FLANG_TMP`.
-
-One program, from the command line:
-
-```
+```sh
 bootstrap/flang run flang/foreign/python/browser.fscript --function "«Translate program»" \
   --args '{"source": "def square(x: int) -> int:\n    return x * x\n", "name": "square"}'
 ```
 
-The answer is a record: `code` and `why` are empty when the program was translated,
-`unit` holds the flang text, and `verdicts` says, function by function, whether the
-translation is `тотальная` (its end is proved) and why. The same call works in the
-WebAssembly build of the compiler (`playground/flang.wasm`), because the translator is
-an ordinary flang module.
+The command returns a JSON object with four fields.
 
-For the playground the translator is printed to JavaScript:
+| Field | Contents |
+| --- | --- |
+| `unit` | The flang module as source text. |
+| `verdicts` | One entry per function with its declaration and any reason for omitting `тотальная`. |
+| `code` | The diagnostic code, or an empty string on success. |
+| `why` | The diagnostic message, or an empty string on success. |
 
-```
-bootstrap/flang run-script playground:python
-```
+The keyword `тотальная` requests a termination check. To inspect what
+the compiler established, save the contents of `unit` as a flang file
+and run `flang check` with `--proof`.
 
-puts `docs/site/out/playground/python.js` next to `c.js`. The "Python → flang" setup of
-the playground calls `translateForPage(source)`: it answers with one module for every
-function — the function itself, copies of the functions it calls and the helper functions
-it needs — under the same contract as the C translator. The page hands every module to the
-compiler as `flang check /playground.flang --proof` and shows the verdict function by function.
+## Examples
 
-## Three examples
+### Calling another function
 
-### A square
+The second function below uses the first one twice.
 
 ```python
 def square(x: int) -> int:
@@ -61,7 +46,7 @@ def sum_of_squares(a: int, b: int) -> int:
     return square(a) + square(b)
 ```
 
-becomes
+The generated module contains both functions.
 
 ```flang
 тотальная функция «square»
@@ -75,10 +60,12 @@ becomes
   («square» от «a») плюс («square» от «b»)
 ```
 
-Every name of the program goes into guillemets, so a Python name never collides with a
-word of flang. `int` and `float` both become `число`.
+The translator puts identifiers in guillemets (`«…»`), so Python names
+can coincide with flang keywords. Both `int` and `float` map to `число`.
 
-### A countdown that does not always end
+### Recursion without a lower bound
+
+The base case below is unreachable for a negative initial value of `n`.
 
 ```python
 def countdown(n: int) -> int:
@@ -87,9 +74,9 @@ def countdown(n: int) -> int:
     return countdown(n - 1)
 ```
 
-On a negative `n` this recursion never stops. The translator sees that the call makes
-`n` smaller but nothing before it keeps `n` from going below zero, so it writes
-`функция`, not `тотальная функция`, and says why right above it:
+Each recursive call subtracts one. With `n = -1` the next values are
+`-2` and `-3`. The translator emits a plain `функция` declaration and
+explains the missing bound in a comment.
 
 ```flang
 примечание "Без «тотальная»: вызов на строке 4 уменьшает «n», но проверка перед ним не ограничивает «n» снизу (нужна вида n <= 0): на части входов рекурсия не кончается, поэтому перевод пишет «функция», а не «тотальная функция»"
@@ -101,10 +88,10 @@ On a negative `n` this recursion never stops. The translator sees that the call 
     иначе «countdown» от («n» минус 1)
 ```
 
-With `if n <= 0:` instead of `if n == 0:` the same function becomes `тотальная`, and
-`flang check` proves its end.
+Changing the test to `if n <= 0:` gives a base case for negative
+arguments as well. The translator then emits `тотальная функция`.
 
-### A loop
+### Accumulating a result in a `for` loop
 
 ```python
 def total(xs: list[int]) -> int:
@@ -114,8 +101,9 @@ def total(xs: list[int]) -> int:
     return s
 ```
 
-A `for` loop becomes a fold over the list. One turn of the loop is a function of its
-own, and the fold calls it once for every element:
+The translator turns the loop into a fold over the list. The function
+`«total loop 3»` takes the current sum and one element and returns the
+new sum.
 
 ```flang
 тотальная функция «total»
@@ -132,53 +120,50 @@ own, and the fold calls it once for every element:
   «s 4»
 ```
 
-Every assignment gets a new name — `«s 4»` is the `s` assigned on line 4 — because a
-flang value never changes. When a loop changes several variables, they travel through
-the fold together in a record.
+Values in flang are immutable. Each assignment introduces a new name.
+For example, `«s 4»` is the value of `s` assigned on line 4. A loop
+that updates several variables passes a record through the fold.
 
-## What the subset holds
+## Supported Python syntax
 
 | Python | flang |
 |---|---|
-| `def f(a: int, b: list[int]) -> bool:` | `функция «f»` with the same parameters; a parameter or a result without a type is `int` |
+| `def f(a: int, b: list[int]) -> bool:` | `функция «f»` with the same parameters. Missing parameter and return types default to `int` |
 | `int`, `float` | `число` |
 | `bool`, `True`, `False` | `признак`, `да`, `нет` |
 | `str` | `строка` |
 | `list[T]`, `[a, b]` | `список T`, `[a, b]` |
 | `return`, `if` / `elif` / `else`, `a if c else b` | the value of the branch, `если … то … иначе` |
 | `x = …`, `x += …`, `a, b = b, a + b`, `xs: list[int] = []` | `пусть` with a new name |
-| `for x in xs`, `for i in range(…)`, `for c in text` | a fold and a function for one turn |
+| `for x in xs`, `for i in range(…)`, `for c in text` | a fold and a function for one iteration |
 | `while c:` | a recursive function with a declared measure (below) |
 | `[f(x) for x in xs if c]` | `отобразить` and `отфильтровать` |
-| recursion | a recursive call; its end is judged (below) |
+| recursion | a recursive call with a termination analysis |
 | `+ - * / // % **`, comparisons, `and or not`, `in` | flang operations and small helper functions |
 | `len abs min max sum sorted range str float list` | `длина` and helper functions |
 | `xs[i]`, `xs[-1]`, `xs[a:b]`, `text[i]` | `элемент`, `голова`, `хвост`, helper functions |
 
-Helper functions such as `«Python remainder»` or `«Python range»` are printed into the
-same module, so the translation stands on its own.
+The generated module includes any helper functions it uses, such as
+`«Python remainder»` and `«Python range»`.
 
-## What is refused, and why
+## Diagnostics
 
-The translator refuses everything else, and it says what and where. It does not try a
-guess that might be wrong.
+| Python input | Code | Reason or correction |
+| --- | --- | --- |
+| `class` | `FLANG_PYTHON_CLASS` | Use functions with explicit parameters. The translator has no model for mutable objects. |
+| Module variables, `global`, `nonlocal` | `FLANG_PYTHON_GLOBAL` | Pass values as parameters. |
+| `try`, `raise`, `assert` | `FLANG_PYTHON_EXCEPTION` | The translator cannot reproduce Python exception handling. |
+| `print`, `input`, `open`, `with` | `FLANG_PYTHON_IO` | Move I/O outside the translated function. |
+| `import` | `FLANG_PYTHON_IMPORT` | The translator reads one program without imports. |
+| `while` without a recognised measure, `break`, `continue`, `return` inside a loop | `FLANG_PYTHON_LOOP` | Use a supported loop condition and return the final accumulator after the loop. |
+| `xs.append(…)`, `xs[i] = …`, `del` | `FLANG_PYTHON_MUTATION` | Construct a new list. |
+| Unsupported type annotation | `FLANG_PYTHON_TYPE` | Use a type from the table above. |
+| A path without `return` | `FLANG_PYTHON_RETURN` | Python would return `None`. Return a value on every path. |
+| Tuple values, dictionaries, `None`, `lambda`, methods, keyword arguments | `FLANG_PYTHON_CONSTRUCT` | These constructs have no translation. |
+| Undefined name | `FLANG_PYTHON_NAME` | Check parameters and local definitions. |
+| Invalid syntax, indentation, string or number | `FLANG_PYTHON_SYNTAX`, `FLANG_PYTHON_INDENT`, `FLANG_PYTHON_STRING`, `FLANG_PYTHON_NUMBER` | Check the source location in the message. |
 
-| what | code | why |
-|---|---|---|
-| `class` | `FLANG_PYTHON_CLASS` | an object of Python has state that changes; flang values do not change |
-| names at the top of the module, `global`, `nonlocal` | `FLANG_PYTHON_GLOBAL` | a function of the subset gets everything through its parameters |
-| `try`, `raise`, `assert` | `FLANG_PYTHON_EXCEPTION` | flang has no catching: a refusal stops the whole computation |
-| `print`, `input`, `open`, `with` | `FLANG_PYTHON_IO` | input and output are not a pure function |
-| `import` | `FLANG_PYTHON_IMPORT` | one program is translated, without modules |
-| a `while` without a measure the translator sees, `break`, `continue`, `return` inside a loop | `FLANG_PYTHON_LOOP` | the end of such a loop is not visible in the code; a loop is left only through its condition |
-| `xs.append(…)`, `xs[i] = …`, `del` | `FLANG_PYTHON_MUTATION` | a list is not changed in place; build a new one: `xs = xs + [v]` |
-| a type outside the table | `FLANG_PYTHON_TYPE` | the translation writes every type and does not guess it |
-| a function that may end without `return` | `FLANG_PYTHON_RETURN` | Python would return `None`, a function of the subset always has a value |
-| tuples, dictionaries, `None`, `lambda`, methods, keyword arguments | `FLANG_PYTHON_CONSTRUCT` | outside the subset |
-| a name not defined in the function | `FLANG_PYTHON_NAME` | global names are outside the subset |
-| text that is not Python | `FLANG_PYTHON_SYNTAX`, `FLANG_PYTHON_INDENT`, `FLANG_PYTHON_STRING`, `FLANG_PYTHON_NUMBER` | the reader names the line and the sign |
-
-For example
+In this example, `append` changes the list in place.
 
 ```python
 def doubled(xs: list[int]) -> list[int]:
@@ -188,66 +173,61 @@ def doubled(xs: list[int]) -> list[int]:
     return result
 ```
 
-is refused with `FLANG_PYTHON_MUTATION строка 4: метод «append» меняет список на месте, а
-значения flang не меняются: вместо xs.append(v) пишите xs = xs + [v]`.
+The translator reports `FLANG_PYTHON_MUTATION` on line 4. Replace
+`result.append(2 * x)` with `result = result + [2 * x]` to build a new list.
 
-## Where Python and flang differ
+## Differences in behaviour
 
-* **Numbers.** A Python `int` has no limit; a flang `число` is exact up to 2⁵³. Inputs
-  beyond that are outside what the comparison checks. The language has the type
-  `точное целое со знаком` (exact signed integer): an integer with no limit and with
-  division that rounds down. The translator does not use it yet: `int` still becomes
-  `число`.
-* **Division.** `//` rounds down and `%` takes the sign of the divisor, as in Python: the
-  translation calls `«Python floor division»` and `«Python remainder»`, because the
-  remainder of flang takes the sign of the dividend. Division by zero is a condition the
-  kernel has to check (below); where the translator cannot state it, the function loses the
-  word `тотальная` and stops with a refusal on zero, as Python raises `ZeroDivisionError`.
-* **Minus zero.** In flang `-0` is not equal to `0`. A product of two values that may
-  have different signs gets `плюс 0` at the end, which turns `-0` into `0`, so an
-  equality after it means what it means in Python.
-* **Text of numbers.** `str(…)` is translated only for an integer: Python writes `3.0`
-  and `True`, flang writes `3` and `да`.
-* **Errors.** Where Python raises (an index outside the list, division by zero), the
-  translation refuses too. The comparison counts this as agreement: both stopped. A
-  function where such a refusal can happen is written without `тотальная`, and its remark
-  names the reason. This covers reading by a number: `xs[0]` of a list not checked to be
-  non-empty, and `xs[i]` or `text[i]` with a computed number (the helpers `«Python item»` and
-  `«Python character»`). The functions that call them lose `тотальная` too. The translator
-  does not check that a number is within bounds, so `trace`, `position_of_largest` and
-  `is_palindrome` of `reverse` in the corpus have no `тотальная`, although their number
-  comes from `range(len(…))`.
+- **Integer precision.** Python integers have arbitrary precision. The
+  flang type `число` represents every integer from −2⁵³ to 2⁵³ exactly.
+  Outside that range, a calculation can lose precision even when the
+  inputs fit. The translator does not use the arbitrary-precision type
+  `точное целое со знаком`.
+- **Floor division and remainder.** Python rounds `//` towards negative
+  infinity. Its `%` result has the sign of the divisor, while the
+  remainder in flang has the sign of the dividend. The translator
+  supplies helpers for Python semantics.
+- **Signed zero.** Equality in flang distinguishes `-0` from `0`.
+  For products that can have a negative sign, the translator adds
+  `плюс 0` to convert a negative zero to zero.
+- **Number formatting.** The translator supports `str(…)` on integers.
+  Python formats `3.0` and `True` as written. The corresponding flang
+  values would print as `3` and `да`.
+- **Indexing errors.** An invalid index stops the translated function.
+  An unguarded `xs[0]` or a computed index in `xs[i]` or `text[i]` can
+  prevent a `тотальная` declaration. The translator does not infer that
+  `range(len(xs))` bounds the index. This affects `trace`,
+  `position_of_largest` and `is_palindrome` from the `reverse` example.
+  Computed indices use `«Python item»` or `«Python character»`.
 
-## When the translation says `тотальная`
+## Termination of recursive functions
 
-flang has two kinds of function: `тотальная функция` always ends (with a value or an error),
-`функция` is not promised to. The translator writes `тотальная` only when it can name
-the reason, and `flang check` must agree:
+The translator recognises several ways to reduce a recursive call.
 
-* **the tail of a list** — the call gets `xs[1:]` after a check that `xs` is not
-  empty: the list becomes shorter, and flang sees it by itself;
-* **a step down from a checked bound** — the call gets `n - 1` (any positive number)
-  after a check like `if n <= 0: return …`;
-* **Euclid's step** — the call gets `a % b` in the place of `b`: the measure is `b · b`;
-* **a shorter part** — the call gets a list filtered from the tail, as in quicksort:
-  the measure is the length of the list.
+| Recursive argument | Condition or measure |
+| --- | --- |
+| `xs[1:]` | The caller has checked that the list is nonempty. |
+| `n - 1` or another positive decrement | A preceding test such as `if n <= 0: return …` gives a lower bound. |
+| `a % b` in place of `b` | Euclid's algorithm uses `b · b` as its measure. |
+| A filtered tail, as in quicksort | The length of the list decreases. |
 
-Otherwise the translation writes `функция` and a note with the reason. A function that
-calls such a function is not `тотальная` either, and its note says which call is the
-cause. Binary search over `low` and `high`, Collatz steps and the countdown above are
-all in the corpus and all get `функция` with a note.
+If the translator cannot justify a `тотальная` declaration, it emits
+`функция` with a comment naming the reason. This propagates to callers.
+Examples include binary search with `low` and `high`, the Collatz
+sequence and the countdown above. An ordinary function may terminate
+for every input even when the translator cannot establish a bound.
 
-## A `while` loop
+## Termination of `while` loops
 
-A `while` becomes a function of its own that calls itself while the condition holds. It
-takes every variable the loop changes and every variable it only reads, and returns the
-changed ones. The translator writes a measure — a number that gets smaller on every turn —
-when it sees one of two forms:
+A loop becomes a recursive function. It takes all variables the loop
+reads or updates and returns the updated ones. A measure tracks
+progress towards termination. The translator recognises two patterns.
 
-* **a counter**: a variable changes by a constant step towards a bound, `i += 1` under
-  `i < n` (the measure is `n - i`), `i -= 2` under `i >= 0`;
-* **division**: a variable is divided by a constant not less than 2, `x //= 10` (the
-  measure is `x`).
+- A counter changes by a constant step towards a bound. For `i += 1`
+  under `i < n` the measure is `n - i`. A descending counter can use
+  `i -= 2` under `i >= 0`.
+- Integer division reduces a variable by a constant factor of at least
+  two. In the example below, `x //= 10` reduces the measure `x`.
 
 ```python
 def is_palindrome(x: int) -> bool:
@@ -260,76 +240,100 @@ def is_palindrome(x: int) -> bool:
     return x == rev or x == rev // 10
 ```
 
-gives the loop
+The generated function declares the measure with `убывает`.
 
 ```flang
-тотальная функция «is_palindrome loop 8»
+тотальная функция «is_palindrome loop 5»
   принимает «rev»: число, «x»: число
-  возвращает «is_palindrome loop 8 state»
+  возвращает «is_palindrome loop 5 state»
   убывает «x»
   если «x» больше «rev»
     то
-      пусть «rev 9» равно («rev» умножить на 10) плюс («Python remainder by nonzero» от «x» и 10)
-      пусть «x 10» равно «Python floor division by nonzero» от «x» и 10
-      «is_palindrome loop 8» от «rev 9» и «x 10»
-    иначе запись «is_palindrome loop 8 state» с «rev» равным «rev» и «x» равным «x»
+      пусть «rev 6» равно («rev» умножить на 10) плюс («Python remainder by nonzero» от «x» и 10)
+      пусть «x 7» равно «Python floor division by nonzero» от «x» и 10
+      «is_palindrome loop 5» от «rev 6» и «x 7»
+    иначе запись «is_palindrome loop 5 state» с «rev» равным «rev» и «x» равным «x»
 ```
 
-The kernel derives the decrease of a measure only in one form (a parameter of type
-`неотрицательное` that gets smaller by a constant), so the measure of a loop is taken on
-trust: `flang check --proof` answers with code 3, and the generated code checks the measure
-on every turn and stops with `FLANG_MEASURE` if it does not decrease. A loop of neither form
-is refused with `FLANG_PYTHON_LOOP` and a hint how to rewrite it.
+For this program, `flang check --proof` returns 3. The compiler
+accepts the declared measure but cannot prove that it decreases.
+At runtime each iteration checks the new value of `x`. Failure to
+decrease stops execution with `FLANG_MEASURE`. If the translator
+cannot recognise a loop pattern at all, it reports `FLANG_PYTHON_LOOP`.
 
 ## Division by zero
 
-A division by a nonzero number written in the code (`n % 10`, `n // 10`, `x / 2`) cannot
-fail: the translation calls `«Python remainder by nonzero»` and
-`«Python floor division by nonzero»` without a zero check. A division `a // b`, `a % b` or
-`a / b` whose divisor is not such a number becomes an obligation of the function, as in the
-[C translator](guide/c-into-flang.md):
+The translation depends on what the translator knows about the divisor.
+
+- **A nonzero literal.** Expressions like `n % 10`, `n // 10` and
+  `x / 2` need no zero check. The first two use
+  `«Python remainder by nonzero»` and `«Python floor division by nonzero»`.
+- **An expression over unchanged parameters.** Outside a loop, a division
+  such as `a // b`, `a % b` or `a / b` adds a postcondition to the function.
+  The same restriction applies to any conditions that guard the division.
+- **Other expressions.** The helper `«Python floor division»`,
+  `«Python remainder»` or `«Python division»` checks the divisor at
+  runtime. These helpers and their callers omit `тотальная`. Examples
+  include `mean`, which divides by an iteration count, and `is_prime`,
+  which takes a remainder with a loop variable.
+
+For `return a // b` on line 2 the translator emits this postcondition.
 
 ```flang
   обеспечивает «обязательство 1 · строка 2: делитель в a // b не ноль» если («b») больше 0 то да иначе ((«b») меньше 0)
 ```
 
-The kernel looks for an input that breaks it and finds `a = 0, b = 0`. A division under an
-`if`, `and`, `or` or `… if … else …` gets the condition of its branch in front:
-`если не («b» равен 0) то (…) иначе да`. The translator states the obligation when the divisor
-and the conditions use only parameters the function has not changed and the division is not
-inside a loop. Elsewhere the translation calls `«Python floor division»`,
-`«Python remainder»` or `«Python division»`: they stop with a refusal on zero, as Python
-raises `ZeroDivisionError`, so they lack the word `тотальная`. So does the function that
-calls them, and every function that calls it; the remark names the reason. In the corpus
-`mean` divides by the count of turns and `is_prime` takes a remainder by a loop variable. The plan `foreign-python:demo` accepts a broken obligation only when
-Python itself raises `ZeroDivisionError` on an input of `corpus/inputs.tsv` for that function.
+The proof checker finds the counterexample `a = 0, b = 0`.
+A division guarded by `if`, `and`, `or` or a conditional expression
+includes its branch condition in the postcondition. For `b != 0`
+the generated test has the form `если не («b» равен 0) то (…) иначе да`.
 
-## How the translator is checked
+## Compare the translation with Python
 
-The plan `foreign-python:demo` does four things for every program of the corpus:
+From the repository root, with `python3` on `PATH`, run the corpus tests.
+Use `FLANG_TMP` to choose where to write temporary files.
 
-1. translates it and runs `flang check` on the translation — the exit code must be 0;
-2. compares the verdict of every function (`тотальная` or not, and the words of the
-   reason) with `corpus/expected.tsv`;
-3. runs every call of `corpus/inputs.tsv` twice — in Python (`reference.py`) and in the
-   translation (`flang run`) — and compares the answers; a refusal on both sides is an
-   agreement;
-4. prints three lying translations — the first `if` loses its first branch, the first
-   number grows by one, the first non-commutative operation swaps its operands — and
-   requires the comparison to catch each of them.
+```sh
+bootstrap/flang run-script foreign-python:demo
+```
 
-It also translates the ten programs of `corpus/refused` and requires each refusal code
-from `corpus/expected.tsv`.
+The test reads `flang/foreign/python/corpus` and checks the following
+results. The counts refer to the examples in that directory.
 
-Last run: 25 programs of the corpus, all 25 translated and passed `flang check` (in
-`division` the kernel found a zero divisor for all three functions, and Python raises
-`ZeroDivisionError` on those inputs too); 153 calls, the answers agreed with Python on all
-153; 39 functions are `тотальная`, 11 are not (binary search and its caller, Collatz steps,
-the countdown, `mean`, `is_prime` and its caller, `largest`, `position_of_largest`, `trace`,
-`is_palindrome` of `reverse`) and each says why; 61 lying translations, all 61 caught; 10 refused
-programs, all 10 with the expected code. The answers of a translation are taken with
-`flang run --trust`, because the end of a loop by a declared measure is not derived by the
-kernel; the measure guard and the obligations are still computed while it runs. The run
-takes about six minutes.
+| Check | Expected result |
+| --- | --- |
+| Translation and `flang check` | 25 programs accepted by the test, including the division cases below. |
+| Declarations and reasons in `corpus/expected.tsv` | 39 functions declared `тотальная` and 11 ordinary functions. |
+| Calls in `corpus/inputs.tsv` | The 153 calls agree with `reference.py`. If both executions fail, the test counts a match. |
+| Intentionally altered translations | All 61 variants produce a detectable difference. |
+| Unsupported programs in `corpus/refused` | All 10 programs produce the expected diagnostic code. |
 
-Related: [C code in flang](guide/c-into-flang.md) · [flang on foreign code](guide/foreign-code.md)
+For the `division` program, `flang check` exits with code 1. The test
+accepts a failed division postcondition only if the corresponding
+function raises `ZeroDivisionError` in Python on a test input. This
+applies to `floor_div`, `remainder` and `ratio`. A successful test run
+therefore does not imply a successful `flang check` for each program.
+
+The test uses `flang run --trust` for translations with unproved
+measures. Runtime checks of the measure and postconditions still
+apply. To test its ability to detect mistakes, the comparison also
+runs altered translations. Depending on the source, it drops an
+`if` branch, increments a literal or swaps the operands of an
+operation where order matters.
+
+## Build the browser translator
+
+```sh
+bootstrap/flang run-script playground:python
+```
+
+This compiles the translator from flang to JavaScript and writes
+`docs/site/out/playground/python.js`. The browser needs no Python
+interpreter. In **Python → flang** mode the playground calls
+`translateForPage(source)`. Each generated module includes a function,
+its callees and their helpers. The WebAssembly compiler checks each
+module with `flang check /playground.flang --proof`.
+
+[Translator design](adr/0058-a-foreign-language-enters-through-an-untrusted-translator.md)
+· [Translating C](guide/c-into-flang.md)
+· [Checking foreign code](guide/foreign-code.md)

@@ -1,12 +1,12 @@
-# Commit messages
+# Сообщения коммитов
 
-Сообщение коммита пишется по-английски и по правилу Conventional Commits.
-Другое сообщение не принимается: его отвергает хук `commit-msg` при коммите и
-работа `commit-messages` в CI на каждом запросе на слияние.
+Проект использует Conventional Commits. Пишите по-английски.
+Заголовок попадает в журнал изменений целиком, поэтому опишите
+в нём результат изменения в настоящем времени.
 
-## Форма
+## Формат
 
-```
+```text
 type(scope): subject
 
 body
@@ -14,46 +14,58 @@ body
 footer
 ```
 
-| часть | правило |
+Обязательны тип и краткое описание. Область изменения, тело и
+заключительные строки можно опустить.
+
+| Часть | Правило |
 |---|---|
 | `type` | одно из: `feat` `fix` `docs` `refactor` `test` `chore` `ci` `build` `perf` `revert` `style` |
-| `scope` | необязательна; в скобках, не пуста: `fix(cli): …` |
-| `!` | перед двоеточием — ломающая правка: `feat(api)!: …` |
+| `scope` | Непустое слово в скобках, например `cli` в `fix(cli): …` |
+| `!` | Перед двоеточием обозначает несовместимое изменение, например `feat(api)!: …` |
 | `subject` | начинается со строчной буквы или цифры, без точки в конце |
 | заголовок | не длиннее 72 знаков |
 | вторая строка | пустая, если есть тело |
-| язык | только английский: в сообщении допустимы одни знаки ASCII |
+| язык | Английский. Допустимы только символы ASCII |
 
-Заголовок утверждает, что теперь верно в дереве (`what is now true`): он попадает
-в журнал изменений дословно. Сообщение слияния, которое git пишет сам
-(`Merge …`), принимается как есть. Строку `Co-Authored-By` не добавляют; это
-правило хук не проверяет.
+Автоматические сообщения Git для коммитов слияния (`Merge …`)
+принимаются без изменения. Строку `Co-Authored-By` не добавляйте.
+Это требование проверяется при рецензировании.
 
 ## Примеры
 
-```
-fix(cli): read the step limit before the command
-feat(repl): return the optional token with every answer
-docs(tasks): turn four open issues into tasks
-refactor(probes)!: move the runners from shell to plans
+```text
+fix(cli): the step limit applies before the command runs
+feat(repl): each response includes an optional token
+docs(tasks): four open issues have matching task descriptions
+refactor(probes)!: plans replace shell runners
 ```
 
-Не принимается:
+Следующие заголовки не проходят проверку.
 
-```
+```text
 Update stuff                          нет типа
 fix: Read the key.                    заглавная буква и точка в конце
 fix: ключ читается до команды         не по-английски
 ```
 
-## Как проверить самому
+## Проверка
 
+Для локальной проверки при создании коммита соберите компилятор
+и подключите обработчики Git.
+
+```sh
+make -C bootstrap
+git config core.hooksPath .githooks
 ```
+
+Обработчик `commit-msg` проверяет сообщение перед созданием коммита.
+В CI задание `commit-messages` проверяет коммиты запроса на слияние.
+Проверить текст из файла или все коммиты ветки можно вручную.
+
+```sh
 bootstrap/flang io .githooks/commit-msg.fscript --plan "Commit message" -- путь/к/сообщению
 bootstrap/flang io .githooks/commit-msg.fscript --plan "Commit range" -- origin/dev..HEAD
 ```
 
-Код 0 — сообщение принято; код 1 — отвергнуто, и причина названа одной строкой.
-
-Хук включается настройкой `git config core.hooksPath .githooks`. Хуку нужен
-собранный компилятор: `make -C bootstrap`.
+Код 0 означает, что проверка пройдена. При нарушении правила команда
+возвращает 1 и сообщает причину.

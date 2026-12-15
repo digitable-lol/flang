@@ -77,7 +77,10 @@ enum Json {
 impl Json {
     fn get(&self, key: &str) -> Option<&Json> {
         match self {
-            Json::Object(pairs) => pairs.iter().find(|(name, _)| name == key).map(|(_, value)| value),
+            Json::Object(pairs) => pairs
+                .iter()
+                .find(|(name, _)| name == key)
+                .map(|(_, value)| value),
             _ => None,
         }
     }
@@ -97,7 +100,10 @@ struct Parser {
 
 impl Parser {
     fn new(source: &str) -> Parser {
-        Parser { text: source.chars().collect(), at: 0 }
+        Parser {
+            text: source.chars().collect(),
+            at: 0,
+        }
     }
 
     fn peek(&self) -> Option<char> {
@@ -113,7 +119,10 @@ impl Parser {
     }
 
     fn skip_spaces(&mut self) {
-        while matches!(self.peek(), Some(' ') | Some('\t') | Some('\n') | Some('\r')) {
+        while matches!(
+            self.peek(),
+            Some(' ') | Some('\t') | Some('\n') | Some('\r')
+        ) {
             self.at = self.at.saturating_add(1);
         }
     }
@@ -237,7 +246,8 @@ impl Parser {
                     let low = self.hex4()?;
                     if (0xdc00..0xe000).contains(&low) {
                         let code = 0x10000 + ((high - 0xd800) << 10) + (low - 0xdc00);
-                        return char::from_u32(code).ok_or_else(|| "недопустимый символ".to_string());
+                        return char::from_u32(code)
+                            .ok_or_else(|| "недопустимый символ".to_string());
                     }
                 }
                 self.at = mark;
@@ -253,7 +263,9 @@ impl Parser {
         let mut code = 0u32;
         for _ in 0..4 {
             let digit = match self.bump() {
-                Some(symbol) => symbol.to_digit(16).ok_or_else(|| "ожидалась шестнадцатеричная цифра".to_string())?,
+                Some(symbol) => symbol
+                    .to_digit(16)
+                    .ok_or_else(|| "ожидалась шестнадцатеричная цифра".to_string())?,
                 None => return Err("оборванное экранирование".to_string()),
             };
             code = code.saturating_mul(16).saturating_add(digit);
@@ -268,8 +280,15 @@ impl Parser {
         {
             self.at = self.at.saturating_add(1);
         }
-        let text: String = self.text.get(start..self.at).unwrap_or(&[]).iter().collect();
-        text.parse().map(Json::Number).map_err(|_| format!("не число: {text}"))
+        let text: String = self
+            .text
+            .get(start..self.at)
+            .unwrap_or(&[])
+            .iter()
+            .collect();
+        text.parse()
+            .map(Json::Number)
+            .map_err(|_| format!("не число: {text}"))
     }
 }
 
@@ -303,11 +322,15 @@ fn decode_value(node: &Json) -> Result<rt::Value, String> {
         Json::Text(_) | Json::Array(_) => Err("нечего декодировать".to_string()),
         Json::Object(_) => {
             if let Some(item) = node.get("n") {
-                let text = item.as_text().ok_or_else(|| "число обязано ехать строкой".to_string())?;
+                let text = item
+                    .as_text()
+                    .ok_or_else(|| "число обязано ехать строкой".to_string())?;
                 return Ok(rt::number(parse_number(text)));
             }
             if let Some(item) = node.get("s") {
-                let text = item.as_text().ok_or_else(|| "строка обязана быть строкой".to_string())?;
+                let text = item
+                    .as_text()
+                    .ok_or_else(|| "строка обязана быть строкой".to_string())?;
                 return Ok(rt::text(text));
             }
             if let Some(Json::Array(items)) = node.get("l") {
@@ -321,7 +344,9 @@ fn decode_value(node: &Json) -> Result<rt::Value, String> {
                 return Ok(rt::record(decode_pairs(item)?));
             }
             if let Some(item) = node.get("v") {
-                let name = item.as_text().ok_or_else(|| "имя варианта обязано быть строкой".to_string())?;
+                let name = item
+                    .as_text()
+                    .ok_or_else(|| "имя варианта обязано быть строкой".to_string())?;
                 let fields = match node.get("f") {
                     Some(pairs) => decode_pairs(pairs)?,
                     None => Vec::new(),

@@ -77,28 +77,29 @@
  * `import`, ни `process`, ни потоков; всё, что нужно браузеру, у него есть без
  * этого файла. Здесь же — Node и только Node.
  */
-import { readFileSync, realpathSync } from "node:fs"
-import { resolve } from "node:path"
-import { fileURLToPath, pathToFileURL } from "node:url"
-import { isMainThread, Worker } from "node:worker_threads"
+import { readFileSync, realpathSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainThread, Worker } from "node:worker_threads";
 
 /* Имя, которое бэкенд даёт программе без объявленного имени модуля. */
-const DEFAULT_PROGRAM = "program.js"
+const DEFAULT_PROGRAM = "program.js";
 
 /* ───────────────────────────── чтение значений ───────────────────────────── */
 
 /** Значение из размеченного JSON. Чужой узел — исключение, а не догадка. */
 function decodeValue(node, program) {
-  if (node === null) return null
-  if (node === true || node === false) return node
-  if (typeof node !== "object" || Array.isArray(node)) throw new Error("нечего декодировать")
-  if (Object.hasOwn(node, "n")) return parseNumber(node.n)
-  if (Object.hasOwn(node, "s")) return requireText(node.s)
+  if (node === null) return null;
+  if (node === true || node === false) return node;
+  if (typeof node !== "object" || Array.isArray(node))
+    throw new Error("нечего декодировать");
+  if (Object.hasOwn(node, "n")) return parseNumber(node.n);
+  if (Object.hasOwn(node, "s")) return requireText(node.s);
   if (Object.hasOwn(node, "l")) {
-    if (!Array.isArray(node.l)) throw new Error("список обязан быть массивом")
-    return node.l.map((item) => decodeValue(item, program))
+    if (!Array.isArray(node.l)) throw new Error("список обязан быть массивом");
+    return node.l.map((item) => decodeValue(item, program));
   }
-  if (Object.hasOwn(node, "r")) return decodeFields(node.r, program)
+  if (Object.hasOwn(node, "r")) return decodeFields(node.r, program);
   if (Object.hasOwn(node, "v")) {
     /* Вариант строится ФАБРИКОЙ МОДУЛЯ, а не похожим объектом: напечатанный код
        узнаёт вариант по прототипу (`$isVariant`), и запись с полями `variant` и
@@ -106,27 +107,30 @@ function decodeValue(node, program) {
        такое, какого в программе нет: тогда разбор обязан отказать тем же
        FLANG_MATCH_NOT_EXHAUSTIVE, что у интерпретатора, а не считать значение
        записью. */
-    return program.$PROGRAM.variant(requireText(node.v), decodeFields(node.f ?? [], program))
+    return program.$PROGRAM.variant(
+      requireText(node.v),
+      decodeFields(node.f ?? [], program),
+    );
   }
-  throw new Error("нечего декодировать")
+  throw new Error("нечего декодировать");
 }
 
 /** Поля записи или варианта: список пар «имя, значение». Порядок — часть значения. */
 function decodeFields(pairs, program) {
-  if (!Array.isArray(pairs)) throw new Error("поля обязаны быть списком пар")
-  const fields = {}
+  if (!Array.isArray(pairs)) throw new Error("поля обязаны быть списком пар");
+  const fields = {};
   for (const pair of pairs) {
     if (!Array.isArray(pair) || pair.length !== 2) {
-      throw new Error("пара «имя, значение» обязана быть из двух элементов")
+      throw new Error("пара «имя, значение» обязана быть из двух элементов");
     }
-    fields[requireText(pair[0])] = decodeValue(pair[1], program)
+    fields[requireText(pair[0])] = decodeValue(pair[1], program);
   }
-  return fields
+  return fields;
 }
 
 function requireText(value) {
-  if (typeof value !== "string") throw new Error("ожидалась строка")
-  return value
+  if (typeof value !== "string") throw new Error("ожидалась строка");
+  return value;
 }
 
 /**
@@ -139,46 +143,51 @@ function requireText(value) {
  * чисел этих слов не знает.
  */
 function parseNumber(value) {
-  return Number(requireText(value))
+  return Number(requireText(value));
 }
 
 /* ───────────────────────────── печать значений ───────────────────────────── */
 
 /** Значение в размеченный JSON. */
 function encodeValue(value, program) {
-  if (value === null || value === undefined) return null
-  if (value === true || value === false) return value
+  if (value === null || value === undefined) return null;
+  if (value === true || value === false) return value;
   if (typeof value === "number") {
     /* −0 обязан доехать до сверки со знаком: Object.is(0, −0) ложно, а
        String(−0) даёт «0». Всё остальное печатает сам Number::toString. */
-    return { n: Object.is(value, -0) ? "-0" : String(value) }
+    return { n: Object.is(value, -0) ? "-0" : String(value) };
   }
-  if (typeof value === "string") return { s: value }
-  if (Array.isArray(value)) return { l: value.map((item) => encodeValue(item, program)) }
-  if (program.$PROGRAM.isVariant(value)) return { v: value.variant, f: encodeFields(value.fields, program) }
-  if (typeof value === "object") return { r: encodeFields(value, program) }
-  throw new Error(`нечего кодировать: ${typeof value}`)
+  if (typeof value === "string") return { s: value };
+  if (Array.isArray(value))
+    return { l: value.map((item) => encodeValue(item, program)) };
+  if (program.$PROGRAM.isVariant(value))
+    return { v: value.variant, f: encodeFields(value.fields, program) };
+  if (typeof value === "object") return { r: encodeFields(value, program) };
+  throw new Error(`нечего кодировать: ${typeof value}`);
 }
 
 function encodeFields(fields, program) {
-  return Object.keys(fields).map((name) => [name, encodeValue(fields[name], program)])
+  return Object.keys(fields).map((name) => [
+    name,
+    encodeValue(fields[name], program),
+  ]);
 }
 
 /* ───────────────────────────── запрос ───────────────────────────── */
 
 /** Ответ — ровно одна строка на запрос, как у семи остальных целей. */
 function line(payload) {
-  return JSON.stringify(payload)
+  return JSON.stringify(payload);
 }
 
 /** Отказ протокола: запрос не разобран. Код «CLI» — тот же, что у семи целей. */
 function refusal(message) {
-  return line({ ok: false, code: "CLI", message })
+  return line({ ok: false, code: "CLI", message });
 }
 
 /** Отказ языка: код и текст приходят от модуля или от таблицы вызова. */
 function failure(code, message) {
-  return line({ ok: false, code, message })
+  return line({ ok: false, code, message });
 }
 
 /**
@@ -191,69 +200,74 @@ function failure(code, message) {
  * за ответом протокола значило бы выдать спокойствие, которого нет.
  */
 export function answer(program, request) {
-  let query = null
+  let query = null;
   try {
-    query = JSON.parse(request)
+    query = JSON.parse(request);
   } catch {
-    return refusal("неразборчивый запрос")
+    return refusal("неразборчивый запрос");
   }
   if (query === null || typeof query !== "object" || Array.isArray(query)) {
-    return refusal("ожидался объект запроса")
+    return refusal("ожидался объект запроса");
   }
 
-  let name = null
-  let raw = []
-  const limits = {}
+  let name = null;
+  let raw = [];
+  const limits = {};
   for (const key of Object.keys(query)) {
     if (key === "fn") {
-      if (typeof query.fn !== "string") return refusal("неразборчивое имя функции")
-      name = query.fn
+      if (typeof query.fn !== "string")
+        return refusal("неразборчивое имя функции");
+      name = query.fn;
     } else if (key === "depth") {
-      const depth = parseLimit(query.depth)
-      if (depth === null) return refusal("неразборчивый предел глубины")
-      limits.maxDepth = depth
+      const depth = parseLimit(query.depth);
+      if (depth === null) return refusal("неразборчивый предел глубины");
+      limits.maxDepth = depth;
     } else if (key === "steps") {
-      const steps = parseLimit(query.steps)
-      if (steps === null) return refusal("неразборчивый предел шагов")
-      limits.maxSteps = steps
+      const steps = parseLimit(query.steps);
+      if (steps === null) return refusal("неразборчивый предел шагов");
+      limits.maxSteps = steps;
     } else if (key === "args") {
-      if (!Array.isArray(query.args)) return refusal("неразборчивые аргументы")
-      raw = query.args
+      if (!Array.isArray(query.args)) return refusal("неразборчивые аргументы");
+      raw = query.args;
     } else {
       /* Неизвестное поле — отказ, а не молчание: опечатка в «depth» иначе
          прошла бы тихо, и прогон посчитал бы с другим пределом. */
-      return refusal("неизвестное поле запроса")
+      return refusal("неизвестное поле запроса");
     }
   }
-  if (name === null) return refusal("в запросе нет имени функции")
+  if (name === null) return refusal("в запросе нет имени функции");
 
-  const fn = program.$PROGRAM.functions.get(name)
-  if (fn === undefined) return failure("FLANG_UNKNOWN_NAME", `не найдена функция «${name}»`)
+  const fn = program.$PROGRAM.functions.get(name);
+  if (fn === undefined)
+    return failure("FLANG_UNKNOWN_NAME", `не найдена функция «${name}»`);
 
-  let args = null
+  let args = null;
   try {
-    args = raw.map((item) => decodeValue(item, program))
+    args = raw.map((item) => decodeValue(item, program));
   } catch {
-    return refusal("неразборчивые аргументы")
+    return refusal("неразборчивые аргументы");
   }
   /* Арность берётся у самой функции (`fn.length`), а не из второй таблицы:
      таблица могла бы разойтись с сигнатурой, подпись — не может. Текст отказа
      дословно тот же, что у интерпретатора (`bindArguments`). */
   if (args.length !== fn.length) {
-    return failure("FLANG_TYPE", `функция «${name}» принимает ${fn.length} аргум., получено ${args.length}`)
+    return failure(
+      "FLANG_TYPE",
+      `функция «${name}» принимает ${fn.length} аргум., получено ${args.length}`,
+    );
   }
 
   /* Граница входа — ДО вызова: значения приехали снаружи, программой не являются
      и сверяются с объявленными типами. Значение вне типа выносит вместе с типом
      и доказательство завершения `тотальной`, а поймать вечную цепочку потом
      нечем — сторожа в тотальной функции нет. */
-  const refused = checkEntry(program, name, args)
-  if (refused !== null) return failure("FLANG_TYPE", refused)
+  const refused = checkEntry(program, name, args);
+  if (refused !== null) return failure("FLANG_TYPE", refused);
 
   /* Свежий контекст на каждый запрос — как `new_context` у остальных семи. У
      программы без счётчиков его в модуле нет вовсе, и ставить нечего: глубина у
      неё ограничена графом вызовов, а витков она не считает. */
-  if (typeof program.$newContext === "function") program.$newContext(limits)
+  if (typeof program.$newContext === "function") program.$newContext(limits);
 
   /* Вторая половина той же двери: ДОГОВОР. Типы сверены выше, но `требует`
      типами не выражается («ширина не меньше длины» — не тип), и снаружи его
@@ -261,33 +275,44 @@ export function answer(program, request) {
      значения из трубы вызывающего нет. Гейт печатается только у программы с
      `требует` — отсюда оба `undefined`. Считается он ПОСЛЕ `$newContext`:
      предусловие — вычисление, и витки его идут в тот же счёт, что витки тела. */
-  const gate = program.$PROGRAM.pre === undefined ? undefined : program.$PROGRAM.pre.get(name)
+  const gate =
+    program.$PROGRAM.pre === undefined
+      ? undefined
+      : program.$PROGRAM.pre.get(name);
   if (gate !== undefined) {
     try {
-      const broken = gate(...args)
-      if (broken !== null) return failure(broken.code, broken.message)
+      const broken = gate(...args);
+      if (broken !== null) return failure(broken.code, broken.message);
     } catch (error) {
-      if (error !== null && typeof error === "object" && typeof error.code === "string") {
-        return failure(error.code, error.message)
+      if (
+        error !== null &&
+        typeof error === "object" &&
+        typeof error.code === "string"
+      ) {
+        return failure(error.code, error.message);
       }
-      throw error
+      throw error;
     }
   }
   try {
-    return line({ ok: true, value: encodeValue(fn(...args), program) })
+    return line({ ok: true, value: encodeValue(fn(...args), program) });
   } catch (error) {
-    if (error !== null && typeof error === "object" && typeof error.code === "string") {
-      return failure(error.code, error.message)
+    if (
+      error !== null &&
+      typeof error === "object" &&
+      typeof error.code === "string"
+    ) {
+      return failure(error.code, error.message);
     }
-    throw error
+    throw error;
   }
 }
 
 /** Предел из запроса: он едет строкой по той же причине, что и числа. */
 function parseLimit(value) {
-  if (typeof value !== "string") return null
-  const number = Number(value)
-  return Number.isFinite(number) ? Math.trunc(number) : null
+  if (typeof value !== "string") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.trunc(number) : null;
 }
 
 /* ───────────────────────────── граница входа ───────────────────────────── */
@@ -330,175 +355,240 @@ function parseLimit(value) {
  * путь отказа рядом с тем, что уже есть.
  */
 function checkEntry(program, name, args) {
-  const table = program.$PROGRAM.entry
-  const declared = table.params.filter((param) => param.fn === name)
+  const table = program.$PROGRAM.entry;
+  const declared = table.params.filter((param) => param.fn === name);
   /* Сверять нечем: имени в таблице нет, параметров у функции нет вовсе, либо
      число значений не сошлось с числом параметров — это отдельный отказ, и он
      принадлежит вызывающему, чтобы текст про арность был в программе один. */
-  if (declared.length === 0 || declared.length !== args.length) return null
+  if (declared.length === 0 || declared.length !== args.length) return null;
   for (const [at, param] of declared.entries()) {
-    const refusal = checkTyped(program, table, param.type, args[at],
-      `вызов функции «${name}»: аргумент «${param.name}»`)
-    if (refusal !== null) return refusal
+    const refusal = checkTyped(
+      program,
+      table,
+      param.type,
+      args[at],
+      `вызов функции «${name}»: аргумент «${param.name}»`,
+    );
+    if (refusal !== null) return refusal;
   }
-  return null
+  return null;
 }
 
 /** Значение против одного типа таблицы. `null` — подошло, строка — текст отказа. */
 function checkTyped(program, table, at, value, label) {
-  const spec = table.types[at]
-  if (spec === undefined) return null
+  const spec = table.types[at];
+  if (spec === undefined) return null;
   /* Необязательный аргумент можно не задавать: отсутствие — это «ничто», а не
      пропуск. Так же считает и ядро FTS. */
-  if (spec.nothing && (value === null || value === undefined)) return null
-  const mismatch = `${label} не соответствует типу ${spec.name}`
+  if (spec.nothing && (value === null || value === undefined)) return null;
+  const mismatch = `${label} не соответствует типу ${spec.name}`;
   switch (spec.kind) {
     case "число":
-      return checkNumber(spec, value, label, mismatch)
+      return checkNumber(spec, value, label, mismatch);
     case "точное целое":
-      return checkExact(value, mismatch)
+      return checkExact(value, mismatch);
     case "точное дробное":
-      return checkFraction(value, mismatch)
+      return checkFraction(value, mismatch);
     case "строка":
-      return typeof value === "string" ? null : mismatch
+      return typeof value === "string" ? null : mismatch;
     case "признак":
-      return value === true || value === false ? null : mismatch
+      return value === true || value === false ? null : mismatch;
     case "ничто":
-      return value === null || value === undefined ? null : mismatch
+      return value === null || value === undefined ? null : mismatch;
     case "список": {
-      if (!Array.isArray(value)) return mismatch
+      if (!Array.isArray(value)) return mismatch;
       for (const [index, item] of value.entries()) {
-        const refusal = checkTyped(program, table, spec.item, item, `${label}[${index}]`)
-        if (refusal !== null) return refusal
+        const refusal = checkTyped(
+          program,
+          table,
+          spec.item,
+          item,
+          `${label}[${index}]`,
+        );
+        if (refusal !== null) return refusal;
       }
-      return null
+      return null;
     }
     case "запись": {
-      if (!isRecordValue(program, value)) return mismatch
-      const refusal = checkFields(program, table, spec.fieldAt, spec.fieldCount, value, label, spec.owner, false)
-      if (refusal !== null) return refusal
+      if (!isRecordValue(program, value)) return mismatch;
+      const refusal = checkFields(
+        program,
+        table,
+        spec.fieldAt,
+        spec.fieldCount,
+        value,
+        label,
+        spec.owner,
+        false,
+      );
+      if (refusal !== null) return refusal;
       /* Лишнее поле — тоже несоответствие типу: запись flang тотальна, и поля
          сверх объявленных в ней взяться неоткуда. */
-      const declared = []
-      for (let step = 0; step < spec.fieldCount; step += 1) declared.push(table.fields[spec.fieldAt + step].name)
+      const declared = [];
+      for (let step = 0; step < spec.fieldCount; step += 1)
+        declared.push(table.fields[spec.fieldAt + step].name);
       for (const given of Object.keys(value)) {
-        if (!declared.includes(given)) return `${label}: запись «${spec.owner}» не имеет поля «${given}»`
+        if (!declared.includes(given))
+          return `${label}: запись «${spec.owner}» не имеет поля «${given}»`;
       }
-      return null
+      return null;
     }
     case "сумма": {
-      const asVariant = program.$PROGRAM.isVariant(value)
-      if (!asVariant && !isRecordValue(program, value)) return mismatch
-      let found = null
+      const asVariant = program.$PROGRAM.isVariant(value);
+      if (!asVariant && !isRecordValue(program, value)) return mismatch;
+      let found = null;
       if (asVariant) {
         for (let step = 0; step < spec.variantCount; step += 1) {
-          const item = table.variants[spec.variantAt + step]
+          const item = table.variants[spec.variantAt + step];
           if (item.name === value.variant) {
-            found = item
-            break
+            found = item;
+            break;
           }
         }
       }
-      if (found === null) return `${label}: ожидался вариант типа «${spec.owner}»`
-      return checkFields(program, table, found.fieldAt, found.fieldCount, value.fields, label, found.name, true)
+      if (found === null)
+        return `${label}: ожидался вариант типа «${spec.owner}»`;
+      return checkFields(
+        program,
+        table,
+        found.fieldAt,
+        found.fieldCount,
+        value.fields,
+        label,
+        found.name,
+        true,
+      );
     }
     default:
       /* «неизвестно» — молчание, а не забытый случай: см. шапку `checkEntry`. */
-      return null
+      return null;
   }
 }
 
 /** Число: сначала само число, потом целость, потом отрезок — порядок свидетеля. */
 function checkNumber(spec, value, label, mismatch) {
-  if (typeof value !== "number" || !Number.isFinite(value)) return mismatch
+  if (typeof value !== "number" || !Number.isFinite(value)) return mismatch;
   /* Целость проверяется ДО отрезка и на ней же кончается: у свидетеля тот же
      порядок, и второй отказ на одном значении был бы вторым текстом про одну
      беду. */
   if (spec.integer && !Number.isInteger(value)) {
-    return `${label}: ${value} не целое, а тип ${spec.name} — целый`
+    return `${label}: ${value} не целое, а тип ${spec.name} — целый`;
   }
   if (spec.range && (value < spec.low || value > spec.high)) {
-    return `${label}: ${value} вне ${spec.name}`
+    return `${label}: ${value} вне ${spec.name}`;
   }
-  return null
+  return null;
 }
 
 function checkExact(value, mismatch) {
-  if (!Array.isArray(value)) return mismatch
-  const defect = exactDefect(value)
-  return defect === null ? null : `точное целое записано не в каноне: ${defect}`
+  if (!Array.isArray(value)) return mismatch;
+  const defect = exactDefect(value);
+  return defect === null
+    ? null
+    : `точное целое записано не в каноне: ${defect}`;
 }
 
 function checkFraction(value, mismatch) {
-  if (!Array.isArray(value)) return mismatch
-  const defect = fractionDefect(value)
-  return defect === null ? null : `точное дробное записано не в каноне: ${defect}`
+  if (!Array.isArray(value)) return mismatch;
+  const defect = fractionDefect(value);
+  return defect === null
+    ? null
+    : `точное дробное записано не в каноне: ${defect}`;
 }
 
 function exactDefect(digits) {
-  const top = digits[digits.length - 1]
+  const top = digits[digits.length - 1];
   if (digits.length > 0 && top === 0 && !Object.is(top, -0)) {
-    return "старший разряд нулевой, а канон требует снять старшие нули"
+    return "старший разряд нулевой, а канон требует снять старшие нули";
   }
   for (const digit of digits) {
     if (typeof digit !== "number" || !Number.isFinite(digit)) {
-      return "разряд не написан числом: посчитанное в точное целое без названного перевода не втекает"
+      return "разряд не написан числом: посчитанное в точное целое без названного перевода не втекает";
     }
-    if (digit < 0) return `разряд ${digit} отрицателен, а точное целое ниже нуля значений не имеет`
-    if (!Number.isInteger(digit)) return `разряд ${digit} не целый, а разряды точного целого целы`
-    if (Object.is(digit, -0)) return "разряд минус ноль — не ноль канона: нулевой разряд пишется без знака"
-    if (digit >= 4194304) return `разряд ${digit} не меньше основания 4194304`
+    if (digit < 0)
+      return `разряд ${digit} отрицателен, а точное целое ниже нуля значений не имеет`;
+    if (!Number.isInteger(digit))
+      return `разряд ${digit} не целый, а разряды точного целого целы`;
+    if (Object.is(digit, -0))
+      return "разряд минус ноль — не ноль канона: нулевой разряд пишется без знака";
+    if (digit >= 4194304) return `разряд ${digit} не меньше основания 4194304`;
   }
-  return null
+  return null;
 }
 
 function fractionDefect(halves) {
-  if (halves.length !== 2) return "точное дробное записывается парой: числитель над знаменателем"
-  const [top, bottom] = halves
+  if (halves.length !== 2)
+    return "точное дробное записывается парой: числитель над знаменателем";
+  const [top, bottom] = halves;
   if (!Array.isArray(top) || !Array.isArray(bottom)) {
-    return "обе половины точного дробного — списки разрядов: числитель и знаменатель"
+    return "обе половины точного дробного — списки разрядов: числитель и знаменатель";
   }
-  const topDefect = exactDefect(top)
-  if (topDefect !== null) return `числитель: ${topDefect}`
-  const bottomDefect = exactDefect(bottom)
-  if (bottomDefect !== null) return `знаменатель: ${bottomDefect}`
-  if (bottom.length === 0) return "знаменатель пуст: ноль внизу не определён"
+  const topDefect = exactDefect(top);
+  if (topDefect !== null) return `числитель: ${topDefect}`;
+  const bottomDefect = exactDefect(bottom);
+  if (bottomDefect !== null) return `знаменатель: ${bottomDefect}`;
+  if (bottom.length === 0) return "знаменатель пуст: ноль внизу не определён";
   if (top.length === 0) {
-    return bottom.length === 1 && bottom[0] === 1 ? null : "нулевая дробь записывается пустыми разрядами над [1]"
+    return bottom.length === 1 && bottom[0] === 1
+      ? null
+      : "нулевая дробь записывается пустыми разрядами над [1]";
   }
   if (top.length > 2 || bottom.length > 2) {
-    return "дробь длиннее двух разрядов в записи не сверяется на сокращённость — получите её вычислением"
+    return "дробь длиннее двух разрядов в записи не сверяется на сокращённость — получите её вычислением";
   }
-  const small = (digits) => digits.reduceRight((total, digit) => digit + 4194304 * total, 0)
-  let left = small(top)
-  let right = small(bottom)
-  let steps = 128
-  for (; steps > 0 && right !== 0; steps -= 1) [left, right] = [right, left % right]
-  if (steps === 0) return "сокращённость не установлена за 128 шагов Евклида"
-  return left === 1 ? null : `дробь не сокращена: числитель и знаменатель делятся на ${left}`
+  const small = (digits) =>
+    digits.reduceRight((total, digit) => digit + 4194304 * total, 0);
+  let left = small(top);
+  let right = small(bottom);
+  let steps = 128;
+  for (; steps > 0 && right !== 0; steps -= 1)
+    [left, right] = [right, left % right];
+  if (steps === 0) return "сокращённость не установлена за 128 шагов Евклида";
+  return left === 1
+    ? null
+    : `дробь не сокращена: числитель и знаменатель делятся на ${left}`;
 }
 
 /** Поля записи или варианта — сплошной отрезок общего списка полей. */
-function checkFields(program, table, at, count, given, label, owner, ofVariant) {
+function checkFields(
+  program,
+  table,
+  at,
+  count,
+  given,
+  label,
+  owner,
+  ofVariant,
+) {
   for (let step = 0; step < count; step += 1) {
-    const field = table.fields[at + step]
+    const field = table.fields[at + step];
     if (!Object.hasOwn(given, field.name)) {
       /* Необязательное поле можно не задавать: отсутствие — это «ничто». */
-      if (table.types[field.type].nothing) continue
+      if (table.types[field.type].nothing) continue;
       return ofVariant
         ? `${label}: вариант «${owner}» требует поле «${field.name}»`
-        : `${label}: не задано поле «${field.name}» записи «${owner}»`
+        : `${label}: не задано поле «${field.name}» записи «${owner}»`;
     }
-    const refusal = checkTyped(program, table, field.type, given[field.name], `${label}.${field.name}`)
-    if (refusal !== null) return refusal
+    const refusal = checkTyped(
+      program,
+      table,
+      field.type,
+      given[field.name],
+      `${label}.${field.name}`,
+    );
+    if (refusal !== null) return refusal;
   }
-  return null
+  return null;
 }
 
 /** Запись на проводе — простой объект: не «ничто», не список и не вариант. */
 function isRecordValue(program, value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value)
-    && !program.$PROGRAM.isVariant(value)
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    !program.$PROGRAM.isVariant(value)
+  );
 }
 
 /* ───────────────────── стек под объявленный предел ───────────────────── */
@@ -518,7 +608,7 @@ function deepSource() {
     "const cli = await import(workerData.cli)",
     "const program = await import(workerData.program)",
     "for (const request of workerData.requests) parentPort.postMessage(cli.answer(program, request))",
-  ].join("\n")
+  ].join("\n");
 }
 
 /**
@@ -527,60 +617,74 @@ function deepSource() {
  * пришёлся ровно один ответ даже тогда, когда поток оборвался.
  */
 async function serveDeep(programUrl, stackMb, requests) {
-  if (!(stackMb > 0) || requests.length === 0) return 0
-  let worker = null
+  if (!(stackMb > 0) || requests.length === 0) return 0;
+  let worker = null;
   try {
-    worker = new Worker(new URL(`data:text/javascript,${encodeURIComponent(deepSource())}`), {
-      workerData: { cli: import.meta.url, program: programUrl, requests },
-      resourceLimits: { stackSizeMb: stackMb },
-    })
+    worker = new Worker(
+      new URL(`data:text/javascript,${encodeURIComponent(deepSource())}`),
+      {
+        workerData: { cli: import.meta.url, program: programUrl, requests },
+        resourceLimits: { stackSizeMb: stackMb },
+      },
+    );
   } catch {
     /* Потока не дали (предел адресного пространства, контейнер, чужая среда) —
        считаем здесь же. Глубина, купленная ценой падения, была бы не починкой,
        а переносом отказа. */
-    return 0
+    return 0;
   }
-  let written = 0
+  let written = 0;
   await new Promise((done) => {
     worker.on("message", (text) => {
-      process.stdout.write(`${text}\n`)
-      written += 1
-    })
+      process.stdout.write(`${text}\n`);
+      written += 1;
+    });
     /* Обработчик обязателен: без него «error» у Worker'а — необработанное
        исключение процесса. Ответ на оборвавшийся запрос допечатает вызывающий. */
-    worker.on("error", () => {})
-    worker.on("exit", () => done())
-  })
-  return written
+    worker.on("error", () => {});
+    worker.on("exit", () => done());
+  });
+  return written;
 }
 
 /* ───────────────────────────── запуск ───────────────────────────── */
 
 async function main(argv) {
-  const file = argv[2] ?? DEFAULT_PROGRAM
-  const programUrl = pathToFileURL(resolve(file)).href
-  let program = null
+  const file = argv[2] ?? DEFAULT_PROGRAM;
+  const programUrl = pathToFileURL(resolve(file)).href;
+  let program = null;
   try {
-    program = await import(programUrl)
+    program = await import(programUrl);
   } catch {
     /* Не найден или не разобрался — это ошибка вызова, а не запроса, и отвечать
        на неё стопкой кадров хозяина незачем: ответ тот же, что у всякого другого
        отказа протокола, и код возврата ненулевой. */
-    process.stdout.write(`${refusal(`не прочитан модуль программы «${file}»`)}\n`)
-    process.exitCode = 1
-    return
+    process.stdout.write(
+      `${refusal(`не прочитан модуль программы «${file}»`)}\n`,
+    );
+    process.exitCode = 1;
+    return;
   }
   if (program.$PROGRAM === undefined) {
-    process.stdout.write(`${refusal("модуль напечатан без таблицы функций (--no-cli)")}\n`)
-    process.exitCode = 1
-    return
+    process.stdout.write(
+      `${refusal("модуль напечатан без таблицы функций (--no-cli)")}\n`,
+    );
+    process.exitCode = 1;
+    return;
   }
 
   /* Вход читается целиком, как в C (`read_all`): труба кончается концом файла,
      а не по частям, и разбор построчный от этого не меняется. */
-  const requests = readFileSync(0, "utf8").split("\n").filter((text) => text.trim().length > 0)
-  const written = await serveDeep(programUrl, program.$PROGRAM.stackMb, requests)
-  for (const request of requests.slice(written)) process.stdout.write(`${answer(program, request)}\n`)
+  const requests = readFileSync(0, "utf8")
+    .split("\n")
+    .filter((text) => text.trim().length > 0);
+  const written = await serveDeep(
+    programUrl,
+    program.$PROGRAM.stackMb,
+    requests,
+  );
+  for (const request of requests.slice(written))
+    process.stdout.write(`${answer(program, request)}\n`);
 }
 
 /*
@@ -597,12 +701,12 @@ async function main(argv) {
  * на один запрос, выйдя кодом 0.
  */
 function запущенНапрямую(адресМодуля) {
-  const запуск = process.argv[1]
-  if (запуск === undefined || запуск === "") return false
+  const запуск = process.argv[1];
+  if (запуск === undefined || запуск === "") return false;
   try {
-    return realpathSync(fileURLToPath(адресМодуля)) === realpathSync(запуск)
+    return realpathSync(fileURLToPath(адресМодуля)) === realpathSync(запуск);
   } catch {
-    return false
+    return false;
   }
 }
 
@@ -611,5 +715,5 @@ function запущенНапрямую(адресМодуля) {
    ложь), а из чужого кода его импортируют ради того же — и второй прогон был бы
    вторым ответом на каждый запрос либо ожиданием ввода, которого нет. */
 if (isMainThread && запущенНапрямую(import.meta.url)) {
-  await main(process.argv)
+  await main(process.argv);
 }

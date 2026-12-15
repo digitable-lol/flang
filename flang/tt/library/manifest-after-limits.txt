@@ -65,3 +65,10 @@ flang/tt/library/category/internal-reindex.ttsrc    135
 flang/tt/library/category/enriched.ttsrc    123
 flang/tt/library/category/enriched-functor.ttsrc    125
 flang/tt/library/category/enriched-natural.ttsrc    131
+flang/tt/library/category/grothendieck-equality.ttsrc    152
+flang/tt/library/category/grothendieck-composition.ttsrc    150
+flang/tt/library/category/grothendieck-diagrams.ttsrc    74
+flang/tt/library/category/grothendieck-units.ttsrc    158
+flang/tt/library/category/grothendieck-triple.ttsrc    154
+flang/tt/library/category/grothendieck-category.ttsrc    165
+flang/tt/library/category/grothendieck-lift.ttsrc    177

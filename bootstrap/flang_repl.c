@@ -3088,6 +3088,7 @@ static void bads_take(repl_bads *list, fl_value bad) {
  * `--silence FLANG_DEPRECATED` глушит их поимённо.
  */
 static repl_bads repl_warnings = {0};
+static repl_bads word_range_warnings = {0};
 static bool repl_warnings_silenced = false;
 
 /** «Диагностика анализа» тотальности → «Беда»; предупреждения не едут. */
@@ -6475,9 +6476,16 @@ static bool repl_check_sources(fl_value sources, const char *entry, repl_bads *b
     }
   }
   bads_free(&repl_warnings);
+  bads_free(&word_range_warnings);
   if (val_field(typed, "предупреждения", &diagnostics) && diagnostics.tag == FL_LIST) {
     for (index = 0; index < diagnostics.as.list.count; index += 1) {
-      bads_take(&repl_warnings, diagnostics.as.list.items[index]);
+      fl_value warning = diagnostics.as.list.items[index];
+      fl_value code = fl_nothing();
+      if (val_field(warning, "код", &code) && val_same(code, "FLANG_OVERFLOW_RISK")) {
+        bads_take(&word_range_warnings, warning);
+      } else {
+        bads_take(&repl_warnings, warning);
+      }
     }
   }
   if (repl_call("Проверить тотальность", program, 1, &total) != FL_OK) {
@@ -10810,7 +10818,7 @@ static void check_say_verified(const char *path, const check_tally *tally) {
 }
 
 /* Warnings of the entry file: the count always, the places under `--explain`. */
-static void check_say_warnings(const char *path, size_t sources, const char *text, size_t bytes) {
+static void check_say_warnings(const char *path, size_t sources, const char *text, size_t bytes, bool proof) {
   repl_bads words;
   fl_value argument = fl_nothing();
   fl_value found = fl_nothing();
@@ -10835,6 +10843,10 @@ static void check_say_warnings(const char *path, size_t sources, const char *tex
       check_print_bads(&repl_warnings, path, sources);
     }
   }
+  if (proof) {
+    check_print_bads(&word_range_warnings, path, sources);
+  }
+  bads_free(&word_range_warnings);
   bads_free(&words);
   bads_free(&repl_warnings);
 }
@@ -10993,7 +11005,7 @@ static int check_file(const char *path, bool fast, bool strict) {
      этой строки замечания приезжали бы раньше того, к чему относятся. */
   fflush(stdout);
   check_print_bads(&bads, path, paths.count);
-  check_say_warnings(path, paths.count, text, bytes);
+  check_say_warnings(path, paths.count, text, bytes, false);
   /*
    * ПРЕПЯТСТВИЕ — ШЕСТЫМ ШАГОМ, И ЭТО ТА ЖЕ ДЫРА, ЧТО БЫЛА С ЯДРОМ И ПРИМЕРАМИ.
    *
@@ -12487,7 +12499,7 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
       return 1;
     }
     bads_free(&bads);
-    check_say_warnings(path, paths.count, text, bytes);
+    check_say_warnings(path, paths.count, text, bytes, true);
     /*
      * ДВЕ НЕДОСТАЮЩИЕ ФРАЗЫ. Оба вызова — тотальные функции, возвращающие
      * строку, и оба берут те же два довода, что у `check`: связанную программу
@@ -17065,8 +17077,8 @@ static int emit_file(int argc, char **argv, const char *self) {
         check_print_bads(&list, path, paths.count);
         fprintf(stderr,
                 "flang emit: печать отменена — программа не проходит проверку, замечаний %lu.\n"
-                "Разбор, типы, завершаемость и ядро доказательств смотрит «flang check» этого же\n"
-                "бинарника: он назовёт то же самое и полнее.\n",
+                "«flang check» проверяет исходную программу. Совпадения имён в коде\n"
+                "для выбранной цели проверяет «flang emit».\n",
                 (unsigned long)list.count);
         bads_free(&list);
         code = 1;

@@ -16,21 +16,18 @@ compares their output with `expected.tsv`.
 
 ## Statements
 
-`statement`, `theorem` and `follows` (`утверждение`, `теорема`, `следует`) are
-declarations in the shell. An empty line ends the input. When the input holds a
-statement or a theorem, the shell runs its own binary as
-`flang check --proof --strict --json` on the whole session and answers for every
-claim with one of three lines. The codes are those of `check --proof --strict`
-([ADR-0115](../adr/0115-the-exit-code-of-a-proof-check-names-what-was-proved.md)):
+End a `statement`, `theorem` or `follows` declaration with a blank line.
+For a statement or theorem, the shell runs `flang check --proof --strict --json`
+with all declarations from the session. Each claim receives one of three
+results ([ADR-0115](../adr/0115-the-exit-code-of-a-proof-check-names-what-was-proved.md)).
 
 | Answer | Code | Meaning |
 | --- | --- | --- |
-| `доказано` (proved) | 0 | the kernel derived the claim about every input, and the checker did not object |
-| `опровергнуто` (refuted) | 1 | an input on which the claim is false was found; it follows the words «пример против» |
-| `не доказано` (not proved) | 3 | there is no proof; the second line carries the ledger's words about what was missing |
+| `доказано` (proved) | 0 | The kernel derived the claim for every admissible input and the proof passed verification. |
+| `опровергнуто` (refuted) | 1 | A counterexample follows the words «пример против». |
+| `не доказано` (not proved) | 3 | The check did not establish the claim. |
 
-The line under the answer carries the ledger's words: which rule proved the
-claim, or why it was not proved.
+The next line identifies the proof rule or explains why the proof failed.
 
 ```
 утверждение «сложение перестановочно»

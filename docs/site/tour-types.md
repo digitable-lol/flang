@@ -158,13 +158,16 @@ exit code is 1.
 
 ## Instead of `null`
 
-The language has no `null` value. `«Найти»` ("find") returns the type `«Поиск»`
-with two variants: `«Найдена»` (found) with the order line inside and
-`«Не найдена»` (not found). This is `Option` in Rust. The caller must handle
-both cases, as `«Цена товара»` does.
+The type `null` (`ничто` in Russian) has a single value. A search needs
+two outcomes. The function `«Найти»` (find) returns `«Поиск»` with two
+variants. `«Найдена»` (found) carries the order line and `«Не найдена»`
+(not found) carries no data.
 
-An error is returned the same way: a variant with the result and a variant with
-the reason (`Result` in Rust). The language has no exceptions.
+This is the same pattern as Rust’s `Option`. The compiler checks that
+`«Цена товара»` handles both cases. It returns the price of the matching
+line or 0 if no line matches. For an operation that can fail, use one
+variant for the result and another for the cause of failure, as in
+Rust’s `Result`.
 
 ```text insert output: run docs/examples/tour/types/order.flang --function Найти --args '{"позиции": [{"название": "чай", "цена": 120, "штук": 3}], "название": "чай"}'
 $ flang run docs/examples/tour/types/order.flang --function Найти --args '{"позиции": [{"название": "чай", "цена": 120, "штук": 3}], "название": "чай"}'

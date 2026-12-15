@@ -37,6 +37,35 @@ command reports differences by file and function.
 bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000
 ```
 
+## Testing a compiler change
+
+To benchmark a change in `flang/self/`, build a separate compiler in a
+temporary directory. Run this Linux example from the repository root.
+The final command prints the path to the new executable.
+
+Use this build only for experiments. The `--no-check` option skips proof
+checking of the compiler sources. The `--no-postconditions` option removes
+runtime postcondition checks from the generated compiler. With
+`--no-check` alone, traversing a long list can exceed the call depth
+limit. To update `bootstrap/` or prepare a release, follow the full
+[rebuild procedure](developing.md).
+
+```sh
+sh -eu <<'SH'
+out=$(mktemp -d)/compiler
+ulimit -s 262144
+export FLANG_THREADS=2 FLANG_JOBS=2 FLANG_MEMO_BYTES=4294967296
+bootstrap/flang emit flang/self/bootstrap/compiler.flang --target c \
+  --no-check --no-postconditions --out "$out" --cli --repl \
+  --runtime "$PWD/flang/src/emit/c" --max-steps 8000000000000 --max-depth 20000
+cp bootstrap/tls_client.h bootstrap/tls_client.c "$out/"
+make -C "$out" -j2 CFLAGS="-std=c99 -O2"
+"$out/flang" test flang/stdlib/lists.flang
+"$out/flang" check flang/stdlib/aes.flang
+printf '%s\n' "$out/flang"
+SH
+```
+
 ## Check reproducibility
 
 ```sh

@@ -38,6 +38,36 @@ sh scripts/bootstrap-reprint.sh --bystro
 bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000
 ```
 
+## Пробная сборка компилятора
+
+Чтобы измерить влияние правки в `flang/self/`, соберите отдельный
+компилятор во временном каталоге. В примере для Linux последняя команда
+выводит путь к нему. Запустите команды из корня репозитория.
+
+Используйте эту сборку только для экспериментов. Ключ `--no-check`
+пропускает проверку исходников компилятора ядром доказательств.
+Ключ `--no-postconditions` отключает проверку постусловий при выполнении
+сгенерированного компилятора. С одним `--no-check` при обходе длинного
+списка можно превысить предел глубины вызовов. Для обновления `bootstrap/`
+или выпуска версии выполните полную сборку по
+[инструкции для разработчиков](developing.ru.md).
+
+```sh
+sh -eu <<'SH'
+out=$(mktemp -d)/compiler
+ulimit -s 262144
+export FLANG_THREADS=2 FLANG_JOBS=2 FLANG_MEMO_BYTES=4294967296
+bootstrap/flang emit flang/self/bootstrap/compiler.flang --target c \
+  --no-check --no-postconditions --out "$out" --cli --repl \
+  --runtime "$PWD/flang/src/emit/c" --max-steps 8000000000000 --max-depth 20000
+cp bootstrap/tls_client.h bootstrap/tls_client.c "$out/"
+make -C "$out" -j2 CFLAGS="-std=c99 -O2"
+"$out/flang" test flang/stdlib/lists.flang
+"$out/flang" check flang/stdlib/aes.flang
+printf '%s\n' "$out/flang"
+SH
+```
+
 ## Проверка воспроизводимости
 
 ```sh

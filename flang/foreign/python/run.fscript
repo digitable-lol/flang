@@ -491,11 +491,25 @@
   пример «A broken division obligation names its function»
     дано text равно "FLANG_EXAMPLE: «делитель в a // b не ноль» функции «floor_div» нарушено на входе b = 0\nx: итог"
     ожидается ["floor_div"]
+  пример «Deprecation counts do not hide a division by zero»
+    дано text равно "FLANG_EXAMPLE: делитель в a % b функции «f» нарушено на входе\nпредупреждений FLANG_DEPRECATED: 2"
+    ожидается ["f"]
+  пример «A warning alone is not a division error»
+    дано text равно "предупреждений FLANG_DEPRECATED: 1"
+    ожидается пустой список
+  пример «A deprecation warning does not excuse a type error»
+    дано text равно "предупреждений FLANG_DEPRECATED: 2\nFLANG_TYPE: ошибка"
+    ожидается ["?"]
   пример «Any other remark leaves nothing excused»
     дано text равно "FLANG_TYPE: не тот\nFLANG_EXAMPLE: «делитель в a // b не ноль» функции «f» нарушено на входе b = 0"
     ожидается ["?"]
-  пусть coded равно (отфильтровать (разделить text по "\n") где l → l содержит "FLANG_")
-  пусть division равно (отфильтровать coded где l → (l содержит "делитель в") и притом (l содержит "нарушено на входе"))
+  пример «A type error mentioning a divisor is still an error»
+    дано text равно "FLANG_TYPE: делитель в a % b функции «f» нарушено на входе"
+    ожидается ["?"]
+  пусть lines равно (отфильтровать (разделить text по "\n") где l → l содержит "FLANG_")
+  пусть coded равно (отфильтровать lines где l → не (l начинается с "предупреждений FLANG_DEPRECATED: "))
+  пусть division равно (отфильтровать coded где l → (l начинается с "FLANG_EXAMPLE: ") и притом
+    (l содержит "делитель в") и притом (l содержит "нарушено на входе"))
   если (длина coded) равен (длина division)
     то «Unique» от (отобразить division как l → «Function named in» от l)
     иначе ["?"]

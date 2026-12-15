@@ -4,10 +4,10 @@
 #
 #   make -s c          собрать и прогнать водителя цели «c»
 #
-# План сверяет семь строк ответа целиком. Восемь целей могут получить
-# рантайм и из простой программы. Если для них нет инструментов, правило
-# сообщает «skip» и причину. Для JS и TS нужна именно программа на точных
-# целых. Любая ошибка её печати, сборки или запуска прерывает проверку.
+# План сверяет семь строк ответа целиком. Если нет инструментов цели,
+# правило сообщает «skip» и причину. Восемь целей могут получить рантайм
+# и из простой программы. Для JS и TS нужна программа на точных целых.
+# Ошибка её печати, сборки или запуска прерывает проверку.
 
 KOREN := $(abspath ../../../..)
 FLANG := $(KOREN)/bootstrap/flang
@@ -149,7 +149,8 @@ elixir:
 # JS встраивает рантайм в единственный модуль. Его функция «Сумма»
 # вызывает $add. Передаём её прежнему водителю под ожидаемым именем.
 js:
-	@set -e; $(call PECHAT_JS,js) \
+	@command -v node > /dev/null 2>&1 || { printf 'skip\tнет node\n'; exit 0; }; \
+	set -e; $(call PECHAT_JS,js) \
 	set -- "$$d/p"/*.js; test "$$#" -eq 1; \
 	printf 'export { summa as $$add } from "./%s";\n' "$$(basename "$$1")" > "$$d/p/add.mjs"; \
 	node "$(VODILY)/driver.mjs" "$$d/p/add.mjs"
@@ -157,10 +158,12 @@ js:
 # TS печатает отдельный рантайм. Компилируем его вместе с водителем.
 # При отсутствии tsc запускаем компилятор из пакета typescript.
 ts:
-	@set -e; $(call PECHAT_JS,ts) \
+	@command -v node > /dev/null 2>&1 || { printf 'skip\tнет node\n'; exit 0; }; \
+	if command -v tsc > /dev/null 2>&1; then set -- tsc; \
+	elif command -v npx > /dev/null 2>&1; then set -- npx --yes --package=typescript@6.0.3 tsc; \
+	else printf 'skip\tнет tsc и npx\n'; exit 0; fi; \
+	set -e; $(call PECHAT_JS,ts) \
 	cp "$$d/p/flang_runtime.js" "$(VODILY)/driver.ts" "$$d/"; cd "$$d"; \
-	set -- tsc; \
-	if ! command -v tsc > /dev/null 2>&1; then set -- npx --yes --package=typescript@6.0.3 tsc; fi; \
 	"$$@" driver.ts --target es2020 --module es2020 --moduleResolution bundler \
 	  --allowJs --checkJs false --outDir vyvod; \
 	cp p/package.json vyvod/; \

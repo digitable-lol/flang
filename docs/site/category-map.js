@@ -4,10 +4,11 @@
   const { groups, modules, source } = JSON.parse($('data').textContent);
   const ru = document.documentElement.lang === 'ru';
   const t = (a,b) => ru ? a : b;
-  const colors = ['var(--accent)','var(--violet)','var(--amber)','var(--blue)'];
+  const colors = ['var(--accent)','var(--violet)','var(--amber)','var(--blue)','var(--pink)'];
   const labels = [
     t('Основы','Foundations'), t('Структуры','Structures'),
-    t('Универсальные свойства','Universal properties'), t('Представимость','Representability')
+    t('Универсальные свойства','Universal properties'), t('Представимость','Representability'),
+    t('Гомотопии','Homotopy theory')
   ];
   const kinds = new Map([
     ['теорема',t('Теорема','Theorem')], ['определение',t('Определение','Definition')],
@@ -81,12 +82,12 @@
     stage.style.backgroundPosition=x+'px '+y+'px';
     $('fit').textContent=Math.round(100*scale/initial)+'%';
   }
-  function fit(){
+  function fit(readable=false){
     const w=stage.clientWidth, h=stage.clientHeight-45;
     initial=Math.max(.31, Math.min(1.48,(w-8)/width, (h-6)/height));
-    scale=initial;
+    scale=readable ? Math.max(initial,Math.min(1,(w-8)/width)) : initial;
     x=(w-width*scale)/2;
-    y=(h-height*scale)/2+4;
+    y=Math.max(0,(h-height*scale)/2)+4;
     transform();
   }
   function zoom(factor, cx=stage.clientWidth/2, cy=stage.clientHeight/2){
@@ -98,7 +99,7 @@
   }
   $('in').onclick=()=>zoom(1.26);
   $('out').onclick=()=>zoom(1/1.26);
-  $('fit').onclick=fit;
+  $('fit').onclick=()=>fit();
   stage.addEventListener('wheel', e=>{
     e.preventDefault();
     const rect=stage.getBoundingClientRect();
@@ -184,7 +185,7 @@
   function satellite(m,px,py){
     const dot=button('',()=>open(m.path),'sat');
     dot.tabIndex=-1;
-    dot.setAttribute('aria-label',m.title);
+    dot.setAttribute('aria-label',t('Модуль · ','Module · ')+m.title);
     place(dot,px,py,colorOf(m));
     dot.onpointerenter=()=>{
       if(fingers.size)return;
@@ -197,14 +198,23 @@
     dot.onpointerleave=()=>$('tip').hidden=true;
   }
   function overview(narrow){
-    width=narrow?522:1190;height=narrow?950:612;
-    const compact=['examples','base','functors','free','internal','enriched','tannaka','monoidal','karoubi','limits','adjunction','yoneda','factorization','kan','grothendieck','monad','big','types','gabriel-ulmer'];
+    const compact=['examples','base','functors','free','internal','enriched','tannaka','monoidal','karoubi','limits','adjunction','yoneda','factorization','kan','grothendieck','monad','big','types','span','two','nerve','model','sheaf','higher','localization','topos','gabriel-ulmer','derived'];
+    const rows=Math.ceil(compact.length/3);
+    width=narrow?522:1440;
+    height=narrow?rows*159+12:638;
     for(const g of topics){
       const i=compact.indexOf(g.id);
-      const cx=narrow ? (i===18 ? 261 : 87+(i%3)*174) : g.x;
-      const cy=narrow ? 58+Math.floor(i/3)*130 : g.y;
+      const row=Math.floor(i/3);
+      const padding=row===rows-1?(rows*3-compact.length)*87:0;
+      const cx=narrow ? 87+(i%3)*174+padding : g.x;
+      const cy=narrow ? 58+row*159 : g.y;
       const p=node(g,cx,cy,true);
-      if (narrow) p.el.querySelector('.caption').style.maxWidth='158px';
+      if (narrow) {
+        const label=p.el.querySelector('.caption');
+        label.style.maxWidth='168px';
+        label.style.fontSize='18px';
+        label.style.overflowWrap='anywhere';
+      }
       const n=g.members.length;
       g.members.forEach((m,k)=>{
         const layer=n>18 && k>=15;
@@ -271,6 +281,7 @@
     chain:[[[76,128],[300,128],[524,128]],[[0,1,188,128],[1,2,412,128]]],
     pair:[[[116,128],[484,128]],[[0,1,300,43,-114],[1,0,300,215,-114]]],
     square:[[[112,44],[488,44],[112,214],[488,214]],[[0,1,300,44],[0,2,112,129],[1,3,488,129],[2,3,300,214]]],
+    lift:[[[112,44],[488,44],[112,214],[488,214]],[[0,1,300,44],[0,2,112,129],[1,3,488,129],[2,3,300,214],[2,1,300,129]]],
     fork:[[[300,42],[100,211],[500,211]],[[0,1,200,125],[0,2,400,125]]],
     pentagon:[[[78,148],[203,30],[397,30],[522,148],[300,258]],[[0,1,128,80],[1,2,300,30],[2,3,472,80],[0,4,170,205],[4,3,430,205]]]
   };
@@ -553,7 +564,7 @@
     }else{
       key.textContent=current? t('Связанные модули','Related modules') : t('Связи по импортам','Import links');
     }
-    fit();
+    fit(narrow && !topic);
   }
 
   let lastGraph='';

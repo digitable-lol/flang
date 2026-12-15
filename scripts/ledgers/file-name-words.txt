@@ -145,6 +145,7 @@ benchmark
 beside
 between
 beyond
+bicategory
 bidi
 bidirectional
 bifunctor
@@ -313,6 +314,7 @@ codes
 coequalizer
 cogenerator
 coherence
+cohomology
 coincided
 cokernel
 colimit
@@ -340,6 +342,7 @@ compatible
 compile
 compiler
 compilers
+complex
 compose
 composite
 composition
@@ -843,6 +846,7 @@ hom
 homebrew
 honest
 hook
+horn
 host
 hosted
 hosts
@@ -1042,6 +1046,7 @@ llms
 load
 loan
 local
+localization
 locally
 locations
 lock
@@ -1188,6 +1193,7 @@ negation
 neighbour
 neighbours
 neither
+nerve
 nested
 nesting
 network
@@ -1471,6 +1477,7 @@ quadratic
 quadratically
 quantifier
 quantity
+quasi
 query
 questions
 quiescence
@@ -1665,6 +1672,7 @@ security
 see
 seed
 sees
+segal
 segment
 segments
 self
@@ -1693,6 +1701,7 @@ shapes
 share
 shared
 shares
+sheaf
 shell
 shifted
 shipment
@@ -1717,6 +1726,7 @@ silence
 silent
 silently
 simp
+simplicial
 single
 sit
 site
@@ -1749,6 +1759,7 @@ soundness
 source
 sources
 space
+span
 spawn
 spec
 specific
@@ -1947,6 +1958,8 @@ too
 tool
 toolchain
 tools
+topology
+topos
 torn
 total
 totality

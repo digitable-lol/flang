@@ -2,14 +2,14 @@
   color-scheme: dark;
   --bg: #090d11; --bar: #0e1319; --panel: #111820; --field: #17212b;
   --ink: #edf2f7; --muted: #9fadb9; --line: #27333f; --wire: #344755; --dot: #27313a;
-  --accent: #38daca; --blue: #79b4ff; --amber: #ffb070; --violet: #b6a0ff;
+  --accent: #38daca; --blue: #79b4ff; --amber: #ffb070; --violet: #b6a0ff; --pink: #f997c6;
   font: 15px/1.48 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 :root[data-theme=light] {
   color-scheme: light;
   --bg: #f9fbfc; --bar: #fff; --panel: #fff; --field: #edf2f6;
   --ink: #14212c; --muted: #465e72; --line: #d7dfe7; --wire: #adbfce; --dot: #dce5eb;
-  --accent: #007468; --blue: #2265b8; --amber: #ae4c15; --violet: #7642b1;
+  --accent: #007468; --blue: #2265b8; --amber: #ae4c15; --violet: #7642b1; --pink: #a12660;
 }
 * { box-sizing: border-box }
 body { margin: 0; color: var(--ink); background: var(--bg); display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto minmax(0,1fr); height: 100vh; height: 100dvh }
@@ -54,7 +54,7 @@ path.hot { stroke: var(--accent); opacity: .95; stroke-width: 1.8 }
 .node, .sat { pointer-events: auto; position: absolute; border-radius: 50%; transform: translate(-50%,-50%); background: color-mix(in srgb,var(--c) 12%,var(--bg)); color: var(--c); transition: opacity .16s,background .16s }
 .node { width: 40px; height: 40px; border: 1.5px solid var(--c); box-shadow: 0 0 0 5px var(--bg); z-index: 1; font: 600 15px ui-monospace,monospace }
 .node.large { width: 51px; height: 51px; font-size: 17px; background: var(--c); color: var(--bg) }
-.node .caption { position: absolute; top: calc(100% + 13px); left: 50%; transform: translateX(-50%); padding: 3px 6px; border-radius: 6px; background: var(--bg); color: var(--ink); width: max-content; max-width: 208px; letter-spacing: -.01em; font: 550 16px/1.2 -apple-system, BlinkMacSystemFont,"Segoe UI",sans-serif }
+.node .caption { position: absolute; top: calc(100% + 13px); left: 50%; transform: translateX(-50%); padding: 3px 6px; border-radius: 6px; background: var(--bg); color: var(--ink); width: max-content; max-width: 184px; letter-spacing: -.01em; font: 550 16px/1.2 -apple-system, BlinkMacSystemFont,"Segoe UI",sans-serif }
 .sat { height: 7px; width: 7px; box-shadow: 0 0 0 1px var(--bg); background: color-mix(in srgb,var(--c) 79%,var(--bg)); z-index: 2 }
 .sat::before { content: ""; position: absolute; inset: -4px; border-radius: 50% }
 .node:hover,.node:focus-visible,.node.chosen { background: var(--c); color: var(--bg); box-shadow: 0 0 0 6px color-mix(in srgb,var(--c) 17%,var(--bg)),0 0 30px color-mix(in srgb,var(--c) 21%,transparent) }

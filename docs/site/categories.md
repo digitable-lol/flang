@@ -50,6 +50,37 @@ with `x` in `F(c)`. The arrow `(f, id)` from `(c, x)` to
 `(c, x)` over `g ∘ f` factors uniquely through this lift by an arrow
 over `g`.
 
+## Comparing definitions
+
+A [monad in spans](category-map.html#practice/span-equivalence) encodes
+composition by multiplication. In the example with one object, edit
+the multiplication table of two arrows. Which entries are fixed by
+the unit laws? How many choices remain for the square of the other arrow?
+
+In the [nerve of a category](category-map.html#practice/nerve-segal),
+three consecutive edges determine all diagonals of a tetrahedron.
+After changing edge `12`, check faces `012` and `123` first, then `023`
+and `013`. The two answers for edge `03` agree by associativity.
+The [Lean proof](https://github.com/digitable-lol/flang/blob/dev/flang/proof/lean/Segal.lean)
+characterizes nerves of ordinary categories by the Segal maps in every degree.
+
+## Diagram exercises
+
+| Exercise | Question |
+|---|---|
+| [Interchange](category-map.html#practice/bicategory) | Do the two composites of four 2-cells agree? |
+| [Inner horn](category-map.html#practice/horn) | Which edge completes a triangle in the nerve of an order? |
+| [Sheaf](category-map.html#practice/sheaf) | When do two local functions glue to a single function? |
+| [Topos of sets](category-map.html#practice/topos) | How can you recover a subset from its characteristic function? |
+| [Lift](category-map.html#practice/model) | Which diagonal makes both triangles commute? |
+| [Localization](category-map.html#practice/localization-functor) | When does a chosen arrow admit an inverse in sets? |
+| [Derived category](category-map.html#practice/derived) | Can a quasi-isomorphism have noninvertible components? |
+
+Counterexample changes one entry. Expand the checks below the diagram
+to see every comparison. The page address stores the current values.
+The browser checks a particular finite example. For a general theorem,
+open the linked source module alongside the exercise.
+
 The remaining examples use `.flang` programs.
 
 ## What the compiler does with each declaration

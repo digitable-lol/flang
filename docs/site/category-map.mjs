@@ -3,29 +3,45 @@ import { join } from 'node:path';
 import { categoryExamples, changedExample, verifyExamples } from './category-practice.mjs';
 
 const groups = [
-  ['base', 'Категории', 'Categories', 542, 239, 0],
+  ['base', 'Категории', 'Categories', 510, 223, 0],
   ['examples', 'Группоиды и моноиды', 'Groupoids and monoids', 121, 218, 0],
-  ['functors', 'Функторы', 'Functors', 786, 233, 0],
-  ['free', 'Свободные категории', 'Free categories', 928, 81, 0],
-  ['internal', 'Внутренние категории', 'Internal categories', 318, 243, 1],
-  ['monoidal', 'Моноидальные категории', 'Monoidal categories', 417, 78, 1],
-  ['enriched', 'Обогащение', 'Enrichment', 672, 86, 1],
-  ['tannaka', 'Реконструкция', 'Reconstruction', 177, 69, 1],
-  ['karoubi', 'Оболочка Каруби', 'Karoubi envelope', 1052, 214, 1],
-  ['limits', 'Пределы и копределы', 'Limits and colimits', 342, 378, 2],
-  ['adjunction', 'Сопряжения', 'Adjunctions', 583, 385, 2],
-  ['kan', 'Расширения Кана', 'Kan extensions', 625, 529, 2],
-  ['monad', 'Монады', 'Monads', 150, 525, 2],
-  ['big', 'Монадичность', 'Monadicity', 390, 548, 2],
-  ['factorization', 'Факторизации', 'Factorizations', 117, 371, 2],
-  ['grothendieck', 'Конструкция Гротендика', 'Grothendieck construction', 1063, 367, 3],
-  ['yoneda', 'Йонеда и Исбелл', 'Yoneda and Isbell', 824, 370, 3],
-  ['types', 'Функторы в типы', 'Type-valued functors', 842, 526, 3],
-  ['gabriel-ulmer', 'Габриэль — Ульмер', 'Gabriel–Ulmer', 1074, 516, 3],
+  ['functors', 'Функторы', 'Functors', 713, 221, 0],
+  ['free', 'Свободные категории', 'Free categories', 928, 85, 0],
+  ['nerve', 'Нерв и условия Сегала', 'Nerve and Segal maps', 1121, 68, 0],
+  ['internal', 'Внутренние категории', 'Internal categories', 317, 226, 1],
+  ['monoidal', 'Моноидальные категории', 'Monoidal categories', 302, 70, 1],
+  ['enriched', 'Обогащение', 'Enrichment', 705, 64, 1],
+  ['tannaka', 'Реконструкция', 'Reconstruction', 97, 82, 1],
+  ['karoubi', 'Оболочка Каруби', 'Karoubi envelope', 937, 231, 1],
+  ['two', '2-категории и бикатегории', '2-categories and bicategories', 512, 81, 1],
+  ['span', 'Спаны', 'Spans', 503, 528, 1],
+  ['limits', 'Пределы и копределы', 'Limits and colimits', 298, 383, 2],
+  ['adjunction', 'Сопряжения', 'Adjunctions', 515, 372, 2],
+  ['kan', 'Расширения Кана', 'Kan extensions', 694, 535, 2],
+  ['monad', 'Монады', 'Monads', 304, 533, 2],
+  ['big', 'Монадичность', 'Monadicity', 698, 381, 2],
+  ['factorization', 'Факторизации', 'Factorizations', 93, 371, 2],
+  ['grothendieck', 'Конструкция Гротендика', 'Grothendieck construction', 913, 527, 3],
+  ['yoneda', 'Йонеда и Исбелл', 'Yoneda and Isbell', 925, 376, 3],
+  ['types', 'Функторы в типы', 'Type-valued functors', 1127, 217, 3],
+  ['gabriel-ulmer', 'Габриэль — Ульмер', 'Gabriel–Ulmer', 1115, 538, 3],
+  ['sheaf', 'Пучки', 'Sheaves', 1117, 376, 3],
+  ['topos', 'Топосы', 'Toposes', 1327, 378, 3],
+  ['higher', 'Квазикатегории', 'Quasi-categories', 1324, 82, 4],
+  ['model', 'Модельные категории', 'Model categories', 108, 522, 4],
+  ['localization', 'Локализация', 'Localization', 1322, 225, 4],
+  ['derived', 'Производные категории', 'Derived categories', 1326, 525, 4],
 ];
 
 function group(path) {
   const [dir] = path.split('/');
+  if (/^(span|localization)(-|$)/.test(dir)) return dir.split('-')[0];
+  if (/^(nerve|segal)/.test(dir)) return 'nerve';
+  if (/^(bicategory|two-category)$/.test(dir)) return 'two';
+  if (/^(simplicial|horn)$/.test(dir)) return 'higher';
+  if (/^(sheaf|topology)$/.test(dir)) return 'sheaf';
+  if (/^(derived|complex|cohomology|quasi-isomorphism)/.test(dir)) return 'derived';
+  if (dir === 'topos' || dir === 'model') return dir;
   if (dir === 'isbell') return 'yoneda';
   if (path.includes('/')) return dir;
   if (/^(grothendieck|internal|enriched|free|karoubi)/.test(dir)) return dir.split('-')[0];

@@ -25,6 +25,107 @@ export function categoryExamples(t) {
       law:'g(f(x)) = h(x)',
       check:([f,g,h])=>three.map(x=>['x = '+x,g[f[x]],h[x]])
     },
+    span:{
+      path:'span-equivalence',ref:'category',name:t('Умножение спана','Multiplication of a span'),
+      idea:t('У категории с одним объектом все стрелки можно составлять друг с другом. У спана над точкой обе ноги единственны, а его композиция с собой состоит из пар стрелок. Задайте их произведения в таблице m. Число 0 обозначает единичную стрелку.',
+        'In a category with one object every pair of arrows is composable. A span over a point has unique legs, and its composite with itself consists of pairs of arrows. The table m gives their products. Arrow 0 is the identity.'),
+      task:t('Поменяйте m(1,1). Получится ли группа при обоих значениях?','Change m(1,1). Do both values give a group?'),
+      diagram:chain('S × S','S','•','m','!'),
+      fields:[field('m',[0,1,1,0],2,['0,0','0,1','1,0','1,1'])],
+      law:'m(0,x) = x = m(x,0) · m(m(x,y),z) = m(x,m(y,z))',
+      check:([m])=>{
+        const mul=(x,y)=>m[2*x+y];
+        return [...two.map(x=>['0 · '+x,mul(0,x),x]),...two.map(x=>[x+' · 0',mul(x,0),x]),
+          ...two.flatMap(x=>pairs(two,two,(y,z)=>[[x,y,z].join(', '),mul(mul(x,y),z),mul(x,mul(y,z))]))];
+      }
+    },
+    nerve:{
+      path:'nerve-segal',ref:'Segal%2Bcondition',name:t('Диагонали симплекса','Diagonals of a simplex'),
+      idea:t('Три последовательные стрелки определяют 3-симплекс нерва. В категории с одним объектом и сложением по модулю 3 длинное ребро равно сумме коротких. Квадрат показывает два пути из вершины 0 в вершину 3.',
+        'Three consecutive arrows determine a 3-simplex in the nerve. For a one-object category with addition modulo 3, a long edge is the sum of its parts. The square shows two paths from vertex 0 to vertex 3.'),
+      task:t('Измените ребро 12. Восстановите 02, 13 и 03 по четырём треугольникам.','Change edge 12. Recover 02, 13 and 03 using the four triangles.'),
+      diagram:square('0','1','2','3','01','02','13','23'),
+      fields:['01','12','23','02','13','03'].map((name,i)=>field(name,[[1,2,2,0,1,2][i]],3,[''])),
+      law:'eᵢⱼ + eⱼₖ ≡ eᵢₖ (mod 3)',
+      check:([[a],[b],[c],[d],[e],[f]])=>[['012',(a+b)%3,d],['123',(b+c)%3,e],['023',(d+c)%3,f],['013',(a+e)%3,f]]
+    },
+    two:{
+      path:'bicategory',ref:'bicategory',name:t('Закон обмена','Interchange'),
+      idea:t('Возьмите 2-категорию с одним объектом и одной 1-стрелкой. Её 2-клетки — биты, обе композиции заданы сложением по модулю 2. Сравните результат сборки четырёх клеток по строкам и по столбцам. Метки a, b задают верхний ряд, c, d — нижний.',
+        'Take a 2-category with one object and one 1-arrow. Its 2-cells are bits, with addition modulo 2 in both directions. Compose the top row a, b and the bottom row c, d. Compare with composing columns first.'),
+      task:t('Измените одну клетку и пересчитайте обе суммы r и s.','Change one cell and recompute both totals r and s.'),
+      diagram:square('a','b','c','d','+','+','+','+'),
+      fields:[bit('a',1),bit('b'),bit('c',1),bit('d',1),bit('r',1),bit('s',1)],
+      law:'r = (a + b) + (c + d) · s = (a + c) + (b + d)',
+      check:([[a],[b],[c],[d],[r],[s]])=>[['r',(a^b)^(c^d),r],['s',(a^c)^(b^d),s],['r = s',r,s]]
+    },
+    higher:{
+      path:'horn',ref:'quasi-category',name:t('Заполнение внутреннего рога','Filling an inner horn'),
+      idea:t('Рог Λ²₁ оставляет две стороны треугольника. В нерве порядка 0 ≤ 1 ≤ 2 стрелка существует ровно при x ≤ y. Выберите вершины x, y, z и концы u, v недостающей стрелки. В этом нерве заполнение единственно. В квазикатегории в общем случае требуется только существование.',
+        'The horn Λ²₁ contains two sides of a triangle. In the nerve of 0 ≤ 1 ≤ 2 there is an arrow precisely when x ≤ y. Choose vertices x, y, z and endpoints u, v for the missing arrow. This nerve has a unique filler. A quasi-category only requires existence.'),
+      task:t('Сделайте ребро x → y тождественным. Какая диагональ остаётся?','Make x → y an identity. Which diagonal remains?'),
+      diagram:triangle('x','y','z','≤','≤','u → v'),
+      fields:['x','y','z','u','v'].map((name,i)=>field(name,[[0,1,2,0,2][i]],3,[''])),
+      law:'x ≤ y ≤ z · u = x · v = z',
+      check:([[x],[y],[z],[u],[v]])=>[['x ≤ y',x<=y,true],['y ≤ z',y<=z,true],['u',u,x],['v',v,z],['u ≤ v',u<=v,true]]
+    },
+    sheaf:{
+      path:'sheaf',ref:'sheaf',name:t('Склейка на пересечении','Gluing on an overlap'),
+      idea:t('Рассмотрим функции со значениями 0 или 1 на трёх точках. Локальная функция f определена на {0, 1}, g — на {1, 2}. Единственная глобальная функция h существует, когда оба сечения совпадают в точке 1.',
+        'Consider functions on three points with values 0 or 1. The local function f is defined on {0, 1}, and g on {1, 2}. A unique global function h exists when the two sections agree at point 1.'),
+      task:t('Поменяйте g(1). Можно ли восстановить склейку, меняя только h?','Change g(1). Can you restore gluing by changing h alone?'),
+      diagram:fork('U ∪ V','U','V','h|U','h|V'),
+      fields:[field('f',[0,1],2),field('g',[1,0],2,[1,2]),field('h',[0,1,0],2)],
+      law:'f(1) = g(1) · h|U = f · h|V = g',
+      check:([f,g,h])=>[['U ∩ V',f[1],g[0]],...two.map(x=>['U · '+x,h[x],f[x]]),...two.map(x=>['V · '+(x+1),h[x+1],g[x]])]
+    },
+    topos:{
+      path:'topos',ref:'subobject%2Bclassifier',name:t('Характеристическая функция','Characteristic function'),
+      idea:t('В топосе множеств подобъект выбирается характеристической функцией χ со значениями в {0, 1}. Верхний левый угол квадрата — множество точек, попавших в 1. В строке A отметьте, какие точки принадлежат подмножеству.',
+        'In the topos of sets a subobject is classified by a function χ with values in {0, 1}. The upper left corner is the set of points mapping to 1. Use row A to mark which points belong to the subset.'),
+      task:t('Задайте пустое подмножество. Как выглядит χ для всего X?','Choose the empty subset. What is χ for all of X?'),
+      diagram:square('A','1','X','Ω','!','i','true','χ'),
+      fields:[field('A',[1,0,1],2),field('χ',[1,0,1],2)],
+      law:'A = χ⁻¹({1})',
+      check:([a,p])=>three.map(x=>['x = '+x,a[x],p[x]])
+    },
+    model:{
+      path:'model',ref:'model%2Bcategory',name:t('Диагональный подъём','A diagonal lift'),
+      idea:t('Пусть i включает точку в {0, 1} как 0, а p отправляет 0 и 1 в 0, точку 2 в 1. Подъём d должен продолжать u и проектироваться в v. Это один квадрат для проверки свойства подъёма.',
+        'Let i include one point as 0 in {0, 1}. The map p sends 0 and 1 to 0 and sends 2 to 1. A lift d must extend u and project to v. This is one square testing the lifting property.'),
+      task:t('Положите v(1) = 0. Сколько теперь подъёмов?','Set v(1) = 0. How many lifts are there now?'),
+      diagram:['lift',['1','X','B','Y'],['u','i','p','v','d']],
+      fields:[field('u',[1],3,['•']),field('v',[0,1],2),field('d',[1,2])],
+      law:'p ∘ u = v ∘ i · d ∘ i = u · p ∘ d = v',
+      check:([[u],v,d])=>{
+        const p=[0,0,1];
+        return [['p ∘ u',p[u],v[0]],['d ∘ i',d[0],u],...two.map(x=>['p ∘ d · '+x,p[d[x]],v[x]])];
+      }
+    },
+    localization:{
+      path:'localization-functor',ref:'localization%2Bof%2Ba%2Bcategory',name:t('Обращение стрелки','Inverting an arrow'),
+      idea:t('Локализация добавляет обратные к выбранным стрелкам. Чтобы функтор в множества продолжался на локализацию, образ каждой такой стрелки должен иметь обратную функцию. Проверьте два сокращения в зигзагах.',
+        'Localization formally inverts chosen arrows. For a set-valued functor to extend, each chosen arrow must map to a function with an inverse. Check both cancellations in zigzags.'),
+      task:t('Поменяйте два значения w местами. Восстановите обратную функцию r.','Swap two outputs of w. Recover its inverse r.'),
+      diagram:pair('F(A)','F(B)','w','r'),
+      fields:[field('w',[2,0,1]),field('r',[1,2,0])],
+      law:'r ∘ w = id · w ∘ r = id',
+      check:([w,r])=>[...three.map(x=>['A · '+x,r[w[x]],x]),...three.map(x=>['B · '+x,w[r[x]],x])]
+    },
+    derived:{
+      path:'derived',ref:'derived%2Bcategory',name:t('Квазиизоморфизм','Quasi-isomorphism'),
+      idea:t('Над полем из двух элементов возьмите комплекс из двух членов с дифференциалом d(x,y) = (x,0) между степенями 0 и 1. Цепное отображение задано f(x,y) = (ax,by) и g(x,y) = (cx + ey,hy). На ядре действует b, на коядре h. Оба должны быть обратимы.',
+        'Over the two-element field take a two-term complex with differential d(x,y) = (x,0) in degrees 0 and 1. Use f(x,y) = (ax,by) and g(x,y) = (cx + ey,hy). The map on the kernel is b and the map on the cokernel is h. Both must be invertible.'),
+      task:t('Положите a = c = 0. Почему отображение остаётся квазиизоморфизмом?','Set a = c = 0. Why is the map still a quasi-isomorphism?'),
+      diagram:square('C⁰','C¹','C⁰','C¹','d','f','g','d'),
+      fields:[bit('a',1),bit('b',1),bit('c',1),bit('e'),bit('h',1)],
+      law:'d ∘ f = g ∘ d · H⁰(f) = H¹(g) = 1',
+      check:([[a],[b],[c],[e],[h]])=>{
+        const d=([x])=>[x,0], f=([x,y])=>[a*x,b*y], g=([x,y])=>[(c*x)^(e*y),h*y];
+        return [...pairs(two,two,(x,y)=>['('+x+','+y+')',d(f([x,y])).join(','),g(d([x,y])).join(',')]),
+          ['H⁰',f([0,1])[1],1],['H¹',g([0,1])[1],1]];
+      }
+    },
     examples:{
       path:'groupoid',ref:'groupoid',name:t('Обратная стрелка','Inverse arrows'),
       idea:t('В группоиде у каждой стрелки есть обратная. У биекций трёхэлементного множества обе композиции с обратной возвращают исходную точку. Проверить нужно оба порядка.',

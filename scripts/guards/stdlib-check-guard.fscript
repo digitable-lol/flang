@@ -495,9 +495,9 @@
 
 тотальная функция «Forge script»
   возвращает строка
-  пример «a copy of the guard over a library whose importer misses a helper of the imported module»
+  пример «a valid selective import is checked before the caller refers to an absent function»
     ожидается """
-    cd ../.. && K=${FLANG_TMP:-/tmp}/stdlib-check-forgery.$$ && rm -rf "$K" &&
+    cd ../.. && K=$(mktemp -d "${FLANG_TMP:-/tmp}/stdlib-check-forgery.XXXXXX") || exit 2
     mkdir -p "$K/flang/stdlib" "$K/scripts/guards" "$K/bootstrap" &&
     ln -s "$(pwd -P)/bootstrap/flang" "$K/bootstrap/flang" &&
     cp scripts/guards/stdlib-check-guard.fscript "$K/scripts/guards/" &&
@@ -508,11 +508,16 @@
     printf '%s\\n' 'модуль «Forged user»' '  использует «Forged base» из "base.flang" только «Outer»' '' \\
       'тотальная функция «Twice outer»' '  принимает н: число' '  возвращает число' '  пример «outer of one»' \\
       '    дано н равно 1' '    ожидается 3' '  «Outer» от н' > "$K/flang/stdlib/user.flang" &&
-    bootstrap/flang io "$K/scripts/guards/stdlib-check-guard.fscript" --plan Check > "$K/out" 2>&1
-    echo "код $?"; echo @@@; cat "$K/out"; rm -rf "$K"
+    bootstrap/flang io "$K/scripts/guards/stdlib-check-guard.fscript" --plan Check > "$K/out" 2>&1 &&
+    sed 's/«Outer» от н/«Absent» от н/' "$K/flang/stdlib/user.flang" > "$K/new" &&
+    mv "$K/new" "$K/flang/stdlib/user.flang" && {
+      bootstrap/flang io "$K/scripts/guards/stdlib-check-guard.fscript" --plan Check > "$K/out" 2>&1
+      echo "код $?"
+    } || echo "сбой подготовки"
+    echo @@@; cat "$K/out"; rm -rf "$K"
     """
   """
-  cd ../.. && K=${FLANG_TMP:-/tmp}/stdlib-check-forgery.$$ && rm -rf "$K" &&
+  cd ../.. && K=$(mktemp -d "${FLANG_TMP:-/tmp}/stdlib-check-forgery.XXXXXX") || exit 2
   mkdir -p "$K/flang/stdlib" "$K/scripts/guards" "$K/bootstrap" &&
   ln -s "$(pwd -P)/bootstrap/flang" "$K/bootstrap/flang" &&
   cp scripts/guards/stdlib-check-guard.fscript "$K/scripts/guards/" &&
@@ -523,8 +528,13 @@
   printf '%s\\n' 'модуль «Forged user»' '  использует «Forged base» из "base.flang" только «Outer»' '' \\
     'тотальная функция «Twice outer»' '  принимает н: число' '  возвращает число' '  пример «outer of one»' \\
     '    дано н равно 1' '    ожидается 3' '  «Outer» от н' > "$K/flang/stdlib/user.flang" &&
-  bootstrap/flang io "$K/scripts/guards/stdlib-check-guard.fscript" --plan Check > "$K/out" 2>&1
-  echo "код $?"; echo @@@; cat "$K/out"; rm -rf "$K"
+  bootstrap/flang io "$K/scripts/guards/stdlib-check-guard.fscript" --plan Check > "$K/out" 2>&1 &&
+  sed 's/«Outer» от н/«Absent» от н/' "$K/flang/stdlib/user.flang" > "$K/new" &&
+  mv "$K/new" "$K/flang/stdlib/user.flang" && {
+    bootstrap/flang io "$K/scripts/guards/stdlib-check-guard.fscript" --plan Check > "$K/out" 2>&1
+    echo "код $?"
+  } || echo "сбой подготовки"
+  echo @@@; cat "$K/out"; rm -rf "$K"
   """
 
 тотальная функция «Indented»
@@ -540,32 +550,45 @@
   возвращает признак
   пример «the importer is named and the imported module is not»
     дано word равно "код 1\n"
-    дано body равно "  НЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1"
+    дано body равно "НЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1\nFLANG_UNKNOWN_NAME: «Absent»"
     ожидается да
-  ((word начинается с "код 1") и притом (body содержит "НЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang") и притом
-    (не (body содержит "flang/stdlib/base.flang")))
+  пример «a different failure in the importer is no proof»
+    дано word равно "код 1\n"
+    дано body равно "НЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1\nFLANG_TYPE: «Absent»"
+    ожидается нет
+  пример «a broken base module fails the control»
+    дано word равно "код 1\n"
+    дано body равно "НЕ ПРОХОДИТ CHECK: flang/stdlib/base.flang — код 1\nFLANG_UNKNOWN_NAME: «Absent»"
+    ожидается нет
+  пример «a failed setup cannot pass as a rejection»
+    дано word равно "сбой подготовки\n"
+    дано body равно "НЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1\nFLANG_UNKNOWN_NAME: «Absent»"
+    ожидается нет
+  ((word равно "код 1\n") и притом (body содержит "НЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1") и притом
+    (body содержит "FLANG_UNKNOWN_NAME") и притом (body содержит "«Absent»") и притом
+    (не (body содержит "НЕ ПРОХОДИТ CHECK: flang/stdlib/base.flang")))
 
 тотальная функция «Forgery verdict»
   принимает output: строка
   возвращает «Продолжение»
   пример «the importer is named and the imported module is not»
-    дано output равно "код 1\n@@@\nНЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1\n    FLANG_UNKNOWN_NAME\n"
+    дано output равно "код 1\n@@@\nНЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1\nFLANG_UNKNOWN_NAME: «Absent»\n"
     ожидается (вариант «Провал» с код равным "FLANG_STDLIB_CHECK" и сообщение равным """
-    подлог пойман: модуль, чей ввоз теряет помощника, назван, код 1
+    подлог пойман: вызов «Absent» в user.flang, код 1
       НЕ ПРОХОДИТ CHECK: flang/stdlib/user.flang — код 1
-          FLANG_UNKNOWN_NAME""")
+      FLANG_UNKNOWN_NAME: «Absent»""")
   пример «a silent guard is broken»
     дано output равно "код 0\n@@@\nвсе проходят\n"
     ожидается (вариант «Конец работы» с значение равным """
-    ПОДЛОГ НЕ ПОЙМАН — сторож сломан: модуль, чей ввоз теряет помощника, прошёл
+    ПОДЛОГ НЕ ПОЙМАН: ожидался отказ на вызове «Absent» в user.flang
       все проходят""")
   пусть parts равно (разделить output по "@@@\n")
   пусть body равно («Indented» от («Piece» от parts и 2))
   если «Forgery caught» от («Piece» от parts и 1) и body
     то (вариант «Провал» с код равным "FLANG_STDLIB_CHECK" и
-      сообщение равным (соединить ["подлог пойман: модуль, чей ввоз теряет помощника, назван, код 1\n", body] по ""))
+      сообщение равным (соединить ["подлог пойман: вызов «Absent» в user.flang, код 1\n", body] по ""))
     иначе (вариант «Конец работы» с значение равным (соединить [
-      "ПОДЛОГ НЕ ПОЙМАН — сторож сломан: модуль, чей ввоз теряет помощника, прошёл\n", body] по ""))
+      "ПОДЛОГ НЕ ПОЙМАН: ожидался отказ на вызове «Absent» в user.flang\n", body] по ""))
 
 тотальная функция «Not judged»
   принимает words: строка

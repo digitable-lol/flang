@@ -105,10 +105,12 @@ jobs:
           FLANG_TMP: ${{ runner.temp }}
       - name: Probe stdlib check guard
         run: |
-          if bootstrap/flang io scripts/guards/stdlib-check-guard.fscript --plan Forgery --timeout 600000; then
-            echo "сторож промолчал на подлоге — проверять им нечего" >&2
-            exit 1
-          fi
+          log="$RUNNER_TEMP/stdlib-check-forgery.log"
+          code=0
+          bootstrap/flang run-script stdlib:forgery > "$log" 2>&1 || code=$?
+          cat "$log"
+          test "$code" = 1
+          grep -F 'подлог пойман: вызов «Absent» в user.flang, код 1' "$log"
         env:
           FLANG_TMP: ${{ runner.temp }}
       - name: Every stdlib module passes check

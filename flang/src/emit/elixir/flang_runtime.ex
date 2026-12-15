@@ -1276,8 +1276,6 @@ defmodule Flang.Rt do
     end
   end
 
-  def divide(left, right) when is_word(left) or is_word(right), do: word_arith("div", left, right)
-
   @doc """
   Нулевой итог произведения, частного и остатка — +0, а не -0, как у вычислителя
   flang и всех целей печати. `-0.0 == 0.0` истинно, а образец `0.0` на -0.0 не
@@ -1285,6 +1283,8 @@ defmodule Flang.Rt do
   """
   def unsigned_zero(x) when is_float(x) and x == 0.0, do: 0.0
   def unsigned_zero(x), do: x
+
+  def divide(left, right) when is_word(left) or is_word(right), do: word_arith("div", left, right)
 
   def divide(left, right) do
     if exact_fraction?(left) and exact_fraction?(right) do

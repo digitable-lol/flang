@@ -475,3 +475,4 @@ number	state	title
 9949	done	A proved equality does not rewrite the goal under a call
 3377	done	Induction preserves signed zero at the base and cancels one step on descent
 7665	done	Both the kernel and the C checker prove inclusion after copying a list
+8576	done	Printed C builds without libc or POSIX threads in freestanding mode

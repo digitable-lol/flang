@@ -202,10 +202,10 @@ a snapshot of the original claims for comparison.
 flang run-script specs:check
 ```
 
-If the check reports a missing claim from an imported module,
-check that module separately. The current report may contain only
-local claims. See the [specification catalogue](spec-catalog.html)
-for an example and limitations.
+The command compares the conditions with `fspec/snapshot.txt` and checks
+each module's report. If an imported rule is unavailable, check the file
+path and the list of names after `только`. See the [example of a dependency
+between two modules](spec-catalog.html).
 
 ## A rule in another language
 

@@ -83,17 +83,26 @@ the discount calculation from the preceding module.
   использует «Спека 2: промо» из "./02-promo.flang"
 ```
 
-The acceptance criteria in `policy.flang` require a proof for every claim.
-An empty catalogue, a module without claims or a condition checked only on
-examples fails this test. For a module with dependencies, the checker also
-looks for proofs of imported rules in the report.
+The `flang check --proof` report lists the postconditions of the input
+file. For instance, the report for `03-urgency-markup.flang` includes the
+markup condition. To check the discount limit, inspect the report for the
+module that defines the discount function.
 
-This comparison has a limitation. Running
-`flang check fspec/spec/03-urgency-markup.flang --proof` returns exit code 0
-but reports only the claim defined in that file. A missing rule diagnostic
-can therefore indicate an incomplete report. Check `fspec/spec/02-promo.flang` separately
-and inspect the import list. In `fspec/spec/26-order-invoice.flang` the cause is different.
-Two local claims pass only on tests and `check --proof` exits with code 3.
+```sh
+flang check fspec/spec/02-promo.flang --proof
+flang check fspec/spec/03-urgency-markup.flang --proof
+```
+
+The `specs:check` command reads each file's proof report separately.
+For dependencies between files in the same catalogue, include the relative
+path in the `использует` declaration as shown above. A selective import
+with `только` must keep the functions with proved rules in scope. A local
+function with the same name needs its own proof.
+
+The catalogue requires a proof of every claim. An empty catalogue, a file
+without claims or a condition checked only on examples fails the check.
+If `check --proof` exits with code 3, use its report to locate the unproved
+condition, then check it again after your changes.
 
 ## Add a rule
 
@@ -113,9 +122,9 @@ flang run-script specs:forgery
 ```
 
 `specs:check` runs `guard.flang` with `--на-веру` (`--trust`).
-`specs:forgery` checks whether the program catches known errors in test
-catalogues. Compare both results with the unmodified catalogue and account
-for the limitation on imported claims.
+`specs:forgery` checks that the program catches known errors, including
+an omitted function in a selective import, a changed condition under its
+original name and contradictory rules in different files.
 
 ## Contradiction examples
 

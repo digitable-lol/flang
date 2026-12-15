@@ -637,7 +637,7 @@ flang/stdlib/base64.flang		Закрыть раскодирование	хвос�
 flang/stdlib/base64.flang		Закрыть раскодирование	хвост из трёх знаков даёт два байта	доказано
 flang/stdlib/base64.flang		Закрыть раскодирование	прочий хвост байтов не даёт	доказано
 flang/stdlib/base64.flang		Раскодировать в байты	байтов не больше, чем знаков	сетка
-flang/stdlib/bignum.flang	ec05dc384aa0c4af159792c300da006d8f6ba5e4e6133733ecc629bf2a9cc92c	Основание		доказано композицией
+flang/stdlib/bignum.flang	153074b7693a3391f9efb6b8281d3598aac3514f6a1a4c1c6bcd107ee5d2e255	Основание		доказано композицией
 flang/stdlib/bignum.flang		Нулевые разряды		доказано постоянным шагом
 flang/stdlib/bignum.flang		Разряд		доказано структурой
 flang/stdlib/bignum.flang		Взять первые		доказано структурой
@@ -683,6 +683,8 @@ flang/stdlib/bignum.flang		Запас алгоритма Евклида		док�
 flang/stdlib/bignum.flang		Значение двух разрядов		доказано композицией
 flang/stdlib/bignum.flang		НОД малых чисел		доказано точным шагом
 flang/stdlib/bignum.flang		НОД		доказано композицией
+flang/stdlib/bignum.flang		Единица точного частного		доказано композицией
+flang/stdlib/bignum.flang		Частное точных целых		обещания нет
 flang/stdlib/bignum.flang		Основание	разряд несёт двадцать два бита	доказано
 flang/stdlib/bignum.flang		Нулевые разряды	без разрядов нулей нет	доказано
 flang/stdlib/bignum.flang		Нулевые разряды	нулей ровно сколько просили	доказано
@@ -703,6 +705,7 @@ flang/stdlib/bignum.flang		Карацуба	короткие множатся с
 flang/stdlib/bignum.flang		Обратить разряды	обращение длины не меняет	доказано
 flang/stdlib/bignum.flang		Обратить разряды	пустое обращается в пустое	доказано
 flang/stdlib/bignum.flang		Шаг деления	шаг деления ставит ровно одну цифру частного	доказано
+flang/stdlib/bignum.flang		Частное точных целых	восстановление делимого	сетка
 flang/stdlib/certificate-path.flang	c6c1bfd767e06207d8ff25ec61b172e1f376859963f60a1fb7efce8f1ff00972	Строчный октет		доказано композицией
 flang/stdlib/certificate-path.flang		Строчные октеты		доказано композицией
 flang/stdlib/certificate-path.flang		Октеты имени		доказано композицией

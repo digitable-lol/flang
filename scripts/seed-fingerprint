@@ -4,10 +4,10 @@
 предел-глубины 20000
 вход flang/self/bootstrap/compiler.flang
 ключи --cli --repl
-коммит 36cf9b2c301fcb0317de70453aea5b5dc6818622
+коммит 36e3777ef830775488a6e1f996fbc1bacbef2375
 e200119e04672d9c574cd22cb41f6358a9508a1810f8a4f43ad287a8add8f923  flang/core/evaluate.flang
 d10afd66dfbd82aa3f5a138991634c8347c02422d8f1e979356e294f8ead8aea  flang/core/json.flang
-a93e161f494c91b5e1b8a3edf9e28a4f21a88ef6fdaac8ab0f268e9cb11e7b75  flang/self/bootstrap/compiler.flang
+25040df5abdfaa79a8e24242b7b78cfb03821f3683e54fc0071262ff1ed6330f  flang/self/bootstrap/compiler.flang
 26d91592644df65e266bd0d3fcae5e9556685ddc77fcd2badc57497f36d6a777  flang/self/bootstrap/corpus.flang
 dbe2e350171ee76677941ffe5be745ce16d1ddcbd377fc780d9cfad593c01ead  flang/self/bounded.flang
 50c867e5b4c1607f690d11e419148a5c14e48c3183babd6089624bf34c39290d  flang/self/c-without-libc.flang
@@ -92,7 +92,7 @@ f29b59b18de89c10196e708bd474035ece36a69c7b8564ca4e90054a188d2255  flang/stdlib/x
 # То, что печать положила в bootstrap/ и из чего соберётся двоичный.
 # Сверяется с рабочим деревом; расхождение красное всегда — довод у SEED_STAMP.
 bd38e01d24a9498332f5cf6b7f71ca8f20290d40ce69fa776a9266d185f7718d  bootstrap/Makefile
-c3d36c9647e19070fb2ff9acb641b4505797269b46d74246f4672e90ebeca4e1  bootstrap/compiler_flang.c
+d6b4b6c6245802ee0f8ed46be0ee7642d31d52aef1833b1ebdae0a8098a018f2  bootstrap/compiler_flang.c
 309d1ac86227217f248ff2b712094f54762bc81e7c44e95a11d76aa055592c10  bootstrap/compiler_flang.h
 6ffc44c10a7b2ed8b57a6748fdbc15d5b0a198551c1c70cbb2669e33515b2a25  bootstrap/flang_cli.c
 3f473ac40968087325abb0308f4e7dd35d606431602c76dfd9c57d1f1c9d55ed  bootstrap/flang_repl.c

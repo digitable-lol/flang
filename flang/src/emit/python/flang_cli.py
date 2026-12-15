@@ -286,7 +286,7 @@ def main(argv):
     # `--plan <имя> [довод…]` — исполнить план модуля (ADR-0100). Исполнитель
     # ввозится только здесь: программе без плана его не кладут вовсе.
     if len(argv) > 2 and argv[2] in ("--plan", "--план"):
-        import flang_io
+        flang_io = importlib.import_module("flang_io")
 
         plan = argv[3] if len(argv) > 3 else ""
         return rt.call_with_deep_stack(
@@ -294,9 +294,7 @@ def main(argv):
         )
     # Вход — октетами, вывод — знаками: судить о UTF-8 можно только там, где
     # октеты ещё есть.
-    return rt.call_with_deep_stack(
-        lambda: serve(program, sys.stdin.buffer, sys.stdout)
-    )
+    return rt.call_with_deep_stack(lambda: serve(program, sys.stdin.buffer, sys.stdout))
 
 
 if __name__ == "__main__":

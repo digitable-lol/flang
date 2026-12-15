@@ -241,7 +241,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-12-03 строк flang/proof/checker/checker.c = 17677 (cases by membership in a string literal, rule R9) --> 17 677 строк;
+<!-- СНЯТО 2026-12-15 строк flang/proof/checker/checker.c = 17692 (shared branch rules and forms by language) --> 17 692 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-11-28 файлов flang/proof/lean/*.lean = 39 (the model reads move blocks by acceptors with theorems) --> 39 файлов,
 <!-- СНЯТО 2026-12-03 строк-в flang/proof/lean/*.lean = 33367 (cases by membership in a string literal, rule R9) --> 33 367 строк.

@@ -131,7 +131,6 @@ docs/guide/totality.ru.md	up.flang	иллюстративное имя файл�
 docs/tasks/1464-page-numbers-check-stays-silent-past-the-host-timeout.md	docs/course/13-where-next.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
 docs/tasks/2557-a-parse-error-yields-false-unknown-names-in-imported-modules.md	б.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/2680-the-declared-measure-is-watched-at-run-time-and-never-proved.md	docs/course/03-totality.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
-docs/tasks/3377-induction-over-a-natural-misses-zero-and-the-exact-step.md	zeros.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/3662-the-tree-does-not-mark-a-call-guarded-by-an-undeclared-measure.md	implicit-measure.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/4024-a-forall-precondition-does-not-pass-to-the-tail.md	tail.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/4028-the-then-branch-condition-is-no-fact-on-exact-types.md	ветвь-то.flang	иллюстративное имя в разборе задачи/заметки, не файл
@@ -146,6 +145,5 @@ docs/tasks/6284-the-reference-checks-a-postcondition-inside-its-own-check-and-th
 docs/tasks/6786-the-checker-still-takes-most-kernel-word-places-on-trust.md	большее.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/6786-the-checker-still-takes-most-kernel-word-places-on-trust.md	запись-чтение.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/7203-guards-anchor-on-the-russian-prose-of-the-output.md	docs/course/01-install.md	каталога docs/course в дереве нет: задача называет главу курса, а не файл дерева
-docs/tasks/7665-list-inclusion-has-no-kernel-rules.md	inclusion-forgery.flang	иллюстративное имя в разборе задачи/заметки, не файл
 docs/tasks/8534-the-tutor-screen-is-its-own-and-hard-to-follow.md	docs/site/tutorial.ru.md	страница снята 17 ноября 2026 (dae7a3325): задача называет прежний учебник
 docs/tasks/9448-a-module-name-starting-with-a-digit-prints-c-that-does-not-compile.md	seven.flang	иллюстративное имя в разборе задачи/заметки, не файл

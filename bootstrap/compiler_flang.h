@@ -30184,6 +30184,18 @@ fl_status compiler_flang_dopisat_slovo(fl_ctx *ctx, fl_value slovo,
                                        fl_error *error);
 
 /*
+ * Функция flang «Дополнить имя C».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param akk — «акк»: «Сбор слов C»
+ * @param znak — «знак»: строка
+ * @return значение: «Сбор слов C»
+ */
+fl_status compiler_flang_dopolnit_imya_c(fl_ctx *ctx, fl_value akk,
+                                         fl_value znak, fl_value *result,
+                                         fl_error *error);
+
+/*
  * Функция flang «Слова».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -76419,6 +76431,20 @@ fl_status compiler_flang_schyot_s_delitelem(fl_ctx *ctx, fl_value uzel,
                                             fl_value op, fl_value imena,
                                             fl_value sleva, fl_value sprava,
                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Диапазон результата проверяется при выполнении».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param op — «оп»: строка
+ * @param tip — «тип»: «Тип»
+ * @return значение
+ */
+fl_status compiler_flang_diapazon_rezultata_proveryaetsya_pri_vypolnenii(fl_ctx *ctx,
+                                                                         fl_value op,
+                                                                         fl_value tip,
+                                                                         fl_value *result,
+                                                                         fl_error *error);
 
 /*
  * Функция flang «Имя деления».
@@ -189914,6 +189940,19 @@ fl_status compiler_flang_dopisat_slovo_bez_proverok(fl_ctx *ctx, fl_value slovo,
                                                     fl_value gotovye,
                                                     fl_value *result,
                                                     fl_error *error);
+
+/*
+ * Функция flang «Дополнить имя C без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param akk — «акк»: «Сбор слов C»
+ * @param znak — «знак»: строка
+ * @return значение: «Сбор слов C»
+ */
+fl_status compiler_flang_dopolnit_imya_c_bez_proverok(fl_ctx *ctx, fl_value akk,
+                                                      fl_value znak,
+                                                      fl_value *result,
+                                                      fl_error *error);
 
 /*
  * Функция flang «Слова без проверок».

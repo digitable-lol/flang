@@ -243,8 +243,8 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
 <!-- СНЯТО 2026-12-15 строк flang/proof/checker/checker.c = 17697 (replay a maximum proof by O11) --> 17 697 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
-<!-- СНЯТО 2026-12-15 файлов flang/proof/lean/*.lean = 40 (ExactQuotient.lean) --> 40 файлов,
-<!-- СНЯТО 2026-12-15 строк-в flang/proof/lean/*.lean = 33457 (replay a maximum proof by O11 and verify exact quotient) --> 33 457 строк.
+<!-- СНЯТО 2026-12-15 файлов flang/proof/lean/*.lean = 41 (Segal.lean) --> 41 файл,
+<!-- СНЯТО 2026-12-15 строк-в flang/proof/lean/*.lean = 34201 (span monads and Segal maps) --> 34 201 строка.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 

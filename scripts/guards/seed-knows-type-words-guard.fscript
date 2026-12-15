@@ -342,10 +342,80 @@
       то свёртка («Spelled» от [
           piece]) начиная с reading как spelled и word → «Spelled step» от spelled и marks и line и place и word
 
+объект «Prefix»
+  «text»: строка
+  «matched»: строка
+
+тотальная функция «Extended»
+  принимает marks: строка, prefix: «Prefix», word: строка
+  возвращает «Prefix»
+  пусть text равно (соединить [(prefix.«text»), word] по " ")
+  (запись «Prefix» с «text» равным text и
+    «matched» равным (если «Is known» от marks и text то text иначе (prefix.«matched»)))
+
+тотальная функция «Leading name»
+  принимает marks: строка, first: строка, rest: список строки
+  возвращает строка
+  пример «prefer a complete signed type to its shorter unsigned prefix»
+    дано marks равно "|точное целое|точное целое со знаком|"
+    дано first равно "точное"
+    дано rest равно ["целое", "со", "знаком", "и"]
+    ожидается "точное целое со знаком"
+  пример «an incomplete phrase does not make its first word known»
+    дано marks равно "|точное целое|"
+    дано first равно "точное"
+    дано rest равно ["целоеказ"]
+    ожидается "точное"
+  если marks содержит (соединить ["|", first, " "] по "")
+    то (свёртка rest начиная с (запись «Prefix» с «text» равным first и
+      «matched» равным first) как prefix и word → «Extended» от marks и prefix и word).«matched»
+    иначе first
+
+объект «Names»
+  «taken»: список строки
+  «left»: список строки
+
+тотальная функция «Appended name»
+  принимает names: «Names», name: строка
+  возвращает «Names»
+  (запись «Names» с «taken» равным («Joined» от (names.«taken») и [name]) и
+    «left» равным (свёртка (разделить name по " ") начиная с (names.«left») как left и word →
+      (если пусто left то left иначе хвост left)))
+
+тотальная функция «Name step»
+  принимает marks: строка, names: «Names»
+  возвращает «Names»
+  разбор names.«left»
+    случай пусто
+      то names
+    случай голова и хвост
+      то «Appended name» от names и («Leading name» от marks и голова и хвост)
+
+тотальная функция «Type names»
+  принимает marks: строка, pieces: список строки
+  возвращает список строки
+  пример «phrases inside brackets and after a comma»
+    дано marks равно "|список|точное целое|число|число с плавающей точкой|"
+    дано pieces равно ["(список", "точное", "целое),число", "с", "плавающей", "точкой"]
+    ожидается ["список", "точное целое", "число с плавающей точкой"]
+  пример «a comma breaks the phrase and an extra word remains visible»
+    дано marks равно "|точное целое|"
+    дано pieces равно ["точное,", "целое", "точное", "целое", "невыдуманноеслово"]
+    ожидается ["точное", "целое", "точное целое", "невыдуманноеслово"]
+  пусть words равно («Words» от (свёртка ["(", ")", ",", "?", "|", "→"] начиная с
+    (соединить pieces по " ") как text и sign → соединить (разделить text по sign) по " \u0001 "))
+  пусть names равно (свёртка words начиная с (запись «Names» с «taken» равным (пустой список) и
+    «left» равным words) как found и word → «Name step» от marks и found)
+  отфильтровать (names.«taken») где name → name не равен "\u0001"
+
 тотальная функция «Taken»
   принимает reading: «Reading», marks: строка, line: строка, place: строка, pieces: список строки
   возвращает «Reading»
-  свёртка pieces начиная с reading как taken и piece → «Word step» от taken и marks и line и place и piece
+  если (длина pieces) меньше 2
+    то свёртка pieces начиная с reading как taken и piece → «Word step» от taken и marks и line и place и piece
+    иначе (свёртка («Type names» от marks и pieces) начиная с reading как taken и name →
+      (если «Is known» от (taken.«seen») и name то («Seen» от taken)
+        иначе («Spelled step» от taken и marks и line и place и name)))
 
 тотальная функция «Type of parameter»
   принимает pieces: список строки
@@ -366,12 +436,14 @@
   возвращает список строки
   пример «every type stands between a colon and the name of the next parameter»
     дано signature равно "size: число, names: список строки и \u0001: невыдуманноеслово"
-    ожидается ["число,", "список", "строки", "невыдуманноеслово"]
+    ожидается ["число,", "\u0001", "список", "строки", "\u0001", "невыдуманноеслово"]
   разбор (разделить (соединить [signature, " \u0001"] по "") по ":")
     случай пусто
       то пустой список
     случай голова и хвост
-      то свёртка хвост начиная с (пустой список) как taken и piece → «Joined» от taken и («Type of parameter» от («Words» от piece))
+      то (свёртка хвост начиная с (пустой список) как taken и piece →
+        «Joined» от (если пусто taken то taken иначе («Joined» от taken и ["\u0001"])) и
+          («Type of parameter» от («Words» от piece)))
 
 тотальная функция «In block»
   принимает reading: «Reading», blocks: строка

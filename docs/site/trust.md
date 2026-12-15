@@ -35,8 +35,12 @@ flang check discount.flang --proof
 …
 постусловие «в минус не уходим» функции «Цена со скидкой» — доказано
 …
-discount.flang: … независимая проверка повторила 1 из 1 — код возврата 0
+discount.flang: … независимая проверка повторила … из 1 — код возврата 0
 ```
+
+With `checker` installed, the final line reports «1 из 1» (1 of 1).
+The `check --proof` command in the browser cannot launch this local
+executable and reports «0 из 1» (0 of 1).
 
 The postcondition holds for every input of the declared types that satisfies
 the precondition. Both the price and the discount are non-negative, and the

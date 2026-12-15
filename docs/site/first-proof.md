@@ -4,9 +4,9 @@
 Use a counterexample to find a missing precondition, then prove a postcondition
 of a recursive function by induction.
 
-If you know Dafny or SPARK: `требует` and `обеспечивает` work like `requires`
-and `ensures`. If you know Lean or Coq: a `теорема` is a proof written step by
-step, and the compiler checks each step; there are no tactics and no search.
+Use `требует` to state what callers must supply and `обеспечивает`
+to state what the function guarantees. When you need to supply a proof,
+write it as a `теорема` (theorem). The compiler checks each step.
 
 The code on this page uses the Russian keyword spelling. The commands use
 the default Russian messages. Translations follow each block.
@@ -23,7 +23,7 @@ the default Russian messages. Translations follow each block.
 
 ## 1. A function and a postcondition
 
-File `change.flang`:
+Save this program as `change-before.flang`.
 
 ```flang refused
 модуль «Till»
@@ -39,38 +39,41 @@ File `change.flang`:
   внесено минус цена
 ```
 
-The module is «Till» and the function is «Change»: it takes `внесено` (paid)
-and `цена` (price). Three things here are new:
+The function `Сдача` (change) subtracts `цена` (price) from `внесено`
+(amount paid). Both arguments are non-negative integers.
 
-| Line | What it is | In other languages |
-| --- | --- | --- |
-| `обеспечивает «name» condition` | a postcondition: what holds for the result for any arguments. Here: the result is at least 0 | `ensures` in Dafny |
-| `пример` | a test written inside the function | a unit test |
-| `неотрицательное` | a type: an integer from 0 to 2⁵³−1 (`nat` in the English spelling) | `nat` in Lean |
+| Declaration | Meaning |
+| --- | --- |
+| `обеспечивает «name» condition` | A postcondition that must hold for every valid call. Here the result must be at least zero. |
+| `пример` | A test case declared inside the function. |
+| `неотрицательное` | An integer from 0 to 2⁵³−1 (spelled `nat` in English). |
 
-The test passes: 100 − 90 = 10. Check the file:
+The test passes because 100 − 90 = 10. Run the compiler to check the
+postcondition.
 
 ```bash
-flang check change.flang
+flang check change-before.flang
 ```
 
 ```text
 модуль «Till»: функций 1, из них с доказанным завершением 1; типов 0
+…
 FLANG_EXAMPLE: FLANG_PROPERTY: постусловие «сдача не отрицательна» функции «Сдача»
 нарушено на входе внесено = 0, цена = 1 — посчитано вычислителем на этом входе
-change.flang: не проверено — замечаний 1
+…
+change-before.flang: не проверено — замечаний 1
 ```
 
-Exit code 1. The test passed, but the compiler itself found an input on which
-the postcondition is false. The second and third lines read: postcondition
-«change is not negative» of function «Change» is violated on the input paid = 0,
-price = 1 — computed by the evaluator on this input. The evaluator is the
-interpreter inside the compiler. The last line reads "not checked — 1 error".
+The command exits with code 1. The compiler found a counterexample.
+When the price is 1 and the customer pays 0, the function returns −1.
+The word `вычислителем` means the compiler evaluated the function
+on this input. The final line reports one error.
 
 ## 2. A precondition
 
-The function makes sense only when the money is enough. The line `требует`
-after the line `принимает` says so. The whole file `change.flang`:
+The customer must pay at least the price of the item. Add a `требует`
+clause immediately after `принимает` to state this requirement. Save
+the revised program as `change.flang`.
 
 ```flang
 модуль «Till»
@@ -87,9 +90,8 @@ after the line `принимает` says so. The whole file `change.flang`:
   внесено минус цена
 ```
 
-`требует` is a precondition (`requires` in Dafny): a condition on the arguments
-that the caller must meet. Here: price is at most paid. Check again with the
-`--proof` flag. It adds a proof report:
+The caller must satisfy the precondition declared by `требует`.
+Run the check again with `--proof` to see the proof report.
 
 ```bash
 flang check change.flang --proof
@@ -103,15 +105,13 @@ flang check change.flang --proof
 change.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила … из 1 — код возврата 0
 ```
 
-Exit code 0. The second line is the answer about the postcondition: «change is
-not negative» of function «Change» — proved. "Proved" covers every pair of
-arguments that meets the precondition; 100 and 90 from the test are one case.
-The compiler found the proof itself. The third line reads "total: 1
-postcondition — proved 1, tested only 0, not proved 0". The last line repeats
-the count, adds "false 0" and ends with the answer of the independent check;
-the end of this page explains it.
+The command exits with code 0. The compiler proved the postcondition
+for every pair of arguments that satisfies the precondition. The report
+counts one proof, zero claims supported only by tests and zero unproved
+claims. The last line adds the number of false claims and the result of
+the independent check, described at the end of this page.
 
-The precondition is also checked at run time:
+Try calling the function with a payment of 50 for an item priced at 90.
 
 ```bash
 flang run change.flang --function Сдача --args '{"внесено": 50, "цена": 90}'
@@ -122,13 +122,14 @@ flang run change.flang --function Сдача --args '{"внесено": 50, "ц�
 FLANG_PRECONDITION: не выполнено требование «денег хватает» функции «Сдача»
 ```
 
-Exit code 1. The first line is about the file: "proved: 1 postcondition". The
-second is about this call: the precondition «enough money» of function «Change»
-is not met, and the function was not computed.
+The command exits with code 1. The first line confirms that the module
+has one proved claim. The second line identifies the failed precondition
+`денег хватает` (enough money). The runtime rejects the arguments
+before evaluating the function body.
 
-## 3. The compiler could not do it alone
+## 3. Checking a recursive function without a theorem
 
-The next function is recursive. File `total.flang`:
+Save the following recursive function as `total-before.flang`.
 
 ```flang
 модуль «Till»
@@ -149,28 +150,28 @@ The next function is recursive. File `total.flang`:
       то голова плюс («Итог» от хвост и доставка)
 ```
 
-«Total» takes a list of prices (`цены`) and a shipping cost (`доставка`).
-`разбор` is pattern matching (`match`). An empty list gives the shipping cost,
-a non-empty one gives the first price plus the total of the rest.
+`Итог` (total) takes a list of prices (`цены`) and a shipping cost
+(`доставка`). The `разбор` expression matches the list against two
+patterns. For an empty list, the result is the shipping cost. Otherwise
+the function adds the first price to the total for the remaining items.
 
 ```bash
-flang check total.flang --proof
+flang check total-before.flang --proof
 ```
 
 ```text
 модуль «Till»: функций 1, завершение доказано у 1
 постусловие «итог не отрицателен» функции «Итог» — проверено только на тестах (примеров 1)
 итог: постусловий и утверждений 1 — доказано 0, проверено только на тестах 1, не доказано 0
-total.flang: доказано не всё — доказано 0, проверено только на тестах 1, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 0 — код возврата 3
-подробный отчёт: flang check total.flang --proof --explain
+…
+total-before.flang: доказано не всё — доказано 0, проверено только на тестах 1, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 0 — код возврата 3
+подробный отчёт: flang check total-before.flang --proof --explain
 ```
 
-Exit code 3. The second line reads: postcondition «total is not negative» of
-function «Total» — tested only (1 test). The fourth starts with "not everything
-is proved". There is one test, it passed, and nothing is known about other
-inputs. The last line reads "detailed report:" and names the `--explain` flag:
-with it the report names the rule behind each proof. Every postcondition gets
-one of three answers in the report:
+The command exits with code 3. The postcondition passed one test,
+but the compiler could not prove it for all valid inputs. Add
+`--explain` to see which rules the compiler used for the proofs it
+found. Each postcondition has one of the following statuses.
 
 | In the report | What it means | What happens at run time |
 | --- | --- | --- |
@@ -178,22 +179,23 @@ one of three answers in the report:
 | `проверено только на тестах (примеров N)` (tested only, N tests) | passed on N tests, there is no proof | the condition is checked on every call |
 | `не доказано` (not proved) | no proof and no tests | the condition is checked on every call |
 
-While a file has a postcondition without a proof, `flang run` does not run the
-program and returns code 3. The `--trust` flag runs it without the proof.
+If a postcondition lacks a proof, `flang run` exits with code 3
+before executing the program. `flang run --trust` permits execution
+and checks unproved postconditions at run time.
 
 ## 4. A proof by induction
 
-Why the total is not negative is clear to a person:
+To prove the postcondition by induction on the list, consider both
+patterns in the function body.
 
-- the list is empty — the total equals the shipping cost, which is not negative
-  by the precondition;
-- the list is not empty — the total is the first price plus the total of the
-  rest. The first price is not negative by its type. The total of the rest is
-  not negative if the statement already holds for the shorter list.
+- **Empty list.** The total equals the shipping cost. The precondition
+  makes this amount non-negative.
+- **Non-empty list.** Assume the total for the tail is non-negative.
+  The head is a non-negative price by its type. Adding it to the total
+  for the tail preserves the bound.
 
-That is induction on the list. A `теорема` (theorem) writes it down as a proof
-in steps, and the compiler checks each step. Add it to the end of the file. The
-whole file `total.flang`:
+Write the two cases in a `теорема` declaration. Save the function
+and the theorem together in `total.flang`.
 
 ```flang
 модуль «Till»
@@ -225,17 +227,13 @@ whole file `total.flang`:
   следовательно доказано
 ```
 
-How to read the theorem:
+The compiler matches a theorem to a postcondition by name.
 
-- the name of the theorem equals the name of the postcondition — that is how
-  the compiler links them;
-- `дано` (given) repeats the parameters of the function, `утверждаем` (claim)
-  repeats the condition from `обеспечивает`;
-- `индукция по цены` (induction on the prices) goes through the same two cases
-  as `разбор` in the function;
-- `по предположению` (by hypothesis) reads "follows from what is already
-  known". In the first case that is the precondition, in the second the
-  statement for the tail.
+- `дано` (given) repeats the function parameters.
+- `утверждаем` (claim) repeats the condition from `обеспечивает`.
+- `индукция по цены` (induction on prices) covers both patterns.
+- `по предположению` (by hypothesis) uses the precondition in the base
+  case and the induction hypothesis for the tail in the recursive case.
 
 ```bash
 flang check total.flang --proof
@@ -249,11 +247,11 @@ flang check total.flang --proof
 total.flang: проверено — доказано 1, проверено только на тестах 0, не доказано 0, ложно 0 (постусловий и утверждений 1); независимая проверка повторила 0 из 1 — код возврата 0
 ```
 
-Exit code 0. The second line now ends with "proved by induction": the
-postcondition holds for every list of prices and every non-negative shipping
-cost.
+The command exits with code 0. The words `доказано индукцией`
+mean that the compiler accepted the inductive proof. The result holds
+for every list of prices and every non-negative shipping cost.
 
-The program runs:
+Run the function with two items and a shipping cost of 30.
 
 ```bash
 flang run total.flang --function Итог --args '{"цены": [100, 50], "доставка": 30}'
@@ -264,26 +262,55 @@ flang run total.flang --function Итог --args '{"цены": [100, 50], "до�
 180
 ```
 
-## 5. A wrong proof does not pass
+## 5. A missing assumption in the base case
 
-The compiler checks every step of a theorem. Delete the line `требует` from
-`total.flang`, keep the theorem and check again:
+Make a copy of `total.flang` and remove the `требует` line. Keep the
+theorem unchanged. Save the result as `total-broken.flang`.
+
+```flang refused
+модуль «Till»
+
+тотальная функция «Итог»
+  принимает цены: список неотрицательное, доставка: число
+  возвращает число
+  обеспечивает «итог не отрицателен» результат не меньше 0
+  пример «две покупки и доставка»
+    дано цены равно [100, 50]
+    дано доставка равно 30
+    ожидается 180
+  разбор цены
+    случай пусто
+      то доставка
+    случай голова и хвост
+      то голова плюс («Итог» от хвост и доставка)
+
+теорема «итог не отрицателен»
+  дано цены: список неотрицательное
+  дано доставка: число
+  утверждаем результат не меньше 0
+  индукция по цены
+    случай пусто
+      то по предположению
+    случай голова и хвост
+      то по предположению
+  следовательно доказано
+```
 
 ```bash
-flang check total.flang --proof
+flang check total-broken.flang --proof
 ```
 
 ```text
-FLANG_PROOF_INDUCTION_STEP в файле total.flang, строка 23, столбец 10: шаг 1, база «пусто» теоремы «итог не отрицателен»: «по предположению» стоит в базе «пусто», где предположения индукции нет: … а предусловий у функции не объявлено ни одного… Полный текст: тот же вызов с ключом --explain.
-total.flang: не проверено — ведомость не печатается у программы с замечаниями
+FLANG_PROOF_INDUCTION_STEP в файле total-broken.flang, строка 23, столбец 10: шаг 1, база «пусто» теоремы «итог не отрицателен»: «по предположению» стоит в базе «пусто», где предположения индукции нет: … а предусловий у функции не объявлено ни одного… Полный текст: тот же вызов с ключом --explain.
+…
+total-broken.flang: не проверено — ведомость не печатается у программы с замечаниями
 ```
 
-Exit code 1. The message reads: line 23, column 10, step 1, base «empty» of
-theorem «total is not negative»: "by hypothesis" stands in the base, where
-there is no induction hypothesis … and the function declares no preconditions.
-Without the precondition the first case has nothing to rely on: the shipping
-cost may be negative. The second line reads "not checked — a file with errors
-gets no proof report".
+The command exits with code 1. Line 23 uses `по предположению` for the
+empty list. There is no induction hypothesis in the base case, and the
+function no longer requires a non-negative shipping cost. A negative
+shipping cost would make the total negative. The compiler reports this
+error and omits the proof report.
 
 ## What a proof does not give you
 
@@ -291,21 +318,18 @@ A proof says that the code meets the postcondition. Whether the postcondition
 describes the task correctly is up to you. A function that always returns 0
 would also pass the check `результат не меньше 0`.
 
-A second program, `checker`, re-checks the proofs. It is written separately
-from the compiler and ships with the prebuilt builds. Its answer is in the last
-line of the `--proof` report, after the words "независимая проверка повторила"
-(the independent check repeated). For `change.flang` from step 2 it says "1 из
-1" (1 of 1): `checker` repeated the proof and agreed. For `total.flang` from
-step 4 it says "0 из 1": `checker` does not repeat every proof by induction
-yet. This number does not change the exit code of `flang check`.
+The prebuilt packages include `checker`, a separate program that can
+replay proofs. The final line of the `--proof` report shows the count
+after `независимая проверка повторила`. With `checker` installed,
+`change.flang` from step 2 reports `1 из 1` (one of one). For
+`total.flang` from step 4, `checker` reports `0 из 1`. It cannot
+yet replay this induction proof. This count does not affect the exit
+code of `flang check --proof`.
 
-The playground in the browser cannot start `checker`. There the count is
-always "0 из …", and the report has two more lines that say so. The reports on
-this page leave out those lines and that count with "…".
-
-With the English keyword spelling step 1 gives a different answer: the compiler
-does not search for a counterexample there and reports the postcondition as
-tested only.
+The playground’s `check --proof` command cannot launch the native
+`checker` executable. The replay count in that command’s output can
+therefore differ from a local run. An ellipsis (`…`) marks omitted text
+in the excerpts above.
 
 ## Next
 

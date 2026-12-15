@@ -88,6 +88,7 @@ jobs:
               bootstrap/flang run-script tasks:check
               ;;
             docs)
+              make -C flang/proof/checker
               bootstrap/flang run-script docs:check
               ;;
             claims)

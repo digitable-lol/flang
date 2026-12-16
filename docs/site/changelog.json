@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "голова": "d1db74b47aa96896764f612f00c708e062f7290d",
-  "головаКоротко": "d1db74b47",
-  "головаДата": "2026-12-06",
-  "шаговСтвола": 5943,
-  "всегоКоммитов": 11210,
+  "голова": "ca9a87362d71a53c3f1a4b7334ae317720941aa2",
+  "головаКоротко": "ca9a87362",
+  "головаДата": "2026-12-16",
+  "шаговСтвола": 6070,
+  "всегоКоммитов": 11461,
   "измерители": [
     {
       "ключ": "js",
@@ -49,30 +49,22 @@
   ],
   "сейчас": {
     "js": 0,
-    "bliznec": 149662,
-    "programm": 1764,
-    "totalnyh": 21247,
-    "obychnyh": 3980,
-    "teorem": 423,
+    "bliznec": 149873,
+    "programm": 1809,
+    "totalnyh": 22344,
+    "obychnyh": 3986,
+    "teorem": 579,
     "proverok": 0,
     "zametok": 0
   },
   "неизвестныеКорни": [
-    {
-      "корень": "flang/tt",
-      "путей": 1511
-    },
     {
       "корень": "flang/foreign",
       "путей": 63
     },
     {
       "корень": "flang/experimental",
-      "путей": 32
-    },
-    {
-      "корень": "flang/translation",
-      "путей": 26
+      "путей": 43
     },
     {
       "корень": "flang/format",
@@ -108,8 +100,14 @@
     }
   ],
   "дни": [
-    "2026-12-06",
+    "2026-12-16",
+    "2026-12-15",
+    "2026-12-14",
+    "2026-12-09",
+    "2026-12-08",
+    "2026-12-07",
     "2026-12-05",
+    "2026-12-06",
     "2026-12-04",
     "2026-12-03",
     "2026-12-02",
@@ -223,6 +221,1082 @@
     "2026-08-01"
   ],
   "вливания": [
+    {
+      "коммит": "36a780b13",
+      "дата": "2026-12-15",
+      "заголовок": "Merge process semantics and datagram cases in service examples",
+      "ветка": null,
+      "приехало": 3,
+      "записи": [
+        {
+          "текст": "fix(processes): both IO services handle datagram replies",
+          "коммит": "ce98a676e"
+        }
+      ],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "8efdb194b",
+      "дата": "2026-12-15",
+      "заголовок": "Merge recursion measures for scenario tests and the matching seed",
+      "ветка": null,
+      "приехало": 3,
+      "записи": [
+        {
+          "текст": "chore(seed): reprint the compiler with process measure checks",
+          "коммит": "a8d4cb557"
+        },
+        {
+          "текст": "fix(test): process scenarios enforce termination measures",
+          "коммит": "36e3777ef"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "bfa4d82a6",
+      "дата": "2026-12-15",
+      "заголовок": "Merge specification checks and catalog documentation",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "e68b96e0e",
+      "дата": "2026-12-15",
+      "заголовок": "Merge exact integer tests for JavaScript and TypeScript",
+      "ветка": null,
+      "приехало": 3,
+      "записи": [
+        {
+          "текст": "test(targets): report missing JavaScript probe tools separately",
+          "коммит": "2db7e9cb8"
+        },
+        {
+          "текст": "test(targets): run exact integer probes on JavaScript and TypeScript",
+          "коммит": "e84d4c056"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "0db4a3bc8",
+      "дата": "2026-12-15",
+      "заголовок": "Merge parser cycle and REPL regression cases",
+      "ветка": null,
+      "приехало": 3,
+      "записи": [
+        {
+          "текст": "fix(parser): handle invalid positions and bound REPL slices",
+          "коммит": "f3c4e1f04"
+        }
+      ],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "9e4e5843b",
+      "дата": "2026-12-15",
+      "заголовок": "Merge explicit context discards in the C# runtime",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "fix(csharp): discard unused contexts without changing named calls",
+          "коммит": "9a7132fba"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "05944a1fe",
+      "дата": "2026-12-15",
+      "заголовок": "Merge the retirement of the resolved proof record task",
+      "ветка": null,
+      "приехало": 3,
+      "записи": [
+        {
+          "текст": "docs(tasks): retire the arithmetic refusal report",
+          "коммит": "c68d3079d"
+        }
+      ],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "1f7a79421",
+      "дата": "2026-12-15",
+      "заголовок": "docs(ct): merge the checked category theory reference",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "02ad36924",
+      "дата": "2026-12-15",
+      "заголовок": "test(lean): include exact quotient proofs and count the model files",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "test(bignum): verify exact division by doubling the divisor in Lean",
+          "коммит": "a54ad9c12"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "c57b9aa84",
+      "дата": "2026-12-15",
+      "заголовок": "docs: integrate the checked guides and coverage reference",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "2f990d3db",
+      "дата": "2026-12-15",
+      "заголовок": "test(redis): include the independently replayed example",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "6e36afdc7",
+      "дата": "2026-12-15",
+      "заголовок": "test(examples): include verified Rosetta and process examples",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "48599bef0",
+      "дата": "2026-12-15",
+      "заголовок": "test(proof): merge case comparison checks and update model counts",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "fix(checker): verify order weakening under a branch hypothesis",
+          "коммит": "9b147bc21"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "2d03ebdb1",
+      "дата": "2026-12-15",
+      "заголовок": "test(docs): include checked Redis plan and proof totals",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "1cffe2123",
+      "дата": "2026-12-15",
+      "заголовок": "docs: integrate the compiler and library reference updates",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "f5a09414b",
+      "дата": "2026-12-15",
+      "заголовок": "test(kernel): track direct constructor probes in the ledger",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "test(kernel): exercise nested matches with direct constructors",
+          "коммит": "19fd0f91f"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22344,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "totalnyh": {
+          "было": 22346,
+          "стало": 22344
+        }
+      }
+    },
+    {
+      "коммит": "54b4d16c8",
+      "дата": "2026-12-15",
+      "заголовок": "chore(targets): merge runtime formatting and count the linked sources",
+      "ветка": null,
+      "приехало": 10,
+      "записи": [
+        {
+          "текст": "fix(rust): keep stack and field checks clear of Clippy warnings",
+          "коммит": "b550b5fe6"
+        },
+        {
+          "текст": "style(targets): format the Elixir, Rust and JavaScript runtimes",
+          "коммит": "d30c81a34"
+        }
+      ],
+      "скрыто": 7,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "b61e9eadc",
+      "дата": "2026-12-15",
+      "заголовок": "test(python): count the new checks for property diagnostics",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "fe2cffa36",
+      "дата": "2026-12-15",
+      "заголовок": "chore(record): include branch comparison examples in source counts",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "fix(record): derive weak bounds from strict branch conditions",
+          "коммит": "36cf9b2c3"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149873,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 149847,
+          "стало": 149873
+        }
+      }
+    },
+    {
+      "коммит": "d4c5a04c2",
+      "дата": "2026-12-15",
+      "заголовок": "docs(language): merge the verified grammar and argument guides",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "982fb25f2",
+      "дата": "2026-12-15",
+      "заголовок": "docs(stdlib): record the checked library examples",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "93176db9c",
+      "дата": "2026-12-15",
+      "заголовок": "docs(tasks): clarify generated example files in task 3369",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "9695413ff",
+      "дата": "2026-12-15",
+      "заголовок": "feat(category): integrate the Grothendieck construction and lift",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "feat(category): the Grothendieck construction has cocartesian lifts",
+          "коммит": "7b15ae1a2"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "d0d785165",
+      "дата": "2026-12-15",
+      "заголовок": "test(proof): integrate the verified Lean model blocks",
+      "ветка": null,
+      "приехало": 4,
+      "записи": [
+        {
+          "текст": "fix(checker): pass the source context through the Lean block census",
+          "коммит": "246b7b09a"
+        }
+      ],
+      "скрыто": 2,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "3fd291e46",
+      "дата": "2026-12-15",
+      "заголовок": "test(proof): sync the signed zero and diagnostic capture checks",
+      "ветка": null,
+      "приехало": 4,
+      "записи": [
+        {
+          "текст": "test(proof): name the signed zero counterexample directly",
+          "коммит": "08ac7c4aa"
+        }
+      ],
+      "скрыто": 2,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "2a31fdb53",
+      "дата": "2026-12-15",
+      "заголовок": "docs(site): include verified first proof and trust examples",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [],
+      "скрыто": 1,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "3b7f5867a",
+      "дата": "2026-12-15",
+      "заголовок": "feat(category): integrate internal and enriched categories",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "feat(category): build generalized points and enriched functors",
+          "коммит": "17e68b339"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "4919c84b8",
+      "дата": "2026-12-15",
+      "заголовок": "docs(self): align counts with the final reference and tree checks",
+      "ветка": null,
+      "приехало": 4,
+      "записи": [],
+      "скрыто": 3,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "bd3aa8724",
+      "дата": "2026-12-15",
+      "заголовок": "chore(proof): include the read-after-write probe in corpus counts",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "fix(proof): explain which implicit induction cases remain open",
+          "коммит": "fe1cf5626"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149847,
+        "programm": 1809,
+        "totalnyh": 22346,
+        "obychnyh": 3986,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 149794,
+          "стало": 149847
+        },
+        "programm": {
+          "было": 1808,
+          "стало": 1809
+        },
+        "totalnyh": {
+          "было": 22344,
+          "стало": 22346
+        },
+        "obychnyh": {
+          "было": 3981,
+          "стало": 3986
+        }
+      }
+    },
+    {
+      "коммит": "c9bc0ee8a",
+      "дата": "2026-12-15",
+      "заголовок": "docs(self): align reference counts with the updated kernel",
+      "ветка": null,
+      "приехало": 14,
+      "записи": [
+        {
+          "текст": "test(proof): cover both bounds of doubling and signed zero",
+          "коммит": "e5f9fd97a"
+        },
+        {
+          "текст": "fix(checks): build the replay checker and prove the empty tree case",
+          "коммит": "b78d0d5da"
+        }
+      ],
+      "скрыто": 11,
+      "числа": {
+        "js": 0,
+        "bliznec": 149794,
+        "programm": 1808,
+        "totalnyh": 22344,
+        "obychnyh": 3981,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "c90f1a05d",
+      "дата": "2026-12-15",
+      "заголовок": "chore(kernel): count constant matches and both regression probes",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "fix(kernel): reduce a variable match with a common boolean result",
+          "коммит": "5968f7586"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149794,
+        "programm": 1808,
+        "totalnyh": 22344,
+        "obychnyh": 3981,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 149776,
+          "стало": 149794
+        },
+        "programm": {
+          "было": 1806,
+          "стало": 1808
+        },
+        "totalnyh": {
+          "было": 22336,
+          "стало": 22344
+        }
+      }
+    },
+    {
+      "коммит": "fba3c9742",
+      "дата": "2026-12-15",
+      "заголовок": "chore(self): include the category library and exact division",
+      "ветка": null,
+      "приехало": 11,
+      "записи": [
+        {
+          "текст": "feat(category): extend naturality from edges to arbitrary paths",
+          "коммит": "0119d052f"
+        },
+        {
+          "текст": "feat(category): restriction from Karoubi envelopes is an equivalence",
+          "коммит": "aabdc8859"
+        },
+        {
+          "текст": "feat(tt): split idempotents and extend functors to Karoubi envelopes",
+          "коммит": "84da09be8"
+        },
+        {
+          "текст": "feat(tt): prove groupoid, free, slice and comma category laws",
+          "коммит": "d4bd4b172"
+        },
+        {
+          "текст": "fix(tt): library checks preserve UTF-8 across jq read boundaries",
+          "коммит": "0ac1456af"
+        },
+        {
+          "текст": "feat(stdlib): compute exact nonnegative quotients without floating point",
+          "коммит": "6ab9724da"
+        }
+      ],
+      "скрыто": 4,
+      "числа": {
+        "js": 0,
+        "bliznec": 149776,
+        "programm": 1806,
+        "totalnyh": 22336,
+        "obychnyh": 3981,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "totalnyh": {
+          "было": 22335,
+          "стало": 22336
+        },
+        "obychnyh": {
+          "было": 3980,
+          "стало": 3981
+        }
+      }
+    },
+    {
+      "коммит": "b88edf3ff",
+      "дата": "2026-12-15",
+      "заголовок": "chore(seed): update inventory with the shared induction checker",
+      "ветка": null,
+      "приехало": 6,
+      "записи": [
+        {
+          "текст": "refactor(checker): share choice rules and group translations by concept",
+          "коммит": "bba5ee3f8"
+        },
+        {
+          "текст": "fix(checker): verify list inclusion and length in Lean",
+          "коммит": "9e9815367"
+        },
+        {
+          "текст": "fix(checker): replay strict products and natural argument bounds in Lean",
+          "коммит": "c9ee06eb5"
+        }
+      ],
+      "скрыто": 2,
+      "числа": {
+        "js": 0,
+        "bliznec": 149776,
+        "programm": 1806,
+        "totalnyh": 22335,
+        "obychnyh": 3980,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "41697406f",
+      "дата": "2026-12-15",
+      "заголовок": "chore(seed): compiler inventory includes the updated proof checker",
+      "ветка": null,
+      "приехало": 35,
+      "записи": [
+        {
+          "текст": "fix(python): load plan support only in a program with a plan",
+          "коммит": "7a917d61d"
+        },
+        {
+          "текст": "fix(elixir): node numbers use the same format as the reference",
+          "коммит": "30903d021"
+        },
+        {
+          "текст": "fix(elixir): keep both division clauses together",
+          "коммит": "b98377cd1"
+        },
+        {
+          "текст": "feat(argue): reference names, sentence ends after units, no empty units",
+          "коммит": "815772009"
+        },
+        {
+          "текст": "feat(argue): cheaper step court, heading words that tell columns apart",
+          "коммит": "708a228d0"
+        },
+        {
+          "текст": "feat(russian): preserve pronunciation alternatives for lexical matching",
+          "коммит": "5f92e59ff"
+        },
+        {
+          "текст": "feat(russian): trace dictionary readings to grammatical evidence",
+          "коммит": "5f2ef3ffa"
+        },
+        {
+          "текст": "feat(russian): expose utterance evidence with graph bindings",
+          "коммит": "f53e70707"
+        },
+        {
+          "текст": "fix(reasoning): the reasoning check imports the shared pregroup module",
+          "коммит": "fab19388f"
+        },
+        {
+          "текст": "test(probes): 67 english sentences and 25 arguments are checked",
+          "коммит": "840f091d2"
+        },
+        {
+          "текст": "feat(ct): an english text becomes a reasoning map judged by the kernel",
+          "коммит": "5c7355cc7"
+        },
+        {
+          "текст": "feat(ct): an english sentence is checked by a pregroup of typed words",
+          "коммит": "eaa9415e2"
+        },
+        {
+          "текст": "feat(ct): english morphology reads the class and features of a word",
+          "коммит": "5c951c262"
+        },
+        {
+          "текст": "refactor(ct): the pregroup module is shared and searches word by word",
+          "коммит": "1d0cf454f"
+        },
+        {
+          "текст": "fix(checker): replay positive products and natural argument bounds",
+          "коммит": "2e6c13924"
+        },
+        {
+          "текст": "fix(checker): replay inclusion and length by induction on a list",
+          "коммит": "ac5bfc278"
+        }
+      ],
+      "скрыто": 18,
+      "числа": {
+        "js": 0,
+        "bliznec": 149776,
+        "programm": 1806,
+        "totalnyh": 22335,
+        "obychnyh": 3980,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "programm": {
+          "было": 1799,
+          "стало": 1806
+        },
+        "totalnyh": {
+          "было": 21975,
+          "стало": 22335
+        }
+      }
+    },
+    {
+      "коммит": "8015699b8",
+      "дата": "2026-12-15",
+      "заголовок": "chore(seed): self checks use the reprinted compiler",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "chore(seed): compiler includes word checks and Han identifiers",
+          "коммит": "bf827108a"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149776,
+        "programm": 1799,
+        "totalnyh": 21975,
+        "obychnyh": 3980,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "e2e04c68b",
+      "дата": "2026-12-15",
+      "заголовок": "fix(cli): separate target name errors and runtime word checks",
+      "ветка": null,
+      "приехало": 2,
+      "записи": [
+        {
+          "текст": "fix(check): report runtime word range checks in proof mode",
+          "коммит": "190c747d2"
+        }
+      ],
+      "скрыто": 0,
+      "числа": {
+        "js": 0,
+        "bliznec": 149776,
+        "programm": 1799,
+        "totalnyh": 21975,
+        "obychnyh": 3980,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 149721,
+          "стало": 149776
+        },
+        "totalnyh": {
+          "было": 21973,
+          "стало": 21975
+        }
+      }
+    },
+    {
+      "коммит": "3df167c0b",
+      "дата": "2026-12-14",
+      "заголовок": "fix(self): the example fixes include the current corpus count",
+      "ветка": null,
+      "приехало": 12,
+      "записи": [
+        {
+          "текст": "feat(russian): the grammar reads thirteen more constructions of science",
+          "коммит": "a21fa6e67"
+        },
+        {
+          "текст": "feat(argue): link a sentence to a table by its heading words",
+          "коммит": "92a5c2b01"
+        },
+        {
+          "текст": "fix(argue): leave room in memory for the parallel probe runs",
+          "коммит": "f48499f1c"
+        },
+        {
+          "текст": "feat(argue): read simple formulas into the checks of numbers",
+          "коммит": "a28d71d98"
+        },
+        {
+          "текст": "perf(argue): run an article of the probe set once, in parallel",
+          "коммит": "9444235e0"
+        },
+        {
+          "текст": "fix(argue): the row a sentence names, one total, one court",
+          "коммит": "5af1d8469"
+        },
+        {
+          "текст": "fix(argue): drop the hyphen probes, recount corpus lines",
+          "коммит": "89f82e9ff"
+        },
+        {
+          "текст": "feat(argue): read tables, split errors from unnamed premises",
+          "коммит": "fbd30a1ef"
+        }
+      ],
+      "скрыто": 3,
+      "числа": {
+        "js": 0,
+        "bliznec": 149721,
+        "programm": 1799,
+        "totalnyh": 21973,
+        "obychnyh": 3980,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 149662,
+          "стало": 149721
+        },
+        "programm": {
+          "было": 1764,
+          "стало": 1799
+        },
+        "totalnyh": {
+          "было": 21247,
+          "стало": 21973
+        },
+        "teorem": {
+          "было": 423,
+          "стало": 579
+        }
+      }
+    },
     {
       "коммит": "de518c110",
       "дата": "2026-12-06",
@@ -41868,33 +42942,334 @@
   ],
   "прямые": [
     {
-      "дата": "2026-12-06",
+      "дата": "2026-12-16",
       "записи": [
         {
-          "текст": "chore(release): sha256 of the 0.9.3 archive",
-          "коммит": "9efe15f32"
+          "текст": "chore(release): sha256 of the 0.9.4 archive",
+          "коммит": "04efeab3d"
         },
         {
-          "текст": "chore(release): version 0.9.3 and its release notes",
-          "коммит": "7349ef0c5"
-        },
-        {
-          "текст": "chore(tt): the lean type theory checker file is named in english words",
-          "коммит": "ea3665b8d"
+          "текст": "chore(release): version 0.9.4 and its release notes",
+          "коммит": "001495025"
         }
       ],
-      "скрыто": 579
+      "скрыто": 2
+    },
+    {
+      "дата": "2026-12-15",
+      "записи": [
+        {
+          "текст": "fix(checker): compare grouped fields using the source token spacing",
+          "коммит": "6a3df8c9e"
+        },
+        {
+          "текст": "feat(lean): span monads and their maps recover categories and functors",
+          "коммит": "895a37d5a"
+        },
+        {
+          "текст": "feat(category): add nerves, bicategories and derived localization",
+          "коммит": "0111e2313"
+        },
+        {
+          "текст": "feat(lean): the Segal maps characterize nerves in every dimension",
+          "коммит": "97d30a061"
+        },
+        {
+          "текст": "chore(seed): regenerate the compiler with checked branch comparisons",
+          "коммит": "70e48cfc1"
+        },
+        {
+          "текст": "test(check): word overflow warnings have a diagnostic and a probe",
+          "коммит": "d05e2ab65"
+        },
+        {
+          "текст": "fix(emit): both JS and Rust import the C identifier helper",
+          "коммит": "949cfaa69"
+        }
+      ],
+      "скрыто": 28
+    },
+    {
+      "дата": "2026-12-14",
+      "записи": [
+        {
+          "текст": "test(self): remainder examples expect positive zero",
+          "коммит": "7f9c739fd"
+        },
+        {
+          "текст": "fix(emit): encode Han characters in portable identifiers",
+          "коммит": "d0875cb83"
+        }
+      ],
+      "скрыто": 0
+    },
+    {
+      "дата": "2026-12-09",
+      "записи": [],
+      "скрыто": 2
+    },
+    {
+      "дата": "2026-12-08",
+      "записи": [
+        {
+          "текст": "fix(self): distributed guards lengths, ports and separators",
+          "коммит": "ec745f6ae"
+        },
+        {
+          "текст": "fix(self): cli handles a bad number and an empty string",
+          "коммит": "7eb9ace64"
+        },
+        {
+          "текст": "fix(self): builtins handles a failing built-in in a total function",
+          "коммит": "57b2716be"
+        },
+        {
+          "текст": "fix(self): proofterm imports the six C printer names it uses",
+          "коммит": "9465a789c"
+        },
+        {
+          "текст": "fix(self): lsp imports the lexer helpers that its table pieces call",
+          "коммит": "4306b7913"
+        },
+        {
+          "текст": "fix(argue): the whole a sentence earlier and the threshold beside p",
+          "коммит": "c9b9da9b1"
+        },
+        {
+          "текст": "feat(argue): contradictions between judgments and numbers that disagree",
+          "коммит": "f398bdbdb"
+        },
+        {
+          "текст": "feat(argue): links of notions read from the text in the argue check",
+          "коммит": "a350a2c28"
+        },
+        {
+          "текст": "feat(argue): the article command takes the dictionary by itself",
+          "коммит": "59c0650e9"
+        },
+        {
+          "текст": "docs(argue): the conditional is one judgment; numbers of the new measure",
+          "коммит": "eba5d38f2"
+        },
+        {
+          "текст": "feat(argue): only a named conclusion starts a step without a markup",
+          "коммит": "59ab3a8f9"
+        },
+        {
+          "текст": "fix(russian): work limit 60000 pairs; the projections plan builds",
+          "коммит": "2430d8462"
+        },
+        {
+          "текст": "perf(argue): the guard and the launch of projections are light plans",
+          "коммит": "ff50b06dd"
+        }
+      ],
+      "скрыто": 14
+    },
+    {
+      "дата": "2026-12-07",
+      "записи": [
+        {
+          "текст": "fix(russian): probes and page numbers follow the rebase on the trunk",
+          "коммит": "cc35b7eaf"
+        },
+        {
+          "текст": "feat(russian): the grammar reads twelve more constructions",
+          "коммит": "403ba0e22"
+        },
+        {
+          "текст": "feat(russian): the grammar reads more and flags incomplete readings",
+          "коммит": "368cadd6c"
+        },
+        {
+          "текст": "feat(argue): articles in LaTeX and Markdown are read by flang itself",
+          "коммит": "7ec09cd4c"
+        },
+        {
+          "текст": "feat(argue): an article is checked without a markup and a model",
+          "коммит": "01edaeba8"
+        },
+        {
+          "текст": "feat(argue): steps are judged under every reading of the grammar",
+          "коммит": "b41114c7d"
+        },
+        {
+          "текст": "feat(russian): a word the dictionary lacks is read by its ending",
+          "коммит": "c70c27dcb"
+        },
+        {
+          "текст": "chore(release): the tap and the pages follow 0.9.3",
+          "коммит": "7e46da49f"
+        }
+      ],
+      "скрыто": 6
     },
     {
       "дата": "2026-12-05",
       "записи": [
         {
+          "текст": "feat(ct): theorems about every category, proved by the kernel",
+          "коммит": "b9d48c689"
+        },
+        {
+          "текст": "fix(argument-check): numeral gender and a property as the subject",
+          "коммит": "e3503758c"
+        },
+        {
+          "текст": "feat(tt): name row and column in every notation refusal",
+          "коммит": "83a437176"
+        },
+        {
+          "текст": "fix(tt): read numbers as exact digit strings only",
+          "коммит": "1f375e1f6"
+        },
+        {
+          "текст": "feat(tt): group surface term rows by declared notations and binder words",
+          "коммит": "1cc42ba68"
+        },
+        {
+          "текст": "fix(tt): bound default fuel below the host stack limit",
+          "коммит": "145c9bfca"
+        },
+        {
+          "текст": "fix(tt): decide k-rule eligibility by normalizes-to-zero as the kernel",
+          "коммит": "5844478e3"
+        },
+        {
+          "текст": "fix(tt): propagate fuel exhaustion through stuck values as third outcome",
+          "коммит": "4553f00d3"
+        },
+        {
+          "текст": "feat(tt): accept nested blocks under goal-changing proof steps",
+          "коммит": "54190855e"
+        },
+        {
+          "текст": "feat(tt): read proof blocks, binder words and typed parameters",
+          "коммит": "3b2bdaf1f"
+        },
+        {
+          "текст": "fix(tt): port lean kernel level normal form, geq and result head check",
+          "коммит": "267e46983"
+        },
+        {
+          "текст": "feat(tt): join continuation rows of the surface reader in linear time",
+          "коммит": "b870b66c6"
+        },
+        {
+          "текст": "feat(tt): add the surface reader for declaration skeletons and terms",
+          "коммит": "132309d0c"
+        },
+        {
+          "текст": "test(tt): three records lean refuses and the checker still accepts",
+          "коммит": "705d5e80a"
+        },
+        {
+          "текст": "feat(tt): recursor on a stuck structure and prop projection rule",
+          "коммит": "e1e2f4336"
+        },
+        {
+          "текст": "docs(flang): design the type theory surface language with examples",
+          "коммит": "9719d67d3"
+        },
+        {
+          "текст": "feat(tt): axiom propext with fixed shape of iff and its field names",
+          "коммит": "2fa7bbe79"
+        },
+        {
+          "текст": "fix(tt): writer example expects the axiom suffix of the verdict",
+          "коммит": "fe581f7fe"
+        },
+        {
+          "текст": "feat(tt): axioms choice and quotient soundness with fixed statements",
+          "коммит": "a8d353bfc"
+        },
+        {
+          "текст": "feat(tt): quotient constants with lift and ind computation",
+          "коммит": "d48e6bd24"
+        },
+        {
+          "текст": "test(tt): records for no-field eta under binders of other types",
+          "коммит": "795afa273"
+        },
+        {
+          "текст": "feat(tt): eta for structures without fields",
+          "коммит": "bc9b219e6"
+        },
+        {
+          "текст": "feat(tt): structure eta against a constructor application",
+          "коммит": "0ddc50efb"
+        },
+        {
+          "текст": "feat(tt): projections with typing, reduction and stuck values",
+          "коммит": "86de1a716"
+        },
+        {
+          "текст": "feat(tt): k rule for one-constructor propositions without fields",
+          "коммит": "f53cdd044"
+        },
+        {
+          "текст": "feat(tt): type-check each computation rule of a generated recursor",
+          "коммит": "7cbe2eb36"
+        },
+        {
+          "текст": "feat(tt): inductive types with generated recursors and iota reduction",
+          "коммит": "8e56873c2"
+        },
+        {
           "текст": "feat(tt): reader fixes the three axiom statements and lists axioms",
           "коммит": "2e2bbae7e"
         },
         {
+          "текст": "test(tt): records for a level parameter named by two numbers",
+          "коммит": "746c95c0f"
+        },
+        {
+          "текст": "perf(tt): try proof irrelevance only when the structures differ",
+          "коммит": "df4e9392d"
+        },
+        {
+          "текст": "test(tt): differential corpus for inductives, recursors and quotients",
+          "коммит": "ecab83219"
+        },
+        {
           "текст": "feat(tt): lean reader dumps the environment and reads projections",
           "коммит": "1072a7499"
+        },
+        {
+          "текст": "feat(tt): write a checked environment back as a record",
+          "коммит": "29ea4dd51"
+        },
+        {
+          "текст": "fix(tt): two name numbers with one text are one name",
+          "коммит": "17d018a40"
+        },
+        {
+          "текст": "test(tt): records for fresh variables colliding under binders",
+          "коммит": "82570b120"
+        },
+        {
+          "текст": "feat(tt): proof irrelevance for stuck terms of a proposition",
+          "коммит": "c1917a794"
+        },
+        {
+          "текст": "fix(tt): compare a value's type at the depth of its binders",
+          "коммит": "30bd6da1d"
+        },
+        {
+          "текст": "feat(tt): lean kernel level equality, trie tables, lambda against pi",
+          "коммит": "67cdb801e"
+        },
+        {
+          "текст": "feat(tt): kernel core for pi, lambda, let with levels and record reader",
+          "коммит": "67e0484cc"
+        },
+        {
+          "текст": "test(tt): differential corpus of 378 records with lean verdicts",
+          "коммит": "93e336b60"
+        },
+        {
+          "текст": "test(tt): add whnf throughput probe outside flang/self",
+          "коммит": "d25d20275"
         },
         {
           "текст": "feat(tt): record format and lean-kernel reader prototype",
@@ -41909,7 +43284,2205 @@
           "коммит": "c9d40431f"
         }
       ],
-      "скрыто": 45
+      "скрыто": 12
+    },
+    {
+      "дата": "2026-12-06",
+      "записи": [
+        {
+          "текст": "chore(release): sha256 of the 0.9.3 archive",
+          "коммит": "9efe15f32"
+        },
+        {
+          "текст": "chore(release): version 0.9.3 and its release notes",
+          "коммит": "7349ef0c5"
+        },
+        {
+          "текст": "feat(tt): run the differential corpus through a fscript plan",
+          "коммит": "9f8b49850"
+        },
+        {
+          "текст": "chore(tt): make the missing corpus scripts an explicit makefile error",
+          "коммит": "6a135790d"
+        },
+        {
+          "текст": "chore(tt): the lean type theory checker file is named in english words",
+          "коммит": "ea3665b8d"
+        },
+        {
+          "текст": "feat(tt): define the descent from a coequalizer of fp objects",
+          "коммит": "cc390aace"
+        },
+        {
+          "текст": "chore(tt): update the lex coproduct manifest count",
+          "коммит": "3a306e373"
+        },
+        {
+          "текст": "feat(tt): step law of the one-step extension at the new point",
+          "коммит": "09438fb43"
+        },
+        {
+          "текст": "feat(tt): left legs into the lex coproduct are compatible",
+          "коммит": "a3ef9188c"
+        },
+        {
+          "текст": "feat(tt): add values of a left exact functor on an additive category",
+          "коммит": "ca78bf2ba"
+        },
+        {
+          "текст": "feat(tt): colimits of precomposition agree with the comparisons",
+          "коммит": "6e7eb8484"
+        },
+        {
+          "текст": "feat(tt): check one file from its imports' summaries in the plan",
+          "коммит": "2e1a13968"
+        },
+        {
+          "текст": "feat(tt): show the descent from the reflected cokernel is unique",
+          "коммит": "4e78b135a"
+        },
+        {
+          "текст": "feat(tt): legs into the coproduct of two lex functors",
+          "коммит": "ee76b1468"
+        },
+        {
+          "текст": "feat(tt): step law of the one-step extension at old points",
+          "коммит": "190e23821"
+        },
+        {
+          "текст": "feat(tt): descend from the reflected pointwise cokernel",
+          "коммит": "0e8c0b0df"
+        },
+        {
+          "текст": "feat(tt): make the opposite of an abelian category abelian",
+          "коммит": "efa38d650"
+        },
+        {
+          "текст": "feat(tt): step isomorphisms of an iteration extended by one step",
+          "коммит": "7e8582edc"
+        },
+        {
+          "текст": "fix(tt): report an ill-typed intermediate as a kernel fault",
+          "коммит": "069a70407"
+        },
+        {
+          "текст": "feat(tt): swap kernels and cokernels in the opposite category",
+          "коммит": "67d44cc12"
+        },
+        {
+          "текст": "feat(tt): start isomorphism of an iteration extended by one step",
+          "коммит": "27e581331"
+        },
+        {
+          "текст": "feat(tt): transport commutes with arrows of a preorder diagram",
+          "коммит": "3ae1bb67d"
+        },
+        {
+          "текст": "chore(tt): list cocompleteness pieces in the order manifest",
+          "коммит": "5bb92c07e"
+        },
+        {
+          "текст": "feat(tt): swap injectives and projectives in the opposite category",
+          "коммит": "70af97c82"
+        },
+        {
+          "текст": "feat(tt): vertex of the coproduct of two lex functors",
+          "коммит": "40b5f8879"
+        },
+        {
+          "текст": "feat(tt): immediate predecessors are unique",
+          "коммит": "07f4ca128"
+        },
+        {
+          "текст": "feat(tt): bundle the mitchell embedding properties of the hom functor",
+          "коммит": "2259eb911"
+        },
+        {
+          "текст": "feat(tt): functor of an iteration extended by one step",
+          "коммит": "667822562"
+        },
+        {
+          "текст": "feat(tt): splitting functor and isomorphisms along equalities",
+          "коммит": "71e2758cf"
+        },
+        {
+          "текст": "feat(tt): split points of a segment at an element, monotonically",
+          "коммит": "8ed6a6ef8"
+        },
+        {
+          "текст": "feat(tt): extend a diagram on a preorder by a top object",
+          "коммит": "523a39663"
+        },
+        {
+          "текст": "feat(tt): diagram of representables of products of elements",
+          "коммит": "0c6f5eb0f"
+        },
+        {
+          "текст": "feat(tt): show linear maps of hom modules come from arrows",
+          "коммит": "55e9462a1"
+        },
+        {
+          "текст": "feat(tt): objects and arrows of a diagram extended by a top",
+          "коммит": "f350f4b5e"
+        },
+        {
+          "текст": "feat(tt): add a top element to a preorder",
+          "коммит": "38f11c610"
+        },
+        {
+          "текст": "feat(tt): compute an indexed recursor on a function-valued field",
+          "коммит": "4f16bad57"
+        },
+        {
+          "текст": "feat(tt): keep projectivity and generation under coproducts",
+          "коммит": "11f4ac61a"
+        },
+        {
+          "текст": "feat(tt): products of arrows respect identities and composition",
+          "коммит": "b1046981a"
+        },
+        {
+          "текст": "feat(tt): build the cocone of coequalizer descents",
+          "коммит": "bc14dacc1"
+        },
+        {
+          "текст": "feat(tt): the product of two filtered categories is filtered",
+          "коммит": "801856ae2"
+        },
+        {
+          "текст": "feat(tt): dependent classical choice by a condition",
+          "коммит": "f9bec1b38"
+        },
+        {
+          "текст": "feat(tt): classical choice of a value by a condition",
+          "коммит": "0ee0ea654"
+        },
+        {
+          "текст": "feat(tt): get cocompleteness from coproducts and coequalizers",
+          "коммит": "6e190745e"
+        },
+        {
+          "текст": "chore(tt): list representable coequalizers in the manifest",
+          "коммит": "0350ecbb8"
+        },
+        {
+          "текст": "feat(tt): restrict a transfinite iteration to an initial segment",
+          "коммит": "46d31f459"
+        },
+        {
+          "текст": "feat(tt): coequalizers of representable lex functors are representable",
+          "коммит": "3e4d1ddb1"
+        },
+        {
+          "текст": "feat(tt): show the hom functor into modules keeps kernels and epis",
+          "коммит": "06d89a040"
+        },
+        {
+          "текст": "feat(tt): morphisms of iterations are unique",
+          "коммит": "5ea94904c"
+        },
+        {
+          "текст": "feat(tt): iteration morphisms agree at limit points",
+          "коммит": "f0b74945e"
+        },
+        {
+          "текст": "feat(tt): a coproduct of finitely presentable objects is one too",
+          "коммит": "5fcd20030"
+        },
+        {
+          "текст": "feat(tt): send objects to modules over endomorphisms of a generator",
+          "коммит": "cb2f58758"
+        },
+        {
+          "текст": "feat(tt): make arrows out of an object a module over its endomorphisms",
+          "коммит": "2b643c5c9"
+        },
+        {
+          "текст": "feat(tt): descend from a coproduct of fp objects and decompose",
+          "коммит": "b6233eb03"
+        },
+        {
+          "текст": "feat(tt): show precomposition turns cokernels into kernels",
+          "коммит": "8b674b1a9"
+        },
+        {
+          "текст": "chore(tt): list representable coproducts and update lex presentability",
+          "коммит": "34d748fe7"
+        },
+        {
+          "текст": "feat(tt): drop the density hypothesis from presentability of lex",
+          "коммит": "eca2e36ae"
+        },
+        {
+          "текст": "feat(tt): iteration morphisms agree at the start and at successors",
+          "коммит": "e6ed900ce"
+        },
+        {
+          "текст": "feat(tt): maps from a coproduct of fp objects pass through a stage",
+          "коммит": "4d2d68f46"
+        },
+        {
+          "текст": "feat(tt): morphisms of transfinite iterations",
+          "коммит": "f6c7ccd6b"
+        },
+        {
+          "текст": "feat(tt): every element is least, a successor or a limit",
+          "коммит": "b8c75be96"
+        },
+        {
+          "текст": "feat(tt): proof by contradiction and strict order from negation",
+          "коммит": "70cd95266"
+        },
+        {
+          "текст": "feat(tt): the representable of a terminal object is initial in lex",
+          "коммит": "5800e0b58"
+        },
+        {
+          "текст": "feat(tt): generic transfinite iterations of a pointed endofunctor",
+          "коммит": "f56a12b30"
+        },
+        {
+          "текст": "feat(tt): build the cocone of copairings over a product diagram",
+          "коммит": "7c51c7cf1"
+        },
+        {
+          "текст": "feat(tt): finitely presentable left exact functors are retracts",
+          "коммит": "fe9f76fe8"
+        },
+        {
+          "текст": "feat(tt): unfolding law of transfinite recursion",
+          "коммит": "3844500c1"
+        },
+        {
+          "текст": "feat(tt): the density cocone is a colimit among left exact functors",
+          "коммит": "57631e2de"
+        },
+        {
+          "текст": "feat(tt): well-founded recursion on well-ordered types",
+          "коммит": "e64b224d0"
+        },
+        {
+          "текст": "test(tt): refuse large elimination from non-subsingleton propositions",
+          "коммит": "07a002fa9"
+        },
+        {
+          "текст": "feat(tt): coproducts of representable lex functors are representable",
+          "коммит": "1f550d3e7"
+        },
+        {
+          "текст": "feat(tt): embed an additive functor into a product of dual hom functors",
+          "коммит": "0158edf0c"
+        },
+        {
+          "текст": "feat(tt): take products of families of functors into abelian groups",
+          "коммит": "c66d06e2c"
+        },
+        {
+          "текст": "feat(tt): extend into the dual hom functor along monos",
+          "коммит": "ec8045ef2"
+        },
+        {
+          "текст": "feat(tt): prove the dual additive yoneda correspondence",
+          "коммит": "4aaee55b3"
+        },
+        {
+          "текст": "feat(tt): build the dual hom functor into an abelian group",
+          "коммит": "c9489c374"
+        },
+        {
+          "текст": "fix(tt): eta-expand only a value whose type is a function type",
+          "коммит": "0cc229d01"
+        },
+        {
+          "текст": "feat(tt): copairing commutes with arrows; note duality caveats",
+          "коммит": "c84da4508"
+        },
+        {
+          "текст": "test(tt): refuse large elimination beyond lean's criterion",
+          "коммит": "412456d39"
+        },
+        {
+          "текст": "chore(tt): list lex local presentability in the order manifest",
+          "коммит": "6fef543ed"
+        },
+        {
+          "текст": "feat(tt): assemble local finite presentability of lex functors",
+          "коммит": "12dd25599"
+        },
+        {
+          "текст": "feat(tt): retracts of representables are finitely presentable",
+          "коммит": "12b3d7f4e"
+        },
+        {
+          "текст": "fix(tt): allow large elimination when data fields are indices",
+          "коммит": "425a7f716"
+        },
+        {
+          "текст": "chore(tt): list pointwise evaluation in the order manifest",
+          "коммит": "da7f63bf9"
+        },
+        {
+          "текст": "feat(tt): restricted Yoneda values are left exact for closed generators",
+          "коммит": "7f3bd9b14"
+        },
+        {
+          "текст": "feat(tt): show representable lex functors are finitely presentable",
+          "коммит": "4cd65c97b"
+        },
+        {
+          "текст": "feat(tt): pseudofunctors into categories and grothendieck arrows",
+          "коммит": "6edc4fa20"
+        },
+        {
+          "текст": "feat(tt): the leg from the start of a cell chain is a cell complex",
+          "коммит": "0c5c6e038"
+        },
+        {
+          "текст": "feat(tt): restricted Yoneda of an lfp category is fully faithful",
+          "коммит": "130950425"
+        },
+        {
+          "текст": "fix(tt): take the library texts from HEAD in the build-and-check plan",
+          "коммит": "574a08e75"
+        },
+        {
+          "текст": "feat(tt): squares into a small chain colimit lift through a stage",
+          "коммит": "41c1f968b"
+        },
+        {
+          "текст": "feat(tt): descend from colimits of lex functors at an object",
+          "коммит": "301d29f68"
+        },
+        {
+          "текст": "feat(tt): recover a restricted transformation from its cocone descent",
+          "коммит": "d0ec031dc"
+        },
+        {
+          "текст": "feat(tt): the small object step solves every lifting square",
+          "коммит": "0396be6e7"
+        },
+        {
+          "текст": "feat(tt): one step of the small object argument",
+          "коммит": "abfd831e3"
+        },
+        {
+          "текст": "feat(tt): prove mac lane coherence for monoidal categories",
+          "коммит": "1a54ccab9"
+        },
+        {
+          "текст": "chore(tt): list the pointwise colimit cocone in the order manifest",
+          "коммит": "e06940cb7"
+        },
+        {
+          "текст": "perf(tt): print mismatches only at the top and try function eta last",
+          "коммит": "74f827bf4"
+        },
+        {
+          "текст": "feat(tt): show the pointwise cocone of lex functors is a colimit",
+          "коммит": "cca3a3dbf"
+        },
+        {
+          "текст": "feat(tt): tail main lemma for tensors of structural arrows",
+          "коммит": "a71e5b177"
+        },
+        {
+          "текст": "feat(tt): legs from a restricted transformation form a cocone",
+          "коммит": "3513fa949"
+        },
+        {
+          "текст": "feat(tt): add casts and pointwise naturality for restricted Yoneda",
+          "коммит": "e964d6fce"
+        },
+        {
+          "текст": "test(tt): a plan that forges the merged record and wants two refusals",
+          "коммит": "218ec80b0"
+        },
+        {
+          "текст": "feat(tt): tail main lemma for composites",
+          "коммит": "1cba526ef"
+        },
+        {
+          "текст": "feat(tt): build the pointwise colimit cocone of lex functors",
+          "коммит": "ca7dd1324"
+        },
+        {
+          "текст": "feat(tt): tail main lemma for inverse associator and unitors",
+          "коммит": "ccb4b8896"
+        },
+        {
+          "текст": "feat(tt): the restricted Yoneda functor of an lfp category is faithful",
+          "коммит": "305c30efe"
+        },
+        {
+          "текст": "feat(tt): arrows agreeing on generators of an lfp category are equal",
+          "коммит": "14bb25abe"
+        },
+        {
+          "текст": "feat(tt): tail main lemma for identities, associator and unitors",
+          "коммит": "31e20ee5e"
+        },
+        {
+          "текст": "feat(tt): define the Yoneda functor restricted to generators",
+          "коммит": "e62d67364"
+        },
+        {
+          "текст": "feat(tt): retracts of representables are presentable given pointwise",
+          "коммит": "7bea69cd5"
+        },
+        {
+          "текст": "feat(tt): a retract of a finitely presentable object is one too",
+          "коммит": "a4a253120"
+        },
+        {
+          "текст": "feat(tt): arrows to a tail commute with transport in the tail",
+          "коммит": "7e2c39621"
+        },
+        {
+          "текст": "fix(tt): check repeated names only for files of the library",
+          "коммит": "f25041286"
+        },
+        {
+          "текст": "feat(tt): structural arrows preserve every tail of a word",
+          "коммит": "7dfd7c7a5"
+        },
+        {
+          "текст": "chore(tt): list pointwise left exactness in the order manifest",
+          "коммит": "bb2b97f57"
+        },
+        {
+          "текст": "feat(tt): show pointwise filtered colimits of lex functors are lex",
+          "коммит": "01cbbd90b"
+        },
+        {
+          "текст": "fix(tt): rename the equalizer built from its property",
+          "коммит": "b73bf8cff"
+        },
+        {
+          "текст": "feat(tt): carry the density diagram and cocone into left exact functors",
+          "коммит": "8345f54ad"
+        },
+        {
+          "текст": "feat(tt): make the kernel functor between left exact functors left exact",
+          "коммит": "862f41142"
+        },
+        {
+          "текст": "feat(tt): show kernel functors between left exact functors keep kernels",
+          "коммит": "3de33f983"
+        },
+        {
+          "текст": "fix(tt): rename algebra declarations that clash with category names",
+          "коммит": "5d23c2de6"
+        },
+        {
+          "текст": "fix(tt): rename two type lemmas that clashed with other modules",
+          "коммит": "14515c732"
+        },
+        {
+          "текст": "feat(tt): main coherence lemma for the unitors",
+          "коммит": "05975afbf"
+        },
+        {
+          "текст": "feat(tt): refuse a file that redeclares a library name in the plan",
+          "коммит": "9a57a6518"
+        },
+        {
+          "текст": "feat(tt): every element of a colimit of types comes from a leg",
+          "коммит": "a45f94d03"
+        },
+        {
+          "текст": "feat(tt): swap a diagram of lex functors into diagrams of types",
+          "коммит": "766683e64"
+        },
+        {
+          "текст": "fix(tt): order modules by imports and refuse a name declared twice",
+          "коммит": "e9dc38d72"
+        },
+        {
+          "текст": "feat(tt): left exact functors are filtered colimits of representables",
+          "коммит": "7a2ccc1c2"
+        },
+        {
+          "текст": "feat(tt): main coherence lemma for inverse associator and left unitor",
+          "коммит": "f2c7ea674"
+        },
+        {
+          "текст": "feat(tt): prove the elements of a left exact functor are cofiltered",
+          "коммит": "05d431a63"
+        },
+        {
+          "текст": "feat(tt): read exactness by elements off a kernel of abelian groups",
+          "коммит": "047513c97"
+        },
+        {
+          "текст": "feat(tt): recognise kernels of abelian groups by elements",
+          "коммит": "060de6993"
+        },
+        {
+          "текст": "feat(tt): build products of elements of a left exact functor",
+          "коммит": "48558685f"
+        },
+        {
+          "текст": "feat(tt): show representables separate additive transformations",
+          "коммит": "0eef2de15"
+        },
+        {
+          "текст": "feat(tt): build equalizers of functors from pointwise equalizers",
+          "коммит": "ed2f905e6"
+        },
+        {
+          "текст": "fix(tt): list algebra files that import order after the order modules",
+          "коммит": "0c1668ce1"
+        },
+        {
+          "текст": "feat(tt): lift out of representables along pointwise surjections",
+          "коммит": "d0688818a"
+        },
+        {
+          "текст": "feat(tt): build products of functors from pointwise products",
+          "коммит": "d6a402325"
+        },
+        {
+          "текст": "feat(tt): compose left exact functors",
+          "коммит": "b9ec74fd5"
+        },
+        {
+          "текст": "feat(tt): show transformations between hom functors are precompositions",
+          "коммит": "8dabb4cd0"
+        },
+        {
+          "текст": "chore(tt): list presentable representables in the order manifest",
+          "коммит": "9df964477"
+        },
+        {
+          "текст": "feat(tt): make the additive yoneda element additive and natural",
+          "коммит": "1ca2762d9"
+        },
+        {
+          "текст": "feat(tt): prove filtered colimits of type diagrams are left exact",
+          "коммит": "bad70f8fc"
+        },
+        {
+          "текст": "feat(tt): main coherence lemma for the associator",
+          "коммит": "53d9f52e6"
+        },
+        {
+          "текст": "feat(tt): reduce finite presentability of representables to evaluation",
+          "коммит": "3505ab133"
+        },
+        {
+          "текст": "feat(tt): prove the additive yoneda correspondence",
+          "коммит": "48612b98a"
+        },
+        {
+          "текст": "feat(tt): arrows to the tail commute with the associator",
+          "коммит": "2b3cfb9cf"
+        },
+        {
+          "текст": "feat(tt): show hom functors of a preadditive category are left exact",
+          "коммит": "490ab1324"
+        },
+        {
+          "текст": "feat(tt): filtered colimits of type diagrams preserve any equalizer",
+          "коммит": "da9a41cd5"
+        },
+        {
+          "текст": "feat(tt): feed each module its imports' summaries in the library plan",
+          "коммит": "cfdd8e36b"
+        },
+        {
+          "текст": "feat(tt): elaborate a module from its imports' summaries",
+          "коммит": "6f83cb71c"
+        },
+        {
+          "текст": "feat(tt): main coherence lemma for composites",
+          "коммит": "84d9a3113"
+        },
+        {
+          "текст": "feat(tt): filtered colimits of type diagrams preserve any product",
+          "коммит": "fa312f2b0"
+        },
+        {
+          "текст": "feat(tt): compare maps out of a representable with evaluation in lex",
+          "коммит": "1417eb59d"
+        },
+        {
+          "текст": "feat(tt): make pointwise monos and epis into abelian groups normal",
+          "коммит": "ec29df8fb"
+        },
+        {
+          "текст": "feat(tt): main coherence lemma for identities and transport lemmas",
+          "коммит": "784dd66d5"
+        },
+        {
+          "текст": "feat(tt): reduce mac lane coherence to the main lemma",
+          "коммит": "09a33e88d"
+        },
+        {
+          "текст": "feat(tt): descend through pointwise normal epis of functors",
+          "коммит": "0eef04bd3"
+        },
+        {
+          "текст": "feat(tt): elements of an equalizer colimit are fixed by the inclusion",
+          "коммит": "bb1ed1af2"
+        },
+        {
+          "текст": "chore(tt): count the restriction isomorphism in the order manifest",
+          "коммит": "1f729a9fb"
+        },
+        {
+          "текст": "feat(tt): add a plan that builds the elaborator from HEAD and checks",
+          "коммит": "19d31b764"
+        },
+        {
+          "текст": "fix(tt): solve the maximum of an unknown and a level against that level",
+          "коммит": "8d886c137"
+        },
+        {
+          "текст": "feat(tt): restrict the free extension to representables",
+          "коммит": "adca2e94e"
+        },
+        {
+          "текст": "feat(tt): lift through pointwise normal monos of functors",
+          "коммит": "9c738262a"
+        },
+        {
+          "текст": "feat(tt): structural arrows preserve the normal form of words",
+          "коммит": "c6cef6183"
+        },
+        {
+          "текст": "chore(tt): update the free cocompletion functor manifest count",
+          "коммит": "e6df6608c"
+        },
+        {
+          "текст": "feat(tt): every structural arrow has an inverse value",
+          "коммит": "eeee2f54a"
+        },
+        {
+          "текст": "feat(tt): show the free extension sends identities to identities",
+          "коммит": "422ea3bfc"
+        },
+        {
+          "текст": "feat(tt): state the small object argument with cell complexes",
+          "коммит": "ae5a9f30f"
+        },
+        {
+          "текст": "feat(tt): invert the equalizer comparison of filtered colimits",
+          "коммит": "66e985b7d"
+        },
+        {
+          "текст": "fix(tt): use the levels of the call in an indexed induction step",
+          "коммит": "6504024d5"
+        },
+        {
+          "текст": "fix(tt): do not unfold a functor given by a structure projection",
+          "коммит": "23bffe073"
+        },
+        {
+          "текст": "feat(tt): show the pointwise equalizer of diagrams is an equalizer",
+          "коммит": "6a2932f8b"
+        },
+        {
+          "текст": "feat(tt): well-ordered types and continuous chains in a category",
+          "коммит": "82a12a68f"
+        },
+        {
+          "текст": "feat(tt): elements of a product colimit are fixed by their projections",
+          "коммит": "a5621c6d9"
+        },
+        {
+          "текст": "feat(tt): right class of a weak factorization system is pullback-stable",
+          "коммит": "b57114ac5"
+        },
+        {
+          "текст": "feat(tt): projections recover the pair through colimits of a product",
+          "коммит": "320c98040"
+        },
+        {
+          "текст": "feat(tt): compute an indexed recursor on a recursive constructor",
+          "коммит": "5eb23f9bd"
+        },
+        {
+          "текст": "feat(tt): extend natural transformations along the free extension",
+          "коммит": "8123de9da"
+        },
+        {
+          "текст": "feat(tt): left class of a weak factorization system, isos and composites",
+          "коммит": "921188024"
+        },
+        {
+          "текст": "feat(tt): lifting properties and weak factorization systems",
+          "коммит": "ee4f2a181"
+        },
+        {
+          "текст": "feat(tt): compute colimits of composite and identity transformations",
+          "коммит": "1999a5680"
+        },
+        {
+          "текст": "chore(tt): list the free cocompletion modules",
+          "коммит": "783bfa405"
+        },
+        {
+          "текст": "feat(tt): build the colimit diagram and cocones of the free extension",
+          "коммит": "631807bc4"
+        },
+        {
+          "текст": "feat(tt): normal forms of words absorb tails and are idempotent",
+          "коммит": "4daabefb4"
+        },
+        {
+          "текст": "feat(tt): invert the product comparison of filtered colimits",
+          "коммит": "b97dd24d6"
+        },
+        {
+          "текст": "feat(tt): state the cokernel laws of additive functors pointwise",
+          "коммит": "90e9f87a6"
+        },
+        {
+          "текст": "feat(tt): show the pointwise product of diagrams is a product",
+          "коммит": "92786a499"
+        },
+        {
+          "текст": "feat(tt): invertibility of the non-recursive structural arrows",
+          "коммит": "bfdeb0231"
+        },
+        {
+          "текст": "feat(tt): state the kernel laws of additive functors pointwise",
+          "коммит": "c651c7249"
+        },
+        {
+          "текст": "feat(tt): pair transformations into the pointwise product of diagrams",
+          "коммит": "856601d14"
+        },
+        {
+          "текст": "feat(tt): add the projections of the pointwise product of diagrams",
+          "коммит": "0866bbd7f"
+        },
+        {
+          "текст": "feat(tt): left and right unitors agree on the unit object",
+          "коммит": "a1505b0e4"
+        },
+        {
+          "текст": "feat(tt): show lifted Q/Z is a cogenerator of abelian groups",
+          "коммит": "c686210da"
+        },
+        {
+          "текст": "perf(tt): compare terms up to implicitness without copying them",
+          "коммит": "bb39ec5a9"
+        },
+        {
+          "текст": "feat(tt): state left exactness of colimits of type diagrams",
+          "коммит": "281b03732"
+        },
+        {
+          "текст": "feat(tt): state the free cocompletion of a small category",
+          "коммит": "204379c13"
+        },
+        {
+          "текст": "feat(tt): make the colimit of type diagrams a functor",
+          "коммит": "ae64da19c"
+        },
+        {
+          "текст": "feat(tt): give abelian groups enough injective objects",
+          "коммит": "a8ee1c66c"
+        },
+        {
+          "текст": "fix(tt): elaborate a transport motive against the motive type",
+          "коммит": "7348fae6a"
+        },
+        {
+          "текст": "feat(tt): show filtered colimits of one-point types have one point",
+          "коммит": "777793418"
+        },
+        {
+          "текст": "chore(tt): list the density theorem module",
+          "коммит": "c18cc547b"
+        },
+        {
+          "текст": "feat(tt): prove every functor into types is a colimit of representables",
+          "коммит": "072bc161f"
+        },
+        {
+          "текст": "fix(tt): find the motive of a recursor of an indexed family",
+          "коммит": "300bc78fc"
+        },
+        {
+          "текст": "feat(tt): prove filtered colimits of types preserve equalizers",
+          "коммит": "66667fcd9"
+        },
+        {
+          "текст": "feat(tt): prove kelly's lemma for the right unitor",
+          "коммит": "b1bd83b7a"
+        },
+        {
+          "текст": "feat(tt): lift equalizer comparison injectivity and equalize at a sink",
+          "коммит": "9a0b14362"
+        },
+        {
+          "текст": "feat(tt): prove the equalizer comparison of filtered colimits injective",
+          "коммит": "03f3a434a"
+        },
+        {
+          "текст": "feat(tt): prove kelly's lemma for the left unitor",
+          "коммит": "c837ed36f"
+        },
+        {
+          "текст": "feat(tt): embed every abelian group into an injective one",
+          "коммит": "744ddd400"
+        },
+        {
+          "текст": "feat(tt): compare the filtered colimit of an equalizer of types",
+          "коммит": "204269a01"
+        },
+        {
+          "текст": "feat(tt): first steps of kelly's lemma for monoidal categories",
+          "коммит": "c00dc7781"
+        },
+        {
+          "текст": "feat(tt): induce maps of colimits of types from transformations",
+          "коммит": "c7aa57e6f"
+        },
+        {
+          "текст": "feat(tt): show products of injective abelian groups are injective",
+          "коммит": "249e748c7"
+        },
+        {
+          "текст": "feat(tt): define the equalizer of two transformations of type diagrams",
+          "коммит": "2369ae785"
+        },
+        {
+          "текст": "chore(tt): list the cocomplete and locally presentable modules",
+          "коммит": "ec01ae384"
+        },
+        {
+          "текст": "feat(tt): define cocomplete and locally finitely presentable categories",
+          "коммит": "815fb6720"
+        },
+        {
+          "текст": "feat(tt): build products of families of abelian groups",
+          "коммит": "949fa4c19"
+        },
+        {
+          "текст": "feat(tt): prove filtered colimits of types preserve binary products",
+          "коммит": "ec84ba245"
+        },
+        {
+          "текст": "feat(tt): inverse structural arrows and inverses under tensor",
+          "коммит": "ac21b4521"
+        },
+        {
+          "текст": "feat(tt): show free modules are projective",
+          "коммит": "46bf41134"
+        },
+        {
+          "текст": "feat(tt): compare the filtered colimit of a product and prove it onto",
+          "коммит": "cff0ffce7"
+        },
+        {
+          "текст": "feat(tt): prove the universal property of free modules",
+          "коммит": "688021984"
+        },
+        {
+          "текст": "feat(tt): make formal combinations a module",
+          "коммит": "5677888b8"
+        },
+        {
+          "текст": "feat(tt): insert an identity for a reason that starts from one",
+          "коммит": "479e17c3f"
+        },
+        {
+          "текст": "feat(tt): split elements of a product diagram into their parts",
+          "коммит": "c9516ee60"
+        },
+        {
+          "текст": "feat(tt): prove the adjoint lifting theorem",
+          "коммит": "af24c253d"
+        },
+        {
+          "текст": "chore(tt): list the gabriel-ulmer foundation modules",
+          "коммит": "786ffebc3"
+        },
+        {
+          "текст": "feat(tt): define the product of two diagrams of types",
+          "коммит": "3908c019c"
+        },
+        {
+          "текст": "feat(tt): define finitely presentable objects",
+          "коммит": "a0ecb7122"
+        },
+        {
+          "текст": "feat(tt): equal classes of a filtered colimit of types converge",
+          "коммит": "ab2011e17"
+        },
+        {
+          "текст": "feat(tt): embed a small category into its left exact functors",
+          "коммит": "27d01fd5e"
+        },
+        {
+          "текст": "feat(tt): show convergence in a filtered diagram is an equivalence",
+          "коммит": "d8bc7f4a7"
+        },
+        {
+          "текст": "feat(tt): add elements of the free module",
+          "коммит": "a9bc13cac"
+        },
+        {
+          "текст": "feat(tt): define formal combinations and the carrier of free modules",
+          "коммит": "c4fa7dbd1"
+        },
+        {
+          "текст": "feat(tt): define left exact functors and show representables are",
+          "коммит": "6620d11af"
+        },
+        {
+          "текст": "feat(tt): define finite types and finite categories",
+          "коммит": "f5c8c8216"
+        },
+        {
+          "текст": "feat(tt): characterise projectives by lifting and close them under sums",
+          "коммит": "3a7677668"
+        },
+        {
+          "текст": "feat(tt): build colimits of small diagrams in the category of types",
+          "коммит": "f32e53711"
+        },
+        {
+          "текст": "feat(tt): factor transformations through the pointwise cokernel",
+          "коммит": "7106fab0c"
+        },
+        {
+          "текст": "fix(tt): pick the notation row that elaborates when no head matches",
+          "коммит": "7f33d105b"
+        },
+        {
+          "текст": "feat(tt): build coproducts and coequalizers in the category of types",
+          "коммит": "6e79f642f"
+        },
+        {
+          "текст": "chore(tt): list the tannaka reconstruction modules",
+          "коммит": "4a99bfa94"
+        },
+        {
+          "текст": "feat(tt): show natural endomorphisms of group actions are invertible",
+          "коммит": "a5a64c24a"
+        },
+        {
+          "текст": "feat(tt): prove lifted Q/Z separates elements at every level",
+          "коммит": "ad02939ac"
+        },
+        {
+          "текст": "fix(tt): postpone a level equation with an unknown under imax",
+          "коммит": "cebb38cbe"
+        },
+        {
+          "текст": "refactor(tt): state the cyclic subgroup map for groups at every level",
+          "коммит": "0a86ec431"
+        },
+        {
+          "текст": "feat(tt): reconstruct a monoid from its forgetful functor on actions",
+          "коммит": "09fdd0d11"
+        },
+        {
+          "текст": "feat(tt): lift abelian groups to a higher level and keep divisibility",
+          "коммит": "345b5dedc"
+        },
+        {
+          "текст": "chore(tt): list the monoid action module after the algebra modules",
+          "коммит": "5a509337e"
+        },
+        {
+          "текст": "feat(tt): obtain the isbell adjunction from the hom bijection",
+          "коммит": "d3e916018"
+        },
+        {
+          "текст": "feat(tt): prove Q/Z separates the elements of abelian groups",
+          "коммит": "fadbbcbc6"
+        },
+        {
+          "текст": "feat(tt): define monoid actions and their forgetful functor",
+          "коммит": "a2d8469c2"
+        },
+        {
+          "текст": "fix(tt): keep each import list of the checking plan free of repeats",
+          "коммит": "743fc1b4f"
+        },
+        {
+          "текст": "feat(tt): build the homomorphism from a cyclic subgroup to Q/Z",
+          "коммит": "6d7bea801"
+        },
+        {
+          "текст": "docs(tt): route the library towards gabriel-ulmer and tannaka duality",
+          "коммит": "045fb6cc3"
+        },
+        {
+          "текст": "perf(tt): remember pairs proved equal within one conversion check",
+          "коммит": "dbcacd2ed"
+        },
+        {
+          "текст": "feat(tt): show the order fraction map kills multiples of the order",
+          "коммит": "5c9a84d65"
+        },
+        {
+          "текст": "feat(tt): carry universal arrows along an invertible comparison",
+          "коммит": "84c4eaab3"
+        },
+        {
+          "текст": "feat(tt): show natural transformations into types form an end",
+          "коммит": "55fe6c2eb"
+        },
+        {
+          "текст": "feat(tt): define the order fraction map from integers to Q/Z",
+          "коммит": "d9fc48e4f"
+        },
+        {
+          "текст": "feat(tt): functors inverse up to isomorphism are full and faithful",
+          "коммит": "672b76bb6"
+        },
+        {
+          "текст": "fix(tt): compute the goal toward the unfolded name before unfolding it",
+          "коммит": "7f8c59f9a"
+        },
+        {
+          "текст": "test(tt): refuse a cached record with a forged term",
+          "коммит": "9734f51ac"
+        },
+        {
+          "текст": "feat(tt): check the whole library through a module cache",
+          "коммит": "beda41c0a"
+        },
+        {
+          "текст": "feat(tt): elaborate a module into a record that keeps unused axioms",
+          "коммит": "1308f0d17"
+        },
+        {
+          "текст": "feat(tt): show one over a number above one is nonzero modulo integers",
+          "коммит": "e49f9fed2"
+        },
+        {
+          "текст": "fix(tt): accept normal forms that agree up to unfolding objects",
+          "коммит": "a7010f479"
+        },
+        {
+          "текст": "feat(tt): show one over a number above one is not an integer",
+          "коммит": "1689724af"
+        },
+        {
+          "текст": "feat(tt): show a fraction equal to an integer has a divisible numerator",
+          "коммит": "b066cb437"
+        },
+        {
+          "текст": "fix(tt): refuse a data field in a structure declared as a proposition",
+          "коммит": "3fa083789"
+        },
+        {
+          "текст": "feat(tt): cancel a positive factor in integer products",
+          "коммит": "4c3efb1af"
+        },
+        {
+          "текст": "feat(tt): full and faithful functors reflect universal arrows",
+          "коммит": "ebc680c91"
+        },
+        {
+          "текст": "feat(tt): compose adjunctions through universal arrows",
+          "коммит": "839a39dd2"
+        },
+        {
+          "текст": "feat(tt): show a successor is a nonzero integer",
+          "коммит": "deb58ed09"
+        },
+        {
+          "текст": "feat(tt): compose natural isomorphisms and whisker them by functors",
+          "коммит": "e76eb37c2"
+        },
+        {
+          "текст": "feat(tt): build an adjunction from a natural hom bijection",
+          "коммит": "e62055705"
+        },
+        {
+          "текст": "feat(tt): lift left adjoints to algebra categories, strict or iso square",
+          "коммит": "95ecdcf16"
+        },
+        {
+          "текст": "fix(tt): compute the expected type of a function down to its binder",
+          "коммит": "0b7bf3898"
+        },
+        {
+          "текст": "test(tt): round-trip every library file through printing and reading",
+          "коммит": "fcae2594c"
+        },
+        {
+          "текст": "feat(tt): prove every subgroup of the integers is the multiples of one",
+          "коммит": "a680f9627"
+        },
+        {
+          "текст": "feat(tt): make the isbell constructions functors on functor categories",
+          "коммит": "f65efeca6"
+        },
+        {
+          "текст": "feat(tt): print declarations back to source with a round-trip check",
+          "коммит": "81318da5b"
+        },
+        {
+          "текст": "feat(tt): build rationals modulo integers and prove it divisible",
+          "коммит": "f832fad73"
+        },
+        {
+          "текст": "fix(tt): settle waiting arguments before refusing an extra argument",
+          "коммит": "a6f62476e"
+        },
+        {
+          "текст": "feat(tt): compute constructed functors on objects when normalising",
+          "коммит": "fc8e24654"
+        },
+        {
+          "текст": "feat(tt): lift to free objects over a square up to isomorphism",
+          "коммит": "8be84fc35"
+        },
+        {
+          "текст": "feat(tt): transport universal arrows along a natural isomorphism",
+          "коммит": "4cd700e3c"
+        },
+        {
+          "текст": "feat(tt): compute a quotient descent applied to a class",
+          "коммит": "8a7a26c6a"
+        },
+        {
+          "текст": "feat(tt): prove the rationals are divisible",
+          "коммит": "9e66f4df3"
+        },
+        {
+          "текст": "perf(tt): try structure eta only for a construction against a variable",
+          "коммит": "ac362e825"
+        },
+        {
+          "текст": "feat(tt): lifted pairs of a reflexive pair are reflexive",
+          "коммит": "2b1479e08"
+        },
+        {
+          "текст": "fix(tt): read a function as the last part of a row without parentheses",
+          "коммит": "cd0f1ec62"
+        },
+        {
+          "текст": "feat(tt): make the rationals an abelian group",
+          "коммит": "c2d44459b"
+        },
+        {
+          "текст": "feat(tt): the canonical presentation is a coequalizer of algebras",
+          "коммит": "b075e1899"
+        },
+        {
+          "текст": "feat(tt): factor transformations through the pointwise kernel",
+          "коммит": "a85356049"
+        },
+        {
+          "текст": "feat(tt): lift sum and negation of fractions to the rationals",
+          "коммит": "fe36e035b"
+        },
+        {
+          "текст": "feat(tt): add fractions and show the sum respects equal fractions",
+          "коммит": "d2e8285c1"
+        },
+        {
+          "текст": "feat(tt): add pointwise sums to the category of additive functors",
+          "коммит": "a07608729"
+        },
+        {
+          "текст": "feat(tt): universal arrows pass to coequalizers of lifted pairs",
+          "коммит": "531f40774"
+        },
+        {
+          "текст": "refactor(tt): drop the unused equalizer preservation by right adjoints",
+          "коммит": "6db648fc7"
+        },
+        {
+          "текст": "feat(tt): define fractions and rationals as a quotient of fractions",
+          "коммит": "2d451206d"
+        },
+        {
+          "текст": "feat(tt): build the pointwise cokernel functor of a transformation",
+          "коммит": "826638aad"
+        },
+        {
+          "текст": "feat(tt): build the pointwise kernel functor of a transformation",
+          "коммит": "65714b705"
+        },
+        {
+          "текст": "feat(tt): prove baer's criterion: divisible abelian groups are injective",
+          "коммит": "35a2239e1"
+        },
+        {
+          "текст": "feat(tt): prove the isbell hom bijection both ways",
+          "коммит": "4aa14574e"
+        },
+        {
+          "текст": "feat(tt): lift the left adjoint to free objects over a strict square",
+          "коммит": "93846add7"
+        },
+        {
+          "текст": "feat(tt): compare a structure built from fields with a term by fields",
+          "коммит": "fccebcc04"
+        },
+        {
+          "текст": "feat(tt): universal arrows from free objects through an adjunction",
+          "коммит": "56b620e4e"
+        },
+        {
+          "текст": "feat(tt): make hom functors of a preadditive category additive",
+          "коммит": "cf5101c24"
+        },
+        {
+          "текст": "feat(tt): compose universal arrows along two functors",
+          "коммит": "755bab09c"
+        },
+        {
+          "текст": "feat(tt): representable functors via initial elements, both ways",
+          "коммит": "2b40e6323"
+        },
+        {
+          "текст": "feat(tt): choose the one-element extension value on a subgroup domain",
+          "коммит": "72562be7c"
+        },
+        {
+          "текст": "feat(tt): define the two isbell functors on objects",
+          "коммит": "89b2d919a"
+        },
+        {
+          "текст": "feat(tt): define the category of additive functors into abelian groups",
+          "коммит": "0f5fb25e7"
+        },
+        {
+          "текст": "feat(tt): prove the pushout of a mono is mono in an abelian category",
+          "коммит": "ef73cb038"
+        },
+        {
+          "текст": "feat(tt): prove the one-element extension value is well defined",
+          "коммит": "2e03f69bb"
+        },
+        {
+          "текст": "feat(tt): treat proofs of one proposition as equal at a final mismatch",
+          "коммит": "4d9a927fc"
+        },
+        {
+          "текст": "feat(tt): prove the pullback of an epi is epi in an abelian category",
+          "коммит": "a417837c5"
+        },
+        {
+          "текст": "fix(tt): measure the baer reduction manifest row with its import closure",
+          "коммит": "7343a60b5"
+        },
+        {
+          "текст": "feat(tt): reduce baer criterion to the one-element extension step",
+          "коммит": "ca1b3c64a"
+        },
+        {
+          "текст": "fix(tt): raise the step limit of the library plans to 1e13",
+          "коммит": "6c510c068"
+        },
+        {
+          "текст": "feat(tt): state freud's theorem for complete categories classically",
+          "коммит": "17f92b594"
+        },
+        {
+          "текст": "test(tt): compare a recursor on a constructor with a definition",
+          "коммит": "1dcc8dafa"
+        },
+        {
+          "текст": "feat(tt): show the ring is a projective generator of its modules",
+          "коммит": "de6f06f79"
+        },
+        {
+          "текст": "feat(tt): interpret structural arrows and state mac lane coherence",
+          "коммит": "1746b602a"
+        },
+        {
+          "текст": "perf(tt): look up known entries by name in unify and elaboration",
+          "коммит": "eb10d16b6"
+        },
+        {
+          "текст": "fix(tt): scope notation rows to the transitive imports of each module",
+          "коммит": "c7a5fba98"
+        },
+        {
+          "текст": "feat(tt): make the category of modules an abelian category",
+          "коммит": "cef6a8132"
+        },
+        {
+          "текст": "feat(tt): define words, normal form and structural arrows for coherence",
+          "коммит": "b264ba6dc"
+        },
+        {
+          "текст": "feat(tt): integer subgroup maps into divisible groups are multiples",
+          "коммит": "5505b8be1"
+        },
+        {
+          "текст": "feat(tt): define monoidal categories over the product category",
+          "коммит": "46169b49e"
+        },
+        {
+          "текст": "feat(tt): show linear maps out of the ring are fixed by the value at one",
+          "коммит": "11ac9f2cf"
+        },
+        {
+          "текст": "perf(tt): look up known entries by name in the declaration files",
+          "коммит": "3dced0e9e"
+        },
+        {
+          "текст": "perf(tt): index the known declarations of the elaborator by name",
+          "коммит": "46e1615f0"
+        },
+        {
+          "текст": "feat(tt): define projective, injective, generator and cogenerator",
+          "коммит": "9ee21aa68"
+        },
+        {
+          "текст": "feat(tt): fix the first argument of a functor on a product category",
+          "коммит": "47f14f858"
+        },
+        {
+          "текст": "feat(tt): prove normality of mono and epi in the category of modules",
+          "коммит": "7d78ab0df"
+        },
+        {
+          "текст": "feat(tt): state adjoint lifting and derive a monadic functor from beck",
+          "коммит": "5879dde28"
+        },
+        {
+          "текст": "feat(tt): build the direct sum of modules and their additive category",
+          "коммит": "c4914d273"
+        },
+        {
+          "текст": "feat(tt): add the category of elements of a type-valued functor",
+          "коммит": "2680a4988"
+        },
+        {
+          "текст": "fix(tt): refuse an unreadable level instead of reading it as zero",
+          "коммит": "9961e1f85"
+        },
+        {
+          "текст": "feat(tt): prove natural members of a subgroup of integers are multiples",
+          "коммит": "2eaf0ef26"
+        },
+        {
+          "текст": "feat(tt): build the parallel-pair index category",
+          "коммит": "87911a864"
+        },
+        {
+          "текст": "fix(tt): keep function eta and unfolding cheap on failed comparisons",
+          "коммит": "157922d8f"
+        },
+        {
+          "текст": "fix(tt): list the subtype module before the module that imports it",
+          "коммит": "907799c4f"
+        },
+        {
+          "текст": "refactor(tt): gather shared logic declarations under logic",
+          "коммит": "ac0d3ceb5"
+        },
+        {
+          "текст": "feat(tt): add the hom functor on the product with the dual",
+          "коммит": "0980e18e1"
+        },
+        {
+          "текст": "feat(tt): identify mono and epi of modules with maps",
+          "коммит": "57ac49c2c"
+        },
+        {
+          "текст": "feat(tt): add the product category with projections and pairing",
+          "коммит": "34db32210"
+        },
+        {
+          "текст": "feat(tt): prove kan extension along a right adjoint is absolute",
+          "коммит": "008d4d20f"
+        },
+        {
+          "текст": "refactor(tt): move the unifier's pure helpers into their own module",
+          "коммит": "05839107a"
+        },
+        {
+          "текст": "feat(tt): order the naturals and prove the least element principle",
+          "коммит": "786a5b8bd"
+        },
+        {
+          "текст": "feat(tt): state freyd's theorem for a complete category with converses",
+          "коммит": "f26c21baf"
+        },
+        {
+          "текст": "fix(tt): treat proofs of a projected predicate as irrelevant",
+          "коммит": "33bdf9362"
+        },
+        {
+          "текст": "feat(tt): add sum and product notation rows for naturals and integers",
+          "коммит": "454514b60"
+        },
+        {
+          "текст": "feat(tt): build the zero module and the zero object of modules",
+          "коммит": "6b2c5dafd"
+        },
+        {
+          "текст": "feat(tt): prove division with remainder on natural numbers",
+          "коммит": "27399a252"
+        },
+        {
+          "текст": "feat(tt): list the union of extension chains in the order manifest",
+          "коммит": "a95e58f46"
+        },
+        {
+          "текст": "feat(tt): land beck's monadicity theorem as an equivalence value",
+          "коммит": "5899ba0fa"
+        },
+        {
+          "текст": "feat(tt): prove every chain of partial extensions has an upper bound",
+          "коммит": "3b703d230"
+        },
+        {
+          "текст": "feat(tt): build kernels and cokernels in the category of modules",
+          "коммит": "ad0443a5e"
+        },
+        {
+          "текст": "feat(tt): type the sum and product notations by their carrier",
+          "коммит": "832ed1f48"
+        },
+        {
+          "текст": "feat(tt): get small products from completeness",
+          "коммит": "39217feeb"
+        },
+        {
+          "текст": "test(tt): add two equal doubling trees as a step budget record",
+          "коммит": "6c0b447e5"
+        },
+        {
+          "текст": "refactor(tt): split the chain elaborator into three files",
+          "коммит": "11b8981f6"
+        },
+        {
+          "текст": "feat(tt): give beck conditions for the forgetful functor of algebras",
+          "коммит": "34c4cc008"
+        },
+        {
+          "текст": "feat(tt): derive the image product from a preserved limit cone",
+          "коммит": "a79b16b08"
+        },
+        {
+          "текст": "perf(tt): raise the per-declaration step budget to four million",
+          "коммит": "467014c24"
+        },
+        {
+          "текст": "feat(tt): make a submodule a module on the subtype",
+          "коммит": "235e21141"
+        },
+        {
+          "текст": "feat(tt): show the forgetful functor preserves split coequalizers",
+          "коммит": "89a955afb"
+        },
+        {
+          "текст": "feat(tt): build a biproduct from a split short exact sequence",
+          "коммит": "0ee2c6995"
+        },
+        {
+          "текст": "fix(tt): look up a printed name by its raw spelling first",
+          "коммит": "eceea6ae6"
+        },
+        {
+          "текст": "feat(tt): define wedges and ends as universal wedges",
+          "коммит": "eed69c45b"
+        },
+        {
+          "текст": "feat(tt): prove right adjoints preserve right kan extensions",
+          "коммит": "733c83ab2"
+        },
+        {
+          "текст": "feat(tt): add the eilenberg-moore adjunction and reflected coequalizers",
+          "коммит": "635402484"
+        },
+        {
+          "текст": "feat(tt): get exactness in the middle from the image-kernel iso",
+          "коммит": "5f4f70818"
+        },
+        {
+          "текст": "feat(tt): rename pair sum and product of naturals to unique names",
+          "коммит": "c808066d7"
+        },
+        {
+          "текст": "feat(tt): assemble pointwise colimits into a left kan extension",
+          "коммит": "db8b9c38c"
+        },
+        {
+          "текст": "feat(tt): state the category of modules with its preadditive structure",
+          "коммит": "5542b4020"
+        },
+        {
+          "текст": "feat(tt): rewrite natural multiplication proofs with short local names",
+          "коммит": "58421a71a"
+        },
+        {
+          "текст": "feat(tt): reduce injectivity of a group to two lemmas on extensions",
+          "коммит": "5d85b5589"
+        },
+        {
+          "текст": "fix(tt): report fuel exhaustion on quotient constants as not checked",
+          "коммит": "c41d665d3"
+        },
+        {
+          "текст": "feat(tt): make abelian groups an abelian category",
+          "коммит": "e056df784"
+        },
+        {
+          "текст": "feat(tt): define divisible groups and the preorder of partial extensions",
+          "коммит": "0f460271f"
+        },
+        {
+          "текст": "feat(tt): normalise arrows under any head, apply reasons under a functor",
+          "коммит": "27123bc65"
+        },
+        {
+          "текст": "feat(tt): build the zero group and the direct sum of abelian groups",
+          "коммит": "009fc30a7"
+        },
+        {
+          "текст": "docs(flang): record beck conditions, kernel budget gaps and counts",
+          "коммит": "b30ec0c80"
+        },
+        {
+          "текст": "feat(tt): build the ring of integers as a value of the ring structure",
+          "коммит": "6d4e53837"
+        },
+        {
+          "текст": "feat(tt): add the comma category over an object of a functor",
+          "коммит": "15a4ee8fe"
+        },
+        {
+          "текст": "feat(tt): prove integers are the free abelian group on one generator",
+          "коммит": "7d2e74010"
+        },
+        {
+          "текст": "feat(tt): show a surjective homomorphism is the cokernel of its kernel",
+          "коммит": "cea0968cf"
+        },
+        {
+          "текст": "feat(tt): define integer multiples and the homomorphism from integers",
+          "коммит": "0f8ad5ccc"
+        },
+        {
+          "текст": "feat(tt): build the abelian group of integers as classes of pairs",
+          "коммит": "ea276c2a0"
+        },
+        {
+          "текст": "feat(tt): show an injective homomorphism is the kernel of its cokernel",
+          "коммит": "0d54fef2a"
+        },
+        {
+          "текст": "feat(tt): add natural multiplication with the semiring laws",
+          "коммит": "bef5d03e3"
+        },
+        {
+          "текст": "feat(tt): add natural numbers with commutative associative addition",
+          "коммит": "d87d3b924"
+        },
+        {
+          "текст": "feat(tt): prove kan extension along a left adjoint is absolute",
+          "коммит": "b14300058"
+        },
+        {
+          "текст": "feat(tt): identify mono and epi of abelian groups with maps",
+          "коммит": "3dbeef2a2"
+        },
+        {
+          "текст": "feat(tt): prove excluded middle from choice and zorn's lemma in full",
+          "коммит": "f8914ece4"
+        },
+        {
+          "текст": "feat(tt): rename two kan helpers that clashed across the library",
+          "коммит": "1c6571ab7"
+        },
+        {
+          "текст": "feat(tt): prove the hausdorff principle and zorn from excluded middle",
+          "коммит": "82fb0beb6"
+        },
+        {
+          "текст": "feat(tt): prove left adjoints preserve left kan extensions",
+          "коммит": "3f4fd30c3"
+        },
+        {
+          "текст": "feat(tt): invert the comparison unit and counit under beck conditions",
+          "коммит": "f2a249bb6"
+        },
+        {
+          "текст": "feat(tt): add right kan extensions and the left adjoint as one",
+          "коммит": "95375589d"
+        },
+        {
+          "текст": "feat(tt): prove the chain closure is a chain of comparable members",
+          "коммит": "b573e2454"
+        },
+        {
+          "текст": "feat(tt): show an element with zero class lies in the subgroup",
+          "коммит": "c6cff5ef0"
+        },
+        {
+          "текст": "feat(tt): derive zorn's lemma from the hausdorff maximal chain principle",
+          "коммит": "fa2adee54"
+        },
+        {
+          "текст": "feat(tt): build kernels and cokernels of abelian groups",
+          "коммит": "3fde036f3"
+        },
+        {
+          "текст": "feat(tt): define left kan extensions and the adjoint as one",
+          "коммит": "c720769da"
+        },
+        {
+          "текст": "feat(tt): add preorders, chains, bounds and partial orders",
+          "коммит": "0598a27c4"
+        },
+        {
+          "текст": "feat(tt): apply a chain reason up to the laws of a category",
+          "коммит": "f56a61fee"
+        },
+        {
+          "текст": "fix(tt): pass library payloads through files in the checking plan",
+          "коммит": "8cd08fa01"
+        },
+        {
+          "текст": "feat(tt): state the category of abelian groups as a preadditive one",
+          "коммит": "e6d3340fa"
+        },
+        {
+          "текст": "feat(tt): build the left adjoint of the comparison functor",
+          "коммит": "dd8362e92"
+        },
+        {
+          "текст": "feat(tt): define left exact, right exact and exact functors",
+          "коммит": "55780d8ea"
+        },
+        {
+          "текст": "feat(tt): prove the comparison adjunction laws on arrows",
+          "коммит": "21c8b73fb"
+        },
+        {
+          "текст": "feat(tt): relate exactness in the middle to the image-kernel iso",
+          "коммит": "3cba1093b"
+        },
+        {
+          "текст": "feat(tt): prove the general adjoint functor theorem of freyd",
+          "коммит": "50ca8ff99"
+        },
+        {
+          "текст": "docs(flang): propose the route to the freyd-mitchell embedding",
+          "коммит": "9eacb6a58"
+        },
+        {
+          "текст": "feat(tt): prove iso iff mono and epi and epi iff zero cokernel",
+          "коммит": "58160966b"
+        },
+        {
+          "текст": "feat(tt): show the coimage of an arrow is isomorphic to its image",
+          "коммит": "ae5f5d305"
+        },
+        {
+          "текст": "feat(tt): compute every recursor case, solve patterns and level offsets",
+          "коммит": "86cd5f439"
+        },
+        {
+          "текст": "feat(tt): prove the first isomorphism theorem as an isomorphism",
+          "коммит": "fbb43ac84"
+        },
+        {
+          "текст": "feat(tt): make a subgroup an abelian group on the subtype",
+          "коммит": "024084c28"
+        },
+        {
+          "текст": "feat(tt): start beck monadicity with the unit and counit on objects",
+          "коммит": "15fc9a0fe"
+        },
+        {
+          "текст": "feat(tt): get an initial object from a weakly initial family",
+          "коммит": "711587107"
+        },
+        {
+          "текст": "feat(tt): prove a chain link by normalising arrows of a category",
+          "коммит": "b27479661"
+        },
+        {
+          "текст": "feat(tt): show the canonical coimage-to-image arrow is epi",
+          "коммит": "d8ae50241"
+        },
+        {
+          "текст": "feat(tt): derive wide equalizers from a product and an equalizer",
+          "коммит": "6a91c4482"
+        },
+        {
+          "текст": "feat(tt): prove the arrow into the image is epi in abelian categories",
+          "коммит": "9e937711c"
+        },
+        {
+          "текст": "feat(tt): show the forgetful functor creates split coequalizers",
+          "коммит": "85d6a19a3"
+        },
+        {
+          "текст": "feat(tt): get a left adjoint from initial objects of comma categories",
+          "коммит": "9677fa374"
+        },
+        {
+          "текст": "feat(tt): build an adjunction from universal arrows",
+          "коммит": "32f374a0a"
+        },
+        {
+          "текст": "feat(tt): add the canonical arrow from coimage to image",
+          "коммит": "3297e577c"
+        },
+        {
+          "текст": "feat(tt): induce the algebra on a split coequalizer of algebra maps",
+          "коммит": "c70f319ec"
+        },
+        {
+          "текст": "fix(tt): report step budget, depth and kernel fault as three outcomes",
+          "коммит": "495fefa80"
+        },
+        {
+          "текст": "feat(tt): add universal arrows and the functor they define",
+          "коммит": "5c187cd3b"
+        },
+        {
+          "текст": "feat(tt): add abelian categories and short exact sequences",
+          "коммит": "bded2260f"
+        },
+        {
+          "текст": "feat(tt): build an initial object from a weakly initial one",
+          "коммит": "0e7f83799"
+        },
+        {
+          "текст": "feat(tt): add the comparison functor and split coequalizers",
+          "коммит": "7f7781220"
+        },
+        {
+          "текст": "feat(tt): add complete categories and the comma category under a functor",
+          "коммит": "2ad2b11ce"
+        },
+        {
+          "текст": "feat(tt): add first isomorphism, additive categories and kernels",
+          "коммит": "03fa421b1"
+        },
+        {
+          "текст": "feat(tt): read a dot after parentheses, levels, added notation rows",
+          "коммит": "e72cb6bbe"
+        },
+        {
+          "текст": "docs(flang): count the kleisli functors in the manifest and state",
+          "коммит": "846ca4dd7"
+        },
+        {
+          "текст": "feat(tt): add the forgetful functor from the kleisli category",
+          "коммит": "f1b4cae75"
+        },
+        {
+          "текст": "feat(tt): add the free functor into the kleisli category",
+          "коммит": "49fc7d44c"
+        },
+        {
+          "текст": "docs(flang): record the yoneda pass, the manifest file and live gaps",
+          "коммит": "e4d300583"
+        },
+        {
+          "текст": "feat(tt): show a binary product is a limit over the discrete pair",
+          "коммит": "ffa9ec3e1"
+        },
+        {
+          "текст": "feat(tt): show a biproduct in a preadditive category is a product",
+          "коммит": "b2ea3a1d0"
+        },
+        {
+          "текст": "feat(tt): infer the type of a definition that has no type line",
+          "коммит": "d884f9413"
+        },
+        {
+          "текст": "feat(tt): prove naturality of the yoneda bijection",
+          "коммит": "0d0ebbfef"
+        },
+        {
+          "текст": "feat(tt): drop the kernel workaround laws from algebra structures",
+          "коммит": "22b46d92f"
+        },
+        {
+          "текст": "feat(tt): show a retract of a limit cone is a limit cone",
+          "коммит": "1b8f2ea50"
+        },
+        {
+          "текст": "feat(tt): add representations of functors and the universal element",
+          "коммит": "3ca957a47"
+        },
+        {
+          "текст": "feat(tt): add filtered categories and directed preorders",
+          "коммит": "5f2f74e76"
+        },
+        {
+          "текст": "feat(tt): derive limits of a shape from products and equalizers",
+          "коммит": "44832c02f"
+        },
+        {
+          "текст": "feat(tt): make linear maps over a commutative ring a module",
+          "коммит": "da8bb9518"
+        },
+        {
+          "текст": "feat(tt): add the contravariant hom functor",
+          "коммит": "6b198caf6"
+        },
+        {
+          "текст": "feat(tt): package the yoneda embedding as a full and faithful functor",
+          "коммит": "4151734ab"
+        },
+        {
+          "текст": "feat(tt): construct limits from products and equalizers",
+          "коммит": "c72c0d320"
+        },
+        {
+          "текст": "feat(tt): show a product in a preadditive category is a biproduct",
+          "коммит": "a09a82275"
+        },
+        {
+          "текст": "feat(tt): check the whole library as one record in one run",
+          "коммит": "189be2777"
+        },
+        {
+          "текст": "feat(tt): add preadditive categories and biproducts",
+          "коммит": "08a4cacf8"
+        },
+        {
+          "текст": "feat(tt): prove the yoneda lemma, both round trips",
+          "коммит": "ab35a1cc0"
+        },
+        {
+          "текст": "feat(tt): add family products, the cone category, colimit preservation",
+          "коммит": "e21940ba0"
+        },
+        {
+          "текст": "feat(tt): build quotient abelian groups with the universal property",
+          "коммит": "a2d664d65"
+        },
+        {
+          "текст": "feat(tt): add the category of types and the covariant hom functor",
+          "коммит": "9228e5ed7"
+        },
+        {
+          "текст": "fix(tt): type the bound variable when reading back under a binder",
+          "коммит": "547d70ba8"
+        },
+        {
+          "текст": "feat(tt): add hom groups of modules, subgroups and submodules",
+          "коммит": "093e4f2cb"
+        },
+        {
+          "текст": "feat(tt): build cones over a family from arbitrary legs",
+          "коммит": "e3d0d1902"
+        },
+        {
+          "текст": "feat(tt): add discrete categories and diagrams of families",
+          "коммит": "e2a1a0e96"
+        },
+        {
+          "текст": "feat(tt): add equivalences of categories, faithful and dense",
+          "коммит": "de1bf7eaa"
+        },
+        {
+          "текст": "feat(tt): prove extensionality and category laws for group maps",
+          "коммит": "3895f57c3"
+        },
+        {
+          "текст": "feat(tt): add faithfulness of a right adjoint with split counit",
+          "коммит": "36fc9fdc6"
+        },
+        {
+          "текст": "feat(tt): prove composition of abelian group maps is biadditive",
+          "коммит": "d792e204a"
+        },
+        {
+          "текст": "feat(tt): make homomorphisms of abelian groups an abelian group",
+          "коммит": "b97c00e3d"
+        },
+        {
+          "текст": "feat(tt): add colimit cocones and right adjoints preserving limits",
+          "коммит": "a24950cad"
+        },
+        {
+          "текст": "feat(tt): split head forms from unify, compare terms without printing",
+          "коммит": "eb18c5e1b"
+        },
+        {
+          "текст": "feat(tt): add the functor category and the evaluation functor",
+          "коммит": "05accfa13"
+        },
+        {
+          "текст": "feat(tt): package unit and counit of an adjunction as transformations",
+          "коммит": "403a40169"
+        },
+        {
+          "текст": "feat(tt): show a terminal object is a limit of the empty diagram",
+          "коммит": "e5b29c48a"
+        },
+        {
+          "текст": "feat(tt): add monoids, groups, abelian groups, rings and modules",
+          "коммит": "6e3157829"
+        },
+        {
+          "текст": "feat(tt): add the monad of an adjunction and its comparison algebra",
+          "коммит": "236fcab46"
+        },
+        {
+          "текст": "feat(tt): add the category of algebras over a monad",
+          "коммит": "5048ede8b"
+        },
+        {
+          "текст": "feat(tt): add cones, limit cones and functoriality of limits",
+          "коммит": "c7a86795a"
+        },
+        {
+          "текст": "feat(tt): add the opposite functor and isomorphisms in the opposite",
+          "коммит": "0fee3df10"
+        },
+        {
+          "текст": "feat(tt): package whiskering and horizontal composition as values",
+          "коммит": "6f28bdde2"
+        },
+        {
+          "текст": "feat(tt): compare terms structurally before comparing their printed form",
+          "коммит": "076c83eaf"
+        },
+        {
+          "текст": "feat(tt): the terminal object is a unit for the binary product",
+          "коммит": "603ef47b0"
+        },
+        {
+          "текст": "feat(tt): fully faithful functors reflect isomorphisms",
+          "коммит": "3a1a82973"
+        },
+        {
+          "текст": "feat(tt): algebra morphisms and uniqueness of the left adjoint",
+          "коммит": "f55d118f1"
+        },
+        {
+          "текст": "feat(tt): kleisli category, right adjoint maps a product to a product",
+          "коммит": "79778acfc"
+        },
+        {
+          "текст": "feat(tt): fill omitted arguments of the closing step from the goal",
+          "коммит": "6b59eb7ba"
+        },
+        {
+          "текст": "feat(tt): prove the binary product associative up to isomorphism",
+          "коммит": "5d17dfa87"
+        },
+        {
+          "текст": "feat(tt): add pullback pasting and two logic modules to the library",
+          "коммит": "bd839a4af"
+        },
+        {
+          "текст": "feat(tt): add hom-equivalence, unique right adjoint, monads, kleisli",
+          "коммит": "c1b847e12"
+        },
+        {
+          "текст": "feat(tt): compute projections of built structures when unifying",
+          "коммит": "33afd30cc"
+        },
+        {
+          "текст": "feat(tt): add coequalizer, pushout and comparison isomorphisms",
+          "коммит": "0b41ad306"
+        },
+        {
+          "текст": "feat(tt): print bound variables by name, add expanded statements",
+          "коммит": "717f07002"
+        },
+        {
+          "текст": "feat(tt): add the pullback module to the library",
+          "коммит": "62d1d05df"
+        },
+        {
+          "текст": "feat(tt): prove a left adjoint maps a coproduct to a coproduct",
+          "коммит": "3e9b880b6"
+        },
+        {
+          "текст": "feat(tt): add the equalizer module to the library",
+          "коммит": "90b68bba4"
+        },
+        {
+          "текст": "feat(tt): check the unfolded name, accept a law proved on one line",
+          "коммит": "fab7fc800"
+        },
+        {
+          "текст": "feat(tt): add binary product and terminal object modules to the library",
+          "коммит": "7fd646012"
+        },
+        {
+          "текст": "feat(tt): add mono-epi and adjunction transposition modules",
+          "коммит": "b992b66c2"
+        },
+        {
+          "текст": "feat(tt): start the category library with five checked modules",
+          "коммит": "757a4815d"
+        },
+        {
+          "текст": "perf(tt): keep the emitter's sharing tables in hash maps",
+          "коммит": "135cda715"
+        },
+        {
+          "текст": "feat(tt): add a plan that checks library files on both kernels",
+          "коммит": "6d5121911"
+        },
+        {
+          "текст": "feat(tt): own levels per variable, pass products, adjunction, algebra",
+          "коммит": "447a613bc"
+        },
+        {
+          "текст": "feat(tt): regenerate the recursor check record with shared lines",
+          "коммит": "d59263afe"
+        },
+        {
+          "текст": "feat(tt): name the imported module in refusals, split elaborate",
+          "коммит": "2841d5af2"
+        },
+        {
+          "текст": "feat(tt): build structure values in definitions, pass category basics",
+          "коммит": "af903b14d"
+        },
+        {
+          "текст": "feat(tt): choose the notation row by the head of the argument type",
+          "коммит": "cef582834"
+        },
+        {
+          "текст": "feat(tt): share identical record lines, rename only the fields of iff",
+          "коммит": "19a14c7ae"
+        },
+        {
+          "текст": "feat(tt): use the carrier of a structure where a type is expected",
+          "коммит": "90dd5711e"
+        },
+        {
+          "текст": "feat(tt): fill chain link arguments, prove the inverse is unique",
+          "коммит": "94eb778ac"
+        },
+        {
+          "текст": "feat(tt): name leftover universe levels of binder lines as parameters",
+          "коммит": "5811a8033"
+        },
+        {
+          "текст": "feat(tt): elaborate imported modules and link-word binder lines",
+          "коммит": "a2df4c2ec"
+        },
+        {
+          "текст": "feat(tt): build structures as dependent telescopes with named fields",
+          "коммит": "fc820ec9e"
+        },
+        {
+          "текст": "feat(tt): register the choice and propext axioms in the name table",
+          "коммит": "464e3b37d"
+        },
+        {
+          "текст": "feat(tt): defer untyped function arguments, normalise closed levels",
+          "коммит": "906ea9aea"
+        },
+        {
+          "текст": "feat(tt): add hostile termination records",
+          "коммит": "38de8cc3e"
+        },
+        {
+          "текст": "perf(tt): bind arguments without forcing them to head form",
+          "коммит": "69863b4a5"
+        },
+        {
+          "текст": "feat(tt): match structure proof blocks by field name",
+          "коммит": "b133b0967"
+        },
+        {
+          "текст": "feat(tt): count conversion steps through every comparison rule",
+          "коммит": "36b2d708d"
+        },
+        {
+          "текст": "feat(tt): emit fixed record names, quotients and unfold definitions",
+          "коммит": "7fa5ffcc7"
+        },
+        {
+          "текст": "feat(tt): bound conversion by a step budget the checker enforces",
+          "коммит": "7761dece9"
+        },
+        {
+          "текст": "feat(tt): split the elaborator's proof and driver files",
+          "коммит": "54c000d60"
+        },
+        {
+          "текст": "feat(tt): take an explicit context for a chain link",
+          "коммит": "aeb198818"
+        },
+        {
+          "текст": "feat(tt): add stress records for delayed definitions",
+          "коммит": "88632f92e"
+        },
+        {
+          "текст": "feat(tt): elaborate equality chains from the stored basis",
+          "коммит": "31d688a66"
+        },
+        {
+          "текст": "fix(tt): place fuel refusals of the notation pass at the term",
+          "коммит": "20530de30"
+        },
+        {
+          "текст": "perf(tt): compare delayed definitions by arguments before opening",
+          "коммит": "630e4e56f"
+        },
+        {
+          "текст": "perf(tt): build the table of later notations once per file",
+          "коммит": "b4f0a0c9c"
+        },
+        {
+          "текст": "feat(tt): elaborate intermediate facts and goal parts",
+          "коммит": "7b4d635bc"
+        },
+        {
+          "текст": "fix(tt): give each function parameter its shared type in the tree",
+          "коммит": "494e022ab"
+        },
+        {
+          "текст": "feat(tt): keep definitions applied to arguments delayed until forced",
+          "коммит": "53f32f988"
+        },
+        {
+          "текст": "feat(tt): check registered recursors by both kernels",
+          "коммит": "d46fab65e"
+        },
+        {
+          "текст": "feat(tt): elaborate definitions with a declared type",
+          "коммит": "62d99baaf"
+        },
+        {
+          "текст": "feat(tt): elaborate existence proofs and unfold notations",
+          "коммит": "ac9ca0ea2"
+        },
+        {
+          "текст": "feat(tt): let the notation pass own parentheses and unfold notations",
+          "коммит": "78b99d5e2"
+        },
+        {
+          "текст": "feat(tt): elaborate structures, projections and structure proofs",
+          "коммит": "dd5a6ad6b"
+        },
+        {
+          "текст": "feat(tt): elaborate transport and direct proofs into checked theorems",
+          "коммит": "f67eea9d1"
+        },
+        {
+          "текст": "feat(tt): add elaborator fixtures for named arguments and functions",
+          "коммит": "4f6bf665f"
+        },
+        {
+          "текст": "feat(tt): elaborate inductive types and theorem statements to records",
+          "коммит": "0705a7183"
+        },
+        {
+          "текст": "feat(tt): print surface terms back to source with a round-trip check",
+          "коммит": "751c96d7f"
+        },
+        {
+          "текст": "feat(tt): store a definitional height with every declaration",
+          "коммит": "f65479ea5"
+        }
+      ],
+      "скрыто": 34
     },
     {
       "дата": "2026-12-04",
@@ -42505,9 +46078,13 @@
         {
           "текст": "feat(lean): the model reads a claim closed by the known prefix rule",
           "коммит": "1d52baf1a"
+        },
+        {
+          "текст": "fix(translation): the hypotenuse forgery reads the renamed C file",
+          "коммит": "7a6c923e9"
         }
       ],
-      "скрыто": 28
+      "скрыто": 27
     },
     {
       "дата": "2026-11-25",
@@ -43619,6 +47196,10 @@
           "коммит": "2b8a06c46"
         },
         {
+          "текст": "feat(translation): each runtime function of the print has a model",
+          "коммит": "b01bf18c6"
+        },
+        {
           "текст": "feat(lean): symbolic walk follows number types through data",
           "коммит": "e59836798"
         },
@@ -43689,6 +47270,10 @@
         {
           "текст": "feat(lean): symbolic comparison reads lists, folds, filters and forms",
           "коммит": "8c7cdd802"
+        },
+        {
+          "текст": "ci(translation): validate the printed c on every push with bounds",
+          "коммит": "5ef82794d"
         },
         {
           "текст": "fix(lean): the reference gives +0 for a zero product, quotient, rest",
@@ -43779,7 +47364,7 @@
           "коммит": "1ab357bf8"
         }
       ],
-      "скрыто": 54
+      "скрыто": 52
     },
     {
       "дата": "2026-11-07",
@@ -43833,6 +47418,10 @@
           "коммит": "e67aa714f"
         },
         {
+          "текст": "fix(translation): the fold step forgery follows the 9d print",
+          "коммит": "7d1fbf045"
+        },
+        {
           "текст": "chore(numbers): counts and ceiling follow the rebase onto dev 51779a9f2",
           "коммит": "dfbb4d739"
         },
@@ -43841,7 +47430,7 @@
           "коммит": "aacbc97ae"
         }
       ],
-      "скрыто": 16
+      "скрыто": 15
     },
     {
       "дата": "2026-11-03",
@@ -44053,6 +47642,10 @@
       "дата": "2026-10-18",
       "записи": [
         {
+          "текст": "feat(translation): symbolic proofs and the whole docs corpus",
+          "коммит": "b9b37ca6e"
+        },
+        {
           "текст": "feat(lean): symbolic comparison of printed C with the reference",
           "коммит": "1632ddaf9"
         },
@@ -44093,6 +47686,10 @@
           "коммит": "f376a6ecf"
         },
         {
+          "текст": "feat(translation): validate the printed C against the reference",
+          "коммит": "e02b0262f"
+        },
+        {
           "текст": "feat(lean): reference answers on witnesses for translation validation",
           "коммит": "e5db23a40"
         },
@@ -44113,7 +47710,7 @@
           "коммит": "6882b72de"
         }
       ],
-      "скрыто": 45
+      "скрыто": 43
     },
     {
       "дата": "2026-10-28",
@@ -44835,11 +48432,15 @@
           "коммит": "d3d032e70"
         },
         {
+          "текст": "feat(translation): the matcher replays the measure guard by its shape",
+          "коммит": "1c0fec00d"
+        },
+        {
           "текст": "feat(checker): both checkers replay restricted citations and hypotheses",
           "коммит": "d9ed9d855"
         }
       ],
-      "скрыто": 25
+      "скрыто": 24
     },
     {
       "дата": "2026-10-11",
@@ -45347,6 +48948,10 @@
           "коммит": "d5a0ea470"
         },
         {
+          "текст": "refactor(translation): the matcher suite is a proved plan with 32 probes",
+          "коммит": "34db94fa2"
+        },
+        {
           "текст": "test(probes): sixty-two reasoning texts cover all twenty-four moods",
           "коммит": "8ccbb1834"
         },
@@ -45369,9 +48974,13 @@
         {
           "текст": "fix(ledger): all 112 rule anchors point at real kernel lines again",
           "коммит": "efdab6497"
+        },
+        {
+          "текст": "fix(translation): filter is replayed and the measure guard is counted",
+          "коммит": "45c8c0435"
         }
       ],
-      "скрыто": 103
+      "скрыто": 101
     },
     {
       "дата": "2026-10-02",
@@ -46251,6 +49860,10 @@
           "коммит": "7b072fb42"
         },
         {
+          "текст": "Задача 1401: две дыры сличителя перевода закрыты — сперва подделки, потом починка",
+          "коммит": "553f593e0"
+        },
+        {
           "текст": "fix(ведомость правил, сайт): 108 опор правил вывода и счёт теорем сведены с деревом после правки ядра задачи 7563",
           "коммит": "5d46040e9"
         },
@@ -46315,7 +49928,7 @@
           "коммит": "ed53dfff9"
         }
       ],
-      "скрыто": 36
+      "скрыто": 35
     },
     {
       "дата": "2026-09-17",
@@ -46331,6 +49944,10 @@
         {
           "текст": "feat(расширения): .fscript — второй закрытый список, 44 места отбора называют оба целиком — ждут 5",
           "коммит": "0c644e208"
+        },
+        {
+          "текст": "docs(ведомости): у восьми tsv первой строкой шапка «ЧТО / ЗАЧЕМ / КТО ЧИТАЕТ», docs/javascript-checks-breakdown.tsv снесён — шапок 8 из 8, снос 1 с доводом, читателей 9, коды до/после те же",
+          "коммит": "002a61bd1"
         },
         {
           "текст": "proof(lean): ловушки 55 и 56 — гипотеза без себя в открытых отвергнута; ход работы в задаче 3846",
@@ -46357,7 +49974,7 @@
           "коммит": "87baf41c1"
         }
       ],
-      "скрыто": 37
+      "скрыто": 36
     },
     {
       "дата": "2026-09-15",
@@ -46448,6 +50065,10 @@
     {
       "дата": "2026-09-14",
       "записи": [
+        {
+          "текст": "fix(перевод): сличитель собирается на раннере GitHub — буферы сборки вмещают самую длинную строку, gcc 13 не видит усечения",
+          "коммит": "98518fea4"
+        },
         {
           "текст": "fix(сверщик): сборка снова зелёная — стороны формулы в «то_же_отношение» названы «зл» и «зп», и перепись мест отбора по расширению («фп|фланг», file-extensions.flang) сверщик своим местом не числит",
           "коммит": "72e7803ba"
@@ -46773,6 +50394,10 @@
           "коммит": "8817e2595"
         },
         {
+          "текст": "feat(перевод): сличитель на C переигрывает протокол перевода, шестнадцать опытов сходятся с ожиданием",
+          "коммит": "6ebd5e18e"
+        },
+        {
           "текст": "feat(печать-c): печатник ведёт протокол перевода по ключу «--протокол», без ключа C выходит прежним байт в байт",
           "коммит": "cb94b08b0"
         },
@@ -46821,7 +50446,7 @@
           "коммит": "c12209f3c"
         }
       ],
-      "скрыто": 63
+      "скрыто": 61
     },
     {
       "дата": "2026-09-13",

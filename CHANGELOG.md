@@ -1,27 +1,700 @@
 # Журнал изменений flang
 
-<!-- Файл печатается `bootstrap/flang run-script changelog:build` (план «Напечатать журнал изменений»
-     в scripts/site/build-changelog.fscript) из тегов и коммитов. Править его руками
-     бессмысленно: `bootstrap/flang run-script changelog:check` сверяет записанное с напечатанным
-     и покраснеет при первом расхождении. Меняйте историю и перепечатывайте журнал. -->
+<!-- bootstrap/flang run-script changelog:build -->
 
-Релиз языка — это тег `vX.Y.Z`, а по нему архив формулы и публикация в npm.
-Строки под релизом — заголовки коммитов, вошедших в него: в этом репозитории
-заголовок пишется утверждением о том, что теперь правда, поэтому он и есть
-готовая запись журнала. Правки, от которых язык снаружи не меняется, —
-планы, спецификации, тесты, скрипты, — сосчитаны, но не перечислены.
+Коммиты сгруппированы по версиям. У каждого заголовка указан короткий хеш коммита.
+Изменения только в тестах и служебных файлах учтены в общем числе правок.
+Архивы и пакеты доступны на [GitHub](https://github.com/digitable-lol/flang/releases).
+
+## 0.9.4 — 16 декабря 2026
+
+- chore(release): sha256 of the 0.9.4 archive (`04efeab`)
+- chore(release): version 0.9.4 and its release notes (`0014950`)
+- fix(checker): compare grouped fields using the source token spacing (`6a3df8c`)
+- feat(lean): span monads and their maps recover categories and functors (`895a37d`)
+- feat(category): add nerves, bicategories and derived localization (`0111e23`)
+- feat(lean): the Segal maps characterize nerves in every dimension (`97d30a0`)
+- chore(seed): reprint the compiler with process measure checks (`a8d4cb5`)
+- test(targets): report missing JavaScript probe tools separately (`2db7e9c`)
+- test(targets): run exact integer probes on JavaScript and TypeScript (`e84d4c0`)
+- fix(parser): handle invalid positions and bound REPL slices (`f3c4e1f`)
+- fix(csharp): discard unused contexts without changing named calls (`9a7132f`)
+- fix(processes): both IO services handle datagram replies (`ce98a67`)
+- fix(test): process scenarios enforce termination measures (`36e3777`)
+- docs(tasks): retire the arithmetic refusal report (`c68d307`)
+- chore(seed): regenerate the compiler with checked branch comparisons (`70e48cf`)
+- test(bignum): verify exact division by doubling the divisor in Lean (`a54ad9c`)
+- fix(checker): verify order weakening under a branch hypothesis (`9b147bc`)
+- test(kernel): exercise nested matches with direct constructors (`19fd0f9`)
+- fix(rust): keep stack and field checks clear of Clippy warnings (`b550b5f`)
+- fix(record): derive weak bounds from strict branch conditions (`36cf9b2`)
+- style(targets): format the Elixir, Rust and JavaScript runtimes (`d30c81a`)
+- feat(category): the Grothendieck construction has cocartesian lifts (`7b15ae1`)
+- fix(checker): pass the source context through the Lean block census (`246b7b0`)
+- test(proof): name the signed zero counterexample directly (`08ac7c4`)
+- feat(category): build generalized points and enriched functors (`17e68b3`)
+- fix(proof): explain which implicit induction cases remain open (`fe1cf56`)
+- test(proof): cover both bounds of doubling and signed zero (`e5f9fd9`)
+- fix(kernel): reduce a variable match with a common boolean result (`5968f75`)
+- fix(checks): build the replay checker and prove the empty tree case (`b78d0d5`)
+- feat(stdlib): compute exact nonnegative quotients without floating point (`6ab9724`)
+- feat(category): extend naturality from edges to arbitrary paths (`0119d05`)
+- refactor(checker): share choice rules and group translations by concept (`bba5ee3`)
+- chore(seed): compiler includes word checks and Han identifiers (`bf82710`)
+- fix(checker): verify list inclusion and length in Lean (`9e98153`)
+- fix(checker): replay strict products and natural argument bounds in Lean (`c9ee06e`)
+- feat(category): restriction from Karoubi envelopes is an equivalence (`aabdc88`)
+- fix(checker): replay positive products and natural argument bounds (`2e6c139`)
+- test(check): word overflow warnings have a diagnostic and a probe (`d05e2ab`)
+- fix(emit): both JS and Rust import the C identifier helper (`949cfaa`)
+- feat(tt): split idempotents and extend functors to Karoubi envelopes (`84da09b`)
+- fix(check): report runtime word range checks in proof mode (`190c747`)
+- fix(checker): replay inclusion and length by induction on a list (`ac5bfc2`)
+- feat(tt): prove groupoid, free, slice and comma category laws (`d4bd4b1`)
+- fix(tt): library checks preserve UTF-8 across jq read boundaries (`0ac1456`)
+- fix(python): load plan support only in a program with a plan (`7a917d6`)
+- test(self): remainder examples expect positive zero (`7f9c739`)
+- fix(elixir): node numbers use the same format as the reference (`30903d0`)
+- fix(emit): encode Han characters in portable identifiers (`d0875cb`)
+- fix(elixir): keep both division clauses together (`b98377c`)
+- feat(argue): reference names, sentence ends after units, no empty units (`8157720`)
+- feat(russian): the grammar reads thirteen more constructions of science (`a21fa6e`)
+- feat(argue): cheaper step court, heading words that tell columns apart (`708a228`)
+- feat(argue): link a sentence to a table by its heading words (`92a5c2b`)
+- fix(argue): leave room in memory for the parallel probe runs (`f48499f`)
+- feat(argue): read simple formulas into the checks of numbers (`a28d71d`)
+- perf(argue): run an article of the probe set once, in parallel (`9444235`)
+- fix(self): distributed guards lengths, ports and separators (`ec745f6`)
+- fix(self): cli handles a bad number and an empty string (`7eb9ace`)
+- fix(self): builtins handles a failing built-in in a total function (`57b2716`)
+- fix(self): proofterm imports the six C printer names it uses (`9465a78`)
+- fix(self): lsp imports the lexer helpers that its table pieces call (`4306b79`)
+- fix(argue): the row a sentence names, one total, one court (`5af1d84`)
+- fix(argue): drop the hyphen probes, recount corpus lines (`89f82e9`)
+- feat(argue): read tables, split errors from unnamed premises (`fbd30a1`)
+- fix(argue): the whole a sentence earlier and the threshold beside p (`c9b9da9`)
+- feat(argue): contradictions between judgments and numbers that disagree (`f398bdb`)
+- feat(argue): links of notions read from the text in the argue check (`a350a2c`)
+- feat(argue): the article command takes the dictionary by itself (`59c0650`)
+- docs(argue): the conditional is one judgment; numbers of the new measure (`eba5d38`)
+- feat(argue): only a named conclusion starts a step without a markup (`59ab3a8`)
+- fix(russian): work limit 60000 pairs; the projections plan builds (`2430d84`)
+- fix(russian): probes and page numbers follow the rebase on the trunk (`cc35b7e`)
+- feat(russian): the grammar reads twelve more constructions (`403ba0e`)
+- feat(russian): the grammar reads more and flags incomplete readings (`368cadd`)
+- perf(argue): the guard and the launch of projections are light plans (`ff50b06`)
+- feat(argue): articles in LaTeX and Markdown are read by flang itself (`7ec09cd`)
+- feat(argue): an article is checked without a markup and a model (`01edaeb`)
+- feat(ct): theorems about every category, proved by the kernel (`b9d48c6`)
+- feat(argue): steps are judged under every reading of the grammar (`b41114c`)
+- feat(russian): a word the dictionary lacks is read by its ending (`c70c27d`)
+- fix(argument-check): numeral gender and a property as the subject (`e350375`)
+- chore(release): the tap and the pages follow 0.9.3 (`7e46da4`)
+- feat(russian): preserve pronunciation alternatives for lexical matching (`5f92e59`)
+- feat(russian): trace dictionary readings to grammatical evidence (`5f2ef3f`)
+- feat(russian): expose utterance evidence with graph bindings (`f53e707`)
+- fix(reasoning): the reasoning check imports the shared pregroup module (`fab1938`)
+- test(probes): 67 english sentences and 25 arguments are checked (`840f091`)
+- feat(ct): an english text becomes a reasoning map judged by the kernel (`5c7355c`)
+- feat(ct): an english sentence is checked by a pregroup of typed words (`eaa9415`)
+- feat(ct): english morphology reads the class and features of a word (`5c951c2`)
+- refactor(ct): the pregroup module is shared and searches word by word (`1d0cf45`)
+
+Без заголовков учтено 103 правки.
 
 ## 0.9.3 — 7 декабря 2026
 
 - chore(release): sha256 of the 0.9.3 archive (`9efe15f`)
 - chore(release): version 0.9.3 and its release notes (`7349ef0`)
+- feat(tt): run the differential corpus through a fscript plan (`9f8b498`)
+- chore(tt): make the missing corpus scripts an explicit makefile error (`6a13579`)
 - chore(tt): the lean type theory checker file is named in english words (`ea3665b`)
+- feat(tt): define the descent from a coequalizer of fp objects (`cc390aa`)
+- chore(tt): update the lex coproduct manifest count (`3a306e3`)
+- feat(tt): step law of the one-step extension at the new point (`09438fb`)
+- feat(tt): left legs into the lex coproduct are compatible (`a3ef918`)
+- feat(tt): add values of a left exact functor on an additive category (`ca78bf2`)
+- feat(tt): colimits of precomposition agree with the comparisons (`6e7eb84`)
+- feat(tt): check one file from its imports' summaries in the plan (`2e1a139`)
+- feat(tt): show the descent from the reflected cokernel is unique (`4e78b13`)
+- feat(tt): legs into the coproduct of two lex functors (`ee76b14`)
+- feat(tt): step law of the one-step extension at old points (`190e238`)
+- feat(tt): descend from the reflected pointwise cokernel (`0e8c0b0`)
+- feat(tt): make the opposite of an abelian category abelian (`efa38d6`)
+- feat(tt): step isomorphisms of an iteration extended by one step (`7e8582e`)
+- fix(tt): report an ill-typed intermediate as a kernel fault (`069a704`)
+- feat(tt): swap kernels and cokernels in the opposite category (`67d44cc`)
+- feat(tt): start isomorphism of an iteration extended by one step (`27e5813`)
+- feat(tt): transport commutes with arrows of a preorder diagram (`3ae1bb6`)
+- chore(tt): list cocompleteness pieces in the order manifest (`5bb92c0`)
+- feat(tt): swap injectives and projectives in the opposite category (`70af97c`)
+- feat(tt): vertex of the coproduct of two lex functors (`40b5f88`)
+- feat(tt): immediate predecessors are unique (`07f4ca1`)
+- feat(tt): bundle the mitchell embedding properties of the hom functor (`2259eb9`)
+- feat(tt): functor of an iteration extended by one step (`6678225`)
+- feat(tt): splitting functor and isomorphisms along equalities (`71e2758`)
+- feat(tt): split points of a segment at an element, monotonically (`8ed6a6e`)
+- feat(tt): extend a diagram on a preorder by a top object (`523a396`)
+- feat(tt): diagram of representables of products of elements (`0c6f5eb`)
+- feat(tt): show linear maps of hom modules come from arrows (`55e9462`)
+- feat(tt): objects and arrows of a diagram extended by a top (`f350f4b`)
+- feat(tt): add a top element to a preorder (`38f11c6`)
+- feat(tt): compute an indexed recursor on a function-valued field (`4f16bad`)
+- feat(tt): keep projectivity and generation under coproducts (`11f4ac6`)
+- feat(tt): products of arrows respect identities and composition (`b104698`)
+- feat(tt): build the cocone of coequalizer descents (`bc14dac`)
+- feat(tt): the product of two filtered categories is filtered (`801856a`)
+- feat(tt): dependent classical choice by a condition (`f9bec1b`)
+- feat(tt): classical choice of a value by a condition (`0ee0ea6`)
+- feat(tt): get cocompleteness from coproducts and coequalizers (`6e19074`)
+- chore(tt): list representable coequalizers in the manifest (`0350ecb`)
+- feat(tt): restrict a transfinite iteration to an initial segment (`46d31f4`)
+- feat(tt): coequalizers of representable lex functors are representable (`3e4d1dd`)
+- feat(tt): show the hom functor into modules keeps kernels and epis (`06d89a0`)
+- feat(tt): morphisms of iterations are unique (`5ea9490`)
+- feat(tt): iteration morphisms agree at limit points (`f0b7494`)
+- feat(tt): a coproduct of finitely presentable objects is one too (`5fcd200`)
+- feat(tt): send objects to modules over endomorphisms of a generator (`cb2f587`)
+- feat(tt): make arrows out of an object a module over its endomorphisms (`2b643c5`)
+- feat(tt): descend from a coproduct of fp objects and decompose (`b6233eb`)
+- feat(tt): show precomposition turns cokernels into kernels (`8b674b1`)
+- chore(tt): list representable coproducts and update lex presentability (`34d748f`)
+- feat(tt): drop the density hypothesis from presentability of lex (`eca2e36`)
+- feat(tt): iteration morphisms agree at the start and at successors (`e6ed900`)
+- feat(tt): maps from a coproduct of fp objects pass through a stage (`4d2d68f`)
+- feat(tt): morphisms of transfinite iterations (`f6c7ccd`)
+- feat(tt): every element is least, a successor or a limit (`b8c75be`)
+- feat(tt): proof by contradiction and strict order from negation (`70cd952`)
+- feat(tt): the representable of a terminal object is initial in lex (`5800e0b`)
+- feat(tt): generic transfinite iterations of a pointed endofunctor (`f56a12b`)
+- feat(tt): build the cocone of copairings over a product diagram (`7c51c7c`)
+- feat(tt): finitely presentable left exact functors are retracts (`fe9f76f`)
+- feat(tt): unfolding law of transfinite recursion (`3844500`)
+- feat(tt): the density cocone is a colimit among left exact functors (`57631e2`)
+- feat(tt): well-founded recursion on well-ordered types (`e64b224`)
+- test(tt): refuse large elimination from non-subsingleton propositions (`07a002f`)
+- feat(tt): coproducts of representable lex functors are representable (`1f550d3`)
+- feat(tt): embed an additive functor into a product of dual hom functors (`0158edf`)
+- feat(tt): take products of families of functors into abelian groups (`c66d06e`)
+- feat(tt): extend into the dual hom functor along monos (`ec8045e`)
+- feat(tt): prove the dual additive yoneda correspondence (`4aaee55`)
+- feat(tt): build the dual hom functor into an abelian group (`c9489c3`)
+- fix(tt): eta-expand only a value whose type is a function type (`0cc229d`)
+- feat(tt): copairing commutes with arrows; note duality caveats (`c84da45`)
+- test(tt): refuse large elimination beyond lean's criterion (`412456d`)
+- chore(tt): list lex local presentability in the order manifest (`6fef543`)
+- feat(tt): assemble local finite presentability of lex functors (`12dd255`)
+- feat(tt): retracts of representables are finitely presentable (`12b3d7f`)
+- fix(tt): allow large elimination when data fields are indices (`425a7f7`)
+- chore(tt): list pointwise evaluation in the order manifest (`da7f63b`)
+- feat(tt): restricted Yoneda values are left exact for closed generators (`7f3bd9b`)
+- feat(tt): show representable lex functors are finitely presentable (`4cd65c9`)
+- feat(tt): pseudofunctors into categories and grothendieck arrows (`6edc4fa`)
+- feat(tt): the leg from the start of a cell chain is a cell complex (`0c5c6e0`)
+- feat(tt): restricted Yoneda of an lfp category is fully faithful (`1309504`)
+- fix(tt): take the library texts from HEAD in the build-and-check plan (`574a08e`)
+- feat(tt): squares into a small chain colimit lift through a stage (`41c1f96`)
+- feat(tt): descend from colimits of lex functors at an object (`301d29f`)
+- feat(tt): recover a restricted transformation from its cocone descent (`d0ec031`)
+- feat(tt): the small object step solves every lifting square (`0396be6`)
+- feat(tt): one step of the small object argument (`abfd831`)
+- feat(tt): prove mac lane coherence for monoidal categories (`1a54cca`)
+- chore(tt): list the pointwise colimit cocone in the order manifest (`e06940c`)
+- perf(tt): print mismatches only at the top and try function eta last (`74f827b`)
+- feat(tt): show the pointwise cocone of lex functors is a colimit (`cca3a3d`)
+- feat(tt): tail main lemma for tensors of structural arrows (`a71e5b1`)
+- feat(tt): legs from a restricted transformation form a cocone (`3513fa9`)
+- feat(tt): add casts and pointwise naturality for restricted Yoneda (`e964d6f`)
+- test(tt): a plan that forges the merged record and wants two refusals (`218ec80`)
+- feat(tt): tail main lemma for composites (`1cba526`)
+- feat(tt): build the pointwise colimit cocone of lex functors (`ca7dd13`)
+- feat(tt): tail main lemma for inverse associator and unitors (`ccb4b88`)
+- feat(tt): the restricted Yoneda functor of an lfp category is faithful (`305c30e`)
+- feat(tt): arrows agreeing on generators of an lfp category are equal (`14bb25a`)
+- feat(tt): tail main lemma for identities, associator and unitors (`31e20ee`)
+- feat(tt): define the Yoneda functor restricted to generators (`e62d673`)
+- feat(tt): retracts of representables are presentable given pointwise (`7bea69c`)
+- feat(tt): a retract of a finitely presentable object is one too (`a4a2531`)
+- feat(tt): arrows to a tail commute with transport in the tail (`7e2c396`)
+- fix(tt): check repeated names only for files of the library (`f250412`)
+- feat(tt): structural arrows preserve every tail of a word (`7dfd7c7`)
+- chore(tt): list pointwise left exactness in the order manifest (`bb2b97f`)
+- feat(tt): show pointwise filtered colimits of lex functors are lex (`01cbbd9`)
+- fix(tt): rename the equalizer built from its property (`b73bf8c`)
+- feat(tt): carry the density diagram and cocone into left exact functors (`8345f54`)
+- feat(tt): make the kernel functor between left exact functors left exact (`862f411`)
+- feat(tt): show kernel functors between left exact functors keep kernels (`3de33f9`)
+- fix(tt): rename algebra declarations that clash with category names (`5d23c2d`)
+- fix(tt): rename two type lemmas that clashed with other modules (`14515c7`)
+- feat(tt): main coherence lemma for the unitors (`05975af`)
+- feat(tt): refuse a file that redeclares a library name in the plan (`9a57a65`)
+- feat(tt): every element of a colimit of types comes from a leg (`a45f94d`)
+- feat(tt): swap a diagram of lex functors into diagrams of types (`766683e`)
+- fix(tt): order modules by imports and refuse a name declared twice (`e9dc38d`)
+- feat(tt): left exact functors are filtered colimits of representables (`7a2ccc1`)
+- feat(tt): main coherence lemma for inverse associator and left unitor (`f2c7ea6`)
+- feat(tt): prove the elements of a left exact functor are cofiltered (`05d431a`)
+- feat(tt): read exactness by elements off a kernel of abelian groups (`047513c`)
+- feat(tt): recognise kernels of abelian groups by elements (`060de69`)
+- feat(tt): build products of elements of a left exact functor (`4855868`)
+- feat(tt): show representables separate additive transformations (`0eef2de`)
+- feat(tt): build equalizers of functors from pointwise equalizers (`ed2f905`)
+- fix(tt): list algebra files that import order after the order modules (`0c1668c`)
+- feat(tt): lift out of representables along pointwise surjections (`d068881`)
+- feat(tt): build products of functors from pointwise products (`d6a4023`)
+- feat(tt): compose left exact functors (`b9ec74f`)
+- feat(tt): show transformations between hom functors are precompositions (`8dabb4c`)
+- chore(tt): list presentable representables in the order manifest (`9df9644`)
+- feat(tt): make the additive yoneda element additive and natural (`1ca2762`)
+- feat(tt): prove filtered colimits of type diagrams are left exact (`bad70f8`)
+- feat(tt): main coherence lemma for the associator (`53d9f52`)
+- feat(tt): reduce finite presentability of representables to evaluation (`3505ab1`)
+- feat(tt): prove the additive yoneda correspondence (`48612b9`)
+- feat(tt): arrows to the tail commute with the associator (`2b3cfb9`)
+- feat(tt): show hom functors of a preadditive category are left exact (`490ab13`)
+- feat(tt): filtered colimits of type diagrams preserve any equalizer (`da9a41c`)
+- feat(tt): feed each module its imports' summaries in the library plan (`cfdd8e3`)
+- feat(tt): elaborate a module from its imports' summaries (`6f83cb7`)
+- feat(tt): main coherence lemma for composites (`84d9a31`)
+- feat(tt): filtered colimits of type diagrams preserve any product (`fa312f2`)
+- feat(tt): compare maps out of a representable with evaluation in lex (`1417eb5`)
+- feat(tt): make pointwise monos and epis into abelian groups normal (`ec29df8`)
+- feat(tt): main coherence lemma for identities and transport lemmas (`784dd66`)
+- feat(tt): reduce mac lane coherence to the main lemma (`09a33e8`)
+- feat(tt): descend through pointwise normal epis of functors (`0eef04b`)
+- feat(tt): elements of an equalizer colimit are fixed by the inclusion (`bb1ed1a`)
+- chore(tt): count the restriction isomorphism in the order manifest (`1f729a9`)
+- feat(tt): add a plan that builds the elaborator from HEAD and checks (`19d31b7`)
+- fix(tt): solve the maximum of an unknown and a level against that level (`8d886c1`)
+- feat(tt): restrict the free extension to representables (`adca2e9`)
+- feat(tt): lift through pointwise normal monos of functors (`9c73826`)
+- feat(tt): structural arrows preserve the normal form of words (`c6cef61`)
+- chore(tt): update the free cocompletion functor manifest count (`e6df660`)
+- feat(tt): every structural arrow has an inverse value (`eeee2f5`)
+- feat(tt): show the free extension sends identities to identities (`422ea3b`)
+- feat(tt): state the small object argument with cell complexes (`ae5a9f3`)
+- feat(tt): invert the equalizer comparison of filtered colimits (`66e985b`)
+- fix(tt): use the levels of the call in an indexed induction step (`6504024`)
+- fix(tt): do not unfold a functor given by a structure projection (`23bffe0`)
+- feat(tt): show the pointwise equalizer of diagrams is an equalizer (`6a2932f`)
+- feat(tt): well-ordered types and continuous chains in a category (`82a12a6`)
+- feat(tt): elements of a product colimit are fixed by their projections (`a5621c6`)
+- feat(tt): right class of a weak factorization system is pullback-stable (`b57114a`)
+- feat(tt): projections recover the pair through colimits of a product (`320c980`)
+- feat(tt): compute an indexed recursor on a recursive constructor (`5eb23f9`)
+- feat(tt): extend natural transformations along the free extension (`8123de9`)
+- feat(tt): left class of a weak factorization system, isos and composites (`9211880`)
+- feat(tt): lifting properties and weak factorization systems (`ee4f2a1`)
+- feat(tt): compute colimits of composite and identity transformations (`1999a56`)
+- chore(tt): list the free cocompletion modules (`783bfa4`)
+- feat(tt): build the colimit diagram and cocones of the free extension (`631807b`)
+- feat(tt): normal forms of words absorb tails and are idempotent (`4daabef`)
+- feat(tt): invert the product comparison of filtered colimits (`b97dd24`)
+- feat(tt): state the cokernel laws of additive functors pointwise (`90e9f87`)
+- feat(tt): show the pointwise product of diagrams is a product (`92786a4`)
+- feat(tt): invertibility of the non-recursive structural arrows (`bfdeb02`)
+- feat(tt): state the kernel laws of additive functors pointwise (`c651c72`)
+- feat(tt): pair transformations into the pointwise product of diagrams (`856601d`)
+- feat(tt): add the projections of the pointwise product of diagrams (`0866bbd`)
+- feat(tt): left and right unitors agree on the unit object (`a1505b0`)
+- feat(tt): show lifted Q/Z is a cogenerator of abelian groups (`c686210`)
+- perf(tt): compare terms up to implicitness without copying them (`bb39ec5`)
+- feat(tt): state left exactness of colimits of type diagrams (`281b037`)
+- feat(tt): state the free cocompletion of a small category (`204379c`)
+- feat(tt): make the colimit of type diagrams a functor (`ae64da1`)
+- feat(tt): give abelian groups enough injective objects (`a8ee1c6`)
+- fix(tt): elaborate a transport motive against the motive type (`7348fae`)
+- feat(tt): show filtered colimits of one-point types have one point (`7777934`)
+- chore(tt): list the density theorem module (`c18cc54`)
+- feat(tt): prove every functor into types is a colimit of representables (`072bc16`)
+- fix(tt): find the motive of a recursor of an indexed family (`300bc78`)
+- feat(tt): prove filtered colimits of types preserve equalizers (`66667fc`)
+- feat(tt): prove kelly's lemma for the right unitor (`b1bd83b`)
+- feat(tt): lift equalizer comparison injectivity and equalize at a sink (`9a0b143`)
+- feat(tt): prove the equalizer comparison of filtered colimits injective (`03f3a43`)
+- feat(tt): prove kelly's lemma for the left unitor (`c837ed3`)
+- feat(tt): embed every abelian group into an injective one (`744ddd4`)
+- feat(tt): compare the filtered colimit of an equalizer of types (`204269a`)
+- feat(tt): first steps of kelly's lemma for monoidal categories (`c00dc77`)
+- feat(tt): induce maps of colimits of types from transformations (`c7aa57e`)
+- feat(tt): show products of injective abelian groups are injective (`249e748`)
+- feat(tt): define the equalizer of two transformations of type diagrams (`2369ae7`)
+- chore(tt): list the cocomplete and locally presentable modules (`ec01ae3`)
+- feat(tt): define cocomplete and locally finitely presentable categories (`815fb67`)
+- feat(tt): build products of families of abelian groups (`949fa4c`)
+- feat(tt): prove filtered colimits of types preserve binary products (`ec84ba2`)
+- feat(tt): inverse structural arrows and inverses under tensor (`ac21b45`)
+- feat(tt): show free modules are projective (`46bf411`)
+- feat(tt): compare the filtered colimit of a product and prove it onto (`cff0ffc`)
+- feat(tt): prove the universal property of free modules (`6880219`)
+- feat(tt): make formal combinations a module (`5677888`)
+- feat(tt): insert an identity for a reason that starts from one (`479e17c`)
+- feat(tt): split elements of a product diagram into their parts (`c9516ee`)
+- feat(tt): prove the adjoint lifting theorem (`af24c25`)
+- chore(tt): list the gabriel-ulmer foundation modules (`786ffeb`)
+- feat(tt): define the product of two diagrams of types (`3908c01`)
+- feat(tt): define finitely presentable objects (`a0ecb71`)
+- feat(tt): equal classes of a filtered colimit of types converge (`ab2011e`)
+- feat(tt): embed a small category into its left exact functors (`27d01fd`)
+- feat(tt): show convergence in a filtered diagram is an equivalence (`d8bc7f4`)
+- feat(tt): add elements of the free module (`a9bc13c`)
+- feat(tt): define formal combinations and the carrier of free modules (`c4fa7db`)
+- feat(tt): define left exact functors and show representables are (`6620d11`)
+- feat(tt): define finite types and finite categories (`f5c8c82`)
+- feat(tt): characterise projectives by lifting and close them under sums (`3a76776`)
+- feat(tt): build colimits of small diagrams in the category of types (`f32e537`)
+- feat(tt): factor transformations through the pointwise cokernel (`7106fab`)
+- fix(tt): pick the notation row that elaborates when no head matches (`7f33d10`)
+- feat(tt): build coproducts and coequalizers in the category of types (`6e79f64`)
+- chore(tt): list the tannaka reconstruction modules (`4a99bfa`)
+- feat(tt): show natural endomorphisms of group actions are invertible (`a5a64c2`)
+- feat(tt): prove lifted Q/Z separates elements at every level (`ad02939`)
+- fix(tt): postpone a level equation with an unknown under imax (`cebb38c`)
+- refactor(tt): state the cyclic subgroup map for groups at every level (`0a86ec4`)
+- feat(tt): reconstruct a monoid from its forgetful functor on actions (`09fdd0d`)
+- feat(tt): lift abelian groups to a higher level and keep divisibility (`345b5de`)
+- chore(tt): list the monoid action module after the algebra modules (`5a50933`)
+- feat(tt): obtain the isbell adjunction from the hom bijection (`d3e9160`)
+- feat(tt): prove Q/Z separates the elements of abelian groups (`fadbbcb`)
+- feat(tt): define monoid actions and their forgetful functor (`a2d8469`)
+- fix(tt): keep each import list of the checking plan free of repeats (`743fc1b`)
+- feat(tt): build the homomorphism from a cyclic subgroup to Q/Z (`6d7bea8`)
+- docs(tt): route the library towards gabriel-ulmer and tannaka duality (`045fb6c`)
+- perf(tt): remember pairs proved equal within one conversion check (`dbcacd2`)
+- feat(tt): show the order fraction map kills multiples of the order (`5c9a84d`)
+- feat(tt): carry universal arrows along an invertible comparison (`84c4eaa`)
+- feat(tt): show natural transformations into types form an end (`55fe6c2`)
+- feat(tt): define the order fraction map from integers to Q/Z (`d9fc48e`)
+- feat(tt): functors inverse up to isomorphism are full and faithful (`672b76b`)
+- fix(tt): compute the goal toward the unfolded name before unfolding it (`7f8c59f`)
+- test(tt): refuse a cached record with a forged term (`9734f51`)
+- feat(tt): check the whole library through a module cache (`beda41c`)
+- feat(tt): elaborate a module into a record that keeps unused axioms (`1308f0d`)
+- feat(tt): show one over a number above one is nonzero modulo integers (`e49f9fe`)
+- fix(tt): accept normal forms that agree up to unfolding objects (`a7010f4`)
+- feat(tt): show one over a number above one is not an integer (`1689724`)
+- feat(tt): show a fraction equal to an integer has a divisible numerator (`b066cb4`)
+- fix(tt): refuse a data field in a structure declared as a proposition (`3fa0837`)
+- feat(tt): cancel a positive factor in integer products (`4c3efb1`)
+- feat(tt): full and faithful functors reflect universal arrows (`ebc680c`)
+- feat(tt): compose adjunctions through universal arrows (`839a39d`)
+- feat(tt): show a successor is a nonzero integer (`deb58ed`)
+- feat(tt): compose natural isomorphisms and whisker them by functors (`e76eb37`)
+- feat(tt): build an adjunction from a natural hom bijection (`e620557`)
+- feat(tt): lift left adjoints to algebra categories, strict or iso square (`95ecdcf`)
+- fix(tt): compute the expected type of a function down to its binder (`0b7bf38`)
+- test(tt): round-trip every library file through printing and reading (`fcae259`)
+- feat(tt): prove every subgroup of the integers is the multiples of one (`a680f96`)
+- feat(tt): make the isbell constructions functors on functor categories (`f65efec`)
+- feat(tt): print declarations back to source with a round-trip check (`81318da`)
+- feat(tt): build rationals modulo integers and prove it divisible (`f832fad`)
+- fix(tt): settle waiting arguments before refusing an extra argument (`a6f6247`)
+- feat(tt): compute constructed functors on objects when normalising (`fc8e246`)
+- feat(tt): lift to free objects over a square up to isomorphism (`8be84fc`)
+- feat(tt): transport universal arrows along a natural isomorphism (`4cd700e`)
+- feat(tt): compute a quotient descent applied to a class (`8a7a26c`)
+- feat(tt): prove the rationals are divisible (`9e66f4d`)
+- perf(tt): try structure eta only for a construction against a variable (`ac362e8`)
+- feat(tt): lifted pairs of a reflexive pair are reflexive (`2b1479e`)
+- fix(tt): read a function as the last part of a row without parentheses (`cd0f1ec`)
+- feat(tt): make the rationals an abelian group (`c2d4445`)
+- feat(tt): the canonical presentation is a coequalizer of algebras (`b075e18`)
+- feat(tt): factor transformations through the pointwise kernel (`a853560`)
+- feat(tt): lift sum and negation of fractions to the rationals (`fe36e03`)
+- feat(tt): add fractions and show the sum respects equal fractions (`d2e8285`)
+- feat(tt): add pointwise sums to the category of additive functors (`a076087`)
+- feat(tt): universal arrows pass to coequalizers of lifted pairs (`531f407`)
+- refactor(tt): drop the unused equalizer preservation by right adjoints (`6db648f`)
+- feat(tt): define fractions and rationals as a quotient of fractions (`2d45120`)
+- feat(tt): build the pointwise cokernel functor of a transformation (`826638a`)
+- feat(tt): build the pointwise kernel functor of a transformation (`65714b7`)
+- feat(tt): prove baer's criterion: divisible abelian groups are injective (`35a2239`)
+- feat(tt): prove the isbell hom bijection both ways (`4aa1457`)
+- feat(tt): lift the left adjoint to free objects over a strict square (`93846ad`)
+- feat(tt): compare a structure built from fields with a term by fields (`fccebcc`)
+- feat(tt): universal arrows from free objects through an adjunction (`56b620e`)
+- feat(tt): make hom functors of a preadditive category additive (`cf5101c`)
+- feat(tt): compose universal arrows along two functors (`755bab0`)
+- feat(tt): representable functors via initial elements, both ways (`2b40e63`)
+- feat(tt): choose the one-element extension value on a subgroup domain (`72562be`)
+- feat(tt): define the two isbell functors on objects (`89b2d91`)
+- feat(tt): define the category of additive functors into abelian groups (`0f5fb25`)
+- feat(tt): prove the pushout of a mono is mono in an abelian category (`ef73cb0`)
+- feat(tt): prove the one-element extension value is well defined (`2e03f69`)
+- feat(tt): treat proofs of one proposition as equal at a final mismatch (`4d9a927`)
+- feat(tt): prove the pullback of an epi is epi in an abelian category (`a417837`)
+- fix(tt): measure the baer reduction manifest row with its import closure (`7343a60`)
+- feat(tt): reduce baer criterion to the one-element extension step (`ca1b3c6`)
+- fix(tt): raise the step limit of the library plans to 1e13 (`6c510c0`)
+- feat(tt): state freud's theorem for complete categories classically (`17f92b5`)
+- test(tt): compare a recursor on a constructor with a definition (`1dcc8da`)
+- feat(tt): show the ring is a projective generator of its modules (`de6f06f`)
+- feat(tt): interpret structural arrows and state mac lane coherence (`1746b60`)
+- perf(tt): look up known entries by name in unify and elaboration (`eb10d16`)
+- fix(tt): scope notation rows to the transitive imports of each module (`c7a5fba`)
+- feat(tt): make the category of modules an abelian category (`cef6a81`)
+- feat(tt): define words, normal form and structural arrows for coherence (`b264ba6`)
+- feat(tt): integer subgroup maps into divisible groups are multiples (`5505b8b`)
+- feat(tt): define monoidal categories over the product category (`46169b4`)
+- feat(tt): show linear maps out of the ring are fixed by the value at one (`11ac9f2`)
+- perf(tt): look up known entries by name in the declaration files (`3dced0e`)
+- perf(tt): index the known declarations of the elaborator by name (`46e1615`)
+- feat(tt): define projective, injective, generator and cogenerator (`9ee21aa`)
+- feat(tt): fix the first argument of a functor on a product category (`47f14f8`)
+- feat(tt): prove normality of mono and epi in the category of modules (`7d78ab0`)
+- feat(tt): state adjoint lifting and derive a monadic functor from beck (`5879dde`)
+- feat(tt): build the direct sum of modules and their additive category (`c4914d2`)
+- feat(tt): add the category of elements of a type-valued functor (`2680a49`)
+- fix(tt): refuse an unreadable level instead of reading it as zero (`9961e1f`)
+- feat(tt): prove natural members of a subgroup of integers are multiples (`2eaf0ef`)
+- feat(tt): build the parallel-pair index category (`87911a8`)
+- fix(tt): keep function eta and unfolding cheap on failed comparisons (`157922d`)
+- fix(tt): list the subtype module before the module that imports it (`907799c`)
+- refactor(tt): gather shared logic declarations under logic (`ac0d3ce`)
+- feat(tt): add the hom functor on the product with the dual (`0980e18`)
+- feat(tt): identify mono and epi of modules with maps (`57ac49c`)
+- feat(tt): add the product category with projections and pairing (`34db322`)
+- feat(tt): prove kan extension along a right adjoint is absolute (`008d4d2`)
+- refactor(tt): move the unifier's pure helpers into their own module (`0583910`)
+- feat(tt): order the naturals and prove the least element principle (`786a5b8`)
+- feat(tt): state freyd's theorem for a complete category with converses (`f26c21b`)
+- fix(tt): treat proofs of a projected predicate as irrelevant (`33bdf93`)
+- feat(tt): add sum and product notation rows for naturals and integers (`454514b`)
+- feat(tt): build the zero module and the zero object of modules (`6b2c5da`)
+- feat(tt): prove division with remainder on natural numbers (`27399a2`)
+- feat(tt): list the union of extension chains in the order manifest (`a95e58f`)
+- feat(tt): land beck's monadicity theorem as an equivalence value (`5899ba0`)
+- feat(tt): prove every chain of partial extensions has an upper bound (`3b703d2`)
+- feat(tt): build kernels and cokernels in the category of modules (`ad0443a`)
+- feat(tt): type the sum and product notations by their carrier (`832ed1f`)
+- feat(tt): get small products from completeness (`39217fe`)
+- test(tt): add two equal doubling trees as a step budget record (`6c0b447`)
+- refactor(tt): split the chain elaborator into three files (`11b8981`)
+- feat(tt): give beck conditions for the forgetful functor of algebras (`34c4cc0`)
+- feat(tt): derive the image product from a preserved limit cone (`a79b16b`)
+- perf(tt): raise the per-declaration step budget to four million (`467014c`)
+- feat(tt): make a submodule a module on the subtype (`235e211`)
+- feat(tt): show the forgetful functor preserves split coequalizers (`89a955a`)
+- feat(tt): build a biproduct from a split short exact sequence (`0ee2c69`)
+- fix(tt): look up a printed name by its raw spelling first (`eceea6a`)
+- feat(tt): define wedges and ends as universal wedges (`eed69c4`)
+- feat(tt): prove right adjoints preserve right kan extensions (`733c83a`)
+- feat(tt): add the eilenberg-moore adjunction and reflected coequalizers (`6354024`)
+- feat(tt): get exactness in the middle from the image-kernel iso (`5f4f708`)
+- feat(tt): rename pair sum and product of naturals to unique names (`c808066`)
+- feat(tt): assemble pointwise colimits into a left kan extension (`db8b9c3`)
+- feat(tt): state the category of modules with its preadditive structure (`5542b40`)
+- feat(tt): rewrite natural multiplication proofs with short local names (`58421a7`)
+- feat(tt): reduce injectivity of a group to two lemmas on extensions (`5d85b55`)
+- fix(tt): report fuel exhaustion on quotient constants as not checked (`c41d665`)
+- feat(tt): make abelian groups an abelian category (`e056df7`)
+- feat(tt): define divisible groups and the preorder of partial extensions (`0f46027`)
+- feat(tt): normalise arrows under any head, apply reasons under a functor (`27123bc`)
+- feat(tt): build the zero group and the direct sum of abelian groups (`009fc30`)
+- docs(flang): record beck conditions, kernel budget gaps and counts (`b30ec0c`)
+- feat(tt): build the ring of integers as a value of the ring structure (`6d4e538`)
+- feat(tt): add the comma category over an object of a functor (`15a4ee8`)
+- feat(tt): prove integers are the free abelian group on one generator (`7d2e740`)
+- feat(tt): show a surjective homomorphism is the cokernel of its kernel (`cea0968`)
+- feat(tt): define integer multiples and the homomorphism from integers (`0f8ad5c`)
+- feat(tt): build the abelian group of integers as classes of pairs (`ea276c2`)
+- feat(tt): show an injective homomorphism is the kernel of its cokernel (`0d54fef`)
+- feat(tt): add natural multiplication with the semiring laws (`bef5d03`)
+- feat(tt): add natural numbers with commutative associative addition (`d87d3b9`)
+- feat(tt): prove kan extension along a left adjoint is absolute (`b143000`)
+- feat(tt): identify mono and epi of abelian groups with maps (`3dbeef2`)
+- feat(tt): prove excluded middle from choice and zorn's lemma in full (`f8914ec`)
+- feat(tt): rename two kan helpers that clashed across the library (`1c6571a`)
+- feat(tt): prove the hausdorff principle and zorn from excluded middle (`82fb0be`)
+- feat(tt): prove left adjoints preserve left kan extensions (`3f4fd30`)
+- feat(tt): invert the comparison unit and counit under beck conditions (`f2a249b`)
+- feat(tt): add right kan extensions and the left adjoint as one (`9537558`)
+- feat(tt): prove the chain closure is a chain of comparable members (`b573e24`)
+- feat(tt): show an element with zero class lies in the subgroup (`c6cff5e`)
 - chore(release): the tap follows 0.9.2 (`c520309`)
+- feat(tt): derive zorn's lemma from the hausdorff maximal chain principle (`fa2adee`)
+- feat(tt): build kernels and cokernels of abelian groups (`3fde036`)
+- feat(tt): define left kan extensions and the adjoint as one (`c720769`)
+- feat(tt): add preorders, chains, bounds and partial orders (`0598a27`)
+- feat(tt): apply a chain reason up to the laws of a category (`f56a61f`)
+- fix(tt): pass library payloads through files in the checking plan (`8cd08fa`)
+- feat(tt): state the category of abelian groups as a preadditive one (`e6d3340`)
+- feat(tt): build the left adjoint of the comparison functor (`dd8362e`)
+- feat(tt): define left exact, right exact and exact functors (`55780d8`)
+- feat(tt): prove the comparison adjunction laws on arrows (`21c8b73`)
+- feat(tt): relate exactness in the middle to the image-kernel iso (`3cba109`)
+- feat(tt): prove the general adjoint functor theorem of freyd (`50ca8ff`)
+- docs(flang): propose the route to the freyd-mitchell embedding (`9eacb6a`)
+- feat(tt): prove iso iff mono and epi and epi iff zero cokernel (`5816096`)
+- feat(tt): show the coimage of an arrow is isomorphic to its image (`ae5f5d3`)
+- feat(tt): compute every recursor case, solve patterns and level offsets (`86cd5f4`)
+- feat(tt): prove the first isomorphism theorem as an isomorphism (`fbb43ac`)
+- feat(tt): make a subgroup an abelian group on the subtype (`024084c`)
+- feat(tt): start beck monadicity with the unit and counit on objects (`15fc9a0`)
+- feat(tt): get an initial object from a weakly initial family (`7115871`)
+- feat(tt): prove a chain link by normalising arrows of a category (`b274796`)
+- feat(tt): show the canonical coimage-to-image arrow is epi (`d8ae502`)
+- feat(tt): derive wide equalizers from a product and an equalizer (`6a91c44`)
+- feat(tt): prove the arrow into the image is epi in abelian categories (`9e93771`)
+- feat(tt): show the forgetful functor creates split coequalizers (`85d6a19`)
+- feat(tt): get a left adjoint from initial objects of comma categories (`9677fa3`)
+- feat(tt): build an adjunction from universal arrows (`32f374a`)
+- feat(tt): add the canonical arrow from coimage to image (`3297e57`)
+- feat(tt): induce the algebra on a split coequalizer of algebra maps (`c70f319`)
+- fix(tt): report step budget, depth and kernel fault as three outcomes (`495fefa`)
+- feat(tt): add universal arrows and the functor they define (`5c187cd`)
+- feat(tt): add abelian categories and short exact sequences (`bded226`)
+- feat(tt): build an initial object from a weakly initial one (`0e7f837`)
+- feat(tt): add the comparison functor and split coequalizers (`7f77812`)
+- feat(tt): add complete categories and the comma category under a functor (`2ad2b11`)
+- feat(tt): add first isomorphism, additive categories and kernels (`03fa421`)
+- feat(tt): read a dot after parentheses, levels, added notation rows (`e72cb6b`)
+- docs(flang): count the kleisli functors in the manifest and state (`846ca4d`)
+- feat(tt): add the forgetful functor from the kleisli category (`f1b4cae`)
+- feat(tt): add the free functor into the kleisli category (`49fc7d4`)
+- docs(flang): record the yoneda pass, the manifest file and live gaps (`e4d3005`)
+- feat(tt): show a binary product is a limit over the discrete pair (`ffa9ec3`)
+- feat(tt): show a biproduct in a preadditive category is a product (`b2ea3a1`)
+- feat(tt): infer the type of a definition that has no type line (`d884f94`)
+- feat(tt): prove naturality of the yoneda bijection (`0d0ebbf`)
+- feat(tt): drop the kernel workaround laws from algebra structures (`22b46d9`)
+- feat(tt): show a retract of a limit cone is a limit cone (`1b8f2ea`)
+- feat(tt): add representations of functors and the universal element (`3ca957a`)
+- feat(tt): add filtered categories and directed preorders (`5f2f74e`)
+- feat(tt): derive limits of a shape from products and equalizers (`44832c0`)
+- feat(tt): make linear maps over a commutative ring a module (`da8bb95`)
+- feat(tt): add the contravariant hom functor (`6b198ca`)
+- feat(tt): package the yoneda embedding as a full and faithful functor (`4151734`)
+- feat(tt): construct limits from products and equalizers (`c72c0d3`)
+- feat(tt): show a product in a preadditive category is a biproduct (`a09a822`)
+- feat(tt): check the whole library as one record in one run (`189be27`)
+- feat(tt): add preadditive categories and biproducts (`08a4cac`)
+- feat(tt): prove the yoneda lemma, both round trips (`ab35a1c`)
+- feat(tt): add family products, the cone category, colimit preservation (`e21940b`)
+- feat(tt): build quotient abelian groups with the universal property (`a2d664d`)
+- feat(tt): add the category of types and the covariant hom functor (`9228e5e`)
+- fix(tt): type the bound variable when reading back under a binder (`547d70b`)
+- feat(tt): add hom groups of modules, subgroups and submodules (`093e4f2`)
+- feat(tt): build cones over a family from arbitrary legs (`e3d0d19`)
+- feat(tt): add discrete categories and diagrams of families (`e2a1a0e`)
+- feat(tt): add equivalences of categories, faithful and dense (`de1bf7e`)
+- feat(tt): prove extensionality and category laws for group maps (`3895f57`)
+- feat(tt): add faithfulness of a right adjoint with split counit (`36fc9fd`)
+- feat(tt): prove composition of abelian group maps is biadditive (`d792e20`)
+- feat(tt): make homomorphisms of abelian groups an abelian group (`b97c00e`)
+- feat(tt): add colimit cocones and right adjoints preserving limits (`a24950c`)
+- feat(tt): split head forms from unify, compare terms without printing (`eb18c5e`)
+- feat(tt): add the functor category and the evaluation functor (`05accfa`)
+- feat(tt): package unit and counit of an adjunction as transformations (`403a401`)
+- feat(tt): show a terminal object is a limit of the empty diagram (`e5b29c4`)
+- feat(tt): add monoids, groups, abelian groups, rings and modules (`6e31578`)
+- feat(tt): add the monad of an adjunction and its comparison algebra (`236fcab`)
+- feat(tt): add the category of algebras over a monad (`5048ede`)
+- feat(tt): add cones, limit cones and functoriality of limits (`c7a8679`)
+- feat(tt): add the opposite functor and isomorphisms in the opposite (`0fee3df`)
+- feat(tt): package whiskering and horizontal composition as values (`6f28bdd`)
+- feat(tt): compare terms structurally before comparing their printed form (`076c83e`)
+- feat(tt): the terminal object is a unit for the binary product (`603ef47`)
+- feat(tt): fully faithful functors reflect isomorphisms (`3a1a829`)
+- feat(tt): algebra morphisms and uniqueness of the left adjoint (`f55d118`)
+- feat(tt): kleisli category, right adjoint maps a product to a product (`79778ac`)
+- feat(tt): fill omitted arguments of the closing step from the goal (`6b59eb7`)
+- feat(tt): prove the binary product associative up to isomorphism (`5d17dfa`)
+- feat(tt): add pullback pasting and two logic modules to the library (`bd839a4`)
+- feat(tt): add hom-equivalence, unique right adjoint, monads, kleisli (`c1b847e`)
+- feat(tt): compute projections of built structures when unifying (`33afd30`)
+- feat(tt): add coequalizer, pushout and comparison isomorphisms (`0b41ad3`)
+- feat(tt): print bound variables by name, add expanded statements (`717f070`)
+- feat(tt): add the pullback module to the library (`62d1d05`)
+- feat(tt): prove a left adjoint maps a coproduct to a coproduct (`3e9b880`)
+- feat(tt): add the equalizer module to the library (`90b68bb`)
+- feat(tt): check the unfolded name, accept a law proved on one line (`fab7fc8`)
+- feat(tt): add binary product and terminal object modules to the library (`7fd6460`)
+- feat(tt): add mono-epi and adjunction transposition modules (`b992b66`)
+- feat(tt): start the category library with five checked modules (`757a481`)
+- perf(tt): keep the emitter's sharing tables in hash maps (`135cda7`)
+- feat(tt): add a plan that checks library files on both kernels (`6d51219`)
+- feat(tt): own levels per variable, pass products, adjunction, algebra (`447a613`)
+- feat(tt): regenerate the recursor check record with shared lines (`d59263a`)
+- feat(tt): name the imported module in refusals, split elaborate (`2841d5a`)
+- feat(tt): build structure values in definitions, pass category basics (`af903b1`)
+- feat(tt): choose the notation row by the head of the argument type (`cef5828`)
+- feat(tt): share identical record lines, rename only the fields of iff (`19a14c7`)
+- feat(tt): use the carrier of a structure where a type is expected (`90dd571`)
+- feat(tt): fill chain link arguments, prove the inverse is unique (`94eb778`)
+- feat(tt): name leftover universe levels of binder lines as parameters (`5811a80`)
+- feat(tt): elaborate imported modules and link-word binder lines (`a2df4c2`)
+- feat(tt): build structures as dependent telescopes with named fields (`fc820ec`)
+- feat(tt): register the choice and propext axioms in the name table (`464e3b3`)
+- feat(tt): defer untyped function arguments, normalise closed levels (`906ea9a`)
+- feat(tt): add hostile termination records (`38de8cc`)
+- perf(tt): bind arguments without forcing them to head form (`69863b4`)
+- feat(tt): match structure proof blocks by field name (`b133b09`)
+- feat(tt): count conversion steps through every comparison rule (`36b2d70`)
+- feat(tt): emit fixed record names, quotients and unfold definitions (`7fa5ffc`)
+- feat(tt): bound conversion by a step budget the checker enforces (`7761dec`)
+- feat(tt): split the elaborator's proof and driver files (`54c000d`)
+- feat(tt): take an explicit context for a chain link (`aeb1988`)
+- feat(tt): add stress records for delayed definitions (`88632f9`)
+- feat(tt): elaborate equality chains from the stored basis (`31d688a`)
+- fix(tt): place fuel refusals of the notation pass at the term (`20530de`)
+- perf(tt): compare delayed definitions by arguments before opening (`630e4e5`)
+- perf(tt): build the table of later notations once per file (`b4f0a0c`)
+- feat(tt): elaborate intermediate facts and goal parts (`7b4d635`)
+- fix(tt): give each function parameter its shared type in the tree (`494e022`)
+- feat(tt): keep definitions applied to arguments delayed until forced (`53f32f9`)
+- feat(tt): check registered recursors by both kernels (`d46fab6`)
+- feat(tt): elaborate definitions with a declared type (`62d99ba`)
+- feat(tt): elaborate existence proofs and unfold notations (`ac9ca0e`)
+- feat(tt): let the notation pass own parentheses and unfold notations (`78b99d5`)
+- feat(tt): elaborate structures, projections and structure proofs (`dd5a6ad`)
+- feat(tt): elaborate transport and direct proofs into checked theorems (`f67eea9`)
+- feat(tt): add elaborator fixtures for named arguments and functions (`4f6bf66`)
+- feat(tt): elaborate inductive types and theorem statements to records (`0705a71`)
+- feat(tt): print surface terms back to source with a round-trip check (`751c96d`)
+- feat(tt): store a definitional height with every declaration (`f65479e`)
+- feat(tt): name row and column in every notation refusal (`83a4371`)
+- fix(tt): read numbers as exact digit strings only (`1f375e1`)
+- feat(tt): group surface term rows by declared notations and binder words (`1cc42ba`)
+- fix(tt): bound default fuel below the host stack limit (`145c9bf`)
+- fix(tt): decide k-rule eligibility by normalizes-to-zero as the kernel (`5844478`)
+- fix(tt): propagate fuel exhaustion through stuck values as third outcome (`4553f00`)
+- feat(tt): accept nested blocks under goal-changing proof steps (`5419085`)
+- feat(tt): read proof blocks, binder words and typed parameters (`3b2bdaf`)
+- fix(tt): port lean kernel level normal form, geq and result head check (`267e469`)
+- feat(tt): join continuation rows of the surface reader in linear time (`b870b66`)
+- feat(tt): add the surface reader for declaration skeletons and terms (`132309d`)
+- test(tt): three records lean refuses and the checker still accepts (`705d5e8`)
+- feat(tt): recursor on a stuck structure and prop projection rule (`e1e2f43`)
+- docs(flang): design the type theory surface language with examples (`9719d67`)
+- feat(tt): axiom propext with fixed shape of iff and its field names (`2fa7bbe`)
+- fix(tt): writer example expects the axiom suffix of the verdict (`fe581f7`)
+- feat(tt): axioms choice and quotient soundness with fixed statements (`a8d353b`)
+- feat(tt): quotient constants with lift and ind computation (`d48e6bd`)
+- test(tt): records for no-field eta under binders of other types (`795afa2`)
+- feat(tt): eta for structures without fields (`bc9b219`)
+- feat(tt): structure eta against a constructor application (`0ddc50e`)
+- feat(tt): projections with typing, reduction and stuck values (`86de1a7`)
+- feat(tt): k rule for one-constructor propositions without fields (`f53cdd0`)
+- feat(tt): type-check each computation rule of a generated recursor (`7cbe2eb`)
+- feat(tt): inductive types with generated recursors and iota reduction (`8e56873`)
 - feat(tt): reader fixes the three axiom statements and lists axioms (`2e2bbae`)
+- test(tt): records for a level parameter named by two numbers (`746c95c`)
+- perf(tt): try proof irrelevance only when the structures differ (`df4e939`)
+- test(tt): differential corpus for inductives, recursors and quotients (`ecab832`)
 - feat(tt): lean reader dumps the environment and reads projections (`1072a74`)
+- feat(tt): write a checked environment back as a record (`29ea4dd`)
+- fix(tt): two name numbers with one text are one name (`17d018a`)
+- test(tt): records for fresh variables colliding under binders (`82570b1`)
+- feat(tt): proof irrelevance for stuck terms of a proposition (`c1917a7`)
+- fix(tt): compare a value's type at the depth of its binders (`30bd6da`)
+- feat(tt): lean kernel level equality, trie tables, lambda against pi (`67cdb80`)
+- feat(tt): kernel core for pi, lambda, let with levels and record reader (`67e0484`)
+- test(tt): differential corpus of 378 records with lean verdicts (`93e336b`)
+- test(tt): add whnf throughput probe outside flang/self (`d25d202`)
 - feat(tt): record format and lean-kernel reader prototype (`fb05fa7`)
 
-Ещё 624 правки языка снаружи не меняют.
+Без заголовков учтено 42 правки.
 
 ## 0.9.2 — 6 декабря 2026
 
@@ -36,7 +709,7 @@
 - chore(proof): the counterexample probe is counted, its words plain (`fe02338`)
 - feat(proof): a false signed-integer law names its counterexample (`3111ee1`)
 
-Ещё 5 правок языка снаружи не меняют.
+Без заголовков учтено 5 правок.
 
 ## 0.9.1 — 4 декабря 2026
 
@@ -59,7 +732,7 @@
 - perf(interpret): small exact signed integers skip the digit path (`36be1d4`)
 - perf(runtime-c): small exact signed integers skip the digit path (`1336414`)
 
-Ещё 25 правок языка снаружи не меняют.
+Без заголовков учтено 25 правок.
 
 ## 0.9.0 — 2 декабря 2026
 
@@ -115,7 +788,7 @@
 - feat(playground): the playground translates Python into flang (`41eb0d3`)
 - chore(release): the tap and the pages follow 0.8.0 (`c0cd283`)
 
-Ещё 75 правок языка снаружи не меняют.
+Без заголовков учтено 75 правок.
 
 ## 0.8.0 — 25 ноября 2026
 
@@ -218,7 +891,7 @@
 - feat(argue): the form of the markup is checked against the grammar (`ada5db8`)
 - feat(russian): a pregroup parse gives a logical form (`536f5d9`)
 
-Ещё 81 правка языка снаружи не меняют.
+Без заголовков учтено 81 правка.
 
 ## 0.7.41 — 22 ноября 2026
 
@@ -258,7 +931,7 @@
 - fix(checker): zero and one are different polynomials in the ring rule (`4bcee81`)
 - chore(release): the tap serves flang-package 0.7.40, releases page (`566b53c`)
 
-Ещё 138 правок языка снаружи не меняют.
+Без заголовков учтено 138 правок.
 
 ## 0.7.40 — 16 ноября 2026
 
@@ -315,7 +988,7 @@
 - fix(elixir): the runner reads stdin as bytes on OTP 26 and 27 too (`148b93e`)
 - chore(release): the tap serves flang-package 0.7.35, releases page (`ba7ca77`)
 
-Ещё 55 правок языка снаружи не меняют.
+Без заголовков учтено 55 правок.
 
 ## 0.7.35 — 13 ноября 2026
 
@@ -396,7 +1069,7 @@
 - chore(bench): drop two shell scripts their flang plans replace (`c6034ad`)
 - chore(release): the tap serves flang-package 0.7.34, releases page (`e6c5b9d`)
 
-Ещё 147 правок языка снаружи не меняют.
+Без заголовков учтено 147 правок.
 
 ## 0.7.34 — 10 ноября 2026
 
@@ -432,7 +1105,7 @@
 - fix(checker): the law move is sound against laws of the kernel (`f4fae36`)
 - chore(release): the tap serves flang-package 0.7.33, releases page (`d25cd9a`)
 
-Ещё 19 правок языка снаружи не меняют.
+Без заголовков учтено 19 правок.
 
 ## 0.7.33 — 10 ноября 2026
 
@@ -583,7 +1256,7 @@
 - feat(proof): the lean model reads the registry of proved postconditions (`5a32431`)
 - chore(release): the tap serves flang-package 0.7.32 (`813a318`)
 
-Ещё 114 правок языка снаружи не меняют.
+Без заголовков учтено 114 правок.
 
 ## 0.7.32 — 2 ноября 2026
 
@@ -629,7 +1302,7 @@
 - fix(io): a chunked http or https response body is put back together (`005b3e2`)
 - fix(new): every install ships the spec template flang new copies (`3f3ca63`)
 
-Ещё 37 правок языка снаружи не меняют.
+Без заголовков учтено 37 правок.
 
 ## 0.7.31 — 27 октября 2026
 
@@ -688,7 +1361,7 @@
 - fix(kernel): unfold a call on a built constructor without capture (`71c576e`)
 - chore(release): the tap serves flang-package 0.7.30 (`ce6a2cb`)
 
-Ещё 30 правок языка снаружи не меняют.
+Без заголовков учтено 30 правок.
 
 ## 0.7.30 — 19 октября 2026
 
@@ -736,7 +1409,7 @@
 - fix(stdlib): tls, tls-handshake and kdf pass check again (`b9b38d2`)
 - perf(self): field and definition lookups stop at the first match (`77d263a`)
 
-Ещё 35 правок языка снаружи не меняют.
+Без заголовков учтено 35 правок.
 
 ## 0.7.29 — 18 октября 2026
 
@@ -831,7 +1504,7 @@
 - test(probes): 71 russian sentences are judged by the pregroup parser (`208d78f`)
 - feat(ct): a russian sentence is checked by a pregroup of typed words (`91192ab`)
 
-Ещё 141 правка языка снаружи не меняют.
+Без заголовков учтено 141 правка.
 
 ## 0.7.28 — 14 октября 2026
 
@@ -849,7 +1522,7 @@
 - perf(kernel): rewrite rules come only from functions the goal calls (`55657f7`)
 - feat(proof): both checkers replay a quantifier under a connective (`29fc4a7`)
 
-Ещё 18 правок языка снаружи не меняют.
+Без заголовков учтено 18 правок.
 
 ## 0.7.27 — 14 октября 2026
 
@@ -940,7 +1613,7 @@
 - test(ct): two adjunctions and yoneda are judged on the grid (`fe6a850`)
 - test(ct): product, coproduct and pullback are declared cones in flang/ct (`683ad13`)
 
-Ещё 129 правок языка снаружи не меняют.
+Без заголовков учтено 129 правок.
 
 ## 0.7.26 — 11 октября 2026
 
@@ -1045,7 +1718,7 @@
 - feat(checker): replay conditional bodies the kernel closes by case split (`7f357fe`)
 - feat(bench): pool scaling bench is a plan, ADR-0072 on parallelism (`07407b8`)
 
-Ещё 112 правок языка снаружи не меняют.
+Без заголовков учтено 112 правок.
 
 ## 0.7.25 — 6 октября 2026
 
@@ -1099,7 +1772,7 @@
 - fix(ledger): all 112 rule anchors point at real kernel lines again (`efdab64`)
 - fix(translation): filter is replayed and the measure guard is counted (`45c8c04`)
 
-Ещё 116 правок языка снаружи не меняют.
+Без заголовков учтено 116 правок.
 
 ## 0.7.24 — 3 октября 2026
 
@@ -1185,7 +1858,7 @@
 - fix(checker): rebuild or refuse a checker binary older than its source (`d0e29ea`)
 - refactor(probes): run the probe sets from plans (`17f9e1a`)
 
-Ещё 266 правок языка снаружи не меняют.
+Без заголовков учтено 266 правок.
 
 ## 0.7.23 — 29 сентября 2026
 
@@ -1230,7 +1903,7 @@
 - Ведомость называет правило и основания у каждого шага доказательства (3464) (`a198499`)
 - Отказ по недоказанности называет утверждения поимённо, с причиной (`2363d95`)
 
-Ещё 50 правок языка снаружи не меняют.
+Без заголовков учтено 50 правок.
 
 ## 0.7.22 — 25 сентября 2026
 
@@ -1265,7 +1938,7 @@
 - refactor(proof): каталог доказательств назван по-английски и разложен по родам (#107) (`bc962bb`)
 - Недоказанным управляют из .flangrc: у ключа «недоказанное» три исхода, и строка называет тот ключ, который набрали (`d249dd3`)
 
-Ещё 71 правка языка снаружи не меняют.
+Без заголовков учтено 71 правка.
 
 ## 0.7.21 — 21 сентября 2026
 
@@ -1305,7 +1978,7 @@
 - Запуск говорит, доказана ли программа: `flang run` и `flang io` печатают вердикт и без `--на-веру` не считают недоказанную (задача 8222, ADR-0045) (`d51e5b2`)
 - 2159 Ш1: основания правил вывода сведены в таблицу — сверщик 7531 → 7433 строк кода (`b0e155c`)
 
-Ещё 37 правок языка снаружи не меняют.
+Без заголовков учтено 37 правок.
 
 ## 0.7.20 — 18 сентября 2026
 
@@ -1471,7 +2144,7 @@
 - refactor(stdlib): убрать комментарии и дубли (`a151e1a`)
 - fix(ядро): классификатор обхода берёт весь список расширений (`d65bfa5`)
 
-Ещё 218 правок языка снаружи не меняют.
+Без заголовков учтено 218 правок.
 
 ## 0.7.19 — 13 сентября 2026
 
@@ -1489,7 +2162,7 @@
 - proof(5144): свободное утверждение с чистой целью доказывается ходами и переигрывается (`6e42d9a`)
 - 9526: правило Инд1 — индукция по СВОЕЙ объявленной сумме в свободном утверждении (`904100f`)
 
-Ещё 11 правок языка снаружи не меняют.
+Без заголовков учтено 11 правок.
 
 ## 0.7.18 — 12 сентября 2026
 
@@ -1519,7 +2192,7 @@
 - К3c: «по примеру» в свободном утверждении — три пробы на пример, дыры нет (`1621192`)
 - партия №1: приметы списков в io.flang — parser.flang 6440/6449/6458 → 6589/6598/6607 (пакет сдвинул строки; io.flang — вход печати, правка требует перепечатки) (`31bc804`)
 
-Ещё 48 правок языка снаружи не меняют.
+Без заголовков учтено 48 правок.
 
 ## 0.7.17 — 11 сентября 2026
 
@@ -1638,7 +2311,7 @@
 - узел берёт цель-неравенство закрытым списком правил ядра: доля 533 → 547 из 651 (`538dd54`)
 - переигрыш узла берёт свёртку, тождество и многострочную ветвь: доля 520 → 533 из 651 (`490ac64`)
 
-Ещё 140 правок языка снаружи не меняют.
+Без заголовков учтено 140 правок.
 
 ## 0.7.16 — 9 сентября 2026
 
@@ -1659,7 +2332,7 @@
 - пакет: ведомость зовёт «Прогоны для ядра» двумя доводами, как объявлено (`89c2dc9`)
 - запись: печатник цели-требования и вхождение по построению — три места уходят со слова ядра (`d9a76aa`)
 
-Ещё 12 правок языка снаружи не меняют.
+Без заголовков учтено 12 правок.
 
 ## 0.7.15 — 8 сентября 2026
 
@@ -1735,7 +2408,7 @@
 - feat(чекер): проигрыш узла «разбором по случаям» с БУЛЕВОЙ целью случая (`f2e6de7`)
 - feat(чекер): проигрыш узла «разбором по случаям» с ветвью-случаем — скобкой если(У)то (`97b3b7f`)
 
-Ещё 124 правки языка снаружи не меняют.
+Без заголовков учтено 124 правки.
 
 ## 0.7.14 — 7 сентября 2026
 
@@ -1761,7 +2434,7 @@
 - feat(доля): прибор доли-проигрыванием — режим --проигрыванием (Ш5) (`00a56ba`)
 - refactor(examples): убрать комментарии и дубли (`1208008`)
 
-Ещё 9 правок языка снаружи не меняют.
+Без заголовков учтено 9 правок.
 
 ## 0.7.13 — 6 сентября 2026
 
@@ -1805,7 +2478,7 @@
 - feat(сторожа): перечень команд сверяется по пяти местам; man и оба README не знали «new» (`fb29de4`)
 - fix(упаковка): пробы установки щупают девять целей вместо одной-двух (`e92984c`)
 
-Ещё 53 правки языка снаружи не меняют.
+Без заголовков учтено 53 правки.
 
 ## 0.7.12 — 6 сентября 2026
 
@@ -1856,7 +2529,7 @@
 - fix(чекер): дыра 9984 закрыта обеими половинами — «закрыта reduction» сверяется с исходником, пустой «ход конец» не прячет долг (`817be78`)
 - fix(доля-корпуса): дело чекеру называет дерево, а не проверяемая запись (`395fbe8`)
 
-Ещё 33 правки языка снаружи не меняют.
+Без заголовков учтено 33 правки.
 
 ## 0.7.11 — 5 сентября 2026
 
@@ -1911,7 +2584,7 @@
 - chore(bootstrap): семя обновлено перепечаткой с 3 сентября 04:06 (22d54485) (`659d477`)
 - feat(zapis): печатать правило и byType для вердикта «по объявлению» (9616) (`818a2a7`)
 
-Ещё 132 правки языка снаружи не меняют.
+Без заголовков учтено 132 правки.
 
 ## 0.7.10 — 4 сентября 2026
 
@@ -1968,7 +2641,7 @@ main получил дневную работу dev целиком — зада�
 
 - release(0.7.5): версия и sha256 формулы — v0.7.4 остановлена конвейером до публикации (`81145de`)
 
-Ещё 2 правки языка снаружи не меняют.
+Без заголовков учтено 2 правки.
 
 ## 0.7.4 — 4 сентября 2026
 
@@ -2026,7 +2699,7 @@ main получил дневную работу dev целиком (164 комм
 - chore(планировщик, отказы, лексер): журнал вынесен из трёх исходников (`a457467`)
 - chore(ограниченность): журнал вынесен из исходника, объяснение поведения оставлено (`6f1c028`)
 
-Ещё 103 правки языка снаружи не меняют.
+Без заголовков учтено 103 правки.
 
 ## 0.7.3 — 3 сентября 2026
 
@@ -2080,7 +2753,7 @@ main получил дневную работу dev целиком (164 комм
 - Хотфикс 0.7.1: flang --version говорил 0.6.2 — на два релиза позади (`99f97b7`)
 - Формула Homebrew: version 0.6.2 -> 0.7.0 — пропустил при первой правке (`3ca0764`)
 
-Ещё 4 правки языка снаружи не меняют.
+Без заголовков учтено 4 правки.
 
 ## 0.7.0 — 3 сентября 2026
 
@@ -2724,7 +3397,7 @@ main получил дневную работу dev целиком (164 комм
 - Замер печати плана по восьми целям снят заново: js больше не падает и печатает план, семь молчат по-прежнему (`0a9fd22`)
 - Разбор входа SASL: снят второй, недостижимый набор случаев — постусловие «Разобрать вход» сошлось, файл снова проходит проверку (`d2aa28b`)
 
-Ещё 1084 правки языка снаружи не меняют.
+Без заголовков учтено 1084 правки.
 
 ## 0.6.2 — 22 августа 2026
 
@@ -2738,7 +3411,7 @@ main получил дневную работу dev целиком (164 комм
 - У строки одна мера и там, где строка — октеты: поиск ходит по границам знаков, счёт сведён с нарезкой, склейка отказывает на слипающемся стыке (`f11343e`)
 - Две рукописные копии сличения списков сняты, три устаревшие ссылки на снятый запрет исправлены (`2eae04b`)
 
-Ещё 4 правки языка снаружи не меняют.
+Без заголовков учтено 4 правки.
 
 ## 0.6.1 — 22 августа 2026
 
@@ -2777,7 +3450,7 @@ main получил дневную работу dev целиком (164 комм
 - Пример «Двоичный файл туда и обратно», ADR-0006 и словарь в SPEC: восемнадцать поручений (`5b62c16`)
 - Октетная пара у файлов: словарь, оба хозяина на C; текстовая пара на нетексте отказывает вместо молчания (`bcf4c69`)
 
-Ещё 16 правок языка снаружи не меняют.
+Без заголовков учтено 16 правок.
 
 ## 0.6.0 — 22 августа 2026
 
@@ -3215,7 +3888,7 @@ main получил дневную работу dev целиком (164 комм
 - Девять программ сошлись побайтово: сторона на flang читает порядок соседей и свёртку, растущую ровно на один (`435756a`)
 - Исход счёта стал суммой из четырёх: отказ называет ЛОЖЬ, и расхождений 14 из 324 (`0f3d722`)
 
-Ещё 594 правки языка снаружи не меняют.
+Без заголовков учтено 594 правки.
 
 ## 0.5.1 — 19 августа 2026
 
@@ -3571,7 +4244,7 @@ main получил дневную работу dev целиком (164 комм
 - Библиотека и примеры больше не платят длиной списка за приписывание в начало (`ff0c2d7`)
 - Список наращивается с двух концов: приписывание в начало стало встроенной формой и напечатано во все восемь целей (`c486f90`)
 
-Ещё 357 правок языка снаружи не меняют.
+Без заголовков учтено 357 правок.
 
 ## 0.5.0 — 18 августа 2026
 
@@ -4120,7 +4793,7 @@ main получил дневную работу dev целиком (164 комм
 - Числа самораскрутки снова можно перепроверить: скрипт, который их печатает, доехал до main (`0d56c04`)
 - Знак нуля переживает компилятор BEAM: −0 в печати Elixir приезжает вызовом, а не литералом (`144f03f`)
 
-Ещё 374 правки языка снаружи не меняют.
+Без заголовков учтено 374 правки.
 
 ## 0.4.8 — 9 августа 2026
 
@@ -4196,7 +4869,7 @@ main получил дневную работу dev целиком (164 комм
 - Список из двух конструкторов пишется: разделитель полей смотрит вперёд (`584c3da`)
 - Журнал изменений печатается из тегов и коммитов, а не пишется про них (`656e097`)
 
-Ещё 42 правки языка снаружи не меняют.
+Без заголовков учтено 42 правки.
 
 ## 0.4.7 — 7 августа 2026
 
@@ -4212,7 +4885,7 @@ main получил дневную работу dev целиком (164 комм
 - Слияние меры с закрытым полиморфизмом: числа пересчитаны, а не перенесены (`6acdf61`)
 - Число теперь тоже убывает — но только на постоянный шаг и только до проверенного дна (`0bee9ac`)
 
-Ещё 1 правка языка снаружи не меняют.
+Без заголовков учтено 1 правка.
 
 ## 0.4.6 — 7 августа 2026
 
@@ -4239,7 +4912,7 @@ main получил дневную работу dev целиком (164 комм
 - Функция-значение доехала до восьми целей: понижение легло одним проходом (`2614a3b`)
 - Функция стала значением: дефункционализация оставила граф вызовов конечным (`d754261`)
 
-Ещё 6 правок языка снаружи не меняют.
+Без заголовков учтено 6 правок.
 
 ## 0.4.5 — 7 августа 2026
 
@@ -4260,7 +4933,7 @@ main получил дневную работу dev целиком (164 комм
 - SPDX-заголовки во всём, что уезжает в пакет, и лицензионный гейт в CI (`0eeaeab`)
 - Самая дорогая недостача языка закрыта: четыре задачи и stdlib стали тотальными (`47e94fa`)
 
-Ещё 4 правки языка снаружи не меняют.
+Без заголовков учтено 4 правки.
 
 ## 0.4.4 — 6 августа 2026
 
@@ -4275,7 +4948,7 @@ main получил дневную работу dev целиком (164 комм
 - Плагин asdf рядом с формулой Homebrew: две упаковки одного релиза (`c62baa0`)
 - Теоркат, шаг 2: функтор перестал быть словом без гарантии (`046a93a`)
 
-Ещё 2 правки языка снаружи не меняют.
+Без заголовков учтено 2 правки.
 
 ## 0.4.3 — 6 августа 2026
 
@@ -4289,7 +4962,7 @@ main получил дневную работу dev целиком (164 комм
 - Контракт модели конкурентности: что можно взять у BEAM, а что придётся отдать (`1621cd6`)
 - Подсветка FTS для Vim: 154 слова языка и проверка, что роли различимы (`d63bd4e`)
 
-Ещё 2 правки языка снаружи не меняют.
+Без заголовков учтено 2 правки.
 
 ## 0.4.2 — 6 августа 2026
 
@@ -4305,7 +4978,7 @@ main получил дневную работу dev целиком (164 комм
 - Самоприменение: flang₁ собран и работает; неподвижная точка упирается в память (`f2070a7`)
 - Корпус сверки перестал зависеть от чужого домашнего каталога (`567bf61`)
 
-Ещё 1 правка языка снаружи не меняют.
+Без заголовков учтено 1 правка.
 
 ## 0.4.1 — 5 августа 2026
 
@@ -4364,4 +5037,4 @@ main получил дневную работу dev целиком (164 комм
 - feat: add strict FTS proof certificates (`18b4a3b`)
 - feat: extract FTS language toolkit (`acbf340`)
 
-Ещё 8 правок языка снаружи не меняют.
+Без заголовков учтено 8 правок.

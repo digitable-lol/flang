@@ -1,10 +1,56 @@
 # Releases
 
-A release is a `vX.Y.Z` tag, and behind it an archive and a package publication. This page is printed from the tags: as many entries as there are tags, and a release cannot be skipped.
+Download source archives, binaries and checksums from [GitHub Releases](https://github.com/digitable-lol/flang/releases).
 
-An entry has four lists: **Soundness fixes**, **Breaking changes**, **Improvements**, **Known issues**, one line per change; details live in the journals below and in the docs. Entries up to 0.7.34 have three boxes: what appeared, what changed, what broke. An empty list is not printed.
+Before upgrading, check the breaking changes and known issues for each version since the one you use.
 
-The entries below are about the language, not about the work on it. What has landed on the trunk since the last release is shown by the [merge journal](../changelog.html) (in Russian); every commit subject is in the [commit journal](../journal.html).
+For details, see the [merge history](../changelog.html) and the [commit log](../journal.html) in Russian.
+
+## 0.9.4 — 16 December 2026
+
+**The category theory library now includes free categories, the Karoubi envelope and the Grothendieck construction.**
+
+### Fixes
+
+- [type theory] Library verification preserves multibyte characters across jq input buffer boundaries
+- [proofs] The C and Lean checkers replay induction for list inclusion and length preservation under element replacement
+- [proofs] The record for the maximum of two numbers now derives both lower bounds
+- [kernel] A nested match on a variable reduces to a common Boolean literal when every branch returns that literal
+- [code generation] Identifiers with Han characters receive portable names
+- [Python] Programs without plans no longer load plan support
+- [Elixir] Nodes now format numbers in messages the same way as the reference implementation
+- [processes] Scenario tests now detect a recursion measure failure and count the resulting process restart
+- [specifications] The catalog checks imported rules against their source module reports and reads multiline conditions
+- [checks] The standard library probe distinguishes a valid selective import from a call to a missing function
+- [proofs] The C checker accepts a field projection from a parenthesized call without spaces around the parentheses
+- [build] The name collision check encodes Han characters the same way as the C emitter
+
+### Improvements
+
+- [category theory] Added groupoids, slices, coslices, arrow and comma categories, internal categories and enriched categories
+- [category theory] Proved the equivalence between representations of a graph and functors out of its free category
+- [category theory] Proved the universal property of the Karoubi envelope for categories with chosen splittings of idempotents
+- [category theory] Proved the category laws and unique factorization through cocartesian lifts in the Grothendieck construction
+- [category theory] Proved the correspondence between small categories and monads in spans, and the nerve characterization by the Segal maps in Lean
+- [category theory] Added bicategories, strict two-categories and quasi-categories. Proved that every Kan complex is a quasi-category
+- [category theory] Defined sheaves, elementary toposes and model categories. Proved unique gluing for the smallest topology
+- [category theory] Constructed the derived category of a small abelian category by localizing complexes at quasi-isomorphisms
+- [library] The bignum function «Частное точных целых» computes the integer quotient without rounding the operands
+- [diagnostics] check --proof reports machine word operations that can fail with FLANG_OVERFLOW
+- [diagnostics] Detailed reports identify open base and step cases when induction fails
+- [text] The argument checker reads Markdown and LaTeX articles and compares claims with numbers in tables
+- [grammar] Added English morphology. The Russian parser preserves pronunciation alternatives
+- [documentation] Updated the guides, standard library examples and command reference in English and Russian
+- [documentation] The category theory map links to theorem sources and lets readers edit diagrams and check equations on finite examples
+- [build] Linux and macOS builds for topic branches run when a pull request opens or changes
+
+### Known issues
+
+- [type theory] Use check-library.fscript to verify .ttsrc files. The flang check command does not read them
+- [arithmetic] Lean proves the quotient and remainder identity for the algorithm model. The flang function still checks this contract only on examples
+- [category theory] Freyd–Mitchell requires a projective generator and Gabriel–Ulmer requires a cocompleteness assumption
+- [category theory] The small object argument assumes the construction of the transfinite chain
+- [proofs] In 44 standard library modules the check --proof result differs from the list of known incomplete proofs
 
 ## 0.9.3 — 6 December 2026
 
@@ -35,7 +81,7 @@ The entries below are about the language, not about the work on it. What has lan
 
 **A false law over the signed integer gets a counterexample, the kernel splits a goal by membership of a character in a string.**
 
-### Soundness fixes
+### Fixes
 
 - [standard library] `result.flang` proves all 15 of its 15 claims, including the parser of one digit with a fallback value (was 13)
 
@@ -62,7 +108,7 @@ The entries below are about the language, not about the work on it. What has lan
 
 **Words for exact and floating numbers and a warning that `number` will change meaning, fast small integers, the kernel proves order over the signed integer.**
 
-### Soundness fixes
+### Fixes
 
 - [proof checking] The proved-share check reads the `check --proof` summary again: the compiler no longer prints «— доказано» lines
 - [run] `flang run` prints a small `exact signed integer` as a number
@@ -96,7 +142,7 @@ The entries below are about the language, not about the work on it. What has lan
 
 **A total function can no longer fail on a builtin, a signed integer without a ceiling, the kernel proves counters terminate by itself.**
 
-### Soundness fixes
+### Fixes
 
 - [proof checking] The independent check in C refuses six more kinds of forged proof records
 - [proof checking] The second independent check reads formulas as trees and no longer accepts forgeries it used to pass
@@ -159,7 +205,7 @@ The entries below are about the language, not about the work on it. What has lan
 
 **A short `flang check` report, an honest count of unproved termination, C without libc and Russian text analysis in the playground.**
 
-### Soundness fixes
+### Fixes
 
 - [proofs] A claim about a function whose termination is not proved no longer counts as proved
 - [proofs] `flang check --proof --strict` used to accept the false `(«Е» от а и н) больше («Е» от а и н)` with code 0
@@ -218,7 +264,7 @@ The entries below are about the language, not about the work on it. What has lan
 
 **A «Parsing» module for your own language, reasoning checks with `argue`, a language tour and playground setups.**
 
-### Soundness fixes
+### Fixes
 
 - [proofs] The false `есть такой м, что м больше м` no longer counts as proved: `flang check --proof` used to accept it by computing it
 - [proofs] The same is fixed under `и притом` and through a call of a function whose body holds `есть такой`
@@ -273,7 +319,7 @@ The entries below are about the language, not about the work on it. What has lan
 
 **`flang repl` evaluates expressions on every install, a function can be called from the console without JSON, and a postcondition that calls its own function is an error.**
 
-### Soundness fixes
+### Fixes
 
 - [repl] `flang repl` evaluates expressions in the prebuilt Linux packages; it needs no C compiler and no `lib/` or `include/` directory
 - [run] `flang run` accepts `u8` and other fixed-width words inside a list or a record: `--args '{"а":[7,"8"]}'`
@@ -312,7 +358,7 @@ The entries below are about the language, not about the work on it. What has lan
 
 **Fixes 15 soundness bugs in the proof kernel and type checker. 0.7.34 can report false statements as proved; upgrading is recommended.**
 
-### Soundness fixes
+### Fixes
 
 - [kernel] `a + a = 2 * a` over `неотрицательное` was proved; false at a = -0
 - [kernel] Segment induction with base `п равно 0` was accepted; false at -0. Write the base as `п не больше 0`

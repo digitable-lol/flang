@@ -243,34 +243,28 @@
 тотальная функция «Английские слова»
   возвращает «Слова»
   пусть вступление равно соединить [
-    "A release is a `vX.Y.Z` tag, and behind it an archive and a package publication.",
-    "This page is printed from the tags: as many entries as there are tags, and a release cannot be skipped."] по " "
+    "Download source archives, binaries",
+    "and checksums from [GitHub Releases](https://github.com/digitable-lol/flang/releases)."] по " "
   пусть ящики равно соединить [
-    "An entry has four lists: **Soundness fixes**, **Breaking changes**, **Improvements**, **Known issues**,",
-    "one line per change; details live in the journals below and in the docs.",
-    "Entries up to 0.7.34 have three boxes: what appeared, what changed, what broke.",
-    "An empty list is not printed."] по " "
+    "Before upgrading, check the breaking changes and known",
+    "issues for each version since the one you use."] по " "
   пусть хвост равно соединить [
-    "The entries below are about the language, not about the work on it.",
-    "What has landed on the trunk since the last release is shown by the [merge journal](../changelog.html)",
-    "(in Russian); every commit subject is in the [commit journal](../journal.html)."] по " "
+    "For details, see the [merge history](../changelog.html)",
+    "and the [commit log](../journal.html) in Russian."] по " "
   (запись «Слова» с «заголовок» равным "Releases" и «вступление» равным вступление и «ящики» равным ящики и
     «хвост» равным хвост)
 
 тотальная функция «Русские слова»
   возвращает «Слова»
   пусть вступление равно соединить [
-    "Выпуск — это тег `vX.Y.Z`, а по нему архив и публикация пакета.",
-    "Страница печатается из тегов: сколько тегов, столько записей, пропустить выпуск нельзя."] по " "
+    "Архивы, готовые пакеты и",
+    "контрольные суммы доступны на [GitHub](https://github.com/digitable-lol/flang/releases)."] по " "
   пусть ящики равно соединить [
-    "В записи четыре списка: **Исправления состоятельности**, **Ломающие изменения**, **Улучшения**,",
-    "**Известные проблемы**, по строке на изменение; подробности — в журналах ниже и в документации.",
-    "Записи до 0.7.34 включительно разложены по трём ящикам: что появилось, что изменилось, что сломалось.",
-    "Пустой список не печатается."] по " "
+    "Перед обновлением проверьте несовместимые изменения и",
+    "известные проблемы в версиях после вашей."] по " "
   пусть хвост равно соединить [
-    "Записи ниже написаны про язык, а не про работу над ним.",
-    "Что приехало в ствол после последнего выпуска, показывает [журнал вливаний](changelog.html);",
-    "заголовки всех коммитов — [журнал коммитов](journal.html)."] по " "
+    "Подробности можно найти в",
+    "[истории слияний](changelog.html) и [журнале коммитов](journal.html)."] по " "
   (запись «Слова» с «заголовок» равным "Выпуски" и «вступление» равным вступление и «ящики» равным ящики и
     «хвост» равным хвост)
 
@@ -309,8 +303,8 @@
   [(«Ящик старого вида» от "появилось" и "Что появилось" и "What appeared"),
     («Ящик старого вида» от "изменилось" и "Что изменилось" и "What changed"),
     («Ящик старого вида» от "сломалось" и "Что сломалось" и "What broke"),
-    («Построчный ящик» от "исправления" и "Исправления состоятельности" и "Soundness fixes"),
-    («Построчный ящик» от "ломающие" и "Ломающие изменения" и "Breaking changes"),
+    («Построчный ящик» от "исправления" и "Исправления" и "Fixes"),
+    («Построчный ящик» от "ломающие" и "Несовместимые изменения" и "Breaking changes"),
     («Построчный ящик» от "улучшения" и "Улучшения" и "Improvements"),
     («Построчный ящик» от "известные" и "Известные проблемы" и "Known issues")]
 

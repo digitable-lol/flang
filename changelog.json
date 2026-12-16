@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.3",
-  "latest": "0.9.3",
+  "declared": "0.9.4",
+  "latest": "0.9.4",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -11,10 +11,385 @@
     "flang/messages",
     "flang/services",
     "flang/sugar",
-    "flang/tt",
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.4",
+      "tag": "v0.9.4",
+      "date": "2026-12-16",
+      "human": "16 декабря 2026",
+      "commit": "ca9a873",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.4 archive",
+          "commit": "04efeab"
+        },
+        {
+          "text": "chore(release): version 0.9.4 and its release notes",
+          "commit": "0014950"
+        },
+        {
+          "text": "fix(checker): compare grouped fields using the source token spacing",
+          "commit": "6a3df8c"
+        },
+        {
+          "text": "feat(lean): span monads and their maps recover categories and functors",
+          "commit": "895a37d"
+        },
+        {
+          "text": "feat(category): add nerves, bicategories and derived localization",
+          "commit": "0111e23"
+        },
+        {
+          "text": "feat(lean): the Segal maps characterize nerves in every dimension",
+          "commit": "97d30a0"
+        },
+        {
+          "text": "chore(seed): reprint the compiler with process measure checks",
+          "commit": "a8d4cb5"
+        },
+        {
+          "text": "test(targets): report missing JavaScript probe tools separately",
+          "commit": "2db7e9c"
+        },
+        {
+          "text": "test(targets): run exact integer probes on JavaScript and TypeScript",
+          "commit": "e84d4c0"
+        },
+        {
+          "text": "fix(parser): handle invalid positions and bound REPL slices",
+          "commit": "f3c4e1f"
+        },
+        {
+          "text": "fix(csharp): discard unused contexts without changing named calls",
+          "commit": "9a7132f"
+        },
+        {
+          "text": "fix(processes): both IO services handle datagram replies",
+          "commit": "ce98a67"
+        },
+        {
+          "text": "fix(test): process scenarios enforce termination measures",
+          "commit": "36e3777"
+        },
+        {
+          "text": "docs(tasks): retire the arithmetic refusal report",
+          "commit": "c68d307"
+        },
+        {
+          "text": "chore(seed): regenerate the compiler with checked branch comparisons",
+          "commit": "70e48cf"
+        },
+        {
+          "text": "test(bignum): verify exact division by doubling the divisor in Lean",
+          "commit": "a54ad9c"
+        },
+        {
+          "text": "fix(checker): verify order weakening under a branch hypothesis",
+          "commit": "9b147bc"
+        },
+        {
+          "text": "test(kernel): exercise nested matches with direct constructors",
+          "commit": "19fd0f9"
+        },
+        {
+          "text": "fix(rust): keep stack and field checks clear of Clippy warnings",
+          "commit": "b550b5f"
+        },
+        {
+          "text": "fix(record): derive weak bounds from strict branch conditions",
+          "commit": "36cf9b2"
+        },
+        {
+          "text": "style(targets): format the Elixir, Rust and JavaScript runtimes",
+          "commit": "d30c81a"
+        },
+        {
+          "text": "feat(category): the Grothendieck construction has cocartesian lifts",
+          "commit": "7b15ae1"
+        },
+        {
+          "text": "fix(checker): pass the source context through the Lean block census",
+          "commit": "246b7b0"
+        },
+        {
+          "text": "test(proof): name the signed zero counterexample directly",
+          "commit": "08ac7c4"
+        },
+        {
+          "text": "feat(category): build generalized points and enriched functors",
+          "commit": "17e68b3"
+        },
+        {
+          "text": "fix(proof): explain which implicit induction cases remain open",
+          "commit": "fe1cf56"
+        },
+        {
+          "text": "test(proof): cover both bounds of doubling and signed zero",
+          "commit": "e5f9fd9"
+        },
+        {
+          "text": "fix(kernel): reduce a variable match with a common boolean result",
+          "commit": "5968f75"
+        },
+        {
+          "text": "fix(checks): build the replay checker and prove the empty tree case",
+          "commit": "b78d0d5"
+        },
+        {
+          "text": "feat(stdlib): compute exact nonnegative quotients without floating point",
+          "commit": "6ab9724"
+        },
+        {
+          "text": "feat(category): extend naturality from edges to arbitrary paths",
+          "commit": "0119d05"
+        },
+        {
+          "text": "refactor(checker): share choice rules and group translations by concept",
+          "commit": "bba5ee3"
+        },
+        {
+          "text": "chore(seed): compiler includes word checks and Han identifiers",
+          "commit": "bf82710"
+        },
+        {
+          "text": "fix(checker): verify list inclusion and length in Lean",
+          "commit": "9e98153"
+        },
+        {
+          "text": "fix(checker): replay strict products and natural argument bounds in Lean",
+          "commit": "c9ee06e"
+        },
+        {
+          "text": "feat(category): restriction from Karoubi envelopes is an equivalence",
+          "commit": "aabdc88"
+        },
+        {
+          "text": "fix(checker): replay positive products and natural argument bounds",
+          "commit": "2e6c139"
+        },
+        {
+          "text": "test(check): word overflow warnings have a diagnostic and a probe",
+          "commit": "d05e2ab"
+        },
+        {
+          "text": "fix(emit): both JS and Rust import the C identifier helper",
+          "commit": "949cfaa"
+        },
+        {
+          "text": "feat(tt): split idempotents and extend functors to Karoubi envelopes",
+          "commit": "84da09b"
+        },
+        {
+          "text": "fix(check): report runtime word range checks in proof mode",
+          "commit": "190c747"
+        },
+        {
+          "text": "fix(checker): replay inclusion and length by induction on a list",
+          "commit": "ac5bfc2"
+        },
+        {
+          "text": "feat(tt): prove groupoid, free, slice and comma category laws",
+          "commit": "d4bd4b1"
+        },
+        {
+          "text": "fix(tt): library checks preserve UTF-8 across jq read boundaries",
+          "commit": "0ac1456"
+        },
+        {
+          "text": "fix(python): load plan support only in a program with a plan",
+          "commit": "7a917d6"
+        },
+        {
+          "text": "test(self): remainder examples expect positive zero",
+          "commit": "7f9c739"
+        },
+        {
+          "text": "fix(elixir): node numbers use the same format as the reference",
+          "commit": "30903d0"
+        },
+        {
+          "text": "fix(emit): encode Han characters in portable identifiers",
+          "commit": "d0875cb"
+        },
+        {
+          "text": "fix(elixir): keep both division clauses together",
+          "commit": "b98377c"
+        },
+        {
+          "text": "feat(argue): reference names, sentence ends after units, no empty units",
+          "commit": "8157720"
+        },
+        {
+          "text": "feat(russian): the grammar reads thirteen more constructions of science",
+          "commit": "a21fa6e"
+        },
+        {
+          "text": "feat(argue): cheaper step court, heading words that tell columns apart",
+          "commit": "708a228"
+        },
+        {
+          "text": "feat(argue): link a sentence to a table by its heading words",
+          "commit": "92a5c2b"
+        },
+        {
+          "text": "fix(argue): leave room in memory for the parallel probe runs",
+          "commit": "f48499f"
+        },
+        {
+          "text": "feat(argue): read simple formulas into the checks of numbers",
+          "commit": "a28d71d"
+        },
+        {
+          "text": "perf(argue): run an article of the probe set once, in parallel",
+          "commit": "9444235"
+        },
+        {
+          "text": "fix(self): distributed guards lengths, ports and separators",
+          "commit": "ec745f6"
+        },
+        {
+          "text": "fix(self): cli handles a bad number and an empty string",
+          "commit": "7eb9ace"
+        },
+        {
+          "text": "fix(self): builtins handles a failing built-in in a total function",
+          "commit": "57b2716"
+        },
+        {
+          "text": "fix(self): proofterm imports the six C printer names it uses",
+          "commit": "9465a78"
+        },
+        {
+          "text": "fix(self): lsp imports the lexer helpers that its table pieces call",
+          "commit": "4306b79"
+        },
+        {
+          "text": "fix(argue): the row a sentence names, one total, one court",
+          "commit": "5af1d84"
+        },
+        {
+          "text": "fix(argue): drop the hyphen probes, recount corpus lines",
+          "commit": "89f82e9"
+        },
+        {
+          "text": "feat(argue): read tables, split errors from unnamed premises",
+          "commit": "fbd30a1"
+        },
+        {
+          "text": "fix(argue): the whole a sentence earlier and the threshold beside p",
+          "commit": "c9b9da9"
+        },
+        {
+          "text": "feat(argue): contradictions between judgments and numbers that disagree",
+          "commit": "f398bdb"
+        },
+        {
+          "text": "feat(argue): links of notions read from the text in the argue check",
+          "commit": "a350a2c"
+        },
+        {
+          "text": "feat(argue): the article command takes the dictionary by itself",
+          "commit": "59c0650"
+        },
+        {
+          "text": "docs(argue): the conditional is one judgment; numbers of the new measure",
+          "commit": "eba5d38"
+        },
+        {
+          "text": "feat(argue): only a named conclusion starts a step without a markup",
+          "commit": "59ab3a8"
+        },
+        {
+          "text": "fix(russian): work limit 60000 pairs; the projections plan builds",
+          "commit": "2430d84"
+        },
+        {
+          "text": "fix(russian): probes and page numbers follow the rebase on the trunk",
+          "commit": "cc35b7e"
+        },
+        {
+          "text": "feat(russian): the grammar reads twelve more constructions",
+          "commit": "403ba0e"
+        },
+        {
+          "text": "feat(russian): the grammar reads more and flags incomplete readings",
+          "commit": "368cadd"
+        },
+        {
+          "text": "perf(argue): the guard and the launch of projections are light plans",
+          "commit": "ff50b06"
+        },
+        {
+          "text": "feat(argue): articles in LaTeX and Markdown are read by flang itself",
+          "commit": "7ec09cd"
+        },
+        {
+          "text": "feat(argue): an article is checked without a markup and a model",
+          "commit": "01edaeb"
+        },
+        {
+          "text": "feat(ct): theorems about every category, proved by the kernel",
+          "commit": "b9d48c6"
+        },
+        {
+          "text": "feat(argue): steps are judged under every reading of the grammar",
+          "commit": "b41114c"
+        },
+        {
+          "text": "feat(russian): a word the dictionary lacks is read by its ending",
+          "commit": "c70c27d"
+        },
+        {
+          "text": "fix(argument-check): numeral gender and a property as the subject",
+          "commit": "e350375"
+        },
+        {
+          "text": "chore(release): the tap and the pages follow 0.9.3",
+          "commit": "7e46da4"
+        },
+        {
+          "text": "feat(russian): preserve pronunciation alternatives for lexical matching",
+          "commit": "5f92e59"
+        },
+        {
+          "text": "feat(russian): trace dictionary readings to grammatical evidence",
+          "commit": "5f2ef3f"
+        },
+        {
+          "text": "feat(russian): expose utterance evidence with graph bindings",
+          "commit": "f53e707"
+        },
+        {
+          "text": "fix(reasoning): the reasoning check imports the shared pregroup module",
+          "commit": "fab1938"
+        },
+        {
+          "text": "test(probes): 67 english sentences and 25 arguments are checked",
+          "commit": "840f091"
+        },
+        {
+          "text": "feat(ct): an english text becomes a reasoning map judged by the kernel",
+          "commit": "5c7355c"
+        },
+        {
+          "text": "feat(ct): an english sentence is checked by a pregroup of typed words",
+          "commit": "eaa9415"
+        },
+        {
+          "text": "feat(ct): english morphology reads the class and features of a word",
+          "commit": "5c951c2"
+        },
+        {
+          "text": "refactor(ct): the pregroup module is shared and searches word by word",
+          "commit": "1d0cf45"
+        }
+      ],
+      "hidden": 103
+    },
     {
       "version": "0.9.3",
       "tag": "v0.9.3",
@@ -33,27 +408,2355 @@
           "commit": "7349ef0"
         },
         {
+          "text": "feat(tt): run the differential corpus through a fscript plan",
+          "commit": "9f8b498"
+        },
+        {
+          "text": "chore(tt): make the missing corpus scripts an explicit makefile error",
+          "commit": "6a13579"
+        },
+        {
           "text": "chore(tt): the lean type theory checker file is named in english words",
           "commit": "ea3665b"
+        },
+        {
+          "text": "feat(tt): define the descent from a coequalizer of fp objects",
+          "commit": "cc390aa"
+        },
+        {
+          "text": "chore(tt): update the lex coproduct manifest count",
+          "commit": "3a306e3"
+        },
+        {
+          "text": "feat(tt): step law of the one-step extension at the new point",
+          "commit": "09438fb"
+        },
+        {
+          "text": "feat(tt): left legs into the lex coproduct are compatible",
+          "commit": "a3ef918"
+        },
+        {
+          "text": "feat(tt): add values of a left exact functor on an additive category",
+          "commit": "ca78bf2"
+        },
+        {
+          "text": "feat(tt): colimits of precomposition agree with the comparisons",
+          "commit": "6e7eb84"
+        },
+        {
+          "text": "feat(tt): check one file from its imports' summaries in the plan",
+          "commit": "2e1a139"
+        },
+        {
+          "text": "feat(tt): show the descent from the reflected cokernel is unique",
+          "commit": "4e78b13"
+        },
+        {
+          "text": "feat(tt): legs into the coproduct of two lex functors",
+          "commit": "ee76b14"
+        },
+        {
+          "text": "feat(tt): step law of the one-step extension at old points",
+          "commit": "190e238"
+        },
+        {
+          "text": "feat(tt): descend from the reflected pointwise cokernel",
+          "commit": "0e8c0b0"
+        },
+        {
+          "text": "feat(tt): make the opposite of an abelian category abelian",
+          "commit": "efa38d6"
+        },
+        {
+          "text": "feat(tt): step isomorphisms of an iteration extended by one step",
+          "commit": "7e8582e"
+        },
+        {
+          "text": "fix(tt): report an ill-typed intermediate as a kernel fault",
+          "commit": "069a704"
+        },
+        {
+          "text": "feat(tt): swap kernels and cokernels in the opposite category",
+          "commit": "67d44cc"
+        },
+        {
+          "text": "feat(tt): start isomorphism of an iteration extended by one step",
+          "commit": "27e5813"
+        },
+        {
+          "text": "feat(tt): transport commutes with arrows of a preorder diagram",
+          "commit": "3ae1bb6"
+        },
+        {
+          "text": "chore(tt): list cocompleteness pieces in the order manifest",
+          "commit": "5bb92c0"
+        },
+        {
+          "text": "feat(tt): swap injectives and projectives in the opposite category",
+          "commit": "70af97c"
+        },
+        {
+          "text": "feat(tt): vertex of the coproduct of two lex functors",
+          "commit": "40b5f88"
+        },
+        {
+          "text": "feat(tt): immediate predecessors are unique",
+          "commit": "07f4ca1"
+        },
+        {
+          "text": "feat(tt): bundle the mitchell embedding properties of the hom functor",
+          "commit": "2259eb9"
+        },
+        {
+          "text": "feat(tt): functor of an iteration extended by one step",
+          "commit": "6678225"
+        },
+        {
+          "text": "feat(tt): splitting functor and isomorphisms along equalities",
+          "commit": "71e2758"
+        },
+        {
+          "text": "feat(tt): split points of a segment at an element, monotonically",
+          "commit": "8ed6a6e"
+        },
+        {
+          "text": "feat(tt): extend a diagram on a preorder by a top object",
+          "commit": "523a396"
+        },
+        {
+          "text": "feat(tt): diagram of representables of products of elements",
+          "commit": "0c6f5eb"
+        },
+        {
+          "text": "feat(tt): show linear maps of hom modules come from arrows",
+          "commit": "55e9462"
+        },
+        {
+          "text": "feat(tt): objects and arrows of a diagram extended by a top",
+          "commit": "f350f4b"
+        },
+        {
+          "text": "feat(tt): add a top element to a preorder",
+          "commit": "38f11c6"
+        },
+        {
+          "text": "feat(tt): compute an indexed recursor on a function-valued field",
+          "commit": "4f16bad"
+        },
+        {
+          "text": "feat(tt): keep projectivity and generation under coproducts",
+          "commit": "11f4ac6"
+        },
+        {
+          "text": "feat(tt): products of arrows respect identities and composition",
+          "commit": "b104698"
+        },
+        {
+          "text": "feat(tt): build the cocone of coequalizer descents",
+          "commit": "bc14dac"
+        },
+        {
+          "text": "feat(tt): the product of two filtered categories is filtered",
+          "commit": "801856a"
+        },
+        {
+          "text": "feat(tt): dependent classical choice by a condition",
+          "commit": "f9bec1b"
+        },
+        {
+          "text": "feat(tt): classical choice of a value by a condition",
+          "commit": "0ee0ea6"
+        },
+        {
+          "text": "feat(tt): get cocompleteness from coproducts and coequalizers",
+          "commit": "6e19074"
+        },
+        {
+          "text": "chore(tt): list representable coequalizers in the manifest",
+          "commit": "0350ecb"
+        },
+        {
+          "text": "feat(tt): restrict a transfinite iteration to an initial segment",
+          "commit": "46d31f4"
+        },
+        {
+          "text": "feat(tt): coequalizers of representable lex functors are representable",
+          "commit": "3e4d1dd"
+        },
+        {
+          "text": "feat(tt): show the hom functor into modules keeps kernels and epis",
+          "commit": "06d89a0"
+        },
+        {
+          "text": "feat(tt): morphisms of iterations are unique",
+          "commit": "5ea9490"
+        },
+        {
+          "text": "feat(tt): iteration morphisms agree at limit points",
+          "commit": "f0b7494"
+        },
+        {
+          "text": "feat(tt): a coproduct of finitely presentable objects is one too",
+          "commit": "5fcd200"
+        },
+        {
+          "text": "feat(tt): send objects to modules over endomorphisms of a generator",
+          "commit": "cb2f587"
+        },
+        {
+          "text": "feat(tt): make arrows out of an object a module over its endomorphisms",
+          "commit": "2b643c5"
+        },
+        {
+          "text": "feat(tt): descend from a coproduct of fp objects and decompose",
+          "commit": "b6233eb"
+        },
+        {
+          "text": "feat(tt): show precomposition turns cokernels into kernels",
+          "commit": "8b674b1"
+        },
+        {
+          "text": "chore(tt): list representable coproducts and update lex presentability",
+          "commit": "34d748f"
+        },
+        {
+          "text": "feat(tt): drop the density hypothesis from presentability of lex",
+          "commit": "eca2e36"
+        },
+        {
+          "text": "feat(tt): iteration morphisms agree at the start and at successors",
+          "commit": "e6ed900"
+        },
+        {
+          "text": "feat(tt): maps from a coproduct of fp objects pass through a stage",
+          "commit": "4d2d68f"
+        },
+        {
+          "text": "feat(tt): morphisms of transfinite iterations",
+          "commit": "f6c7ccd"
+        },
+        {
+          "text": "feat(tt): every element is least, a successor or a limit",
+          "commit": "b8c75be"
+        },
+        {
+          "text": "feat(tt): proof by contradiction and strict order from negation",
+          "commit": "70cd952"
+        },
+        {
+          "text": "feat(tt): the representable of a terminal object is initial in lex",
+          "commit": "5800e0b"
+        },
+        {
+          "text": "feat(tt): generic transfinite iterations of a pointed endofunctor",
+          "commit": "f56a12b"
+        },
+        {
+          "text": "feat(tt): build the cocone of copairings over a product diagram",
+          "commit": "7c51c7c"
+        },
+        {
+          "text": "feat(tt): finitely presentable left exact functors are retracts",
+          "commit": "fe9f76f"
+        },
+        {
+          "text": "feat(tt): unfolding law of transfinite recursion",
+          "commit": "3844500"
+        },
+        {
+          "text": "feat(tt): the density cocone is a colimit among left exact functors",
+          "commit": "57631e2"
+        },
+        {
+          "text": "feat(tt): well-founded recursion on well-ordered types",
+          "commit": "e64b224"
+        },
+        {
+          "text": "test(tt): refuse large elimination from non-subsingleton propositions",
+          "commit": "07a002f"
+        },
+        {
+          "text": "feat(tt): coproducts of representable lex functors are representable",
+          "commit": "1f550d3"
+        },
+        {
+          "text": "feat(tt): embed an additive functor into a product of dual hom functors",
+          "commit": "0158edf"
+        },
+        {
+          "text": "feat(tt): take products of families of functors into abelian groups",
+          "commit": "c66d06e"
+        },
+        {
+          "text": "feat(tt): extend into the dual hom functor along monos",
+          "commit": "ec8045e"
+        },
+        {
+          "text": "feat(tt): prove the dual additive yoneda correspondence",
+          "commit": "4aaee55"
+        },
+        {
+          "text": "feat(tt): build the dual hom functor into an abelian group",
+          "commit": "c9489c3"
+        },
+        {
+          "text": "fix(tt): eta-expand only a value whose type is a function type",
+          "commit": "0cc229d"
+        },
+        {
+          "text": "feat(tt): copairing commutes with arrows; note duality caveats",
+          "commit": "c84da45"
+        },
+        {
+          "text": "test(tt): refuse large elimination beyond lean's criterion",
+          "commit": "412456d"
+        },
+        {
+          "text": "chore(tt): list lex local presentability in the order manifest",
+          "commit": "6fef543"
+        },
+        {
+          "text": "feat(tt): assemble local finite presentability of lex functors",
+          "commit": "12dd255"
+        },
+        {
+          "text": "feat(tt): retracts of representables are finitely presentable",
+          "commit": "12b3d7f"
+        },
+        {
+          "text": "fix(tt): allow large elimination when data fields are indices",
+          "commit": "425a7f7"
+        },
+        {
+          "text": "chore(tt): list pointwise evaluation in the order manifest",
+          "commit": "da7f63b"
+        },
+        {
+          "text": "feat(tt): restricted Yoneda values are left exact for closed generators",
+          "commit": "7f3bd9b"
+        },
+        {
+          "text": "feat(tt): show representable lex functors are finitely presentable",
+          "commit": "4cd65c9"
+        },
+        {
+          "text": "feat(tt): pseudofunctors into categories and grothendieck arrows",
+          "commit": "6edc4fa"
+        },
+        {
+          "text": "feat(tt): the leg from the start of a cell chain is a cell complex",
+          "commit": "0c5c6e0"
+        },
+        {
+          "text": "feat(tt): restricted Yoneda of an lfp category is fully faithful",
+          "commit": "1309504"
+        },
+        {
+          "text": "fix(tt): take the library texts from HEAD in the build-and-check plan",
+          "commit": "574a08e"
+        },
+        {
+          "text": "feat(tt): squares into a small chain colimit lift through a stage",
+          "commit": "41c1f96"
+        },
+        {
+          "text": "feat(tt): descend from colimits of lex functors at an object",
+          "commit": "301d29f"
+        },
+        {
+          "text": "feat(tt): recover a restricted transformation from its cocone descent",
+          "commit": "d0ec031"
+        },
+        {
+          "text": "feat(tt): the small object step solves every lifting square",
+          "commit": "0396be6"
+        },
+        {
+          "text": "feat(tt): one step of the small object argument",
+          "commit": "abfd831"
+        },
+        {
+          "text": "feat(tt): prove mac lane coherence for monoidal categories",
+          "commit": "1a54cca"
+        },
+        {
+          "text": "chore(tt): list the pointwise colimit cocone in the order manifest",
+          "commit": "e06940c"
+        },
+        {
+          "text": "perf(tt): print mismatches only at the top and try function eta last",
+          "commit": "74f827b"
+        },
+        {
+          "text": "feat(tt): show the pointwise cocone of lex functors is a colimit",
+          "commit": "cca3a3d"
+        },
+        {
+          "text": "feat(tt): tail main lemma for tensors of structural arrows",
+          "commit": "a71e5b1"
+        },
+        {
+          "text": "feat(tt): legs from a restricted transformation form a cocone",
+          "commit": "3513fa9"
+        },
+        {
+          "text": "feat(tt): add casts and pointwise naturality for restricted Yoneda",
+          "commit": "e964d6f"
+        },
+        {
+          "text": "test(tt): a plan that forges the merged record and wants two refusals",
+          "commit": "218ec80"
+        },
+        {
+          "text": "feat(tt): tail main lemma for composites",
+          "commit": "1cba526"
+        },
+        {
+          "text": "feat(tt): build the pointwise colimit cocone of lex functors",
+          "commit": "ca7dd13"
+        },
+        {
+          "text": "feat(tt): tail main lemma for inverse associator and unitors",
+          "commit": "ccb4b88"
+        },
+        {
+          "text": "feat(tt): the restricted Yoneda functor of an lfp category is faithful",
+          "commit": "305c30e"
+        },
+        {
+          "text": "feat(tt): arrows agreeing on generators of an lfp category are equal",
+          "commit": "14bb25a"
+        },
+        {
+          "text": "feat(tt): tail main lemma for identities, associator and unitors",
+          "commit": "31e20ee"
+        },
+        {
+          "text": "feat(tt): define the Yoneda functor restricted to generators",
+          "commit": "e62d673"
+        },
+        {
+          "text": "feat(tt): retracts of representables are presentable given pointwise",
+          "commit": "7bea69c"
+        },
+        {
+          "text": "feat(tt): a retract of a finitely presentable object is one too",
+          "commit": "a4a2531"
+        },
+        {
+          "text": "feat(tt): arrows to a tail commute with transport in the tail",
+          "commit": "7e2c396"
+        },
+        {
+          "text": "fix(tt): check repeated names only for files of the library",
+          "commit": "f250412"
+        },
+        {
+          "text": "feat(tt): structural arrows preserve every tail of a word",
+          "commit": "7dfd7c7"
+        },
+        {
+          "text": "chore(tt): list pointwise left exactness in the order manifest",
+          "commit": "bb2b97f"
+        },
+        {
+          "text": "feat(tt): show pointwise filtered colimits of lex functors are lex",
+          "commit": "01cbbd9"
+        },
+        {
+          "text": "fix(tt): rename the equalizer built from its property",
+          "commit": "b73bf8c"
+        },
+        {
+          "text": "feat(tt): carry the density diagram and cocone into left exact functors",
+          "commit": "8345f54"
+        },
+        {
+          "text": "feat(tt): make the kernel functor between left exact functors left exact",
+          "commit": "862f411"
+        },
+        {
+          "text": "feat(tt): show kernel functors between left exact functors keep kernels",
+          "commit": "3de33f9"
+        },
+        {
+          "text": "fix(tt): rename algebra declarations that clash with category names",
+          "commit": "5d23c2d"
+        },
+        {
+          "text": "fix(tt): rename two type lemmas that clashed with other modules",
+          "commit": "14515c7"
+        },
+        {
+          "text": "feat(tt): main coherence lemma for the unitors",
+          "commit": "05975af"
+        },
+        {
+          "text": "feat(tt): refuse a file that redeclares a library name in the plan",
+          "commit": "9a57a65"
+        },
+        {
+          "text": "feat(tt): every element of a colimit of types comes from a leg",
+          "commit": "a45f94d"
+        },
+        {
+          "text": "feat(tt): swap a diagram of lex functors into diagrams of types",
+          "commit": "766683e"
+        },
+        {
+          "text": "fix(tt): order modules by imports and refuse a name declared twice",
+          "commit": "e9dc38d"
+        },
+        {
+          "text": "feat(tt): left exact functors are filtered colimits of representables",
+          "commit": "7a2ccc1"
+        },
+        {
+          "text": "feat(tt): main coherence lemma for inverse associator and left unitor",
+          "commit": "f2c7ea6"
+        },
+        {
+          "text": "feat(tt): prove the elements of a left exact functor are cofiltered",
+          "commit": "05d431a"
+        },
+        {
+          "text": "feat(tt): read exactness by elements off a kernel of abelian groups",
+          "commit": "047513c"
+        },
+        {
+          "text": "feat(tt): recognise kernels of abelian groups by elements",
+          "commit": "060de69"
+        },
+        {
+          "text": "feat(tt): build products of elements of a left exact functor",
+          "commit": "4855868"
+        },
+        {
+          "text": "feat(tt): show representables separate additive transformations",
+          "commit": "0eef2de"
+        },
+        {
+          "text": "feat(tt): build equalizers of functors from pointwise equalizers",
+          "commit": "ed2f905"
+        },
+        {
+          "text": "fix(tt): list algebra files that import order after the order modules",
+          "commit": "0c1668c"
+        },
+        {
+          "text": "feat(tt): lift out of representables along pointwise surjections",
+          "commit": "d068881"
+        },
+        {
+          "text": "feat(tt): build products of functors from pointwise products",
+          "commit": "d6a4023"
+        },
+        {
+          "text": "feat(tt): compose left exact functors",
+          "commit": "b9ec74f"
+        },
+        {
+          "text": "feat(tt): show transformations between hom functors are precompositions",
+          "commit": "8dabb4c"
+        },
+        {
+          "text": "chore(tt): list presentable representables in the order manifest",
+          "commit": "9df9644"
+        },
+        {
+          "text": "feat(tt): make the additive yoneda element additive and natural",
+          "commit": "1ca2762"
+        },
+        {
+          "text": "feat(tt): prove filtered colimits of type diagrams are left exact",
+          "commit": "bad70f8"
+        },
+        {
+          "text": "feat(tt): main coherence lemma for the associator",
+          "commit": "53d9f52"
+        },
+        {
+          "text": "feat(tt): reduce finite presentability of representables to evaluation",
+          "commit": "3505ab1"
+        },
+        {
+          "text": "feat(tt): prove the additive yoneda correspondence",
+          "commit": "48612b9"
+        },
+        {
+          "text": "feat(tt): arrows to the tail commute with the associator",
+          "commit": "2b3cfb9"
+        },
+        {
+          "text": "feat(tt): show hom functors of a preadditive category are left exact",
+          "commit": "490ab13"
+        },
+        {
+          "text": "feat(tt): filtered colimits of type diagrams preserve any equalizer",
+          "commit": "da9a41c"
+        },
+        {
+          "text": "feat(tt): feed each module its imports' summaries in the library plan",
+          "commit": "cfdd8e3"
+        },
+        {
+          "text": "feat(tt): elaborate a module from its imports' summaries",
+          "commit": "6f83cb7"
+        },
+        {
+          "text": "feat(tt): main coherence lemma for composites",
+          "commit": "84d9a31"
+        },
+        {
+          "text": "feat(tt): filtered colimits of type diagrams preserve any product",
+          "commit": "fa312f2"
+        },
+        {
+          "text": "feat(tt): compare maps out of a representable with evaluation in lex",
+          "commit": "1417eb5"
+        },
+        {
+          "text": "feat(tt): make pointwise monos and epis into abelian groups normal",
+          "commit": "ec29df8"
+        },
+        {
+          "text": "feat(tt): main coherence lemma for identities and transport lemmas",
+          "commit": "784dd66"
+        },
+        {
+          "text": "feat(tt): reduce mac lane coherence to the main lemma",
+          "commit": "09a33e8"
+        },
+        {
+          "text": "feat(tt): descend through pointwise normal epis of functors",
+          "commit": "0eef04b"
+        },
+        {
+          "text": "feat(tt): elements of an equalizer colimit are fixed by the inclusion",
+          "commit": "bb1ed1a"
+        },
+        {
+          "text": "chore(tt): count the restriction isomorphism in the order manifest",
+          "commit": "1f729a9"
+        },
+        {
+          "text": "feat(tt): add a plan that builds the elaborator from HEAD and checks",
+          "commit": "19d31b7"
+        },
+        {
+          "text": "fix(tt): solve the maximum of an unknown and a level against that level",
+          "commit": "8d886c1"
+        },
+        {
+          "text": "feat(tt): restrict the free extension to representables",
+          "commit": "adca2e9"
+        },
+        {
+          "text": "feat(tt): lift through pointwise normal monos of functors",
+          "commit": "9c73826"
+        },
+        {
+          "text": "feat(tt): structural arrows preserve the normal form of words",
+          "commit": "c6cef61"
+        },
+        {
+          "text": "chore(tt): update the free cocompletion functor manifest count",
+          "commit": "e6df660"
+        },
+        {
+          "text": "feat(tt): every structural arrow has an inverse value",
+          "commit": "eeee2f5"
+        },
+        {
+          "text": "feat(tt): show the free extension sends identities to identities",
+          "commit": "422ea3b"
+        },
+        {
+          "text": "feat(tt): state the small object argument with cell complexes",
+          "commit": "ae5a9f3"
+        },
+        {
+          "text": "feat(tt): invert the equalizer comparison of filtered colimits",
+          "commit": "66e985b"
+        },
+        {
+          "text": "fix(tt): use the levels of the call in an indexed induction step",
+          "commit": "6504024"
+        },
+        {
+          "text": "fix(tt): do not unfold a functor given by a structure projection",
+          "commit": "23bffe0"
+        },
+        {
+          "text": "feat(tt): show the pointwise equalizer of diagrams is an equalizer",
+          "commit": "6a2932f"
+        },
+        {
+          "text": "feat(tt): well-ordered types and continuous chains in a category",
+          "commit": "82a12a6"
+        },
+        {
+          "text": "feat(tt): elements of a product colimit are fixed by their projections",
+          "commit": "a5621c6"
+        },
+        {
+          "text": "feat(tt): right class of a weak factorization system is pullback-stable",
+          "commit": "b57114a"
+        },
+        {
+          "text": "feat(tt): projections recover the pair through colimits of a product",
+          "commit": "320c980"
+        },
+        {
+          "text": "feat(tt): compute an indexed recursor on a recursive constructor",
+          "commit": "5eb23f9"
+        },
+        {
+          "text": "feat(tt): extend natural transformations along the free extension",
+          "commit": "8123de9"
+        },
+        {
+          "text": "feat(tt): left class of a weak factorization system, isos and composites",
+          "commit": "9211880"
+        },
+        {
+          "text": "feat(tt): lifting properties and weak factorization systems",
+          "commit": "ee4f2a1"
+        },
+        {
+          "text": "feat(tt): compute colimits of composite and identity transformations",
+          "commit": "1999a56"
+        },
+        {
+          "text": "chore(tt): list the free cocompletion modules",
+          "commit": "783bfa4"
+        },
+        {
+          "text": "feat(tt): build the colimit diagram and cocones of the free extension",
+          "commit": "631807b"
+        },
+        {
+          "text": "feat(tt): normal forms of words absorb tails and are idempotent",
+          "commit": "4daabef"
+        },
+        {
+          "text": "feat(tt): invert the product comparison of filtered colimits",
+          "commit": "b97dd24"
+        },
+        {
+          "text": "feat(tt): state the cokernel laws of additive functors pointwise",
+          "commit": "90e9f87"
+        },
+        {
+          "text": "feat(tt): show the pointwise product of diagrams is a product",
+          "commit": "92786a4"
+        },
+        {
+          "text": "feat(tt): invertibility of the non-recursive structural arrows",
+          "commit": "bfdeb02"
+        },
+        {
+          "text": "feat(tt): state the kernel laws of additive functors pointwise",
+          "commit": "c651c72"
+        },
+        {
+          "text": "feat(tt): pair transformations into the pointwise product of diagrams",
+          "commit": "856601d"
+        },
+        {
+          "text": "feat(tt): add the projections of the pointwise product of diagrams",
+          "commit": "0866bbd"
+        },
+        {
+          "text": "feat(tt): left and right unitors agree on the unit object",
+          "commit": "a1505b0"
+        },
+        {
+          "text": "feat(tt): show lifted Q/Z is a cogenerator of abelian groups",
+          "commit": "c686210"
+        },
+        {
+          "text": "perf(tt): compare terms up to implicitness without copying them",
+          "commit": "bb39ec5"
+        },
+        {
+          "text": "feat(tt): state left exactness of colimits of type diagrams",
+          "commit": "281b037"
+        },
+        {
+          "text": "feat(tt): state the free cocompletion of a small category",
+          "commit": "204379c"
+        },
+        {
+          "text": "feat(tt): make the colimit of type diagrams a functor",
+          "commit": "ae64da1"
+        },
+        {
+          "text": "feat(tt): give abelian groups enough injective objects",
+          "commit": "a8ee1c6"
+        },
+        {
+          "text": "fix(tt): elaborate a transport motive against the motive type",
+          "commit": "7348fae"
+        },
+        {
+          "text": "feat(tt): show filtered colimits of one-point types have one point",
+          "commit": "7777934"
+        },
+        {
+          "text": "chore(tt): list the density theorem module",
+          "commit": "c18cc54"
+        },
+        {
+          "text": "feat(tt): prove every functor into types is a colimit of representables",
+          "commit": "072bc16"
+        },
+        {
+          "text": "fix(tt): find the motive of a recursor of an indexed family",
+          "commit": "300bc78"
+        },
+        {
+          "text": "feat(tt): prove filtered colimits of types preserve equalizers",
+          "commit": "66667fc"
+        },
+        {
+          "text": "feat(tt): prove kelly's lemma for the right unitor",
+          "commit": "b1bd83b"
+        },
+        {
+          "text": "feat(tt): lift equalizer comparison injectivity and equalize at a sink",
+          "commit": "9a0b143"
+        },
+        {
+          "text": "feat(tt): prove the equalizer comparison of filtered colimits injective",
+          "commit": "03f3a43"
+        },
+        {
+          "text": "feat(tt): prove kelly's lemma for the left unitor",
+          "commit": "c837ed3"
+        },
+        {
+          "text": "feat(tt): embed every abelian group into an injective one",
+          "commit": "744ddd4"
+        },
+        {
+          "text": "feat(tt): compare the filtered colimit of an equalizer of types",
+          "commit": "204269a"
+        },
+        {
+          "text": "feat(tt): first steps of kelly's lemma for monoidal categories",
+          "commit": "c00dc77"
+        },
+        {
+          "text": "feat(tt): induce maps of colimits of types from transformations",
+          "commit": "c7aa57e"
+        },
+        {
+          "text": "feat(tt): show products of injective abelian groups are injective",
+          "commit": "249e748"
+        },
+        {
+          "text": "feat(tt): define the equalizer of two transformations of type diagrams",
+          "commit": "2369ae7"
+        },
+        {
+          "text": "chore(tt): list the cocomplete and locally presentable modules",
+          "commit": "ec01ae3"
+        },
+        {
+          "text": "feat(tt): define cocomplete and locally finitely presentable categories",
+          "commit": "815fb67"
+        },
+        {
+          "text": "feat(tt): build products of families of abelian groups",
+          "commit": "949fa4c"
+        },
+        {
+          "text": "feat(tt): prove filtered colimits of types preserve binary products",
+          "commit": "ec84ba2"
+        },
+        {
+          "text": "feat(tt): inverse structural arrows and inverses under tensor",
+          "commit": "ac21b45"
+        },
+        {
+          "text": "feat(tt): show free modules are projective",
+          "commit": "46bf411"
+        },
+        {
+          "text": "feat(tt): compare the filtered colimit of a product and prove it onto",
+          "commit": "cff0ffc"
+        },
+        {
+          "text": "feat(tt): prove the universal property of free modules",
+          "commit": "6880219"
+        },
+        {
+          "text": "feat(tt): make formal combinations a module",
+          "commit": "5677888"
+        },
+        {
+          "text": "feat(tt): insert an identity for a reason that starts from one",
+          "commit": "479e17c"
+        },
+        {
+          "text": "feat(tt): split elements of a product diagram into their parts",
+          "commit": "c9516ee"
+        },
+        {
+          "text": "feat(tt): prove the adjoint lifting theorem",
+          "commit": "af24c25"
+        },
+        {
+          "text": "chore(tt): list the gabriel-ulmer foundation modules",
+          "commit": "786ffeb"
+        },
+        {
+          "text": "feat(tt): define the product of two diagrams of types",
+          "commit": "3908c01"
+        },
+        {
+          "text": "feat(tt): define finitely presentable objects",
+          "commit": "a0ecb71"
+        },
+        {
+          "text": "feat(tt): equal classes of a filtered colimit of types converge",
+          "commit": "ab2011e"
+        },
+        {
+          "text": "feat(tt): embed a small category into its left exact functors",
+          "commit": "27d01fd"
+        },
+        {
+          "text": "feat(tt): show convergence in a filtered diagram is an equivalence",
+          "commit": "d8bc7f4"
+        },
+        {
+          "text": "feat(tt): add elements of the free module",
+          "commit": "a9bc13c"
+        },
+        {
+          "text": "feat(tt): define formal combinations and the carrier of free modules",
+          "commit": "c4fa7db"
+        },
+        {
+          "text": "feat(tt): define left exact functors and show representables are",
+          "commit": "6620d11"
+        },
+        {
+          "text": "feat(tt): define finite types and finite categories",
+          "commit": "f5c8c82"
+        },
+        {
+          "text": "feat(tt): characterise projectives by lifting and close them under sums",
+          "commit": "3a76776"
+        },
+        {
+          "text": "feat(tt): build colimits of small diagrams in the category of types",
+          "commit": "f32e537"
+        },
+        {
+          "text": "feat(tt): factor transformations through the pointwise cokernel",
+          "commit": "7106fab"
+        },
+        {
+          "text": "fix(tt): pick the notation row that elaborates when no head matches",
+          "commit": "7f33d10"
+        },
+        {
+          "text": "feat(tt): build coproducts and coequalizers in the category of types",
+          "commit": "6e79f64"
+        },
+        {
+          "text": "chore(tt): list the tannaka reconstruction modules",
+          "commit": "4a99bfa"
+        },
+        {
+          "text": "feat(tt): show natural endomorphisms of group actions are invertible",
+          "commit": "a5a64c2"
+        },
+        {
+          "text": "feat(tt): prove lifted Q/Z separates elements at every level",
+          "commit": "ad02939"
+        },
+        {
+          "text": "fix(tt): postpone a level equation with an unknown under imax",
+          "commit": "cebb38c"
+        },
+        {
+          "text": "refactor(tt): state the cyclic subgroup map for groups at every level",
+          "commit": "0a86ec4"
+        },
+        {
+          "text": "feat(tt): reconstruct a monoid from its forgetful functor on actions",
+          "commit": "09fdd0d"
+        },
+        {
+          "text": "feat(tt): lift abelian groups to a higher level and keep divisibility",
+          "commit": "345b5de"
+        },
+        {
+          "text": "chore(tt): list the monoid action module after the algebra modules",
+          "commit": "5a50933"
+        },
+        {
+          "text": "feat(tt): obtain the isbell adjunction from the hom bijection",
+          "commit": "d3e9160"
+        },
+        {
+          "text": "feat(tt): prove Q/Z separates the elements of abelian groups",
+          "commit": "fadbbcb"
+        },
+        {
+          "text": "feat(tt): define monoid actions and their forgetful functor",
+          "commit": "a2d8469"
+        },
+        {
+          "text": "fix(tt): keep each import list of the checking plan free of repeats",
+          "commit": "743fc1b"
+        },
+        {
+          "text": "feat(tt): build the homomorphism from a cyclic subgroup to Q/Z",
+          "commit": "6d7bea8"
+        },
+        {
+          "text": "docs(tt): route the library towards gabriel-ulmer and tannaka duality",
+          "commit": "045fb6c"
+        },
+        {
+          "text": "perf(tt): remember pairs proved equal within one conversion check",
+          "commit": "dbcacd2"
+        },
+        {
+          "text": "feat(tt): show the order fraction map kills multiples of the order",
+          "commit": "5c9a84d"
+        },
+        {
+          "text": "feat(tt): carry universal arrows along an invertible comparison",
+          "commit": "84c4eaa"
+        },
+        {
+          "text": "feat(tt): show natural transformations into types form an end",
+          "commit": "55fe6c2"
+        },
+        {
+          "text": "feat(tt): define the order fraction map from integers to Q/Z",
+          "commit": "d9fc48e"
+        },
+        {
+          "text": "feat(tt): functors inverse up to isomorphism are full and faithful",
+          "commit": "672b76b"
+        },
+        {
+          "text": "fix(tt): compute the goal toward the unfolded name before unfolding it",
+          "commit": "7f8c59f"
+        },
+        {
+          "text": "test(tt): refuse a cached record with a forged term",
+          "commit": "9734f51"
+        },
+        {
+          "text": "feat(tt): check the whole library through a module cache",
+          "commit": "beda41c"
+        },
+        {
+          "text": "feat(tt): elaborate a module into a record that keeps unused axioms",
+          "commit": "1308f0d"
+        },
+        {
+          "text": "feat(tt): show one over a number above one is nonzero modulo integers",
+          "commit": "e49f9fe"
+        },
+        {
+          "text": "fix(tt): accept normal forms that agree up to unfolding objects",
+          "commit": "a7010f4"
+        },
+        {
+          "text": "feat(tt): show one over a number above one is not an integer",
+          "commit": "1689724"
+        },
+        {
+          "text": "feat(tt): show a fraction equal to an integer has a divisible numerator",
+          "commit": "b066cb4"
+        },
+        {
+          "text": "fix(tt): refuse a data field in a structure declared as a proposition",
+          "commit": "3fa0837"
+        },
+        {
+          "text": "feat(tt): cancel a positive factor in integer products",
+          "commit": "4c3efb1"
+        },
+        {
+          "text": "feat(tt): full and faithful functors reflect universal arrows",
+          "commit": "ebc680c"
+        },
+        {
+          "text": "feat(tt): compose adjunctions through universal arrows",
+          "commit": "839a39d"
+        },
+        {
+          "text": "feat(tt): show a successor is a nonzero integer",
+          "commit": "deb58ed"
+        },
+        {
+          "text": "feat(tt): compose natural isomorphisms and whisker them by functors",
+          "commit": "e76eb37"
+        },
+        {
+          "text": "feat(tt): build an adjunction from a natural hom bijection",
+          "commit": "e620557"
+        },
+        {
+          "text": "feat(tt): lift left adjoints to algebra categories, strict or iso square",
+          "commit": "95ecdcf"
+        },
+        {
+          "text": "fix(tt): compute the expected type of a function down to its binder",
+          "commit": "0b7bf38"
+        },
+        {
+          "text": "test(tt): round-trip every library file through printing and reading",
+          "commit": "fcae259"
+        },
+        {
+          "text": "feat(tt): prove every subgroup of the integers is the multiples of one",
+          "commit": "a680f96"
+        },
+        {
+          "text": "feat(tt): make the isbell constructions functors on functor categories",
+          "commit": "f65efec"
+        },
+        {
+          "text": "feat(tt): print declarations back to source with a round-trip check",
+          "commit": "81318da"
+        },
+        {
+          "text": "feat(tt): build rationals modulo integers and prove it divisible",
+          "commit": "f832fad"
+        },
+        {
+          "text": "fix(tt): settle waiting arguments before refusing an extra argument",
+          "commit": "a6f6247"
+        },
+        {
+          "text": "feat(tt): compute constructed functors on objects when normalising",
+          "commit": "fc8e246"
+        },
+        {
+          "text": "feat(tt): lift to free objects over a square up to isomorphism",
+          "commit": "8be84fc"
+        },
+        {
+          "text": "feat(tt): transport universal arrows along a natural isomorphism",
+          "commit": "4cd700e"
+        },
+        {
+          "text": "feat(tt): compute a quotient descent applied to a class",
+          "commit": "8a7a26c"
+        },
+        {
+          "text": "feat(tt): prove the rationals are divisible",
+          "commit": "9e66f4d"
+        },
+        {
+          "text": "perf(tt): try structure eta only for a construction against a variable",
+          "commit": "ac362e8"
+        },
+        {
+          "text": "feat(tt): lifted pairs of a reflexive pair are reflexive",
+          "commit": "2b1479e"
+        },
+        {
+          "text": "fix(tt): read a function as the last part of a row without parentheses",
+          "commit": "cd0f1ec"
+        },
+        {
+          "text": "feat(tt): make the rationals an abelian group",
+          "commit": "c2d4445"
+        },
+        {
+          "text": "feat(tt): the canonical presentation is a coequalizer of algebras",
+          "commit": "b075e18"
+        },
+        {
+          "text": "feat(tt): factor transformations through the pointwise kernel",
+          "commit": "a853560"
+        },
+        {
+          "text": "feat(tt): lift sum and negation of fractions to the rationals",
+          "commit": "fe36e03"
+        },
+        {
+          "text": "feat(tt): add fractions and show the sum respects equal fractions",
+          "commit": "d2e8285"
+        },
+        {
+          "text": "feat(tt): add pointwise sums to the category of additive functors",
+          "commit": "a076087"
+        },
+        {
+          "text": "feat(tt): universal arrows pass to coequalizers of lifted pairs",
+          "commit": "531f407"
+        },
+        {
+          "text": "refactor(tt): drop the unused equalizer preservation by right adjoints",
+          "commit": "6db648f"
+        },
+        {
+          "text": "feat(tt): define fractions and rationals as a quotient of fractions",
+          "commit": "2d45120"
+        },
+        {
+          "text": "feat(tt): build the pointwise cokernel functor of a transformation",
+          "commit": "826638a"
+        },
+        {
+          "text": "feat(tt): build the pointwise kernel functor of a transformation",
+          "commit": "65714b7"
+        },
+        {
+          "text": "feat(tt): prove baer's criterion: divisible abelian groups are injective",
+          "commit": "35a2239"
+        },
+        {
+          "text": "feat(tt): prove the isbell hom bijection both ways",
+          "commit": "4aa1457"
+        },
+        {
+          "text": "feat(tt): lift the left adjoint to free objects over a strict square",
+          "commit": "93846ad"
+        },
+        {
+          "text": "feat(tt): compare a structure built from fields with a term by fields",
+          "commit": "fccebcc"
+        },
+        {
+          "text": "feat(tt): universal arrows from free objects through an adjunction",
+          "commit": "56b620e"
+        },
+        {
+          "text": "feat(tt): make hom functors of a preadditive category additive",
+          "commit": "cf5101c"
+        },
+        {
+          "text": "feat(tt): compose universal arrows along two functors",
+          "commit": "755bab0"
+        },
+        {
+          "text": "feat(tt): representable functors via initial elements, both ways",
+          "commit": "2b40e63"
+        },
+        {
+          "text": "feat(tt): choose the one-element extension value on a subgroup domain",
+          "commit": "72562be"
+        },
+        {
+          "text": "feat(tt): define the two isbell functors on objects",
+          "commit": "89b2d91"
+        },
+        {
+          "text": "feat(tt): define the category of additive functors into abelian groups",
+          "commit": "0f5fb25"
+        },
+        {
+          "text": "feat(tt): prove the pushout of a mono is mono in an abelian category",
+          "commit": "ef73cb0"
+        },
+        {
+          "text": "feat(tt): prove the one-element extension value is well defined",
+          "commit": "2e03f69"
+        },
+        {
+          "text": "feat(tt): treat proofs of one proposition as equal at a final mismatch",
+          "commit": "4d9a927"
+        },
+        {
+          "text": "feat(tt): prove the pullback of an epi is epi in an abelian category",
+          "commit": "a417837"
+        },
+        {
+          "text": "fix(tt): measure the baer reduction manifest row with its import closure",
+          "commit": "7343a60"
+        },
+        {
+          "text": "feat(tt): reduce baer criterion to the one-element extension step",
+          "commit": "ca1b3c6"
+        },
+        {
+          "text": "fix(tt): raise the step limit of the library plans to 1e13",
+          "commit": "6c510c0"
+        },
+        {
+          "text": "feat(tt): state freud's theorem for complete categories classically",
+          "commit": "17f92b5"
+        },
+        {
+          "text": "test(tt): compare a recursor on a constructor with a definition",
+          "commit": "1dcc8da"
+        },
+        {
+          "text": "feat(tt): show the ring is a projective generator of its modules",
+          "commit": "de6f06f"
+        },
+        {
+          "text": "feat(tt): interpret structural arrows and state mac lane coherence",
+          "commit": "1746b60"
+        },
+        {
+          "text": "perf(tt): look up known entries by name in unify and elaboration",
+          "commit": "eb10d16"
+        },
+        {
+          "text": "fix(tt): scope notation rows to the transitive imports of each module",
+          "commit": "c7a5fba"
+        },
+        {
+          "text": "feat(tt): make the category of modules an abelian category",
+          "commit": "cef6a81"
+        },
+        {
+          "text": "feat(tt): define words, normal form and structural arrows for coherence",
+          "commit": "b264ba6"
+        },
+        {
+          "text": "feat(tt): integer subgroup maps into divisible groups are multiples",
+          "commit": "5505b8b"
+        },
+        {
+          "text": "feat(tt): define monoidal categories over the product category",
+          "commit": "46169b4"
+        },
+        {
+          "text": "feat(tt): show linear maps out of the ring are fixed by the value at one",
+          "commit": "11ac9f2"
+        },
+        {
+          "text": "perf(tt): look up known entries by name in the declaration files",
+          "commit": "3dced0e"
+        },
+        {
+          "text": "perf(tt): index the known declarations of the elaborator by name",
+          "commit": "46e1615"
+        },
+        {
+          "text": "feat(tt): define projective, injective, generator and cogenerator",
+          "commit": "9ee21aa"
+        },
+        {
+          "text": "feat(tt): fix the first argument of a functor on a product category",
+          "commit": "47f14f8"
+        },
+        {
+          "text": "feat(tt): prove normality of mono and epi in the category of modules",
+          "commit": "7d78ab0"
+        },
+        {
+          "text": "feat(tt): state adjoint lifting and derive a monadic functor from beck",
+          "commit": "5879dde"
+        },
+        {
+          "text": "feat(tt): build the direct sum of modules and their additive category",
+          "commit": "c4914d2"
+        },
+        {
+          "text": "feat(tt): add the category of elements of a type-valued functor",
+          "commit": "2680a49"
+        },
+        {
+          "text": "fix(tt): refuse an unreadable level instead of reading it as zero",
+          "commit": "9961e1f"
+        },
+        {
+          "text": "feat(tt): prove natural members of a subgroup of integers are multiples",
+          "commit": "2eaf0ef"
+        },
+        {
+          "text": "feat(tt): build the parallel-pair index category",
+          "commit": "87911a8"
+        },
+        {
+          "text": "fix(tt): keep function eta and unfolding cheap on failed comparisons",
+          "commit": "157922d"
+        },
+        {
+          "text": "fix(tt): list the subtype module before the module that imports it",
+          "commit": "907799c"
+        },
+        {
+          "text": "refactor(tt): gather shared logic declarations under logic",
+          "commit": "ac0d3ce"
+        },
+        {
+          "text": "feat(tt): add the hom functor on the product with the dual",
+          "commit": "0980e18"
+        },
+        {
+          "text": "feat(tt): identify mono and epi of modules with maps",
+          "commit": "57ac49c"
+        },
+        {
+          "text": "feat(tt): add the product category with projections and pairing",
+          "commit": "34db322"
+        },
+        {
+          "text": "feat(tt): prove kan extension along a right adjoint is absolute",
+          "commit": "008d4d2"
+        },
+        {
+          "text": "refactor(tt): move the unifier's pure helpers into their own module",
+          "commit": "0583910"
+        },
+        {
+          "text": "feat(tt): order the naturals and prove the least element principle",
+          "commit": "786a5b8"
+        },
+        {
+          "text": "feat(tt): state freyd's theorem for a complete category with converses",
+          "commit": "f26c21b"
+        },
+        {
+          "text": "fix(tt): treat proofs of a projected predicate as irrelevant",
+          "commit": "33bdf93"
+        },
+        {
+          "text": "feat(tt): add sum and product notation rows for naturals and integers",
+          "commit": "454514b"
+        },
+        {
+          "text": "feat(tt): build the zero module and the zero object of modules",
+          "commit": "6b2c5da"
+        },
+        {
+          "text": "feat(tt): prove division with remainder on natural numbers",
+          "commit": "27399a2"
+        },
+        {
+          "text": "feat(tt): list the union of extension chains in the order manifest",
+          "commit": "a95e58f"
+        },
+        {
+          "text": "feat(tt): land beck's monadicity theorem as an equivalence value",
+          "commit": "5899ba0"
+        },
+        {
+          "text": "feat(tt): prove every chain of partial extensions has an upper bound",
+          "commit": "3b703d2"
+        },
+        {
+          "text": "feat(tt): build kernels and cokernels in the category of modules",
+          "commit": "ad0443a"
+        },
+        {
+          "text": "feat(tt): type the sum and product notations by their carrier",
+          "commit": "832ed1f"
+        },
+        {
+          "text": "feat(tt): get small products from completeness",
+          "commit": "39217fe"
+        },
+        {
+          "text": "test(tt): add two equal doubling trees as a step budget record",
+          "commit": "6c0b447"
+        },
+        {
+          "text": "refactor(tt): split the chain elaborator into three files",
+          "commit": "11b8981"
+        },
+        {
+          "text": "feat(tt): give beck conditions for the forgetful functor of algebras",
+          "commit": "34c4cc0"
+        },
+        {
+          "text": "feat(tt): derive the image product from a preserved limit cone",
+          "commit": "a79b16b"
+        },
+        {
+          "text": "perf(tt): raise the per-declaration step budget to four million",
+          "commit": "467014c"
+        },
+        {
+          "text": "feat(tt): make a submodule a module on the subtype",
+          "commit": "235e211"
+        },
+        {
+          "text": "feat(tt): show the forgetful functor preserves split coequalizers",
+          "commit": "89a955a"
+        },
+        {
+          "text": "feat(tt): build a biproduct from a split short exact sequence",
+          "commit": "0ee2c69"
+        },
+        {
+          "text": "fix(tt): look up a printed name by its raw spelling first",
+          "commit": "eceea6a"
+        },
+        {
+          "text": "feat(tt): define wedges and ends as universal wedges",
+          "commit": "eed69c4"
+        },
+        {
+          "text": "feat(tt): prove right adjoints preserve right kan extensions",
+          "commit": "733c83a"
+        },
+        {
+          "text": "feat(tt): add the eilenberg-moore adjunction and reflected coequalizers",
+          "commit": "6354024"
+        },
+        {
+          "text": "feat(tt): get exactness in the middle from the image-kernel iso",
+          "commit": "5f4f708"
+        },
+        {
+          "text": "feat(tt): rename pair sum and product of naturals to unique names",
+          "commit": "c808066"
+        },
+        {
+          "text": "feat(tt): assemble pointwise colimits into a left kan extension",
+          "commit": "db8b9c3"
+        },
+        {
+          "text": "feat(tt): state the category of modules with its preadditive structure",
+          "commit": "5542b40"
+        },
+        {
+          "text": "feat(tt): rewrite natural multiplication proofs with short local names",
+          "commit": "58421a7"
+        },
+        {
+          "text": "feat(tt): reduce injectivity of a group to two lemmas on extensions",
+          "commit": "5d85b55"
+        },
+        {
+          "text": "fix(tt): report fuel exhaustion on quotient constants as not checked",
+          "commit": "c41d665"
+        },
+        {
+          "text": "feat(tt): make abelian groups an abelian category",
+          "commit": "e056df7"
+        },
+        {
+          "text": "feat(tt): define divisible groups and the preorder of partial extensions",
+          "commit": "0f46027"
+        },
+        {
+          "text": "feat(tt): normalise arrows under any head, apply reasons under a functor",
+          "commit": "27123bc"
+        },
+        {
+          "text": "feat(tt): build the zero group and the direct sum of abelian groups",
+          "commit": "009fc30"
+        },
+        {
+          "text": "docs(flang): record beck conditions, kernel budget gaps and counts",
+          "commit": "b30ec0c"
+        },
+        {
+          "text": "feat(tt): build the ring of integers as a value of the ring structure",
+          "commit": "6d4e538"
+        },
+        {
+          "text": "feat(tt): add the comma category over an object of a functor",
+          "commit": "15a4ee8"
+        },
+        {
+          "text": "feat(tt): prove integers are the free abelian group on one generator",
+          "commit": "7d2e740"
+        },
+        {
+          "text": "feat(tt): show a surjective homomorphism is the cokernel of its kernel",
+          "commit": "cea0968"
+        },
+        {
+          "text": "feat(tt): define integer multiples and the homomorphism from integers",
+          "commit": "0f8ad5c"
+        },
+        {
+          "text": "feat(tt): build the abelian group of integers as classes of pairs",
+          "commit": "ea276c2"
+        },
+        {
+          "text": "feat(tt): show an injective homomorphism is the kernel of its cokernel",
+          "commit": "0d54fef"
+        },
+        {
+          "text": "feat(tt): add natural multiplication with the semiring laws",
+          "commit": "bef5d03"
+        },
+        {
+          "text": "feat(tt): add natural numbers with commutative associative addition",
+          "commit": "d87d3b9"
+        },
+        {
+          "text": "feat(tt): prove kan extension along a left adjoint is absolute",
+          "commit": "b143000"
+        },
+        {
+          "text": "feat(tt): identify mono and epi of abelian groups with maps",
+          "commit": "3dbeef2"
+        },
+        {
+          "text": "feat(tt): prove excluded middle from choice and zorn's lemma in full",
+          "commit": "f8914ec"
+        },
+        {
+          "text": "feat(tt): rename two kan helpers that clashed across the library",
+          "commit": "1c6571a"
+        },
+        {
+          "text": "feat(tt): prove the hausdorff principle and zorn from excluded middle",
+          "commit": "82fb0be"
+        },
+        {
+          "text": "feat(tt): prove left adjoints preserve left kan extensions",
+          "commit": "3f4fd30"
+        },
+        {
+          "text": "feat(tt): invert the comparison unit and counit under beck conditions",
+          "commit": "f2a249b"
+        },
+        {
+          "text": "feat(tt): add right kan extensions and the left adjoint as one",
+          "commit": "9537558"
+        },
+        {
+          "text": "feat(tt): prove the chain closure is a chain of comparable members",
+          "commit": "b573e24"
+        },
+        {
+          "text": "feat(tt): show an element with zero class lies in the subgroup",
+          "commit": "c6cff5e"
         },
         {
           "text": "chore(release): the tap follows 0.9.2",
           "commit": "c520309"
         },
         {
+          "text": "feat(tt): derive zorn's lemma from the hausdorff maximal chain principle",
+          "commit": "fa2adee"
+        },
+        {
+          "text": "feat(tt): build kernels and cokernels of abelian groups",
+          "commit": "3fde036"
+        },
+        {
+          "text": "feat(tt): define left kan extensions and the adjoint as one",
+          "commit": "c720769"
+        },
+        {
+          "text": "feat(tt): add preorders, chains, bounds and partial orders",
+          "commit": "0598a27"
+        },
+        {
+          "text": "feat(tt): apply a chain reason up to the laws of a category",
+          "commit": "f56a61f"
+        },
+        {
+          "text": "fix(tt): pass library payloads through files in the checking plan",
+          "commit": "8cd08fa"
+        },
+        {
+          "text": "feat(tt): state the category of abelian groups as a preadditive one",
+          "commit": "e6d3340"
+        },
+        {
+          "text": "feat(tt): build the left adjoint of the comparison functor",
+          "commit": "dd8362e"
+        },
+        {
+          "text": "feat(tt): define left exact, right exact and exact functors",
+          "commit": "55780d8"
+        },
+        {
+          "text": "feat(tt): prove the comparison adjunction laws on arrows",
+          "commit": "21c8b73"
+        },
+        {
+          "text": "feat(tt): relate exactness in the middle to the image-kernel iso",
+          "commit": "3cba109"
+        },
+        {
+          "text": "feat(tt): prove the general adjoint functor theorem of freyd",
+          "commit": "50ca8ff"
+        },
+        {
+          "text": "docs(flang): propose the route to the freyd-mitchell embedding",
+          "commit": "9eacb6a"
+        },
+        {
+          "text": "feat(tt): prove iso iff mono and epi and epi iff zero cokernel",
+          "commit": "5816096"
+        },
+        {
+          "text": "feat(tt): show the coimage of an arrow is isomorphic to its image",
+          "commit": "ae5f5d3"
+        },
+        {
+          "text": "feat(tt): compute every recursor case, solve patterns and level offsets",
+          "commit": "86cd5f4"
+        },
+        {
+          "text": "feat(tt): prove the first isomorphism theorem as an isomorphism",
+          "commit": "fbb43ac"
+        },
+        {
+          "text": "feat(tt): make a subgroup an abelian group on the subtype",
+          "commit": "024084c"
+        },
+        {
+          "text": "feat(tt): start beck monadicity with the unit and counit on objects",
+          "commit": "15fc9a0"
+        },
+        {
+          "text": "feat(tt): get an initial object from a weakly initial family",
+          "commit": "7115871"
+        },
+        {
+          "text": "feat(tt): prove a chain link by normalising arrows of a category",
+          "commit": "b274796"
+        },
+        {
+          "text": "feat(tt): show the canonical coimage-to-image arrow is epi",
+          "commit": "d8ae502"
+        },
+        {
+          "text": "feat(tt): derive wide equalizers from a product and an equalizer",
+          "commit": "6a91c44"
+        },
+        {
+          "text": "feat(tt): prove the arrow into the image is epi in abelian categories",
+          "commit": "9e93771"
+        },
+        {
+          "text": "feat(tt): show the forgetful functor creates split coequalizers",
+          "commit": "85d6a19"
+        },
+        {
+          "text": "feat(tt): get a left adjoint from initial objects of comma categories",
+          "commit": "9677fa3"
+        },
+        {
+          "text": "feat(tt): build an adjunction from universal arrows",
+          "commit": "32f374a"
+        },
+        {
+          "text": "feat(tt): add the canonical arrow from coimage to image",
+          "commit": "3297e57"
+        },
+        {
+          "text": "feat(tt): induce the algebra on a split coequalizer of algebra maps",
+          "commit": "c70f319"
+        },
+        {
+          "text": "fix(tt): report step budget, depth and kernel fault as three outcomes",
+          "commit": "495fefa"
+        },
+        {
+          "text": "feat(tt): add universal arrows and the functor they define",
+          "commit": "5c187cd"
+        },
+        {
+          "text": "feat(tt): add abelian categories and short exact sequences",
+          "commit": "bded226"
+        },
+        {
+          "text": "feat(tt): build an initial object from a weakly initial one",
+          "commit": "0e7f837"
+        },
+        {
+          "text": "feat(tt): add the comparison functor and split coequalizers",
+          "commit": "7f77812"
+        },
+        {
+          "text": "feat(tt): add complete categories and the comma category under a functor",
+          "commit": "2ad2b11"
+        },
+        {
+          "text": "feat(tt): add first isomorphism, additive categories and kernels",
+          "commit": "03fa421"
+        },
+        {
+          "text": "feat(tt): read a dot after parentheses, levels, added notation rows",
+          "commit": "e72cb6b"
+        },
+        {
+          "text": "docs(flang): count the kleisli functors in the manifest and state",
+          "commit": "846ca4d"
+        },
+        {
+          "text": "feat(tt): add the forgetful functor from the kleisli category",
+          "commit": "f1b4cae"
+        },
+        {
+          "text": "feat(tt): add the free functor into the kleisli category",
+          "commit": "49fc7d4"
+        },
+        {
+          "text": "docs(flang): record the yoneda pass, the manifest file and live gaps",
+          "commit": "e4d3005"
+        },
+        {
+          "text": "feat(tt): show a binary product is a limit over the discrete pair",
+          "commit": "ffa9ec3"
+        },
+        {
+          "text": "feat(tt): show a biproduct in a preadditive category is a product",
+          "commit": "b2ea3a1"
+        },
+        {
+          "text": "feat(tt): infer the type of a definition that has no type line",
+          "commit": "d884f94"
+        },
+        {
+          "text": "feat(tt): prove naturality of the yoneda bijection",
+          "commit": "0d0ebbf"
+        },
+        {
+          "text": "feat(tt): drop the kernel workaround laws from algebra structures",
+          "commit": "22b46d9"
+        },
+        {
+          "text": "feat(tt): show a retract of a limit cone is a limit cone",
+          "commit": "1b8f2ea"
+        },
+        {
+          "text": "feat(tt): add representations of functors and the universal element",
+          "commit": "3ca957a"
+        },
+        {
+          "text": "feat(tt): add filtered categories and directed preorders",
+          "commit": "5f2f74e"
+        },
+        {
+          "text": "feat(tt): derive limits of a shape from products and equalizers",
+          "commit": "44832c0"
+        },
+        {
+          "text": "feat(tt): make linear maps over a commutative ring a module",
+          "commit": "da8bb95"
+        },
+        {
+          "text": "feat(tt): add the contravariant hom functor",
+          "commit": "6b198ca"
+        },
+        {
+          "text": "feat(tt): package the yoneda embedding as a full and faithful functor",
+          "commit": "4151734"
+        },
+        {
+          "text": "feat(tt): construct limits from products and equalizers",
+          "commit": "c72c0d3"
+        },
+        {
+          "text": "feat(tt): show a product in a preadditive category is a biproduct",
+          "commit": "a09a822"
+        },
+        {
+          "text": "feat(tt): check the whole library as one record in one run",
+          "commit": "189be27"
+        },
+        {
+          "text": "feat(tt): add preadditive categories and biproducts",
+          "commit": "08a4cac"
+        },
+        {
+          "text": "feat(tt): prove the yoneda lemma, both round trips",
+          "commit": "ab35a1c"
+        },
+        {
+          "text": "feat(tt): add family products, the cone category, colimit preservation",
+          "commit": "e21940b"
+        },
+        {
+          "text": "feat(tt): build quotient abelian groups with the universal property",
+          "commit": "a2d664d"
+        },
+        {
+          "text": "feat(tt): add the category of types and the covariant hom functor",
+          "commit": "9228e5e"
+        },
+        {
+          "text": "fix(tt): type the bound variable when reading back under a binder",
+          "commit": "547d70b"
+        },
+        {
+          "text": "feat(tt): add hom groups of modules, subgroups and submodules",
+          "commit": "093e4f2"
+        },
+        {
+          "text": "feat(tt): build cones over a family from arbitrary legs",
+          "commit": "e3d0d19"
+        },
+        {
+          "text": "feat(tt): add discrete categories and diagrams of families",
+          "commit": "e2a1a0e"
+        },
+        {
+          "text": "feat(tt): add equivalences of categories, faithful and dense",
+          "commit": "de1bf7e"
+        },
+        {
+          "text": "feat(tt): prove extensionality and category laws for group maps",
+          "commit": "3895f57"
+        },
+        {
+          "text": "feat(tt): add faithfulness of a right adjoint with split counit",
+          "commit": "36fc9fd"
+        },
+        {
+          "text": "feat(tt): prove composition of abelian group maps is biadditive",
+          "commit": "d792e20"
+        },
+        {
+          "text": "feat(tt): make homomorphisms of abelian groups an abelian group",
+          "commit": "b97c00e"
+        },
+        {
+          "text": "feat(tt): add colimit cocones and right adjoints preserving limits",
+          "commit": "a24950c"
+        },
+        {
+          "text": "feat(tt): split head forms from unify, compare terms without printing",
+          "commit": "eb18c5e"
+        },
+        {
+          "text": "feat(tt): add the functor category and the evaluation functor",
+          "commit": "05accfa"
+        },
+        {
+          "text": "feat(tt): package unit and counit of an adjunction as transformations",
+          "commit": "403a401"
+        },
+        {
+          "text": "feat(tt): show a terminal object is a limit of the empty diagram",
+          "commit": "e5b29c4"
+        },
+        {
+          "text": "feat(tt): add monoids, groups, abelian groups, rings and modules",
+          "commit": "6e31578"
+        },
+        {
+          "text": "feat(tt): add the monad of an adjunction and its comparison algebra",
+          "commit": "236fcab"
+        },
+        {
+          "text": "feat(tt): add the category of algebras over a monad",
+          "commit": "5048ede"
+        },
+        {
+          "text": "feat(tt): add cones, limit cones and functoriality of limits",
+          "commit": "c7a8679"
+        },
+        {
+          "text": "feat(tt): add the opposite functor and isomorphisms in the opposite",
+          "commit": "0fee3df"
+        },
+        {
+          "text": "feat(tt): package whiskering and horizontal composition as values",
+          "commit": "6f28bdd"
+        },
+        {
+          "text": "feat(tt): compare terms structurally before comparing their printed form",
+          "commit": "076c83e"
+        },
+        {
+          "text": "feat(tt): the terminal object is a unit for the binary product",
+          "commit": "603ef47"
+        },
+        {
+          "text": "feat(tt): fully faithful functors reflect isomorphisms",
+          "commit": "3a1a829"
+        },
+        {
+          "text": "feat(tt): algebra morphisms and uniqueness of the left adjoint",
+          "commit": "f55d118"
+        },
+        {
+          "text": "feat(tt): kleisli category, right adjoint maps a product to a product",
+          "commit": "79778ac"
+        },
+        {
+          "text": "feat(tt): fill omitted arguments of the closing step from the goal",
+          "commit": "6b59eb7"
+        },
+        {
+          "text": "feat(tt): prove the binary product associative up to isomorphism",
+          "commit": "5d17dfa"
+        },
+        {
+          "text": "feat(tt): add pullback pasting and two logic modules to the library",
+          "commit": "bd839a4"
+        },
+        {
+          "text": "feat(tt): add hom-equivalence, unique right adjoint, monads, kleisli",
+          "commit": "c1b847e"
+        },
+        {
+          "text": "feat(tt): compute projections of built structures when unifying",
+          "commit": "33afd30"
+        },
+        {
+          "text": "feat(tt): add coequalizer, pushout and comparison isomorphisms",
+          "commit": "0b41ad3"
+        },
+        {
+          "text": "feat(tt): print bound variables by name, add expanded statements",
+          "commit": "717f070"
+        },
+        {
+          "text": "feat(tt): add the pullback module to the library",
+          "commit": "62d1d05"
+        },
+        {
+          "text": "feat(tt): prove a left adjoint maps a coproduct to a coproduct",
+          "commit": "3e9b880"
+        },
+        {
+          "text": "feat(tt): add the equalizer module to the library",
+          "commit": "90b68bb"
+        },
+        {
+          "text": "feat(tt): check the unfolded name, accept a law proved on one line",
+          "commit": "fab7fc8"
+        },
+        {
+          "text": "feat(tt): add binary product and terminal object modules to the library",
+          "commit": "7fd6460"
+        },
+        {
+          "text": "feat(tt): add mono-epi and adjunction transposition modules",
+          "commit": "b992b66"
+        },
+        {
+          "text": "feat(tt): start the category library with five checked modules",
+          "commit": "757a481"
+        },
+        {
+          "text": "perf(tt): keep the emitter's sharing tables in hash maps",
+          "commit": "135cda7"
+        },
+        {
+          "text": "feat(tt): add a plan that checks library files on both kernels",
+          "commit": "6d51219"
+        },
+        {
+          "text": "feat(tt): own levels per variable, pass products, adjunction, algebra",
+          "commit": "447a613"
+        },
+        {
+          "text": "feat(tt): regenerate the recursor check record with shared lines",
+          "commit": "d59263a"
+        },
+        {
+          "text": "feat(tt): name the imported module in refusals, split elaborate",
+          "commit": "2841d5a"
+        },
+        {
+          "text": "feat(tt): build structure values in definitions, pass category basics",
+          "commit": "af903b1"
+        },
+        {
+          "text": "feat(tt): choose the notation row by the head of the argument type",
+          "commit": "cef5828"
+        },
+        {
+          "text": "feat(tt): share identical record lines, rename only the fields of iff",
+          "commit": "19a14c7"
+        },
+        {
+          "text": "feat(tt): use the carrier of a structure where a type is expected",
+          "commit": "90dd571"
+        },
+        {
+          "text": "feat(tt): fill chain link arguments, prove the inverse is unique",
+          "commit": "94eb778"
+        },
+        {
+          "text": "feat(tt): name leftover universe levels of binder lines as parameters",
+          "commit": "5811a80"
+        },
+        {
+          "text": "feat(tt): elaborate imported modules and link-word binder lines",
+          "commit": "a2df4c2"
+        },
+        {
+          "text": "feat(tt): build structures as dependent telescopes with named fields",
+          "commit": "fc820ec"
+        },
+        {
+          "text": "feat(tt): register the choice and propext axioms in the name table",
+          "commit": "464e3b3"
+        },
+        {
+          "text": "feat(tt): defer untyped function arguments, normalise closed levels",
+          "commit": "906ea9a"
+        },
+        {
+          "text": "feat(tt): add hostile termination records",
+          "commit": "38de8cc"
+        },
+        {
+          "text": "perf(tt): bind arguments without forcing them to head form",
+          "commit": "69863b4"
+        },
+        {
+          "text": "feat(tt): match structure proof blocks by field name",
+          "commit": "b133b09"
+        },
+        {
+          "text": "feat(tt): count conversion steps through every comparison rule",
+          "commit": "36b2d70"
+        },
+        {
+          "text": "feat(tt): emit fixed record names, quotients and unfold definitions",
+          "commit": "7fa5ffc"
+        },
+        {
+          "text": "feat(tt): bound conversion by a step budget the checker enforces",
+          "commit": "7761dec"
+        },
+        {
+          "text": "feat(tt): split the elaborator's proof and driver files",
+          "commit": "54c000d"
+        },
+        {
+          "text": "feat(tt): take an explicit context for a chain link",
+          "commit": "aeb1988"
+        },
+        {
+          "text": "feat(tt): add stress records for delayed definitions",
+          "commit": "88632f9"
+        },
+        {
+          "text": "feat(tt): elaborate equality chains from the stored basis",
+          "commit": "31d688a"
+        },
+        {
+          "text": "fix(tt): place fuel refusals of the notation pass at the term",
+          "commit": "20530de"
+        },
+        {
+          "text": "perf(tt): compare delayed definitions by arguments before opening",
+          "commit": "630e4e5"
+        },
+        {
+          "text": "perf(tt): build the table of later notations once per file",
+          "commit": "b4f0a0c"
+        },
+        {
+          "text": "feat(tt): elaborate intermediate facts and goal parts",
+          "commit": "7b4d635"
+        },
+        {
+          "text": "fix(tt): give each function parameter its shared type in the tree",
+          "commit": "494e022"
+        },
+        {
+          "text": "feat(tt): keep definitions applied to arguments delayed until forced",
+          "commit": "53f32f9"
+        },
+        {
+          "text": "feat(tt): check registered recursors by both kernels",
+          "commit": "d46fab6"
+        },
+        {
+          "text": "feat(tt): elaborate definitions with a declared type",
+          "commit": "62d99ba"
+        },
+        {
+          "text": "feat(tt): elaborate existence proofs and unfold notations",
+          "commit": "ac9ca0e"
+        },
+        {
+          "text": "feat(tt): let the notation pass own parentheses and unfold notations",
+          "commit": "78b99d5"
+        },
+        {
+          "text": "feat(tt): elaborate structures, projections and structure proofs",
+          "commit": "dd5a6ad"
+        },
+        {
+          "text": "feat(tt): elaborate transport and direct proofs into checked theorems",
+          "commit": "f67eea9"
+        },
+        {
+          "text": "feat(tt): add elaborator fixtures for named arguments and functions",
+          "commit": "4f6bf66"
+        },
+        {
+          "text": "feat(tt): elaborate inductive types and theorem statements to records",
+          "commit": "0705a71"
+        },
+        {
+          "text": "feat(tt): print surface terms back to source with a round-trip check",
+          "commit": "751c96d"
+        },
+        {
+          "text": "feat(tt): store a definitional height with every declaration",
+          "commit": "f65479e"
+        },
+        {
+          "text": "feat(tt): name row and column in every notation refusal",
+          "commit": "83a4371"
+        },
+        {
+          "text": "fix(tt): read numbers as exact digit strings only",
+          "commit": "1f375e1"
+        },
+        {
+          "text": "feat(tt): group surface term rows by declared notations and binder words",
+          "commit": "1cc42ba"
+        },
+        {
+          "text": "fix(tt): bound default fuel below the host stack limit",
+          "commit": "145c9bf"
+        },
+        {
+          "text": "fix(tt): decide k-rule eligibility by normalizes-to-zero as the kernel",
+          "commit": "5844478"
+        },
+        {
+          "text": "fix(tt): propagate fuel exhaustion through stuck values as third outcome",
+          "commit": "4553f00"
+        },
+        {
+          "text": "feat(tt): accept nested blocks under goal-changing proof steps",
+          "commit": "5419085"
+        },
+        {
+          "text": "feat(tt): read proof blocks, binder words and typed parameters",
+          "commit": "3b2bdaf"
+        },
+        {
+          "text": "fix(tt): port lean kernel level normal form, geq and result head check",
+          "commit": "267e469"
+        },
+        {
+          "text": "feat(tt): join continuation rows of the surface reader in linear time",
+          "commit": "b870b66"
+        },
+        {
+          "text": "feat(tt): add the surface reader for declaration skeletons and terms",
+          "commit": "132309d"
+        },
+        {
+          "text": "test(tt): three records lean refuses and the checker still accepts",
+          "commit": "705d5e8"
+        },
+        {
+          "text": "feat(tt): recursor on a stuck structure and prop projection rule",
+          "commit": "e1e2f43"
+        },
+        {
+          "text": "docs(flang): design the type theory surface language with examples",
+          "commit": "9719d67"
+        },
+        {
+          "text": "feat(tt): axiom propext with fixed shape of iff and its field names",
+          "commit": "2fa7bbe"
+        },
+        {
+          "text": "fix(tt): writer example expects the axiom suffix of the verdict",
+          "commit": "fe581f7"
+        },
+        {
+          "text": "feat(tt): axioms choice and quotient soundness with fixed statements",
+          "commit": "a8d353b"
+        },
+        {
+          "text": "feat(tt): quotient constants with lift and ind computation",
+          "commit": "d48e6bd"
+        },
+        {
+          "text": "test(tt): records for no-field eta under binders of other types",
+          "commit": "795afa2"
+        },
+        {
+          "text": "feat(tt): eta for structures without fields",
+          "commit": "bc9b219"
+        },
+        {
+          "text": "feat(tt): structure eta against a constructor application",
+          "commit": "0ddc50e"
+        },
+        {
+          "text": "feat(tt): projections with typing, reduction and stuck values",
+          "commit": "86de1a7"
+        },
+        {
+          "text": "feat(tt): k rule for one-constructor propositions without fields",
+          "commit": "f53cdd0"
+        },
+        {
+          "text": "feat(tt): type-check each computation rule of a generated recursor",
+          "commit": "7cbe2eb"
+        },
+        {
+          "text": "feat(tt): inductive types with generated recursors and iota reduction",
+          "commit": "8e56873"
+        },
+        {
           "text": "feat(tt): reader fixes the three axiom statements and lists axioms",
           "commit": "2e2bbae"
+        },
+        {
+          "text": "test(tt): records for a level parameter named by two numbers",
+          "commit": "746c95c"
+        },
+        {
+          "text": "perf(tt): try proof irrelevance only when the structures differ",
+          "commit": "df4e939"
+        },
+        {
+          "text": "test(tt): differential corpus for inductives, recursors and quotients",
+          "commit": "ecab832"
         },
         {
           "text": "feat(tt): lean reader dumps the environment and reads projections",
           "commit": "1072a74"
         },
         {
+          "text": "feat(tt): write a checked environment back as a record",
+          "commit": "29ea4dd"
+        },
+        {
+          "text": "fix(tt): two name numbers with one text are one name",
+          "commit": "17d018a"
+        },
+        {
+          "text": "test(tt): records for fresh variables colliding under binders",
+          "commit": "82570b1"
+        },
+        {
+          "text": "feat(tt): proof irrelevance for stuck terms of a proposition",
+          "commit": "c1917a7"
+        },
+        {
+          "text": "fix(tt): compare a value's type at the depth of its binders",
+          "commit": "30bd6da"
+        },
+        {
+          "text": "feat(tt): lean kernel level equality, trie tables, lambda against pi",
+          "commit": "67cdb80"
+        },
+        {
+          "text": "feat(tt): kernel core for pi, lambda, let with levels and record reader",
+          "commit": "67e0484"
+        },
+        {
+          "text": "test(tt): differential corpus of 378 records with lean verdicts",
+          "commit": "93e336b"
+        },
+        {
+          "text": "test(tt): add whnf throughput probe outside flang/self",
+          "commit": "d25d202"
+        },
+        {
           "text": "feat(tt): record format and lean-kernel reader prototype",
           "commit": "fb05fa7"
         }
       ],
-      "hidden": 624
+      "hidden": 42
     },
     {
       "version": "0.9.2",

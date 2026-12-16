@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { categoryExamples, changedExample, verifyExamples } from './category-practice.mjs';
+import { categoryExamples, changedExample, verifyExamples, readValues, indices, scoreStory, verifyStories } from './category-practice.mjs';
 
 const groups = [
   ['base', 'Категории', 'Categories', 510, 223, 0],
@@ -30,11 +30,20 @@ const groups = [
   ['higher', 'Квазикатегории', 'Quasi-categories', 1324, 82, 4],
   ['model', 'Модельные категории', 'Model categories', 108, 522, 4],
   ['localization', 'Локализация', 'Localization', 1322, 225, 4],
+  ['profunctor', 'Профункторы', 'Profunctors', 1528, 77, 3],
+  ['closed', 'Экспоненты', 'Exponentials', 1530, 224, 2],
+  ['coend', 'Коконцы', 'Coends', 1528, 375, 3],
+  ['comonad', 'Комонады', 'Comonads', 1530, 526, 2],
   ['derived', 'Производные категории', 'Derived categories', 1326, 525, 4],
 ];
 
 function group(path) {
   const [dir] = path.split('/');
+  if (/^open-/.test(dir)) return 'functors';
+  if (dir==='endomorphism') return 'examples';
+  if (/^sheaf-/.test(dir)) return 'sheaf';
+  if (/^horn-/.test(dir)) return 'higher';
+  if (/^(closed|comonad|coend|profunctor)(-|$)/.test(dir)) return dir.split('-')[0];
   if (/^(span|localization)(-|$)/.test(dir)) return dir.split('-')[0];
   if (/^(nerve|segal)/.test(dir)) return 'nerve';
   if (/^(bicategory|two-category)$/.test(dir)) return 'two';
@@ -88,7 +97,13 @@ export function readCategories(root) {
   for (const m of modules) m.links = m.links.filter(name => names.has(name)).map(name => names.get(name));
   for (const [key] of groups) if (!modules.some(m => m.topic === key)) throw Error('Empty topic ' + key);
   verifyExamples(groups, modules);
-  return {groups,modules};
+  const stories=JSON.parse(asset('category-stories.json'));
+  verifyStories(groups,stories);
+  for(const [id,{result:[path,title]}] of Object.entries(stories)){
+    if(!modules.some(m=>m.path===path && m.topic===id && m.entries.some(([,name])=>name===title)))
+      throw Error('Missing library result for '+id);
+  }
+  return {groups,modules,stories};
 }
 
 const asset = file => readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -98,7 +113,9 @@ export function categoryPage(data, {language, commit, mark, icon, fallback}) {
   const t = (a,b) => ru ? a : b;
   const title = t('Теория категорий', 'Category theory');
   const source = 'https://github.com/digitable-lol/flang/blob/' + (commit || 'main') + '/flang/tt/library/category/';
-  const json = JSON.stringify({...data,source}).replaceAll('<','\\u003c');
+  const stories=Object.fromEntries(Object.entries(data.stories).map(([id,{start,solution,edit,result,ru,en}])=>
+    [id,{start,solution,edit,result,lines:t(ru,en)}]));
+  const json = JSON.stringify({...data,source,stories}).replaceAll('<','\\u003c');
   return `<!doctype html>
 <html lang="${language}">
 <head>
@@ -128,6 +145,7 @@ export function categoryPage(data, {language, commit, mark, icon, fallback}) {
   <div class="tabs">
     <button id="graph" aria-pressed="true">${t('Граф','Graph')}</button>
     <button id="list" aria-pressed="false">${t('Список','List')}</button>
+    <button id="associations" aria-pressed="false">${t('Ассоциации','Analogies')}</button>
     <button id="practice" aria-pressed="false">${t('Практика','Practice')}</button>
   </div>
 </nav>
@@ -148,6 +166,6 @@ export function categoryPage(data, {language, commit, mark, icon, fallback}) {
   <noscript>${fallback}</noscript>
 </main>
 <script type="application/json" id="data">${json}</script>
-<script>(() => {\n${categoryExamples}\n${changedExample}\n${asset('category-map.js')}\n})();</script>
+<script>(() => {\n${categoryExamples}\n${changedExample}\n${readValues}\n${indices}\n${scoreStory}\n${asset('category-map.js')}\n})();</script>
 </body></html>`;
 }

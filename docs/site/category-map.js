@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const { groups, modules, source } = JSON.parse($('data').textContent);
+  const { groups, modules, source, stories } = JSON.parse($('data').textContent);
   const ru = document.documentElement.lang === 'ru';
   const t = (a,b) => ru ? a : b;
   const colors = ['var(--accent)','var(--violet)','var(--amber)','var(--blue)','var(--pink)'];
@@ -198,9 +198,9 @@
     dot.onpointerleave=()=>$('tip').hidden=true;
   }
   function overview(narrow){
-    const compact=['examples','base','functors','free','internal','enriched','tannaka','monoidal','karoubi','limits','adjunction','yoneda','factorization','kan','grothendieck','monad','big','types','span','two','nerve','model','sheaf','higher','localization','topos','gabriel-ulmer','derived'];
+    const compact=['examples','base','functors','free','internal','enriched','tannaka','monoidal','karoubi','limits','adjunction','yoneda','factorization','kan','grothendieck','monad','big','types','span','two','nerve','model','sheaf','higher','localization','topos','gabriel-ulmer','derived','comonad','closed','profunctor','coend'];
     const rows=Math.ceil(compact.length/3);
-    width=narrow?522:1440;
+    width=narrow?522:1640;
     height=narrow?rows*159+12:638;
     for(const g of topics){
       const i=compact.indexOf(g.id);
@@ -336,6 +336,295 @@
     }};
   }
 
+  function sketch(kind,k){
+    const palette=[['#ee9958','#fff0d6','#a5b2c7'],['#eeb94f','#51c7a6','#699fea'],['#c6a5ff','#76b4fa','#f59f78']];
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 96 76');
+    svg.setAttribute('aria-hidden','true');
+    function draw(d,fill='none',stroke='#222634',width=2.3){
+      const p=document.createElementNS(svg.namespaceURI,'path');
+      Object.entries({d,fill,stroke,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'})
+        .forEach(([key,v])=>p.setAttribute(key,v));
+      svg.append(p);
+    }
+    const c=palette[kind][k];
+    if(kind===0){
+      draw('M18 37 L16 10 Q16 6 20 8 L36 19 Q48 15 60 19 L76 8 Q80 6 80 11 L78 36 C92 78 4 78 18 37Z',c);
+      draw('M22 28 L21 15 L31 22 M74 28 L75 15 L65 22','#ef977e','none');
+      if(k===1)draw('M20 33 Q40 17 45 38 Q42 55 27 49Z','#d79459','none');
+      else draw('M40 20 L42 27 M48 19 V29 M56 20 L54 27','#22263422','#22263466',3);
+      draw('M35 37 v4 M61 37 v4','none','#222634',4);
+      draw('M44 45 H52 L48 49Z','#ba695a');
+      draw('M48 49 Q44 55 40 51 M48 49 Q52 55 56 51 M26 46 L7 43 M25 51 L8 55 M70 46 L89 43 M71 51 L88 55');
+    }else if(kind===1){
+      draw('M29 43 L26 68 M67 43 L70 68 M34 38 L35 57 M62 38 L61 57','none',c,5);
+      draw('M29 40 L26 14 Q26 7 34 7 H62 Q70 7 70 14 L67 40Z',c);
+      draw('M35 16 H61 M36 23 H60','none','#ffffff80',4);
+      draw('M29 35 H67 L76 44 V48 Q76 51 71 51 H25 Q20 51 20 48 V44Z',c);
+      draw('M21 44 H75');
+    }else{
+      draw('M13 68 V23 L48 6 L83 23 V68Z',c);
+      draw('M10 68 H86 M13 57 H83');
+      if(k===0){
+        draw('M27 48 V36 Q27 31 33 31 H63 Q69 31 69 36 V48 M27 53 V61 M69 53 V61','#ffe3ad');
+        draw('M27 45 H69 Q77 36 77 48 V56 H19 V48 Q19 36 27 45Z','#fff2dd');
+      }else if(k===1){
+        draw('M22 60 V32 M74 46 V60 M22 52 H74 V43 H22Z','#ffedc8');
+        draw('M25 42 Q25 31 40 37 L43 42Z','#fff');
+      }else{
+        draw('M27 58 V34 H69 V58Z','#ffedcf');
+        draw('M34 33 L32 23 H51 L49 33Z','#faf6ef');
+        draw('M33 24 H54 M33 40 H63 V53 H33Z M38 45 H58');
+      }
+    }
+    return svg;
+  }
+
+  // Three sets. An entry in f is a kitten's chair, g locates a chair and h is the prediction.
+  function kittenBoard(box,values,change){
+    const labels=[
+      t(['Ирис','Плюш','Тучка'],['Sunny','Pip','Misty']),
+      t(['Жёлтый','Мятный','Синий'],['Yellow','Mint','Blue']),
+      t(['Зал','Спальня','Кухня'],['Hall','Bedroom','Kitchen'])
+    ];
+    let x=1,checked=false;
+    const board=make('div','seating'), note=make('p','move');
+    const buttons=labels.map((names,i)=>{
+      const column=make('div','seats');
+      column.append(make('strong','',t(['Котёнок','Стул','Мой ответ'],['Kitten','Chair','My guess'])[i]));
+      board.append(column);
+      return names.map((name,k)=>{
+        const b=button('',()=>{
+          if(i===0){x=k;paint();return}
+          checked=false;
+          values[i===1?0:2][x]=k;
+          change();
+        },'seat');
+        b.append(sketch(i,k),make('span','',name));
+        column.append(b);
+        return b;
+      });
+    });
+    const paths=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    paths.setAttribute('aria-hidden','true');
+    board.append(paths);
+    function connect(){
+      const anchors=buttons.map(column=>column.find(b=>b.getAttribute('aria-pressed')==='true'));
+      paths.replaceChildren();
+      for(const i of [0,1]){
+        const a=anchors[i], b=anchors[i+1];
+        const from=a.offsetLeft+a.offsetWidth, to=b.offsetLeft, mid=(from+to)/2;
+        const top=a.offsetTop+a.offsetHeight/2, bottom=b.offsetTop+b.offsetHeight/2;
+        const p=document.createElementNS(paths.namespaceURI,'path');
+        p.setAttribute('d','M'+from+' '+top+' C'+mid+' '+top+' '+mid+' '+bottom+' '+to+' '+bottom);
+        p.setAttribute('stroke',i?'var(--violet)':'var(--accent)');
+        if(i&&!checked)p.setAttribute('stroke-dasharray','3 3');
+        paths.append(p);
+      }
+    }
+    const observer=new ResizeObserver(connect);
+    observer.observe(board);
+    function paint(){
+      const [f,g,h]=values;
+      buttons.forEach((column,i)=>column.forEach((b,k)=>{
+        b.setAttribute('aria-pressed',String(k===[x,f[x],h[x]][i]));
+        if(i===1)b.lastChild.textContent=labels[1][k]+' · '+labels[2][g[k]];
+      }));
+      const path=labels[0][x]+' → '+labels[1][f[x]]+' → ';
+      note.textContent=path+(checked?labels[2][h[x]]+'   ·   g(f('+x+')) = g('+f[x]+') = '+h[x]:'?');
+      connect();
+    }
+    box.append(board,note);
+    return {paint,pick(k){x=k;paint()},reveal(){checked=true;paint()},names:labels[0]};
+  }
+
+  function resultBox(parent){
+    const {result:[path,name],lines}=stories[topic.id];
+    const m=modules[byPath.get(path)];
+    const [type,,line]=m.entries.find(([,title])=>title===name);
+    const box=make('div','reading');
+    box.append(make('small','',kinds.get(type)+' · '+path+'.ttsrc'),
+      make('p','',lines[5]),link(t(name,'Source · L'+line)+' ↗',sourceURL(m)+'#L'+line,'article'));
+    if(m.path!==examples[topic.id].path)box.append(button(t('Открыть модуль на графе','Show module on graph'),()=>open(path),'open-module'));
+    if(['span','nerve'].includes(topic.id))
+      box.append(link('Lean · Segal.lean ↗',source.split('/flang/tt/')[0]+'/flang/proof/lean/Segal.lean','article'));
+    parent.append(box);
+  }
+  const route=Object.keys(stories);
+  const completed=new Set();
+  const progressKey='flang-category-stories-1';
+  try{
+    const done=JSON.parse(localStorage.getItem(progressKey));
+    if(Array.isArray(done))for(const id of done)if(route.includes(id))completed.add(id);
+  }catch{}
+  const snapshots=new Map();
+  function storyLink(group,member=null,code=''){
+    const path=member?.path||examples[group.id].path;
+    open('associations/'+path+(code?'?v='+code:''));
+  }
+  function runStory(encoded){
+    lab.replaceChildren();
+    lab.scrollTop=0;
+    const id=topic.id, story=stories[id], example=examples[id], index=route.indexOf(id);
+    const [title,scene,question,hint,answer]=story.lines;
+    const base=modules[byPath.get(example.path)];
+    const values=readValues(example,encoded)||readValues(example,snapshots.get(id))||readValues(example,story.start);
+    const canvas=make('div','experiment'), side=make('aside','lesson');
+    const bar=make('div','lab-bar'), menu=make('select'), progress=make('small');
+    menu.setAttribute('aria-label',t('Выбрать задачу','Choose a problem'));
+    const chapters=t(['Первые стрелки','Универсальные свойства','Монады и композиция','Диаграммы и склейка'],
+      ['First arrows','Universal properties','Monads and composition','Diagrams and gluing']);
+    function refresh(){
+      menu.replaceChildren();
+      route.forEach((key,i)=>{
+        if(i%8===0){
+          const group=make('optgroup');
+          group.label=chapters[i/8];
+          menu.append(group);
+        }
+        menu.lastChild.append(option((completed.has(key)?'✓ ':'')+(i+1)+'. '+stories[key].lines[0],key));
+      });
+      menu.value=id;
+      if(completed.size===route.length)review.textContent=t('Повторить','Review');
+      progress.textContent=t('Решено ','Solved ')+completed.size+' / '+route.length;
+    }
+    const go=key=>storyLink(byTopic.get(key));
+    menu.onchange=()=>go(menu.value);
+    const reset=button(t('Сначала','Reset'),()=>{snapshots.delete(id);runStory(story.start)});
+    const review=button(t('К нерешённым','Unsolved'),()=>{
+      const key=route.find(k=>!completed.has(k))||route[0];
+      snapshots.delete(key);
+      if(key===id)runStory(stories[key].start);
+      else go(key);
+    });
+    review.title=t('Первая нерешённая задача или начало курса','First unsolved problem or start again');
+    bar.append(menu,progress,review,reset);
+    refresh();
+    const sheet=make('div','sheet');
+    sheet.append(make('small','chapter',chapters[Math.floor(index/8)]+'  /  '+(index+1)+' · '+topic.name),
+      make('h2','',title),make('p','',scene),make('p','prompt',question));
+    const intro=sheet.querySelector('p'), prompt=sheet.querySelector('.prompt');
+    const status=make('output','verdict');
+    const actions=make('div','actions');
+    const next=button(t('Дальше →','Next →'),()=>go(route[(index+1)%route.length]),'primary');
+    const submit=button(t('Проверить','Check'),check,'primary');
+    const help=button(t('Подсказка','Hint'),()=>{
+      clue.hidden=!clue.hidden;
+      help.setAttribute('aria-expanded',String(!clue.hidden));
+    });
+    const clue=make('p','clue',hint);
+    clue.hidden=true;
+    help.setAttribute('aria-expanded','false');
+    let board;
+    if(id==='base'){
+      board=kittenBoard(sheet,values,changed);
+    }else{
+      const data=make('div','values'), captions=story.lines[6].split('|');
+      const portraits={examples:[0],factorization:[0],karoubi:[1],closed:[null,0],limits:[0,0],
+        'gabriel-ulmer':[0],tannaka:[0],topos:[0,0],model:[null,null,1]};
+      let k=0;
+      example.fields.forEach((f,i)=>{
+        const field=make('div','story-field'), row=make('div','mapping');
+        field.append(make('small','',captions[i]),row);
+        f.keys.forEach((key,j)=>{
+          const label=f.name+(key===''?'':'('+key+')');
+          const cell=make('label','cell',label);
+          const kind=portraits[id]?.[i];
+          if(kind!=null)cell.prepend(sketch(kind,id==='limits'?i:j));
+          if(story.edit[k++]==='1'){
+            const choice=make('select');
+            choice.setAttribute('aria-label',label);
+            for(const v of f.choices)choice.append(option(v,String(v)));
+            choice.selectedIndex=f.choices.indexOf(values[i][j]);
+            choice.onchange=()=>{values[i][j]=f.choices[choice.selectedIndex];changed()};
+            cell.append(choice);
+          }else cell.append(make('strong','given',values[i][j]));
+          row.append(cell);
+        });
+        data.append(field);
+      });
+      sheet.append(data);
+    }
+    actions.append(submit,help,next);
+    const bottom=make('div','turns');
+    const prev=button(t('← Назад','← Previous'),()=>go(route[index-1]));
+    prev.hidden=index===0;
+    bottom.append(prev,button(t('Пропустить →','Skip →'),()=>go(route[(index+1)%route.length])));
+    sheet.append(actions,status,clue);
+    const worked=section(sheet,t('Разбор исходной задачи','Worked solution for the starting data'),false);
+    worked.append(make('p','',answer),button(t('Открыть решение в формулах →','Open solution in Practice →'),
+      ()=>open('practice/'+example.path+'?v='+story.solution),'open-module'));
+    sheet.append(bottom);
+    canvas.append(bar,sheet);
+    side.append(make('small','',t('От примера к определению','From example to definition')),make('h2','',example.name));
+    if(id==='base')side.append(make('p','',t('A — все котята, B — стулья, C — комнаты. Таблица f назначает котёнку стул, g находит комнату по стулу. Ваш список h должен дать ту же комнату за один шаг.',
+      'A is the set of kittens, B the chairs and C the rooms. Table f assigns a chair, g locates it. Your list h should give the same room in one step.')));
+    const formula=make('div','formula',example.law);
+    const explanation=make('p','',example.idea);
+    const swap=button(t('Эти данные в «Практике» →','Same inputs in Practice →'),()=>play(current,topic),'try');
+    side.append(formula,swap,explanation,article(example));
+    if(example.note)side.append(make('p','',example.note));
+    side.append(make('h3','',t('В библиотеке flang','In the flang library')));
+    resultBox(side);
+    if(current&&current!==base)excerpts(side,current);
+    excerpts(side,base);
+    lab.append(canvas,side);
+    function changed(){
+      if(board){
+        const moved=indices(example,values).slice(0,6)!==story.start.slice(0,6);
+        intro.textContent=moved?t('Меняйте рассадку. Один стул могут выбрать несколько котят. Комната каждого стула указана рядом с его цветом.',
+          'Seat the kittens as you like. They may share chairs. Each chair lists its room next to its colour.'):scene;
+        prompt.textContent=moved?t('Выберите котёнка, затем его стул и комнату. Проверьте ответы для всех троих.',
+          'Pick a kitten, then a chair and a room. Check all three answers.'):question;
+        board.paint();
+      }
+      status.textContent='';
+      next.hidden=true;
+      submit.hidden=false;
+      const code=indices(example,values);
+      const hash='#associations/'+(current||base).path+'?v='+code;
+      try{history.replaceState(null,'',hash)}catch{}
+      $('language').hash=hash;
+      saved.set(id,values);
+      snapshots.set(id,code);
+      if(!scoreStory(id,example,values,story).fixed)
+        status.textContent=t('Изменены исходные данные. «Сначала» вернёт условие задачи.',
+          'The given values have changed. Reset to restore the original problem.');
+    }
+    function check(){
+      const {failed,fixed}=scoreStory(id,example,values,story);
+      status.classList.toggle('wrong',!!failed);
+      if(failed){
+        if(board){
+          const [f,g,h]=values;
+          const i=f.findIndex((v,x)=>g[v]!==h[x]);
+          board.pick(i);
+          status.textContent=board.names[i]+t(' · проверьте комнату этого котёнка.',' · check this kitten’s room.');
+        }else{
+          const [key,a,b]=failed;
+          const fmt=v=>typeof v==='boolean'?(v?t('да','yes'):t('нет','no')):v;
+          status.textContent=t('Проверьте ','Check ')+key+'  ·  '+fmt(a)+' ≠ '+fmt(b);
+        }
+        return;
+      }
+      if(!fixed){
+        status.textContent=t('Условие на этих данных выполнено. Для зачёта верните исходные данные кнопкой «Сначала».',
+          'These inputs satisfy the law. Reset to solve the original problem.');
+        return;
+      }
+      board?.reveal();
+      completed.add(id);
+      try{localStorage.setItem(progressKey,JSON.stringify([...completed]))}catch{}
+      refresh();
+      submit.hidden=true;
+      next.hidden=false;
+      status.textContent=completed.size===route.length?t('Все задачи решены.','All problems solved.'):
+        board?t('Верно для всех трёх котят.','Correct for all three kittens.'):t('Верно.','Correct.');
+      next.focus({preventScroll:true});
+    }
+    changed();
+  }
+
   function runExample(encoded){
     lab.replaceChildren();
     lab.scrollTop=0;
@@ -343,12 +632,7 @@
     const base=modules[byPath.get(example.path)];
     const {fields}=example;
     const defaults=()=>fields.map(f=>f.values.slice());
-    let values=saved.get(topic.id)||defaults();
-    if(encoded && /^\d+$/.test(encoded) && encoded.length===values.flat().length){
-      let k=0;
-      const input=fields.map(f=>f.values.map(()=>f.choices[Number(encoded[k++])]));
-      if(!input.flat().includes(undefined))values=input;
-    }
+    let values=readValues(example,encoded)||saved.get(topic.id)||defaults();
     const canvas=make('div','experiment'), text=make('aside','lesson');
     const bar=make('div','lab-bar'), menu=make('select');
     menu.setAttribute('aria-label',t('Тема опыта','Experiment topic'));
@@ -396,15 +680,15 @@
       make('p','task',example.task),article(example));
     if(example.note)text.append(make('p','',example.note));
     text.append(make('h3','',t('В библиотеке flang','In the flang library')));
+    resultBox(text);
     if(current && current!==base)excerpts(text,current,true);
     excerpts(text,base,!current||base===current);
     lab.append(canvas,text);
     function update(){
       saved.set(topic.id,values);
-      let code='';
+      const code=indices(example,values);
       fields.forEach((f,i)=>values[i].forEach((v,j)=>{
         const index=f.choices.indexOf(v);
-        code+=index;
         cells[i][j].selectedIndex=index;
         cells[i][j].classList.toggle('edited',v!==f.values[j]);
       }));
@@ -463,7 +747,9 @@
     h.append(close);
     panel.append(h,make('h2','',current?current.title:topic.name));
     const example=examples[topic.id];
-    panel.append(make('p','brief',example.idea),button(t('Практика · ','Practice · ')+example.name+' →',()=>play(current,topic),'try'),article(example));
+    panel.append(make('p','brief',example.idea),
+      button(t('Ассоциации · ','Analogies · ')+stories[topic.id].lines[0]+' →',()=>storyLink(topic,current),'try'),
+      button(t('Практика · ','Practice · ')+example.name+' →',()=>play(current,topic),'try'),article(example));
     if(!current){
       for(const m of topic.members){
         const row=button(m.title,()=>open(m.path),'row');
@@ -572,26 +858,27 @@
     const [value,params]=raw.split('?');
     const [tab,...parts]=value.split('/');
     const path=parts.join('/');
-    mode=['practice','list'].includes(tab)?tab:'graph';
+    mode=['practice','associations','list'].includes(tab)?tab:'graph';
     const selection=mode==='graph'?value:path;
     current=byPath.has(selection)?modules[byPath.get(selection)]:null;
     const id=selection.startsWith('topic/')?selection.slice(6):selection;
     topic=byTopic.get(current?.topic||id)||null;
-    if(mode==='practice'&&!topic)topic=byTopic.get('base');
+    if((mode==='practice'||mode==='associations')&&!topic)topic=byTopic.get('base');
     if(mode!=='list'){
       q.value='';
       lastGraph=current?.path||(topic?topicPath(topic.id):'');
     }
     stage.hidden=mode!=='graph';
     directory.hidden=mode!=='list';
-    lab.hidden=mode!=='practice';
-    for(const id of ['graph','list','practice'])$(id).setAttribute('aria-pressed',String(mode===id));
+    lab.hidden=mode!=='practice'&&mode!=='associations';
+    for(const id of ['graph','list','associations','practice'])$(id).setAttribute('aria-pressed',String(mode===id));
     $('language').hash=location.hash;
     crumbs();inspect();
     if(mode==='list'){
       filter=topic?.id||'';
       topicsBox.value=filter;kindsBox.value=kind;showList();
     }else if(mode==='practice')runExample(new URLSearchParams(params).get('v'));
+    else if(mode==='associations')runStory(new URLSearchParams(params).get('v'));
     else draw();
   }
   function open(value){
@@ -609,6 +896,11 @@
   }
   $('graph').onclick=()=>open(lastGraph);
   $('list').onclick=listing;
+  $('associations').onclick=()=>{
+    if(mode==='associations')return;
+    const g=topic||byTopic.get(filter)||byTopic.get('base');
+    storyLink(g,current,mode==='practice'?indices(examples[g.id],saved.get(g.id)):'');
+  };
   $('practice').onclick=()=>play(current,topic||byTopic.get(filter));
   q.form.onsubmit=e=>{e.preventDefault();if(mode!=='list')listing()};
   q.oninput=()=>{

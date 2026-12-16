@@ -126,6 +126,46 @@ export function categoryExamples(t) {
           ['H⁰',f([0,1])[1],1],['H¹',g([0,1])[1],1]];
       }
     },
+    closed:{
+      path:'closed',ref:'cartesian%2Bclosed%2Bcategory',name:t('Каррирование','Currying'),
+      idea:t('У функции f на парах (z, x) можно зафиксировать z. Получится функция от x, то есть элемент Yˣ. Для двух битов строка 10 означает, что при x = 0 ответ равен 1, а при x = 1 равен 0.',
+        'Fix z in a function f on pairs (z, x). This gives a function of x, an element of Yˣ. In the two-bit row 10, input 0 gives 1 and input 1 gives 0.'),
+      task:t('Измените f(01). Какую строку надо поменять в g?','Change f(01). Which row of g needs to change?'),
+      diagram:triangle('Z × X','Yˣ × X','Y','g × id','ev','f'),
+      fields:[field('f',[0,1,1,0],2,['00','01','10','11']),{name:'g',keys:[0,1],values:['01','10'],choices:['00','01','10','11']}],
+      law:'g(z)(x) = f(z, x)',
+      check:([f,g])=>pairs(two,two,(z,x)=>['('+z+', '+x+')',Number(g[z][x]),f[2*z+x]])
+    },
+    comonad:{
+      path:'comonad',ref:'comonad',name:t('Оператор внутренности','Interior operator'),
+      idea:t('В категории порядка у комонады W есть стрелки W(x) → x и W(x) → W(W(x)). Монотонность и первая стрелка дают обратное неравенство для второй. На цепи получаем W(W(x)) = W(x).',
+        'On a poset a comonad W has arrows W(x) → x and W(x) → W(W(x)). Monotonicity and the first arrow give the reverse inequality for the second. Hence W(W(x)) = W(x).'),
+      task:t('Попробуйте W = [0, 0, 1]. Что будет при втором применении?','Try W = [0, 0, 1]. What changes on a second pass?'),
+      diagram:chain('W²x','Wx','x','ε','ε'),
+      fields:[field('W',[0,1,1])],
+      law:'Wx ≤ x · WWx = Wx · W0 ≤ W1 ≤ W2',
+      check:([w])=>[['W0 ≤ W1 ≤ W2',sorted(w),true],...three.flatMap(x=>[['W('+x+') ≤ '+x,w[x]<=x,true],['WW('+x+')',w[w[x]],w[x]]])]
+    },
+    profunctor:{
+      path:'profunctor',ref:'profunctor',name:t('Два направления','Two directions'),
+      idea:t('Профунктор из C в D задаёт функтор Cᵒᵖ × D → Set. Возьмём две цепи 0 ≤ 1 и только пустое и одноэлементное множества. Отмеченная пара (x, y) остаётся отмеченной, если уменьшить x или увеличить y.',
+        'A profunctor from C to D is a functor Cᵒᵖ × D → Set. Use the chain 0 ≤ 1 twice and let each value be empty or a singleton. A marked pair (x, y) stays marked if x decreases or y increases.'),
+      task:t('Отметьте пару 10. Какие ещё пары придётся отметить?','Mark 10. Which other pairs must be marked?'),
+      diagram:square('10','11','00','01','+y','−x','−x','+y'),
+      fields:[field('P',[0,1,0,1],2,['00','01','10','11'])],
+      law:'P(1,y) ≤ P(0,y) · P(x,0) ≤ P(x,1)',
+      check:([p])=>[[2,0],[3,1],[0,1],[2,3]].map(([i,j])=>[('0'+i.toString(2)).slice(-2)+' → '+('0'+j.toString(2)).slice(-2),p[i]<=p[j],true])
+    },
+    coend:{
+      path:'coend-yoneda',ref:'co-Yoneda%2Blemma',name:t('Лемма ко-Йонеды','The co-Yoneda lemma'),
+      idea:t('Пусть в категории есть одна нетождественная стрелка u из A в B. В коконце для F(B) пара (u, x) отождествляется с (id_B, F(u)(x)). Поэтому метка p(x) для первой пары должна совпасть с меткой q(F(u)(x)) для второй.',
+        'Suppose u from A to B is the only nonidentity arrow. The coend for F(B) identifies (u, x) with (id_B, F(u)(x)). A label p(x) on the first pair must agree with the label q(F(u)(x)) on the second.'),
+      task:t('Отправьте два входа в одно значение F(u). Могут ли их метки p различаться?','Send two inputs to the same output under F(u). Can their p labels differ?'),
+      diagram:triangle('F(A)','F(B)','Y','F(u)','q','p'),
+      fields:[field('F(u)',[1,0,1],2),field('q',[0,1],2),field('p',[1,0,1],2)],
+      law:'p(x) = q(F(u)(x))',
+      check:([u,q,p])=>three.map(x=>['x = '+x,p[x],q[u[x]]])
+    },
     examples:{
       path:'groupoid',ref:'groupoid',name:t('Обратная стрелка','Inverse arrows'),
       idea:t('В группоиде у каждой стрелки есть обратная. У биекций трёхэлементного множества обе композиции с обратной возвращают исходную точку. Проверить нужно оба порядка.',
@@ -334,5 +374,45 @@ export function verifyExamples(groups, modules) {
         throw Error('Invalid example for '+id);
       changedExample(example);
     }
+  }
+}
+
+// URL digits are option indices. Some examples use words or pairs as values.
+export function readValues(example,code){
+  if(!code || !/^\d+$/.test(code))return null;
+  let k=0;
+  const input=example.fields.map(f=>f.values.map(()=>f.choices[Number(code[k++])]));
+  return k===code.length && !input.flat().includes(undefined) ? input : null;
+}
+
+export function indices(example,values){
+  return example.fields.map((f,i)=>values[i].map(v=>f.choices.indexOf(v)).join('')).join('');
+}
+
+export function scoreStory(id,example,values,story){
+  const code=indices(example,values);
+  const fixed=[...code].every((v,k)=>story.edit[k]==='1'||v===story.start[k]);
+  const rows=example.check(values);
+  if(id==='karoubi')rows.push(['|im(e)|',new Set(values[0]).size,2]);
+  if(id==='span')rows.push(['m(1,1)',values[0][3],0]);
+  if(id==='enriched')rows.push(['AB + BC = AC',values[0][0]+values[1][0],values[2][0]]);
+  return {fixed,failed:rows.find(([,a,b])=>a!==b)};
+}
+
+export function verifyStories(groups,stories){
+  if(Object.keys(stories).length!==groups.length)throw Error('Story count does not match topics');
+  const examples=categoryExamples(a=>a);
+  for(const [id] of groups){
+    const story=stories[id], example=examples[id];
+    if(!story || ![story.ru,story.en].every(lines=>lines?.length===7 && lines[6].split('|').length===example.fields.length && lines.every(s=>typeof s==='string'&&s.trim())))
+      throw Error('Missing story text for '+id);
+    const {start,solution,edit}=story;
+    const before=readValues(example,start),after=readValues(example,solution);
+    if(!before || !after || !/^[01]+$/.test(edit) || start.length!==edit.length ||
+        indices(example,before)!==start || indices(example,after)!==solution)
+      throw Error('Invalid story input for '+id);
+    const result=scoreStory(id,example,after,story);
+    if(result.failed || !result.fixed || !scoreStory(id,example,before,story).failed)
+      throw Error('Invalid story goal for '+id);
   }
 }

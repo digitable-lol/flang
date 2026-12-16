@@ -311,6 +311,7 @@ cocompletion
 code
 coded
 codes
+coend
 coequalizer
 cogenerator
 coherence
@@ -335,6 +336,7 @@ commission
 commit
 common
 commutative
+comonad
 compared
 comparing
 comparison
@@ -510,6 +512,7 @@ discharged
 discipline
 discount
 discounts
+discrete
 discriminating
 disguised
 disjunction
@@ -580,6 +583,7 @@ encrypted
 end
 endings
 endless
+endomorphism
 ends
 enforced
 english
@@ -1428,6 +1432,7 @@ process
 processes
 produces
 product
+profunctor
 program
 programs
 progress
@@ -1981,6 +1986,7 @@ traps
 travels
 tree
 trees
+triangle
 tried
 trimmed
 trip

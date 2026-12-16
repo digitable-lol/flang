@@ -1,0 +1,706 @@
+{
+  "base": {
+    "start": "100210102", "solution": "100210122", "edit": "111111111",
+    "result": ["triangle","Треугольник функций коммутирует поточечно"],
+    "ru": [
+      "Куда спрятался Плюш?",
+      "Три котёнка выбрали стулья. У каждого стула есть комната. Вчера Плюш сидел на синем, а сегодня перебрался на жёлтый. В списке комнат осталась старая запись.",
+      "Где теперь Плюш? Исправьте список. Потом пересадите котёнка и проверьте список ещё раз.",
+      "Проследите две стрелки от имени котёнка. Один стул могут выбрать двое.",
+      "Плюш выбрал жёлтый стул. Он стоит на кухне. В списке напротив имени Плюша должна быть кухня. Стрелка f соединяет два множества целиком, а выбор Плюша даёт одно значение f(1).",
+      "Чтобы две функции с одной областью определения и одним множеством значений совпали, достаточно совпадения на каждом входе. У котят на одном стуле должна получиться одна комната.",
+      "Котята|Стулья|Комнаты"
+    ],
+    "en": [
+      "Where is Pip?",
+      "Three kittens have picked chairs. Each chair is in one room. Pip moved from blue to yellow overnight. The room list still shows yesterday’s choice.",
+      "Find Pip and correct the list. Then move a kitten and check the list again.",
+      "Follow two arrows from the kitten. Two kittens may share a chair.",
+      "Pip chose the yellow chair, which is in the kitchen. Put kitchen next to Pip. The arrow f connects two whole sets. Pip’s choice is one value f(1).",
+      "Two functions with the same domain and codomain agree if they agree at every input. Kittens on the same chair must end up in the same room.",
+      "Kittens|Chairs|Rooms"
+    ]
+  },
+  "examples": {
+    "start": "110201", "solution": "120201", "edit": "010000",
+    "result": ["endomorphism","Изоморфизм из встречной стрелки"],
+    "ru": [
+      "Перепутанные жетоны",
+      "У каждого котёнка есть номер от 0 до 2 и жетон f. По жетону таблица g находит владельца. Котята 0 и 1 получили одинаковый жетон.",
+      "Можно ли вернуть каждому его жетон, меняя только g? Исправьте жетон котёнка 1.",
+      "Какой номер должна вернуть g по жетону 1?",
+      "Двух владельцев не различить по одному жетону. Дайте котёнку 1 жетон 2. Теперь по каждому жетону можно найти владельца и обратно.",
+      "Если все эндоморфизмы обратимы, любая стрелка на замкнутом пути обратима. Встречная стрелка при этом может отличаться от обратной.",
+      "Жетон котёнка|Владелец жетона"
+    ],
+    "en": [
+      "Mixed-up tags",
+      "Kittens 0 to 2 each get a tag f. Table g looks up the owner. Kittens 0 and 1 got the same tag.",
+      "Can a change to g alone recover both owners? Correct kitten 1’s tag.",
+      "Which owner should g return for tag 1?",
+      "A single tag cannot tell the kittens apart. Give kitten 1 tag 2. Looking up the owner and then the tag also takes you back to the start.",
+      "If every endomorphism is invertible, each arrow on a cycle is invertible. The return arrow need not be the inverse.",
+      "Kitten’s tag|Tag owner"
+    ]
+  },
+  "free": {
+    "start": "213", "solution": "214", "edit": "001",
+    "result": ["free-functor","Функтор из свободной категории определяется на рёбрах"],
+    "ru": [
+      "Два звонка",
+      "Кнопка a звонит у миски, b звенит у двери. Кот каждый раз возвращается на коврик. В журнале важен весь порядок звуков.",
+      "Сначала нажали p, потом q. Какая запись r останется в журнале?",
+      "Запишите буквы слева направо, по времени нажатия.",
+      "Сначала b, потом a. Запись ba отличается от ab, хотя оба раза кот вернулся на коврик. Это два разных пути с общими концами.",
+      "Чтобы задать функтор на путях, достаточно задать образы вершин и рёбер с нужными концами.",
+      "Первый звонок|Второй звонок|Запись"
+    ],
+    "en": [
+      "Two bells",
+      "Bell a is by the bowl and bell b by the door. The cat returns to the rug each time. The log records every sound in order.",
+      "Press p and then q. Which entry r belongs in the log?",
+      "Write the letters from left to right as the bells ring.",
+      "First b, then a. The log reads ba. The path ab also ends on the rug, but has a different order.",
+      "Images of vertices and edges, respecting endpoints, determine a functor on paths.",
+      "First|Second|Log"
+    ]
+  },
+  "internal": {
+    "start": "010000", "solution": "011000", "edit": "001000",
+    "result": ["internal-points","Категория точек"],
+    "ru": [
+      "Кошачий лаз",
+      "Дверца соединяет комнаты 0 и 1. У каждого прохода записаны начало s и конец t. Разрешено и остаться на месте.",
+      "Путь f привёл в комнату 1. Исправьте начало пути g, чтобы кот смог пройти оба подряд.",
+      "Стрелка задана парой из начала s и конца t. Сравните t(f) с s(g).",
+      "У f конец 1, у g начало 0. Выберите s(g) = 1. Тогда путь 0 → 1 → 0 даёт h = (0, 0).",
+      "Подставив обобщённые точки одного объекта, получаем обычную категорию.",
+      "Первый проход|Второй проход|Общий путь"
+    ],
+    "en": [
+      "Cat flap",
+      "A flap connects rooms 0 and 1. Each move records its start s and its end t. Staying put counts as a move.",
+      "Move f ends in room 1. Correct the start of g so the cat can make both moves in sequence.",
+      "Compare t(f) with s(g).",
+      "Set s(g) to 1. The route 0 → 1 → 0 gives the single move (0, 0). In this example the two endpoints specify the arrow.",
+      "Generalized points from a fixed object give an ordinary category.",
+      "First move|Second move|Whole trip"
+    ]
+  },
+  "functors": {
+    "start": "021", "solution": "011", "edit": "010",
+    "result": ["open-discrete","Дискретная топология слева сопряжена к забыванию"],
+    "ru": [
+      "Полки по высоте",
+      "На двух стеллажах полки пронумерованы снизу вверх. Кот умеет идти только вверх или оставаться на месте. F переносит маршрут на второй стеллаж.",
+      "Куда переставить среднюю полку маршрута, чтобы кот нигде не шёл вниз?",
+      "В категории порядка стрелка x → y существует ровно при x ≤ y.",
+      "При F(1) = 2 нужна стрелка 2 → 1, которой нет. Можно выбрать F(1) = 1 или 0. Первая возможность склеивает точки 1 и 2.",
+      "Каждая функция из множества в пространство непрерывна, если дать исходному множеству дискретную топологию. Это задаёт сопряжение.",
+      "Полки второго стеллажа"
+    ],
+    "en": [
+      "Climbing shelves",
+      "Two bookcases have shelves numbered from bottom to top. A cat can climb up or stay put. F transfers a route to the second bookcase.",
+      "Where can the middle stop go so that the cat never climbs down?",
+      "There is an arrow from x to y exactly when x ≤ y.",
+      "With F(1) = 2 the last step would go from 2 down to 1. Set F(1) to 0 or 1. A functor can send a step to an identity.",
+      "Giving a set the discrete topology makes every map from it continuous. This gives an adjunction with the forgetful functor.",
+      "Shelves on the second bookcase"
+    ]
+  },
+  "factorization": {
+    "start": "01020", "solution": "10120", "edit": "11100",
+    "result": ["factorization/basic","Левый класс замкнут относительно композиции"],
+    "ru": [
+      "Ключи от комнат",
+      "Три гостя идут в комнаты h = [0, 2, 0]. На стойке оставили два ключа. p назначает гостю ключ, а i говорит, какую комнату он открывает.",
+      "Ключи поменяли местами. Назначьте ключ каждому гостю, сохранив комнаты.",
+      "Сначала найдите, из какой точки i отправляет в 0 и из какой в 2.",
+      "При i = [2, 0] нужна p = [1, 0, 1]. Обе точки достигаются, а i ∘ p снова равно [0, 2, 0].",
+      "Композиция двух стрелок левого класса остаётся в этом классе. Разложение через образ в задаче — отдельный пример.",
+      "Ключ гостя|Комната по ключу"
+    ],
+    "en": [
+      "Room keys",
+      "Three guests need rooms h = [0, 2, 0]. There are two keys. Rule p assigns a key to a guest and i tells which room it opens.",
+      "The keys traded places. Give each guest the correct key without changing their room.",
+      "Find the key for room 0 first, then the one for room 2.",
+      "With i = [2, 0], use p = [1, 0, 1]. Both keys are used, they open different rooms and the composite recovers h.",
+      "The left class is closed under composition. Factoring through an image in the exercise is one example.",
+      "Guest’s key|Room for each key"
+    ]
+  },
+  "karoubi": {
+    "start": "012", "solution": "011", "edit": "111",
+    "result": ["karoubi-splitting","Всякий идемпотент в оболочке Каруби расщепляется"],
+    "ru": [
+      "Два любимых места",
+      "На трёх стульях лежат записки. Записка на стуле x велит перейти на стул e(x). На любимом стуле записка разрешает остаться.",
+      "Сделайте ровно два места любимыми. После одного перехода кот уже не должен двигаться.",
+      "Условие e(e(x)) = e(x) заставляет e оставлять каждый элемент образа на месте.",
+      "Оставьте котов на стульях 0 и 1, а со стула 2 отправьте на 1. Таблица [0, 1, 1] срабатывает за один шаг. Другие пары любимых мест тоже годятся.",
+      "В оболочке Каруби любой идемпотент можно записать как проекцию и вложение. В обратном порядке они дают тождество.",
+      "Куда идти с каждого стула"
+    ],
+    "en": [
+      "Favourite chairs",
+      "Each chair x has a note telling the cat to move to chair e(x). On a favourite chair the note says to stay.",
+      "Make exactly two favourites. After one move every cat should stay put.",
+      "Each chair in the image of e must be fixed by e.",
+      "Try [0, 1, 1]. Chairs 0 and 1 send cats to themselves. Chair 2 sends its cat to 1. Other pairs of favourite chairs work too.",
+      "Every idempotent in the Karoubi envelope factors into a retraction and a section. Their reverse composite is an identity.",
+      "Destination from each chair"
+    ]
+  },
+  "closed": {
+    "start": "011002", "solution": "011012", "edit": "000011",
+    "result": ["closed","Каррирование после раскрытия"],
+    "ru": [
+      "Меню на день",
+      "Котята 0 и 1 получают корм утром и вечером. В f первая цифра в скобках означает котёнка, вторая — время. Еда 0 — рыба, 1 — паштет.",
+      "Вместо четырёх записей составьте каждому котёнку одно меню g из двух цифр.",
+      "Прочитайте f(00) и f(01) подряд. Это завтрак и ужин котёнка 0.",
+      "Меню первого котёнка 01, второго 10. Из меню и времени всегда можно восстановить одну порцию. Так работают каррирование и обратный переход.",
+      "Переход между стрелками Z × X → Y и Z → Yˣ обратим. В модуле доказаны оба порядка.",
+      "Отдельные порции|Меню котят"
+    ],
+    "en": [
+      "Daily menu",
+      "Kittens 0 and 1 eat twice daily. The first digit in f names the kitten, the second is 0 for morning or 1 for evening. Food 0 is fish, food 1 is pâté.",
+      "Turn the four entries into one two-digit menu g per kitten.",
+      "Read f(00) and f(01) together for kitten 0.",
+      "The menus are 01 and 10. Pick a menu and then a time to recover any meal. These operations are currying and uncurrying.",
+      "Currying Z × X → Y and uncurrying Z → Yˣ undo one another in both orders.",
+      "Individual meals|Kittens’ menus"
+    ]
+  },
+  "limits": {
+    "start": "120", "solution": "121", "edit": "001",
+    "result": ["limits/binary-product","Произведение перестановочно"],
+    "ru": [
+      "Куда дотянутся оба?",
+      "Два котёнка достают до полок a и b и до любой полки ниже. Чем выше миска, тем дальше она от щенка.",
+      "На какую самую высокую полку p можно поставить общую миску?",
+      "Найдите нижнюю грань, из которой нет стрелки в 0.",
+      "Это 1. Стрелки 1 → 1 и 1 → 2 есть, а 1 → 0 нет. Выберите p = 1, наибольшую общую нижнюю грань.",
+      "Универсальное свойство даёт изоморфизм произведений A × B и B × A.",
+      "Первый кот|Второй кот|Общая полка"
+    ],
+    "en": [
+      "Out of the puppy’s reach",
+      "Two kittens can reach shelves a and b and any lower one. Higher shelves are safer from the puppy.",
+      "Find the highest shelf p both kittens can reach.",
+      "Find a common lower bound that cannot reach 0.",
+      "Both reach shelf 1. Shelf 0 works too, but 1 cannot map down to 0 in this order. The greatest lower bound is 1.",
+      "The universal property gives an isomorphism between A × B and B × A.",
+      "First cat|Second cat|Shared shelf"
+    ]
+  },
+  "adjunction": {
+    "start": "012112", "solution": "012012", "edit": "000100",
+    "result": ["adjunction/basic","Транспонирование естественно по второму объекту"],
+    "ru": [
+      "Размер переноски",
+      "Груз x требует переноску не меньше L(x). Переноска y выдерживает грузы до R(y). Это два способа прочитать одно и то же правило.",
+      "Теперь каждому грузу нужна переноска его размера. Какой самый большой груз поместится в переноску 0?",
+      "Подставьте x = 1 и y = 0 в эквивалентность L(x) ≤ y и x ≤ R(y).",
+      "Левая часть ложна. Правой тоже нужно быть ложной, поэтому R(0) = 0. На этой цепи оба функтора теперь тождественны.",
+      "Биекция стрелок Lx → y и x → Ry согласована с заменой y по стрелке.",
+      "Переноска по грузу|Груз по переноске"
+    ],
+    "en": [
+      "Which carrier fits?",
+      "A load x needs at least carrier L(x). Carrier y can take up to R(y). Read the same fitting rule in both directions.",
+      "Now each load needs a carrier of its own size or larger. What is the largest load for carrier 0?",
+      "Try x = 1 and y = 0 in L(x) ≤ y and x ≤ R(y).",
+      "The first test fails, so the second must also fail. R(0) is 0 and both tables are now identities.",
+      "The bijection between Lx → y and x → Ry is natural in y.",
+      "Carrier for a load|Load for a carrier"
+    ]
+  },
+  "kan": {
+    "start": "02012", "solution": "02002", "edit": "00010",
+    "result": ["kan/left-extension","Левые расширения Кана изоморфны"],
+    "ru": [
+      "Сколько корма положить?",
+      "Для маленькой и большой мисок заданы порции F. При увеличении миски порция не убывает. Средней миске положена наименьшая порция, совместимая с этими данными.",
+      "Каким будет H(1)? Почему сохранить порядок ещё недостаточно?",
+      "Какие из точек 0 и 2 лежат не выше 1?",
+      "Только 0. Значит, максимум доступных значений равен F(0) = 0. Положите H(1) = 0.",
+      "Два левых расширения одних данных связаны изоморфизмом, согласованным с единицами.",
+      "Известные порции|Все три миски"
+    ],
+    "en": [
+      "The missing portion",
+      "F records portions for small and large bowls. A larger bowl never gets less. For the middle bowl, choose the smallest compatible portion.",
+      "Find H(1). Why is preserving order alone insufficient?",
+      "Which of 0 and 2 are at most 1?",
+      "Only 0 contributes. The maximum of the available portions is F(0) = 0. A portion of 1 preserves order but is larger than necessary.",
+      "Two left Kan extensions of the same data are isomorphic compatibly with the units.",
+      "Known portions|All three bowls"
+    ]
+  },
+  "yoneda": {
+    "start": "12002", "solution": "12001", "edit": "00001",
+    "result": ["yoneda","Вложение Йонеды полно и строго"],
+    "ru": [
+      "Откуда начать прогулку?",
+      "У кота три возможные стартовые точки. Маршрут u переводит их по таблице F(u). Даже у маршрута «остаться дома» есть результат a.",
+      "Кот остался бы в точке 0. Где он окажется после u?",
+      "Вычислите F(u)(a). Это условие естественности для единственной нетождественной стрелки примера.",
+      "При a = 0 получаем b = F(u)(0) = 1. В этой диаграмме достаточно одного элемента a.",
+      "Естественные преобразования между представимыми предпучками соответствуют стрелкам между представляющими объектами.",
+      "Куда ведёт маршрут|Старт|Финиш"
+    ],
+    "en": [
+      "Where does the walk start?",
+      "The cat has three possible starting points. F(u) lists the destinations of route u. Even the stay-at-home route gives a result a.",
+      "Staying home gives point 0. Where does route u lead?",
+      "Apply F(u) to a. This is naturality for the only nonidentity arrow.",
+      "Here b = F(u)(0) = 1. Knowing the value on the identity determines the other value.",
+      "Natural transformations between representable presheaves correspond to arrows between representing objects.",
+      "Route table|Start|Finish"
+    ]
+  },
+  "types": {
+    "start": "2311", "solution": "2301", "edit": "1111",
+    "result": ["types/pointwise-product","Произведение функторов из поточечных произведений"],
+    "ru": [
+      "Свет и дверца",
+      "Первая цифра — свет, вторая — замок дверцы. Команда меняет свет и оставляет замок как был.",
+      "Какой станет пара 10 после команды? Исправьте таблицу P.",
+      "Первый функтор переключает бит, второй оставляет свой бит без изменений.",
+      "Пара 10 переходит в 00. Введите 00 в строке 10 таблицы P. Теперь обе проекции согласованы.",
+      "Выбор произведения в каждом объекте задаёт произведение функторов.",
+      "Свет и замок после команды"
+    ],
+    "en": [
+      "Light and latch",
+      "The first digit tracks a light, the second a latch. A command flips the light and leaves the latch alone.",
+      "Correct the entry for 10 in table P.",
+      "Update each digit by its own rule.",
+      "Change 10 to 00. Projecting the result to either digit gives that digit’s own update.",
+      "Pointwise products give a product of functors.",
+      "Light and latch after the command"
+    ]
+  },
+  "grothendieck": {
+    "start": "121120", "solution": "121121", "edit": "000001",
+    "result": ["grothendieck-lift","Кокартезианность подъёма Гротендика"],
+    "ru": [
+      "Стулья в двух поездах",
+      "При пересадке из поезда A в поезд B билет x заменяется билетом F(u)(x). Чтобы найти место, нужны и поезд, и номер.",
+      "Какой номер y получит пассажир с билетом 2 в поезде B?",
+      "В дискретном слое цель определяется функцией между слоями.",
+      "Положите y(2) = 1. Тогда цель подъёма равна (B, 1), потому что F(u)(2) = 1.",
+      "В конструкции Гротендика через выбранный подъём однозначно раскладываются стрелки над составным путём.",
+      "Билеты при пересадке|Места в поезде B"
+    ],
+    "en": [
+      "Changing trains",
+      "At the transfer from train A to train B, ticket x is replaced by F(u)(x). A seat is specified by both train and number.",
+      "Which seat y in B goes with ticket 2 in A?",
+      "In a discrete fibre the transfer map fixes the destination.",
+      "Set y(2) = 1. The lifted route ends at (B, 1) because F(u)(2) = 1.",
+      "In the Grothendieck construction arrows over a composite factor uniquely through the chosen lift.",
+      "Transfer tickets|Seats on train B"
+    ]
+  },
+  "gabriel-ulmer": {
+    "start": "0142", "solution": "0144", "edit": "0001",
+    "result": ["gabriel-ulmer/evaluate-filtered","Вычисление сохраняет фильтрованные копределы"],
+    "ru": [
+      "Открытие полок",
+      "Хозяин открывает шкаф снизу вверх. На шаге n доступны полки от 0 до n включительно. У каждого кота записан номер нужной полки.",
+      "На каком шаге все трое впервые смогут добраться до своих игрушек?",
+      "На шаге n доступны ровно числа от 0 до n.",
+      "Последняя нужная полка — 4. Для любого непустого конечного списка можно взять самое большое из его значений. Здесь видна факторизация через конечный шаг.",
+      "В категории лево-точных функторов вычисление в объекте сохраняет фильтрованные копределы. Здесь используется поточечная конструкция.",
+      "Полка для каждого кота|Первый шаг"
+    ],
+    "en": [
+      "Opening shelves",
+      "The cupboard opens from the bottom. At stage n, shelves 0 through n are available. Each cat needs the shelf recorded for it.",
+      "When can all three first reach their toys?",
+      "At stage n only shelf numbers up to n are available.",
+      "The final required shelf is 4. Every nonempty finite list has a largest entry. Here the map factors through that finite stage.",
+      "Evaluation on left exact functors preserves filtered colimits via a pointwise construction.",
+      "Shelf for each cat|First stage"
+    ]
+  },
+  "coend": {
+    "start": "10101001", "solution": "10101101", "edit": "00000111",
+    "result": ["coend-yoneda","Спуск ко-Йонеды единственен"],
+    "ru": [
+      "Два ярлыка на одной посылке",
+      "В пункте A у посылки есть номер x. В пункте B он меняется на F(u)(x). Цвет p на старой наклейке должен совпасть с цветом q на новой.",
+      "Посылки 0 и 2 получили одинаковый новый номер. Исправьте старые цвета p.",
+      "Посмотрите сначала на новый номер, затем на его цвет q.",
+      "У обеих посылок новый номер 1 и цвет 1. Таблица p равна [1, 0, 1]. Два способа представить посылку дают один результат.",
+      "Любая согласованная разметка пар (f, x) однозначно проходит через F(f)(x). Метку результата можно прочитать на тождественной стрелке.",
+      "Замена номеров|Цвет в B|Цвет в A"
+    ],
+    "en": [
+      "Two labels, one parcel",
+      "At depot A a parcel has number x. At B its number is F(u)(x). Its old colour p must match the new colour q.",
+      "Parcels 0 and 2 now have the same number. Correct the old labels p.",
+      "Look up the new number first, then its colour q.",
+      "Both parcels have new number 1 and colour 1. Set p to [1, 0, 1]. Both representations now give one result.",
+      "Compatible labels on pairs (f, x) factor uniquely through F(f)(x). Read the resulting label at the identity.",
+      "New numbers|Colour at B|Colour at A"
+    ]
+  },
+  "monad": {
+    "start": "122", "solution": "112", "edit": "010",
+    "result": ["monad/kleisli","Композиция Клейсли ассоциативна"],
+    "ru": [
+      "Округление вверх",
+      "Порции бывают трёх размеров. Автокормушка округляет запрос T вверх или оставляет его на месте. Повторная обработка той же порции ничего не должна менять.",
+      "Для какого заказа второе округление меняет порцию? Исправьте T(1).",
+      "Вычислите сначала T(0), затем T(T(0)).",
+      "Получится 1, затем 2. Верните T(1) = 1. Замыкание T = [1, 1, 2] сохраняет порядок и идемпотентно.",
+      "Композиция стрелок A → T(B) в категории Клейсли ассоциативна для любой монады.",
+      "Порция после заказа"
+    ],
+    "en": [
+      "Round up",
+      "A feeder rounds portion requests up or keeps them unchanged. Running it twice must leave the first result alone.",
+      "Which order changes on a second pass? Correct T(1).",
+      "Apply T to 0 and then apply T again.",
+      "The two passes give 1 and 2. With T(1) = 1 the table [1, 1, 2] is monotone, extensive and idempotent.",
+      "Composition of arrows A → T(B) in the Kleisli category is associative for every monad.",
+      "Portion after ordering"
+    ]
+  },
+  "comonad": {
+    "start": "001", "solution": "011", "edit": "010",
+    "result": ["comonad-algebra","Сопряжение для коалгебр"],
+    "ru": [
+      "Округление вниз",
+      "Кормушка может выдать не больше заказанного. При повторном запросе уже выданной порции размер должен сохраниться.",
+      "При заказе 2 кормушка выдаёт 1, а при заказе 1 выдаёт 0. Сохраните W(2) и исправьте W(1).",
+      "Сколько должна выдавать кормушка на запрос уже выданной порции 1?",
+      "Поставьте W(1) = 1. Получается [0, 1, 1]. На цепи стрелки Wx → x и Wx → WWx выражают два неравенства. В произвольной категории у комонады есть ещё законы для этих стрелок.",
+      "У забывающего функтора из категории коалгебр комонады есть правый сопряжённый — косвободный функтор.",
+      "Порция после заказа"
+    ],
+    "en": [
+      "Round down",
+      "This feeder never gives more than requested. Ordering a portion it already dispensed should return that portion unchanged.",
+      "An order of 2 gives 1 and an order of 1 gives 0. Keep W(2) and correct W(1).",
+      "What should an order of the already dispensed portion 1 return?",
+      "Use W(1) = 1 to get [0, 1, 1]. On a chain the counit and comultiplication give inequalities. General comonads also require laws for these arrows.",
+      "The forgetful functor from the category of coalgebras for a comonad has a cofree right adjoint.",
+      "Portion after ordering"
+    ]
+  },
+  "big": {
+    "start": "111", "solution": "011", "edit": "111",
+    "result": ["big/monadicity-theorem","Теорема Бека о монадичности"],
+    "ru": [
+      "Заказы без замены",
+      "Кормушка округляет размеры по таблице T = [1, 1, 2]. В списке S единица означает, что исходный размер можно получить без замены.",
+      "Отметьте все заказы, которые кормушка выполнит точно.",
+      "Для алгебры нужна стрелка T(x) → x.",
+      "Точки 1 и 2 подходят. Для 0 нужна отсутствующая стрелка 1 → 0. Выключите нулевой бит набора S.",
+      "Теорема Бека даёт условия, при которых функтор сравнения с категорией алгебр является эквивалентностью. Условия перечислены в формулировке.",
+      "Какие размеры доступны"
+    ],
+    "en": [
+      "Exact orders",
+      "The feeder rounds requests by T = [1, 1, 2]. A 1 in S marks a size that can be served unchanged.",
+      "Mark every order that can be filled exactly.",
+      "An algebra needs an arrow from T(x) to x.",
+      "Sizes 1 and 2 work. At 0 we would need an arrow from 1 to 0. Clear the first bit of S.",
+      "Beck’s theorem gives hypotheses under which the comparison with the category of algebras is an equivalence. See the statement for the assumptions.",
+      "Available sizes"
+    ]
+  },
+  "span": {
+    "start": "0111", "solution": "0110", "edit": "0001",
+    "result": ["span-equivalence","Монада в спанах восстанавливается из своей категории"],
+    "ru": [
+      "Лампа с одной кнопкой",
+      "В таблице m действие 0 ничего не меняет. Действие 1 включает лампу. Два включения подряд пока дают одно включение.",
+      "Превратите включатель в переключатель. Сможет ли теперь каждое действие отменить себя?",
+      "Какой результат у двух нажатий, если они возвращают лампу в исходное состояние?",
+      "Ассоциативность и единица выполняются, но у 1 нет обратного. При m(1,1) = 0 элемент 1 обратен сам себе. Обе таблицы задают однообъектные категории.",
+      "Для спанов множеств из построенной категории можно восстановить исходную монаду. Единица и умножение дают тождества и композицию.",
+      "Результат двух действий"
+    ],
+    "en": [
+      "One-button lamp",
+      "In table m action 0 does nothing. Action 1 turns a lamp on. Turning it on twice currently has the same effect as doing it once.",
+      "Make action 1 a toggle. Can each action now undo itself?",
+      "What should two presses give if they return the lamp to its initial state?",
+      "The first table is associative with unit 0 but action 1 has no inverse. Set m(1,1) = 0. Both tables describe one-object categories. Only the second is a group.",
+      "For spans of sets the category recovers the original monad. Its unit and multiplication give identities and composition.",
+      "Result of two actions"
+    ]
+  },
+  "tannaka": {
+    "start": "220", "solution": "201", "edit": "011",
+    "result": ["tannaka/reconstruction","Теорема Таннаки для моноидов"],
+    "ru": [
+      "Карусель",
+      "На карусели три кресла. Пересадка u должна давать один результат независимо от того, повернули карусель до неё или после.",
+      "Кот пересел с места 0 на 2. Куда пересядут остальные?",
+      "В равенстве u(x + k) = u(x) + k положите x = 0 и считайте по модулю 3.",
+      "Получается u(k) = 2 + k по модулю 3. Таблица равна [2, 0, 1].",
+      "Моноид восстанавливается по естественным эндоморфизмам забывающего функтора его действий.",
+      "Куда пересядет каждый кот"
+    ],
+    "en": [
+      "Merry-go-round",
+      "Three seats form a circle. Changing seats by u should work the same before or after a rotation.",
+      "The cat in seat 0 moves to 2. Where do the others go?",
+      "Set x to 0 in u(x + k) = u(x) + k and count modulo 3.",
+      "The rule is u(k) = 2 + k modulo 3. The table is [2, 0, 1].",
+      "A monoid can be recovered from natural endomorphisms of the forgetful functor on its actions.",
+      "New seats for each cat"
+    ]
+  },
+  "enriched": {
+    "start": "215", "solution": "235", "edit": "010",
+    "result": ["enriched-natural","Тождественное обогащённое преобразование"],
+    "ru": [
+      "Дорожки в саду",
+      "От крыльца A до дерева B две плитки. От крыльца до калитки C кратчайшее расстояние пять плиток. На табличке BC потерялась цифра.",
+      "Какое наименьшее расстояние BC совместимо с двумя другими?",
+      "Вычтите длину AB из длины AC. После изменения проверьте ещё две стороны.",
+      "Минимальное BC равно 3. При AB = 2 и AC = 5 получается равенство 5 = 2 + 3.",
+      "Для обогащённого функтора построено тождественное преобразование. В упражнении взят частный случай обогащения расстояниями.",
+      "До дерева|До калитки|Напрямую"
+    ],
+    "en": [
+      "Garden paths",
+      "The porch A and tree B are two tiles apart. The shortest distance from the porch to gate C is five tiles. The sign for BC has faded.",
+      "Find the shortest possible distance BC.",
+      "Subtract AB from AC, then check the other two triangle inequalities.",
+      "The minimum is 3. With distances 2, 3 and 5, the route through B is as short as the direct route.",
+      "An enriched functor admits an identity enriched transformation. The exercise uses the particular case of distances.",
+      "To tree|Tree to gate|Direct"
+    ]
+  },
+  "monoidal": {
+    "start": "10000", "solution": "10001", "edit": "00001",
+    "result": ["monoidal/coherence","Теорема Маклейна о когерентности"],
+    "ru": [
+      "Коробки в коробках",
+      "Четыре коробки можно сложить попарно в разном порядке. При каждой перепаковке наклейку либо переворачивают (1), либо оставляют (0).",
+      "Сравните три перепаковки a, b, c с двумя d, e. Измените только e, чтобы наклейка лежала одной стороной вверх.",
+      "Сосчитайте переключения бита на обоих путях по модулю 2.",
+      "По длинному пути бит меняется один раз. Выберите e = 1, чтобы по короткому он тоже менялся один раз.",
+      "Когерентность сравнивает структурные пути между расстановками скобок и единиц. В упражнении выбран один пятиугольник.",
+      "Шаг 1|Шаг 2|Шаг 3|Обход 1|Обход 2"
+    ],
+    "en": [
+      "Nested boxes",
+      "Four boxes can be grouped in several ways. Each repacking flips a label (1) or keeps its orientation (0).",
+      "Compare the three moves a, b, c with d, e. Change only e so both routes end with the same side up.",
+      "Count flips modulo 2 on both paths.",
+      "The long path flips once. Set e to 1 so the short path also flips once. This checks one pentagon.",
+      "Coherence compares structural paths between bracketings with units. The exercise tests one pentagon.",
+      "Step 1|Step 2|Step 3|Other 1|Other 2"
+    ]
+  },
+  "two": {
+    "start": "001111", "solution": "001100", "edit": "000011",
+    "result": ["bicategory","Закон обмена для двумерных клеток"],
+    "ru": [
+      "Четыре выключателя",
+      "Четыре кнопки стоят квадратом. Каждая отмеченная кнопка переключает один и тот же свет. Сначала обойдите их по строкам, затем начните заново и обойдите по столбцам.",
+      "Запишите в r и s, поменялся ли свет в каждом обходе. 0 означает «нет», 1 означает «да».",
+      "Посчитайте сумму четырёх битов по модулю 2 сначала по строкам, затем по столбцам.",
+      "Оба раза получится 0. Выберите r = s = 0. В этом примере закон обмена следует из коммутативности сложения.",
+      "Функториальность горизонтальной композиции даёт закон обмена для 2-клеток.",
+      "Слева вверху|Справа вверху|Слева внизу|Справа внизу|По строкам|По столбцам"
+    ],
+    "en": [
+      "Four switches",
+      "Four buttons form a square. Each marked button toggles the same light. Read them by rows, then start over and read them by columns.",
+      "Record whether the light changed in r and s. Use 0 for no and 1 for yes.",
+      "Add the four bits modulo 2 in the two orders.",
+      "Both totals are 0, so set r = s = 0. Commutativity of addition gives interchange in this example.",
+      "Functoriality of horizontal composition gives the interchange law for 2-cells.",
+      "Top left|Top right|Bottom left|Bottom right|By rows|By columns"
+    ]
+  },
+  "profunctor": {
+    "start": "0001", "solution": "0101", "edit": "0100",
+    "result": ["profunctor","Значение профунктора из функтора"],
+    "ru": [
+      "Коробка для кота",
+      "Первая цифра — размер кота, вторая — размер коробки. 0 означает маленький размер, 1 — большой. P отмечает подходящие пары. Если кот помещается, то меньший тоже поместится. При увеличении коробки место тоже сохранится.",
+      "Большой кот поместился в большую коробку. Какую ещё пару обязательно отметить?",
+      "Читайте первую цифру в сторону уменьшения, вторую — в сторону увеличения.",
+      "Отметьте 01. Меньший кот поместится в ту же коробку. Мы не знаем, подходит ли маленькая коробка. В этой задаче значения профунктора — пустое множество и одноточечное.",
+      "Функтор F из C в D задаёт профункторы D(Fx, y) и D(y, Fx) противоположных направлений.",
+      "Кот и коробка"
+    ],
+    "en": [
+      "A box for a cat",
+      "The first digit gives cat size, the second box size. Use 0 for small and 1 for large. P marks pairs that fit. A smaller cat also fits, as does the same cat in a larger box.",
+      "A large cat fits in the large box. Which other pair must be marked?",
+      "Decrease the first digit or increase the second.",
+      "Mark 01. The smaller cat fits in the same box. Neither fact forces the small box to work. The profunctor here takes values in empty sets and singletons.",
+      "A functor F from C to D gives profunctors D(Fx, y) and D(y, Fx) in opposite directions.",
+      "Cat and box"
+    ]
+  },
+  "nerve": {
+    "start": "022012", "solution": "022211", "edit": "000111",
+    "result": ["nerve","Нерв восстанавливает категорию"],
+    "ru": [
+      "Часы с тремя делениями",
+      "Кот перескакивает между тремя отметками на круге. На каждом ребре записано число прыжков по часовой стрелке. Полный круг даёт остаток 0.",
+      "Зная прыжки 01, 12 и 23, заполните три длинных ребра.",
+      "Сложите длины 01 и 12, затем 12 и 23. Все суммы берутся по модулю 3.",
+      "02 = 2, 13 = 1, 03 = 1. Для последнего ребра оба пути дают одинаковый остаток. Это пример восстановления симплекса по его последовательным рёбрам.",
+      "Треугольники восстанавливают композицию. Характеристика через условия Сегала во всех размерностях доказана отдельно в Lean.",
+      "Шаг 1|Шаг 2|Шаг 3|Шаги 1–2|Шаги 2–3|Все шаги"
+    ],
+    "en": [
+      "Three-hour clock",
+      "A cat jumps clockwise around three marks. Each edge records how many steps it moves. One full turn counts as 0.",
+      "Keep steps 01, 12 and 23. Fill in the three longer edges.",
+      "Add adjacent steps modulo 3.",
+      "Set 02 = 2, 13 = 1 and 03 = 1. Both routes give the same final remainder. This reconstructs a simplex from consecutive edges.",
+      "Triangles recover composition. A separate Lean proof covers the Segal characterization in every degree.",
+      "Step 1|Step 2|Step 3|Steps 1–2|Steps 2–3|All steps"
+    ]
+  },
+  "higher": {
+    "start": "11202", "solution": "11212", "edit": "00011",
+    "result": ["horn-retract","Ретракт квазикатегории есть квазикатегория"],
+    "ru": [
+      "Лифт только вверх",
+      "Лифт может подняться или остаться на этаже. На табло видны две поездки, x → y и y → z. Для прямого рейса стёрлись номера этажей.",
+      "Запишите в u и v начало и конец прямого рейса.",
+      "Начало диагонали равно x, конец равен z.",
+      "Выберите u = 1 и v = 2. В нерве порядка 0 ≤ 1 ≤ 2 композиция с тождественной стрелкой оставляет вторую стрелку.",
+      "Если X вкладывается в квазикатегорию Y и обратный переход возвращает каждую точку X, заполнение внутреннего рога можно получить в Y и вернуть в X. Оба перехода должны быть симплициальными.",
+      "Старт|Остановка|Финиш|Откуда|Куда"
+    ],
+    "en": [
+      "Up-only lift",
+      "The lift goes up or stays on one floor. The display shows trips x → y and y → z. The direct trip lost its floor numbers.",
+      "Enter its start u and end v.",
+      "The diagonal starts at x and ends at z.",
+      "Use u = 1 and v = 2. In this ordered example the filler is unique. In a quasi-category existence suffices.",
+      "For a simplicial retract X of a quasi-category Y, fill an inner horn in Y, then map its filler back into X.",
+      "Start|Stop|Finish|From|To"
+    ]
+  },
+  "sheaf": {
+    "start": "0100010", "solution": "0110010", "edit": "0010000",
+    "result": ["sheaf-retract","Ретракт пучка есть пучок"],
+    "ru": [
+      "Две камеры у кормушек",
+      "Камера f видит миски 0 и 1, камера g — миски 1 и 2. Одна и та же миска 1 попала в оба кадра. 1 означает, что еда есть. h — общая сводка.",
+      "Можно ли исправить только сводку? Проверьте показание второй камеры в общей точке.",
+      "Оба локальных сечения задают значение в общей точке 1. Сравните эти значения.",
+      "Нет. У f там 1, у g там 0. Верните g(1) = 1. Совместимые сечения однозначно задают h = [0, 1, 0].",
+      "На любом сайте ретракт пучка среди предпучков снова пучок. Для склейки можно перейти в больший пучок, склеить и вернуться.",
+      "Камера слева|Камера справа|Общая сводка"
+    ],
+    "en": [
+      "Two cameras",
+      "Camera f sees bowls 0 and 1. Camera g sees 1 and 2. A 1 means food is present. The list h should cover all three bowls.",
+      "Can a change to h alone fix the report? Correct the second camera’s reading at the shared bowl.",
+      "Compare the readings for bowl 1.",
+      "No. They say 1 and 0. Restore g(1) = 1. The agreeing local readings then determine h = [0, 1, 0] uniquely.",
+      "On any site a retract of a sheaf in presheaves is a sheaf. Map the family into the larger sheaf, glue there and return.",
+      "Left camera|Right camera|Full report"
+    ]
+  },
+  "topos": {
+    "start": "000101", "solution": "000000", "edit": "000111",
+    "result": ["topos","Равные характеристики дают вложение подобъектов"],
+    "ru": [
+      "Список гостей",
+      "В списке A отмечены коты, которым разрешено войти. На двери стоит считыватель χ. Для каждого номера он выдаёт 1, если можно входить, и 0 в противном случае.",
+      "Сегодня гостей нет. Как должна отвечать дверь?",
+      "Точка принадлежит подмножеству тогда и только тогда, когда χ принимает значение 1.",
+      "Для пустого подмножества все три значения χ равны 0. Для всего множества нужны три единицы.",
+      "При совпадении характеристик один мономорфизм раскладывается через другой.",
+      "Список гостей|Ответ двери"
+    ],
+    "en": [
+      "Guest list",
+      "List A marks invited cats. The door reader χ should return 1 for an invited cat and 0 for everyone else.",
+      "No cats are invited today. Set the reader.",
+      "A number is in the subset exactly when its reader value is 1.",
+      "The empty set needs three zeros. Inviting everyone would require three ones.",
+      "Equal characteristic maps let one monomorphism factor through the other.",
+      "Guest list|Door reader"
+    ]
+  },
+  "model": {
+    "start": "10012", "solution": "10011", "edit": "00011",
+    "result": ["model","Разложение слабой эквивалентности даёт тривиальную кофибрацию"],
+    "ru": [
+      "Бронь на два места",
+      "Стулья 0 и 1 стоят в комнате 0, стул 2 — в комнате 1. Бронь v задаёт комнаты двух гостей. Первому уже назначили стул u. Разрешено делить стул.",
+      "Выберите стулья d с учётом брони и первого назначения. Сколько вариантов остаётся?",
+      "Первое значение d задано стрелкой u. Для второго найдите весь прообраз 0 под действием p.",
+      "Первое значение равно 1. Во втором можно поставить 0 или 1, поэтому подъёмов два. Существование подъёма не требует единственности.",
+      "Если слабая эквивалентность разложена на кофибрацию и тривиальную фибрацию, первая стрелка тоже слабая эквивалентность.",
+      "Бронь стула|Комнаты|Стулья гостей"
+    ],
+    "en": [
+      "Seat reservations",
+      "Chairs 0 and 1 are in room 0. Chair 2 is in room 1. Booking v gives each guest a room. The first already has chair u. Sharing is allowed.",
+      "Choose seats d that respect both reservations and the first assignment. How many solutions are there?",
+      "Keep the first chair. Find all chairs mapped to room 0.",
+      "The first guest keeps chair 1. The second may take 0 or 1. Existence of a lift does not require uniqueness.",
+      "Factor a weak equivalence as a cofibration followed by a trivial fibration. The cofibration is also a weak equivalence.",
+      "Reserved seat|Rooms|Guest seats"
+    ]
+  },
+  "localization": {
+    "start": "021120", "solution": "021021", "edit": "000111",
+    "result": ["localization-unique","Функтор из локализации восстанавливается по ограничению"],
+    "ru": [
+      "Багажные квитанции",
+      "При сдаче багажа чемодану x назначают квитанцию w(x). На выдаче r по квитанции возвращает чемодан. В системе хотят разрешить оба направления.",
+      "После обмена квитанций исправьте выдачу r.",
+      "Для каждой строки w(x) = y впишите x в строку y обратной таблицы.",
+      "У w = [0, 2, 1] обратная функция совпадает с самой w. Проверьте обе композиции с r = [0, 2, 1].",
+      "Действие функтора на зигзагах определяется действием на исходных стрелках.",
+      "Сдача багажа|Выдача багажа"
+    ],
+    "en": [
+      "Baggage tickets",
+      "Bag x receives ticket w(x). At collection, r maps a ticket back to a bag. The system needs to work in both directions.",
+      "Update r after two tickets traded places.",
+      "For every w(x) = y enter x in row y of r.",
+      "Here w = [0, 2, 1] is its own inverse. Set r to the same table and check both composites.",
+      "A functor’s action on zigzags is determined by its restriction to the original arrows.",
+      "Check-in|Collection"
+    ]
+  },
+  "derived": {
+    "start": "01000", "solution": "01001", "edit": "00001",
+    "result": ["derived","Когомология проходит через производную категорию"],
+    "ru": [
+      "Какие данные сохранятся?",
+      "Запись состоит из двух битов. Проверка d переносит первый бит, оставляя на выходе второй равным нулю. На входе она не замечает второй бит. На выходе изменением входа второй бит тоже не получить.",
+      "После обработки исчез первый бит. Подберите h так, чтобы обе видимые в когомологиях части сохранились.",
+      "В этом комплексе H⁰ видит только b, а H¹ только h. Согласованность с дифференциалом требует a = c.",
+      "Поставьте h = 1, оставив a = c = 0 и b = 1. Обе компоненты вырожденны, но на когомологиях индуцированы изоморфизмы.",
+      "Функтор когомологий переводит квазиизоморфизмы в изоморфизмы и потому проходит через локализацию.",
+      "Вход 1|Вход 2|Выход 1|Смешение|Выход 2"
+    ],
+    "en": [
+      "Which data survives?",
+      "Each record has two bits. The differential copies the first bit and outputs 0 in the second position. The second input bit is invisible to it. The second output bit cannot be changed by varying the input.",
+      "The first bit is discarded. Choose h to keep both pieces detected by cohomology.",
+      "H⁰ sees b, H¹ sees h. Compatibility with d requires a = c.",
+      "Use h = 1 and keep a = c = 0 and b = 1. The components are singular, but the maps on cohomology are isomorphisms.",
+      "Cohomology takes quasi-isomorphisms to isomorphisms and therefore factors through the localization.",
+      "Input 1|Input 2|Output 1|Mix|Output 2"
+    ]
+  }
+}

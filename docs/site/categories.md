@@ -8,6 +8,36 @@ Use a `.flang` program to implement operations on objects and arrows.
 Run `flang check --proof` to see which laws the compiler proved, which
 it tested on examples and which it could not check.
 
+## First lesson
+
+Open [Where is Pip?](category-map.html#associations/basic).
+Choose a kitten. The middle column shows its chair and the room that chair
+is in. The last column holds your prediction. Update the room and click
+Check. Now seat two kittens on the same chair. Could they end up in different
+rooms?
+
+Switch to Practice. The diagram keeps your seating plan. Here `A` is the set
+of kittens, `B` the chairs and `C` the rooms. The arrow `f : A → B` specifies
+the whole seating plan. The value `f(1)` is one chair. Read `g ∘ f` from right
+to left. Look up a chair with `f`, then a room with `g`. Each object in this
+example is a whole set. In other categories arrows may be paths or may
+simply record an order relation.
+
+| Try next | What to look for |
+|---|---|
+| [Mixed-up tags](category-map.html#associations/groupoid) | Why some functions have no inverse |
+| [Favourite chairs](category-map.html#associations/karoubi) | Find every seat with `e(x) = x` and check `e ∘ e = e` |
+| [Daily menu](category-map.html#associations/closed) | Turning a function of two arguments into a function returning a function |
+| [A shared bowl](category-map.html#associations/limits/binary-product) | A lower bound versus a greatest lower bound |
+| [Round up](category-map.html#associations/monad/basic) and [round down](category-map.html#associations/comonad) | A monad and a comonad on the same chain |
+| [Two cameras](category-map.html#associations/sheaf) | Compatibility of observations on an overlap |
+
+Analogies offers a hint and a worked solution for the starting data.
+Practice lets you edit every input. Copy the page address to share the
+current values. Your browser stores the list of solved problems locally.
+The library panel links to a formal statement or construction checked
+by the kernels.
+
 ## When to use a `.ttsrc` module
 
 Choose the type theory library to prove a theorem for every category
@@ -82,6 +112,34 @@ The browser checks a particular finite example. For a general theorem,
 open the linked source module alongside the exercise.
 
 The remaining examples use `.flang` programs.
+
+## What the library establishes
+
+The nLab entry on [categories](https://ncatlab.org/nlab/show/category)
+collects definitions and examples from several areas of mathematics.
+For a first course see Tom Leinster’s
+[Basic Category Theory](https://www.maths.ed.ac.uk/~tl/bct/).
+Each link in the table opens a module on the map. A module may give
+axioms for a structure or prove consequences of those axioms.
+The exercise shows one finite case.
+
+| Topic | Result | Scope |
+|---|---|---|
+| [EI-categories](category-map.html#endomorphism) | If every endomorphism is invertible, a return arrow makes the original arrow an isomorphism | The return arrow need not itself be the inverse |
+| [Topological spaces](category-map.html#open-discrete) | Continuous maps give the arrows of Top. The discrete topology functor is left adjoint to the forgetful functor | Constructing the fundamental groupoid would also require paths and homotopies |
+| [Exponentials](category-map.html#closed) | Currying and uncurrying are inverse | The products and the exponential must exist |
+| [Comonads](category-map.html#comonad-category) | The co-Kleisli category and the [adjunction for coalgebras](category-map.html#comonad-algebra) are constructed | Rounding down is a special case on a chain |
+| [Profunctors](category-map.html#profunctor) | A functor induces profunctors in both directions | General composition by coends and coherence for Prof require further constructions |
+| [Coends](category-map.html#coend) | Comparison maps for two coends are inverse. The [co-Yoneda lemma](category-map.html#coend-yoneda) gives a unique factorization | A universal property alone does not ensure every coend exists |
+| [Quasi-categories](category-map.html#horn-retract) | Horn filling passes to retracts | Comparing models of higher categories remains outside the library |
+| [Sheaves](category-map.html#sheaf-retract) | On any site a retract of a sheaf in presheaves is a sheaf | The Grothendieck topos construction for every site is still missing |
+| [Model categories](category-map.html#model) | Two weak factorization systems and axioms for weak equivalences give lifting properties | This does not construct the model structure on simplicial sets |
+| [Derived categories](category-map.html#derived) | Cohomology factors through localization at quasi-isomorphisms | Distinguished triangles remain to be constructed |
+
+For the passage from two variables to coends, see Fosco Loregian’s
+[Coend calculus](https://arxiv.org/abs/1501.02503). Compare the identification in
+[Two labels, one parcel](category-map.html#associations/coend-yoneda)
+with the [co-Yoneda formula](https://ncatlab.org/nlab/show/co-Yoneda%2Blemma).
 
 ## What the compiler does with each declaration
 

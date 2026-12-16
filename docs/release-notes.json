@@ -1,6 +1,94 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.4": {
+      "ru": {
+        "заголовок": "В библиотеке теории категорий появились свободные категории, оболочка Каруби и конструкция Гротендика.",
+        "исправления": [
+          "[теория типов] Проверка библиотеки сохраняет многобайтные символы на границе буфера ввода jq",
+          "[доказательства] Сверщики на C и Lean воспроизводят индукцию для включения списков и сохранения длины при замене элемента",
+          "[доказательства] В записи для максимума двух чисел теперь есть вывод обеих нижних оценок",
+          "[ядро] Вложенный разбор переменной сводится к общему значению признака, когда все ветви возвращают один литерал",
+          "[генерация кода] Идентификаторы с китайскими иероглифами получают переносимые имена",
+          "[Python] Программы без планов больше не загружают код для их выполнения",
+          "[Elixir] Печать чисел в сообщениях узла согласована с эталонной реализацией",
+          "[процессы] При проверке сценария flang test учитывает отказ из-за нарушения меры рекурсии и перезапуск процесса",
+          "[спецификации] Каталог проверяет импортированные правила по отчётам исходных модулей и читает условия на нескольких строках",
+          "[проверки] В стандартной библиотеке контрольный пример различает допустимый выборочный импорт и вызов отсутствующей функции",
+          "[доказательства] Сверщик на C распознаёт обращение к полю результата вызова без пробелов у скобок",
+          "[сборка] При поиске совпадающих имён проверка кодирует иероглифы так же, как генератор C"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[теория категорий] Добавлены группоиды, срезы и косрезы, категории стрелок и запятой, внутренние и обогащённые категории",
+          "[теория категорий] Доказана эквивалентность представлений графа и функторов из свободной категории",
+          "[теория категорий] Доказано универсальное свойство оболочки Каруби для категорий с выбранными расщеплениями идемпотентов",
+          "[теория категорий] Для конструкции Гротендика доказаны законы категории и единственность факторизации через кокартезианный подъём",
+          "[теория категорий] Доказано соответствие малых категорий и монад в спанах. В Lean доказана характеристика нерва через условия Сегала",
+          "[теория категорий] Добавлены бикатегории, строгие двумерные категории и квазикатегории. Доказано, что каждый комплекс Кана является квазикатегорией",
+          "[теория категорий] Определены пучки, элементарные топосы и модельные категории. Для наименьшей топологии доказана единственность склейки",
+          "[теория категорий] Построена производная категория малой абелевой категории как локализация комплексов по квазиизоморфизмам",
+          "[библиотека] Функция «Частное точных целых» в bignum вычисляет целую часть частного без округления входных значений",
+          "[диагностика] check --proof сообщает, где операция над машинными словами может завершиться с FLANG_OVERFLOW",
+          "[диагностика] При неудачной индукции подробный отчёт называет открытые случаи базы и шага",
+          "[текст] Проверка аргументации читает статьи в Markdown и LaTeX, сопоставляет утверждения с числами в таблицах",
+          "[грамматика] Появился морфологический разбор английского текста, русский разбор сохраняет варианты произношения",
+          "[документация] Обновлены руководства, примеры стандартной библиотеки и справочник команд на русском и английском языках",
+          "[документация] На карте теории категорий можно открыть исходник теоремы, изменить диаграмму и проверить равенство на конечном примере",
+          "[сборка] Для рабочих веток сборки Linux и macOS запускаются при открытии и обновлении запроса на слияние"
+        ],
+        "известные": [
+          "[теория типов] Файлы .ttsrc проверяются через check-library.fscript. Команда flang check их не читает",
+          "[арифметика] Lean доказывает тождество частного и остатка для модели алгоритма. У самой функции во flang оно проверено только на примерах",
+          "[теория категорий] Для вложения Фрейда — Митчелла нужен проективный образующий, для доказательства Габриэля — Ульмера нужна кокомплектность",
+          "[теория категорий] Для аргумента малого объекта построение трансфинитной цепи остаётся предпосылкой",
+          "[доказательства] В 44 модулях стандартной библиотеки результат check --proof расходится с перечнем неполных доказательств"
+        ]
+      },
+      "en": {
+        "заголовок": "The category theory library now includes free categories, the Karoubi envelope and the Grothendieck construction.",
+        "исправления": [
+          "[type theory] Library verification preserves multibyte characters across jq input buffer boundaries",
+          "[proofs] The C and Lean checkers replay induction for list inclusion and length preservation under element replacement",
+          "[proofs] The record for the maximum of two numbers now derives both lower bounds",
+          "[kernel] A nested match on a variable reduces to a common Boolean literal when every branch returns that literal",
+          "[code generation] Identifiers with Han characters receive portable names",
+          "[Python] Programs without plans no longer load plan support",
+          "[Elixir] Nodes now format numbers in messages the same way as the reference implementation",
+          "[processes] Scenario tests now detect a recursion measure failure and count the resulting process restart",
+          "[specifications] The catalog checks imported rules against their source module reports and reads multiline conditions",
+          "[checks] The standard library probe distinguishes a valid selective import from a call to a missing function",
+          "[proofs] The C checker accepts a field projection from a parenthesized call without spaces around the parentheses",
+          "[build] The name collision check encodes Han characters the same way as the C emitter"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[category theory] Added groupoids, slices, coslices, arrow and comma categories, internal categories and enriched categories",
+          "[category theory] Proved the equivalence between representations of a graph and functors out of its free category",
+          "[category theory] Proved the universal property of the Karoubi envelope for categories with chosen splittings of idempotents",
+          "[category theory] Proved the category laws and unique factorization through cocartesian lifts in the Grothendieck construction",
+          "[category theory] Proved the correspondence between small categories and monads in spans, and the nerve characterization by the Segal maps in Lean",
+          "[category theory] Added bicategories, strict two-categories and quasi-categories. Proved that every Kan complex is a quasi-category",
+          "[category theory] Defined sheaves, elementary toposes and model categories. Proved unique gluing for the smallest topology",
+          "[category theory] Constructed the derived category of a small abelian category by localizing complexes at quasi-isomorphisms",
+          "[library] The bignum function «Частное точных целых» computes the integer quotient without rounding the operands",
+          "[diagnostics] check --proof reports machine word operations that can fail with FLANG_OVERFLOW",
+          "[diagnostics] Detailed reports identify open base and step cases when induction fails",
+          "[text] The argument checker reads Markdown and LaTeX articles and compares claims with numbers in tables",
+          "[grammar] Added English morphology. The Russian parser preserves pronunciation alternatives",
+          "[documentation] Updated the guides, standard library examples and command reference in English and Russian",
+          "[documentation] The category theory map links to theorem sources and lets readers edit diagrams and check equations on finite examples",
+          "[build] Linux and macOS builds for topic branches run when a pull request opens or changes"
+        ],
+        "известные": [
+          "[type theory] Use check-library.fscript to verify .ttsrc files. The flang check command does not read them",
+          "[arithmetic] Lean proves the quotient and remainder identity for the algorithm model. The flang function still checks this contract only on examples",
+          "[category theory] Freyd–Mitchell requires a projective generator and Gabriel–Ulmer requires a cocompleteness assumption",
+          "[category theory] The small object argument assumes the construction of the transfinite chain",
+          "[proofs] In 44 standard library modules the check --proof result differs from the ledger of incomplete proofs"
+        ]
+      }
+    },
     "0.9.3": {
       "ru": {
         "заголовок": "В flang встроена теория типов с зависимыми типами и библиотека теории категорий: каждую теорему принимают два независимых ядра.",

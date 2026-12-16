@@ -282,7 +282,11 @@ jobs:
       # Полный прогон stdlib выполняется по тегу и при ручном запуске.
       - name: Run stdlib examples
         if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
-        run: ./bootstrap/flang test flang/stdlib/
+        shell: bash
+        run: |
+          set -euo pipefail
+          find flang/stdlib -type f -name '*.flang' -print0 |
+            xargs -0 -n 1 -P 2 ./bootstrap/flang test --ledger
 
       # ── ОПИСЬ ДЕРЕВА ПО ЯЗЫКАМ: долгу разрешено убывать и запрещено расти ──
       #

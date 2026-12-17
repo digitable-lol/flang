@@ -2,7 +2,7 @@ class Flang < Formula
   desc "Проверяемый язык: исполняемая спецификация, печатается в восемь языков"
   homepage "https://github.com/digitable-lol/flang"
   url "https://github.com/digitable-lol/flang/releases/download/v0.9.5/flang-0.9.5-c.tar.gz"
-  sha256 "c4891ea5d50f7d28a493cd906e9ba4a0ee5640612a28114e850aaa04b151d500"
+  sha256 "05426bcd7816cbf49a4b57093b18e53ad7ced7b79c5e073e443567b2563bebbd"
   license "BSD-2-Clause"
   version "0.9.5"
 

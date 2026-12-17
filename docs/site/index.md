@@ -5,7 +5,7 @@ which inputs it accepts and what must hold about its result. The compiler
 runs the examples and tries to prove the result satisfies the specification
 for every permitted input.
 
-[Install flang](install.html) · [First program](getting-started.html) · [Language reference](language.html)
+[Install flang](install.html) · [First program](getting-started.html) · [Practical guide](learning.html) · [Language reference](language.html)
 
 ## Sum a list
 
@@ -104,6 +104,7 @@ check your version with `flang --version`.
 | Task | Documentation |
 | --- | --- |
 | Write a function and run tests | [Your first program](getting-started.html) |
+| Check an order, diagnose a bug and prove a refund amount | [Practical guide](learning.html) |
 | Learn the syntax | [Language tour](tour-functions.html) and [language reference](language.html) |
 | Find a function or command | [Standard library](stdlib.html) and [command line](cli.html) |
 | Study category theory | [Graph, module index and practice](category-map.html) |

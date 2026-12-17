@@ -702,5 +702,27 @@
       "Cohomology takes quasi-isomorphisms to isomorphisms and therefore factors through the localization.",
       "Input 1|Input 2|Output 1|Mix|Output 2"
     ]
+  },
+  "logic": {
+    "start": "001110101", "solution": "001110100", "edit": "000000111",
+    "result": ["predicate-order","Непустота необходима и достаточна для перехода от всех к некоторому"],
+    "ru": [
+      "Уедет ли пустая коробка?",
+      "На столе три коробки с номерами 0, 1, 2. В нулевую идут две готовые книги. В первую положат третью книгу, она ещё в печати. Для второй ничего не заказали.",
+      "Курьер берёт коробку, если в ней есть книги и все они готовы. В строке S поставьте 1 для отправки и 0 для ожидания.",
+      "Строка f указывает коробку каждой книги. Посчитайте, сколько раз в ней встречается номер 2. Нашлась ли в этой коробке хоть одна неготовая книга?",
+      "S = (1, 0, 0). Для коробки 2 нет ни одной задержки. Нет и ни одной книги. Проверка готовности всех книг пропустила бы пустую коробку.",
+      "Из готовности всех позиций следует готовность хотя бы одной при любом выборе статусов ровно тогда, когда список непуст.",
+      "Номер коробки|Книга готова|Отправить коробку"
+    ],
+    "en": [
+      "Will the empty box ship?",
+      "Three boxes are labelled 0, 1 and 2. Two finished books go into box 0. Box 1 is waiting for a third book, still in print. Nobody ordered a book for box 2.",
+      "The courier takes a box if it has books and all of them are ready. Set S to 1 to ship a box and 0 to hold it.",
+      "Row f assigns each book to a box. Count the occurrences of 2. Can you find an unfinished book in that box?",
+      "S = (1, 0, 0). Box 2 has no unfinished books. It also has no books. A check for unfinished books alone would let it ship.",
+      "For every assignment of statuses, all items being ready implies that some item is ready exactly when the list is inhabited.",
+      "Box number|Book ready|Ship box"
+    ]
   }
 }

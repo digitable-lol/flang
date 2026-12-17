@@ -164,3 +164,5 @@ fspec/clarifications.txt
 
 # Settings of the install parity run, written by CI (release.yml, install-parity).
 packaging/install-parity.txt
+/flang/proof/categories/.lake/
+/flang/proof/quillen/.lake/

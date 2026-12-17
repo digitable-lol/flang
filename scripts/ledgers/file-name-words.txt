@@ -72,6 +72,7 @@ app
 append
 appended
 application
+applications
 applying
 archive
 are
@@ -955,6 +956,7 @@ k3c
 k3cb
 k3cv
 kan
+kanquillen
 keep
 keeps
 kelly
@@ -979,6 +981,8 @@ lag
 lagged
 lagging
 lags
+lake
+lakefile
 lambda
 landmine
 lands
@@ -1486,6 +1490,7 @@ quasi
 query
 questions
 quiescence
+quillen
 quote
 quotes
 quotient
@@ -1959,6 +1964,7 @@ today
 together
 token
 told
+toml
 too
 tool
 toolchain

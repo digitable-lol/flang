@@ -8,6 +8,8 @@ Use a `.flang` program to implement operations on objects and arrows.
 Run `flang check --proof` to see which laws the compiler proved, which
 it tested on examples and which it could not check.
 
+The [hands-on guide](learning.html) turns questions about quantifiers and bounds into flang programs.
+
 ## First lesson
 
 Open [Where is Pip?](category-map.html#associations/basic).
@@ -37,6 +39,163 @@ Practice lets you edit every input. Copy the page address to share the
 current values. Your browser stores the list of solved problems locally.
 The library panel links to a formal statement or construction checked
 by the kernels.
+
+## Translate a rule into logic
+
+A courier checks three orders. Ship an order if it has at least one line
+and every line is ready. Start with the [box puzzle](category-map.html#associations/quantifiers).
+The [flang handbook](learning.html) implements both checks.
+
+Let `X` be the lines and `Y` the orders. The function `f : X → Y` assigns
+each line to its order. The fibre over `y` contains every `x` such that
+`f(x) = y`. Predicate `P` picks ready lines and `Q` picks paid orders.
+In the category of predicates an arrow `A ≤ B` means that `A` implies
+`B` at every input.
+
+| Question | Expression | How to refute it |
+| --- | --- | --- |
+| Is the order for this line paid? | `f*Q(x) = Q(f(x))` | Check its parent order |
+| Is any line ready? | `∃f P(y)` | Find no ready line in the entire fibre |
+| Is every line ready? | `∀f P(y)` | Find one delayed line in the fibre |
+| Can it ship? | `∃f ⊤ ∧ ∀f P` | Show that the fibre is empty or find a delay |
+
+`⊤` holds for every line. For the [empty order](category-map.html#practice/quantifiers?v=001110101),
+`∀f P` holds and `∃f ⊤` fails. Fix only the last bit of `S`.
+Now open the [order with a delay](category-map.html#practice/quantifiers?v=001100100).
+It has a ready line. Why must it stay in the warehouse?
+
+### Choose a quantifier
+
+The manager wants every ready line to be paid for. Test `P ≤ f*Q`
+on lines or `∃f P ≤ Q` on orders. If a ready line exists, apply the
+first rule to it. In the other direction, use that same line to show that its order contains a ready line.
+
+Reverse the arrow. Now every line of a paid order must be ready.
+This gives `f*Q ≤ P` or equivalently `Q ≤ ∀f P`. The two
+[adjunctions](category-map.html#quantifiers) fit together as
+`∃f ⊣ f* ⊣ ∀f`. Recall the direction by asking which side needs one
+example and which must handle an arbitrary line.
+
+### Move a filter
+
+Find paid orders with a ready book. Filter orders by payment or mark
+their lines before grouping. [Frobenius reciprocity](category-map.html#quantifiers)
+gives `∃f (P ∧ f*Q) = (∃f P) ∧ Q`. Payment is constant across the fibre.
+
+Try replacing payment with “the book is a hardback”. Only the paperback
+is ready and the hardback is still in print. Both properties occur but no
+book satisfies both. Separate searches can find different books.
+
+Now select a store. If the report includes all the lines of each selected
+order, check readiness before or after selecting the orders.
+This is [base change](category-map.html#predicate-change).
+Drop a delayed line from the report. The answer to `∀` can change.
+For `∃`, drop the only ready line. Which hypothesis failed in both cases?
+Some members of the original fibre no longer appear in the report.
+
+### Design an access rule
+
+Let `A` mean “on shift”, `B` mean “has a permit”, and `C` mean “may open
+the warehouse”. Proving `A ∧ B ≤ C` amounts to proving `A ≤ (B ⇒ C)`.
+Given someone on shift, build a function that takes a permit and returns
+authorization. Conversely, apply the function to the permit in a pair.
+This is [implication as a right adjoint](category-map.html#predicate-order).
+
+Tomorrow reconstruct the three rules from memory using project members
+instead of books. Compare your results with [Steve Awodey's notes](https://awodey.github.io/catlog/notes/catlogdraft.pdf#page=176)
+and the definition of a [hyperdoctrine](https://ncatlab.org/nlab/show/hyperdoctrine).
+
+## Five advanced problems
+
+For each problem predict the outcome on paper. Then change one assumption.
+Two separate Lean projects check the general statements indicated below.
+See the [instructions and dependencies](https://github.com/digitable-lol/flang/blob/main/docs/ct/categories.md)
+to repeat the checks from source.
+
+### When does the route matter?
+
+A shop can send a book through either of two warehouses. Both deliver to
+the same buyer. Existence gives one yes. Counting routes requires both
+choices of warehouse. For a discrete category of warehouses `B`, composing
+[profunctors](category-map.html#practice/profunctor) collects pairs of
+legs with a common warehouse. In general the coend `∫ᵇ P(a,b) × Q(b,c)`
+identifies moving a warehouse arrow between the two factors.
+
+Add a carrier and a pickup point. Follow both routes around the pentagon
+to regroup four legs. Both give the same canonical comparison.
+[Relations.coherence](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Applications.lean) works for any length and any inserted
+units. A manual exchange of two warehouses falls outside this claim.
+
+### Compare models of higher categories
+
+Start with two objects and one irreversible arrow `0 → 1`. In the
+[nerve](category-map.html#practice/horn) a string of arrows determines
+a unique simplex. A quasi-category requires inner horn fillers but may
+allow choices. Mark the edges invertible in the homotopy category. Only
+identities get marked here. Add an inverse and impose both inverse laws.
+Now every edge is marked.
+
+| Model | What to track | Comparison |
+| --- | --- | --- |
+| Simplicial category | Mapping spaces between fixed objects | Take nerves degree by degree. Transitions in column zero are bijections |
+| Naturally marked quasi-category | Edges representing equivalences | Forget the marks. They are uniquely recoverable and all simplicial maps preserve them |
+| Complete Segal space | Spaces of strings, including a space of objects | Given a quasi-category `X`, take `W(m,n) = Hom(Δ[m] × E[n], X)`, where `E[n]` is the nerve of the groupoid with one arrow between each pair of its `n + 1` objects |
+
+Set `n = 0` to get `W(m,0) = Xₘ`. At `m = 0, n = 1` you see an invertible
+link between objects. Such a link between 0 and 1 exists only in the second
+example. For an ordinary nerve compute `W(m,−)` as the nerve of the groupoid
+of strings and natural isomorphisms.
+
+[Diagrams and Markings](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Applications.lean) check the first two comparisons.
+The first gives strict Segal rows and recovery of the diagram. This alone
+does not imply completeness. [Frames.retract](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Applications.lean) implements the
+third formula. The zeroth row is naturally isomorphic to `X`. The comparison
+is therefore faithful and reflects isomorphisms. The Quillen equivalence
+for complete Segal spaces is [Joyal and Tierney's theorem in §4](https://arxiv.org/abs/math/0607820).
+Its proof is external to these Lean projects.
+
+### Glue two schedules
+
+One shift schedule covers Monday and Tuesday, another Tuesday and Wednesday.
+[Change Tuesday's assignment](category-map.html#practice/sheaf).
+There is a unique combined schedule exactly when they agree on the overlap.
+A sheaf provides compatible restrictions and such gluing.
+
+In a topos of sheaves on a space, a proposition can hold on only part
+of an open set. On the real line consider `U = (0, ∞)`. Its negation is
+the interior of its complement, `(-∞, 0)`. The union with `U` misses zero.
+This shows why excluded middle needs justification in the internal logic
+of a topos.
+
+[Sites.present and Sites.classify](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Applications.lean) give the category of sheaves
+of sets on a site and its subobject classifier. In general a truth value
+is a closed sieve.
+
+### When to add inverse paths
+
+Try filling an outer horn with edges `0 → 1` and `0 → 0` in the nerve
+of `0 ≤ 1`. You need the missing arrow `1 → 0`. This nerve is a
+quasi-category. It fails fibrancy in the Kan–Quillen model even though
+its realization is a contractible interval.
+
+Find the diagonal in the [lifting problem](category-map.html#practice/model).
+Now consider a map to the point. In [KanQuillen.replace](https://github.com/digitable-lol/flang/blob/main/flang/proof/quillen/KanQuillen.lean)
+factorization gives a weak equivalence into a fibrant object in which
+every horn fills. This model compares homotopy types of spaces. Passing
+to it can lose the direction of an irreversible arrow.
+
+### Detect information loss
+
+Take two complexes concentrated in degree zero and multiply the integers
+by two. The cone has differential `ℤ → ℤ` from degree −1 to degree zero.
+Its kernel vanishes and its cokernel is `ℤ/2ℤ`. Parity survives.
+Replace two with one. Both cohomology groups vanish.
+
+Compare the [quasi-isomorphism exercise](category-map.html#practice/derived).
+The distinguished triangle `K → L → Cone(f) → K[1]` records the defect
+of the map. In the derived category the cone vanishes exactly when `f` is
+a quasi-isomorphism. [Cones.complete](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Applications.lean) completes even an arrow
+given only after localization.
 
 ## When to use a `.ttsrc` module
 
@@ -123,18 +282,18 @@ Each link in the table opens a module on the map. A module may give
 axioms for a structure or prove consequences of those axioms.
 The exercise shows one finite case.
 
-| Topic | Result | Scope |
+| Topic | flang library | Conditions and independent checks |
 |---|---|---|
 | [EI-categories](category-map.html#endomorphism) | If every endomorphism is invertible, a return arrow makes the original arrow an isomorphism | The return arrow need not itself be the inverse |
 | [Topological spaces](category-map.html#open-discrete) | Continuous maps give the arrows of Top. The discrete topology functor is left adjoint to the forgetful functor | Constructing the fundamental groupoid would also require paths and homotopies |
 | [Exponentials](category-map.html#closed) | Currying and uncurrying are inverse | The products and the exponential must exist |
 | [Comonads](category-map.html#comonad-category) | The co-Kleisli category and the [adjunction for coalgebras](category-map.html#comonad-algebra) are constructed | Rounding down is a special case on a chain |
-| [Profunctors](category-map.html#profunctor) | A functor induces profunctors in both directions | General composition by coends and coherence for Prof require further constructions |
+| [Profunctors](category-map.html#profunctor) | A functor induces profunctors in both directions | Lean compares structural paths of any length via the free bicategory |
 | [Coends](category-map.html#coend) | Comparison maps for two coends are inverse. The [co-Yoneda lemma](category-map.html#coend-yoneda) gives a unique factorization | A universal property alone does not ensure every coend exists |
-| [Quasi-categories](category-map.html#horn-retract) | Horn filling passes to retracts | Comparing models of higher categories remains outside the library |
-| [Sheaves](category-map.html#sheaf-retract) | On any site a retract of a sheaf in presheaves is a sheaf | The Grothendieck topos construction for every site is still missing |
-| [Model categories](category-map.html#model) | Two weak factorization systems and axioms for weak equivalences give lifting properties | This does not construct the model structure on simplicial sets |
-| [Derived categories](category-map.html#derived) | Cohomology factors through localization at quasi-isomorphisms | Distinguished triangles remain to be constructed |
+| [Quasi-categories](category-map.html#horn-retract) | Horn filling passes to retracts | Lean checks recovery from degreewise nerves and natural markings |
+| [Sheaves](category-map.html#sheaf-retract) | On any site a retract of a sheaf in presheaves is a sheaf | Lean gives the topos of sheaves of sets on an arbitrary site within the stated universe bounds |
+| [Model categories](category-map.html#model) | Two weak factorization systems and axioms for weak equivalences give lifting properties | Lean checks the Kan–Quillen structure and a Quillen equivalence with spaces |
+| [Derived categories](category-map.html#derived) | Cohomology factors through localization at quasi-isomorphisms | Lean characterizes distinguished triangles by mapping cones up to isomorphism |
 
 For the passage from two variables to coends, see Fosco Loregian’s
 [Coend calculus](https://arxiv.org/abs/1501.02503). Compare the identification in
@@ -777,4 +936,4 @@ intersection «Urgent and paid» from «Urgent» and «Paid» to «Order»
 
 - [What is proved and what is not](what-is-proved.html) — the same line drawn across the whole language.
 - [Processes, supervision, distribution](processes.html)
-- [How to keep learning the language](learning.html)
+- [Practical guide](learning.html)

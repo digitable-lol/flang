@@ -198,9 +198,9 @@
     dot.onpointerleave=()=>$('tip').hidden=true;
   }
   function overview(narrow){
-    const compact=['examples','base','functors','free','internal','enriched','tannaka','monoidal','karoubi','limits','adjunction','yoneda','factorization','kan','grothendieck','monad','big','types','span','two','nerve','model','sheaf','higher','localization','topos','gabriel-ulmer','derived','comonad','closed','profunctor','coend'];
+    const compact=['examples','base','functors','free','internal','enriched','tannaka','monoidal','karoubi','limits','adjunction','yoneda','factorization','kan','grothendieck','monad','big','types','span','two','nerve','model','sheaf','higher','localization','topos','gabriel-ulmer','derived','comonad','closed','profunctor','coend','logic'];
     const rows=Math.ceil(compact.length/3);
-    width=narrow?522:1640;
+    width=narrow?522:1835;
     height=narrow?rows*159+12:638;
     for(const g of topics){
       const i=compact.indexOf(g.id);
@@ -448,6 +448,18 @@
     if(m.path!==examples[topic.id].path)box.append(button(t('Открыть модуль на графе','Show module on graph'),()=>open(path),'open-module'));
     if(['span','nerve'].includes(topic.id))
       box.append(link('Lean · Segal.lean ↗',source.split('/flang/tt/')[0]+'/flang/proof/lean/Segal.lean','article'));
+    const files={
+      nerve:'categories/Applications.lean#Diagrams',higher:'categories/Applications.lean#Markings',
+      profunctor:'categories/Applications.lean#Relations',coend:'categories/Applications.lean#Relations',
+      sheaf:'categories/Applications.lean#Sites',topos:'categories/Applications.lean#Sites',
+      derived:'categories/Applications.lean#Cones',model:'quillen/KanQuillen.lean#KanQuillen'
+    };
+    if(files[topic.id]){
+      const [file,part]=files[topic.id].split('#');
+      box.append(link('Lean · '+part+' ↗',source.split('/flang/tt/')[0]+'/flang/proof/'+file,'article'));
+    }
+    if(topic.id==='logic')
+      box.append(link(t('Решить на flang ↗','Implement in flang ↗'),'learning.html','article'));
     parent.append(box);
   }
   const route=Object.keys(stories);
@@ -472,8 +484,8 @@
     const canvas=make('div','experiment'), side=make('aside','lesson');
     const bar=make('div','lab-bar'), menu=make('select'), progress=make('small');
     menu.setAttribute('aria-label',t('Выбрать задачу','Choose a problem'));
-    const chapters=t(['Первые стрелки','Универсальные свойства','Монады и композиция','Диаграммы и склейка'],
-      ['First arrows','Universal properties','Monads and composition','Diagrams and gluing']);
+    const chapters=t(['Первые стрелки','Универсальные свойства','Монады и композиция','Диаграммы и склейка','Логика заказов'],
+      ['First arrows','Universal properties','Monads and composition','Diagrams and gluing','Order logic']);
     function refresh(){
       menu.replaceChildren();
       route.forEach((key,i)=>{
@@ -646,6 +658,7 @@
     const inputs=make('div','values');
     const status=make('output','verdict');
     const checks=make('details','checks'), summary=make('summary'), proof=make('div','rows');
+    if(topic.id==='logic')checks.open=true;
     checks.append(summary,proof);
     const trace=make('div','trace');
     const cells=fields.map((f,i)=>{

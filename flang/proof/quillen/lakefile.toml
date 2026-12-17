@@ -1,0 +1,11 @@
+name = "flang-quillen"
+version = "0.1.0"
+defaultTargets = ["KanQuillen"]
+
+[[lean_lib]]
+name = "KanQuillen"
+
+[[require]]
+name = "topcat-model-category"
+git = "https://github.com/joelriou/topcat-model-category.git"
+rev = "6c0c356fea469689fe76baeb47ba773460dfacee"

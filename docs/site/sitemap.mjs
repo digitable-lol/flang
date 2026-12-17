@@ -51,7 +51,7 @@ export const РАЗДЕЛЫ = [
       { адрес: 'which-construct.html', имя: 'Выбор конструкции', из: 'docs/site/which-construct.ru.md' },
       { адрес: 'dsl.html', имя: 'Свой язык за 30 минут', из: 'docs/site/dsl.ru.md' },
       { адрес: 'how-to-write-flang.html', имя: 'Как писать на flang', из: 'docs/guide/how-to-write-flang.ru.md' },
-      { адрес: 'learning.html', имя: 'Что читать дальше', из: 'docs/site/learning.ru.md' },
+      { адрес: 'learning.html', имя: 'Практикум по flang', из: 'docs/site/learning.ru.md' },
     ],
   },
   {

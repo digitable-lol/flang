@@ -110,3 +110,6 @@ flang/tt/library/category/sheaf-map.ttsrc    91
 flang/tt/library/category/sheaf-retract.ttsrc    92
 flang/tt/library/category/horn-retract.ttsrc    192
 flang/tt/library/category/triangle.ttsrc    59
+flang/tt/library/category/quantifiers.ttsrc    31
+flang/tt/library/category/predicate-change.ttsrc    33
+flang/tt/library/category/predicate-order.ttsrc    35

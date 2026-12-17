@@ -16,6 +16,7 @@ const groups = [
   ['two', '2-категории и бикатегории', '2-categories and bicategories', 512, 81, 1],
   ['span', 'Спаны', 'Spans', 503, 528, 1],
   ['limits', 'Пределы и копределы', 'Limits and colimits', 298, 383, 2],
+  ['logic', 'Кванторы', 'Quantifiers', 1726, 380, 2],
   ['adjunction', 'Сопряжения', 'Adjunctions', 515, 372, 2],
   ['kan', 'Расширения Кана', 'Kan extensions', 694, 535, 2],
   ['monad', 'Монады', 'Monads', 304, 533, 2],
@@ -39,6 +40,7 @@ const groups = [
 
 function group(path) {
   const [dir] = path.split('/');
+  if (/^(quantifiers|predicate-)/.test(dir)) return 'logic';
   if (/^open-/.test(dir)) return 'functors';
   if (dir==='endomorphism') return 'examples';
   if (/^sheaf-/.test(dir)) return 'sheaf';

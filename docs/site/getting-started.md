@@ -147,6 +147,8 @@ project from the program; `make -C ./out` builds it. There are
 
 ## Next
 
+[Practical guide](learning.html) continues with two problems. Check an order and calculate a refund.
+
 - [Your first proof](first-proof.html) — the compiler finds a bug, you fix it
   and write a proof
 - [Language tour](tour-functions.html) — the language in order, six pages with

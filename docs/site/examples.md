@@ -117,6 +117,6 @@ example
 
 ## Next
 
-- [What to read next](learning.html) — the reading order of the documentation
+- [Practical guide](learning.html) — shipping orders, refunding payments and testing rules
 - [Leetcode tasks](case-studies.html) — what is proved in them and what is not
 - [The link shortener](shortener.html) — one program explained in full

@@ -255,6 +255,20 @@ export function categoryExamples(t) {
       law:'x ≤ p  ⇔  x ≤ a ∧ x ≤ b',
       check:([[a],[b],[p]])=>three.map(x=>['x = '+x,x<=p,x<=a && x<=b])
     },
+    logic:{
+      path:'quantifiers',ref:'hyperdoctrine',name:t('Условие отправки','Shipping rule'),
+      idea:t('f задаёт номер заказа для каждой позиции. P равно 1 для готовой позиции. Для заказа y проверьте отдельно, есть ли позиции и все ли готовы. Задайте решение S для каждого заказа.',
+        'Each line belongs to order f(x). P(x) is 1 when the line is ready. Test separately whether order y has any lines and whether all of them are ready. Set the decision S for each order.'),
+      task:t('Перенесите позицию 1 в заказ 2. Как изменится S? Затем задержите позицию 0.','Move line 1 to order 2. How does S change? Then delay line 0.'),
+      diagram:['fork',[t('Позиции','Lines'),t('Заказы','Orders'),'{0,1}'],['f','P']],
+      fields:[field('f',[0,0,1]),field('P',[1,1,0],2),field('S',[1,0,0],2)],
+      law:'S(y) = (∃ x. f(x) = y) ∧ (∀ x. f(x) = y ⇒ P(x))',
+      check:([f,p,s])=>three.map(y=>{
+        const lines=three.filter(x=>f[x]===y);
+        const any=Number(lines.length>0),all=Number(lines.every(x=>p[x]));
+        return ['S('+y+')  ·  ∃ '+any+'  ∀ '+all,s[y],any*all];
+      })
+    },
     adjunction:{
       path:'adjunction/basic',ref:'adjoint%20functor',name:t('Сопряжённые монотонные функции','Adjoint monotone maps'),
       idea:t('Для двух цепей сопряжение L ⊣ R означает, что стрелка из L(x) в y существует ровно тогда, когда есть стрелка из x в R(y). Для каждого y правое сопряжённое выбирает наибольший x с L(x) ≤ y.',

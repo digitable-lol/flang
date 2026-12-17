@@ -1,6 +1,46 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.5": {
+      "ru": {
+        "заголовок": "В практикуме по flang можно проверить правило отгрузки, найти ошибку и доказать сумму возврата.",
+        "исправления": [
+          "[сборка] Примеры модулей стандартной библиотеки запускаются в отдельных процессах, чтобы память освобождалась после каждого модуля"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[документация] В разделе «Практикум по flang» есть программы для песочницы, тесты, контрпримеры и задания для самостоятельной работы",
+          "[теория категорий] На карте можно решать задачи с подсказками, менять данные и сверять ответ с доказательством в библиотеке",
+          "[теория категорий] Добавлены категории топологических пространств, комонады, профункторы, коконцы и доказательство леммы ко-Йонеды",
+          "[логика] Для предикатов доказаны сопряжения кванторов с подстановкой, взаимность Фробениуса и замена базы",
+          "[Lean] В исходниках проверены когерентность Prof, построение топоса пучков на сайте и выделенные треугольники производной категории",
+          "[Lean] Добавлены сравнения моделей высших категорий, структура Кана — Квиллена и эквивалентность Квиллена с пространствами"
+        ],
+        "известные": [
+          "[теория типов] Проверяйте файлы .ttsrc через check-library.fscript. Для двух проектов Lean см. инструкции в docs/ct/categories.md",
+          "[Lean] Для полных пространств Сегала проверено восстановление по нулевому ряду. Доказательство эквивалентности Квиллена дано в статье Жуаяля и Тирни"
+        ]
+      },
+      "en": {
+        "заголовок": "The flang handbook lets you test a shipping rule, find a bug and prove the correct refund amount.",
+        "исправления": [
+          "[build] Standard library examples run in separate processes to release memory after each module"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[docs] The practical guide includes programs to run in the playground, tests, counterexamples and exercises",
+          "[category theory] The map offers puzzles with hints, editable inputs and links to the corresponding library proofs",
+          "[category theory] Added topological spaces, comonads, profunctors, coends and a proof of the co-Yoneda lemma",
+          "[logic] Predicate modules prove the quantifier adjunctions, Frobenius reciprocity and base change",
+          "[Lean] The source includes checks of coherence for Prof, the topos of sheaves on a site and distinguished triangles in the derived category",
+          "[Lean] Added comparisons of higher category models, the Kan–Quillen structure and a Quillen equivalence with spaces"
+        ],
+        "известные": [
+          "[type theory] Check .ttsrc files with check-library.fscript. See docs/ct/categories.md for instructions on the two Lean projects",
+          "[Lean] For complete Segal spaces the project checks zeroth-row recovery. The proof of the Quillen equivalence is in the paper by Joyal and Tierney"
+        ]
+      }
+    },
     "0.9.4": {
       "ru": {
         "заголовок": "В библиотеке теории категорий появились свободные категории, оболочка Каруби и конструкция Гротендика.",

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const { groups, modules, source, stories } = JSON.parse($('data').textContent);
+  const { groups, modules, source, stories, guide } = JSON.parse($('data').textContent);
   const ru = document.documentElement.lang === 'ru';
   const t = (a,b) => ru ? a : b;
   const colors = ['var(--accent)','var(--violet)','var(--amber)','var(--blue)','var(--pink)'];
@@ -445,7 +445,7 @@
     const box=make('div','reading');
     box.append(make('small','',kinds.get(type)+' · '+path+'.ttsrc'),
       make('p','',lines[5]),link(t(name,'Source · L'+line)+' ↗',sourceURL(m)+'#L'+line,'article'));
-    if(m.path!==examples[topic.id].path)box.append(button(t('Открыть модуль на графе','Show module on graph'),()=>open(path),'open-module'));
+    if(m.path!==examples[topic.id].path)box.append(button(t('Открыть модуль на графе','Show module on graph'),()=>open('graph/'+path),'open-module'));
     if(['span','nerve'].includes(topic.id))
       box.append(link('Lean · Segal.lean ↗',source.split('/flang/tt/')[0]+'/flang/proof/lean/Segal.lean','article'));
     const files={
@@ -474,14 +474,138 @@
     const path=member?.path||examples[group.id].path;
     open('associations/'+path+(code?'?v='+code:''));
   }
+  const glossary=make('dialog','glossary');
+  document.body.append(glossary);
+  glossary.addEventListener('click',e=>{
+    if(e.target===glossary)glossary.close();
+  });
+  function explain(key,label){
+    const term=guide.terms[key], content=make('div');
+    const head=make('div','head',label), close=button('×',()=>glossary.close());
+    close.setAttribute('aria-label',t('Закрыть определение','Close definition'));
+    head.append(close);
+    content.append(head,make('p','',term.text));
+    if(key==='horn')content.append(link('Charles Rezk · Introduction to quasicategories ↗',
+      'https://ncatlab.org/nlab/files/RezkQuasicategories.pdf#page=15','article'));
+    if(topic.id!==term.topic)content.append(jump(term.topic));
+    else content.append(article(examples[term.topic]));
+    glossary.setAttribute('aria-label',label);
+    glossary.replaceChildren(content);
+    glossary.showModal();
+  }
+  function jump(id){
+    const a=make('a','jump',byTopic.get(id).name+' →');
+    a.href='#'+topicPath(id);
+    return a;
+  }
+  function paragraph(line,cls){
+    const p=make('p',cls);
+    let at=0;
+    for(const m of line.matchAll(/\{(\w+):([^{}]+)\}/g)){
+      const term=button(m[2],()=>explain(m[1],m[2]),'term');
+      term.setAttribute('aria-haspopup','dialog');
+      p.append(line.slice(at,m.index),term);
+      at=m.index+m[0].length;
+    }
+    p.append(line.slice(at));
+    return p;
+  }
+  function theory(lesson,index,example){
+    const [plain,use,definition,related]=lesson.text;
+    const box=make('article','theory');
+    const h=text=>make('h3','',text);
+    box.append(make('small','chapter',t('Тема ','Topic ')+(index+1)+' / '+route.length),
+      make('h2','',topic.name),paragraph(plain,'plain'),
+      h(t('Где пригодится','Where it helps')),paragraph(use),
+      h(t('Определение','Definition')),paragraph(definition,'definition'),
+      h(t('Как это связано','Connections')),paragraph(related),jump(lesson.next),
+      article(example));
+    if(topic.id==='sheaf')box.append(link('Stacks Project · 009J ↗','https://stacks.math.columbia.edu/tag/009J','article'));
+    return box;
+  }
+  function program(parent,lesson){
+    const top=make('div','program-title');
+    const code=make('code'), pre=make('pre','typescript'), output=make('output','return');
+    const copy=button(t('Скопировать','Copy'),async()=>{
+      try{
+        await navigator.clipboard.writeText(code.textContent);
+        copy.textContent=t('Скопировано','Copied');
+      }catch{
+        const r=document.createRange(),selection=getSelection();
+        r.selectNodeContents(code);
+        selection.removeAllRanges();
+        selection.addRange(r);
+        copy.textContent=t('Выделено','Selected');
+      }
+    });
+    top.append(make('h2','','TypeScript'),copy);
+    pre.append(code);
+    parent.append(top,paragraph(lesson.text[4]),pre,output);
+    return (values,success)=>{
+      copy.textContent=t('Скопировать','Copy');
+      const source=lessonProgram(lesson,values);
+      code.replaceChildren(...source.split(/(\b(?:const|return|number|string|boolean|true|false|\d+)\b|"[^"]*")/g)
+        .map((s,i)=>i%2?make('span',/^const$|^return$/.test(s)?'kw':'literal',s):s));
+      output.textContent='→ '+success;
+      output.classList.toggle('wrong',!success);
+    };
+  }
+  function reading(values,failed){
+    if(topic.id==='sheaf'){
+      const [f,g]=values;
+      if(f[1]!==g[0])return t('Миска № 1. Левая камера видит ','Bowl 1. The left camera reads ')+f[1]+
+        t(', правая — ',', the right reads ')+g[0]+t('. Общей сводки нет.','. No report fits both.');
+      const merged=[f[0],f[1],g[1]];
+      return (failed?t('Камеры согласны. Исправьте h на ','Cameras agree. Set h to '):t('Единственная склейка ','Unique gluing '))+'['+merged.join(', ')+']';
+    }
+    if(topic.id==='higher'){
+      const [x,y,z,u,v]=values.flat();
+      if(x>y||y>z)return t('Лифт не едет вниз. Проверьте два первых шага.','The lift cannot go down. Check the first two steps.');
+      return x+' → '+y+' → '+z+(failed?t('  ·  проверьте ','  ·  check '):'  ≡  ')+u+' → '+v;
+    }
+    if(!failed)return t('Условие задачи выполнено.','The problem conditions hold.');
+    const [key,a,b]=failed;
+    return key+'  ·  '+a+' ≠ '+b;
+  }
+  function illustration(example,sheet){
+    if(topic.id==='base')return ()=>{};
+    if(topic.id==='sheaf'){
+      const grid=make('div','bowls');
+      sheet.append(grid);
+      return ([f,g,h])=>{
+        grid.replaceChildren();
+        const label=(title,data,cls)=>{
+          grid.append(make('span','',title));
+          data.forEach((v,i)=>grid.append(make('span',v==null?'':cls+(i===1&&f[1]!==g[0]?' mismatch':''),v)));
+        };
+        label(t('Миска','Bowl'),['№ 0','№ 1','№ 2'],'');
+        label('f',[...f,null],'left');
+        label('g',[null,...g],'right');
+        label('h',h,'glued');
+      };
+    }
+    const {svg,paint}=diagram(example,i=>sheet.querySelectorAll('.story-field')[i]?.querySelector('select')?.focus());
+    sheet.append(svg);
+    return values=>{
+      paint(values);
+      if(topic.id!=='higher')return;
+      const [x,y,z,u,v]=values.flat();
+      const last=svg.querySelectorAll('g')[2],ok=x<=y&&y<=z&&u===x&&v===z;
+      last.querySelector('path').setAttribute('stroke-dasharray',ok?'none':'6 5');
+      last.querySelector('text').textContent=ok?u+' → '+v:'?';
+      last.setAttribute('class',ok?'filled':'missing');
+    };
+  }
+
   function runStory(encoded){
     lab.replaceChildren();
     lab.scrollTop=0;
     const id=topic.id, story=stories[id], example=examples[id], index=route.indexOf(id);
     const [title,scene,question,hint,answer]=story.lines;
+    const lesson=guide.lessons[id];
     const base=modules[byPath.get(example.path)];
     const values=readValues(example,encoded)||readValues(example,snapshots.get(id))||readValues(example,story.start);
-    const canvas=make('div','experiment'), side=make('aside','lesson');
+    const canvas=make('div','exercise'), side=make('article','code-pane');
     const bar=make('div','lab-bar'), menu=make('select'), progress=make('small');
     menu.setAttribute('aria-label',t('Выбрать задачу','Choose a problem'));
     const chapters=t(['Первые стрелки','Универсальные свойства','Монады и композиция','Диаграммы и склейка','Логика заказов'],
@@ -510,7 +634,7 @@
       else go(key);
     });
     review.title=t('Первая нерешённая задача или начало курса','First unsolved problem or start again');
-    bar.append(menu,progress,review,reset);
+    bar.append(menu,progress,review);
     refresh();
     const sheet=make('div','sheet');
     sheet.append(make('small','chapter',chapters[Math.floor(index/8)]+'  /  '+(index+1)+' · '+topic.name),
@@ -527,6 +651,7 @@
     const clue=make('p','clue',hint);
     clue.hidden=true;
     help.setAttribute('aria-expanded','false');
+    const paint=illustration(example,sheet);
     let board;
     if(id==='base'){
       board=kittenBoard(sheet,values,changed);
@@ -557,30 +682,32 @@
       });
       sheet.append(data);
     }
-    actions.append(submit,help,next);
+    actions.append(submit,help,next,reset);
     const bottom=make('div','turns');
     const prev=button(t('← Назад','← Previous'),()=>go(route[index-1]));
     prev.hidden=index===0;
     bottom.append(prev,button(t('Пропустить →','Skip →'),()=>go(route[(index+1)%route.length])));
-    sheet.append(actions,status,clue);
+    sheet.append(make('div','law',example.law),actions,status,clue);
     const worked=section(sheet,t('Разбор исходной задачи','Worked solution for the starting data'),false);
     worked.append(make('p','',answer),button(t('Открыть решение в формулах →','Open solution in Practice →'),
       ()=>open('practice/'+example.path+'?v='+story.solution),'open-module'));
     sheet.append(bottom);
-    canvas.append(bar,sheet);
-    side.append(make('small','',t('От примера к определению','From example to definition')),make('h2','',example.name));
-    if(id==='base')side.append(make('p','',t('A — все котята, B — стулья, C — комнаты. Таблица f назначает котёнку стул, g находит комнату по стулу. Ваш список h должен дать ту же комнату за один шаг.',
-      'A is the set of kittens, B the chairs and C the rooms. Table f assigns a chair, g locates it. Your list h should give the same room in one step.')));
-    const formula=make('div','formula',example.law);
-    const explanation=make('p','',example.idea);
-    const swap=button(t('Эти данные в «Практике» →','Same inputs in Practice →'),()=>play(current,topic),'try');
-    side.append(formula,swap,explanation,article(example));
-    if(example.note)side.append(make('p','',example.note));
-    side.append(make('h3','',t('В библиотеке flang','In the flang library')));
-    resultBox(side);
-    if(current&&current!==base)excerpts(side,current);
-    excerpts(side,base);
-    lab.append(canvas,side);
+    canvas.append(sheet,bar);
+    const print=program(side,lesson);
+    const feedback=make('p','observation');
+    side.append(feedback);
+    if(['karoubi','enriched','span'].includes(id))side.append(make('p','scope',
+      t('Код проверяет и закон, и дополнительное условие задачи.','The code checks the law and the extra condition in this problem.')));
+    const details=section(side,t('Разбор формулы','Inside the formula'),false);
+    details.append(make('p','',example.idea),make('p','',example.task));
+    if(example.note)details.append(make('p','',example.note));
+    details.append(button(t('Изменить все данные в практике →','Edit all inputs in Practice →'),()=>play(current,topic),'open-module'));
+    const library=section(side,t('В библиотеке flang','In the flang library')+(current?' · '+current.title:''),false);
+    if(current)excerpts(library,current,true);
+    resultBox(library);
+    if(current!==base)excerpts(library,base);
+    side.append(button(t('Связи модулей на графе →','Module graph →'),()=>open('graph/'+lastGraph),'open-module'));
+    lab.append(theory(lesson,index,example),canvas,side);
     function changed(){
       if(board){
         const moved=indices(example,values).slice(0,6)!==story.start.slice(0,6);
@@ -594,7 +721,12 @@
       next.hidden=true;
       submit.hidden=false;
       const code=indices(example,values);
-      const hash='#associations/'+(current||base).path+'?v='+code;
+      const {failed}=scoreStory(id,example,values,story);
+      paint(values);
+      print(values,!failed);
+      feedback.textContent=reading(values,failed);
+      const address=location.hash.slice(1).split('?')[0]||topicPath(id);
+      const hash='#'+address+'?v='+code;
       try{history.replaceState(null,'',hash)}catch{}
       $('language').hash=hash;
       saved.set(id,values);
@@ -689,7 +821,10 @@
     const law=make('div','law',example.law);
     experiment.append(svg,law,inputs,trace,status,checks);
     canvas.append(bar,experiment);
-    text.append(make('small','',topic.name),make('h2','',example.name),make('p','',example.idea),
+    const lesson=guide.lessons[topic.id];
+    text.append(make('small','',topic.name),make('h2','',example.name),paragraph(lesson.text[0]),
+      button(t('Определение, задача и TypeScript →','Definition, problem and TypeScript →'),
+        ()=>storyLink(topic,current,indices(example,values)),'try'),make('p','',example.idea),
       make('p','task',example.task),article(example));
     if(example.note)text.append(make('p','',example.note));
     text.append(make('h3','',t('В библиотеке flang','In the flang library')));
@@ -760,8 +895,8 @@
     h.append(close);
     panel.append(h,make('h2','',current?current.title:topic.name));
     const example=examples[topic.id];
-    panel.append(make('p','brief',example.idea),
-      button(t('Ассоциации · ','Analogies · ')+stories[topic.id].lines[0]+' →',()=>storyLink(topic,current),'try'),
+    panel.append(paragraph(guide.lessons[topic.id].text[0],'brief'),
+      button(t('Урок · ','Lesson · ')+stories[topic.id].lines[0]+' →',()=>storyLink(topic,current),'try'),
       button(t('Практика · ','Practice · ')+example.name+' →',()=>play(current,topic),'try'),article(example));
     if(!current){
       for(const m of topic.members){
@@ -832,7 +967,8 @@
       item.firstChild.append(make('small','',m.path+'.ttsrc · '+rows.length));
       const fill=()=>{
         if(item.children.length>1)return;
-        item.append(button(t('Показать на графе','Show on graph'),()=>open(m.path),'open-module'),
+        item.append(button(t('Урок','Lesson'),()=>open(m.path),'open-module'),
+          button(t('Показать на графе','Show on graph'),()=>open('graph/'+m.path),'open-module'),
           button(t('Практика','Practice'),()=>play(m),'open-module'));
         declarations(item,m,rows);
       };
@@ -868,14 +1004,17 @@
 
   let lastGraph='';
   function show(raw){
+    if(glossary.open)glossary.close();
     const [value,params]=raw.split('?');
     const [tab,...parts]=value.split('/');
     const path=parts.join('/');
     mode=['practice','associations','list'].includes(tab)?tab:'graph';
-    const selection=mode==='graph'?value:path;
+    const selection=mode==='graph'&&tab!=='graph'?value:path;
     current=byPath.has(selection)?modules[byPath.get(selection)]:null;
     const id=selection.startsWith('topic/')?selection.slice(6):selection;
     topic=byTopic.get(current?.topic||id)||null;
+    if(mode==='graph'&&topic&&tab!=='graph')mode='associations';
+    lab.classList.toggle('studying',mode==='associations');
     if((mode==='practice'||mode==='associations')&&!topic)topic=byTopic.get('base');
     if(mode!=='list'){
       q.value='';
@@ -899,7 +1038,7 @@
     else location.hash=value;
   }
   function back(){
-    if(mode!=='graph'){open(lastGraph);return}
+    if(mode==='practice'||mode==='list'){open(lastGraph);return}
     open(current ? topicPath(topic.id) : '');
   }
   function listing(){
@@ -907,7 +1046,7 @@
     kind='';
     open('list'+(lastGraph?'/'+lastGraph:''));
   }
-  $('graph').onclick=()=>open(lastGraph);
+  $('graph').onclick=()=>open(lastGraph?'graph/'+lastGraph:'');
   $('list').onclick=listing;
   $('associations').onclick=()=>{
     if(mode==='associations')return;
@@ -922,6 +1061,7 @@
   };
   window.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(glossary.open)return;
     if(e.key==='Escape'){q.blur();back();return}
     if(e.target.matches('input,select'))return;
     if(e.key==='/'){e.preventDefault();q.focus();return}

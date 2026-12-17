@@ -1,0 +1,955 @@
+{
+  "lessons": {
+    "higher": {
+      "next": "nerve",
+      "names": [
+        "x",
+        "y",
+        "z",
+        "u",
+        "v"
+      ],
+      "test": "const path = x <= y && y <= z;\nconst ok: boolean = path\n  && u === x && v === z;",
+      "ru": [
+        "В квазикатегории два последовательных шага можно заменить одним. Вместе с ним мы сохраняем треугольник, который показывает, как прямой путь согласуется с обходным.",
+        "При непрерывной деформации пути его координаты меняются. В топологии бывает важно помнить и саму {homotopy:деформацию}, и то, как она согласуется со следующей.",
+        "Квазикатегория — {simplicial:симплициальное множество} X, в котором при n ≥ 2 и 0 < i < n каждое отображение {horn:внутреннего рога} Λⁿᵢ → X {extend:продолжается} до {simplex:симплекса} Δⁿ → X.",
+        "В {nerve:нерве} обычной категории заполнение единственно. В квазикатегории достаточно, чтобы оно существовало. Условия в размерностях 3 и выше согласуют разные способы композиции.",
+        "В лифте x ≤ y ≤ z. Две поездки дают {horn:рог} Λ²₁. У ребра x → z известны оба конца. В этом порядке они определяют весь треугольник. Код проверяет только этот случай."
+      ],
+      "en": [
+        "In a quasi-category we can replace two steps in a row by one. We also keep a triangle showing how the direct path agrees with the route in two steps.",
+        "Deforming a path changes its coordinates. In topology we may need the actual {homotopy:deformation} and how it fits together with the next one.",
+        "A quasi-category is a {simplicial:simplicial set} X where for n ≥ 2 and 0 < i < n every map from an {horn:inner horn} Λⁿᵢ → X {extend:extends} to a {simplex:simplex} Δⁿ → X.",
+        "In the {nerve:nerve} of an ordinary category the filler is unique. In a quasi-category it need only exist. Dimensions 3 and up make the choices of composition coherent.",
+        "For the lift, x ≤ y ≤ z. Two trips form the {horn:horn} Λ²₁. In this order the endpoints of x → z determine the entire triangle. The code only tests this case."
+      ]
+    },
+    "sheaf": {
+      "next": "types",
+      "names": [
+        "f",
+        "g",
+        "h"
+      ],
+      "test": "const agree = f[1] === g[0];\nconst merged = [f[0], f[1], g[1]];\nconst ok: boolean = agree\n  && h.every((v,i) => v === merged[i]);",
+      "ru": [
+        "Пучок задаёт правило работы с частями целого. Можно взять данные на меньшей области. Если части покрывают всю область и совпадают на пересечениях, из них получается ровно одно целое.",
+        "Карты высот двух районов должны давать одну высоту на общей полосе. Так устроены и непрерывные функции на открытых областях. Их можно склеить, сохранив непрерывность.",
+        "Пучок множеств на {site:сайте} (C,J) — {presheaf:предпучок} F, у которого для каждого {cover:покрывающего решета} R на U отображение F(U) → {matching:Nat(R,F)} {bijection:биективно}. Оно посылает {section:сечение} во все его {restrict:ограничения}.",
+        "Сначала каждой области сопоставляем множество допустимых данных. Это {functor:функтор} с обращением стрелок. Условие пучка добавляет к нему существование и единственность {glue:склейки}.",
+        "f[1] и g[0] описывают миску № 1. В массиве g это первый элемент. Если числа разные, никакая h не годится. Если равны, берём края и записываем середину один раз."
+      ],
+      "en": [
+        "A sheaf describes how data on parts determine a whole. You can zoom in to smaller regions. If the parts cover the region and agree wherever they overlap, they assemble in exactly one way.",
+        "Elevation maps of adjacent districts must agree on their shared strip. Continuous functions on open regions work this way too. Gluing preserves continuity.",
+        "A sheaf of sets on a {site:site} (C,J) is a {presheaf:presheaf} F such that for every {cover:covering sieve} R on U, F(U) → {matching:Nat(R,F)} is a {bijection:bijection}. It sends a {section:section} to all its {restrict:restrictions}.",
+        "First assign each region its set of possible readings. This is a {functor:functor} reversing arrows. The sheaf condition adds existence and uniqueness of {glue:gluing}.",
+        "f[1] and g[0] describe the same bowl, number 1. If they differ, no h works. If equal, read the outer values and write the middle value once."
+      ]
+    },
+    "base": {
+      "next": "functors",
+      "names": [
+        "f",
+        "g",
+        "h"
+      ],
+      "test": "const room = (x: number) => g[f[x]];\nconst ok: boolean = h.every(\n  (r,x) => r === room(x)\n);",
+      "ru": [
+        "Категория описывает объекты и допустимые переходы между ними. Два подходящих перехода подряд можно заменить одним.",
+        "Чтобы получить комнату по котёнку, найдите его стул, затем комнату стула. Если завести прямую таблицу, её надо обновлять при каждой пересадке.",
+        "У каждого объекта A есть единица 1ₐ. Для {arrow:стрелок} f ∶ A → B, g ∶ B → C есть {compose:композиция} g ∘ f. Выполняются h ∘ (g ∘ f) = (h ∘ g) ∘ f и 1ᵦ ∘ f = f = f ∘ 1ₐ.",
+        "Как перенести такую схему в другую систему и сохранить пути? Это задача {functor:функтора}.",
+        "Номер котёнка — индекс x. f[x] даёт номер стула, g[f[x]] — комнату. every проверяет все записи h."
+      ],
+      "en": [
+        "A category describes objects and allowed moves between them. Two consecutive moves with matching ends can be replaced by one.",
+        "To find a kitten’s room, look up its chair and then the chair’s room. A shortcut table must stay correct whenever a kitten changes seats.",
+        "Every object A has an identity 1ₐ. For {arrow:arrows} f ∶ A → B and g ∶ B → C there is a {compose:composite} g ∘ f. The laws are h ∘ (g ∘ f) = (h ∘ g) ∘ f and 1ᵦ ∘ f = f = f ∘ 1ₐ.",
+        "How can you translate a diagram into another system while preserving paths? That is the job of a {functor:functor}.",
+        "The kitten’s number is x. Its chair is f[x] and its room is g[f[x]]. every checks each entry of h."
+      ]
+    },
+    "examples": {
+      "next": "base",
+      "names": [
+        "f",
+        "g"
+      ],
+      "test": "const ok: boolean = f.every((y,x) =>\n  g[y] === x && f[g[x]] === x\n);",
+      "ru": [
+        "В группоиде любой шаг можно отменить. В моноиде все шаги происходят на одном объекте и их можно выполнять подряд.",
+        "Переименование файлов можно обратить только при сохранении различий. Сжатие с потерями тоже можно повторять, но восстановить исходник удаётся не всегда.",
+        "Группоид — категория, где у каждой {arrow:стрелки} f есть g с g ∘ f = 1 и f ∘ g = 1. Моноид — множество с ассоциативным произведением и единицей.",
+        "Если смотреть на моноид как на категорию с одним объектом, умножение играет роль {compose:композиции}. Когда каждый элемент обратим, получаем группу.",
+        "Две таблицы действуют на одном наборе. Проверяем восстановление номера в обоих порядках."
+      ],
+      "en": [
+        "In a groupoid every move can be undone. In a monoid all operations act at one object and can be chained.",
+        "Renaming files can be reversed if names stay distinct. Lossy compression can be repeated even when recovery fails.",
+        "A groupoid is a category where every {arrow:arrow} f has a g with g ∘ f = 1 and f ∘ g = 1. A monoid is a set with an associative product and a unit.",
+        "Regard a monoid as a category with one object. Multiplication is {compose:composition}. When every element has an inverse we get a group.",
+        "Both tables act on the same set. Check recovery in both directions."
+      ]
+    },
+    "functors": {
+      "next": "base",
+      "names": [
+        "F"
+      ],
+      "test": "const ok: boolean = F.every((v,i) =>\n  !i || F[i-1] <= v\n);",
+      "ru": [
+        "Функтор переводит объекты и действия из одной системы в другую так, чтобы результат пути можно было перевести целиком или по шагам.",
+        "При переводе уровней доступа между сервисами проверьте, что повышение прав в первом не снижает их во втором.",
+        "Функтор F ∶ C → D переводит A в FA и f ∶ A → B в Ff ∶ FA → FB. Выполняются F(1ₐ) = 1 на FA и F(g ∘ f) = Fg ∘ Ff.",
+        "Каждый порядок даёт категорию с одной {arrow:стрелкой} x → y при x ≤ y. Функторы между такими категориями — монотонные функции.",
+        "В цепочке 0 ≤ 1 ≤ 2 достаточно сравнить соседние значения. Равные значения разрешены."
+      ],
+      "en": [
+        "A functor translates objects and actions from one system into another. Translating a whole path gives the same result as translating step by step.",
+        "When mapping permission levels between services, make sure a promotion in the first never lowers access in the second.",
+        "A functor F ∶ C → D sends A to FA and f ∶ A → B to Ff ∶ FA → FB. It obeys F(1ₐ) = the identity on FA and F(g ∘ f) = Fg ∘ Ff.",
+        "An order gives a category with one {arrow:arrow} x → y when x ≤ y. Functors between orders are monotone maps.",
+        "On 0 ≤ 1 ≤ 2 it suffices to compare neighbours. Equal values are allowed."
+      ]
+    },
+    "free": {
+      "next": "base",
+      "names": [
+        "p",
+        "q",
+        "r"
+      ],
+      "test": "const path = (p+q).replaceAll(\"ε\",\"\");\nconst ok: boolean = (path || \"ε\") === r;",
+      "ru": [
+        "Начните с пунктов и дорог. Теперь считайте любой конечный маршрут отдельной стрелкой. Даже если два маршрута привели в одну точку, они могут быть разными.",
+        "В журнале действий нужно помнить, какие команды шли и в каком порядке. Чтение журнала заменяет каждый шаг его действием.",
+        "Свободная категория графа имеет его вершины объектами, пути — {arrow:стрелками}, пустые пути — единицами. {compose:Композиция} склеивает пути.",
+        "Назначьте вершинам объекты, а рёбрам подходящие стрелки категории. Тогда действие {functor:функтора} на каждом пути уже определено.",
+        "В одной вершине с петлями a и b пути — слова. ε обозначает пустое слово, поэтому удаляем его из записи."
+      ],
+      "en": [
+        "Start from stops and roads. Count each finite route as an arrow. Routes ending at the same stop may still be different.",
+        "An event log preserves commands and their order. Replaying a log replaces each step with an action.",
+        "The free category of a graph has its vertices as objects, paths as {arrow:arrows} and empty paths as identities. {compose:Composition} concatenates paths.",
+        "Assign objects to vertices and matching arrows to edges. This already determines a {functor:functor} on all paths.",
+        "At a single vertex with loops a and b, paths are words. ε stands for the empty word, so remove it from concatenations."
+      ]
+    },
+    "nerve": {
+      "next": "higher",
+      "names": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "test": "const ok: boolean = (a+b)%3 === d\n  && (b+c)%3 === e && (d+c)%3 === f\n  && (a+e)%3 === f;",
+      "ru": [
+        "Нерв записывает категорию как набор фигур. Вершина означает объект, ребро — шаг, треугольник — два шага вместе с их результатом.",
+        "В длинном журнале можно хранить только соседние шаги. Условие Сегала говорит, когда они однозначно восстанавливают фигуру со всеми сокращёнными путями.",
+        "Нерв N(C)ₙ — множество цепочек из n {arrow:стрелок}. Для n ≥ 2 отображение Xₙ → X₁ ×ₓ₀ … ×ₓ₀ X₁ выбирает соседние рёбра. {simplicial:Симплициальное множество} X есть нерв с точностью до изоморфизма, когда все эти карты биективны.",
+        "Если вместо цепочки задать {horn:внутренний рог}, в нерве его тоже можно заполнить единственным образом. Ослабление единственности ведёт к квазикатегориям.",
+        "a,b,c — сдвиги 01,12,23 на часах. d,e,f — сдвиги 02,13,03. Два пути к 03 должны дать один остаток."
+      ],
+      "en": [
+        "The nerve records a category as shapes. A point is an object, an edge is a step, a triangle holds two steps and their composite.",
+        "An event log can store just the adjacent steps. The Segal condition says when they uniquely determine the shape with all shortcuts.",
+        "N(C)ₙ is the set of chains of n {arrow:arrows}. For n ≥ 2, Xₙ → X₁ ×ₓ₀ … ×ₓ₀ X₁ selects successive edges. A {simplicial:simplicial set} X is isomorphic to a nerve exactly when these maps are bijections.",
+        "An {horn:inner horn} in a nerve also has a unique filler. Dropping uniqueness leads to quasi-categories.",
+        "a,b,c are clock shifts 01,12,23. d,e,f are 02,13,03. Both computations of 03 must have the same remainder."
+      ]
+    },
+    "internal": {
+      "next": "span",
+      "names": [
+        "f",
+        "g",
+        "h"
+      ],
+      "test": "const ok: boolean = f[1] === g[0]\n  && h[0] === f[0] && h[1] === g[1];",
+      "ru": [
+        "У перехода есть начало и конец. Во внутренней категории даже наборы мест и переходов могут иметь собственную структуру, которую должны уважать операции.",
+        "Если места и пути меняются непрерывно, можно потребовать непрерывности от выбора концов и соединения путей.",
+        "В категории с {pullback:расслоенными произведениями} берём объекты O, A, начало и конец s,t ∶ A → O, единицы O → A и композицию A ×ₒ A → A. Требуются законы концов, единиц и ассоциативности.",
+        "Стрелки O ← A → O образуют спан. Его композиция с собой отбирает пары с подходящими концами.",
+        "Здесь переход однозначно задан парой мест. Проверяем стык и оба конца общей поездки."
+      ],
+      "en": [
+        "Each move has a start and an end. In an internal category even the collections of places and moves may have structure that all operations must respect.",
+        "If places and paths vary continuously, we can require endpoint selection and joining to be continuous too.",
+        "In a category with {pullback:pullbacks} take objects O, A, source and target s,t ∶ A → O, identities O → A and composition A ×ₒ A → A. Require the endpoint, identity and associativity laws.",
+        "O ← A → O is a span. Composing it with itself selects pairs with matching ends.",
+        "Here an endpoint pair determines a move. Test the junction and the two ends of the trip."
+      ]
+    },
+    "span": {
+      "next": "internal",
+      "names": [
+        "m"
+      ],
+      "test": "const mul = (a:number,b:number) =>\n  m[2*a+b];\nconst B = [0,1];\nconst ok: boolean = m[3] === 0\n  && B.every(x =>\n  mul(0,x) === x && mul(x,0) === x\n  && B.every(y => B.every(z =>\n    mul(mul(x,y),z) === mul(x,mul(y,z))\n  ))\n);",
+      "ru": [
+        "Спан связывает два набора через третий. Например, у билета есть пассажир и рейс. Между одной парой может быть несколько билетов.",
+        "При соединении таблиц по общему полю сохраняйте каждую совпавшую пару строк. Так можно посчитать все пересадки.",
+        "Спан A ← S → B состоит из двух {arrow:стрелок} с общим началом. С B ← T → C он даёт A ← S ×ᵦ T → C через {pullback:расслоенное произведение}.",
+        "Если оба конца совпадают, можно задать единицы и умножение спанов. Законы монады для них дают внутреннюю категорию.",
+        "Один объект, две команды. Все пары допустимы. В таблице m проверяем нейтральность 0 и независимость результата от скобок."
+      ],
+      "en": [
+        "A span connects two collections through a third one. A ticket has a passenger and a flight. A pair may have several tickets.",
+        "When joining tables on a common column, keep each matching pair of rows. This lets you count all connecting flights.",
+        "A span A ← S → B is a pair of {arrow:arrows} with a common source. With B ← T → C it yields A ← S ×ᵦ T → C via a {pullback:pullback}.",
+        "When both ends coincide we can supply units and multiplication. The monad laws for these data give an internal category.",
+        "One object, two commands. Every pair fits. Check that 0 acts neutrally and grouping makes no difference."
+      ]
+    },
+    "two": {
+      "next": "monoidal",
+      "names": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "r",
+        "s"
+      ],
+      "test": "const ok: boolean = r === ((a^b)^(c^d))\n  && s === ((a^c)^(b^d)) && r === s;",
+      "ru": [
+        "Два маршрута программы можно сравнить способом преобразовать один в другой. Теперь у нас есть стрелки между стрелками.",
+        "При замене двух последовательных этапов конвейера важно, согласуются ли локальные замены со сборкой всего конвейера.",
+        "В строгой 2-категории C(A,B) — категория. Композиция C(B,D) × C(A,B) → C(A,D) — {functor:функтор}, строго ассоциативный и унитальный. В бикатегории эти законы задают согласованные обратимые {cell:2-клетки}.",
+        "Бикатегория с одним объектом даёт моноидальную категорию. Переходы становятся объектами, а их композиция — тензором.",
+        "В этой таблице ^ переключает бит. Сравните вычисления по строкам и столбцам. Это один случай закона обмена."
+      ],
+      "en": [
+        "Two program routes may be related by a transformation. We now have arrows between arrows.",
+        "When replacing two successive pipeline stages, ask whether local replacements agree with rebuilding the pipeline as a whole.",
+        "In a strict 2-category C(A,B) is a category. Composition C(B,D) × C(A,B) → C(A,D) is a strictly associative and unital {functor:functor}. In a bicategory coherent invertible {cell:2-cells} express these laws.",
+        "A one-object bicategory gives a monoidal category. Moves become objects and composition becomes tensor.",
+        "Here ^ flips a bit. Compare combining rows first with combining columns first. This tests one instance of interchange."
+      ]
+    },
+    "monoidal": {
+      "next": "two",
+      "names": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "test": "const ok: boolean = [0,1].every(x =>\n  (x^a^b^c) === (x^d^e)\n);",
+      "ru": [
+        "Объекты можно собирать в пары. Если собрать четыре предмета в разном порядке, правила перекладки должны привести к одному результату.",
+        "В коде пары ((A,B),C) и (A,(B,C)) хранят одни данные. При переносе вложенных полей разные цепочки перепаковок должны совпадать.",
+        "Моноидальная категория имеет {functor:функтор} ⊗ ∶ C × C → C, единицу I и естественные {iso:изоморфизмы} ассоциативности и единиц. Они удовлетворяют пятиугольнику и треугольнику.",
+        "Пятиугольник сравнивает два способа переставить скобки у четырёх множителей. Такое же условие нужно композиции в бикатегории.",
+        "Каждая перекладка сохраняет или меняет метку. ^ складывает биты по модулю 2. Сравним длинный путь и короткий на обеих метках."
+      ],
+      "en": [
+        "Objects can be combined in pairs. Regrouping four items along different routes should have the same effect.",
+        "The pairs ((A,B),C) and (A,(B,C)) store the same data. Different sequences of repacking nested fields should agree.",
+        "A monoidal category has a {functor:functor} ⊗ ∶ C × C → C, a unit I and natural {iso:isomorphisms} for associativity and units satisfying the pentagon and triangle.",
+        "The pentagon compares two ways of rebracketing four factors. Composition in a bicategory needs the same law.",
+        "Each repacking keeps or flips a label. ^ adds bits modulo 2. Compare the long and short routes on both labels."
+      ]
+    },
+    "enriched": {
+      "next": "monoidal",
+      "names": [
+        "AB",
+        "BC",
+        "AC"
+      ],
+      "test": "const sides = [AB,BC,AC];\nconst ok: boolean = AB+BC === AC\n  && sides.every(x =>\n  2*x <= AB+BC+AC\n);",
+      "ru": [
+        "Вместо списка возможных переходов можно записать, сколько стоит добраться от одного объекта до другого.",
+        "При оценке времени в пути прямое расстояние по кратчайшему маршруту не должно превышать путь с остановкой.",
+        "В категории, обогащённой над (V,⊗,I), каждому A,B сопоставлен объект C(A,B) в V. Есть согласованные единицы I → C(A,A) и композиции C(B,D) ⊗ C(A,B) → C(A,D).",
+        "Моноидальная структура задаёт способ объединять стоимости. Для расстояний берём числа с порядком ≥, сложением и нулём.",
+        "Для трёх симметричных расстояний проверяем неравенство треугольника с каждой стороны. Нулевые расстояния допускаются."
+      ],
+      "en": [
+        "Instead of listing moves, record the cost of reaching one object from another.",
+        "For shortest travel times the best route must cost at most as much as a route through a stop.",
+        "In a category enriched over (V,⊗,I), C(A,B) is an object of V. There are coherent units I → C(A,A) and composition maps C(B,D) ⊗ C(A,B) → C(A,D).",
+        "A monoidal structure combines costs. For distances take numbers ordered by ≥, addition and zero.",
+        "For three symmetric distances test the triangle inequality on each side. Zero distances are allowed."
+      ]
+    },
+    "limits": {
+      "next": "adjunction",
+      "names": [
+        "a",
+        "b",
+        "p"
+      ],
+      "test": "const ok: boolean = [0,1,2].every(x =>\n  (x <= p) === (x <= a && x <= b)\n);",
+      "ru": [
+        "Предел собирает совместимые наблюдения в один объект. Копредел объединяет части, склеивая то, что диаграмма объявляет общим.",
+        "Заказ и платёж можно соединить по номеру. А две адресные книги можно объединить, отождествив заданные пары записей.",
+        "Предел диаграммы D — {terminal:конечный объект} категории {cone:конусов} к D. Копредел — начальный объект категории коконусов.",
+        "В порядке предел двух объектов без заданных стрелок между ними — их точная нижняя грань. Операция взятия этой грани сопряжена справа к диагонали.",
+        "Ищем самую высокую доступную обоим полку. Для каждого x проверяем, что x ≤ p ровно тогда, когда оба достают до x."
+      ],
+      "en": [
+        "A limit collects compatible observations in one object. A colimit assembles pieces, identifying what a diagram says is shared.",
+        "Join an order and payment by a common number. Or combine address books, identifying specified pairs of entries.",
+        "A limit of a diagram D is a {terminal:terminal object} in the category of {cone:cones} to D. A colimit is an initial object among cocones.",
+        "In an order, the limit of a discrete pair is its greatest lower bound. This operation is right adjoint to the diagonal.",
+        "Find the highest shelf both can reach. Test that x ≤ p exactly when both can reach x."
+      ]
+    },
+    "logic": {
+      "next": "adjunction",
+      "names": [
+        "f",
+        "P",
+        "S"
+      ],
+      "test": "const ok: boolean = S.every((s,y) => {\n  const rows = P.filter((_,x) => f[x] === y);\n  return !!s === (rows.length > 0\n    && rows.every(Boolean));\n});",
+      "ru": [
+        "«Существует» ищет хотя бы один подходящий случай. «Для всех» ищет нарушение и возвращает истину, когда нарушений нет.",
+        "Пустой заказ проходит проверку «все позиции готовы». Перед отправкой нужно отдельно потребовать хотя бы одну позицию.",
+        "Для f ∶ X → Y и {predicate:предиката} P на X условие ∃f P(y) означает, что в {fibre:слое} над y есть x с P(x). Для ∀f P(y) оно должно выполняться для каждого x слоя.",
+        "Перенос условия Q назад даёт Q ∘ f. В порядке по {implication:импликации} кванторы сопряжены с этим переносом слева и справа.",
+        "filter выбирает позиции заказа. every на пустом массиве даёт true. Длина отвечает за существование позиции."
+      ],
+      "en": [
+        "“Some” needs at least one match. “All” searches for a violation and returns true when none exists.",
+        "An empty order passes “every item is ready”. Before shipping, also require at least one item.",
+        "For f ∶ X → Y and a {predicate:predicate} P on X, ∃f P(y) means that some x in the {fibre:fibre} over y satisfies P. For ∀f P(y) every x in that fibre must satisfy it.",
+        "Pulling Q back gives Q ∘ f. Ordered by {implication:implication}, the quantifiers are left and right adjoint to this operation.",
+        "filter collects order lines. every on an empty array returns true. The length check enforces existence."
+      ]
+    },
+    "adjunction": {
+      "next": "monad",
+      "names": [
+        "L",
+        "R"
+      ],
+      "test": "const ok: boolean = L.every((v,x) =>\n  R.every((w,y) => (v <= y) === (x <= w))\n);",
+      "ru": [
+        "Две разные задачи могут иметь одни и те же решения в разных обозначениях. Сопряжение задаёт перевод ответов в обе стороны.",
+        "Хватит ли коробки y для вещи x? Сравните y с минимальной упаковкой для x или x с максимальным содержимым для y.",
+        "Для {functor:функторов} L ∶ C → D и R ∶ D → C сопряжение L ⊣ R задаёт {natural:естественные} биекции {hom:Hom}ᴅ(Lx,y) ≅ {hom:Hom}ᴄ(x,Ry).",
+        "Применив L, затем R, получаем монаду RL. В порядке это округление вверх, которое при повторе уже ничего не меняет.",
+        "Перебираем все девять пар. Если сравнения расходятся, таблицы размеров описывают разные правила."
+      ],
+      "en": [
+        "Two different questions can have the same solutions in different notation. An adjunction translates answers both ways.",
+        "Will item x fit in box y? Compare y with the smallest packaging for x, or x with the largest item y accepts.",
+        "For {functor:functors} L ∶ C → D and R ∶ D → C, an adjunction L ⊣ R gives {natural:natural} bijections {hom:Hom}ᴅ(Lx,y) ≅ {hom:Hom}ᴄ(x,Ry).",
+        "Applying L then R gives the monad RL. In an order this rounds up and a second pass changes nothing.",
+        "Try all nine pairs. If comparisons disagree, the size tables implement different rules."
+      ]
+    },
+    "kan": {
+      "next": "adjunction",
+      "names": [
+        "F",
+        "H"
+      ],
+      "test": "const ok: boolean = F[0] <= F[1]\n  && H.every((v,y) =>\n    v === F[y === 2 ? 1 : 0]\n  );",
+      "ru": [
+        "Есть данные только на отдельных отметках шкалы. Расширение Кана даёт универсальный способ перенести их на другую шкалу.",
+        "Если норма корма не убывает с весом, по известным нижним порогам можно получить самую экономную допустимую оценку.",
+        "Для i ∶ A → B, F ∶ A → C левое расширение LanᵢF задаёт {natural:естественные} биекции Nat(LanᵢF,H) ≅ Nat(F,H ∘ i) по H ∶ B → C.",
+        "Когда такие расширения существуют для всех F, они дают левый сопряжённый к предварительной композиции с i.",
+        "В F лежат нормы на отметках 0 и 2. Для 1 доступен только первый порог. Для 2 берём максимум обеих норм."
+      ],
+      "en": [
+        "You have readings at only a few marks on a scale. A Kan extension gives a universal way to move them to another scale.",
+        "When a feeding allowance increases with weight, known lower thresholds give the smallest permissible estimate.",
+        "For i ∶ A → B and F ∶ A → C the left extension LanᵢF gives {natural:natural} bijections Nat(LanᵢF,H) ≅ Nat(F,H ∘ i) in H ∶ B → C.",
+        "When these extensions exist for every F, they form a left adjoint to precomposition with i.",
+        "F holds values at 0 and 2. Only the first threshold applies at 1. At 2 take the maximum of both."
+      ]
+    },
+    "monad": {
+      "next": "big",
+      "names": [
+        "T"
+      ],
+      "test": "const ok: boolean = T.every((v,x) =>\n  x <= v && T[v] === v\n  && (!x || T[x-1] <= v)\n);",
+      "ru": [
+        "Монада задаёт, как положить значение в контекст и объединить два слоя такого контекста в один. Например, из списка списков получить список.",
+        "Поиск маршрутов возвращает несколько вариантов. Продолжите путь из каждой точки и объедините списки. Законы позволяют менять расстановку скобок.",
+        "Монада — {functor:эндофунктор} T с {natural:естественными преобразованиями} η ∶ Id → T, μ ∶ TT → T. Законы μ ∘ Tη = 1 = μ ∘ ηT и μ ∘ Tμ = μ ∘ μT.",
+        "Как узнать, какие объекты уже принимают контекст и умеют с ним работать? Их описывают алгебры монады.",
+        "На цепочке монада сводится к монотонному округлению вверх. Повторный заказ уже допустимого размера не меняется."
+      ],
+      "en": [
+        "A monad specifies how to put a value into a context and flatten two layers of that context. Think of flattening a list of lists.",
+        "A route search returns options. Continue from each endpoint and combine the lists. The laws let us regroup successive searches.",
+        "A monad is an {functor:endofunctor} T with {natural:natural transformations} η ∶ Id → T and μ ∶ TT → T satisfying μ ∘ Tη = 1 = μ ∘ ηT and μ ∘ Tμ = μ ∘ μT.",
+        "Which objects know how to consume this context? The algebras of the monad describe them.",
+        "On a chain a monad is monotone rounding up. Reordering an allowed size leaves it unchanged."
+      ]
+    },
+    "comonad": {
+      "next": "monad",
+      "names": [
+        "W"
+      ],
+      "test": "const ok: boolean = W.every((v,x) =>\n  v <= x && W[v] === v\n  && (!x || W[x-1] <= v)\n);",
+      "ru": [
+        "Комонада позволяет прочитать значение в текущем окружении и увидеть это окружение из разных точек.",
+        "При размытии изображения фильтр читает окрестность текущего пикселя. Сдвиг фокуса позволяет применить тот же фильтр везде.",
+        "Комонада — {functor:эндофунктор} W с {natural:естественными преобразованиями} ε ∶ W → Id, δ ∶ W → WW. Законы Wε ∘ δ = 1 = εW ∘ δ и Wδ ∘ δ = δW ∘ δ.",
+        "Обратите стрелки в определении монады. В порядке вместо округления вверх получается округление вниз.",
+        "Берём доступное значение не выше запрошенного. Проверяем монотонность и отсутствие изменений при повторе."
+      ],
+      "en": [
+        "A comonad lets us read a value in context and view that context from different positions.",
+        "An image blur reads the neighbourhood of a focused pixel. Shifting focus applies the same filter everywhere.",
+        "A comonad is an {functor:endofunctor} W with {natural:natural transformations} ε ∶ W → Id and δ ∶ W → WW satisfying Wε ∘ δ = 1 = εW ∘ δ and Wδ ∘ δ = δW ∘ δ.",
+        "Reverse the arrows defining a monad. In an order this changes rounding up to rounding down.",
+        "Choose a value at most as large as requested. Test monotonicity and stability on repetition."
+      ]
+    },
+    "big": {
+      "next": "monad",
+      "names": [
+        "S"
+      ],
+      "test": "const T = [1,1,2];\nconst ok: boolean = S.every((s,x) =>\n  !!s === (T[x] <= x)\n);",
+      "ru": [
+        "Иногда объект можно полностью восстановить по его данным и правилам обработки. Монадичность точно выражает такую возможность.",
+        "Список символов можно свернуть в строку. Если правило свёртки уважает одиночные элементы и склейку списков, оно задаёт моноид.",
+        "Правый сопряжённый U ∶ D → C с левым F монадичен, если сравнение D → Alg(UF) — {equiv:эквивалентность}. {algebra:Алгебра} T задаёт действие TX → X.",
+        "Монада T = UF описывает допустимые выражения. Алгебра придаёт им значение с соблюдением законов T.",
+        "В порядке действие существует при Tx ≤ x. Код ищет алгебры конкретной монады. Для общей теоремы ещё нужно проверить сравнение категорий."
+      ],
+      "en": [
+        "Sometimes data and evaluation rules completely recover an object. Monadicity makes this precise.",
+        "Fold a list of strings into a string. A fold respecting singleton lists and flattening gives a monoid.",
+        "A right adjoint U ∶ D → C with left adjoint F is monadic when the comparison D → Alg(UF) is an {equiv:equivalence}. A T-{algebra:algebra} gives an action TX → X.",
+        "The monad T = UF describes expressions. An algebra evaluates them respecting the laws of T.",
+        "In an order an action exists when Tx ≤ x. This code finds algebras for one monad. Monadicity also needs the comparison of categories."
+      ]
+    },
+    "factorization": {
+      "next": "limits",
+      "names": [
+        "p",
+        "i"
+      ],
+      "test": "const h = [0,2,0];\nconst ok: boolean = new Set(p).size === 2\n  && i[0] !== i[1]\n  && h.every((v,x) => i[p[x]] === v);",
+      "ru": [
+        "Разложите действие на два шага, чтобы у каждого было своё назначение. Можно сначала убрать дубликаты, затем включить результат в общий справочник.",
+        "В повторяющемся списке городов хранят короткие номера. Отдельная таблица возвращает исходное название по номеру.",
+        "Факторизация h ∶ X → Y через I состоит из p ∶ X → I и i ∶ I → Y с i ∘ p = h. В {set:Set} можно взять I равным {image:образу} h.",
+        "Дубликаты определяются парами x,x′ с h(x) = h(x′). Множество таких пар — предел X → Y ← X.",
+        "Оба кода должны встречаться и декодироваться по-разному. Затем сверяем каждую восстановленную запись."
+      ],
+      "en": [
+        "Break a map into two steps with separate jobs. First remove duplicates, then include the result in a larger catalogue.",
+        "Store repeated city names as short codes. A second table decodes each code to its original name.",
+        "A factorization of h ∶ X → Y through I is p ∶ X → I and i ∶ I → Y with i ∘ p = h. In {set:Set} we can take I to be the {image:image} of h.",
+        "Duplicates are pairs x,x′ with h(x) = h(x′). The set of these pairs is the limit of X → Y ← X.",
+        "Both codes must occur and decode differently. Then compare every recovered entry."
+      ]
+    },
+    "tannaka": {
+      "next": "yoneda",
+      "names": [
+        "u"
+      ],
+      "test": "const X = [0,1,2];\nconst ok: boolean = X.every(x =>\n  X.every(k => u[(x+k)%3] === (u[x]+k)%3)\n);",
+      "ru": [
+        "Как узнать скрытые операции по тому, что они делают во всех допустимых системах? Идея реконструкции состоит в поиске преобразований, совместимых со всеми наблюдениями.",
+        "Если поворот карусели одинаково переносит все метки, достаточно узнать, куда ушла метка 0.",
+        "Для моноида M и забывающего {functor:функтора} U из левых M-действий в множества получаем M ≅ Nat(U,U) как моноиды. Элемент m действует во всех системах умножением слева.",
+        "Как в лемме Йонеды, преобразование восстанавливается по одному универсальному примеру. Для M это действие на самом себе и элемент 1.",
+        "В группе по модулю 3 единица операции сложения равна 0. Проверка всех правых сдвигов даёт u(x) = u(0) + x по модулю 3."
+      ],
+      "en": [
+        "Can we recover hidden operations from their effects on every system? Reconstruction looks for transformations compatible with all observations.",
+        "If a carousel carries all labels by the same rotation, it suffices to locate label 0.",
+        "For a monoid M and the forgetful {functor:functor} U from left M-actions to sets, M ≅ Nat(U,U) as monoids. Each m acts by left multiplication on every system.",
+        "As in Yoneda, one universal example determines a transformation. Use the action on M itself and its unit.",
+        "For addition modulo 3 the unit is 0. Commuting with all right shifts forces u(x) = u(0) + x modulo 3."
+      ]
+    },
+    "karoubi": {
+      "next": "factorization",
+      "names": [
+        "e"
+      ],
+      "test": "const ok: boolean = new Set(e).size === 2\n  && e.every((v,x) =>\n  e[v] === e[x]\n);",
+      "ru": [
+        "Иногда повторное применение операции уже ничего не меняет. Оболочка Каруби позволяет рассматривать её устойчивые результаты как отдельный объект.",
+        "После нормализации текст должен остаться таким же при повторной обработке. Устойчивые строки можно выделить в отдельный тип.",
+        "Объекты Kar(C) — пары (A,e) с e ∘ e = e. {arrow:Стрелка} (A,e) → (B,d) есть f ∶ A → B с f = d ∘ f ∘ e. Единица пары равна e.",
+        "В множествах e раскладывается через свой {image:образ}. Обратный порядок этих двух шагов даёт единицу на образе. Такое разложение называют расщеплением. Образ — {retract:ретракт} исходного множества.",
+        "Таблица e назначает место. Любое уже выбранное место должно остаться на месте."
+      ],
+      "en": [
+        "Sometimes repeating an operation has no effect. The Karoubi envelope lets its stable outputs act as a separate object.",
+        "Normalizing text twice should give the same result as once. Stable strings can form a separate type.",
+        "Objects of Kar(C) are pairs (A,e) with e ∘ e = e. An {arrow:arrow} (A,e) → (B,d) is f ∶ A → B with f = d ∘ f ∘ e. The identity of the pair is e.",
+        "In sets e factors through its {image:image}. Composing the two steps in the reverse order gives the identity on the image. This is called a splitting. The image is a {retract:retract} of the original set.",
+        "Table e assigns seats. Reassigning an already selected seat should leave it in place."
+      ]
+    },
+    "grothendieck": {
+      "next": "functors",
+      "names": [
+        "F",
+        "y"
+      ],
+      "test": "const ok: boolean = y.every((v,x) =>\n  v === F[x]\n);",
+      "ru": [
+        "Соберите все наборы данных и переходы между ними в одну категорию. Чтобы не спутать одинаковые номера мест, указывайте и поезд, и место.",
+        "При переносе брони на другой рейс таблица соответствия указывает новое место. Можно проследить всю цепочку пересадок.",
+        "Для {functor:функтора} F ∶ C → Cat объекты ∫F — пары (A,x), x ∈ F(A). Стрелка к (B,y) состоит из u ∶ A → B и F(u)(x) → y в F(B).",
+        "Функтор задаёт перенос между {fibre:слоями}. Конструкция Гротендика сохраняет и исходную стрелку u, и результат переноса.",
+        "В этом примере внутри слоя есть только тождественные стрелки. Поэтому место назначения обязано равняться F(u)(x). В коде F — таблица этого перехода."
+      ],
+      "en": [
+        "Collect sets of data and transitions into one category. To tell identical seat numbers apart, keep both train and seat.",
+        "When transferring a booking to another train, a table selects the new seat. Follow it through successive changes.",
+        "For a {functor:functor} F ∶ C → Cat the objects of ∫F are pairs (A,x) with x in F(A). An arrow to (B,y) consists of u ∶ A → B and F(u)(x) → y in F(B).",
+        "The functor transports data between {fibre:fibres}. The Grothendieck construction records the base arrow u as well as the result.",
+        "Here each fibre has only identity arrows. The destination must equal F(u)(x). The table F in the code stores this transfer."
+      ]
+    },
+    "yoneda": {
+      "next": "functors",
+      "names": [
+        "F",
+        "a",
+        "b"
+      ],
+      "test": "const ok: boolean = F[a] === b;",
+      "ru": [
+        "Чтобы описать объект, можно посмотреть на все способы выйти из него. Если ответ на каждый путь согласован с продолжениями, достаточно знать ответ на «остаться здесь».",
+        "Вместо хранения ответа на каждый запрос сохраните начальное значение и правило его переноса по пути запроса.",
+        "Для локально малой C и {functor:функтора} F ∶ C → {set:Set} лемма Йонеды даёт биекцию Nat({hom:Hom}(A,−),F) ≅ F(A). Она отправляет α в αₐ(1ₐ).",
+        "{natural:Естественность} вынуждает αᵦ(u) = F(u)(a). Сопряжение Исбелл связывает предпучки и копредпучки с помощью обоих направлений Hom.",
+        "Здесь только один нетождественный переход u. F хранит его таблицу, a — начальное значение. Сравните с заявленным b."
+      ],
+      "en": [
+        "Describe an object by all the ways out of it. If answers on paths respect continuations, the answer to “stay here” suffices.",
+        "Instead of caching an answer to every request, keep an initial value and a rule to transport it along each request path.",
+        "For locally small C and a {functor:functor} F ∶ C → {set:Set}, Yoneda gives a bijection Nat({hom:Hom}(A,−),F) ≅ F(A) sending α to αₐ(1ₐ).",
+        "{natural:Naturality} forces αᵦ(u) = F(u)(a). The Isbell adjunction relates presheaves and copresheaves using both directions of Hom.",
+        "There is just one nonidentity move u. F stores its table and a the initial value. Compare the result with b."
+      ]
+    },
+    "types": {
+      "next": "limits",
+      "names": [
+        "P"
+      ],
+      "test": "const ok: boolean = P.every((bits,i) =>\n  bits === String(1-(i>>1)) + (i%2)\n);",
+      "ru": [
+        "Пусть на каждом этапе допустим свой набор значений. Функтор в типы объясняет, как переносить значения по переходам между этапами.",
+        "Когда устройство меняет режим, можно обновить состояние света и двери отдельно, затем снова собрать пару.",
+        "{functor:Функтор} F ∶ C → Type ставит A в соответствие тип F(A), а u ∶ A → B — функцию F(A) → F(B), сохраняя единицы и композицию.",
+        "Произведение функторов вычисляется в каждой точке. Это частный случай предела. Для перехода u пара меняется по правилу (F(u),G(u)).",
+        "Индекс i кодирует два бита. Старший меняется, младший сохраняется. Сравните все четыре строки."
+      ],
+      "en": [
+        "At each stage different values may be allowed. A type-valued functor tells us how to transport values between stages.",
+        "When a device switches modes, update the light and door states separately and reassemble the pair.",
+        "A {functor:functor} F ∶ C → Type assigns a type F(A) to each A and a function F(A) → F(B) to u ∶ A → B, preserving identities and composition.",
+        "Products of functors are computed at each object. This is a limit. Along u the pair changes by (F(u),G(u)).",
+        "Index i encodes two bits. Flip the high bit and keep the low one. Compare all four rows."
+      ]
+    },
+    "gabriel-ulmer": {
+      "next": "limits",
+      "names": [
+        "f",
+        "n"
+      ],
+      "test": "const ok: boolean = n === Math.max(...f);",
+      "ru": [
+        "Большую систему можно описать через небольшие части и способ собирать их. Чтобы проверить конечный запрос, часто достаточно одного промежуточного этапа.",
+        "Если архив только растёт, все документы из конечного списка однажды окажутся доступны вместе. Найдите первый такой день.",
+        "В двойственности Габриэля — Ульмера локально конечно представимая C восстанавливается как Lex(Cfpᵒᵖ,{set:Set}). Cfp состоит из {fp:конечно представимых объектов}, Lex сохраняют конечные пределы.",
+        "Конечная представимость означает, что {hom:Hom}(K,−) сохраняет фильтрованные копределы. Для растущих множеств такой копредел — их объединение.",
+        "Каждая запись f даёт первый день доступа. Их максимум отвечает на один конечный запрос. Это частный случай условия на Hom."
+      ],
+      "en": [
+        "Describe a large system by small parts and how they assemble. A finite request can often be settled at one intermediate stage.",
+        "If an archive only grows, all documents on a finite list eventually become available together. Find the first such day.",
+        "Gabriel–Ulmer duality recovers locally finitely presentable C as Lex(Cfpᵒᵖ,{set:Set}). Cfp consists of {fp:finitely presentable objects} and Lex denotes finite-limit-preserving functors.",
+        "Finite presentability means {hom:Hom}(K,−) preserves filtered colimits. For increasing sets such a colimit is their union.",
+        "Each f entry gives a first day of access. Their maximum settles one finite request. This illustrates one case of the Hom condition."
+      ]
+    },
+    "closed": {
+      "next": "adjunction",
+      "names": [
+        "f",
+        "g"
+      ],
+      "test": "const ok: boolean = g.every((row,z) =>\n  [0,1].every(x =>\n    Number(row[x]) === f[2*z+x]\n  )\n);",
+      "ru": [
+        "Функция двух аргументов может принять один и вернуть функцию, ожидающую второй. Экспонента позволяет обращаться с такими функциями как с объектами.",
+        "Передайте в расчёт цены тариф один раз. Получится функция, которая принимает только количество товара.",
+        "При наличии произведений экспонента Bᴬ представляет {functor:функтор} Z ↦ {hom:Hom}(Z × A,B). Это значит {hom:Hom}(Z,Bᴬ) ≅ {hom:Hom}(Z × A,B) {natural:естественно} по Z.",
+        "Когда Bᴬ есть для всех B, операция возведения в степень A сопряжена справа к умножению на A. В {set:Set} Bᴬ — множество функций A → B.",
+        "f хранит ответы для четырёх пар, g — две строки по первому аргументу. Читаем каждую строку по второму."
+      ],
+      "en": [
+        "A two-argument function can take one input and return a function awaiting the other. An exponential treats such functions as objects.",
+        "Supply the tariff to a price calculation once. The result accepts just a quantity.",
+        "Given products, Bᴬ represents the {functor:functor} Z ↦ {hom:Hom}(Z × A,B). This means {hom:Hom}(Z,Bᴬ) ≅ {hom:Hom}(Z × A,B) {natural:naturally} in Z.",
+        "When Bᴬ exists for every B, exponentiation by A is right adjoint to product with A. In {set:Set}, Bᴬ is the set of functions A → B.",
+        "f stores answers for four pairs. g holds two rows indexed by the first argument. Read each row at the second argument."
+      ]
+    },
+    "profunctor": {
+      "next": "coend",
+      "names": [
+        "P"
+      ],
+      "test": "const moves = [[2,0],[3,1],[0,1],[2,3]];\nconst ok: boolean = moves.every(\n  ([i,j]) => P[i] <= P[j]\n);",
+      "ru": [
+        "Профунктор описывает способы связать объект одной категории с объектом другой. При изменении входа или выхода связь можно переносить.",
+        "Если кот помещается в коробку, то меньший кот тоже поместится. При увеличении коробки прежняя возможность сохраняется.",
+        "Здесь P ∶ C ⇸ D означает {functor:функтор} Cᵒᵖ × D → {set:Set}. Первая переменная действует в обратном направлении, вторая — в прямом.",
+        "Чтобы составить две связи, выбирают промежуточный объект, а затем отождествляют эквивалентные описания перехода. Это делает коконец.",
+        "Пары 00,01,10,11 пронумерованы от 0 до 3. Для каждого допустимого изменения проверяем сохранение единицы."
+      ],
+      "en": [
+        "A profunctor describes ways to relate objects in two categories. A connection can be transported when inputs or outputs change.",
+        "If a cat fits in a box, so does a smaller cat. A larger box also preserves the fit.",
+        "Here P ∶ C ⇸ D means a {functor:functor} Cᵒᵖ × D → {set:Set}. The first input acts backwards and the second forwards.",
+        "To compose two connections choose an intermediate object and identify equivalent descriptions of the transfer. A coend performs this step.",
+        "Pairs 00,01,10,11 are numbered from 0 to 3. Check that each permitted change preserves a 1."
+      ]
+    },
+    "coend": {
+      "next": "profunctor",
+      "names": [
+        "F",
+        "q",
+        "p"
+      ],
+      "test": "const ok: boolean = p.every((v,x) =>\n  v === q[F[x]]\n);",
+      "ru": [
+        "Один результат можно записать с разными промежуточными шагами. Коконец собирает записи вместе и отождествляет те, которые связаны переносом шага.",
+        "У двух перевозчиков одна и та же передача посылки может быть записана в конце первого маршрута или в начале второго. Счёт не должен зависеть от записи.",
+        "Для H ∶ Cᵒᵖ × C → {set:Set} и малой C коконец ∫ᶜ H(c,c) — объединение с метками всех H(c,c) по {relation:отношению эквивалентности}, порождённому H(u,1)x ∼ H(1,u)x при u ∶ a → b, x ∈ H(b,a).",
+        "Композиция профункторов берёт коконец от пар переходов по всем промежуточным объектам.",
+        "Сравните метку p до переноса с q после переноса по F. Код проверяет, можно ли присвоить общую метку классу."
+      ],
+      "en": [
+        "The same result can use different intermediate steps. A coend collects descriptions and identifies those related by moving a step across the middle.",
+        "Two carriers may log a handoff at the end of one route or at the start of the next. The bill should be independent of that choice.",
+        "For H ∶ Cᵒᵖ × C → {set:Set} with C small, ∫ᶜ H(c,c) is the disjoint union of H(c,c) modulo the {relation:equivalence relation} generated by H(u,1)x ∼ H(1,u)x for u ∶ a → b and x ∈ H(b,a).",
+        "Composition of profunctors takes a coend of pairs of transitions over all intermediate objects.",
+        "Compare label p before transfer with q after transfer by F. This tests whether the label descends to the quotient."
+      ]
+    },
+    "topos": {
+      "next": "sheaf",
+      "names": [
+        "A",
+        "chi"
+      ],
+      "test": "const ok: boolean = A.every((v,x) =>\n  chi[x] === v\n);",
+      "ru": [
+        "Топос — среда, где с объектами можно работать во многом как с множествами. В ней есть собственный способ выражать, когда условие верно.",
+        "В списке гостей достаточно ответа «да» или «нет». Для данных по районам полезнее знать, на какой части территории утверждение верно.",
+        "Элементарный топос имеет конечные {cone:пределы}, {exp:экспоненты} и {classifier:классификатор подобъектов} Ω. Всякий подобъект A ↪ X получается обратным образом истины по единственной χ ∶ X → Ω.",
+        "Топос Гротендика эквивалентен категории пучков на малом {site:сайте}. Для пучков на пространстве значения истинности над областью — её открытые части.",
+        "В {set:Set} берём Ω = из двух значений 0 и 1. Сравниваем признак χ с принадлежностью A в каждой точке."
+      ],
+      "en": [
+        "A topos is a setting in which objects behave much like sets. It has its own way to express when a condition holds.",
+        "A guest list needs yes or no. With regional data it can be more useful to know on which part of the territory a statement holds.",
+        "An elementary topos has finite {cone:limits}, {exp:exponentials} and a {classifier:subobject classifier} Ω. Each subobject A ↪ X is the inverse image of truth along a unique χ ∶ X → Ω.",
+        "A Grothendieck topos is equivalent to sheaves on a small {site:site}. For sheaves on a space the truth values over a region are its open parts.",
+        "In {set:Set} take Ω = with two values, 0 and 1. Compare χ with membership in A at each point."
+      ]
+    },
+    "model": {
+      "next": "localization",
+      "names": [
+        "u",
+        "v",
+        "d"
+      ],
+      "test": "const p = [0,0,1];\nconst ok: boolean = d[0] === u\n  && d.every((x,i) => p[x] === v[i]);",
+      "ru": [
+        "Два объекта могут быть разными и всё же совпадать по важным для нас свойствам. Модельная категория даёт правила удобной замены таких объектов.",
+        "В топологии сложное пространство заменяют более удобным для вычисления гомотопий. Для проверки замены решают задачи о продолжении отображений.",
+        "Модельная категория имеет все малые пределы и копределы, слабые эквивалентности W с правилом {three:двух из трёх} и две {weak:слабые системы факторизации} (C,F ∩ W), (C ∩ W,F). C — кофибрации, F — фибрации.",
+        "Локализация делает W обратимыми. На симплициальных множествах в модели Кана — Квиллена фибрации допускают подъём для всех включений {horn:рогов}.",
+        "d должна продолжить u и дать v после применения p. Это один квадрат. Для свойства подъёма нужно решить все такие квадраты."
+      ],
+      "en": [
+        "Two objects can differ while agreeing on the properties we care about. A model category provides rules for replacing them by convenient ones.",
+        "In topology we replace a space to make homotopy calculations easier. Extension problems help check the replacements.",
+        "A model category has all small limits and colimits, weak equivalences W satisfying {three:two out of three}, and two {weak:weak factorization systems} (C,F ∩ W), (C ∩ W,F). C are cofibrations and F fibrations.",
+        "Localization inverts W. In the Kan–Quillen model of simplicial sets, fibrations lift against all {horn:horn} inclusions.",
+        "d must extend u and give v after applying p. This is a single square. The lifting property requires all such squares."
+      ]
+    },
+    "localization": {
+      "next": "derived",
+      "names": [
+        "w",
+        "r"
+      ],
+      "test": "const ok: boolean = w.every((v,x) =>\n  r[v] === x && w[r[x]] === x\n);",
+      "ru": [
+        "Иногда для задачи удобно считать выбранные переходы обратимыми. Локализация создаёт среду, где для них можно идти и назад.",
+        "В арифметике переход от целых к рациональным разрешает деление на ненулевые числа. Категорный вариант добавляет обратные к выбранным стрелкам.",
+        "Локализация Q ∶ C → C[W⁻¹] переводит W в {iso:изоморфизмы}. Композиция с Q даёт {equiv:эквивалентность} функторов из C[W⁻¹] в D с функторами C → D, обращающими W.",
+        "Если обратить квазиизоморфизмы комплексов, получим производную категорию. Тогда можно выбирать удобный комплекс с теми же когомологиями в данном классе.",
+        "Здесь проверяется уже предложенная обратная таблица. Если её нет, формальная локализация всё равно может добавить обратную стрелку в другой категории."
+      ],
+      "en": [
+        "Sometimes a problem calls for treating chosen moves as reversible. Localization builds a setting in which we can travel backwards along them.",
+        "Passing from integers to rationals permits division by nonzero integers. The categorical version adds inverses to selected arrows.",
+        "Localization Q ∶ C → C[W⁻¹] sends W to {iso:isomorphisms}. Precomposition with Q gives an {equiv:equivalence} between functors from C[W⁻¹] to D and functors C → D inverting W.",
+        "Inverting quasi-isomorphisms of complexes gives the derived category. We can then work with convenient representatives in the same class.",
+        "Here we test a proposed inverse table. Even when none exists, formal localization can add an inverse in a different category."
+      ]
+    },
+    "derived": {
+      "next": "localization",
+      "names": [
+        "a",
+        "b",
+        "c",
+        "e",
+        "h"
+      ],
+      "test": "const commutes = a === c;\nconst ok: boolean = commutes\n  && b === 1 && h === 1;",
+      "ru": [
+        "Один расчёт можно записать разными цепочками шагов. Производная категория позволяет переходить между такими записями, сохраняя информацию о связях между степенями.",
+        "При склейке локальных данных могут возникнуть препятствия. Когомологии пучков помогают их измерять. Сравнение двух комплексов приводит к длинной точной последовательности.",
+        "Для абелевой категории A производная категория D(A) получается из категории {complex:комплексов} обращением отображений, дающих {iso:изоморфизмы} на всех {cohom:когомологиях}.",
+        "Это локализация по квазиизоморфизмам. Треугольник X → Y → {coneMap:Cone}(f) → X[1] для f ∶ X → Y и изоморфные ему треугольники выделены.",
+        "Для d(x,y) = (x,0) над полем из двух элементов a = c означает совместимость с d. На ядре действует b, на коядре h. Параметр e на них не влияет."
+      ],
+      "en": [
+        "One calculation may have different presentations as sequences of steps. A derived category lets us move between presentations while retaining relations between degrees.",
+        "Local data may have obstructions to gluing. Sheaf cohomology helps measure them. Comparing two complexes leads to a long exact sequence.",
+        "For an abelian category A the derived category D(A) is obtained from {complex:complexes} by inverting maps inducing {iso:isomorphisms} on every {cohom:cohomology} object.",
+        "This is localization at quasi-isomorphisms. For f ∶ X → Y the triangle X → Y → {coneMap:Cone}(f) → X[1] and triangles isomorphic to it are distinguished.",
+        "For d(x,y) = (x,0) over the two-element field, a = c means compatibility with d. The kernel sees b and the cokernel sees h. Neither depends on e."
+      ]
+    }
+  },
+  "terms": {
+    "horn": {
+      "topic": "higher",
+      "ru": "Рог Λⁿᵢ. Возьмите границу симплекса и оставьте все грани, кроме той, что напротив вершины i. В треугольнике Λ²₁ остаются 0 → 1 и 1 → 2. Название легче понять в объёме. У тетраэдра без одной стенки вершина i похожа на узкий конец рога, отверстие напротив — на раструб. При 0 < i < n рог называют внутренним.",
+      "en": "Horn Λⁿᵢ. Take the boundary of a simplex and keep all faces except the face opposite vertex i. In Λ²₁ this leaves 0 → 1 and 1 → 2. The name is easier to see in space. A tetrahedron without one wall has a narrow tip at i and an open bell opposite it, like a horn. It is inner when 0 < i < n."
+    },
+    "simplex": {
+      "topic": "higher",
+      "ru": "Симплекс. В размерностях 0, 1, 2, 3 это точка, отрезок, заполненный треугольник и тетраэдр. Грань напротив вершины получают, убрав эту вершину. В абстрактной модели вершины могут совпадать.",
+      "en": "Simplex. In dimensions 0, 1, 2, 3 think of a point, interval, filled triangle and tetrahedron. Omitting a vertex gives the face opposite it. Vertices can coincide in an abstract model."
+    },
+    "simplicial": {
+      "topic": "higher",
+      "ru": "Симплициальное множество. Наборы точек, рёбер, треугольников и их аналогов во всех размерностях с правилами выбора граней и повторения вершин. Эти правила согласованы. Точно это функтор Δᵒᵖ → Set, где Δ состоит из конечных непустых цепей и монотонных отображений.",
+      "en": "Simplicial set. Collections of points, edges, triangles and higher shapes with compatible rules for taking faces and repeating vertices. Precisely a functor Δᵒᵖ → Set, where Δ consists of nonempty finite chains and monotone maps."
+    },
+    "nerve": {
+      "topic": "nerve",
+      "ru": "Нерв. Запись всех цепочек переходов в категории. Две соседние стрелки дают треугольник, третье ребро которого — их композиция.",
+      "en": "Nerve. A record of every chain of arrows in a category. Two consecutive arrows give a triangle whose third edge is their composite."
+    },
+    "homotopy": {
+      "topic": "higher",
+      "ru": "Гомотопия. Непрерывное изменение одного отображения в другое. Например, можно распрямить дугу в отрезок на плоскости, удерживая оба конца.",
+      "en": "Homotopy. A continuous change from one map to another. For example, straighten an arc in the plane into a segment while fixing its ends."
+    },
+    "site": {
+      "topic": "sheaf",
+      "ru": "Сайт. Категория областей C с топологией Гротендика J, которая указывает, какие семейства стрелок покрывают область. Пример — открытые части плоскости с обычными покрытиями.",
+      "en": "Site. A category of regions C with a Grothendieck topology J specifying covers. Open subsets of a plane with their usual covers are an example."
+    },
+    "presheaf": {
+      "topic": "sheaf",
+      "ru": "Предпучок. Для каждой области U есть набор данных F(U). По стрелке V → U данные с U переносятся на V. Последовательные переносы совпадают с прямым, а перенос по единице ничего не меняет. Склейку ещё нужно проверить.",
+      "en": "Presheaf. Each region U has possible data F(U). Along V → U the data on U restrict to V. Successive restrictions agree with a direct one and identities change nothing. Gluing still needs to be checked."
+    },
+    "cover": {
+      "topic": "sheaf",
+      "ru": "Покрытие. Для обычных областей их объединение должно дать всю U. Решето на U — набор стрелок в U, замкнутый относительно приписывания любого шага перед ними. Покрывающие решета выбирает топология J. Nat(R,F) — все согласованные семейства данных на стрелках R.",
+      "en": "Cover. Ordinary regions must have union U. A sieve on U is a collection of arrows into U closed under adding any earlier step. The topology J specifies the covering sieves. Nat(R,F) consists of all compatible families of data on arrows in R."
+    },
+    "section": {
+      "topic": "sheaf",
+      "ru": "Сечение. Один допустимый набор данных на области U, то есть элемент F(U). Для левой камеры таким набором служит пара показаний по мискам 0 и 1.",
+      "en": "Section. One possible dataset over U, an element of F(U). For the left camera this is a pair of readings at bowls 0 and 1."
+    },
+    "restrict": {
+      "topic": "sheaf",
+      "ru": "Ограничение. Оставьте из сводки только данные о выбранной части. Из [0,1,0] на мисках 0,1,2 получаем [1,0] на мисках 1,2.",
+      "en": "Restriction. Keep just the readings in the chosen region. From [0,1,0] on bowls 0,1,2 we get [1,0] on bowls 1,2."
+    },
+    "functor": {
+      "topic": "functors",
+      "ru": "Функтор. Перевод объектов и стрелок между категориями, сохраняющий единицы и композицию. Эндофунктор возвращается в ту же категорию. Знак ᵒᵖ разворачивает стрелки.",
+      "en": "Functor. A translation of objects and arrows preserving identities and composites. An endofunctor lands back in the same category. The superscript ᵒᵖ reverses arrows."
+    },
+    "arrow": {
+      "topic": "base",
+      "ru": "Стрелка, или морфизм. Допустимый переход с указанным началом и концом. Между множествами можно брать функции, между числами в порядке — факт x ≤ y.",
+      "en": "Arrow or morphism. An allowed move with a specified source and target. Use functions between sets or the fact that x ≤ y in an order."
+    },
+    "compose": {
+      "topic": "base",
+      "ru": "Композиция g ∘ f. Сначала выполните f, затем g. Результат f должен подходить на вход g. Единичная стрелка оставляет объект на месте.",
+      "en": "Composition g ∘ f. Apply f first, then g. The output of f must fit the input of g. An identity arrow leaves the object in place."
+    },
+    "pullback": {
+      "topic": "limits",
+      "ru": "Расслоенное произведение. Для A → C ← B в множествах это пары (a,b), которые дают одно значение в C. Например, две строки с одним номером заказа.",
+      "en": "Pullback. For A → C ← B in sets take pairs (a,b) giving the same value in C. Think of two rows with the same order number."
+    },
+    "cell": {
+      "topic": "two",
+      "ru": "2-клетка. Стрелка между двумя переходами с общими началом и концом. Пример — естественное преобразование между функторами.",
+      "en": "2-cell. An arrow between moves with common endpoints. A natural transformation between functors is one example."
+    },
+    "iso": {
+      "topic": "examples",
+      "ru": "Изоморфизм. Стрелка, у которой есть обратная. Их композиция в каждом порядке даёт соответствующую единицу.",
+      "en": "Isomorphism. An arrow with an inverse. Composing in either order gives the appropriate identity."
+    },
+    "terminal": {
+      "topic": "limits",
+      "ru": "Конечный, или терминальный, объект. В него из любого объекта ведёт ровно одна стрелка. В Set подойдёт любое одноэлементное множество. У начального объекта стрелки направлены наружу.",
+      "en": "Terminal object. Each object has exactly one arrow to it. In Set any singleton works. For an initial object the arrows go out instead."
+    },
+    "cone": {
+      "topic": "limits",
+      "ru": "Конус. Из одной вершины проведены стрелки ко всем объектам диаграммы. Для каждой стрелки диаграммы прямой путь из вершины совпадает с обходным. Предел — такой конус, через который единственным способом проходит любой другой.",
+      "en": "Cone. Arrows run from a single vertex to every object of a diagram. Following a diagram arrow agrees with the direct route from the vertex. A limit is a cone through which every other one factors uniquely."
+    },
+    "predicate": {
+      "topic": "logic",
+      "ru": "Предикат. Условие со свободным местом для значения. Например, «позиция x готова». Подставив номер, получим истину или ложь.",
+      "en": "Predicate. A condition with a slot for a value, such as “line x is ready”. Supplying a line number yields true or false."
+    },
+    "fibre": {
+      "topic": "logic",
+      "ru": "Слой над y. Все x с f(x) = y. Например, все позиции одного заказа. У пустого заказа слой пуст.",
+      "en": "Fibre over y. All x with f(x) = y. Think of all the lines of one order. An empty order has an empty fibre."
+    },
+    "implication": {
+      "topic": "logic",
+      "ru": "Импликация P ⇒ Q. Когда P истинно, Q тоже должно быть истинно. Ложь возникает только при истинном P и ложном Q.",
+      "en": "Implication P ⇒ Q. Whenever P holds, Q must hold too. Only true P with false Q violates it."
+    },
+    "natural": {
+      "topic": "functors",
+      "ru": "Естественное преобразование α из F в G. Для каждого A есть стрелка αₐ ∶ F(A) → G(A). Сделать переход и затем сменить представление даёт тот же результат, что сменить представление и затем сделать переход. Nat(F,G) собирает все такие α.",
+      "en": "Natural transformation α from F to G. Each A has an arrow αₐ ∶ F(A) → G(A). Moving then converting gives the same result as converting then moving. Nat(F,G) collects all such α."
+    },
+    "equiv": {
+      "topic": "functors",
+      "ru": "Эквивалентность категорий. Есть функторы туда и обратно. Оба обхода естественно изоморфны соответствующим тождественным функторам.",
+      "en": "Equivalence of categories. There are functors both ways. Both round trips are naturally isomorphic to the corresponding identity functors."
+    },
+    "algebra": {
+      "topic": "monad",
+      "ru": "Алгебра монады. Объект X с вычислением a ∶ TX → X. Оно возвращает одиночное значение без изменений, а два слоя можно сначала объединить или вычислить по очереди.",
+      "en": "Monad algebra. An object X with evaluation a ∶ TX → X. It leaves a pure value unchanged. Two layers can either be flattened first or evaluated in sequence."
+    },
+    "image": {
+      "topic": "factorization",
+      "ru": "Образ. Значения, которые реально выдаёт функция хотя бы на одном входе. У [0,2,0] это 0 и 2.",
+      "en": "Image. Values attained on at least one input. For [0,2,0] these are 0 and 2."
+    },
+    "fp": {
+      "topic": "gabriel-ulmer",
+      "ru": "Конечно представимый объект K. Отображения из него в фильтрованный копредел задаются уже на отдельных этапах, а равенство таких отображений видно на общем более позднем этапе. В Set это конечные множества.",
+      "en": "Finitely presentable object K. Maps from K into a filtered colimit arise at individual stages and equalities are detected at common later stages. In Set these are finite sets."
+    },
+    "relation": {
+      "topic": "coend",
+      "ru": "Отношение эквивалентности. Правило считать записи одинаковыми, которое соблюдает рефлексивность, симметрию и транзитивность. Класс собирает все записи, равные по этому правилу.",
+      "en": "Equivalence relation. A reflexive, symmetric and transitive rule for treating entries as equal. A class collects all entries equal under the rule."
+    },
+    "exp": {
+      "topic": "closed",
+      "ru": "Экспонента Bᴬ. Объект функций из A в B. У него есть операция вычисления, которая по функции и аргументу из A даёт значение в B.",
+      "en": "Exponential Bᴬ. A function object from A to B. Evaluation takes a function and an input in A and gives a value in B."
+    },
+    "classifier": {
+      "topic": "topos",
+      "ru": "Классификатор подобъектов. Объект Ω с выделенной истиной 1 → Ω. Каждую часть X можно единственным образом задать условием X → Ω. Для множеств это обычная характеристическая функция.",
+      "en": "Subobject classifier. An object Ω with a chosen truth 1 → Ω. Each part of X is specified uniquely by a condition X → Ω. For sets this is a characteristic function."
+    },
+    "three": {
+      "topic": "model",
+      "ru": "Два из трёх. Если среди f, g и g ∘ f любые две стрелки — слабые эквивалентности, то третья тоже.",
+      "en": "Two out of three. If any two of f, g and g ∘ f are weak equivalences then so is the third."
+    },
+    "weak": {
+      "topic": "model",
+      "ru": "Слабая система факторизации. Каждая стрелка раскладывается на левую и правую. Левые стрелки — в точности те, для которых любой согласованный квадрат с правой стрелкой допускает диагональ, и наоборот. Единственность диагонали не требуется.",
+      "en": "Weak factorization system. Every arrow factors as a left arrow then a right one. Left arrows are exactly those lifting against all right arrows, and conversely. The diagonal need not be unique."
+    },
+    "complex": {
+      "topic": "derived",
+      "ru": "Коцепной комплекс. Последовательность объектов с переходами d из степени n в n+1. Два последовательных перехода дают ноль. Сдвиг X[1] ставит Xⁿ⁺¹ на место Xⁿ и меняет знак d.",
+      "en": "Cochain complex. Objects with maps d from degree n to n+1. Two successive maps compose to zero. The shift X[1] puts Xⁿ⁺¹ in degree n and negates d."
+    },
+    "cohom": {
+      "topic": "derived",
+      "ru": "Когомология Hⁿ. Элементы, которые следующий шаг переводит в ноль, с точностью до результатов предыдущего шага. Формула Hⁿ = ker dⁿ / im dⁿ⁻¹.",
+      "en": "Cohomology Hⁿ. Elements sent to zero by the next step, modulo outputs of the previous step. In symbols Hⁿ = ker dⁿ / im dⁿ⁻¹."
+    },
+    "coneMap": {
+      "topic": "derived",
+      "ru": "Конус отображения f ∶ X → Y. Комплекс Y ⊕ X[1] с дифференциалом (y,x) ↦ (dy + f(x),−dx). Его когомологии исчезают ровно тогда, когда f — квазиизоморфизм.",
+      "en": "Mapping cone of f ∶ X → Y. The complex Y ⊕ X[1] has differential (y,x) ↦ (dy + f(x),−dx). Its cohomology vanishes exactly when f is a quasi-isomorphism."
+    },
+    "bijection": {
+      "topic": "examples",
+      "ru": "Биекция. Каждому элементу слева отвечает ровно один справа и наоборот. В случае пучка каждое согласованное семейство имеет одну и только одну склейку. Можно однозначно восстановить и целое по частям, и части по целому.",
+      "en": "Bijection. Each item on either side corresponds to exactly one on the other. For a sheaf each compatible family has exactly one gluing. The whole determines the parts and the parts determine the whole."
+    },
+    "extend": {
+      "topic": "higher",
+      "ru": "Продолжить карту. Добавить недостающие данные так, чтобы все уже заданные части остались как были. В Λ²₁ даны два ребра. Заполнение добавляет третье ребро и сам двумерный симплекс. Дальше условие проверяется в каждой размерности.",
+      "en": "Extend a map. Supply missing data without changing any given part. In Λ²₁ we have two edges. A filler adds the third edge and the 2-simplex itself. The condition continues in every higher dimension."
+    },
+    "matching": {
+      "topic": "sheaf",
+      "ru": "Nat(R,F) — множество согласованных семейств. Для каждой стрелки из R выбирают сечение над её областью. Если затем перейти на меньшую область, заданное там сечение должно совпасть с ограничением выбранного. Для двух камер это равенство показаний об общей миске.",
+      "en": "Nat(R,F) is the set of compatible families. Choose a section on the domain of every arrow in R. After restricting to a smaller region, the chosen section there must agree with the restriction. For the two cameras this means equal readings on the common bowl."
+    },
+    "hom": {
+      "topic": "yoneda",
+      "ru": "Hom(A,B) — множество всех стрелок из A в B. Например, между двумя двухэлементными множествами есть четыре функции. Знак «−» на месте объекта оставляет это место свободным.",
+      "en": "Hom(A,B) is the set of all arrows from A to B. For example, there are four functions between two two-element sets. A dash in place of an object keeps that input open."
+    },
+    "retract": {
+      "topic": "karoubi",
+      "ru": "Ретракт. Из A можно войти в B по i и вернуться по r так, что r ∘ i = 1 на A. Например, добавьте к записи пустую колонку, а затем удалите её.",
+      "en": "Retract. Go from A into B by i and back by r with r ∘ i equal to the identity on A. For example, add a blank column to a record, then drop it."
+    },
+    "set": {
+      "topic": "types",
+      "ru": "Set — категория множеств. Объекты — наборы элементов, стрелки — функции между ними. Функция каждому входу сопоставляет ровно один выход.",
+      "en": "Set is the category of sets. Objects are collections of elements and arrows are functions. A function assigns exactly one output to each input."
+    },
+    "glue": {
+      "topic": "sheaf",
+      "ru": "Склейка — одно сечение на всей области, которое при ограничении на каждую часть возвращает ровно исходные данные этой части. У пучка совпадение на перекрытиях гарантирует, что склейка существует и единственна.",
+      "en": "A gluing is one section over the whole region whose restriction to each part gives exactly the data assigned there. For a sheaf agreement on overlaps guarantees existence and uniqueness."
+    }
+  }
+}

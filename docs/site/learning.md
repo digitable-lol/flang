@@ -11,7 +11,9 @@ the first two postconditions. Would they rule out returning zero every time?
 ## Can this order ship?
 
 Make the courier's choices in the [box puzzle](category-map.html#associations/quantifiers).
-Then open the [order table](category-map.html#practice/quantifiers?v=001110100).
+Read the TypeScript beside the problem. What does `every` return on
+an empty array? Imagine dropping the length check and find the order
+whose decision changes. Then open the [order table](category-map.html#practice/quantifiers?v=001110100).
 Row `f` assigns a line to an order. Row `P` says whether that line is ready.
 Read `S` by order number to see what the courier will take.
 

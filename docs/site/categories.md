@@ -1,5 +1,12 @@
 # Categories and functors
 
+**Reading the map.** In the [quasi-category lesson](category-map.html#topic/higher)
+select “inner horn”. Two lift trips give two sides of a triangle. Restore
+the direct trip and watch the TypeScript result change. In the
+[sheaf lesson](category-map.html#sheaf), find out why two cameras must agree
+on one bowl. Array indices start at zero. The second camera's first entry
+is for bowl 1.
+
 Choose a topic on the [category theory map](category-map.html).
 In Practice, edit a function and compare two paths in a diagram.
 In List, look up a theorem by name and follow the link to its proof.
@@ -34,7 +41,7 @@ simply record an order relation.
 | [Round up](category-map.html#associations/monad/basic) and [round down](category-map.html#associations/comonad) | A monad and a comonad on the same chain |
 | [Two cameras](category-map.html#associations/sheaf) | Compatibility of observations on an overlap |
 
-Analogies offers a hint and a worked solution for the starting data.
+Lesson offers a hint and a worked solution for the starting data.
 Practice lets you edit every input. Copy the page address to share the
 current values. Your browser stores the list of solved problems locally.
 The library panel links to a formal statement or construction checked

@@ -105,7 +105,40 @@ export function readCategories(root) {
     if(!modules.some(m=>m.path===path && m.topic===id && m.entries.some(([,name])=>name===title)))
       throw Error('Missing library result for '+id);
   }
-  return {groups,modules,stories};
+  const guide=JSON.parse(asset('category-guide.json'));
+  verifyGuide(groups,guide);
+  return {groups,modules,stories,guide};
+}
+
+export function lessonProgram(lesson,values){
+  const decl=values.map((row,i)=>{
+    const one=row.length===1;
+    const type=typeof row[0]+(one?'':'[]');
+    return 'const '+lesson.names[i]+': '+type+' = '+JSON.stringify(one?row[0]:row)+';';
+  });
+  return [...decl,'',lesson.test,'console.log(ok);'].join('\n');
+}
+
+function verifyGuide(groups,{lessons,terms}){
+  const examples=categoryExamples(a=>a);
+  const known=id=>groups.some(([key])=>key===id);
+  if(Object.keys(lessons).length!==groups.length)throw Error('Lesson count');
+  for(const [id] of groups){
+    const l=lessons[id], fields=examples[id].fields;
+    if(!l||!known(l.next)||l.next===id||l.names.length!==fields.length||
+       new Set(l.names).size!==fields.length||!l.test.includes('const ok: boolean'))
+      throw Error('Invalid lesson for '+id);
+    for(const lang of ['ru','en']){
+      if(l[lang]?.length!==5||!l[lang].every(s=>s.trim()))throw Error('Missing lesson text for '+id);
+      for(const line of l[lang]){
+        const rest=line.replace(/\{(\w+):([^{}]+)\}/g,(_,key)=>{
+          if(!terms[key]?.[lang]?.trim()||!known(terms[key].topic))throw Error('Unknown term '+key);
+          return '';
+        });
+        if(/[{}]/.test(rest))throw Error('Invalid term in '+id+': '+rest);
+      }
+    }
+  }
 }
 
 const asset = file => readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -117,7 +150,10 @@ export function categoryPage(data, {language, commit, mark, icon, fallback}) {
   const source = 'https://github.com/digitable-lol/flang/blob/' + (commit || 'main') + '/flang/tt/library/category/';
   const stories=Object.fromEntries(Object.entries(data.stories).map(([id,{start,solution,edit,result,ru,en}])=>
     [id,{start,solution,edit,result,lines:t(ru,en)}]));
-  const json = JSON.stringify({...data,source,stories}).replaceAll('<','\\u003c');
+  const localize=rows=>Object.fromEntries(Object.entries(rows).map(([id,{ru,en,...rest}])=>
+    [id,{...rest,text:t(ru,en)}]));
+  const guide={lessons:localize(data.guide.lessons),terms:localize(data.guide.terms)};
+  const json = JSON.stringify({...data,guide,source,stories}).replaceAll('<','\\u003c');
   return `<!doctype html>
 <html lang="${language}">
 <head>
@@ -147,7 +183,7 @@ export function categoryPage(data, {language, commit, mark, icon, fallback}) {
   <div class="tabs">
     <button id="graph" aria-pressed="true">${t('Граф','Graph')}</button>
     <button id="list" aria-pressed="false">${t('Список','List')}</button>
-    <button id="associations" aria-pressed="false">${t('Ассоциации','Analogies')}</button>
+    <button id="associations" aria-pressed="false">${t('Урок','Lesson')}</button>
     <button id="practice" aria-pressed="false">${t('Практика','Practice')}</button>
   </div>
 </nav>
@@ -168,6 +204,6 @@ export function categoryPage(data, {language, commit, mark, icon, fallback}) {
   <noscript>${fallback}</noscript>
 </main>
 <script type="application/json" id="data">${json}</script>
-<script>(() => {\n${categoryExamples}\n${changedExample}\n${readValues}\n${indices}\n${scoreStory}\n${asset('category-map.js')}\n})();</script>
+<script>(() => {\n${lessonProgram}\n${categoryExamples}\n${changedExample}\n${readValues}\n${indices}\n${scoreStory}\n${asset('category-map.js')}\n})();</script>
 </body></html>`;
 }

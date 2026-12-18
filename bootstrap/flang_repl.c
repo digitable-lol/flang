@@ -11538,7 +11538,7 @@ static void human_proof(const char *path, const proof_tally *t, int code) {
     msg_printf(stderr, "human.disagree", "Ядра разошлись   %s\n", path);
   } else if (t->total == 0 && t->laws_grid == 0 && t->laws_assumed == 0) {
     msg_printf(stderr, "human.empty", "Нет утверждений для доказательства   %s\n", path);
-  } else if (t->checker == 3 || (proof_independent && proof_replay.replayed < t->proved)) {
+  } else if ((t->checker == 3 && code == 0) || (proof_independent && proof_replay.replayed < t->proved)) {
     msg_printf(stderr, "human.partial", "Независимая проверка неполна   %s\n", path);
   } else if (code != 0) {
     msg_printf(stderr, "human.gaps", "Доказано не всё   %s\n", path);

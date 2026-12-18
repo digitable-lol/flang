@@ -687,6 +687,7 @@ because of the `FLANG_` prefix. The main ones are described in the
 |---|---|
 | `FLANG_JOBS`, `FLANG_THREADS` | the number of processes `check` uses for independent proofs; the number of threads for parallel evaluation |
 | `FLANG_TMP` | the directory for temporary files |
+| `FLANG_OUTPUT` | The check, test and emit commands show a terminal summary. Use human for the summary in a file or classic for the original format |
 | `FLANG_LANG`, `FLANG_MESSAGE_DIR` | the language of messages and the directory with their texts |
 | `FLANG_MODULE_DIR`, `FLANG_MODULE_ROOT` | where to look for modules; the directory above which the search does not go |
 | `FLANG_RUNTIME_DIR`, `FLANG_FSPEC_TEMPLATE_DIR` | runtime sources for `emit`; templates for `flang new` |
@@ -847,6 +848,7 @@ status are recorded: stable, new or removed.
 | `FLANG_ORDER_NOT_ANTISYMMETRIC` | `partialorder.flang` | — |
 | `FLANG_ORDER_NOT_REFLEXIVE` | `partialorder.flang` | — |
 | `FLANG_ORDER_NOT_TRANSITIVE` | `partialorder.flang` | — |
+| `FLANG_OUTPUT` | `flang_repl.c` | — |
 | `FLANG_OVERFLOW` | `interpret.flang`, `types.flang` | — |
 | `FLANG_OVERFLOW_RISK` | `types.flang`, `flang_repl.c` | — |
 | `FLANG_PACKAGE` | `flang_repl.c` | — |

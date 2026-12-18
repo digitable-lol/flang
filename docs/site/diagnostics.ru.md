@@ -683,6 +683,7 @@ $ echo $?
 |---|---|
 | `FLANG_JOBS`, `FLANG_THREADS` | число процессов `check` под независимые доказательства; число потоков для параллельных вычислений |
 | `FLANG_TMP` | каталог временных файлов |
+| `FLANG_OUTPUT` | В терминале команды check, test и emit показывают краткий итог. Значение human включает его и в файле, classic возвращает прежний формат |
 | `FLANG_LANG`, `FLANG_MESSAGE_DIR` | язык сообщений и каталог с их текстами |
 | `FLANG_MODULE_DIR`, `FLANG_MODULE_ROOT` | где искать модули; каталог, выше которого поиск не поднимается |
 | `FLANG_RUNTIME_DIR`, `FLANG_FSPEC_TEMPLATE_DIR` | исходники рантайма для `emit`; шаблоны для `flang new` |
@@ -843,6 +844,7 @@ $ echo $?
 | `FLANG_ORDER_NOT_ANTISYMMETRIC` | `partialorder.flang` | — |
 | `FLANG_ORDER_NOT_REFLEXIVE` | `partialorder.flang` | — |
 | `FLANG_ORDER_NOT_TRANSITIVE` | `partialorder.flang` | — |
+| `FLANG_OUTPUT` | `flang_repl.c` | — |
 | `FLANG_OVERFLOW` | `interpret.flang`, `types.flang` | — |
 | `FLANG_OVERFLOW_RISK` | `types.flang`, `flang_repl.c` | — |
 | `FLANG_PACKAGE` | `flang_repl.c` | — |

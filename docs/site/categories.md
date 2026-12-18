@@ -185,6 +185,19 @@ uses explicit hypotheses on the Joyal and Rezk models and a Reedy
 weighted colimit rule. The project still assumes those inputs.
 See [Joyal and Tierney, Theorem 4.12](https://arxiv.org/abs/math/0607820).
 
+**What can we check with two labels?** Suppose `a` assigns an answer to
+each of the labels 0 and 1, and `v` is the selected label. Replacing `a`
+with the constant function at `a(v)` preserves the selected answer. Can
+we recover the original function up to homotopy? In `E[1]` the transition
+between the labels is invertible. This lets us move from the constant
+function back to the original one. Try this with only the arrow `0 → 1`
+and `v = 1`. Which arrow is missing?
+
+[Transport.lean](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Transport.lean) works with any number of labels. Its
+`comparison_test` proves that two tests on homotopy classes agree.
+Obtaining the standard model structures still requires a factorization
+on each side and an identification of the models.
+
 **When is one row enough?** Draw the comparison of two tables.
 The horizontal arrows compare the tables. The vertical arrows take
 row 0 to row `n`.

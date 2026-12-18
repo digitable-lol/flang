@@ -1,12 +1,15 @@
 name = "flang-categories"
 version = "0.1.0"
-defaultTargets = ["Applications", "Comparison"]
+defaultTargets = ["Applications", "Comparison", "Transport"]
 
 [[lean_lib]]
 name = "Applications"
 
 [[lean_lib]]
 name = "Comparison"
+
+[[lean_lib]]
+name = "Transport"
 
 [[require]]
 name = "mathlib"

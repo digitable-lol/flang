@@ -1,8 +1,9 @@
 # A practical guide to flang
 
-Make two decisions for a bookshop. First decide whether to ship an order.
+Make three decisions for a bookshop. First decide whether to ship an order.
 Then calculate a refund and prove that its amount is correct for every
-permitted input.
+permitted input. Finally, write a discount policy as a user story and
+call it at checkout.
 
 Start with the boxes if this is your first program. If you already write
 functions, open the [refund example](playground.html#text=0LzQvtC00YPQu9GMIMKr0JLQvtC30LLRgNCw0YLCuwoK0YLQvtGC0LDQu9GM0L3QsNGPINGE0YPQvdC60YbQuNGPIMKr0JLQtdGA0L3Rg9GC0YzCuwogINC_0YDQuNC90LjQvNCw0LXRgiDQvtC_0LvQsNGH0LXQvdC-OiDQvdC10L7RgtGA0LjRhtCw0YLQtdC70YzQvdC-0LUsINC30LDQv9GA0L7RiNC10L3Qvjog0L3QtdC-0YLRgNC40YbQsNGC0LXQu9GM0L3QvtC1CiAg0LLQvtC30LLRgNCw0YnQsNC10YIg0L3QtdC-0YLRgNC40YbQsNGC0LXQu9GM0L3QvtC1CiAg0L7QsdC10YHQv9C10YfQuNCy0LDQtdGCIMKr0L3QtSDQsdC-0LvRjNGI0LUg0L_Qu9Cw0YLQtdC20LDCuyDRgNC10LfRg9C70YzRgtCw0YIg0L3QtSDQsdC-0LvRjNGI0LUg0L7Qv9C70LDRh9C10L3QvgogINC-0LHQtdGB0L_QtdGH0LjQstCw0LXRgiDCq9C90LUg0LHQvtC70YzRiNC1INC30LDRj9Cy0LrQuMK7INGA0LXQt9GD0LvRjNGC0LDRgiDQvdC1INCx0L7Qu9GM0YjQtSDQt9Cw0L_RgNC-0YjQtdC90L4KICDQvtCx0LXRgdC_0LXRh9C40LLQsNC10YIgwqvQvNC40L3QuNC80YPQvMK7INC10YHQu9C4INC30LDQv9GA0L7RiNC10L3QviDQvdC1INCx0L7Qu9GM0YjQtSDQvtC_0LvQsNGH0LXQvdC-INGC0L4g0YDQtdC30YPQu9GM0YLQsNGCINGA0LDQstC10L0g0LfQsNC_0YDQvtGI0LXQvdC-INC40L3QsNGH0LUg0YDQtdC30YPQu9GM0YLQsNGCINGA0LDQstC10L0g0L7Qv9C70LDRh9C10L3QvgogINC_0YDQuNC80LXRgCDCq9GH0LDRgdGC0Ywg0L_Qu9Cw0YLQtdC20LDCuwogICAg0LTQsNC90L4g0L7Qv9C70LDRh9C10L3QviDRgNCw0LLQvdC-IDgwMAogICAg0LTQsNC90L4g0LfQsNC_0YDQvtGI0LXQvdC-INGA0LDQstC90L4gMzAwCiAgICDQvtC20LjQtNCw0LXRgtGB0Y8gMzAwCiAg0L_RgNC40LzQtdGAIMKr0LLRi9GI0LUg0L_Qu9Cw0YLQtdC20LDCuwogICAg0LTQsNC90L4g0L7Qv9C70LDRh9C10L3QviDRgNCw0LLQvdC-IDgwMAogICAg0LTQsNC90L4g0LfQsNC_0YDQvtGI0LXQvdC-INGA0LDQstC90L4gOTAwCiAgICDQvtC20LjQtNCw0LXRgtGB0Y8gODAwCiAg0LXRgdC70Lgg0LfQsNC_0YDQvtGI0LXQvdC-INC90LUg0LHQvtC70YzRiNC1INC-0L_Qu9Cw0YfQtdC90L4g0YLQviDQt9Cw0L_RgNC-0YjQtdC90L4g0LjQvdCw0YfQtSDQvtC_0LvQsNGH0LXQvdC-Cg) and keep just
@@ -256,6 +257,54 @@ limit. Why do we need “any” when the first request has reduced the limit?
 
 Concurrent requests require an atomic read and update. Trace how two
 processes might both read 800 in a [database program](database.html).
+
+## Turn a user story into code
+
+A cashier enters a discount as a percentage. The store caps discounts at
+30%. Should the till reject a request for 40% or reduce it to 30%? The
+last line records the store's choice.
+
+```flang
+модуль «Скидка по карте»
+
+объект «Роль»
+  «кассир»: признак
+
+история «Ограничить скидку»
+  как «кассир»
+  хочу «скидка» не больше 30
+  чтобы "скидка по карте не превышала тридцати процентов"
+  при «скидка» не меньше 0
+  тогда при «скидка» 40 ответ 30
+```
+
+The compiler turns the story into a function of two arguments. The
+`как` line requires the cashier role. The `при` line requires a
+nonnegative request. The `хочу` line sets the cap, `чтобы` explains
+the reason and `тогда` supplies an executable example.
+
+In the [complete program](https://github.com/digitable-lol/flang/blob/main/flang/experimental/discount-story.flang), the checkout function calls the
+story. Run these commands from the repository root.
+
+```sh
+f=flang/experimental/discount-story.flang
+flang test "$f"
+flang check "$f" --proof --strict
+flang run "$f" --function 'Скидка на кассе' --args '{"сотрудник":{"кассир":true},"запрос":40}'
+```
+
+1. The four examples cover requests of 0, 15, 30 and 40. The final
+   command returns 30.
+2. The two proofs establish the upper bound in the story and in its
+   caller. A function that always returns zero would also satisfy the
+   bound. Which of the four examples would first catch that mistake?
+3. Change `true` to `false` in the command. Then restore `true` and
+   request −1. Both runs fail with `FLANG_PRECONDITION`. Read the
+   condition name to see which input to fix.
+
+Add `--explain` to `check --proof` to inspect the proof steps.
+Use `FLANG_OUTPUT=human` to keep the terminal summary when redirecting
+output. For machine processing use `flang check "$f" --proof --json`.
 
 ## Recognize the technique
 

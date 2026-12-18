@@ -1,8 +1,9 @@
 # Практикум по flang
 
-Разберём два решения интернет-магазина. Сначала решим, можно ли
+Разберём три решения интернет-магазина. Сначала решим, можно ли
 отправить заказ. Затем вычислим возврат и докажем, что сумма верна
-при любом допустимом запросе.
+при любом допустимом запросе. В конце запишем правило скидки
+в виде пользовательской истории и вызовем её на кассе.
 
 Новичку стоит начать с коробок. Если вы уже пишете функции, откройте
 [пример с возвратом](playground.html#text=0LzQvtC00YPQu9GMIMKr0JLQvtC30LLRgNCw0YLCuwoK0YLQvtGC0LDQu9GM0L3QsNGPINGE0YPQvdC60YbQuNGPIMKr0JLQtdGA0L3Rg9GC0YzCuwogINC_0YDQuNC90LjQvNCw0LXRgiDQvtC_0LvQsNGH0LXQvdC-OiDQvdC10L7RgtGA0LjRhtCw0YLQtdC70YzQvdC-0LUsINC30LDQv9GA0L7RiNC10L3Qvjog0L3QtdC-0YLRgNC40YbQsNGC0LXQu9GM0L3QvtC1CiAg0LLQvtC30LLRgNCw0YnQsNC10YIg0L3QtdC-0YLRgNC40YbQsNGC0LXQu9GM0L3QvtC1CiAg0L7QsdC10YHQv9C10YfQuNCy0LDQtdGCIMKr0L3QtSDQsdC-0LvRjNGI0LUg0L_Qu9Cw0YLQtdC20LDCuyDRgNC10LfRg9C70YzRgtCw0YIg0L3QtSDQsdC-0LvRjNGI0LUg0L7Qv9C70LDRh9C10L3QvgogINC-0LHQtdGB0L_QtdGH0LjQstCw0LXRgiDCq9C90LUg0LHQvtC70YzRiNC1INC30LDRj9Cy0LrQuMK7INGA0LXQt9GD0LvRjNGC0LDRgiDQvdC1INCx0L7Qu9GM0YjQtSDQt9Cw0L_RgNC-0YjQtdC90L4KICDQvtCx0LXRgdC_0LXRh9C40LLQsNC10YIgwqvQvNC40L3QuNC80YPQvMK7INC10YHQu9C4INC30LDQv9GA0L7RiNC10L3QviDQvdC1INCx0L7Qu9GM0YjQtSDQvtC_0LvQsNGH0LXQvdC-INGC0L4g0YDQtdC30YPQu9GM0YLQsNGCINGA0LDQstC10L0g0LfQsNC_0YDQvtGI0LXQvdC-INC40L3QsNGH0LUg0YDQtdC30YPQu9GM0YLQsNGCINGA0LDQstC10L0g0L7Qv9C70LDRh9C10L3QvgogINC_0YDQuNC80LXRgCDCq9GH0LDRgdGC0Ywg0L_Qu9Cw0YLQtdC20LDCuwogICAg0LTQsNC90L4g0L7Qv9C70LDRh9C10L3QviDRgNCw0LLQvdC-IDgwMAogICAg0LTQsNC90L4g0LfQsNC_0YDQvtGI0LXQvdC-INGA0LDQstC90L4gMzAwCiAgICDQvtC20LjQtNCw0LXRgtGB0Y8gMzAwCiAg0L_RgNC40LzQtdGAIMKr0LLRi9GI0LUg0L_Qu9Cw0YLQtdC20LDCuwogICAg0LTQsNC90L4g0L7Qv9C70LDRh9C10L3QviDRgNCw0LLQvdC-IDgwMAogICAg0LTQsNC90L4g0LfQsNC_0YDQvtGI0LXQvdC-INGA0LDQstC90L4gOTAwCiAgICDQvtC20LjQtNCw0LXRgtGB0Y8gODAwCiAg0LXRgdC70Lgg0LfQsNC_0YDQvtGI0LXQvdC-INC90LUg0LHQvtC70YzRiNC1INC-0L_Qu9Cw0YfQtdC90L4g0YLQviDQt9Cw0L_RgNC-0YjQtdC90L4g0LjQvdCw0YfQtSDQvtC_0LvQsNGH0LXQvdC-Cg) и попробуйте оставить только
@@ -256,6 +257,55 @@ batch.flang: примеров 3, прошло 3, не прошло 0
 При параллельных запросах чтение и обновление остатка должны происходить
 атомарно. Разберите, как два процесса могут прочитать одни и те же 800
 в [программе с базой данных](database.html).
+
+## От пользовательской истории к коду
+
+Кассир вводит скидку в процентах. Магазин разрешает скидку до 30%.
+Что должна сделать касса, если ввести 40? Можно отклонить запрос или
+уменьшить скидку. Последняя строка истории фиксирует выбор магазина.
+
+```flang
+модуль «Скидка по карте»
+
+объект «Роль»
+  «кассир»: признак
+
+история «Ограничить скидку»
+  как «кассир»
+  хочу «скидка» не больше 30
+  чтобы "скидка по карте не превышала тридцати процентов"
+  при «скидка» не меньше 0
+  тогда при «скидка» 40 ответ 30
+```
+
+Компилятор превращает историю в функцию с двумя параметрами. Строка
+`как` задаёт право сотрудника, `при` задаёт область допустимых запросов.
+Строка `хочу` задаёт верхнюю границу, а `тогда` даёт исполняемый пример.
+Текст после `чтобы` объясняет решение человеку.
+
+В [полном примере](https://github.com/digitable-lol/flang/blob/main/flang/experimental/discount-story.flang) функция «Скидка на кассе» вызывает историю.
+Запустите команды из корня репозитория.
+
+```sh
+f=flang/experimental/discount-story.flang
+flang test "$f"
+flang check "$f" --proof --strict
+flang run "$f" --function 'Скидка на кассе' --args '{"сотрудник":{"кассир":true},"запрос":40}'
+```
+
+1. В терминале вы увидите `Пройдено примеров   4/4`. Проверены запросы
+   0, 15, 30 и 40. Последняя команда вернёт 30.
+2. Строка `Доказано   2/2` относится к двум гарантиям верхней границы,
+   в истории и в вызывающей функции. Сама граница допускает даже
+   постоянный ответ 0. Какой из четырёх примеров первым опровергнет
+   такую реализацию?
+3. Поменяйте в команде `true` на `false`. Затем верните `true` и
+   запросите −1. В обоих случаях вы получите `FLANG_PRECONDITION`.
+   Название нарушенного условия укажет, что исправить.
+
+Для разбора доказательств добавьте `--explain` к `check --proof`.
+При перенаправлении краткий отчёт можно включить через `FLANG_OUTPUT=human`.
+Для обработки программой используйте `flang check "$f" --proof --json`.
 
 ## Как узнать знакомый приём
 

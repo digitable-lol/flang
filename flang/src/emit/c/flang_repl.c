@@ -11327,6 +11327,8 @@ typedef struct {
   long refused;
   long violated;
   long laws_grid;
+  long functions;
+  long terminating;
   long laws_assumed;
   int checker;
 } proof_tally;
@@ -11395,6 +11397,19 @@ static bool proof_object_at(const char *text, size_t bytes, const char *key, siz
 static bool proof_tally_read(const char *json, size_t bytes, proof_tally *out) {
   size_t from = 0;
   size_t to = 0;
+  /* The scalar counters in totals precede the nested carriers and claims.
+     Older ledgers without these fields retain their original heading. */
+  static const char key[] = "\"totals\":{";
+  out->functions = -1;
+  for (size_t i = 0; i + sizeof(key) - 1 < bytes; ++i) {
+    if (memcmp(json + i, key, sizeof(key) - 1) != 0) continue;
+    from = to = i + sizeof(key) - 1;
+    while (to < bytes && json[to] != '{' && json[to] != '}') ++to;
+    if (proof_int_at(json, from, to, "total", &out->terminating)) {
+      proof_int_at(json, from, to, "functions", &out->functions);
+    }
+    break;
+  }
   if (!proof_object_at(json, bytes, "claims", &from, &to)) {
     return false;
   }
@@ -11519,6 +11534,10 @@ static void human_proof(const char *path, const proof_tally *t, int code) {
   } else {
     msg_printf(stderr, "human.ok", "Проверка пройдена   %s\n", path);
   }
+  if (t->functions > 0 && t->functions == t->terminating) {
+    msg_printf(stderr, "human.total", "  Завершение функций     %lu/%lu\n",
+               (unsigned long)t->terminating, (unsigned long)t->functions);
+  }
   human_claims(stderr, t->proved, t->total, t->grid, t->declared + t->refused, t->violated);
   if (t->conditional > 0) msg_printf(stderr, "human.conditional", "  Условно доказано       %ld\n", t->conditional);
   if (t->laws_grid > 0) msg_printf(stderr, "human.law-tests", "  Законы на примерах     %ld\n", t->laws_grid);
@@ -11532,7 +11551,9 @@ static void human_proof(const char *path, const proof_tally *t, int code) {
 
 /* Leave individual obligations and termination diagnostics intact. The verdict below
    uses the structured ledger and already includes both sets of totals. */
-static void human_obligations(const char *text, size_t bytes) {
+static void human_obligations(const char *text, size_t bytes, bool skip_header) {
+  static const char module[] = "модуль «";
+  static const char unnamed[] = "без имени модуля: функций ";
   static const char claims[] = "итог: постусловий и утверждений ";
   static const char laws[] = "законов: проверено только на тестах ";
   size_t end = 0;
@@ -11540,6 +11561,9 @@ static void human_obligations(const char *text, size_t bytes) {
     const size_t start = end;
     while (end < bytes && text[end] != '\n') ++end;
     if (end < bytes) ++end;
+    if (skip_header && start == 0 &&
+        ((end >= sizeof(module) - 1 && memcmp(text, module, sizeof(module) - 1) == 0) ||
+         (end >= sizeof(unnamed) - 1 && memcmp(text, unnamed, sizeof(unnamed) - 1) == 0))) continue;
     if ((end - start >= sizeof(claims) - 1 && memcmp(text + start, claims, sizeof(claims) - 1) == 0) ||
         (end - start >= sizeof(laws) - 1 && memcmp(text + start, laws, sizeof(laws) - 1) == 0)) continue;
     msg_print_lines(stdout, "report", text + start, end - start);
@@ -12679,6 +12703,13 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
     proof_tally tally;
     bool counted = false;
     int kernel_code = 0;
+    /* ПРИГОВОР СНИМАЕТСЯ С МАШИННОГО ВИДА ВЕДОМОСТИ, а не со слов: слова
+       ведомости — для человека и меняются от редакции к редакции, поля JSON
+       названы объектом «Итоги утверждений» и меняются вместе с ним. Поле «в
+       JSON» лежит в ответе ВСЕГДА, независимо от того, что печаталось. */
+    memset(&tally, 0, sizeof(tally));
+    counted = val_field(result, "в JSON", &field) && val_text(field, &utf8, &bytes) &&
+              proof_tally_read(utf8, bytes, &tally);
     /* The short report is the default; the long one is printed under
        `--explain` and under `--strict`, whose text build scripts read. A
        compiler built before the short report appeared has no «коротко»
@@ -12687,7 +12718,7 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
     const bool brief = !json && (!strict || human) && !check_explain && val_field(result, "коротко", &field) &&
                        val_text(field, &utf8, &bytes) && bytes > 0;
     if (brief) {
-      if (human) human_obligations(utf8, bytes);
+      if (human) human_obligations(utf8, bytes, counted && tally.functions == tally.terminating);
       else msg_print_lines(stdout, "report", utf8, bytes);
     } else if (val_field(result, json ? "в JSON" : "словами", &field) && val_text(field, &utf8, &bytes)) {
       if (json) {
@@ -12707,13 +12738,6 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
       proof_say_steps(utf8, bytes);
     }
     fflush(stdout);
-    /* ПРИГОВОР СНИМАЕТСЯ С МАШИННОГО ВИДА ВЕДОМОСТИ, а не со слов: слова
-       ведомости — для человека и меняются от редакции к редакции, поля JSON
-       названы объектом «Итоги утверждений» и меняются вместе с ним. Поле «в
-       JSON» лежит в ответе ВСЕГДА, независимо от того, что печаталось. */
-    memset(&tally, 0, sizeof(tally));
-    counted = val_field(result, "в JSON", &field) && val_text(field, &utf8, &bytes) &&
-              proof_tally_read(utf8, bytes, &tally);
     if (!counted) {
       fputs("FLANG_CLI: ведомость напечатана, а приговор из неё не прочитан — смотреть было нечем\n",
             stderr);

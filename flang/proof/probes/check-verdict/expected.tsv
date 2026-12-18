@@ -24,3 +24,4 @@ unproved-postcondition.flang	human	0	Без доказательства     2
 unproved-postcondition.flang	human --proof --strict	3	Доказано не всё
 induction-leaves-cases-open.flang	human	1	Проверка не пройдена
 proved-postcondition.flang	human --proof --explain	0	ведомость доказательства
+proved-postcondition.flang	human --proof	0	Завершение функций     1/1

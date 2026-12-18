@@ -454,8 +454,11 @@
       sheaf:'categories/Applications.lean#Sites',topos:'categories/Applications.lean#Sites',
       derived:'categories/Applications.lean#Cones',model:'quillen/KanQuillen.lean#KanQuillen'
     };
-    if(files[topic.id]){
-      const [file,part]=files[topic.id].split('#');
+    const references=files[topic.id]?[files[topic.id]]:[];
+    if(['higher','model','coend'].includes(topic.id))
+      references.push('categories/Comparison.lean#'+t('Сопряжение Жуаяля и Тирни','Joyal–Tierney adjunction'));
+    for(const entry of references){
+      const [file,part]=entry.split('#');
       box.append(link('Lean · '+part+' ↗',source.split('/flang/tt/')[0]+'/flang/proof/'+file,'article'));
     }
     if(topic.id==='logic')

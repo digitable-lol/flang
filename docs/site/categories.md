@@ -157,9 +157,52 @@ of strings and natural isomorphisms.
 The first gives strict Segal rows and recovery of the diagram. This alone
 does not imply completeness. [Frames.retract](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Applications.lean) implements the
 third formula. The zeroth row is naturally isomorphic to `X`. The comparison
-is therefore faithful and reflects isomorphisms. The Quillen equivalence
-for complete Segal spaces is [Joyal and Tierney's theorem in §4](https://arxiv.org/abs/math/0607820).
-Its proof is external to these Lean projects.
+is therefore faithful and reflects isomorphisms.
+
+**How do we turn the table back into strings?** Pick an element `x` of
+`W(m,n)` and label each of its `m + 1` vertices with a number from 0 to
+`n`. For `m = n = 1`, try listing all four labellings. Even `(1,0)` is
+allowed because the groupoid `E[1]` has a reverse arrow. Remove that
+arrow and the only labels left are `(0,0)`, `(0,1)` and `(1,1)`.
+
+The functor `t!` collects these pairs and identifies two ways to reindex
+them. You can move to another row of the table or transport the labels
+along the same map. If all rows are `A` and the transition maps are
+identities, send every label to 0. Each class then gives exactly one
+simplex of `A`.
+
+[The Lean proof](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Comparison.lean) checks this calculation in `collapse`. A weak equivalence becomes invertible when we pass to the homotopy
+category. For example, collapse the two objects of `E[1]` to a point.
+Either object gives a way back, and there is a unique isomorphism
+between the choices. Collapsing the ordinary arrow `0 → 1` without
+an inverse would lose the distinction between its objects.
+
+The adjunction `adj` gives two ways to express a problem. For a quasi-category
+`X`, a map `t! W → X` is a weak equivalence exactly when the corresponding
+map `W → t^! X` is. This tests whether a translation preserves an object
+up to homotopy. The proof of this criterion in `comparison_equivalence`
+uses explicit hypotheses on the Joyal and Rezk models and a Reedy
+weighted colimit rule. The project still assumes those inputs.
+See [Joyal and Tierney, Theorem 4.12](https://arxiv.org/abs/math/0607820).
+
+**When is one row enough?** Draw the comparison of two tables.
+The horizontal arrows compare the tables. The vertical arrows take
+row 0 to row `n`.
+
+```text
+A₀ ──f──→ B₀
+│         │
+i         j
+↓         ↓
+Aₙ ──g──→ Bₙ
+```
+
+Assume `i` and `j` are weak equivalences and `j ∘ f = g ∘ i`.
+If `f` is a weak equivalence, what can you conclude about `g`?
+The composite `j ∘ f` is a weak equivalence, so `g ∘ i` is one too.
+Now apply two out of three to `i`, `g` and `g ∘ i`. Try the argument
+backwards. The [flang module](category-map.html#model) checks both
+directions and extends the result to all rows.
 
 ### Glue two schedules
 
@@ -297,9 +340,9 @@ The exercise shows one finite case.
 | [Comonads](category-map.html#comonad-category) | The co-Kleisli category and the [adjunction for coalgebras](category-map.html#comonad-algebra) are constructed | Rounding down is a special case on a chain |
 | [Profunctors](category-map.html#profunctor) | A functor induces profunctors in both directions | Lean compares structural paths of any length via the free bicategory |
 | [Coends](category-map.html#coend) | Comparison maps for two coends are inverse. The [co-Yoneda lemma](category-map.html#coend-yoneda) gives a unique factorization | A universal property alone does not ensure every coend exists |
-| [Quasi-categories](category-map.html#horn-retract) | Horn filling passes to retracts | Lean checks recovery from degreewise nerves and natural markings |
+| [Quasi-categories](category-map.html#horn-retract) | Horn filling passes to retracts | Lean checks degreewise nerves, natural markings and the adjunction. The Quillen criterion assumes properties of the models and Reedy colimits |
 | [Sheaves](category-map.html#sheaf-retract) | On any site a retract of a sheaf in presheaves is a sheaf | Lean gives the topos of sheaves of sets on an arbitrary site within the stated universe bounds |
-| [Model categories](category-map.html#model) | Two weak factorization systems and axioms for weak equivalences give lifting properties | Lean checks the Kan–Quillen structure and a Quillen equivalence with spaces |
+| [Model categories](category-map.html#model) | Lifting properties and a criterion for detecting weak equivalences at one component | Lean checks the Kan–Quillen structure and a Quillen equivalence with spaces |
 | [Derived categories](category-map.html#derived) | Cohomology factors through localization at quasi-isomorphisms | Lean characterizes distinguished triangles by mapping cones up to isomorphism |
 
 For the passage from two variables to coends, see Fosco Loregian’s

@@ -19,8 +19,9 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.KanComplex
 This independent check uses Mathlib's categories, not the flang kernel.
 All sites, profunctors and complexes below are variables. For the bisimplicial
 construction see Joyal and Tierney, Quasi-categories vs Segal spaces, §§3–4,
-https://arxiv.org/abs/math/0607820. The comparison below concerns strict
-recovery. The proof of their model-categorical Theorem 4.12 is external.
+https://arxiv.org/abs/math/0607820. This file proves strict recovery.
+Comparison.lean constructs the adjunction and proves the Quillen criterion
+under explicit hypotheses on the model structures and Reedy coends.
 -/
 @[expose] public section
 

@@ -28,8 +28,8 @@ def «доводыСтроки» (l : String) : «Доводы» :=
     «хвост» := String.join ((«пары».drop 1).filterMap (fun (a, _) => if a = "" then none else some (" и " ++ a))) }
 
 def «Исх».«доводы» (s : «Исх») (f : String) : «Доводы» :=
-  match (s.«внутри» f).find? (fun i => (s.«по» i).startsWith "принимает ") with
-  | some i => «доводыСтроки» (s.«по» i)
+  match s.«строкаПараметров» f with
+  | some l => «доводыСтроки» l
   | none => {}
 
 def «Исх».«требования» (s : «Исх») (f : String) : List String :=

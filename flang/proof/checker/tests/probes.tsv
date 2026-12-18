@@ -1277,6 +1277,8 @@ P	замена потеряла элемент в первой ветви	flang/
 P	замена потеряла элемент во второй ветви	flang/proof/checker/tests/families/list-inclusion/length.flang	flang/proof/checker/tests/families/list-inclusion/length.record	18s/приписать голова к //	-	-	-	3	-	-	-
 P	индукция по длине не переходит к хвосту	flang/proof/checker/tests/families/list-inclusion/length.flang	flang/proof/checker/tests/families/list-inclusion/length.record	18s/от хвост/от таблица/	-	-	-	3	-	-	-
 say	── история (задача 8192): блок читается тем, во что его превращает разбор ──	-	-	-	-	-	-	-	-	-	-
+C	вызов истории с ролью и скидкой	flang/experimental/discount-story.flang	flang/proof/checker/tests/families/story/discount-call.record	-	-	-	-	0	-	-	-
+P	при вызове истории пропала скидка	flang/experimental/discount-story.flang	flang/proof/checker/tests/families/story/discount-call.record	31s/ и запрос$//	-	-	-	1	-	-	-
 C	история честная: «хочу» доказано по телу, которое сверщик строит из самой истории	flang/proof/checker/tests/families/story/story.flang	flang/proof/checker/tests/families/story/story.record	-	-	-	-	0	-	-	-
 P	история: запись говорит «не больше 30», а история хочет «не больше 20»	flang/proof/checker/tests/families/story/story.flang	flang/proof/checker/tests/families/story/story.record	8s/не больше 30/не больше 20/	-	-	-	1	-	-	-
 P	история: утверждение приписано строке «чтобы»	flang/proof/checker/tests/families/story/story.flang	flang/proof/checker/tests/families/story/story.record	-	s/строка 8$/строка 9/	-	-	1	-	-	-

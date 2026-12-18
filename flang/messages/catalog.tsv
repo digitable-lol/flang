@@ -167,3 +167,33 @@ FLANG_PROOF_INDUCTION_BRANCH	шаг {step}, шаг «{case}» теоремы «{
 FLANG_PROOF_INDUCTION_BRANCH	шаг {step}, база «{case}» теоремы «{theorem}»: {reason}	step {step}, base case «{case}» of theorem «{theorem}»: {reason}
 FLANG_BOUND_ON_NAN	постусловие «{claim}» функции «{function}» ЛОЖНО, и контрпример назван: {reason}	postcondition «{claim}» of function «{function}» is FALSE, and a counterexample is named: {reason}
 FLANG_COUNTEREXAMPLE	постусловие «{claim}» функции «{function}» ложно, и контрпример назван: {reason}	postcondition «{claim}» of function «{function}» is false, and a counterexample is named: {reason}
+human.proved	  Доказано               {a}/{b}	  Proved                 {a}/{b}
+human.tested	  Только на примерах     {a}	  Examples only          {a}
+human.open	  Без доказательства     {a}	  Unproved               {a}
+human.false	  Опровергнуто           {a}	  Refuted                {a}
+human.gaps	Доказано не всё   {a}	Proof incomplete   {a}
+human.ok	Проверка пройдена   {a}	Check passed   {a}
+human.total	  Завершение функций     {a}/{b}	  Function termination   {a}/{b}
+human.details	  Подробнее   flang check {a} --proof	  Details   flang check {a} --proof
+human.warn	FLANG_DEPRECATED   {a}   проверьте типы чисел и деление	FLANG_DEPRECATED   {a}   review numeric types and division
+human.locations	  Все места   добавьте --explain	  Locations   add --explain
+human.failed	Проверка не пройдена   {a}	Check failed   {a}
+human.counter	Найдено опровержение   {a}	Counterexample found   {a}
+human.disagree	Ядра разошлись   {a}	Checkers disagree   {a}
+human.empty	Нет утверждений для доказательства   {a}	No claims to prove   {a}
+human.partial	Независимая проверка неполна   {a}	Independent check incomplete   {a}
+human.conditional	  Условно доказано       {a}	  Conditional            {a}
+human.law-tests	  Законы на примерах     {a}	  Laws tested only       {a}
+human.assumed	  Законы без проверки    {a}	  Laws assumed           {a}
+human.replay	  Подтверждено повторно  {a}/{b}	  Independently checked  {a}/{b}
+human.more	  Подробнее   flang check {a} --proof --explain	  Details   flang check {a} --proof --explain
+human.no-tests	Нет примеров   {a}	No examples   {a}
+human.tests	Пройдено примеров   {a}/{b}   {c}	Examples passed   {a}/{b}   {c}
+human.elided	  Проверки, снятые после доказательства   {a}	  Runtime checks removed after proof   {a}
+human.emit	Исходники для {a}   {b}	Sources for {a}   {b}
+human.files	  Файлов   {a}   ·   байт   {b}	  Files   {a}   ·   bytes   {b}
+human.unchecked	  Доказательства не проверены (--no-check)	  Proof checks skipped (--no-check)
+human.checked	  Типы, завершение и доказательства проверены	  Types, termination and proofs checked
+human.omitted	  Отключены постусловия (--no-postconditions)   {a}	  Postconditions disabled (--no-postconditions)   {a}
+human.test-hint	  Примеры не запускались   flang test {a}	  Examples not run   flang test {a}
+report	постусловие «{a}» функции «{b}» — доказано	postcondition «{a}» of «{b}» — proved

@@ -104,11 +104,28 @@ def «Исх».«строкаТела?» (s : «Исх») (f : String) (i : Nat)
   let o := s.«строка» (s.«опорная» f i)
   !(«словаКонтракта».any (fun w => o.startsWith w))
 
+/-- A story declares its second parameter on the request line. Read that
+line before expansion so the proof record cannot supply the signature. -/
+def «Исх».«строкаПараметров» (s : «Исх») (f : String) : Option String := do
+  let (h, e) ← s.«блок» f
+  let raw := fun i => match s.«язык» with
+    | none => s.«подлинная» i
+    | some y => «поРусски» (s.«подлинная» i) y
+  let body := List.range' (h + 1) (e - h - 1)
+  if (raw h).startsWith "история «" then
+    let read := fun i => («какЧитаетЯзык» (raw i)).«обр»
+    let i ← body.find? (fun i => (read i).startsWith "хочу «")
+    let v := «вЁлочках» (read i) 1
+    if v.isEmpty then none else some s!"принимает «кто»: «Роль», «{v}»: число"
+  else
+    let i ← body.find? (fun i => (s.«строка» i).startsWith "принимает ")
+    return s.«строка» i
+
 def «Исх».«подпись» (s : «Исх») (f : String) : List (String × String) :=
-  match (s.«внутри» f).find? (fun i => (s.«строка» i).startsWith "принимает ") with
+  match s.«строкаПараметров» f with
   | none => []
-  | some i =>
-    ((s.«строка» i).«сн» 10).splitOn "," |>.map (fun k =>
+  | some l =>
+    (l.«сн» 10).splitOn "," |>.map (fun k =>
       match k.splitOn ":" with
       | a :: b => (a.«обр», (":".intercalate b).«обр»)
       | [] => ("", ""))

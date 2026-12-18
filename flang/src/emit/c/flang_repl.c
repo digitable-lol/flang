@@ -565,6 +565,8 @@ static const char HELP_CHECK_2[] =
 /* Третья половина справки `check`: та же граница C99 в 4095 байт литерала. */
 static const char HELP_CHECK_3[] =
     "\n\n"
+    "FLANG_OUTPUT=human    короткий отчёт, по умолчанию в терминале\n"
+    "FLANG_OUTPUT=classic  прежний отчёт, по умолчанию при перенаправлении\n\n"
     "ПРЕДУПРЕЖДЕНИЯ FLANG_DEPRECATED — места, смысл которых изменится: «число» в\n"
     "позиции типа станет точной дробью (сохранить двоичное — «число с плавающей\n"
     "точкой»), «делить на» над целыми даст точную дробь (целое частное — «делить\n"
@@ -10783,6 +10785,39 @@ static void check_tally_read(fl_value program, fl_value own, check_tally *tally)
                  check_tally_number(counted, "не доказано", &tally->unproved);
 }
 
+/* Keep piped reports compatible with tools that consume the original text. */
+static bool human_report(FILE *stream) {
+  const char *mode = getenv("FLANG_OUTPUT");
+  if (mode != NULL && *mode != '\0') {
+    if (strcmp(mode, "human") == 0) return true;
+    if (strcmp(mode, "classic") == 0) return false;
+  }
+  return isatty(stream == stdout ? 1 : 2) == 1;
+}
+
+static void human_claims(FILE *out, long proved, long total, long tested, long open, long false_count) {
+  if (total > 0) msg_printf(out, "human.proved", "  Доказано               %ld/%ld\n", proved, total);
+  if (tested > 0) msg_printf(out, "human.tested", "  Только на примерах     %ld\n", tested);
+  if (open > 0) msg_printf(out, "human.open", "  Без доказательства     %ld\n", open);
+  if (false_count > 0) msg_printf(out, "human.false", "  Опровергнуто           %ld\n", false_count);
+}
+
+static void human_check(const char *path, const check_tally *t, size_t functions, size_t proved) {
+  const bool gaps = t->known && (t->tested > 0 || t->unproved > 0);
+  if (gaps) {
+    msg_printf(stdout, "human.gaps", "Доказано не всё   %s\n", path);
+  } else {
+    msg_printf(stdout, "human.ok", "Проверка пройдена   %s\n", path);
+  }
+  if (functions > 0) {
+    msg_printf(stdout, "human.total", "  Завершение функций     %lu/%lu\n", (unsigned long)proved,
+               (unsigned long)functions);
+  }
+  if (t->known) human_claims(stdout, t->proved, t->total, t->tested, t->unproved, 0);
+  if (gaps) msg_printf(stdout, "human.details", "  Подробнее   flang check %s --proof\n", path);
+}
+
+
 /* The last line of a full `flang check` that found no errors. «замечаний нет»
    is said only when nothing is left unproved. */
 static void check_say_verified(const char *path, const check_tally *tally) {
@@ -10807,7 +10842,7 @@ static void check_say_verified(const char *path, const check_tally *tally) {
 }
 
 /* Warnings of the entry file: the count always, the places under `--explain`. */
-static void check_say_warnings(const char *path, size_t sources, const char *text, size_t bytes, bool proof) {
+static void check_say_warnings(const char *path, size_t sources, const char *text, size_t bytes, bool proof, bool human) {
   repl_bads words;
   fl_value argument = fl_nothing();
   fl_value found = fl_nothing();
@@ -10823,7 +10858,15 @@ static void check_say_warnings(const char *path, size_t sources, const char *tex
   }
   if (!repl_warnings_silenced && words.count + repl_warnings.count > 0) {
     fflush(stdout);
-    msg_printf(stderr, "check.deprecated-warnings",
+    if (human) {
+      const repl_bad *first = words.count > 0 ? &words.items[0] : &repl_warnings.items[0];
+      msg_printf(stderr, "human.warn", "FLANG_DEPRECATED   %lu   проверьте типы чисел и деление\n",
+                 (unsigned long)(words.count + repl_warnings.count));
+      if (first->has_at && (words.count > 0 || sources == 1)) {
+        fprintf(stderr, "  %s:%lu:%lu\n", path, (unsigned long)first->line, (unsigned long)first->column);
+      }
+      msg_printf(stderr, "human.locations", "  Все места   добавьте --explain\n");
+    } else msg_printf(stderr, "check.deprecated-warnings",
                "предупреждений FLANG_DEPRECATED: %lu "
                "— смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»\n",
                (unsigned long)(words.count + repl_warnings.count));
@@ -10942,7 +10985,9 @@ static int check_file(const char *path, bool fast, bool strict) {
       buf_number(&said, paths.count);
     }
     buf_char(&said, '\n');
-    msg_print(stdout, paths.count > 1 ? "check.module-files" : "check.module", said.data);
+    if (check_explain || !human_report(stdout)) {
+      msg_print(stdout, paths.count > 1 ? "check.module-files" : "check.module", said.data);
+    }
     buf_free(&said);
     /*
      * ЧЬЁ ЗАВЕРШЕНИЕ НЕ ДОКАЗАНО — ПОИМЁННО, А НЕ ЧИСЛОМ.
@@ -10994,7 +11039,7 @@ static int check_file(const char *path, bool fast, bool strict) {
      этой строки замечания приезжали бы раньше того, к чему относятся. */
   fflush(stdout);
   check_print_bads(&bads, path, paths.count);
-  check_say_warnings(path, paths.count, text, bytes, false);
+  check_say_warnings(path, paths.count, text, bytes, false, !check_explain && human_report(stdout));
   /*
    * ПРЕПЯТСТВИЕ — ШЕСТЫМ ШАГОМ, И ЭТО ТА ЖЕ ДЫРА, ЧТО БЫЛА С ЯДРОМ И ПРИМЕРАМИ.
    *
@@ -11228,13 +11273,19 @@ static int check_file(const char *path, bool fast, bool strict) {
   } else if (ok && !unjudged) {
     check_tally tally;
     check_tally_read(program, own, &tally);
-    check_say_verified(path, &tally);
+    if (!check_explain && human_report(stdout)) {
+      human_check(path, &tally, functions, proved);
+    } else {
+      check_say_verified(path, &tally);
+    }
     short_of_proof = strict && tally.known && tally.unproved + tally.tested > 0;
   } else if (ok) {
     msg_printf(stdout, "check.partly", "%s: проверено НЕ ДО КОНЦА — разбор, типы, завершаемость, ядро и примеры прошли\n",
                path);
   } else {
-    msg_printf(stdout, "check.not-verified", "%s: не проверено — замечаний %lu\n", path, (unsigned long)bads.count);
+    if (!check_explain && human_report(stdout)) {
+      msg_printf(stdout, "human.failed", "Проверка не пройдена   %s\n", path);
+    } else msg_printf(stdout, "check.not-verified", "%s: не проверено — замечаний %lu\n", path, (unsigned long)bads.count);
   }
   fflush(stdout);
 
@@ -11453,6 +11504,48 @@ static const char *proof_brief_word(const proof_tally *t, int code, bool strict)
   }
   return strict ? "доказано всё" : "проверено";
 }
+
+static void human_proof(const char *path, const proof_tally *t, int code) {
+  if (code == 1) {
+    msg_printf(stderr, "human.counter", "Найдено опровержение   %s\n", path);
+  } else if (t->checker == 1) {
+    msg_printf(stderr, "human.disagree", "Ядра разошлись   %s\n", path);
+  } else if (t->total == 0 && t->laws_grid == 0 && t->laws_assumed == 0) {
+    msg_printf(stderr, "human.empty", "Нет утверждений для доказательства   %s\n", path);
+  } else if (code != 0 && proof_independent && proof_replay.replayed < t->proved) {
+    msg_printf(stderr, "human.partial", "Независимая проверка неполна   %s\n", path);
+  } else if (code != 0) {
+    msg_printf(stderr, "human.gaps", "Доказано не всё   %s\n", path);
+  } else {
+    msg_printf(stderr, "human.ok", "Проверка пройдена   %s\n", path);
+  }
+  human_claims(stderr, t->proved, t->total, t->grid, t->declared + t->refused, t->violated);
+  if (t->conditional > 0) msg_printf(stderr, "human.conditional", "  Условно доказано       %ld\n", t->conditional);
+  if (t->laws_grid > 0) msg_printf(stderr, "human.law-tests", "  Законы на примерах     %ld\n", t->laws_grid);
+  if (t->laws_assumed > 0) msg_printf(stderr, "human.assumed", "  Законы без проверки    %ld\n", t->laws_assumed);
+  if (t->proved > 0) {
+    msg_printf(stderr, "human.replay", "  Подтверждено повторно  %ld/%ld\n", proof_replay.replayed, t->proved);
+    if (proof_replay.why != NULL) fprintf(stderr, "  %s\n", proof_replay.why);
+  }
+  if (code != 0) msg_printf(stderr, "human.more", "  Подробнее   flang check %s --proof --explain\n", path);
+}
+
+/* Leave individual obligations and termination diagnostics intact. The verdict below
+   uses the structured ledger and already includes both sets of totals. */
+static void human_obligations(const char *text, size_t bytes) {
+  static const char claims[] = "итог: постусловий и утверждений ";
+  static const char laws[] = "законов: проверено только на тестах ";
+  size_t end = 0;
+  while (end < bytes) {
+    const size_t start = end;
+    while (end < bytes && text[end] != '\n') ++end;
+    if (end < bytes) ++end;
+    if ((end - start >= sizeof(claims) - 1 && memcmp(text + start, claims, sizeof(claims) - 1) == 0) ||
+        (end - start >= sizeof(laws) - 1 && memcmp(text + start, laws, sizeof(laws) - 1) == 0)) continue;
+    msg_print_lines(stdout, "report", text + start, end - start);
+  }
+}
+
 
 static void proof_say_brief_verdict(const char *path, const proof_tally *t, int code, bool strict) {
   const long unproved = t->declared + t->refused + t->conditional;
@@ -12488,7 +12581,7 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
       return 1;
     }
     bads_free(&bads);
-    check_say_warnings(path, paths.count, text, bytes, true);
+    check_say_warnings(path, paths.count, text, bytes, true, !json && !check_explain && human_report(stdout));
     /*
      * ДВЕ НЕДОСТАЮЩИЕ ФРАЗЫ. Оба вызова — тотальные функции, возвращающие
      * строку, и оба берут те же два довода, что у `check`: связанную программу
@@ -12590,10 +12683,12 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
        `--explain` and under `--strict`, whose text build scripts read. A
        compiler built before the short report appeared has no «коротко»
        field, and then the long report is printed as before. */
-    const bool brief = !json && !strict && !check_explain && val_field(result, "коротко", &field) &&
+    const bool human = !json && !check_explain && human_report(stdout);
+    const bool brief = !json && (!strict || human) && !check_explain && val_field(result, "коротко", &field) &&
                        val_text(field, &utf8, &bytes) && bytes > 0;
     if (brief) {
-      msg_print_lines(stdout, "report", utf8, bytes);
+      if (human) human_obligations(utf8, bytes);
+      else msg_print_lines(stdout, "report", utf8, bytes);
     } else if (val_field(result, json ? "в JSON" : "словами", &field) && val_text(field, &utf8, &bytes)) {
       if (json) {
         fwrite(utf8, 1, bytes, stdout);
@@ -12640,7 +12735,8 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
         }
       }
       if (brief) {
-        proof_say_brief_verdict(path, &tally, code, strict);
+        if (human) human_proof(path, &tally, code);
+        else proof_say_brief_verdict(path, &tally, code, strict);
       } else {
         proof_say_verdict(path, &tally, kernel_code, strict);
       }
@@ -12907,8 +13003,15 @@ static int test_file(int argc, char **argv) {
         }
       }
       fflush(stderr);
-      printf("%s: примеров %lu, прошло %lu, не прошло %lu\n", path, (unsigned long)total, (unsigned long)passed,
-             (unsigned long)failed);
+      if (!human_report(stdout)) {
+        printf("%s: примеров %lu, прошло %lu, не прошло %lu\n", path, (unsigned long)total, (unsigned long)passed,
+               (unsigned long)failed);
+      } else if (total == 0) {
+        msg_printf(stdout, "human.no-tests", "Нет примеров   %s\n", path);
+      } else {
+        msg_printf(stdout, "human.tests", "Пройдено примеров   %lu/%lu   %s\n", (unsigned long)passed,
+                   (unsigned long)total, path);
+      }
       fflush(stdout);
       /* БЛОКИ `прогон` ИСПОЛНЯЕТ ПЛАНИРОВЩИК В ЗАМЫКАНИИ КОМПИЛЯТОРА и сверяет их
          ожидания (задача 1116): каждый блок — строка в том же счёте, что и
@@ -17178,7 +17281,10 @@ static int emit_file(int argc, char **argv, const char *self) {
               linked = thinner_linked;
             }
           }
-          fprintf(stderr,
+          if (human_report(stderr)) {
+            msg_printf(stderr, "human.elided", "  Проверки, снятые после доказательства   %lu\n",
+                       (unsigned long)drop_count);
+          } else fprintf(stderr,
                   "проверок при работе снято %lu: постусловие доказано ядром обо всех входах и\n"
                   "проверено примерами функции — в напечатанный код оно не едет.\n",
                   (unsigned long)drop_count);
@@ -17222,8 +17328,14 @@ static int emit_file(int argc, char **argv, const char *self) {
       /* Число файлов и байт — на stderr, потому что stdout занят печатью:
          `flang emit … --file x.c > x.c` обязан дать РОВНО файл. */
       if (one == NULL) {
-        fprintf(stderr, "напечатано файлов %lu, байт %lu, в %s\n", (unsigned long)files.as.list.count,
-                (unsigned long)written, out);
+        if (human_report(stderr)) {
+          msg_printf(stderr, "human.emit", "Исходники для %s   %s\n", row->title, out);
+          msg_printf(stderr, "human.files", "  Файлов   %lu   ·   байт   %lu\n",
+                     (unsigned long)files.as.list.count, (unsigned long)written);
+        } else {
+          fprintf(stderr, "напечатано файлов %lu, байт %lu, в %s\n", (unsigned long)files.as.list.count,
+                  (unsigned long)written, out);
+        }
       }
       /*
        * Про границу входа здесь не сказано ничего, и это не умолчание: таблицу
@@ -17270,7 +17382,13 @@ static int emit_file(int argc, char **argv, const char *self) {
        * раньше двоичного. Код, меняющийся всегда, новости не несёт. Код 3 при
        * этом остаётся живым и здесь: несуждённую поверхность ключ не отменяет.
        */
-      if (kernel) {
+      if (human_report(stderr)) {
+        if (!kernel) {
+          msg_print(stderr, "human.unchecked", "  Доказательства не проверены (--no-check)\n");
+        } else if (unjudged == NULL) {
+          msg_print(stderr, "human.checked", "  Типы, завершение и доказательства проверены\n");
+        }
+      } else if (kernel) {
         fputs("проверено перед печатью — разбор, типы, завершаемость и ядро доказательств.\n",
               stderr);
       } else {
@@ -17294,7 +17412,10 @@ static int emit_file(int argc, char **argv, const char *self) {
        * Число здесь настоящее — считано на этой программе, а не взято из
        * справки; сказать его умеет ровно тот, кто сторожей и снял.
        */
-      if (!postconditions) {
+      if (!postconditions && human_report(stderr)) {
+        msg_printf(stderr, "human.omitted", "  Отключены постусловия (--no-postconditions)   %lu\n",
+                   (unsigned long)dropped_by_key);
+      } else if (!postconditions) {
         fprintf(stderr,
                 "ПОСТУСЛОВИЯ СНЯТЫ КЛЮЧОМ «--no-postconditions»: %lu, то есть ВСЕ обещания этой\n"
                 "программы. Проверок в напечатанном станет меньше на столько же за вычетом тех,\n"
@@ -17305,7 +17426,9 @@ static int emit_file(int argc, char **argv, const char *self) {
                 "прогоняйте «flang check» и «flang test»: там постусловия судятся всегда.\n",
                 (unsigned long)dropped_by_key);
       }
-      fputs("ПРИМЕРЫ НЕ ПРОГНАНЫ: их считает вычислитель на самом языке, и на самых больших\n"
+      if (human_report(stderr)) {
+        msg_printf(stderr, "human.test-hint", "  Примеры не запускались   flang test %s\n", path);
+      } else fputs("ПРИМЕРЫ НЕ ПРОГНАНЫ: их считает вычислитель на самом языке, и на самых больших\n"
             "программах он в предел шагов этого бинарника не укладывается — свяжи с ними\n"
             "печать, и компилятор перестал бы печатать сам себя. Прогоните их отдельно:\n"
             "flang test <файл>\n",

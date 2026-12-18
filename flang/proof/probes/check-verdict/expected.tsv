@@ -17,3 +17,10 @@ induction-leaves-cases-open.flang	check --explain	1	порядок по пост
 independent-check-replays-all.flang	check --proof --strict --independent	0	ДОКАЗАНО
 independent-check-replays-a-part.flang	check --proof --strict --independent	3	независимая проверка повторила 2 из 3 доказанных
 independent-check-replays-a-part.flang	check --proof --strict	0	ДОКАЗАНО
+proved-postcondition.flang	human	0	Доказано               1/1
+proved-postcondition.flang	human --proof	0	Подтверждено повторно
+tested-postcondition.flang	human --strict	3	Только на примерах
+unproved-postcondition.flang	human	0	Без доказательства     2
+unproved-postcondition.flang	human --proof --strict	3	Доказано не всё
+induction-leaves-cases-open.flang	human	1	Проверка не пройдена
+proved-postcondition.flang	human --proof --explain	0	ведомость доказательства

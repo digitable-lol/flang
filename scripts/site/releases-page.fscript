@@ -18,9 +18,9 @@
   возвращает список строки
   пример «Метки берутся одним вызовом, вместе с датами и уже в нужном порядке»
     ожидается ["for-each-ref", "--sort=-version:refname",
-      "--format=%(refname:short)|%(committerdate:short)|%(*committerdate:short)", "refs/tags"]
+      "--format=%(refname:short)|%(committerdate:short)|%(taggerdate:short)", "refs/tags"]
   ["for-each-ref", "--sort=-version:refname",
-    "--format=%(refname:short)|%(committerdate:short)|%(*committerdate:short)", "refs/tags"]
+    "--format=%(refname:short)|%(committerdate:short)|%(taggerdate:short)", "refs/tags"]
 
 тотальная функция «Путь заметок»
   возвращает строка

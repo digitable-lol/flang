@@ -6,6 +6,28 @@ Before upgrading, check the breaking changes and known issues for each version s
 
 For details, see the [merge history](../changelog.html) and the [commit log](../journal.html) in Russian.
 
+## 0.9.5 — 18 December 2026
+
+**The flang handbook lets you test a shipping rule, find a bug and prove the correct refund amount.**
+
+### Fixes
+
+- [build] Standard library examples run in separate processes to release memory after each module
+
+### Improvements
+
+- [docs] The practical guide includes programs to run in the playground, tests, counterexamples and exercises
+- [category theory] The map offers puzzles with hints, editable inputs and links to the corresponding library proofs
+- [category theory] Added topological spaces, comonads, profunctors, coends and a proof of the co-Yoneda lemma
+- [logic] Predicate modules prove the quantifier adjunctions, Frobenius reciprocity and base change
+- [Lean] The source includes checks of coherence for Prof, the topos of sheaves on a site and distinguished triangles in the derived category
+- [Lean] Added comparisons of higher category models, the Kan–Quillen structure and a Quillen equivalence with spaces
+
+### Known issues
+
+- [type theory] Check .ttsrc files with check-library.fscript. See docs/ct/categories.md for instructions on the two Lean projects
+- [Lean] For complete Segal spaces the project checks zeroth-row recovery. The proof of the Quillen equivalence is in the paper by Joyal and Tierney
+
 ## 0.9.4 — 16 December 2026
 
 **The category theory library now includes free categories, the Karoubi envelope and the Grothendieck construction.**
@@ -52,7 +74,7 @@ For details, see the [merge history](../changelog.html) and the [commit log](../
 - [category theory] The small object argument assumes the construction of the transfinite chain
 - [proofs] In 44 standard library modules the check --proof result differs from the list of known incomplete proofs
 
-## 0.9.3 — 6 December 2026
+## 0.9.3 — 7 December 2026
 
 **flang gains a dependent type theory and a category theory library: two independent kernels accept every theorem.**
 
@@ -77,7 +99,7 @@ For details, see the [merge history](../changelog.html) and the [commit log](../
 - The small object argument and the Grothendieck construction are not yet assembled into final theorems
 - The type theory is not yet wired into `flang check`: the script `flang/tt/tools/check-library.fscript` checks the library
 
-## 0.9.2 — 5 December 2026
+## 0.9.2 — 6 December 2026
 
 **A false law over the signed integer gets a counterexample, the kernel splits a goal by membership of a character in a string.**
 
@@ -138,7 +160,7 @@ For details, see the [merge history](../changelog.html) and the [commit log](../
 - The law «a ≤ b or b ≤ a» over the signed integer is not proved yet
 - `number` is still a floating-point number; the meaning changes in later releases
 
-## 0.9.0 — 30 November 2026
+## 0.9.0 — 2 December 2026
 
 **A total function can no longer fail on a builtin, a signed integer without a ceiling, the kernel proves counters terminate by itself.**
 
@@ -457,7 +479,7 @@ For details, see the [merge history](../changelog.html) and the [commit log](../
 - **Known limitation: monad associativity is not proved** — a file with a declared monad exits with code 3. Coming in 0.7.34.
 - **Known limitation: 14 open typing holes**, listed in `flang/proof/tables/typing-holes.tsv`, each with a probe. For example, `flang run` does not check `требует` (requires) on input. Fixes come in 0.7.34.
 
-## 0.7.32 — 1 November 2026
+## 0.7.32 — 2 November 2026
 
 **Packages are installed with flang install; servers listen on 127.0.0.1 by default; a correct «для всех … таких что» postcondition passes again**
 
@@ -775,7 +797,7 @@ Issue #160.
 
 **Migration:** move the module into the project, import it by path (`использует «Мера» из "../mera.flang"`), or set `FLANG_MODULE_ROOT`.
 
-## 0.7.22 — 26 September 2026
+## 0.7.22 — 25 September 2026
 
 **Deriving a statement from premises with `следует`, and correct code points outside the Unicode BMP**
 
@@ -836,7 +858,7 @@ flang: неизвестная команда «--step-limit»              exit 
 
 **Migration:** replace the names in your scripts and in your CI setup.
 
-## 0.7.21 — 22 September 2026
+## 0.7.21 — 21 September 2026
 
 **Unproved code no longer runs by default**
 

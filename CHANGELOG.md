@@ -6,6 +6,16 @@
 Изменения только в тестах и служебных файлах учтены в общем числе правок.
 Архивы и пакеты доступны на [GitHub](https://github.com/digitable-lol/flang/releases).
 
+## 0.9.5 — 18 декабря 2026
+
+- chore(release): sha256 of the 0.9.5 archive (`ad6b40d`)
+- chore(release): version 0.9.5 and its release notes (`34f8510`)
+- feat(category): verify constructions and teach them through orders (`34fbca8`)
+- feat(category): link proofs to bilingual exercises and analogies (`9531bfe`)
+- chore(release): the tap and the pages follow 0.9.4 (`1c6066c`)
+
+Без заголовков учтено 4 правки.
+
 ## 0.9.4 — 16 декабря 2026
 
 - chore(release): sha256 of the 0.9.4 archive (`04efeab`)

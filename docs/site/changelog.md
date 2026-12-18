@@ -27,7 +27,7 @@
 
 ## Сводка
 
-Коммит `ca9a87362` от 16 декабря 2026. В цепочке первых родителей 6070, из них слияний 1262; коммитов в истории 11461.
+Коммит `440c87d55` от 17 декабря 2026. В цепочке первых родителей 6079, из них слияний 1262; коммитов в истории 11470.
 
 | Число | Сейчас | За последнее слияние | За десять последних |
 |---|---:|---:|---:|
@@ -42,14 +42,26 @@
 
 Последний столбец показывает разницу с состоянием после десятого по счёту слияния, начиная с последнего.
 
+## 17 декабря 2026
+
+**Прямые коммиты**
+
+- chore(release): sha256 of the 0.9.5 archive (`ad6b40df2`)
+- chore(release): version 0.9.5 and its release notes (`34f8510ab`)
+- feat(category): verify constructions and teach them through orders (`34fbca8e2`)
+
+Без заголовков учтено 2 правки.
+
 ## 16 декабря 2026
 
 **Прямые коммиты**
 
+- feat(category): link proofs to bilingual exercises and analogies (`9531bfe65`)
+- chore(release): the tap and the pages follow 0.9.4 (`1c6066cc3`)
 - chore(release): sha256 of the 0.9.4 archive (`04efeab3d`)
 - chore(release): version 0.9.4 and its release notes (`001495025`)
 
-Без заголовков учтено 2 правки.
+Без заголовков учтено 4 правки.
 
 ## 15 декабря 2026
 

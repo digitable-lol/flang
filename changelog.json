@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.4",
-  "latest": "0.9.4",
+  "declared": "0.9.5",
+  "latest": "0.9.5",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -14,6 +14,38 @@
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.5",
+      "tag": "v0.9.5",
+      "date": "2026-12-18",
+      "human": "18 декабря 2026",
+      "commit": "440c87d",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.5 archive",
+          "commit": "ad6b40d"
+        },
+        {
+          "text": "chore(release): version 0.9.5 and its release notes",
+          "commit": "34f8510"
+        },
+        {
+          "text": "feat(category): verify constructions and teach them through orders",
+          "commit": "34fbca8"
+        },
+        {
+          "text": "feat(category): link proofs to bilingual exercises and analogies",
+          "commit": "9531bfe"
+        },
+        {
+          "text": "chore(release): the tap and the pages follow 0.9.4",
+          "commit": "1c6066c"
+        }
+      ],
+      "hidden": 4
+    },
     {
       "version": "0.9.4",
       "tag": "v0.9.4",

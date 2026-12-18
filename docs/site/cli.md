@@ -135,18 +135,28 @@ flang check <file.flang> [--proof [--json] [--strict] [--independent] [--record 
 | `4` | with `--fast`: some checks did not run |
 | `5` | the run was stopped at the memory limit |
 
-The check passed:
+In a terminal, `check` reports the outcome and the fraction of functions
+proved to terminate. Both warnings here concern numeric types. Use
+`--explain` to see the second location.
 
-```text insert output: check docs/examples/cli/double.flang
+```text
 $ flang check docs/examples/cli/double.flang
-модуль «Hello»: функций 1, из них с доказанным завершением 1; типов 0
-предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/cli/double.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
+FLANG_DEPRECATED   2   проверьте типы чисел и деление
+  docs/examples/cli/double.flang:4:14
+  Все места   добавьте --explain
+Проверка пройдена   docs/examples/cli/double.flang
+  Завершение функций     1/1
 ```
 
-The first line counts functions and types. The second counts postconditions by
-three outcomes — proved (`доказано`), only tested (`проверено только на
-тестах`), not proved (`не доказано`); `замечаний нет` means there are no errors.
+The proof count includes postconditions and assertions. “Examples only”
+marks claims that still need a proof. Use `check --proof` to inspect
+individual guarantees and the count replayed by the independent checker.
+Use `test` to run the examples separately.
+
+For `check`, `test` and `emit`, set `FLANG_OUTPUT=human` in a build log or
+`FLANG_OUTPUT=classic` in a terminal. Redirection preserves the original
+format by default. For machine processing use
+`flang check file.flang --proof --json`.
 
 The check failed. The file `docs/examples/cli/bad.flang` declares
 `returns string`, and the function body gives a number. The output names the
@@ -1371,6 +1381,9 @@ flang check <файл.flang> [--proof [--json] [--strict] [--record <файл>]]
 
 Полного списка несосчитанного в этой справке нет: бинарник называет его сам,
 на каждой программе поимённо, в потоке ошибок и рядом с кодом 2.
+
+FLANG_OUTPUT=human    короткий отчёт, по умолчанию в терминале
+FLANG_OUTPUT=classic  прежний отчёт, по умолчанию при перенаправлении
 
 ПРЕДУПРЕЖДЕНИЯ FLANG_DEPRECATED — места, смысл которых изменится: «число» в
 позиции типа станет точной дробью (сохранить двоичное — «число с плавающей

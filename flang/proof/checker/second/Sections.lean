@@ -400,6 +400,12 @@ def «звеньяВызоваЗв» (s : «Исх») (h : Array String) («чь
 def «строкиСнятия» (s : «Исх») (c : «Снятие») («цель» : String) : List String := Id.run do
   let ls := (c.«свои».drop 1).filter (· ≠ "")
   if ls.any (fun l => l.startsWith "вывод " || l.startsWith "ход ") then return ls
+  let story := (s.«блок» c.«зовёт»).any fun (start, _) =>
+    (s.«подлинная» start).startsWith "история «"
+  if story && ls.contains "правило «цель есть допущение»" && s.«всёТелоСоСтроки» c.«функция» c.«строка» true then
+    let some i := (s.«внутри» c.«функция»).find? (fun k =>
+      (s.«по» k).startsWith "требует " && «т» («формулаТребования» (s.«по» k)) = «цель») | return ls
+    return ls ++ [s!"вывод цель ⟨{«цель»}⟩", s!"вывод 1 Т1 ⟨{«цель»}⟩ строка {i}", "вывод конец"]
   if !ls.contains "правило «порядок по построению»" || !s.«всёТелоСоСтроки» c.«функция» c.«строка» true then return ls
   let ["0", "не", "больше", x] := «цель».splitOn " " | return ls
   if !«имяВывода?» x || !(s.«подпись» c.«функция»).any (fun (n, t) => «голо» n = x && «названоНатуральным» t) then return ls
@@ -509,12 +515,20 @@ def «вызовСнятия» (s : «Исх») (c : «Снятие») : «Вы�
     | some y => «поРусски» «с0» y
     | none => «с0»
   let «зов» := s!"«{c.«зовёт»}» от "
-  { «треб» := «треб», «парам» := ((s.«подпись» c.«зовёт»).map (fun p => «голо» p.1)).filter (· ≠ ""), «с» := «с»,
+  let story := (s.«блок» c.«зовёт»).any fun (start, _) =>
+    (s.«подлинная» start).startsWith "история «"
+  let params := (s.«подпись» c.«зовёт»).map (fun p => if story then p.1 else «голо» p.1)
+  { «треб» := «треб», «парам» := params.filter (· ≠ ""), «с» := «с»,
     «у» := ((«треб».filter (fun l => «ёлочка» l 1 = c.«имя»)).getLast?).map «формулаТребования»,
     «арги» := if «с».startsWith «зов» then «доводыВызова» («с».«сн» «зов».length) else [] }
 
 /-- Требование зовомой, где параметры заменены доводами вызова — разом, через метки. -/
 def «подставитьДоводы» («у» : String) («парам» «арги» : List String) : String :=
+  if let (["«кто»", n], [role, value]) := («парам», «арги») then
+    if «у».startsWith "«кто»." then «т» (role ++ («у».drop 5).toString)
+    else if «у».startsWith (n ++ " не меньше ") then «т» (value ++ («у».drop n.length).toString)
+    else ""
+  else
   let «пары» := «парам».zip «арги»
   let «меченые» := ((List.range «парам».length).zip «пары»).foldl (fun t (i, (p, _)) => «вместо» t p s!"%п{i}%") («т» «у»)
   «т» (((List.range «парам».length).zip «пары»).foldl (fun t (i, (_, a)) => «вместо» t s!"%п{i}%" («т» a)) «меченые»)

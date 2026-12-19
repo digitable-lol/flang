@@ -11282,7 +11282,7 @@ static int check_file(const char *path, bool fast, bool strict) {
     msg_printf(stdout, "check.fast-unjudged",
                "%s: часть объявлений НЕ СУДИТСЯ ВОВСЕ, и часть проверок не запускалась — код возврата 2\n", path);
   } else if (ok && !unjudged) {
-    check_tally tally;
+    check_tally tally = {0};
     check_tally_read(program, own, &tally);
     if (!check_explain && human_report(stdout)) {
       human_check(path, &tally, functions, proved);

@@ -1,6 +1,40 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.6": {
+      "ru": {
+        "заголовок": "В терминале видно, что доказано, что проверено на примерах и какие файлы создал компилятор.",
+        "исправления": [
+          "[сверщики] При вызове пользовательской истории C и Lean восстанавливают оба аргумента и проверяют условия роли и величины по исходнику"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[компилятор] Команды check, test и emit показывают краткий итог в терминале. FLANG_OUTPUT позволяет выбрать формат для журнала сборки",
+          "[истории] В одной истории можно написать «при скидке не меньше 0» и несколько строк «тогда». Проверка набора учитывает каждый пример",
+          "[теория категорий] В Lean построено сопряжение Жуаяля и Тирни и доказано соответствие на классах гомотопий",
+          "[Lean] Проверены первое разложение стрелок в двух категориях, вложение склеенных граней и перенос деформационного ретракта через вес"
+        ],
+        "известные": [
+          "[Lean] Остаётся доказать вторые разложения и общее правило Риди, затем сопоставить построенные модели со стандартными моделями Жуаяля и Резка"
+        ]
+      },
+      "en": {
+        "заголовок": "Terminal reports distinguish proofs from examples and show where the compiler wrote the generated files.",
+        "исправления": [
+          "[checkers] The C and Lean checkers recover both arguments at a user story call and check the role and amount conditions against the source"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[compiler] The check, test and emit commands show a terminal summary. FLANG_OUTPUT selects the format for build logs",
+          "[stories] A story accepts inflected amounts after the preposition and multiple examples. The set checker tests every example against the combined rules",
+          "[category theory] Lean constructs the Joyal–Tierney adjunction and proves the comparison on homotopy classes",
+          "[Lean] Verified the first factorization in both categories, the latching inclusion and preservation of a deformation retract by a weighted coend"
+        ],
+        "известные": [
+          "[Lean] The second factorizations, identification with the Joyal and Rezk models and the general Reedy pairing still require proofs"
+        ]
+      }
+    },
     "0.9.5": {
       "ru": {
         "заголовок": "В практикуме по flang можно проверить правило отгрузки, найти ошибку и доказать сумму возврата.",

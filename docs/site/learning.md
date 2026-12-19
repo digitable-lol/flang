@@ -306,6 +306,35 @@ Add `--explain` to `check --proof` to inspect the proof steps.
 Use `FLANG_OUTPUT=human` to keep the terminal summary when redirecting
 output. For machine processing use `flang check "$f" --proof --json`.
 
+### Check three rules together
+
+The [four-case story](https://github.com/digitable-lol/flang/blob/main/flang/experimental/discount-cases.flang) uses
+`при скидке не меньше 0` and one `тогда` per example. Check zero, an ordinary
+request, the cap and a request over the cap.
+
+```sh
+bootstrap/flang test flang/experimental/discount-cases.flang
+```
+
+Card holders get at least 5%. The store caps discounts at 30%. A promotion
+applies when the requested discount reaches 20%.
+
+| Set | Result |
+|---|---|
+| `checkout` | The promotion requires at least 20%. A request for 25% admits any answer from 20% to 30%. |
+| `checkout-conflict` | The promotion requires at least 40%. At a request of 20% the cap already rules out every answer. |
+| `checkout-wrong-answer` | The rules agree. The second example for the cap returns 3%, below the card minimum of 5%. |
+
+```sh
+sets=flang/proof/probes/story-set/programs
+bootstrap/flang io flang/experimental/story-set-check.fscript --plan Check \
+  --max-steps 400000000 --timeout 600000 -- "$sets/checkout"
+```
+
+Replace `checkout` in the command with either of the other directory names.
+Both exit with code 1. The conflict requires a rule change. The wrong answer
+only requires correcting an example. Try changing the expected 3% to 5%.
+
 ## Recognize the technique
 
 | Ask | Try on paper | Explore |

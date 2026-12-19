@@ -241,10 +241,10 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-12-18 строк flang/proof/checker/checker.c = 17691 (replay user story calls) --> 17 691 строк;
+<!-- СНЯТО 2026-12-19 строк flang/proof/checker/checker.c = 17699 (replay user story calls) --> 17 699 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-12-15 файлов flang/proof/lean/*.lean = 41 (Segal.lean) --> 41 файл,
-<!-- СНЯТО 2026-12-15 строк-в flang/proof/lean/*.lean = 34201 (span monads and Segal maps) --> 34 201 строка.
+<!-- СНЯТО 2026-12-19 строк-в flang/proof/lean/*.lean = 34209 (span monads and Segal maps) --> 34 209 строка.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 

@@ -14,8 +14,6 @@
   «bounded»: признак
   «from»: число
   «shows»: признак
-  «input»: число
-  «answer»: число
   «purpose»: строка
   «faults»: список строки
 
@@ -38,8 +36,7 @@
       и «role» равным («Role of» от text) и «quantity» равным («Quantity of» от text)
       и «goal» равным («Goal of» от text) и «bound» равным («Bound of» от text)
       и «bounded» равным (не (пусто («Need of» от text))) и «from» равным («Need bound of» от text)
-      и «shows» равным («Shows a case» от text) и «input» равным («Input of» от text)
-      и «answer» равным («Answer of» от text) и «purpose» равным («Purpose of» от text)
+      и «shows» равным («Shows a case» от text) и «purpose» равным («Purpose of» от text)
       и «faults» равным («Story faults» от text))
 
 тотальная функция «Told in a file of its name»
@@ -387,12 +384,18 @@
 тотальная функция «Case in the set»
   принимает story: «Story told»
   возвращает список строки
-  пусть input равно (к строке (story.«input»))
-  пусть answer равно (к строке (story.«answer»))
+  «Flat» от (отобразить («Case texts» от (story.«text»)) как item →
+    «One case in the set» от (story.«quantity») и item)
+
+тотальная функция «One case in the set»
+  принимает quantity: строка, item: строка
+  возвращает список строки
+  пусть input равно (к строке («Input of» от item))
+  пусть answer равно (к строке («Answer of» от item))
   пусть title равно (соединить ["  пример «тогда вход ", input, " ответ ", answer, "»"] по "")
-  пусть taken равно (соединить ["    дано ", («Named» от (story.«quantity»)), " равно ", input] по "")
+  пусть taken равно (соединить ["    дано ", («Named» от quantity), " равно ", input] по "")
   пусть wanted равно (соединить ["    ожидается ", answer] по "")
-  если story.«shows» то [title, taken, wanted] иначе (пустой список)
+  [title, taken, wanted]
 
 тотальная функция «Function in the set»
   принимает story: «Story told», stories: список «Story told»
@@ -730,10 +733,12 @@
   пример «A read story is said back in one line»
     дано story равно (запись «Story told» с «file» равным "cap.txt" и «text» равным "" и «name» равным "потолок"
         и «role» равным "кассир" и «quantity» равным "скидка" и «goal» равным "не больше" и «bound» равным 30
-        и «bounded» равным да и «from» равным 0 и «shows» равным нет и «input» равным 0 и «answer» равным 0
+        и «bounded» равным да и «from» равным 0 и «shows» равным нет
         и «purpose» равным "—" и «faults» равным пустой список)
     ожидается "[история] cap.txt «потолок»: как кассир хочу скидка не больше 30, при скидка не меньше 0"
-  пусть need равно (соединить [", при ", (story.«quantity»), " не меньше ", (к строке (story.«from»))] по "")
+  пусть atForm равно ((«Declared quantity» от (story.«text») и (story.«quantity»)).«at»)
+  пусть form равно (если пусто atForm то (story.«quantity») иначе atForm)
+  пусть need равно (соединить [", при ", form, " не меньше ", (к строке (story.«from»))] по "")
   соединить ["[история] ", (story.«file»), " ", («Named» от (story.«name»)), ": как ", (story.«role»),
     " хочу ", («Want said» от story), (если story.«bounded» то need иначе "")] по ""
 

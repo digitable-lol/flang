@@ -15,3 +15,5 @@ namesake-first.flang	check --explain	0	замечание: «Имя пары» �
 namesake-second.flang	check --explain	0	замечание: «Имя пары» объявлено здесь, строка 3, и в соседнем модуле namesake-first.flang
 seed-range-from-to.flang	check	2	проверено НЕ ДО КОНЦА
 seed-range-of-to.flang	check	2	проверено НЕ ДО КОНЦА
+story-other-quantity.flang	check	1	после 'при' ожидалась величина «скидка»
+story-second-example.flang	test	1	тогда вход 15 ответ 12

@@ -680,6 +680,12 @@ def «вЁлочках» (s : String) (n : Nat) : String :=
   | some «хв» => («хв».splitOn "»").headD ""
   | none => ""
 
+private def «формаПослеПри» (s : String) : String :=
+  if s.length < 4 || s.contains ' ' || s.endsWith "мя" then s
+  else if s.endsWith "а" || s.endsWith "я" || s.endsWith "о" then
+    String.ofList s.toList.dropLast ++ (if s.endsWith "ия" then "и" else "е")
+  else s
+
 /-- 8192: блок «история» читается тем, во что его превращает разбор (SPEC.md, раздел об
     истории), строка в строку, как `истории_функциями` в checker.c; зовут её второй сверщик
     и сверка вердиктов. Заголовок — тотальная функция, «как» и «при» — предусловия,
@@ -709,8 +715,10 @@ def «историиФункциями» («строки» : List String) : List
       r := r.push s!"  обеспечивает «хочу: {«в»} {«ц»}» результат {«ц»}"
     else if l.startsWith "чтобы " then
       r := r.push s!"  если «{«в»}» {«ц»} то «{«в»}» иначе {«гр»}"
-    else if l.startsWith "при «" then
-      let «пв» := «вЁлочках» l 1
+    else if l.startsWith "при " then
+      let «слово» := (l.splitOn " ")[1]?.getD ""
+      let «пв» := if l.startsWith "при «" then «вЁлочках» l 1
+        else if «слово» = «формаПослеПри» «в» then «в» else «слово»
       let «пг» := ((l.splitOn " не меньше ")[1]?.getD "").«обр»
       r := r.push s!"  требует «при: {«пв»} не меньше {«пг»}» «{«пв»}» не меньше {«пг»}"
     else

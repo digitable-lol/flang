@@ -96,7 +96,7 @@ IO_NOT_CHECKED = "Не проверено"
 # языка, правая — сам этот список; разойдись они, и сторож назовёт файл и
 # строку.
 #
-# поручений в словаре языка 28 — СНЯТО 2026-11-28 список flang/self/parser.flang:6847 = 28 (print batch 17: the list moved with the batch)
+# поручений в словаре языка 28 — СНЯТО 2026-12-19 список flang/self/parser.flang:6887 = 28 (table moved after story parsing)
 # поручений в этом списке   28 — СНЯТО 2026-11-11 список flang/src/emit/python/flang_io.py:101 = 28
 IO_ORDERS = [
     "Прочитать файл",
@@ -132,7 +132,7 @@ IO_ORDERS = [
 # Отклики словаря языка. Тот же набор, с той же стороны договора, и те же
 # ворота: отклик, которого здесь нет, объявляется НЕ откликом, чей бы он ни был.
 #
-# откликов в словаре языка 23 — СНЯТО 2026-11-28 список flang/self/parser.flang:6870 = 23 (print batch 17: the list moved with the batch)
+# откликов в словаре языка 23 — СНЯТО 2026-12-19 список flang/self/parser.flang:6910 = 23 (table moved after story parsing)
 # откликов в этом списке   23 — СНЯТО 2026-11-11 список flang/src/emit/python/flang_io.py:137 = 23
 IO_RESPONSES = [
     "Пока ничего",

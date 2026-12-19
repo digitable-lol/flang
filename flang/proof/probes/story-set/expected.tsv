@@ -9,3 +9,6 @@ shown-case-against-the-set	1	[ядро отвергло] показанный с
 holes	1	FLANG_STORY_SET_HOLES
 holes	1	итог: историй 2, не прочитано 0, противоречий 0, дыр 6, замечаний 2
 unread	1	FLANG_STORY_SET_TEXT
+checkout	0	итог: историй 3, не прочитано 0, противоречий 0, дыр 0, замечаний 0
+checkout-conflict	1	при «скидка» не меньше 20: общего ответа нет
+checkout-wrong-answer	1	пример «тогда вход 3 ответ 3» функции «лимит карты: в наборе»

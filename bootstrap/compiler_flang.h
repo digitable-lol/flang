@@ -588,13 +588,20 @@ fl_status compiler_flang_sozdat_stroka_istorii(fl_ctx *ctx, fl_value tekst,
                                                fl_value mesto, fl_value *out,
                                                fl_error *error);
 
-/* Запись FTS «Запись истории»: «имя», «роль», «величина», «цель», «граница», «условие», «пример». */
+/* Запись FTS «Запись истории»: «имя», «роль», «величина», «цель», «граница», «условие», «примеры». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_zapis_istorii(fl_ctx *ctx, fl_value imya,
                                               fl_value rol, fl_value velichina,
                                               fl_value cel, fl_value granica,
-                                              fl_value uslovie, fl_value primer,
-                                              fl_value *out, fl_error *error);
+                                              fl_value uslovie,
+                                              fl_value primery, fl_value *out,
+                                              fl_error *error);
+
+/* Запись FTS «Примеры истории»: «р», «случаи». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_primery_istorii(fl_ctx *ctx, fl_value r,
+                                                fl_value sluchai, fl_value *out,
+                                                fl_error *error);
 
 /* Запись FTS «Сборка цепочки»: «р», «шаги». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
@@ -20288,13 +20295,37 @@ fl_status compiler_flang_net_chasti_istorii(fl_ctx *ctx, fl_value r,
                                             fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Форма после при».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_forma_posle_pri(fl_ctx *ctx, fl_value imya,
+                                         fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Имя после при».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
+ * @param obrazec — «образец»: строка
+ * @return значение: «Шаг текста»
+ */
+fl_status compiler_flang_imya_posle_pri(fl_ctx *ctx, fl_value r, fl_value imya,
+                                        fl_value obrazec, fl_value *result,
+                                        fl_error *error);
+
+/*
  * Функция flang «Условие истории».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
  * @return значение: «Часть истории»
  */
-fl_status compiler_flang_uslovie_istorii(fl_ctx *ctx, fl_value r,
+fl_status compiler_flang_uslovie_istorii(fl_ctx *ctx, fl_value r, fl_value imya,
                                          fl_value *result, fl_error *error);
 
 /*
@@ -20302,30 +20333,60 @@ fl_status compiler_flang_uslovie_istorii(fl_ctx *ctx, fl_value r,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
  * @return значение: «Часть истории»
  */
 fl_status compiler_flang_uslovie_istorii_posle_pri(fl_ctx *ctx, fl_value r,
+                                                   fl_value imya,
                                                    fl_value *result,
                                                    fl_error *error);
 
 /*
- * Функция flang «Пример истории».
+ * Функция flang «Собрать примеры истории».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Добавить пример истории»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param r — «р»: «Разборщик»
- * @return значение: «Часть истории»
+ * @param imya — «имя»: строка
+ * @param sluchai — «случаи»: список: «Часть истории»
+ * @return значение: «Примеры истории»
  */
-fl_status compiler_flang_primer_istorii(fl_ctx *ctx, fl_value r,
-                                        fl_value *result, fl_error *error);
+fl_status compiler_flang_sobrat_primery_istorii(fl_ctx *ctx, fl_value r,
+                                                fl_value imya, fl_value sluchai,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Добавить пример истории».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Собрать примеры истории»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param shag — «шаг»: «Часть истории»
+ * @param imya — «имя»: строка
+ * @param sluchai — «случаи»: список: «Часть истории»
+ * @return значение: «Примеры истории»
+ */
+fl_status compiler_flang_dobavit_primer_istorii(fl_ctx *ctx, fl_value shag,
+                                                fl_value imya, fl_value sluchai,
+                                                fl_value *result,
+                                                fl_error *error);
 
 /*
  * Функция flang «Пример истории после тогда».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
  * @return значение: «Часть истории»
  */
 fl_status compiler_flang_primer_istorii_posle_togda(fl_ctx *ctx, fl_value r,
+                                                    fl_value imya,
                                                     fl_value *result,
                                                     fl_error *error);
 
@@ -185574,13 +185635,42 @@ fl_status compiler_flang_net_chasti_istorii_bez_proverok(fl_ctx *ctx,
                                                          fl_error *error);
 
 /*
+ * Функция flang «Форма после при без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_forma_posle_pri_bez_proverok(fl_ctx *ctx,
+                                                      fl_value imya,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Имя после при без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
+ * @param obrazec — «образец»: строка
+ * @return значение: «Шаг текста»
+ */
+fl_status compiler_flang_imya_posle_pri_bez_proverok(fl_ctx *ctx, fl_value r,
+                                                     fl_value imya,
+                                                     fl_value obrazec,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
  * Функция flang «Условие истории без проверок».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
  * @return значение: «Часть истории»
  */
 fl_status compiler_flang_uslovie_istorii_bez_proverok(fl_ctx *ctx, fl_value r,
+                                                      fl_value imya,
                                                       fl_value *result,
                                                       fl_error *error);
 
@@ -185589,33 +185679,66 @@ fl_status compiler_flang_uslovie_istorii_bez_proverok(fl_ctx *ctx, fl_value r,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
  * @return значение: «Часть истории»
  */
 fl_status compiler_flang_uslovie_istorii_posle_pri_bez_proverok(fl_ctx *ctx,
                                                                 fl_value r,
+                                                                fl_value imya,
                                                                 fl_value *result,
                                                                 fl_error *error);
 
 /*
- * Функция flang «Пример истории без проверок».
+ * Функция flang «Собрать примеры истории без проверок».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Добавить пример истории без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param r — «р»: «Разборщик»
- * @return значение: «Часть истории»
+ * @param imya — «имя»: строка
+ * @param sluchai — «случаи»: список: «Часть истории»
+ * @return значение: «Примеры истории»
  */
-fl_status compiler_flang_primer_istorii_bez_proverok(fl_ctx *ctx, fl_value r,
-                                                     fl_value *result,
-                                                     fl_error *error);
+fl_status compiler_flang_sobrat_primery_istorii_bez_proverok(fl_ctx *ctx,
+                                                             fl_value r,
+                                                             fl_value imya,
+                                                             fl_value sluchai,
+                                                             fl_value *result,
+                                                             fl_error *error);
+
+/*
+ * Функция flang «Добавить пример истории без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Собрать примеры истории без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param shag — «шаг»: «Часть истории»
+ * @param imya — «имя»: строка
+ * @param sluchai — «случаи»: список: «Часть истории»
+ * @return значение: «Примеры истории»
+ */
+fl_status compiler_flang_dobavit_primer_istorii_bez_proverok(fl_ctx *ctx,
+                                                             fl_value shag,
+                                                             fl_value imya,
+                                                             fl_value sluchai,
+                                                             fl_value *result,
+                                                             fl_error *error);
 
 /*
  * Функция flang «Пример истории после тогда без проверок».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param r — «р»: «Разборщик»
+ * @param imya — «имя»: строка
  * @return значение: «Часть истории»
  */
 fl_status compiler_flang_primer_istorii_posle_togda_bez_proverok(fl_ctx *ctx,
                                                                  fl_value r,
+                                                                 fl_value imya,
                                                                  fl_value *result,
                                                                  fl_error *error);
 

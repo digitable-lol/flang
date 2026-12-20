@@ -6,6 +6,20 @@ Before upgrading, check the breaking changes and known issues for each version s
 
 For details, see the [merge history](../changelog.html) and the [commit log](../journal.html) in Russian.
 
+## 0.9.7 — 20 December 2026
+
+**Lean verifies the Quillen equivalence between quasi-categories and complete Segal spaces.**
+
+### Improvements
+
+- [category theory] Constructed the second factorizations for simplicial and bisimplicial sets
+- [Lean] Proved the fibrant object criteria for the Joyal and Rezk models and the general Reedy pairing for weighted coends
+- [documentation] The map links to proofs. The guide shows how to check the final theorem standard_models
+
+### Known issues
+
+- [Lean] The Segal condition uses inner horns. The proof derives the spine condition. The converse is not formalized separately
+
 ## 0.9.6 — 20 December 2026
 
 **Terminal reports distinguish proofs from examples and show where the compiler wrote the generated files.**

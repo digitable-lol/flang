@@ -6,6 +6,15 @@
 Изменения только в тестах и служебных файлах учтены в общем числе правок.
 Архивы и пакеты доступны на [GitHub](https://github.com/digitable-lol/flang/releases).
 
+## 0.9.7 — 20 декабря 2026
+
+- chore(release): sha256 of the 0.9.7 archive (`1a6e7fd`)
+- chore(release): version 0.9.7 and its release notes (`278e0f6`)
+- feat(categories): prove the Joyal and Rezk model comparison (`0c3a0e1`)
+- chore(release): publish 0.9.6 changelog and package links (`0435b86`)
+
+Без заголовков учтено 2 правки.
+
 ## 0.9.6 — 20 декабря 2026
 
 - chore(release): sha256 of the 0.9.6 archive (`42dfc27`)

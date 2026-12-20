@@ -189,7 +189,7 @@ human.replay	  Подтверждено повторно  {a}/{b}	  Independentl
 human.more	  Подробнее   flang check {a} --proof --explain	  Details   flang check {a} --proof --explain
 human.no-tests	Нет примеров   {a}	No examples   {a}
 human.tests	Пройдено примеров   {a}/{b}   {c}	Examples passed   {a}/{b}   {c}
-human.elided	  Проверки, снятые после доказательства   {a}	  Runtime checks removed after proof   {a}
+human.elided	  Снято проверок по вердикту «доказано»   {a}	  Checks omitted with an unconditional proof   {a}
 human.emit	Исходники для {a}   {b}	Sources for {a}   {b}
 human.files	  Файлов   {a}   ·   байт   {b}	  Files   {a}   ·   bytes   {b}
 human.unchecked	  Доказательства не проверены (--no-check)	  Proof checks skipped (--no-check)

@@ -338,6 +338,7 @@ jobs:
         uses: ./.github/actions/release-without-cache
       - run: make -C bootstrap -j"$(nproc)"
       - run: bootstrap/flang io scripts/targets/emit-and-examples.fscript
+      - run: bootstrap/flang io flang/proof/probes/conditional-postconditions/run.fscript --plan Binary
       - name: Probe emit guard
         run: |
           set -u

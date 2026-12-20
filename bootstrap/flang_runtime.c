@@ -92,6 +92,40 @@ extern char __heap_base __attribute__((weak));
 extern char __data_end __attribute__((weak));
 #endif
 
+char *fl_read_all(FILE *stream, size_t *length) {
+  size_t capacity = 65536;
+  size_t used = 0;
+  char *data = (char *)malloc(capacity);
+  if (data == NULL) {
+    return NULL;
+  }
+  for (;;) {
+    const size_t room = capacity - used - 1;
+    const size_t got = fread(data + used, 1, room, stream);
+    char *bigger;
+    if (ferror(stream)) {
+      break;
+    }
+    used += got;
+    if (got < room) {
+      data[used] = '\0';
+      *length = used;
+      return data;
+    }
+    if (capacity > SIZE_MAX / 2) {
+      break;
+    }
+    bigger = (char *)realloc(data, capacity * 2);
+    if (bigger == NULL) {
+      break;
+    }
+    data = bigger;
+    capacity *= 2;
+  }
+  free(data);
+  return NULL;
+}
+
 /* ═════════════════════════════ арена ═════════════════════════════ */
 
 /*

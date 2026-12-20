@@ -1,6 +1,6 @@
 name = "flang-categories"
 version = "0.1.0"
-defaultTargets = ["Applications", "Comparison", "Transport"]
+defaultTargets = ["Applications", "Comparison", "Transport", "StandardModels"]
 
 [[lean_lib]]
 name = "Applications"
@@ -10,6 +10,51 @@ name = "Comparison"
 
 [[lean_lib]]
 name = "Transport"
+
+[[lean_lib]]
+name = "Filling"
+
+[[lean_lib]]
+name = "Models"
+
+[[lean_lib]]
+name = "Endpoints"
+
+[[lean_lib]]
+name = "Factor"
+
+[[lean_lib]]
+name = "Saturation"
+
+[[lean_lib]]
+name = "Witness"
+
+[[lean_lib]]
+name = "Countable"
+
+[[lean_lib]]
+name = "Generators"
+
+[[lean_lib]]
+name = "Closure"
+
+[[lean_lib]]
+name = "Horizontal"
+
+[[lean_lib]]
+name = "Pairing"
+
+[[lean_lib]]
+name = "Detection"
+
+[[lean_lib]]
+name = "ProductRule"
+
+[[lean_lib]]
+name = "SegalSpaces"
+
+[[lean_lib]]
+name = "StandardModels"
 
 [[require]]
 name = "mathlib"

@@ -457,6 +457,12 @@
     const references=files[topic.id]?[files[topic.id]]:[];
     if(['higher','model','coend'].includes(topic.id))
       references.push('categories/Comparison.lean#'+t('Сопряжение Жуаяля и Тирни','Joyal–Tierney adjunction'));
+    if(['higher','model'].includes(topic.id))
+      references.push('categories/StandardModels.lean#'+t('Эквивалентность Квиллена','Quillen equivalence'));
+    if(topic.id==='higher')
+      references.push('categories/SegalSpaces.lean#'+t('Полные пространства Сегала','Complete Segal spaces'));
+    if(topic.id==='coend')
+      references.push('categories/ProductRule.lean#'+t('Правило Риди','Reedy pairing'));
     for(const entry of references){
       const [file,part]=entry.split('#');
       box.append(link('Lean · '+part+' ↗',source.split('/flang/tt/')[0]+'/flang/proof/'+file,'article'));

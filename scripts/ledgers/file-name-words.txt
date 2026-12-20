@@ -406,6 +406,7 @@ cost
 costs
 could
 count
+countable
 countdown
 counted
 counter
@@ -484,6 +485,7 @@ descends
 descent
 desugared
 detached
+detection
 determine
 dev
 diagnostics
@@ -585,6 +587,7 @@ end
 endings
 endless
 endomorphism
+endpoints
 ends
 enforced
 english
@@ -686,6 +689,7 @@ fifth
 file
 files
 filled
+filling
 filter
 filtered
 finalizer
@@ -851,6 +855,7 @@ hom
 homebrew
 honest
 hook
+horizontal
 horn
 host
 hosted
@@ -1149,6 +1154,7 @@ mitchell
 mode
 model
 modelblocks
+models
 module
 modules
 modus
@@ -1325,6 +1331,7 @@ page
 pages
 pair
 paired
+pairing
 pairs
 paper
 paragraph
@@ -1436,6 +1443,7 @@ process
 processes
 produces
 product
+productrule
 profunctor
 program
 programs
@@ -1660,6 +1668,7 @@ safety
 sales
 same
 sample
+saturation
 say
 says
 scale
@@ -1683,6 +1692,7 @@ see
 seed
 sees
 segal
+segalspaces
 segment
 segments
 self
@@ -1793,6 +1803,7 @@ stale
 stall
 stamp
 standard
+standardmodels
 standards
 start
 started

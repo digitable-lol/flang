@@ -57,8 +57,8 @@ To inspect the compiler commands without running either C compiler, use
 `Sample` emits the password validation example, builds it with both
 compilers and checks the answers for two passwords.
 `Compare` builds separate copies of the compiler with `cc` and `ccomp`,
-runs the Rosetta examples and compares the reports byte for byte.
-It reports `FLANG_NO_CCOMP` if it cannot find `ccomp` on `PATH`.
+runs the Rosetta examples and checks that the reports are identical.
+Both plans report `FLANG_NO_CCOMP` if `ccomp` is missing from `PATH`.
 
 ```sh
 bootstrap/flang io scripts/targets/compcert.fscript --plan Profile

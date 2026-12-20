@@ -1,0 +1,284 @@
+модуль «Rattle check»
+  использует «Rattle experiment» из "rattle.fscript"
+  использует «JSON» из "../stdlib/json.flang"
+  использует «Inquiry» из "../../scripts/inquiry.fscript"
+
+примечание "Эталон состоит только из ответов flang run. Номер строки таблицы служит входным байтом."
+
+объект «Intervals»
+  «count»: число с плавающей точкой
+  «width»: число с плавающей точкой
+  «value»: строка
+  «terms»: список строки
+
+тотальная функция «Start intervals»
+  возвращает «Intervals»
+  запись «Intervals» с count равным 0 и width равным 0 и value равным "" и terms равным пустой список
+
+тотальная функция «Continue interval»
+  принимает current: «Intervals», value: строка
+  возвращает «Intervals»
+  (запись «Intervals» с count равным ((current.«count») плюс 1) и width равным ((current.«width») плюс 1)
+    и value равным value и terms равным (current.«terms»))
+
+тотальная функция «Close interval»
+  принимает current: «Intervals», value: строка
+  возвращает «Intervals»
+  пусть edge равно (к строке (current.«count»))
+  пусть term равно соединить ["(cond (ltb x ", edge, ") ", (current.«value»), " "] по ""
+  (запись «Intervals» с count равным ((current.«count») плюс 1) и width равным 1
+    и value равным value и terms равным (добавить term к (current.«terms»)))
+
+тотальная функция «Append answer»
+  принимает current: «Intervals», value: строка
+  возвращает «Intervals»
+  пусть previous равно (current.«value»)
+  пусть same равно (previous равен value) или ((current.«count») равен 0)
+  пусть singleton равно (current.«width») равен 1
+  пусть fixed равно singleton и притом (previous равен (к строке ((current.«count») минус 1)))
+  пусть identity равно (previous равен "x") или fixed
+  если same
+    то «Continue interval» от current и value
+    иначе
+      если identity и притом (value равен (к строке (current.«count»)))
+        то «Continue interval» от current и "x"
+        иначе «Close interval» от current и value
+
+тотальная функция «Reference expression»
+  принимает table: список строки
+  возвращает строка
+  пример «Постоянный ответ в том числе в точке совпадения с аргументом»
+    дано table равно ["2", "2", "2", "2"]
+    ожидается "2"
+  пример «Тождественная функция»
+    дано table равно ["0", "1", "2"]
+    ожидается "x"
+  пример «Отличие только в одной точке»
+    дано table равно ["7", "7", "9", "7"]
+    ожидается "(cond (ltb x 2) 7 (cond (ltb x 3) 9 7))"
+  пусть run равно свёртка table начиная с «Start intervals» как acc и item → («Append answer» от acc и item)
+  пусть left равно соединить (run.«terms») по ""
+  пусть right равно соединить (отобразить (run.«terms») как item → ")") по ""
+  соединить [left, (run.«value»), right] по ""
+
+тотальная функция «Row lemma»
+  принимает index: неотрицательное, value: строка
+  возвращает строка
+  пример «Результат с номером входа проверяется независимо от границ»
+    дано index равно 42
+    дано value равно "5"
+    ожидается "pub sample42 : reference 42 ≡ 5\nsample42 = refl"
+  пусть input равно к строке index
+  пусть name равно соединить "sample" с input
+  соединить ["pub ", name, " : reference ", input, " ≡ ", value, "\n", name, " = refl"] по ""
+
+тотальная функция «Row lemmas»
+  принимает table: список строки
+  возвращает список строки
+  (свёртка table начиная с пустой список как rows и value →
+    (добавить («Row lemma» от (длина rows) и value) к rows))
+
+тотальная функция «Reference file»
+  принимает table: список строки
+  возвращает строка
+  пусть equations равно соединить («Row lemmas» от table) по "\n\n"
+  соединить ["from Prim.Native.Nat use ℕ", "from native.Bool use ltb", "from std.Bool use cond",
+    "from std.Path use refl, ◌≡◌", "", "abbrev pub reference : ℕ → ℕ",
+    (соединить "reference x = " с («Reference expression» от table)), "", equations] по "\n"
+
+тотальная функция «Proof file»
+  возвращает строка
+  соединить ["from RattleGenerated.Prelude use ThisTarget", "mod proofs ⦃this_target : ThisTarget⦄ where", "",
+    "pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic"] по "\n"
+
+тотальная функция «Attach contract»
+  принимает parts: список строки, header: строка, expected: строка
+  возвращает строка
+  пусть post равно (соединить ["    ensures { result ≡ ", expected, " }"] по "")
+  пусть annotated равно (соединить ["#[total]", header, post, "{"] по "\n")
+  если (длина parts) равен 2 то (соединить parts по annotated) иначе "?"
+
+тотальная функция «Annotated»
+  принимает source: строка
+  возвращает строка
+  пусть body равно разделить source по "fn eval(x: u8) -> u8 {"
+  пусть contract равно («Attach contract» от body и "fn eval(x: u8) -> u8" и "specs.reference x")
+  пусть main равно разделить contract по "fn main() -> u8 {"
+  «Attach contract» от main и "fn main() -> u8" и "0"
+
+объект «Source file»
+  «path»: строка
+  «text»: строка
+
+объект «Translation»
+  «file»: «Source file»
+  «name»: строка
+  «program»: строка
+
+объект «Checked files»
+  «program»: строка
+  «specification»: строка
+  «proof»: строка
+  «table»: список строки
+
+тип «Verification»
+  вариант «Initial»
+  вариант «Arguments requested»
+  вариант «Reading» содержит «path»: строка
+  вариант «Preparing» содержит «file»: «Source file», «command»: строка
+  вариант «Running» содержит «job»: «Translation», «table»: список строки
+  вариант «Final read» содержит «job»: «Translation», «table»: список строки
+
+тотальная функция «Request»
+  принимает question: «Question», state: «Verification»
+  возвращает «Продолжение»
+  вариант «Сделать» с поручение равным (question.«order») и потом равным state
+
+тотальная функция «Check argument»
+  принимает path: строка, rest: список строки
+  возвращает «Продолжение»
+  если (пусто rest) и притом (не (path начинается с "-"))
+    то «Request» от («Read from» от "read" и "../.." и path) и (вариант «Reading» с path равным path)
+    иначе «Refuse» от "Нужен один путь к модулю flang."
+
+тотальная функция «Request path»
+  принимает args: список строки
+  возвращает «Продолжение»
+  разбор args
+    случай пусто то «Refuse» от "Укажите путь к модулю flang."
+    случай голова и хвост то «Check argument» от голова и хвост
+
+тотальная функция «Prepare»
+  принимает file: «Source file», command: строка
+  возвращает «Продолжение»
+  пусть q равно («Run from» от command и "../.." и "bootstrap/flang" и [command, (file.«path»)])
+  «Request» от q и (вариант «Preparing» с file равным file и command равным command)
+
+тотальная функция «Read input»
+  принимает path: строка, reply: «Отклик»
+  возвращает «Продолжение»
+  если («Exit code» от reply) равен 0
+    то «Prepare» от (запись «Source file» с path равным path и text равным («Output» от reply)) и "check"
+    иначе «Refuse» от "Не удалось прочитать исходный файл."
+
+тотальная функция «Measure»
+  принимает job: «Translation», table: список строки
+  возвращает «Продолжение»
+  пусть input равно к строке (длина table)
+  пусть args равно ["run", (job.«file».«path»), "--function", (job.«name»), input]
+  пусть q равно («Run from» от input и "../.." и "bootstrap/flang" и args)
+  «Request» от q и (вариант «Running» с job равным job и table равным table)
+
+тотальная функция «Prepare tree»
+  принимает file: «Source file», root: «Значение json»
+  возвращает «Продолжение»
+  пусть fn равно («Only entry» от («List in» от root и "functions"))
+  пусть name равно («Text in» от fn и "name")
+  пусть program равно («Annotated» от («Source» от root))
+  пусть job равно (запись «Translation» с file равным file и name равным name и program равным program)
+  если (((длина name) равен 0) или (name начинается с "-")) или (program содержит "?")
+    то «Refuse» от "Нужна одна функция u8 → u8 из подмножества Emit с примерами."
+    иначе «Measure» от job и пустой список
+
+тотальная функция «Read tree»
+  принимает file: «Source file», output: строка
+  возвращает «Продолжение»
+  разбор («Разобрать json» от output)
+    случай вариант «Разобран json» с значение как root то «Prepare tree» от file и root
+    случай любое то «Refuse» от "Не удалось прочитать flang ast."
+
+тотальная функция «Prepared»
+  принимает file: «Source file», command: строка, reply: «Отклик»
+  возвращает «Продолжение»
+  пусть errors равно «Errors» от reply
+  пусть detail равно (если (длина errors) больше 0 то errors иначе («Output» от reply))
+  если («Exit code» от reply) не равен 0
+    то «Refuse» от (соединить ["flang ", command, ": ", detail] по "")
+    иначе
+      разбор command
+        случай "check" то «Prepare» от file и "test"
+        случай "test" то «Prepare» от file и "ast"
+        случай любое то «Read tree» от file и («Output» от reply)
+
+тотальная функция «Decimal byte»
+  принимает output: строка, n: число с плавающей точкой
+  возвращает строка
+  пусть text равно к строке n
+  пусть exact равно (text равен output) или ((соединить text с "\n") равен output)
+  пусть byte равно ((n не меньше 0) и притом (n не больше 255)) и притом ((n остаток от 1) равен 0)
+  если byte и притом exact то text иначе "?"
+
+тотальная функция «Exact byte»
+  принимает output: строка, v: «Значение json»
+  возвращает строка
+  разбор v
+    случай вариант «Число json» с величина как n то «Decimal byte» от output и n
+    случай любое то "?"
+
+тотальная функция «Read byte»
+  принимает output: строка
+  возвращает строка
+  пример «Вывод flang run»
+    дано output равно "255\n"
+    ожидается "255"
+  пример «Отказ при выходе за границу байта»
+    дано output равно "256\n"
+    ожидается "?"
+  пример «Отказ при округлении»
+    дано output равно "0.5\n"
+    ожидается "?"
+  пример «Ответ в научной записи»
+    дано output равно "1e1\n"
+    ожидается "?"
+  пример «Нет ответа»
+    дано output равно ""
+    ожидается "?"
+  пример «Лишняя строка»
+    дано output равно "5\n9\n"
+    ожидается "?"
+  разбор («Разобрать json» от output)
+    случай вариант «Разобран json» с значение как v то «Exact byte» от output и v
+    случай любое то "?"
+
+тотальная функция «Measured»
+  принимает job: «Translation», table: список строки, reply: «Отклик»
+  возвращает «Продолжение»
+  пусть value равно «Read byte» от («Output» от reply)
+  пусть more равно добавить value к table
+  пусть read равно («Read from» от "final" и "../.." и (job.«file».«path»))
+  если ((«Exit code» от reply) не равен 0) или (value равен "?")
+    то «Refuse» от (соединить ["flang run не вернул байт для входа ", (к строке (длина table))] по "")
+    иначе
+      если (длина more) меньше 256
+        то «Measure» от job и more
+        иначе «Request» от read и (вариант «Final read» с job равным job и table равным more)
+
+тотальная функция «Complete»
+  принимает job: «Translation», table: список строки, reply: «Отклик»
+  возвращает «Продолжение»
+  пусть read равно ((«Exit code» от reply) равен 0) и притом ((«Output» от reply) равен (job.«file».«text»))
+  если read и притом ((длина table) равен 256)
+    то вариант «Конец работы» с значение равным (запись «Checked files» с program равным (job.«program»)
+      и specification равным («Reference file» от table) и proof равным «Proof file» и table равным table)
+    иначе «Refuse» от "Модуль изменился или таблица ответов неполна."
+
+тотальная функция «Start verification»
+  возвращает «Verification»
+  вариант «Initial»
+
+тотальная функция «Advance verification»
+  принимает state: «Verification», reply: «Отклик»
+  возвращает «Продолжение»
+  разбор state
+    случай вариант «Initial»
+      то «Request» от («Arguments» от "args") и (вариант «Arguments requested»)
+    случай вариант «Arguments requested» то «Request path» от («Given» от reply)
+    случай вариант «Reading» с path как path то «Read input» от path и reply
+    случай вариант «Preparing» с file как file и command как command то «Prepared» от file и command и reply
+    случай вариант «Running» с job как job и table как table то «Measured» от job и table и reply
+    случай вариант «Final read» с job как job и table как table то «Complete» от job и table и reply
+
+план «Verify»
+  состояние «Verification»
+  начинает с «Start verification»
+  обрабатывает «Advance verification»

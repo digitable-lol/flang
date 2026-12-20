@@ -59,7 +59,7 @@ make -C bootstrap CC=ccomp
 компиляторами и проверяет ответы для двух паролей.
 План `Compare` собирает отдельные копии компилятора с помощью `cc` и `ccomp`,
 запускает примеры Rosetta и побайтно сравнивает отчёты.
-Если в `PATH` нет `ccomp`, проверка завершается с ошибкой `FLANG_NO_CCOMP`.
+Если в `PATH` нет `ccomp`, оба плана завершаются с ошибкой `FLANG_NO_CCOMP`.
 
 ```sh
 bootstrap/flang io scripts/targets/compcert.fscript --plan Profile

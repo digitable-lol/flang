@@ -969,6 +969,14 @@ fl_status compiler_flang_sozdat_c_kept(fl_ctx *ctx, fl_value done,
                                        fl_value last, fl_value any,
                                        fl_value *out, fl_error *error);
 
+/* Запись FTS «Арность встроенной формы»: «ключ», «значение». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_arnost_vstroennoy_formy(fl_ctx *ctx,
+                                                        fl_value klyuch,
+                                                        fl_value znachenie,
+                                                        fl_value *out,
+                                                        fl_error *error);
+
 /* Запись FTS «Пара имён»: «ключ», «значение». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_para_imyon(fl_ctx *ctx, fl_value klyuch,
@@ -5196,6 +5204,16 @@ compiler_flang_sozdat_suschestvovanie_zapisi(fl_ctx *ctx, fl_value est,
                                              fl_value imya, fl_value svidetel,
                                              fl_value telo, fl_value *out,
                                              fl_error *error);
+
+/* Запись FTS «Подцели прибавки записи»: «есть», «правило», «хвост», «элемент», «есть свидетель», «после». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status
+compiler_flang_sozdat_podceli_pribavki_zapisi(fl_ctx *ctx, fl_value est,
+                                              fl_value pravilo, fl_value hvost,
+                                              fl_value element,
+                                              fl_value est_svidetel,
+                                              fl_value posle, fl_value *out,
+                                              fl_error *error);
 
 /* Запись FTS «Половина вывода записи»: «есть», «гипотеза», «итог», «шаги». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
@@ -21981,6 +21999,40 @@ fl_status compiler_flang_tipy_s_deystviem(fl_ctx *ctx, fl_value tipy,
                                           fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Вариант плана».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @param polya — «поля»: список: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_variant_plana(fl_ctx *ctx, fl_value imya,
+                                       fl_value polya, fl_value *result,
+                                       fl_error *error);
+
+/*
+ * Функция flang «Поле плана».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @param opisanie — «описание»: список: «Поле значения»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_pole_plana(fl_ctx *ctx, fl_value imya,
+                                    fl_value opisanie, fl_value *result,
+                                    fl_error *error);
+
+/*
+ * Функция flang «Тип списка плана».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param element — «элемент»: список: «Поле значения»
+ * @return значение: список: «Поле значения»
+ */
+fl_status compiler_flang_tip_spiska_plana(fl_ctx *ctx, fl_value element,
+                                          fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Узел типа поручения».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -29926,6 +29978,24 @@ fl_status compiler_flang_c_dead_store(fl_ctx *ctx, fl_value line,
  */
 fl_status compiler_flang_tidy_c(fl_ctx *ctx, fl_value tekst, fl_value *result,
                                 fl_error *error);
+
+/*
+ * Функция flang «Таблица арностей форм».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: «Арность встроенной формы»
+ */
+fl_status compiler_flang_tablica_arnostey_form(fl_ctx *ctx, fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Таблица замены кириллицы».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: «Замена»
+ */
+fl_status compiler_flang_tablica_zameny_kirillicy(fl_ctx *ctx, fl_value *result,
+                                                  fl_error *error);
 
 /*
  * Функция flang «Узел ничто».
@@ -70284,6 +70354,16 @@ fl_status compiler_flang_pechat_programmy_csharp(fl_ctx *ctx,
                                                  fl_error *error);
 
 /*
+ * Функция flang «Десятичная цифра».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param znak — «знак»: строка
+ * @return значение: число
+ */
+fl_status compiler_flang_desyatichnaya_cifra(fl_ctx *ctx, fl_value znak,
+                                             fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Тип неизвестного».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -83435,16 +83515,6 @@ fl_status compiler_flang_znachenie_goditsya_slovu(fl_ctx *ctx,
                                                   fl_value vid, fl_value tip,
                                                   fl_value *result,
                                                   fl_error *error);
-
-/*
- * Функция flang «Цифра в типах».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param znak — «знак»: строка
- * @return значение: число
- */
-fl_status compiler_flang_cifra_v_tipah(fl_ctx *ctx, fl_value znak,
-                                       fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Шаг десятичной пары».
@@ -98402,16 +98472,6 @@ fl_status compiler_flang_slovo_svereno_s_obrazcom(fl_ctx *ctx, fl_value obrazec,
                                                   fl_value znakovoe,
                                                   fl_value *result,
                                                   fl_error *error);
-
-/*
- * Функция flang «Цифра знака».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param znak — «знак»: строка
- * @return значение: число
- */
-fl_status compiler_flang_cifra_znaka(fl_ctx *ctx, fl_value znak,
-                                     fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Половины на десять с цифрой».
@@ -127176,6 +127236,142 @@ fl_status compiler_flang_shag_schyota_zapisi(fl_ctx *ctx, fl_value shag,
                                              fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Шаг из строки записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pravilo — «правило»: строка
+ * @param formula — «формула»: строка
+ * @param nomer — «номер»: число
+ * @return значение: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shag_iz_stroki_zapisi(fl_ctx *ctx, fl_value pravilo,
+                                               fl_value formula, fl_value nomer,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Шаги неубывания записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param stroki — «строки»: список: строка
+ * @param funkciya — «функция»: строка
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_neubyvaniya_zapisi(fl_ctx *ctx, fl_value formula,
+                                                  fl_value stroki,
+                                                  fl_value funkciya,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Шаги вхождения записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_vhozhdeniya_zapisi(fl_ctx *ctx, fl_value formula,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Шаги сравнения с длиной записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param est — «есть»
+ * @param maloe — «малое»: строка
+ * @param bolshoe — «большое»: строка
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_sravneniya_s_dlinoy_zapisi(fl_ctx *ctx,
+                                                          fl_value formula,
+                                                          fl_value est,
+                                                          fl_value maloe,
+                                                          fl_value bolshoe,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Шаги порядка из допущения записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param stroki — «строки»: список: строка
+ * @param funkciya — «функция»: строка
+ * @param maloe — «малое»: строка
+ * @param bolshoe — «большое»: строка
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_poryadka_iz_dopuscheniya_zapisi(fl_ctx *ctx,
+                                                               fl_value formula,
+                                                               fl_value stroki,
+                                                               fl_value funkciya,
+                                                               fl_value maloe,
+                                                               fl_value bolshoe,
+                                                               fl_value *result,
+                                                               fl_error *error);
+
+/*
+ * Функция flang «Дно слагаемого записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param term — «терм»: строка
+ * @param stroki — «строки»: список: строка
+ * @param funkciya — «функция»: строка
+ * @return значение: «Шаг вывода записи»
+ */
+fl_status compiler_flang_dno_slagaemogo_zapisi(fl_ctx *ctx, fl_value term,
+                                               fl_value stroki,
+                                               fl_value funkciya,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Числовое дно записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param term — «терм»: строка
+ * @return значение: число
+ */
+fl_status compiler_flang_chislovoe_dno_zapisi(fl_ctx *ctx, fl_value term,
+                                              fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Шаги дна слагаемых записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param stroki — «строки»: список: строка
+ * @param funkciya — «функция»: строка
+ * @param maloe — «малое»: строка
+ * @param bolshoe — «большое»: строка
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status
+compiler_flang_shagi_dna_slagaemyh_zapisi(fl_ctx *ctx, fl_value formula,
+                                          fl_value stroki, fl_value funkciya,
+                                          fl_value maloe, fl_value bolshoe,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Шаги сравнения записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param stroki — «строки»: список: строка
+ * @param funkciya — «функция»: строка
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_sravneniya_zapisi(fl_ctx *ctx, fl_value formula,
+                                                 fl_value stroki,
+                                                 fl_value funkciya,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
  * Функция flang «Шаги отношений записи».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -127396,6 +127592,159 @@ fl_status compiler_flang_vklyuchenie_cherez_prezhniy_zapisi(fl_ctx *ctx,
                                                             fl_value prezhde,
                                                             fl_value *result,
                                                             fl_error *error);
+
+/*
+ * Функция flang «Прибавка списка записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param spisok — «список»: строка
+ * @param chleny — «члены»: список: строка
+ * @return значение: «Разрез записи»
+ */
+fl_status compiler_flang_pribavka_spiska_zapisi(fl_ctx *ctx, fl_value spisok,
+                                                fl_value chleny,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Основание квантора записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param stroki — «строки»: список: строка
+ * @param funkciya — «функция»: строка
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status
+compiler_flang_osnovanie_kvantora_zapisi(fl_ctx *ctx, fl_value formula,
+                                         fl_value stroki, fl_value funkciya,
+                                         fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Шаги пустого списка и отбора записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param k — «к»: «Квантор записи»
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_pustogo_spiska_i_otbora_zapisi(fl_ctx *ctx,
+                                                              fl_value formula,
+                                                              fl_value k,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Шаги основания квантора записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param stroki — «строки»: список: строка
+ * @param funkciya — «функция»: строка
+ * @param k — «к»: «Квантор записи»
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_osnovaniya_kvantora_zapisi(fl_ctx *ctx,
+                                                          fl_value formula,
+                                                          fl_value stroki,
+                                                          fl_value funkciya,
+                                                          fl_value k,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Шаг из последнего записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pravilo — «правило»: строка
+ * @param formula — «формула»: строка
+ * @param shagi — «шаги»: список: «Шаг вывода записи»
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status
+compiler_flang_shag_iz_poslednego_zapisi(fl_ctx *ctx, fl_value pravilo,
+                                         fl_value formula, fl_value shagi,
+                                         fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Шаги о прибавленном записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param shagi — «шаги»: список: «Шаг вывода записи»
+ * @param prostoy — «простой»: «Шаг вывода записи»
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status
+compiler_flang_shagi_o_pribavlennom_zapisi(fl_ctx *ctx, fl_value formula,
+                                           fl_value shagi, fl_value prostoy,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Два основания квантора записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pravilo — «правило»: строка
+ * @param formula — «формула»: строка
+ * @param a — «а»: список: «Шаг вывода записи»
+ * @param b — «б»: список: «Шаг вывода записи»
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_dva_osnovaniya_kvantora_zapisi(fl_ctx *ctx,
+                                                        fl_value pravilo,
+                                                        fl_value formula,
+                                                        fl_value a, fl_value b,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Шаги прообраза записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param formula — «формула»: строка
+ * @param est — «есть»
+ * @param shagi — «шаги»: список: «Шаг вывода записи»
+ * @return значение: список: «Шаг вывода записи»
+ */
+fl_status compiler_flang_shagi_proobraza_zapisi(fl_ctx *ctx, fl_value formula,
+                                                fl_value est, fl_value shagi,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Подцели прибавки записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param k — «к»: «Квантор записи»
+ * @return значение: «Подцели прибавки записи»
+ */
+fl_status compiler_flang_podceli_pribavki_zapisi(fl_ctx *ctx, fl_value k,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Подцели выбора записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param k — «к»: «Квантор записи»
+ * @return значение: «Разрез записи»
+ */
+fl_status compiler_flang_podceli_vybora_zapisi(fl_ctx *ctx, fl_value k,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Формула прообраза записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param k — «к»: «Квантор записи»
+ * @param vid — «вид»: «Отображение записи»
+ * @return значение: строка
+ */
+fl_status compiler_flang_formula_proobraza_zapisi(fl_ctx *ctx, fl_value k,
+                                                  fl_value vid,
+                                                  fl_value *result,
+                                                  fl_error *error);
 
 /*
  * Функция flang «Шаги всех элементов записи».
@@ -189814,6 +190163,26 @@ fl_status compiler_flang_last_character_bez_proverok(fl_ctx *ctx,
                                                      fl_value tekst,
                                                      fl_value *result,
                                                      fl_error *error);
+
+/*
+ * Функция flang «Таблица арностей форм без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: «Арность встроенной формы»
+ */
+fl_status compiler_flang_tablica_arnostey_form_bez_proverok(fl_ctx *ctx,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Таблица замены кириллицы без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: «Замена»
+ */
+fl_status compiler_flang_tablica_zameny_kirillicy_bez_proverok(fl_ctx *ctx,
+                                                               fl_value *result,
+                                                               fl_error *error);
 
 /*
  * Функция flang «Узел ничто без проверок».

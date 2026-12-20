@@ -1,6 +1,6 @@
 ---
 номер: 3467
-заголовок: Напечатанный C не собирается CompCert без правок руками: четыре кириллических имени рантайма и неназванный набор ключей
+заголовок: Сравнение сборок cc и CompCert осталось подключить к CI
 статус: в работе
 приоритет: P2
 исполнитель: Codex
@@ -8,120 +8,51 @@
 команда: первая
 карта: Чего в языке нет вовсе
 рядом: 9969, 9970, 3984
-нужность: сборка проверенным компилятором закрывает доверие к переводу C в машинный код, а сегодня для неё рантайм приходится править копией вне дерева
+нужность: повторное сравнение обнаружит расхождения в работе напечатанного C и изменения неподдерживаемых ключей сборки
 ---
 
-# 3467. Напечатанный C не собирается CompCert без правок руками: четыре кириллических имени рантайма и неназванный набор ключей
+# 3467. Сравнение сборок cc и CompCert осталось подключить к CI
+
+Сгенерированный Makefile выбирает профиль CompCert при `CC=ccomp`.
+Локальная проверка прошла на dev. В CI остался один шаг — запускать
+сравнение на машине с доступным и разрешённым к использованию CompCert.
 
 ## Шаги воспроизведения
 
-1. Найти имена переменных C, написанные кириллицей, в рантайме, который
-   уезжает в напечатанную программу дословно:
+Из корня дерева с установленным CompCert выполните следующие команды.
 
-```
-grep -anE '^[[:space:]]*(const )?(size_t|bool|FILE \*const) [а-яё]+ =' \
-  flang/src/emit/c/flang_runtime.c flang/src/emit/c/flang_repl.c
-```
-
-2. Спросить, назван ли где-нибудь набор ключей для `ccomp`:
-
-```
-grep -c ccomp flang/self/emit-c.flang bootstrap/Makefile .github/workflows/binary.yml
+```sh
+make -C bootstrap
+bootstrap/flang io scripts/targets/compcert.fscript --plan Profile
+bootstrap/flang io scripts/targets/compcert.fscript --plan Sample --timeout 300000
+bootstrap/flang io scripts/targets/compcert.fscript --plan Compare --timeout 7200000
+git grep -l -E '(ccomp|targets/compcert[.]fscript)' -- '.github/workflows/*'
 ```
 
-3. При установленном CompCert: `make -C bootstrap CC=ccomp`.
-
-## Что происходит
-
-```
-$ grep -anE '^[[:space:]]*(const )?(size_t|bool|FILE \*const) [а-яё]+ =' …
-flang_runtime.c:745:    const size_t измерено = fl_wasm_room(&here);
-flang_runtime.c:5306:   const bool конец = index == text.as.string.bytes;
-flang_runtime.c:5307:   const bool ведущий =
-flang_repl.c:14822:  FILE *const поток = stdout_or_stderr;               код 0
-$ grep -c ccomp flang/self/emit-c.flang bootstrap/Makefile .github/workflows/binary.yml
-bootstrap/Makefile:0
-.github/workflows/binary.yml:0
-flang/self/emit-c.flang:0                                         код 1
-```
-
-Ответ CompCert 3.18 на кириллическое имя — `invalid symbol '\'`. Снято
-2026-10-11 на дереве 1149c78f7: те же четыре строки (номера строк сдвинулись),
-`ccomp` ни в одном из трёх файлов; сам CompCert на этой машине не стоит, шаг 3
-не мерен.
-
-Кириллица в идентификаторах — расширение GCC и Clang; CompCert не читает ни
-её, ни запись `\uXXXX`. Кроме того, ключи `-pedantic` и `-flto` из
-напечатанного Makefile и `-flto=auto` из `.github/workflows/binary.yml` для
-`ccomp` — ошибка «Unknown option», а без `-fstruct-passing` и `-flongdouble`
-не собирается ни один файл.
-
-## Что должно быть
-
-`make CC=ccomp CFLAGS='<набор>'` собирает семя и любую напечатанную программу
-без копий и правок вне дерева, и собранное отвечает так же, как собранное
-`cc`. Набор ключей назван в шапке напечатанного Makefile:
-
-```
--std=c99 -Wall -Werror -O2 -fstruct-passing -flongdouble
--Wno-c11-extensions -Wno-unknown-pragmas -Wno-literal-range
-```
-
-## Обходной путь
-
-Скопировать напечатанное вне дерева, переименовать четыре имени латиницей и
-подать ключи руками.
+В `2f2a78434` последняя команда завершается кодом 1. В рабочем процессе
+GitHub нет запуска с `ccomp`.
 
 ## Когда задача сделана
 
-- Первая команда из шагов воспроизведения ничего не находит (код 1). Сегодня
-  она находит четыре строки, и это все кириллические имена этих двух файлов:
-  вне комментариев и строковых литералов в них встречаются ровно `измерено`,
-  `конец`, `ведущий`, `поток`.
-- `make -C bootstrap CC=ccomp CFLAGS='<набор>'` отвечает кодом 0.
-- Отчёт `bootstrap/flang test docs/examples/rosetta --ledger` у сборки `ccomp`
-  совпадает побайтно с отчётом сборки `cc`; это сравнение стоит работой CI.
-- Тексты сообщений со словами «конец» и «поток» не изменились: переименованы
-  только имена переменных.
+- Напечатанные программы и сам flang собираются командой `make CC=ccomp`
+  без правки исходников и ручного подбора ключей. При смене компилятора
+  каталог предварительно очищают командой `make clean`.
+- CI автоматически запускает `Compare`. План требует успешного прогона
+  `flang test docs/examples/rosetta --ledger` на обеих сборках и побайтного
+  совпадения непустых отчётов.
+- Отсутствие `ccomp` отличимо от успешного сравнения.
 
 ## Где живёт правка
 
-`flang/src/emit/c/flang_runtime.c` (имена «измерено», «конец», «ведущий»),
-`flang/src/emit/c/flang_repl.c` (имя «поток» в `ast_pretty_to`),
-`flang/self/emit-c.flang` (шапка напечатанного Makefile), новая работа в
-`.github/workflows`. Правки в `flang/src/emit` и `flang/self` доезжают до
-двоичного только пересборкой семени (bootstrap regeneration).
+`flang/self/emit-c.flang` печатает Makefile. В `flang/src/emit/c/flang_runtime.c`
+и `flang/src/emit/c/flang_repl.c` заменены четыре кириллических имени
+переменных. Тексты сообщений сохранены. Планы проверки находятся в
+`scripts/targets/compcert.fscript`.
 
-Ключ `-fstruct-passing` включает непроверенный проход CompCert: передача
-`fl_value` по значению остаётся на доверии, пока печать в C передаёт структуры
-по значению.
-
-## Проверено 20 декабря 2026 года
-
-Ветка `feat/compcert-choice`, код `68a1b3f84`, flang 0.9.7, Linux x86-64.
-В [архиве v3.18](https://compcert.org/download.html) файл `VERSION`
-содержит 3.17. Эту версию показывает и `ccomp -version`.
-
-После замены четырёх имён компилятор остановился ещё в двух местах.
-Он не принял `__thread` в среде выполнения и диагностировал переполнение
-символьной константы в оболочке. В сборке CompCert состояние наблюдения
-теперь хранится через ключи pthread. Оболочка ищет байт по значению 0xBB.
-Проверка с двумя потоками и вызовом `fl_call_deep` прошла с обоими
-компиляторами.
-
-Для испытания к напечатанному 0.9.7 в отдельном каталоге подключены
-исправленные исходники среды выполнения и Makefile, полученный вызовом
-«Печать Makefile» из изменённого `flang/self/emit-c.flang`. Команды
-`make CC=cc` и `make CC=ccomp` собрали flang с кодом 0. На обоих двоичных
-`flang test docs/examples/rosetta --ledger` прошёл 432 примера в 28 файлах.
-Команда `cmp` не нашла отличий. SHA256 каждого отчёта
-`03235c8782c1e4190a3a5d65889c56a6eb812af3b47c9f3cd69f00ca92aefd90`.
-
-План `Compare` в `scripts/targets/compcert.fscript` повторил обе сборки
-из отдельных копий этих входных файлов и сравнил отчёты за 26 мин 12 с.
-План `Sample` проверил ответы небольшой программы на два пароля.
-Оба плана выдают `FLANG_NO_CCOMP`, когда инструмент не найден.
-План `Profile` сверяет только команды Make и не требует установки CompCert.
+Ключ `-fstruct-passing` включает преобразование передачи структур по значению
+без формального доказательства. С ключом `-flongdouble` тип `long double`
+получает точность `double`. Доказательство CompCert не охватывает перевод
+с flang на C.
 
 ## Проверено 20 декабря 2026 года
 
@@ -158,6 +89,12 @@ flang/self/emit-c.flang:0                                         код 1
 `sh scripts/bootstrap-reprint.sh`. У внешнего принтера путь к среде C
 задан через `FLANG_RUNTIME_DIR`, в том числе для отдельной печати TLS.
 Профиль выбирается в `bootstrap/Makefile` по `CC=ccomp`.
+
+На `2f2a78434` после перепечатки прошли все три плана. Команда
+`bootstrap/flang io scripts/targets/compcert.fscript --plan Compare --timeout 7200000`
+за 25 мин 25 с пересобрала две копии компилятора из `bootstrap/`,
+выполнила примеры Rosetta и сравнила отчёты. Обе копии дали тот же SHA256,
+что и в первом прогоне. Пик памяти по `/usr/bin/time -v` составил 8 583 520 КиБ.
 
 ## Следующий шаг
 

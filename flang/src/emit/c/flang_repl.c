@@ -16955,6 +16955,7 @@ static int emit_file(int argc, char **argv, const char *self) {
    */
   bool postconditions = true;
   size_t dropped_by_key = 0;
+  size_t dropped_by_proof = 0;
   /* «--freestanding»: печать в C без libc (EMIT_FREESTANDING выше). */
   bool freestanding = false;
   const emit_target *row = NULL;
@@ -17171,22 +17172,9 @@ static int emit_file(int argc, char **argv, const char *self) {
         code = 1;
       } else {
         /*
-         * ДОКАЗАННОЕ ПОСТУСЛОВИЕ СНИМАЕТСЯ ЗДЕСЬ, ПЕРЕД ПЕЧАТЬЮ, И НИГДЕ БОЛЬШЕ.
-         *
-         * До этой правки печать ставила сторожа `fl_post` на КАЖДОЕ постусловие,
-         * включая те, о которых ядро в этой же команде сказало «доказано обо
-         * ВСЕХ входах»: `flang emit flang/stdlib/result.flang --target c` давал
-         * десять сторожей на десять постусловий, из них четыре доказанных.
-         * Доказательство выходило наказанием — чем больше докажешь, тем
-         * медленнее станет собранная программа.
-         *
-         * Список снимаемых считает ядро (`Суд ядра о программе`), и условий у
-         * него два: вердикт «доказано» И хотя бы один `пример` у функции. Здесь
-         * он только применяется: C ничего не решает и в узлы не заглядывает —
-         * список уезжает обратно в flang нетронутым.
-         *
-         * Вычислителя это не касается: `flang run`, `flang test` и прогон
-         * примеров при `flang check` считают все постусловия по-прежнему.
+         * The flang checker returns only unconditional proofs with a nonempty
+         * example grid. The examples themselves are not run by this command.
+         * All targets use this list before emitting the program.
          */
         size_t drop_count = dropped.tag == FL_LIST ? dropped.as.list.count : 0;
         bads_free(&list);
@@ -17261,24 +17249,25 @@ static int emit_file(int argc, char **argv, const char *self) {
           fl_value thinner = fl_nothing();
           drop_args[0] = program;
           drop_args[1] = dropped;
-          if (repl_call("Программа без снятых постусловий", drop_args, 2, &thinner) == FL_OK) {
+          if (repl_call("Программа без снятых постусловий", drop_args, 2, &thinner) != FL_OK) {
+            code = 1;
+          } else {
             program = thinner;
           }
-          if (row->from_linked) {
+          if (code == 0 && row->from_linked) {
             fl_value thinner_linked = fl_nothing();
             drop_args[0] = linked;
-            drop_args[1] = dropped;
-            if (repl_call("Связанное без снятых постусловий", drop_args, 2, &thinner_linked) == FL_OK) {
+            if (repl_call("Связанное без снятых постусловий", drop_args, 2, &thinner_linked) != FL_OK) {
+              code = 1;
+            } else {
               linked = thinner_linked;
             }
           }
-          if (human_report(stderr)) {
-            msg_printf(stderr, "human.elided", "  Проверки, снятые после доказательства   %lu\n",
-                       (unsigned long)drop_count);
-          } else fprintf(stderr,
-                  "проверок при работе снято %lu: постусловие доказано ядром обо всех входах и\n"
-                  "проверено примерами функции — в напечатанный код оно не едет.\n",
-                  (unsigned long)drop_count);
+          if (code == 0) {
+            dropped_by_proof = drop_count;
+          } else {
+            fputs("flang emit: не удалось применить список доказанных постусловий\n", stderr);
+          }
         }
         if (code == 0) {
           /* Планы спрашиваются у ПРОГРАММЫ, а не у связанного: план —
@@ -17328,6 +17317,14 @@ static int emit_file(int argc, char **argv, const char *self) {
                   (unsigned long)written, out);
         }
       }
+      if (dropped_by_proof > 0) {
+        if (human_report(stderr)) {
+          msg_printf(stderr, "human.elided", "  Снято проверок по вердикту «доказано»   %lu\n",
+                     (unsigned long)dropped_by_proof);
+        } else {
+          fprintf(stderr, "проверок при работе снято %lu по вердикту «доказано»\n", (unsigned long)dropped_by_proof);
+        }
+      }
       /*
        * Про границу входа здесь не сказано ничего, и это не умолчание: таблицу
        * объявленных типов печать получает во всех десяти целях (ADR-0099),
@@ -17359,11 +17356,8 @@ static int emit_file(int argc, char **argv, const char *self) {
        * Проверка, которая врёт о том, что она проверила, хуже отсутствующей —
        * отсутствующую видно, совравшую нет.
        *
-       * И названо здесь НЕ ТОЛЬКО то, чего не смотрели, но и то, что от этого
-       * стало с напечатанным: постусловия уехали в код ВСЕ, потому что список
-       * снимаемых считает ядро (см. «ДОКАЗАННОЕ ПОСТУСЛОВИЕ СНИМАЕТСЯ ЗДЕСЬ»
-       * выше), а его не было. Числа этих сторожей здесь не назвать, и это не
-       * недосмотр: считать их умеет ровно тот, кого сняли.
+       * --no-check disables proof-based removal. --no-postconditions
+       * independently opts out of all postcondition checks.
        *
        * ── ПОЧЕМУ КОД ВОЗВРАТА ПРИ ЭТОМ НЕ МЕНЯЕТСЯ ─────────────────────────
        * По доводу, уже записанному выше: код 3 несёт новость о КОНКРЕТНОЙ

@@ -1410,16 +1410,33 @@ ea021774f60404f3a2168050d16ecb2f|19|14|2|3|0|flang/self/declared-properties.flan
 d00fa6414f02b49d3f008f79510fed3d|189|109|37|43|0|flang/self/defunc.flang
 83f4ce54c051aee482e3bc5a0f9e1c81|81|59|8|14|1|flang/self/distributed.flang
 b3aa0e726daa909b22c19ebe34f7236b|20|10|0|10|0|flang/self/distributive.flang
-2eae4588fb34e152b3f49605662b13dc|469|260|26|183|0|flang/self/emit-c.flang
+// flang/self — проверка 12 изменённых файлов и emit-tables в aea9ca234, flang 0.9.7.
+// bootstrap/flang check <файл> --proof --json, без кеша. Учитываются собственные постусловия
+// и утверждения. Условные результаты не входят в число доказанных. В модулях с импортами
+// независимая проверка не подтвердила эти результаты. Код 3 означает отказ проверки модуля.
+// Условно (в таблице нет отдельного поля)
+//   emit-c.flang 64
+//   emit-csharp.flang 130
+//   emit-elixir.flang 8
+//   emit-go.flang 49
+//   emit-java.flang 26
+//   emit-js.flang 3
+//   emit-python.flang 127
+//   emit-rust.flang 5
+//   interpret.flang 39
+//   parser.flang 175
+//   proof-record.flang 4
+76e32bbb11cc744e011b1b20f98322dc|469|259|27|119|0|flang/self/emit-c.flang
 756839210c07770f56009a773587bfc8|7|4|0|3|0|flang/self/emit-cpp.flang
-76d14ca4f71916285d99d104faf81296|664|403|56|205|0|flang/self/emit-csharp.flang
-c058d08fa503fae03363e85557e5a13c|144|102|3|39|0|flang/self/emit-elixir.flang
-6a4307fbc1c0b8c1c0716a6f423cc7a6|197|90|11|96|0|flang/self/emit-go.flang
-a91d22a65a3680d5874ab84bbc6f0387|214|133|12|69|0|flang/self/emit-java.flang
-11b00c4702d193e5e229c5a974bc2df6|179|168|2|8|0|flang/self/emit-js.flang
+b818951ddce935bdcdc1e7aba8082f6d|664|404|55|75|0|flang/self/emit-csharp.flang
+b1ef9e55327280af4240541e612de7c4|144|102|3|31|0|flang/self/emit-elixir.flang
+1028048b56a2de5070e7932459795641|197|90|11|47|0|flang/self/emit-go.flang
+dbacc79b2ec9b5025f1acef904dd1597|214|133|12|43|0|flang/self/emit-java.flang
+205946c1f041d515108be6ca4d1f6d36|179|169|2|5|0|flang/self/emit-js.flang
 60db17ff1c4f50ad73b6c0d6c5661188|18|18|0|0|0|flang/self/emit-layout.flang
-f13484b53a5c82fb325806ab879986a2|645|584|24|39|0|flang/self/emit-python.flang
-0f2633f6d8439a0a416d0c763af0f204|114|74|1|39|0|flang/self/emit-rust.flang
+3fcabe5202351c5a5701f38163ad6f15|645|425|51|42|0|flang/self/emit-python.flang
+2b58affa4232c1aaeb24a09bebe1486f|114|74|1|34|0|flang/self/emit-rust.flang
+f4508b7be39ed5c073e19d36cc312822|2|2|0|0|0|flang/self/emit-tables.flang
 72150e5aad967e98fb24fdecbaedd803|1|1|0|0|0|flang/self/emit-ts.flang
 743f37c1a41c48771025f91de1092da5|155|93|23|39|0|flang/self/factcheck.flang
 3a4d2f3fb12d824ee4ffb10bfbb06bff|138|99|3|36|0|flang/self/failures.flang
@@ -1428,7 +1445,7 @@ f13484b53a5c82fb325806ab879986a2|645|584|24|39|0|flang/self/emit-python.flang
 d39f606f4980dfa7989225a85be0b390|21|21|0|0|0|flang/self/grid.flang
 042c876d151d463ce21a76f5888680f3|85|66|1|18|0|flang/self/hotswap.flang
 9ad6e89ff271ec1a939fb92656a5e5de|18|11|0|7|0|flang/self/idempotent.flang
-7f19b333e81cd7100ccbe635c3081035|304|187|34|81|0|flang/self/interpret.flang
+0c917778e6081ce20b7b5f4ab28e8b2c|304|184|36|45|0|flang/self/interpret.flang
 0996ef264a0ec14b8d13b2ef027fd49b|19|11|0|8|0|flang/self/io.flang
 cba775911cef60214f2c3e48b4b9bcd2|24|10|10|4|0|flang/self/iso.flang
 3e34a5d7400f8400bb9b161eec246f2d|43|10|28|5|0|flang/self/law-oracle.flang
@@ -1443,12 +1460,12 @@ cf6d0a7707cbdf98c6925930ff62657c|32|32|0|0|0|flang/self/monoid.flang
 72a97dbf214a6c37b7de0e3b1e144702|3|0|2|0|0|flang/self/obligations-and-kernel-examples.flang
 ae4a09dbb07b1a09883e02f77f6bf477|60|49|2|4|0|flang/self/obligations.flang
 3fb5f67a4d501c8151dfad34ef625bab|43|14|0|29|0|flang/self/oracle.flang
-506667c0ec1bdf3d22ae3dc0bec56907|819|344|19|454|0|flang/self/parser.flang
+af0408505b86fe0070876dd63f7e965f|819|346|19|279|0|flang/self/parser.flang
 dd54b4608df88bb6e83f770f150e092b|22|22|0|0|0|flang/self/partialorder.flang
 1b603ded000a8f6aa20d5409467eec9b|21|18|3|0|0|flang/self/processes.flang
 363ec5cac2a8982045aade91db9dca34|100|75|5|8|0|flang/self/proof-initial.flang
 1c6a9c5515859adbf6343ba9306370ee|140|111|5|23|0|flang/self/proof-kernel.flang
-8f3a4f0f07bf5a2fd324ec16afa555e5|263|148|103|8|0|flang/self/proof-record.flang
+bd2da63cfd0ab8590329142ced894bbf|263|148|103|8|0|flang/self/proof-record.flang
 938eecf9fb4989e6e5abd4af8e22fe91|357|289|37|31|0|flang/self/proof.flang
 2bc266e3b91ee4f4ca6ac73a7066ffd4|198|46|1|91|0|flang/self/proofterm.flang
 f24e6b7f001755ecb275987019851856|1|1|0|0|0|flang/self/repl/repl.flang
@@ -1460,7 +1477,7 @@ f69ea100fd1ae6208cd3234e634b8f33|42|42|0|0|0|flang/self/sets.flang
 712e5a5c5953044d28bf18434a6ad128|3|0|2|1|0|flang/self/totality-refusals.flang
 1a96c9b2191b5dde896fd1ab7661bf95|328|233|19|68|8|flang/self/totality.flang
 8509cc8c9dfe76c9cb6a3785f09d02ed|1|0|1|0|0|flang/self/type-refusals.flang
-50ad000f4a556bcf161cf7f6ea3bef73|482|164|7|307|0|flang/self/types.flang
+fbd7adf92198defcaba87aa8a440c7a8|482|166|9|307|0|flang/self/types.flang
 a6ed04b3a3ba2adffb5023069e58fc58|218|129|81|8|0|flang/stdlib/aes.flang
 d5440f13050122ce575f030be02331e5|132|129|3|0|0|flang/stdlib/automaton.flang
 080b569eb585c3fa4af1830e83294823|105|81|24|0|0|flang/stdlib/base64.flang
@@ -1982,17 +1999,9 @@ ecf3053dd8d4611a9a58a32f9151572d|4|4|0|0|0|docs/examples/https/tls-forgeries.fla
 4ad21ab2a834fa2904000c09e97b810d|7|1|6|0|0|flang/proof/checker/tests/families/case-split-facts/corrupt/linked-facts-lies.flang
 88c5e5918ea4cc16d1cc5a9044e36aac|6|6|0|0|0|flang/proof/checker/tests/families/case-split-facts/linked-facts.flang
 af296a5839d250342ca4c8cf67e66060|15|×|×|×|0|flang/self/bootstrap/compiler.flang
-2eae4588fb34e152b3f49605662b13dc|438|260|26|183|0|flang/self/emit-c.flang
-76d14ca4f71916285d99d104faf81296|659|403|56|205|0|flang/self/emit-csharp.flang
-c058d08fa503fae03363e85557e5a13c|142|102|3|39|0|flang/self/emit-elixir.flang
-6a4307fbc1c0b8c1c0716a6f423cc7a6|194|90|11|96|0|flang/self/emit-go.flang
-a91d22a65a3680d5874ab84bbc6f0387|205|133|12|69|0|flang/self/emit-java.flang
 60db17ff1c4f50ad73b6c0d6c5661188|17|18|0|0|0|flang/self/emit-layout.flang
-7f19b333e81cd7100ccbe635c3081035|304|187|34|81|0|flang/self/interpret.flang
-506667c0ec1bdf3d22ae3dc0bec56907|784|344|19|454|0|flang/self/parser.flang
 d650937c288c8f10a7814a086e577581|97|75|5|20|0|flang/self/proof-initial.flang
 4fb3d44f4b68c78b3ae91ed5c36fea59|65|108|5|21|0|flang/self/proof-kernel.flang
-9572341a117ea0f8412e002480d8afdb|245|148|103|12|0|flang/self/proof-record.flang
 2bc266e3b91ee4f4ca6ac73a7066ffd4|198|46|1|91|0|flang/self/proofterm.flang
 03fd28e29405769fdb0d19a3fc2d726e|3|×|×|×|0|flang/ct/monad-maybe-monoid.flang
 2ecf1a6240805cad9d57e1103181ad39|4|×|×|×|0|flang/ct/kleisli-outcome.flang

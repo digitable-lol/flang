@@ -74,10 +74,10 @@ export function цели() {
     .filter((з) => з.isDirectory())
     .map((з) => з.name)
     .sort()
-  const близнецы = readdirSync(КОРЕНЬ + "flang/self")
-    .filter((ф) => /^emit-.+\.flang$/u.test(ф))
-    .map((ф) => ф.replace(/^emit-|\.flang$/gu, ""))
-    .sort()
+  // Файлы общих таблиц и раскладки начинаются с emit-, но не задают целей.
+  const файлы = new Set(readdirSync(КОРЕНЬ + "flang/self"))
+  const близнецы = все.filter((цель) => файлы.has("emit-" + цель + ".flang"))
+
   return { все, близнецы, безБлизнеца: все.filter((ц) => !близнецы.includes(ц)) }
 }
 

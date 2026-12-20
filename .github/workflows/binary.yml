@@ -292,9 +292,9 @@ jobs:
       #
       # Счётчиков долга в дереве было три — раздел «Вне языка» в docs/ROADMAP.md,
       # docs/javascript-inventory.md и числа сайта, — и все три считали ОДИН
-      # язык: JavaScript. Оболочка (43 файла, 8279 строк), HTML, CSS, пробы на
+      # язык: JavaScript. Оболочка (43 файла, 8215 строк), HTML, CSS, пробы на
       # СНЯТО 2026-11-17 файлов *.sh = 43 (packaging/prebuilt/publish-tap.sh puts the formula of a published release into the tap)
-      # СНЯТО 2026-11-17 строк-в *.sh = 8279 (publish-tap.sh is new, install.sh checks provenance on request, the published guard lost two lines)
+      # СНЯТО 2026-12-20 строк-в *.sh = 8215 (kernel call check in bootstrap-reprint.sh)
       # C, Python, awk и Erlang не считались нигде и ни в одной проверке. Долг,
       # которого никто не считает, не убывает: его не видно ни в отчёте, ни в
       # ленте, и растёт он молча.
@@ -568,10 +568,10 @@ jobs:
   #
   # Шаги «Run kernel examples» и «Run stdlib examples» выше зовут `flang test`
   # на двух
-  # каталогах, и `flang/self/` среди них нет. Каталог при этом не пустой: 69
-  # файлов и 7038 примеров, объявленных внутри функций.
-  # СНЯТО 2026-11-26 файлов flang/self/*.flang = 69 (print batch 15)
-  # СНЯТО 2026-12-19 примеров-в flang/self/*.flang = 7038 (self checks, word ranges, branch comparisons and REPL examples)
+  # каталогах, и `flang/self/` среди них нет. В каталоге 71
+  # файл и 7049 примеров, объявленных внутри функций.
+  # СНЯТО 2026-12-20 файлов flang/self/*.flang = 71 (shared compiler helpers, aea9ca234)
+  # СНЯТО 2026-12-20 примеров-в flang/self/*.flang = 7049 (shared compiler helpers, aea9ca234)
   #
   # Список файлов и ожидаемые результаты общие для обеих работ.
   # На 7f9c739fd с flang 0.9.3 proofterm.flang потребовал 19 105 260 КиБ

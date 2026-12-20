@@ -4,6 +4,11 @@ The current release is [flang {{выпуск.версия}}](releases.html).
 The criteria below describe the work required for 1.0.
 They do not set a release date.
 
+The [timeline](https://github.com/orgs/digitable-lol/projects/6/views/2) shows provisional dates. The
+[proof checklist](https://github.com/orgs/digitable-lol/projects/6/views/3) tracks the comparison of the Joyal and Rezk
+models. The [examples](categories.html) distinguish checks performed
+by flang from proofs checked by Lean.
+
 ## Seven conditions
 
 | Area | Acceptance criterion |

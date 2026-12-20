@@ -7,6 +7,10 @@ natural transformation η from F to G, …". The decision and its reasons are in
 The Russian page [category-proofs.ru.md](category-proofs.ru.md) is the same
 specification with the same examples.
 
+Lean checks the comparison of the Joyal and Rezk models. The
+[proof guide](../ct/categories.md) explains the construction of the
+models and the use of the Reedy pairing.
+
 The category surface `flang/ct` ([docs/ct/spec.md](../ct/spec.md)) speaks about
 **concrete** categories over the types of a program and computes their laws on a
 finite grid. This page is about statements where the category is a variable.

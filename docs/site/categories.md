@@ -180,9 +180,8 @@ an inverse would lose the distinction between its objects.
 The adjunction `adj` gives two ways to express a problem. For a quasi-category
 `X`, a map `t! W → X` is a weak equivalence exactly when the corresponding
 map `W → t^! X` is. This tests whether a translation preserves an object
-up to homotopy. The proof of this criterion in `comparison_equivalence`
-uses explicit hypotheses on the Joyal and Rezk models and a Reedy
-weighted colimit rule. The project still assumes those inputs.
+up to homotopy. In [standard_models](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/StandardModels.lean)
+Lean checks this criterion for the Joyal and Rezk models.
 See [Joyal and Tierney, Theorem 4.12](https://arxiv.org/abs/math/0607820).
 
 **What can we check with two labels?** Suppose `a` assigns an answer to
@@ -195,8 +194,23 @@ and `v = 1`. Which arrow is missing?
 
 [Transport.lean](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Transport.lean) works with any number of labels. Its
 `comparison_test` proves that two tests on homotopy classes agree.
-Obtaining the standard model structures still requires a factorization
-on each side and an identification of the models.
+
+**Why switch from arrows to tables?** Start with two steps `x → y → z`.
+In a quasi-category you can fill the triangle. A complete Segal space
+lets you study the space of all such choices at once. This space is
+contractible. The composite can vary, and the choices are related by
+coherent deformations.
+
+| What to check in Lean | Where to look |
+| --- | --- |
+| Every map on either side admits two factorizations. | [Second factorizations](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Horizontal.lean) |
+| Which objects are quasi-categories or complete Segal spaces? | [Inner horns](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Endpoints.lean) and [Segal and completeness conditions](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/SegalSpaces.lean) |
+| When does gluing rows preserve a weak equivalence? | [Reedy pairing](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/ProductRule.lean) for monomorphisms and weights with compatible faces |
+
+The Lean definition uses inner horns for the Segal condition. It yields the
+spine condition for chains of every finite length. Start with two steps in
+`0 ≤ 1 ≤ 2` on the [map](category-map.html#horn). In this order the triangle
+is unique.
 
 **When is one row enough?** Draw the comparison of two tables.
 The horizontal arrows compare the tables. The vertical arrows take
@@ -353,7 +367,7 @@ The exercise shows one finite case.
 | [Comonads](category-map.html#comonad-category) | The co-Kleisli category and the [adjunction for coalgebras](category-map.html#comonad-algebra) are constructed | Rounding down is a special case on a chain |
 | [Profunctors](category-map.html#profunctor) | A functor induces profunctors in both directions | Lean compares structural paths of any length via the free bicategory |
 | [Coends](category-map.html#coend) | Comparison maps for two coends are inverse. The [co-Yoneda lemma](category-map.html#coend-yoneda) gives a unique factorization | A universal property alone does not ensure every coend exists |
-| [Quasi-categories](category-map.html#horn-retract) | Horn filling passes to retracts | Lean checks degreewise nerves, natural markings and the adjunction. The Quillen criterion assumes properties of the models and Reedy colimits |
+| [Quasi-categories](category-map.html#horn-retract) | Horn filling passes to retracts | Lean checks degreewise nerves, natural markings and the adjunction. The Joyal and Rezk models are Quillen equivalent |
 | [Sheaves](category-map.html#sheaf-retract) | On any site a retract of a sheaf in presheaves is a sheaf | Lean gives the topos of sheaves of sets on an arbitrary site within the stated universe bounds |
 | [Model categories](category-map.html#model) | Lifting properties and a criterion for detecting weak equivalences at one component | Lean checks the Kan–Quillen structure and a Quillen equivalence with spaces |
 | [Derived categories](category-map.html#derived) | Cohomology factors through localization at quasi-isomorphisms | Lean characterizes distinguished triangles by mapping cones up to isomorphism |

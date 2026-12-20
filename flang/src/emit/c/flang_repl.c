@@ -8127,7 +8127,7 @@ static int repl_run_self(char *const *words, const char *self, const char *out_p
 
 static bool repl_claim_name(const char *label, const char **name, size_t *bytes, bool *statement) {
   const char *open = strstr(label, "«");
-  const char *close = strrchr(label, '\xBB');
+  const char *close = strrchr(label, 0xBB);
   if (open == NULL || close == NULL || close < open + 2) {
     return false;
   }

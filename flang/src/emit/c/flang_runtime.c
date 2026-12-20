@@ -567,8 +567,47 @@ size_t fl_stack_room(void) {
   return fl_stack_known;
 }
 
+#if defined(FL_POSIX_STACK) && defined(__COMPCERT__)
+/* CompCert не принимает __thread. Два ключа хранят тот же контекст и признак
+   владельца по потокам. Обработчик сигнала читает только fl_watch_shown.
+   Если ключи недоступны, наблюдение выключено, расчёт продолжается. */
+static pthread_once_t fl_watch_keys_once = PTHREAD_ONCE_INIT;
+static pthread_key_t fl_watch_ctx_key;
+static pthread_key_t fl_watch_mine_key;
+static bool fl_watch_keys_ready;
+
+static void fl_watch_make_keys(void) {
+  if (pthread_key_create(&fl_watch_ctx_key, NULL) == 0) {
+    if (pthread_key_create(&fl_watch_mine_key, NULL) == 0) {
+      fl_watch_keys_ready = true;
+    } else {
+      pthread_key_delete(fl_watch_ctx_key);
+    }
+  }
+}
+
+static bool fl_watch_have_keys(void) {
+  return pthread_once(&fl_watch_keys_once, fl_watch_make_keys) == 0 && fl_watch_keys_ready;
+}
+
+#define fl_watch_ctx ((fl_ctx *)(fl_watch_have_keys() ? pthread_getspecific(fl_watch_ctx_key) : NULL))
+#define fl_watch_mine (fl_watch_have_keys() && pthread_getspecific(fl_watch_mine_key) != NULL)
+
+static void fl_watch_bind(fl_ctx *ctx, int mine) {
+  if (fl_watch_have_keys()) {
+    pthread_setspecific(fl_watch_ctx_key, ctx);
+    pthread_setspecific(fl_watch_mine_key, mine ? &fl_watch_mine_key : NULL);
+  }
+}
+#else
 static FL_THREAD_LOCAL fl_ctx *fl_watch_ctx = NULL;
 static FL_THREAD_LOCAL int fl_watch_mine = 0;
+
+static void fl_watch_bind(fl_ctx *ctx, int mine) {
+  fl_watch_ctx = ctx;
+  fl_watch_mine = mine;
+}
+#endif
 
 static bool fl_spread_child = false;
 
@@ -582,8 +621,7 @@ typedef struct fl_deep_work {
 
 static void *fl_deep_entry(void *raw) {
   fl_deep_work *carry = (fl_deep_work *)raw;
-  fl_watch_ctx = carry->watched;
-  fl_watch_mine = carry->mine;
+  fl_watch_bind(carry->watched, carry->mine);
   carry->work(carry->state);
   return NULL;
 }
@@ -1653,14 +1691,11 @@ static void fl_memory_guest(const fl_value *args, size_t count) {
 }
 
 void fl_watch_open(fl_ctx *ctx) {
-  fl_watch_ctx = ctx;
 #ifdef FL_POSIX_STACK
   pthread_once(&fl_watch_once, fl_watch_claim);
-  if (pthread_equal(fl_watch_owner, pthread_self())) {
-    fl_watch_mine = 1;
-  }
+  fl_watch_bind(ctx, fl_watch_mine || pthread_equal(fl_watch_owner, pthread_self()));
 #else
-  fl_watch_mine = 1;
+  fl_watch_bind(ctx, 1);
 #endif
   if (!fl_watch_mine) {
     return;

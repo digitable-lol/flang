@@ -1,0 +1,236 @@
+модуль «Rattle experiment»
+  использует «JSON» из "../stdlib/json.flang"
+  использует «Inquiry» из "../../scripts/inquiry.fscript"
+
+примечание "Читаем только вывод flang ast. Имена из программы никогда не попадают в код Rattle."
+
+тотальная функция «Only entry»
+  принимает values: список «Значение json»
+  возвращает «Значение json»
+  разбор values
+    случай пусто то вариант «Ничто json»
+    случай голова и хвост то если пусто хвост то голова иначе вариант «Ничто json»
+
+тотальная функция «Field named»
+  принимает field: «Поле json», key: строка
+  возвращает признак
+  («Имя поля json» от field) равен key
+
+тотальная функция «Member»
+  принимает node: «Значение json», key: строка
+  возвращает «Значение json»
+  разбор node
+    случай вариант «Объект json» с состав как fields
+      то «Only entry» от (отобразить (отфильтровать fields где f → «Field named» от f и key)
+        как f → «Содержимое поля json» от f)
+    случай любое то вариант «Ничто json»
+
+тотальная функция «Text in»
+  принимает node: «Значение json», key: строка
+  возвращает строка
+  разбор («Member» от node и key)
+    случай вариант «Текст json» с текст как value то value
+    случай любое то ""
+
+тотальная функция «List in»
+  принимает node: «Значение json», key: строка
+  возвращает список «Значение json»
+  разбор («Member» от node и key)
+    случай вариант «Массив json» с элементы как items то items
+    случай любое то пустой список
+
+тотальная функция «Part»
+  принимает v: «Значение json»
+  возвращает строка
+  «Text in» от v и "kind"
+
+тотальная функция «Byte print»
+  принимает x: число с плавающей точкой
+  возвращает строка
+  пример «Largest byte»
+    дано x равно 255
+    ожидается "255u8"
+  пример «No wraparound»
+    дано x равно 256
+    ожидается "?"
+  пример «No rounding»
+    дано x равно 0.5
+    ожидается "?"
+  пример «No signed values»
+    дано x равно -1
+    ожидается "?"
+  если ((x не меньше 0) и притом (x не больше 255)) и притом ((x остаток от 1) равен 0)
+    то соединить (к строке x) с "u8"
+    иначе "?"
+
+тотальная функция «Byte value»
+  принимает v: «Значение json»
+  возвращает строка
+  разбор v
+    случай вариант «Число json» с величина как n то «Byte print» от n
+    случай любое то "?"
+
+тотальная функция «Byte word»
+  принимает v: «Значение json»
+  возвращает строка
+  если («Text in» от v и "·слово") равен "u8"
+    то «Byte value» от («Member» от v и "·значение")
+    иначе "?"
+
+тотальная функция «Byte literal»
+  принимает v: «Значение json»
+  возвращает строка
+  пусть arg равно («Only entry» от («List in» от v и "args"))
+  пусть valid равно (((«Part» от v) равен "builtin") и притом ((«Text in» от v и "name") равен "u8"))
+  если valid и притом ((«Part» от arg) равен "literal")
+    то «Byte value» от («Member» от arg и "value")
+    иначе "?"
+
+тотальная функция «Primitive»
+  принимает node: «Значение json», parameter: строка
+  возвращает строка
+  пусть variable равно ((«Part» от node) равен "var")
+  если variable и притом ((«Text in» от node и "name") равен parameter)
+    то "x"
+    иначе «Byte literal» от node
+
+тотальная функция «Guard»
+  принимает node: «Значение json», parameter: строка
+  возвращает строка
+  пусть arg равно («Primitive» от («Member» от node и "left") и parameter)
+  пусть limit равно («Byte literal» от («Member» от node и "right"))
+  пусть lt равно ((«Text in» от node и "op") равен "lt")
+  если (((«Part» от node) равен "binary") и притом lt) и притом (arg равен "x")
+    то соединить "x < " с limit
+    иначе "?"
+
+тотальная функция «Expression»
+  принимает node: «Значение json», parameter: строка, fuel: неотрицательное
+  возвращает строка
+  если (fuel больше 0) и притом ((«Part» от node) равен "if")
+    то соединить ["if ", («Guard» от («Member» от node и "cond") и parameter), " { ",
+      («Expression» от («Member» от node и "then") и parameter и (fuel минус 1)), " } else { ",
+      («Expression» от («Member» от node и "else") и parameter и (fuel минус 1)), " }"] по ""
+    иначе «Primitive» от node и parameter
+
+тотальная функция «Assert example»
+  принимает sample: «Значение json», parameter: строка
+  возвращает строка
+  пусть arg равно («Byte word» от («Member» от («Member» от sample и "args") и parameter))
+  пусть expected равно («Byte word» от («Member» от sample и "expected"))
+  соединить ["    if eval(", arg, ") != ", expected, " { return 1u8; }"] по ""
+
+тотальная функция «Allowed function»
+  принимает fn: «Значение json»
+  возвращает признак
+  пусть keys равно ["name", "total", "params", "returns", "body", "examples", "span"]
+  разбор fn
+    случай вариант «Объект json» с состав как fields
+      то пусто (отфильтровать fields где f → не (keys содержит («Имя поля json» от f)))
+    случай любое то нет
+
+тотальная функция «Signature»
+  принимает fn: «Значение json», arg: «Значение json»
+  возвращает признак
+  пусть input равно ((«Part» от («Member» от arg и "type")) равен "u8")
+  пусть output равно ((«Part» от («Member» от fn и "returns")) равен "u8")
+  пусть total равно ((«Member» от fn и "total") равен (вариант «Признак json» с истина равным да))
+  (input и притом output) и притом (total и притом («Allowed function» от fn))
+
+тотальная функция «Standalone»
+  принимает root: «Значение json»
+  возвращает признак
+  пусть header равно («Only entry» от («List in» от root и "legacy"))
+  пусть simple равно ((«Text in» от header и "construct") равен "moduleHeader")
+  пусть imports равно («List in» от («Member» от header и "value") и "imports")
+  пусть version равно ((«Member» от root и "flang") равен (вариант «Число json» с величина равным 1))
+  (version и притом simple) и притом ((пусто imports) и притом (пусто («List in» от root и "types")))
+
+тотальная функция «Source»
+  принимает root: «Значение json»
+  возвращает строка
+  пусть fn равно («Only entry» от («List in» от root и "functions"))
+  пусть arg равно («Only entry» от («List in» от fn и "params"))
+  пусть parameter равно («Text in» от arg и "name")
+  пусть body равно («Expression» от («Member» от fn и "body") и parameter и 8)
+  пусть cases равно («List in» от fn и "examples")
+  пусть checks равно (отобразить cases как sample → «Assert example» от sample и parameter)
+  пусть valid равно ((«Standalone» от root) и притом («Signature» от fn и arg))
+  если valid и притом (((длина cases) больше 0) и притом ((длина cases) не больше 64))
+    то соединить ["fn eval(x: u8) -> u8 {", (соединить "    " с body), "}", "", "fn main() -> u8 {",
+      (соединить checks по "\n"), "    0u8", "}"] по "\n"
+    иначе "?"
+
+тотальная функция «Refuse»
+  принимает message: строка
+  возвращает «Продолжение»
+  вариант «Провал» с код равным "FLANG_RATTLE" и сообщение равным message
+
+тотальная функция «Translated»
+  принимает root: «Значение json»
+  возвращает «Продолжение»
+  пусть result равно («Source» от root)
+  если result содержит "?"
+    то «Refuse» от (соединить ["Ожидалась одна тотальная функция u8 → u8 без контрактов, ",
+      "с 1–64 примерами. Допустимы аргумент, литералы u8 и ветвления по условию x < u8 N до глубины 8."] по "")
+    иначе вариант «Конец работы» с значение равным result
+
+тотальная функция «Tree result»
+  принимает answers: список «Answer»
+  возвращает «Продолжение»
+  разбор («Разобрать json» от («Output of» от "ast" и answers))
+    случай вариант «Разобран json» с значение как root то «Translated» от root
+    случай любое то «Refuse» от "Не удалось прочитать вывод flang ast."
+
+тотальная функция «Checked result»
+  принимает answers: список «Answer»
+  возвращает «Продолжение»
+  пусть failed равно (отфильтровать ["check", "test", "ast"] где k → («Exit code of» от k и answers) не равен 0)
+  разбор failed
+    случай пусто то «Tree result» от answers
+    случай голова и хвост
+      то «Refuse» от (соединить ["flang ", голова, ": ", («Errors of» от голова и answers)] по "")
+
+тотальная функция «Tasks»
+  принимает path: строка
+  возвращает список «Question»
+  отобразить ["test", "ast"] как k → «Run from» от k и "../.." и "bootstrap/flang" и [k, path]
+
+тотальная функция «Start»
+  возвращает «Inquiry»
+  «Begin with» от 2
+
+тотальная функция «Next»
+  принимает state: «Inquiry», reply: «Отклик»
+  возвращает «Продолжение»
+  пусть answers равно («Heard» от state и reply)
+  если (state.«stages») равен 2
+    то «Ask» от («Arguments» от "arguments") и пустой список и 1 и answers
+    иначе «Proceed» от (state.«queue») и (state.«stages») и answers
+
+тотальная функция «Proceed»
+  принимает queue: список «Question», stages: число с плавающей точкой, answers: список «Answer»
+  возвращает «Продолжение»
+  разбор queue
+    случай голова и хвост то «Ask» от голова и хвост и 0 и answers
+    случай пусто то если stages равен 0 то «Checked result» от answers иначе «Begin tasks» от answers
+
+тотальная функция «Begin tasks»
+  принимает answers: список «Answer»
+  возвращает «Продолжение»
+  разбор («Given of» от "arguments" и answers)
+    случай пусто то «Refuse» от "Укажите путь к файлу flang."
+    случай голова и хвост то «Check path» от голова и хвост и answers
+
+тотальная функция «Check path»
+  принимает path: строка, rest: список строки, answers: список «Answer»
+  возвращает «Продолжение»
+  пусть check равно («Run from» от "check" и "../.." и "bootstrap/flang" и ["check", path])
+  если (пусто rest) и притом (не (path начинается с "-"))
+    то «Ask» от check и («Tasks» от path) и 0 и answers
+    иначе «Refuse» от "Нужен один путь к файлу flang."
+
+план «Emit»
+  состояние «Inquiry»
+  начинает с «Start»
+  обрабатывает «Next»

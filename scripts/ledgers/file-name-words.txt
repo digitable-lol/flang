@@ -1788,6 +1788,7 @@ speeds
 spelling
 spellings
 spends
+spinecriterion
 splicing
 split
 splits

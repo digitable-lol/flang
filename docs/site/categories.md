@@ -47,6 +47,18 @@ current values. Your browser stores the list of solved problems locally.
 The library panel links to a formal statement or construction checked
 by the kernels.
 
+## Removing an intermediate list
+
+A warehouse has orders of 2, 0 and 3 boxes. Each box needs two labels,
+with one spare pair per order. First count the pairs `[3, 1, 4]`, then
+the labels `[6, 2, 8]`. Or compute `2 × (x + 1)` per order in one pass.
+The composition law for the list functor gives the same result.
+
+What changes if the first step reserves boxes and the second starts a
+printer? Compare the order of the four events for two orders.
+The [worked example in Russian](https://github.com/digitable-lol/flang/blob/main/docs/ct/map-fusion/README.ru.md)
+shows both logs and how to check the two functor laws in flang.
+
 ## Translate a rule into logic
 
 A courier checks three orders. Ship an order if it has at least one line
@@ -207,8 +219,9 @@ coherent deformations.
 | Which objects are quasi-categories or complete Segal spaces? | [Inner horns](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/Endpoints.lean) and [Segal and completeness conditions](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/SegalSpaces.lean) |
 | When does gluing rows preserve a weak equivalence? | [Reedy pairing](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/ProductRule.lean) for monomorphisms and weights with compatible faces |
 
-The Lean definition uses inner horns for the Segal condition. It yields the
-spine condition for chains of every finite length. Start with two steps in
+For vertically Reedy fibrant spaces the [inner horn and spine conditions
+are equivalent](https://github.com/digitable-lol/flang/blob/main/flang/proof/categories/SpineCriterion.lean).
+It suffices to check chains of length two and above. Start with two steps in
 `0 ≤ 1 ≤ 2` on the [map](category-map.html#horn). In this order the triangle
 is unique.
 

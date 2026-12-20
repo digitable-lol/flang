@@ -1,6 +1,6 @@
 name = "flang-categories"
 version = "0.1.0"
-defaultTargets = ["Applications", "Comparison", "Transport", "StandardModels"]
+defaultTargets = ["Applications", "Comparison", "Transport", "StandardModels", "SpineCriterion"]
 
 [[lean_lib]]
 name = "Applications"
@@ -55,6 +55,9 @@ name = "SegalSpaces"
 
 [[lean_lib]]
 name = "StandardModels"
+
+[[lean_lib]]
+name = "SpineCriterion"
 
 [[require]]
 name = "mathlib"

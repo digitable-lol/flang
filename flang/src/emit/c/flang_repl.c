@@ -17869,7 +17869,7 @@ static void ast_newline(FILE *stream, size_t depth) {
 /* Поток параметром — ради `flang io`: у него отказ уезжает в stderr, и печатать
    его вторым способом значило бы завести второй способ разойтись. */
 static void ast_pretty_to(FILE *stdout_or_stderr, const char *utf8, size_t bytes) {
-  FILE *const поток = stdout_or_stderr;
+  FILE *const stream = stdout_or_stderr;
   size_t at = 0;
   size_t depth = 0;
   bool in_string = false;
@@ -17877,7 +17877,7 @@ static void ast_pretty_to(FILE *stdout_or_stderr, const char *utf8, size_t bytes
   for (at = 0; at < bytes; at += 1) {
     const char ch = utf8[at];
     if (in_string) {
-      fputc(ch, поток);
+      fputc(ch, stream);
       if (escaped) {
         escaped = false;
       } else if (ch == '\\') {
@@ -17889,30 +17889,30 @@ static void ast_pretty_to(FILE *stdout_or_stderr, const char *utf8, size_t bytes
     }
     if (ch == '"') {
       in_string = true;
-      fputc(ch, поток);
+      fputc(ch, stream);
     } else if (ch == '{' || ch == '[') {
       const char next = at + 1 < bytes ? utf8[at + 1] : '\0';
-      fputc(ch, поток);
+      fputc(ch, stream);
       if (next != '}' && next != ']') {
         depth += 1;
-        ast_newline(поток, depth);
+        ast_newline(stream, depth);
       }
     } else if (ch == '}' || ch == ']') {
       const char prev = at > 0 ? utf8[at - 1] : '\0';
       if (prev == '{' || prev == '[') {
-        fputc(ch, поток);
+        fputc(ch, stream);
       } else {
         depth -= 1;
-        ast_newline(поток, depth);
-        fputc(ch, поток);
+        ast_newline(stream, depth);
+        fputc(ch, stream);
       }
     } else if (ch == ',') {
-      fputc(ch, поток);
-      ast_newline(поток, depth);
+      fputc(ch, stream);
+      ast_newline(stream, depth);
     } else if (ch == ':') {
-      fputs(": ", поток);
+      fputs(": ", stream);
     } else {
-      fputc(ch, поток);
+      fputc(ch, stream);
     }
   }
 }

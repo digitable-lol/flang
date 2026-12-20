@@ -37,6 +37,39 @@ command reports differences by file and function.
 bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000
 ```
 
+## Build generated C with CompCert
+
+If the generated Makefile includes the `ccomp` profile, GNU Make selects it
+when `CC` is `ccomp` or an absolute path ending in `/ccomp`. Clean the output
+directory before switching compilers. Explicit `CFLAGS` replace the profile.
+
+```sh
+make -C bootstrap clean
+make -C bootstrap CC=ccomp
+```
+
+For a program produced by `flang emit --target c`, replace `bootstrap`
+with its output directory. If the Makefile lacks the profile, regenerate
+the C files with a compiler that supports it.
+
+To inspect the compiler commands without running either C compiler, use
+`Profile`. Set `FLANG_C_DIR` to check a different directory.
+`Compare` builds separate copies of the compiler with `cc` and `ccomp`,
+runs the Rosetta examples and compares the reports byte for byte.
+It reports `FLANG_NO_CCOMP` if it cannot find `ccomp` on `PATH`.
+
+```sh
+bootstrap/flang io scripts/targets/compcert.fscript --plan Profile
+bootstrap/flang io scripts/targets/compcert.fscript --plan Compare --timeout 7200000
+```
+
+Use a separately installed copy under the [CompCert licence](https://compcert.org/doc/LICENSE.txt).
+The [CompCert manual](https://compcert.org/man/manual003.html) describes
+the limits of this configuration. Passing structures by value requires
+an unverified transformation. With `-flongdouble`, `long double` has the
+precision of `double` and may be incompatible with other C libraries.
+CompCert's proof does not cover the translation from flang to C.
+
 ## Testing a compiler change
 
 To benchmark a change in `flang/self/`, build a separate compiler in a

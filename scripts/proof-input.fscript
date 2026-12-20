@@ -1,0 +1,130 @@
+модуль «Proof input»
+
+объект «Rule»
+  «name»: строка
+  «holds»: признак
+
+тотальная функция «Joined» от «Kind»
+  принимает front: список «Kind», back: список «Kind»
+  возвращает список «Kind»
+  пример «The back list follows the front one»
+    дано front равно ["one"]
+    дано back равно ["two", "three"]
+    ожидается ["one", "two", "three"]
+  свёртка back начиная с front как joined и piece → добавить piece к joined
+
+тотальная функция «Output lines»
+  принимает output: строка
+  возвращает список строки
+  пример «the last line break ends the last line»
+    дано output равно "a\n\nb\n"
+    ожидается ["a", "", "b"]
+  пример «nothing gives no lines»
+    дано output равно ""
+    ожидается пустой список
+  пример «only complete output lines count»
+    дано output равно "a\nb"
+    ожидается ["a"]
+  пусть pieces равно (разделить output по "\n")
+  (свёртка pieces начиная с (пустой список) как kept и piece →
+    (если (длина kept) меньше ((длина pieces) минус 1) то (добавить piece к kept) иначе kept))
+
+тотальная функция «Text lines»
+  принимает text: строка
+  возвращает список строки
+  пример «a last line without a line break is a line»
+    дано text равно "a\nb"
+    ожидается ["a", "b"]
+  пример «a last line break ends the last line»
+    дано text равно "a\n\nb\n"
+    ожидается ["a", "", "b"]
+  пример «an empty text has no lines»
+    дано text равно ""
+    ожидается пустой список
+  пример «CR remains part of a line before LF»
+    дано text равно "a\r\nb\r\n"
+    ожидается ["a\r", "b\r"]
+  пример «a single line break terminates an empty line»
+    дано text равно "\n"
+    ожидается [""]
+  пример «two line breaks after a word retain one empty line»
+    дано text равно "a\n\n"
+    ожидается ["a", ""]
+  пусть pieces равно (разделить text по "\n")
+  пусть last равно (свёртка pieces начиная с "" как kept и piece → piece)
+  если last равен ""
+    то «Output lines» от text
+    иначе pieces
+
+тотальная функция «Setting»
+  принимает values: список строки, place: число
+  возвращает строка
+  пример «a setting past the end is empty»
+    дано values равно ["a"]
+    дано place равно 3
+    ожидается ""
+  если ((place остаток от 1) равен 0) и притом (place не меньше 1) и притом (place не больше (длина values))
+    то элемент place в values
+    иначе ""
+
+тотальная функция «First holding»
+  принимает rules: список «Rule», otherwise: строка
+  возвращает строка
+  пример «the first rule that holds gives the name»
+    дано rules равно [(запись «Rule» с «name» равным "one" и «holds» равным нет),
+      (запись «Rule» с «name» равным "two" и «holds» равным да)]
+    дано otherwise равно "none"
+    ожидается "two"
+  разбор (отфильтровать rules где each → each.«holds»)
+    случай пусто
+      то otherwise
+    случай голова и хвост
+      то голова.«name»
+
+тотальная функция «Resolved»
+  принимает value: строка, folder: строка, fallback: строка
+  возвращает строка
+  пример «an absolute path stays»
+    дано value равно "/opt/flang"
+    дано folder равно "/srv/tree"
+    дано fallback равно "/srv/tree/bootstrap/flang"
+    ожидается "/opt/flang"
+  пример «a path from the folder of the caller»
+    дано value равно "bin/flang"
+    дано folder равно "/srv/tree"
+    дано fallback равно "x"
+    ожидается "/srv/tree/bin/flang"
+  пример «nothing named gives the fallback»
+    дано value равно ""
+    дано folder равно "/srv/tree"
+    дано fallback равно "x"
+    ожидается "x"
+  разбор («First holding» от [(запись «Rule» с «name» равным "none" и «holds» равным (value равен "")),
+    (запись «Rule» с «name» равным "absolute" и «holds» равным (value начинается с "/"))] и "relative")
+    случай "none"
+      то fallback
+    случай "absolute"
+      то value
+    случай любое
+      то соединить [folder, "/", value] по ""
+
+тотальная функция «Or»
+  принимает value: строка, fallback: строка
+  возвращает строка
+  пример «a named value wins»
+    дано value равно "16"
+    дано fallback равно "8"
+    ожидается "16"
+  если value равен "" то fallback иначе value
+
+тотальная функция «Tail of»
+  принимает names: список строки
+  возвращает список строки
+  пример «all but the first»
+    дано names равно ["a", "b"]
+    ожидается ["b"]
+  разбор names
+    случай пусто
+      то пустой список
+    случай голова и хвост
+      то хвост

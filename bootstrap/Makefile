@@ -8,7 +8,14 @@
 # предел глубины не несётся стеком (flang_cli.c). С glibc 2.34 и новее он
 # уже в libc, но на старых системах без него не слинкуется.
 CC ?= cc
+# CompCert: make clean && make CC=ccomp. Явные CFLAGS заменяют весь набор.
+# Передача структур по значению выходит за пределы проверки CompCert.
+# С -flongdouble тип long double имеет точность double.
+ifeq ($(notdir $(lastword $(CC))),ccomp)
+CFLAGS ?= -std=c99 -Wall -Werror -O2 -fstruct-passing -flongdouble -Wno-c11-extensions -Wno-unknown-pragmas -Wno-literal-range
+else
 CFLAGS ?= -std=c99 -Wall -Wextra -Werror -pedantic -O2 -flto
+endif
 LDLIBS ?= -lm -lpthread
 
 OBJECTS = flang_runtime.o compiler_flang.o

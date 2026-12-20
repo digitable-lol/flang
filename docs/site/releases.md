@@ -6,6 +6,25 @@ Before upgrading, check the breaking changes and known issues for each version s
 
 For details, see the [merge history](../changelog.html) and the [commit log](../journal.html) in Russian.
 
+## 0.9.6 — 20 December 2026
+
+**Terminal reports distinguish proofs from examples and show where the compiler wrote the generated files.**
+
+### Fixes
+
+- [checkers] The C and Lean checkers recover both arguments at a user story call and check the role and amount conditions against the source
+
+### Improvements
+
+- [compiler] The check, test and emit commands show a terminal summary. FLANG_OUTPUT selects the format for build logs
+- [stories] A story accepts inflected amounts after the preposition and multiple examples. The set checker tests every example against the combined rules
+- [category theory] Lean constructs the Joyal–Tierney adjunction and proves the comparison on homotopy classes
+- [Lean] Verified the first factorization in both categories, the latching inclusion and preservation of a deformation retract by a weighted coend
+
+### Known issues
+
+- [Lean] The second factorizations, identification with the Joyal and Rezk models and the general Reedy pairing still require proofs
+
 ## 0.9.5 — 18 December 2026
 
 **The flang handbook lets you test a shipping rule, find a bug and prove the correct refund amount.**

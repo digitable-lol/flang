@@ -6,6 +6,30 @@
 Изменения только в тестах и служебных файлах учтены в общем числе правок.
 Архивы и пакеты доступны на [GitHub](https://github.com/digitable-lol/flang/releases).
 
+## 0.9.6 — 20 декабря 2026
+
+- chore(release): sha256 of the 0.9.6 archive (`42dfc27`)
+- chore(release): version 0.9.6 and its release notes (`1926736`)
+- chore(seed): refresh the generated CLI after counter initialization (`3c3b66e`)
+- fix(check): initialize all proof counters for GCC with LTO (`4c24648`)
+- feat(story): check every example against the whole set of rules (`0aa2d21`)
+- chore(seed): reprint the compiler for repeated story examples (`8d951f1`)
+- feat(story): allow several checkout examples and inflected amounts (`af6eb33`)
+- chore(seed): distinguish incomplete proofs from incomplete replay (`50385d5`)
+- fix(check): recognize story calls and report open claims first (`f8cc3b5`)
+- chore(seed): align the proof heading with the check summary (`2ce3c03`)
+- fix(checker): share signature parsing and refresh the reference card (`462403d`)
+- docs(cli): register the terminal setting and refresh measured counts (`3af6c34`)
+- feat(category): compare mapping classes and factor through injectives (`9c22a65`)
+- chore(seed): include terminal reports in the bootstrap compiler (`a49ee08`)
+- fix(checker): replay the obligations at a user story call (`f8f3658`)
+- fix(cli): disclose incomplete replay and document user stories (`28c6327`)
+- feat(cli): show proofs, tests and build results in the terminal (`b81ec63`)
+- feat(category): the Joyal-Tierney adjunction has a Quillen criterion (`1550ca5`)
+- chore(release): publish 0.9.5 pages using annotated tag dates (`53ef4de`)
+
+Без заголовков учтено 5 правок.
+
 ## 0.9.5 — 18 декабря 2026
 
 - chore(release): sha256 of the 0.9.5 archive (`ad6b40d`)

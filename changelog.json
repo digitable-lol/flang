@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.5",
-  "latest": "0.9.5",
+  "declared": "0.9.6",
+  "latest": "0.9.6",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -14,6 +14,94 @@
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.6",
+      "tag": "v0.9.6",
+      "date": "2026-12-20",
+      "human": "20 декабря 2026",
+      "commit": "8085406",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.6 archive",
+          "commit": "42dfc27"
+        },
+        {
+          "text": "chore(release): version 0.9.6 and its release notes",
+          "commit": "1926736"
+        },
+        {
+          "text": "chore(seed): refresh the generated CLI after counter initialization",
+          "commit": "3c3b66e"
+        },
+        {
+          "text": "fix(check): initialize all proof counters for GCC with LTO",
+          "commit": "4c24648"
+        },
+        {
+          "text": "feat(story): check every example against the whole set of rules",
+          "commit": "0aa2d21"
+        },
+        {
+          "text": "chore(seed): reprint the compiler for repeated story examples",
+          "commit": "8d951f1"
+        },
+        {
+          "text": "feat(story): allow several checkout examples and inflected amounts",
+          "commit": "af6eb33"
+        },
+        {
+          "text": "chore(seed): distinguish incomplete proofs from incomplete replay",
+          "commit": "50385d5"
+        },
+        {
+          "text": "fix(check): recognize story calls and report open claims first",
+          "commit": "f8cc3b5"
+        },
+        {
+          "text": "chore(seed): align the proof heading with the check summary",
+          "commit": "2ce3c03"
+        },
+        {
+          "text": "fix(checker): share signature parsing and refresh the reference card",
+          "commit": "462403d"
+        },
+        {
+          "text": "docs(cli): register the terminal setting and refresh measured counts",
+          "commit": "3af6c34"
+        },
+        {
+          "text": "feat(category): compare mapping classes and factor through injectives",
+          "commit": "9c22a65"
+        },
+        {
+          "text": "chore(seed): include terminal reports in the bootstrap compiler",
+          "commit": "a49ee08"
+        },
+        {
+          "text": "fix(checker): replay the obligations at a user story call",
+          "commit": "f8f3658"
+        },
+        {
+          "text": "fix(cli): disclose incomplete replay and document user stories",
+          "commit": "28c6327"
+        },
+        {
+          "text": "feat(cli): show proofs, tests and build results in the terminal",
+          "commit": "b81ec63"
+        },
+        {
+          "text": "feat(category): the Joyal-Tierney adjunction has a Quillen criterion",
+          "commit": "1550ca5"
+        },
+        {
+          "text": "chore(release): publish 0.9.5 pages using annotated tag dates",
+          "commit": "53ef4de"
+        }
+      ],
+      "hidden": 5
+    },
     {
       "version": "0.9.5",
       "tag": "v0.9.5",

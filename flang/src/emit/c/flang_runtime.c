@@ -587,11 +587,15 @@ static void fl_watch_make_keys(void) {
 }
 
 static bool fl_watch_have_keys(void) {
-  return pthread_once(&fl_watch_keys_once, fl_watch_make_keys) == 0 && fl_watch_keys_ready;
+  return pthread_once(&fl_watch_keys_once, fl_watch_make_keys) == 0 &&
+         fl_watch_keys_ready;
 }
 
-#define fl_watch_ctx ((fl_ctx *)(fl_watch_have_keys() ? pthread_getspecific(fl_watch_ctx_key) : NULL))
-#define fl_watch_mine (fl_watch_have_keys() && pthread_getspecific(fl_watch_mine_key) != NULL)
+#define fl_watch_ctx                                                           \
+  ((fl_ctx *)(fl_watch_have_keys() ? pthread_getspecific(fl_watch_ctx_key)     \
+                                   : NULL))
+#define fl_watch_mine                                                          \
+  (fl_watch_have_keys() && pthread_getspecific(fl_watch_mine_key) != NULL)
 
 static void fl_watch_bind(fl_ctx *ctx, int mine) {
   if (fl_watch_have_keys()) {
@@ -1693,7 +1697,8 @@ static void fl_memory_guest(const fl_value *args, size_t count) {
 void fl_watch_open(fl_ctx *ctx) {
 #ifdef FL_POSIX_STACK
   pthread_once(&fl_watch_once, fl_watch_claim);
-  fl_watch_bind(ctx, fl_watch_mine || pthread_equal(fl_watch_owner, pthread_self()));
+  fl_watch_bind(ctx,
+                fl_watch_mine || pthread_equal(fl_watch_owner, pthread_self()));
 #else
   fl_watch_bind(ctx, 1);
 #endif

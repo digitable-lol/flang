@@ -1,0 +1,135 @@
+модуль «CompCert»
+
+тип «Ход»
+  вариант «Профили»
+  вариант «Сравнение»
+  вариант «Результат»
+
+тотальная функция «Начать проверку»
+  возвращает «Ход»
+  вариант «Профили»
+
+тотальная функция «Начать сравнение»
+  возвращает «Ход»
+  вариант «Сравнение»
+
+тотальная функция «Проверить ключи»
+  возвращает строка
+  соединить [
+    "set -eu",
+    "cd ../..",
+    "dir=${FLANG_C_DIR:-bootstrap}",
+    "unset CFLAGS MAKEFLAGS MFLAGS",
+    "expected='-std=c99 -Wall -Werror -O2 -fstruct-passing -flongdouble'",
+    "expected=\"$expected -Wno-c11-extensions -Wno-unknown-pragmas -Wno-literal-range\"",
+    "check() {",
+    "  compiler=$1",
+    "  flags=$2",
+    "  shift 2",
+    "  commands=$(make -nsB -C \"$dir\" CC=\"$compiler\" \"$@\")",
+    "  count=0",
+    "  while IFS= read -r line; do",
+    "    case \"$line\" in",
+    "      \"$compiler $flags \"*)",
+    "        case \"${line#\"$compiler $flags \"}\" in",
+    "          *-flto*|*-Wextra*|*-pedantic*) echo \"Leaked flags: $line\" >&2; exit 1 ;;",
+    "        esac",
+    "        count=$((count+1)) ;;",
+    "      \"$compiler \"*) echo \"Unexpected flags: $line\" >&2; exit 1 ;;",
+    "    esac",
+    "  done <<PRINTED",
+    "$commands",
+    "PRINTED",
+    "  test \"$count\" -ge 2 || { echo \"No compile commands for $compiler\" >&2; exit 1; }",
+    "}",
+    "check ccomp \"$expected\"",
+    "check /opt/compcert/bin/ccomp \"$expected\"",
+    "check cc '-std=c99 -Wall -Wextra -Werror -pedantic -O2 -flto'",
+    "check ccomp '-O1' CFLAGS=-O1",
+    "echo 'Both compiler profiles match their expected flags. No compiler was run.'"
+  ] по "\n"
+
+тотальная функция «Сверить сборки»
+  возвращает строка
+  соединить [
+    "set -eu",
+    "unset FLANG_C_DIR FLANG_PROOF_CACHE",
+    "command -v ccomp >/dev/null || exit 77",
+    "version=$(ccomp -version 2>&1)",
+    "case \"$version\" in",
+    "  *CompCert*) ;;",
+    "  *) echo \"Unexpected ccomp: $version\" >&2; exit 1 ;;",
+    "esac",
+    («Проверить ключи»),
+    "work=$(mktemp -d)",
+    "trap 'rm -rf \"$work\"' EXIT",
+    "for compiler in cc ccomp; do",
+    "  dir=\"$work/$compiler\"",
+    "  mkdir \"$dir\"",
+    "  cp bootstrap/Makefile bootstrap/*.c bootstrap/*.h \"$dir/\"",
+    "  make -sC \"$dir\" CC=\"$compiler\" >&2",
+    "  \"$dir/flang\" test docs/examples/rosetta --ledger > \"$work/$compiler.ledger\"",
+    "  test -s \"$work/$compiler.ledger\"",
+    "done",
+    "cmp \"$work/cc.ledger\" \"$work/ccomp.ledger\"",
+    "echo \"The Rosetta ledgers match ($version).\""
+  ] по "\n"
+
+тотальная функция «Запуск»
+  принимает текст: строка
+  возвращает «Продолжение»
+  вариант «Сделать» с поручение равным (вариант «Запустить процесс» с программа равным "sh" и
+    аргументы равным ["-c", текст]) и потом равным (вариант «Результат»)
+
+тотальная функция «Ответ»
+  принимает код: число с плавающей точкой, вывод: строка, ошибки: строка
+  возвращает «Продолжение»
+  пример «сбой сравнения сохраняет диагностику»
+    дано код равно 1
+    дано вывод равно "different"
+    дано ошибки равно "ledgers"
+    ожидается вариант «Провал» с код равным "FLANG_COMPCERT" и сообщение равным "ledgersdifferent"
+  пример «пропущенный запуск нельзя засчитать за успех»
+    дано код равно 77
+    дано вывод равно ""
+    дано ошибки равно ""
+    ожидается вариант «Провал» с код равным "FLANG_NO_CCOMP" и сообщение равным "ccomp was not found on PATH"
+  разбор код
+    случай 0
+      то вариант «Конец работы» с значение равным вывод
+    случай 77
+      то вариант «Провал» с код равным "FLANG_NO_CCOMP" и сообщение равным "ccomp was not found on PATH"
+    случай любое
+      то вариант «Провал» с код равным "FLANG_COMPCERT" и сообщение равным (соединить ошибки с вывод)
+
+тотальная функция «Завершить»
+  принимает отклик: «Отклик»
+  возвращает «Продолжение»
+  разбор отклик
+    случай вариант «Процесс завершён» с код как код и вывод как вывод и ошибки как ошибки
+      то «Ответ» от код и вывод и ошибки
+    случай вариант «Сбой» с код как код и сообщение как сообщение
+      то вариант «Провал» с код равным код и сообщение равным сообщение
+    случай любое
+      то вариант «Провал» с код равным "FLANG_IO_ORDER" и сообщение равным "expected process output"
+
+тотальная функция «Дальше»
+  принимает ход: «Ход», отклик: «Отклик»
+  возвращает «Продолжение»
+  разбор ход
+    случай вариант «Профили»
+      то «Запуск» от («Проверить ключи»)
+    случай вариант «Сравнение»
+      то «Запуск» от («Сверить сборки»)
+    случай вариант «Результат»
+      то «Завершить» от отклик
+
+план «Profile»
+  состояние «Ход»
+  начинает с «Начать проверку»
+  обрабатывает «Дальше»
+
+план «Compare»
+  состояние «Ход»
+  начинает с «Начать сравнение»
+  обрабатывает «Дальше»

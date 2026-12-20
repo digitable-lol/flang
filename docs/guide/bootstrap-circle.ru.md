@@ -38,6 +38,39 @@ sh scripts/bootstrap-reprint.sh --bystro
 bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000
 ```
 
+## Сборка напечатанного C с CompCert
+
+Если в сгенерированном Makefile есть профиль `ccomp`, GNU Make выбирает
+его по имени `CC=ccomp` или по полному пути к `ccomp`. Перед сменой
+компилятора очистите каталог сборки. Явные `CFLAGS` заменяют все ключи профиля.
+
+```sh
+make -C bootstrap clean
+make -C bootstrap CC=ccomp
+```
+
+Для программы, полученной через `flang emit --target c`, укажите каталог
+с напечатанными файлами вместо `bootstrap`. Если в Makefile нет профиля,
+заново напечатайте C компилятором flang с его поддержкой.
+
+План `Profile` сверяет команды сборки без запуска компиляторов C.
+Переменная `FLANG_C_DIR` позволяет проверить другой каталог.
+План `Compare` собирает отдельные копии компилятора с помощью `cc` и `ccomp`,
+запускает примеры Rosetta и побайтно сравнивает отчёты.
+Если в `PATH` нет `ccomp`, проверка завершается с ошибкой `FLANG_NO_CCOMP`.
+
+```sh
+bootstrap/flang io scripts/targets/compcert.fscript --plan Profile
+bootstrap/flang io scripts/targets/compcert.fscript --plan Compare --timeout 7200000
+```
+
+CompCert устанавливают отдельно по условиям [лицензии](https://compcert.org/doc/LICENSE.txt).
+В [руководстве CompCert](https://compcert.org/man/manual003.html) описаны
+ограничения этих ключей. Передача структур по значению требует преобразования
+без формального доказательства. С ключом `-flongdouble` тип `long double` имеет
+точность `double`, что может нарушить совместимость с другими библиотеками C.
+Доказательство CompCert не охватывает перевод с flang на C.
+
 ## Пробная сборка компилятора
 
 Чтобы измерить влияние правки в `flang/self/`, соберите отдельный

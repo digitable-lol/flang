@@ -28,8 +28,8 @@ docs/tasks/     открытая и закрытая работа дерева, 
 
 <!-- КАРТА-КОНЕЦ -->
 
-Внутри `flang/`: [`flang/self/`](../flang/self) — компилятор, 69 файлов на flang —
-<!-- СНЯТО 2026-11-17 файлов flang/self/*.flang = 69 (the libc-free C generator flang/self/c-without-libc.flang and its probe) -->
+Внутри `flang/`: [`flang/self/`](../flang/self) — компилятор, 71 файл на flang —
+<!-- СНЯТО 2026-12-20 файлов flang/self/*.flang = 71 (shared compiler helpers, aea9ca234) -->
 лексер, разбор, типы, завершаемость, ядро доказательств и по печати на каждую цель.
 [`flang/stdlib/`](../flang/stdlib) — стандартная библиотека: **66 модулей, 2286 функций и 4274
 примера**, которые прогоняются при каждой проверке:
@@ -60,11 +60,11 @@ docs/tasks/     открытая и закрытая работа дерева, 
 
 **Точка раскрутки.** В `bootstrap/` лежит компилятор, уже напечатанный в C99, — поэтому один
 `make` даёт рабочий `flang`. Этот двоичный печатает исходники компилятора заново, и результат
-сверяется с закоммиченным: `sh scripts/bootstrap-reprint.sh --check`. Входы последней печати записаны в
-`scripts/seed-fingerprint`, по хешированной строке на файл — 83 строки во входной половине; вместе
-со второй половиной, телом семени, в файле 102 строка.
-<!-- СНЯТО 2026-11-24 строк scripts/seed-fingerprint = 102 (print batch 15) -->
-Семя отстаёт от исходников: `bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000` перечисляет, какие файлы и
+сверяется с закоммиченным: `sh scripts/bootstrap-reprint.sh --check`. В файле
+`scripts/seed-fingerprint` записаны хеши 85 входных и девяти сгенерированных файлов.
+Вместе с настройками и комментариями в нём 104 строки.
+<!-- СНЯТО 2026-12-20 строк scripts/seed-fingerprint = 104 (shared compiler helpers, aea9ca234) -->
+Команда `bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000` перечисляет, какие файлы и
 функции новее семени, а перепечатка (`sh scripts/bootstrap-reprint.sh`, часы на одном ядре) — единственный
 путь, которым правки `flang/self/` доезжают до двоичного. **Правка исходника не попадает в
 двоичный до этой перепечатки**.

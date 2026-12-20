@@ -234,10 +234,6 @@ poschitat() { # каталог-корень -> строки «ключ<TAB>зн�
   printf 'база.примеров\t%s\n'  "$(pr flang/stdlib/postgres.flang)"
   printf 'провод.строк\t%s\n'   "$(strok flang/stdlib/wire.flang)"
   printf 'провод.функций\t%s\n' "$(fn flang/stdlib/wire.flang)"
-  # `провод.тотальных` спрашивается ровно потому, что 29 августа 2026 он оказался
-  # ЕДИНСТВЕННЫМ дешёвым ключом, которого сверка не спрашивала, — и стоял 31 при
-  # 34 в дереве. Сосед по строке (`провод.функций`) краснел, а этот молчал:
-  # незаданный вопрос не краснеет никогда.
   printf 'провод.тотальных\t%s\n' "$(tot flang/stdlib/wire.flang)"
   printf 'провод.примеров\t%s\n'  "$(pr flang/stdlib/wire.flang)"
   printf 'план.строк\t%s\n'    "$(strok docs/examples/db/postgres-plan.flang)"
@@ -250,7 +246,11 @@ poschitat() { # каталог-корень -> строки «ключ<TAB>зн�
   printf 'связь.примеров\t%s\n' "$(pr flang/concurrency/link.flang)"
 
   printf 'цели.всего\t%s\n'     "$(find flang/src/emit -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')"
-  printf 'цели.близнецов\t%s\n' "$(find flang/self -maxdepth 1 -name 'emit-*.flang' 2>/dev/null | wc -l | tr -d ' ')"
+  paired=0
+  for target in flang/src/emit/*; do
+    if [ -d "$target" ] && [ -f "flang/self/emit-${target##*/}.flang" ]; then paired=$((paired + 1)); fi
+  done
+  printf 'цели.близнецов\t%s\n' "$paired"
   printf 'выпуск.версия\t%s\n'  "$(flangrc_klyuch version)"
 
   o1=$(grep -oE 'FLANG_PROOF_[A-Z_]+' flang/self/obligations.flang 2>/dev/null | sort -u | wc -l | tr -d ' ')

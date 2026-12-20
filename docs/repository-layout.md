@@ -29,8 +29,8 @@ docs/tasks/     the open and closed work of the tree, one file per task
 
 <!-- КАРТА-КОНЕЦ -->
 
-Inside `flang/`: [`flang/self/`](../flang/self) is the compiler, 69 files of flang —
-<!-- СНЯТО 2026-11-17 файлов flang/self/*.flang = 69 (the libc-free C generator flang/self/c-without-libc.flang and its probe) -->
+Inside `flang/`: [`flang/self/`](../flang/self) is the compiler, 71 files of flang —
+<!-- СНЯТО 2026-12-20 файлов flang/self/*.flang = 71 (shared compiler helpers, aea9ca234) -->
 lexer, parser, types, totality, proof kernel and one printer per target.
 [`flang/stdlib/`](../flang/stdlib) is the standard library — **66 modules, 2286 functions and 4274
 examples** that run on every check:
@@ -62,11 +62,11 @@ service; the 446 more programs in the other sets are single files, the LeetCode 
 
 **The bootstrap point.** `bootstrap/` holds the compiler already printed to C99, which is why
 `make` alone gives a working `flang`. That binary prints the compiler's sources again, and the
-result is compared with what is committed: `sh scripts/bootstrap-reprint.sh --check`. The inputs of the
-last print are recorded in `scripts/seed-fingerprint`, one hashed line each — 83 lines in the
-input half; with the second half, the seed body, the file is 102 lines.
-<!-- СНЯТО 2026-11-24 строк scripts/seed-fingerprint = 102 (print batch 15) -->
-The seed lags the sources: `bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000` lists which files and functions
+result is compared with what is committed: `sh scripts/bootstrap-reprint.sh --check`. The file
+`scripts/seed-fingerprint` lists the hashes of 85 inputs and nine generated files.
+Including build settings and comments, it contains 104 lines.
+<!-- СНЯТО 2026-12-20 строк scripts/seed-fingerprint = 104 (shared compiler helpers, aea9ca234) -->
+The command `bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000` lists which files and functions
 are newer than the seed, and a reprint (`sh scripts/bootstrap-reprint.sh`, hours on one core) is how edits
 to `flang/self/` reach the binary. **An edit to the sources is not in the binary until that
 reprint**.

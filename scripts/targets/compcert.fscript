@@ -51,7 +51,7 @@
     "check /opt/compcert/bin/ccomp \"$expected\"",
     "check cc '-std=c99 -Wall -Wextra -Werror -pedantic -O2 -flto'",
     "check ccomp '-O1' CFLAGS=-O1",
-    "echo 'Both compiler profiles match their expected flags. No compiler was run.'"
+    "echo 'Make selected the expected flags in both dry runs.'"
   ] по "\n"
 
 тотальная функция «Подготовить пробу»

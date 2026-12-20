@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.6",
-  "latest": "0.9.6",
+  "declared": "0.9.7",
+  "latest": "0.9.7",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -14,6 +14,34 @@
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.7",
+      "tag": "v0.9.7",
+      "date": "2026-12-20",
+      "human": "20 декабря 2026",
+      "commit": "f5f6d62",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.7 archive",
+          "commit": "1a6e7fd"
+        },
+        {
+          "text": "chore(release): version 0.9.7 and its release notes",
+          "commit": "278e0f6"
+        },
+        {
+          "text": "feat(categories): prove the Joyal and Rezk model comparison",
+          "commit": "0c3a0e1"
+        },
+        {
+          "text": "chore(release): publish 0.9.6 changelog and package links",
+          "commit": "0435b86"
+        }
+      ],
+      "hidden": 2
+    },
     {
       "version": "0.9.6",
       "tag": "v0.9.6",

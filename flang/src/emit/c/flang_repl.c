@@ -249,39 +249,6 @@ extern fl_status FL_PROGRAM_CALL(fl_ctx *ctx, const char *name, const fl_value *
 
 extern const fl_entry_table *FL_PROGRAM_ENTRY(void);
 
-/*
- * Чтение файла целиком. У прогонщика есть такое же — и это не досадный повтор,
- * а цена отдельности: файлы обязаны собираться порознь, и общий заголовок между
- * ними завёл бы третий файл ради двадцати строк.
- */
-static char *repl_read_all(FILE *stream, size_t *length) {
-  size_t capacity = 65536;
-  size_t used = 0;
-  char *data = (char *)malloc(capacity);
-  if (data == NULL) {
-    return NULL;
-  }
-  for (;;) {
-    const size_t got = fread(data + used, 1, capacity - used - 1, stream);
-    used += got;
-    if (used + 1 < capacity) {
-      break;
-    }
-    {
-      char *bigger = (char *)realloc(data, capacity * 2);
-      if (bigger == NULL) {
-        free(data);
-        return NULL;
-      }
-      data = bigger;
-      capacity *= 2;
-    }
-  }
-  data[used] = '\0';
-  *length = used;
-  return data;
-}
-
 /** Имя функции-обёртки, в которой вычисляется выражение. */
 #define REPL_EXPR_NAME "⟨выражение⟩"
 
@@ -325,7 +292,7 @@ static char *repl_read_all(FILE *stream, size_t *length) {
  * Ставится не рукой: `sh scripts/repl-proba.sh --отпечаток` печатает верное
  * значение, а сама проба краснеет, пока строка ниже не сходится с файлом.
  */
-#define FLANG_SHELL_ID "9f361fce"
+#define FLANG_SHELL_ID "06106080"
 
 /* Чем эта сборка оболочки отличается от прежних — одной строкой, для «--version». */
 #define FLANG_SHELL_ABLE "правит строку (стрелки, слова, история, Tab), цвет digitable"
@@ -2053,7 +2020,7 @@ static char *repl_read_file(const char *path, size_t *bytes) {
   if (stream == NULL) {
     return NULL;
   }
-  text = repl_read_all(stream, bytes);
+  text = fl_read_all(stream, bytes);
   fclose(stream);
   return text;
 }

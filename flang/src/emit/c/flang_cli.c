@@ -223,34 +223,6 @@ static void cli_not_text(size_t line, const char *bytes, size_t length,
           (unsigned)(unsigned char)bytes[at - 1]);
 }
 
-static char *read_all(FILE *stream, size_t *length) {
-  size_t capacity = 65536;
-  size_t used = 0;
-  char *data = (char *)malloc(capacity);
-  if (data == NULL) {
-    return NULL;
-  }
-  for (;;) {
-    const size_t got = fread(data + used, 1, capacity - used - 1, stream);
-    used += got;
-    if (used + 1 < capacity) {
-      break;
-    }
-    {
-      char *bigger = (char *)realloc(data, capacity * 2);
-      if (bigger == NULL) {
-        free(data);
-        return NULL;
-      }
-      data = bigger;
-      capacity *= 2;
-    }
-  }
-  data[used] = '\0';
-  *length = used;
-  return data;
-}
-
 /* ───────────────────────────── разбор JSON ───────────────────────────── */
 
 typedef struct fl_reader {
@@ -1410,7 +1382,7 @@ static fl_status cli_io_read(fl_ctx *ctx, const char *path, fl_value *out,
     return cli_io_fault(ctx, "FLANG_IO_READ", "файл не прочитан",
                         strerror(errno), out, error);
   }
-  body = read_all(file, &bytes);
+  body = fl_read_all(file, &bytes);
   fclose(file);
   if (body == NULL) {
     return cli_io_fault(ctx, "FLANG_IO_READ", "файл не прочитан", NULL, out,
@@ -1443,7 +1415,7 @@ static fl_status cli_io_read_octets(fl_ctx *ctx, const char *path,
     return cli_io_fault(ctx, "FLANG_IO_READ", "файл не прочитан",
                         strerror(errno), out, error);
   }
-  body = read_all(file, &bytes);
+  body = fl_read_all(file, &bytes);
   fclose(file);
   if (body == NULL) {
     return cli_io_fault(ctx, "FLANG_IO_READ", "файл не прочитан", NULL, out,
@@ -1907,7 +1879,7 @@ static int run_main(int argc, char **argv) {
     return cli_io_run(argc > 2 ? argv[2] : "", &args);
   }
 #endif
-  input = read_all(stdin, &length);
+  input = fl_read_all(stdin, &length);
   if (input == NULL) {
     fputs("{\"ok\":false,\"code\":\"CLI\",\"message\":\"не прочитан вход\"}\n",
           stdout);

@@ -1,6 +1,34 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.7": {
+      "ru": {
+        "заголовок": "Lean проверяет эквивалентность Квиллена между квазикатегориями и полными пространствами Сегала.",
+        "исправления": [],
+        "ломающие": [],
+        "улучшения": [
+          "[теория категорий] Построены вторые разложения стрелок для симплициальных и бисимплициальных множеств",
+          "[Lean] Доказаны критерии фибрантности в моделях Жуаяля и Резка и общее правило Риди для взвешенного коконца",
+          "[документация] На карте появились ссылки на доказательства. Справочник показывает, как проверить итоговую теорему standard_models"
+        ],
+        "известные": [
+          "[Lean] Условие Сегала записано через внутренние рога. Из него выведено условие на цепочки. Обратный переход отдельно не формализован"
+        ]
+      },
+      "en": {
+        "заголовок": "Lean verifies the Quillen equivalence between quasi-categories and complete Segal spaces.",
+        "исправления": [],
+        "ломающие": [],
+        "улучшения": [
+          "[category theory] Constructed the second factorizations for simplicial and bisimplicial sets",
+          "[Lean] Proved the fibrant object criteria for the Joyal and Rezk models and the general Reedy pairing for weighted coends",
+          "[documentation] The map links to proofs. The guide shows how to check the final theorem standard_models"
+        ],
+        "известные": [
+          "[Lean] The Segal condition uses inner horns. The proof derives the spine condition. The converse is not formalized separately"
+        ]
+      }
+    },
     "0.9.6": {
       "ru": {
         "заголовок": "В терминале видно, что доказано, что проверено на примерах и какие файлы создал компилятор.",

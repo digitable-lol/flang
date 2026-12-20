@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "голова": "440c87d55bfaa6d1df2a88fe1dceea9f93b56967",
-  "головаКоротко": "440c87d55",
-  "головаДата": "2026-12-17",
-  "шаговСтвола": 6079,
-  "всегоКоммитов": 11470,
+  "голова": "8085406f13978f509b53ca87c5717a881881a0d3",
+  "головаКоротко": "8085406f1",
+  "головаДата": "2026-12-19",
+  "шаговСтвола": 6103,
+  "всегоКоммитов": 11494,
   "измерители": [
     {
       "ключ": "js",
@@ -49,10 +49,10 @@
   ],
   "сейчас": {
     "js": 0,
-    "bliznec": 149873,
-    "programm": 1809,
-    "totalnyh": 22344,
-    "obychnyh": 3986,
+    "bliznec": 149913,
+    "programm": 1813,
+    "totalnyh": 22350,
+    "obychnyh": 3988,
     "teorem": 579,
     "proverok": 0,
     "zametok": 0
@@ -64,7 +64,7 @@
     },
     {
       "корень": "flang/experimental",
-      "путей": 43
+      "путей": 45
     },
     {
       "корень": "flang/format",
@@ -100,6 +100,8 @@
     }
   ],
   "дни": [
+    "2026-12-19",
+    "2026-12-18",
     "2026-12-17",
     "2026-12-16",
     "2026-12-15",
@@ -42942,6 +42944,94 @@
     }
   ],
   "прямые": [
+    {
+      "дата": "2026-12-19",
+      "записи": [
+        {
+          "текст": "chore(release): sha256 of the 0.9.6 archive",
+          "коммит": "42dfc275d"
+        },
+        {
+          "текст": "chore(release): version 0.9.6 and its release notes",
+          "коммит": "192673639"
+        },
+        {
+          "текст": "chore(seed): refresh the generated CLI after counter initialization",
+          "коммит": "3c3b66e2a"
+        },
+        {
+          "текст": "fix(check): initialize all proof counters for GCC with LTO",
+          "коммит": "4c246484f"
+        },
+        {
+          "текст": "feat(story): check every example against the whole set of rules",
+          "коммит": "0aa2d2118"
+        },
+        {
+          "текст": "chore(seed): reprint the compiler for repeated story examples",
+          "коммит": "8d951f192"
+        }
+      ],
+      "скрыто": 3
+    },
+    {
+      "дата": "2026-12-18",
+      "записи": [
+        {
+          "текст": "feat(story): allow several checkout examples and inflected amounts",
+          "коммит": "af6eb331c"
+        },
+        {
+          "текст": "chore(seed): distinguish incomplete proofs from incomplete replay",
+          "коммит": "50385d5f5"
+        },
+        {
+          "текст": "fix(check): recognize story calls and report open claims first",
+          "коммит": "f8cc3b529"
+        },
+        {
+          "текст": "chore(seed): align the proof heading with the check summary",
+          "коммит": "2ce3c03e0"
+        },
+        {
+          "текст": "fix(checker): share signature parsing and refresh the reference card",
+          "коммит": "462403dcf"
+        },
+        {
+          "текст": "docs(cli): register the terminal setting and refresh measured counts",
+          "коммит": "3af6c344e"
+        },
+        {
+          "текст": "feat(category): compare mapping classes and factor through injectives",
+          "коммит": "9c22a65e5"
+        },
+        {
+          "текст": "chore(seed): include terminal reports in the bootstrap compiler",
+          "коммит": "a49ee089d"
+        },
+        {
+          "текст": "fix(checker): replay the obligations at a user story call",
+          "коммит": "f8f36587e"
+        },
+        {
+          "текст": "fix(cli): disclose incomplete replay and document user stories",
+          "коммит": "28c6327f2"
+        },
+        {
+          "текст": "feat(cli): show proofs, tests and build results in the terminal",
+          "коммит": "b81ec6332"
+        },
+        {
+          "текст": "feat(category): the Joyal-Tierney adjunction has a Quillen criterion",
+          "коммит": "1550ca5c0"
+        },
+        {
+          "текст": "chore(release): publish 0.9.5 pages using annotated tag dates",
+          "коммит": "53ef4deab"
+        }
+      ],
+      "скрыто": 2
+    },
     {
       "дата": "2026-12-17",
       "записи": [

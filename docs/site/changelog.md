@@ -6,7 +6,7 @@
 
 См. также [выпуски](releases.html) и [журнал коммитов](journal.html).
 
-Пропущены коммиты с изменениями только в этих каталогах. В скобках указано число путей. `flang/foreign` (путей 63), `flang/experimental` (путей 43), `flang/format` (путей 9), `flang/services` (путей 3), `flang/sugar` (путей 3), `.flangrc` (путей 1), `"docs` (путей 1), `flang/messages` (путей 1), `flangtutor` (путей 1), `install.sh` (путей 1).
+Пропущены коммиты с изменениями только в этих каталогах. В скобках указано число путей. `flang/foreign` (путей 63), `flang/experimental` (путей 45), `flang/format` (путей 9), `flang/services` (путей 3), `flang/sugar` (путей 3), `.flangrc` (путей 1), `"docs` (путей 1), `flang/messages` (путей 1), `flangtutor` (путей 1), `install.sh` (путей 1).
 
 ## Показатели
 
@@ -27,20 +27,53 @@
 
 ## Сводка
 
-Коммит `440c87d55` от 17 декабря 2026. В цепочке первых родителей 6079, из них слияний 1262; коммитов в истории 11470.
+Коммит `8085406f1` от 19 декабря 2026. В цепочке первых родителей 6103, из них слияний 1262; коммитов в истории 11494.
 
 | Число | Сейчас | За последнее слияние | За десять последних |
 |---|---:|---:|---:|
 | Компилятор на JavaScript | 0 | 0 | 0 |
-| Эталон компилятора на flang | 149873 | 0 | 0 |
-| Программ на flang | 1809 | 0 | 0 |
-| Объявлений `тотальная функция` | 22344 | 0 | 0 |
-| Объявлений `функция` | 3986 | 0 | 0 |
+| Эталон компилятора на flang | 149913 | 0 | +40 |
+| Программ на flang | 1813 | 0 | +4 |
+| Объявлений `тотальная функция` | 22350 | 0 | +6 |
+| Объявлений `функция` | 3988 | 0 | +2 |
 | Объявлений `теорема` | 579 | 0 | 0 |
 | Файлов проверок | 0 | 0 | 0 |
 | Заметок базы знаний | 0 | 0 | 0 |
 
 Последний столбец показывает разницу с состоянием после десятого по счёту слияния, начиная с последнего.
+
+## 19 декабря 2026
+
+**Прямые коммиты**
+
+- chore(release): sha256 of the 0.9.6 archive (`42dfc275d`)
+- chore(release): version 0.9.6 and its release notes (`192673639`)
+- chore(seed): refresh the generated CLI after counter initialization (`3c3b66e2a`)
+- fix(check): initialize all proof counters for GCC with LTO (`4c246484f`)
+- feat(story): check every example against the whole set of rules (`0aa2d2118`)
+- chore(seed): reprint the compiler for repeated story examples (`8d951f192`)
+
+Без заголовков учтено 3 правки.
+
+## 18 декабря 2026
+
+**Прямые коммиты**
+
+- feat(story): allow several checkout examples and inflected amounts (`af6eb331c`)
+- chore(seed): distinguish incomplete proofs from incomplete replay (`50385d5f5`)
+- fix(check): recognize story calls and report open claims first (`f8cc3b529`)
+- chore(seed): align the proof heading with the check summary (`2ce3c03e0`)
+- fix(checker): share signature parsing and refresh the reference card (`462403dcf`)
+- docs(cli): register the terminal setting and refresh measured counts (`3af6c344e`)
+- feat(category): compare mapping classes and factor through injectives (`9c22a65e5`)
+- chore(seed): include terminal reports in the bootstrap compiler (`a49ee089d`)
+- fix(checker): replay the obligations at a user story call (`f8f36587e`)
+- fix(cli): disclose incomplete replay and document user stories (`28c6327f2`)
+- feat(cli): show proofs, tests and build results in the terminal (`b81ec6332`)
+- feat(category): the Joyal-Tierney adjunction has a Quillen criterion (`1550ca5c0`)
+- chore(release): publish 0.9.5 pages using annotated tag dates (`53ef4deab`)
+
+Без заголовков учтено 2 правки.
 
 ## 17 декабря 2026
 

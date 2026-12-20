@@ -73,6 +73,10 @@ an unverified transformation. With `-flongdouble`, `long double` has the
 precision of `double` and may be incompatible with other C libraries.
 CompCert's proof does not cover the translation from flang to C.
 
+When using a compiler outside this source tree for regeneration,
+set `FLANG_RUNTIME_DIR="$PWD/flang/src/emit/c"` alongside `FLANG`.
+The separate TLS client build also needs those sources.
+
 ## Testing a compiler change
 
 To benchmark a change in `flang/self/`, build a separate compiler in a

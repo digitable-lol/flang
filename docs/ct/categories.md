@@ -535,7 +535,8 @@ F(g ∘ f)(x)  ── μ(g, f)ₓ⁻¹ ──▶  F(g)(F(f)(x))  ── F(g)(u) 
   lake env lean Applications.lean &&
   lake env lean Comparison.lean &&
   lake env lean Transport.lean &&
-  lake env lean StandardModels.lean
+  lake env lean StandardModels.lean &&
+  lake env lean SpineCriterion.lean
 )
 (
   cd flang/proof/quillen &&
@@ -722,9 +723,14 @@ import StandardModels
    слабые эквивалентности проверяются по рядам.
 
 Из условия на рога следует условие на цепочки любой конечной длины
-(`Rezk.fibrant_spine`). Обратный переход от одних цепочек к рогам здесь
-отдельно не формализован. Для определения через рога см.
-[предложение 3.4 и лемму 4.2 Жуаяля и Тирни](https://arxiv.org/abs/math/0607820).
+(`Rezk.fibrant_spine`). Для обратного перехода нужна вертикальная
+фибрантность Риди. В [SpineCriterion.lean](../../flang/proof/categories/SpineCriterion.lean)
+теорема `Rezk.segal_iff_chains` даёт эквивалентность обоих условий при
+этой гипотезе. Для проверки цепочек достаточно длин от двух. В степенях
+0 и 1 включение цепочки уже является изоморфизмом.
+`Rezk.standard_criterion` характеризует фибрантные объекты через вертикальную
+фибрантность, цепочки и полноту. См. [предложение 3.4, леммы 3.5 и 4.2
+Жуаяля и Тирни](https://arxiv.org/abs/math/0607820).
 
 ### Симплициальные множества и пространства
 

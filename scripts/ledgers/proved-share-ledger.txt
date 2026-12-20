@@ -2630,3 +2630,5 @@ bf3d8360d66a88203a9e7eb1b587c3d7|1|×|×|×|0|flang/proof/probes/linear-countere
 20406eec82034dffc19e231260a66b0f|1|1|0|0|0|flang/proof/probes/linear-counterexample/programs/natural-twin.flang
 b763acb3de42e5f8aeed6f5396e10b2a|1|1|0|0|0|flang/proof/probes/linear-counterexample/programs/true-with-precondition.flang
 f2978996fca0c12ac8dcf140a2aa60aa|1|1|0|0|0|flang/proof/probes/linear-counterexample/programs/true-with-strict-precondition.flang
+f517dc06de758cbc76c82264c78bd38e|3|3|0|0|0|docs/ct/map-fusion/map-fusion.flang
+cddd694aac39c7f3961bc9bb976a3f8d|2|2|0|0|0|docs/ct/map-fusion/map-laws.flang

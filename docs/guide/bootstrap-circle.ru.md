@@ -55,12 +55,15 @@ make -C bootstrap CC=ccomp
 
 План `Profile` сверяет команды сборки без запуска компиляторов C.
 Переменная `FLANG_C_DIR` позволяет проверить другой каталог.
+План `Sample` печатает код проверки пароля, собирает его обоими
+компиляторами и проверяет ответы для двух паролей.
 План `Compare` собирает отдельные копии компилятора с помощью `cc` и `ccomp`,
 запускает примеры Rosetta и побайтно сравнивает отчёты.
 Если в `PATH` нет `ccomp`, проверка завершается с ошибкой `FLANG_NO_CCOMP`.
 
 ```sh
 bootstrap/flang io scripts/targets/compcert.fscript --plan Profile
+bootstrap/flang io scripts/targets/compcert.fscript --plan Sample --timeout 300000
 bootstrap/flang io scripts/targets/compcert.fscript --plan Compare --timeout 7200000
 ```
 

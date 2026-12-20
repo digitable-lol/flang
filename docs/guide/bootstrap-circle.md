@@ -54,12 +54,15 @@ the C files with a compiler that supports it.
 
 To inspect the compiler commands without running either C compiler, use
 `Profile`. Set `FLANG_C_DIR` to check a different directory.
+`Sample` emits the password validation example, builds it with both
+compilers and checks the answers for two passwords.
 `Compare` builds separate copies of the compiler with `cc` and `ccomp`,
 runs the Rosetta examples and compares the reports byte for byte.
 It reports `FLANG_NO_CCOMP` if it cannot find `ccomp` on `PATH`.
 
 ```sh
 bootstrap/flang io scripts/targets/compcert.fscript --plan Profile
+bootstrap/flang io scripts/targets/compcert.fscript --plan Sample --timeout 300000
 bootstrap/flang io scripts/targets/compcert.fscript --plan Compare --timeout 7200000
 ```
 

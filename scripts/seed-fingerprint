@@ -4,7 +4,7 @@
 предел-глубины 20000
 вход flang/self/bootstrap/compiler.flang
 ключи --cli --repl
-коммит aea9ca234cb76c7a23af0a3ef09928af03c7ba54
+коммит ad6dc425a9bcafe8c677718245b161ff42bc336d
 e200119e04672d9c574cd22cb41f6358a9508a1810f8a4f43ad287a8add8f923  flang/core/evaluate.flang
 d10afd66dfbd82aa3f5a138991634c8347c02422d8f1e979356e294f8ead8aea  flang/core/json.flang
 25040df5abdfaa79a8e24242b7b78cfb03821f3683e54fc0071262ff1ed6330f  flang/self/bootstrap/compiler.flang

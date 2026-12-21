@@ -977,6 +977,13 @@ fl_status compiler_flang_sozdat_arnost_vstroennoy_formy(fl_ctx *ctx,
                                                         fl_value *out,
                                                         fl_error *error);
 
+/* Запись FTS «Пара транслитерации»: «буква», «текст». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_para_transliteracii(fl_ctx *ctx, fl_value bukva,
+                                                    fl_value tekst,
+                                                    fl_value *out,
+                                                    fl_error *error);
+
 /* Запись FTS «Пара имён»: «ключ», «значение». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_para_imyon(fl_ctx *ctx, fl_value klyuch,
@@ -23974,8 +23981,6 @@ fl_status compiler_flang_stroka_morfizma_funktora(fl_ctx *ctx, fl_value sborka,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param tekst — «текст»: строка
  * @param chto — «что»: строка
@@ -29992,7 +29997,7 @@ fl_status compiler_flang_tablica_arnostey_form(fl_ctx *ctx, fl_value *result,
  * Функция flang «Таблица замены кириллицы».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @return значение: список: «Замена»
+ * @return значение: список: «Пара транслитерации»
  */
 fl_status compiler_flang_tablica_zameny_kirillicy(fl_ctx *ctx, fl_value *result,
                                                   fl_error *error);
@@ -30639,8 +30644,6 @@ fl_status compiler_flang_zhelaemyy_identifikator(fl_ctx *ctx, fl_value imya,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
@@ -31128,8 +31131,6 @@ fl_status compiler_flang_obhod_hvosta_sluchaev(fl_ctx *ctx, fl_value sluchai,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param uzel — «узел»: «Значение»
  * @param naydeno — «найдено»: список: строка
@@ -31264,8 +31265,6 @@ fl_status compiler_flang_zapisat_komponentu(fl_ctx *ctx, fl_value sostoyanie,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Взаимная хвостовая рекурсия с «Снять вершину стека»: вызовы идут через батут.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param sostoyanie — «состояние»: «Тарьян»
  * @param imya — «имя»: строка
@@ -31280,8 +31279,6 @@ fl_status compiler_flang_snyat_komponentu(fl_ctx *ctx, fl_value sostoyanie,
  * Функция flang «Снять вершину стека».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Снять компоненту»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param sostoyanie — «состояние»: «Тарьян»
@@ -52772,8 +52769,6 @@ fl_status compiler_flang_probelnye_js(fl_ctx *ctx, fl_value *result,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param tekst — «текст»: строка
  * @return значение: строка
@@ -61325,8 +61320,6 @@ fl_status compiler_flang_imya_zanyato_python(fl_ctx *ctx, fl_value kandidat,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
@@ -61848,8 +61841,6 @@ fl_status compiler_flang_obhod_hvosta_sluchaev_python(fl_ctx *ctx,
  * Функция flang «Обход хвоста Python».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param uzel — «узел»: «Значение»
@@ -66381,8 +66372,6 @@ fl_status compiler_flang_bezopasnyy_identifikator_csharp(fl_ctx *ctx,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
@@ -66838,8 +66827,6 @@ fl_status compiler_flang_obhod_hvosta_sluchaev_csharp(fl_ctx *ctx,
  * Функция flang «Обход хвоста CSharp».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param uzel — «узел»: «Значение»
@@ -84477,8 +84464,6 @@ fl_status compiler_flang_imena_obyavleniy_vida(fl_ctx *ctx, fl_value tipy,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Взаимная хвостовая рекурсия с «Сверяемый тип по виду без состояния», «Сверяемый тип по виду», «Сверяемый тип объявления», «Сверяемый тип по имени»: вызовы идут через батут.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param uzel — «узел»: «Значение»
  * @param tipy — «типы»: список: «Значение»
@@ -84499,8 +84484,6 @@ fl_status compiler_flang_sveryaemyy_tip(fl_ctx *ctx, fl_value uzel,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Взаимная хвостовая рекурсия с «Сверяемый тип по виду без состояния», «Сверяемый тип объявления», «Сверяемый тип по имени», «Сверяемый тип»: вызовы идут через батут.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param uzel — «узел»: «Значение»
  * @param tipy — «типы»: список: «Значение»
@@ -84520,8 +84503,6 @@ compiler_flang_sveryaemyy_tip_po_vidu(fl_ctx *ctx, fl_value uzel, fl_value tipy,
  * Функция flang «Сверяемый тип по виду без состояния».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Сверяемый тип по виду», «Сверяемый тип объявления», «Сверяемый тип по имени», «Сверяемый тип»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param uzel — «узел»: «Значение»
@@ -84589,8 +84570,6 @@ fl_status compiler_flang_eto_vid_imeni(fl_ctx *ctx, fl_value vid,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Взаимная хвостовая рекурсия с «Сверяемый тип по виду без состояния», «Сверяемый тип по виду», «Сверяемый тип объявления», «Сверяемый тип»: вызовы идут через батут.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param imya — «имя»: строка
  * @param tipy — «типы»: список: «Значение»
@@ -84612,8 +84591,6 @@ fl_status compiler_flang_sveryaemyy_tip_po_imeni(fl_ctx *ctx, fl_value imya,
  * Функция flang «Сверяемый тип объявления».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Сверяемый тип по виду без состояния», «Сверяемый тип по виду», «Сверяемый тип по имени», «Сверяемый тип»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param imya — «имя»: строка
@@ -93096,7 +93073,7 @@ fl_status compiler_flang_progon(fl_ctx *ctx, fl_value p, fl_value m,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Взаимная хвостовая рекурсия с «Дальше после шага», «Виток»: вызовы идут через батут.
+ * Взаимная хвостовая рекурсия с «Виток»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param p — «п»: «Программа»
@@ -93111,7 +93088,7 @@ fl_status compiler_flang_progon_cikla(fl_ctx *ctx, fl_value p, fl_value m,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Взаимная хвостовая рекурсия с «Дальше после шага», «Прогон цикла»: вызовы идут через батут.
+ * Взаимная хвостовая рекурсия с «Прогон цикла»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param p — «п»: «Программа»
@@ -93139,8 +93116,6 @@ fl_status compiler_flang_predel_vitkov(fl_ctx *ctx, fl_value m, fl_value p,
  * Функция flang «Дальше после шага».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Виток», «Прогон цикла»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param p — «п»: «Программа»
@@ -123805,8 +123780,6 @@ fl_status compiler_flang_dopisat_vitok(fl_ctx *ctx, fl_value svod,
  * Функция flang «Ходы тела».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param telo — «тело»: «Значение»
@@ -158708,8 +158681,6 @@ fl_status compiler_flang_tablica_vyzovov_monoida(fl_ctx *ctx,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
- * Взаимная хвостовая рекурсия с «Замкнуть моноиды по голове»: вызовы идут через батут.
- *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param hod — «ход»: «Ход оракула»
  * @param edinicy — «единицы»: список: «Может быть единица»
@@ -158724,8 +158695,6 @@ fl_status compiler_flang_zamknut_monoidy(fl_ctx *ctx, fl_value hod,
  * Функция flang «Замкнуть моноиды по голове».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Замкнуть моноиды»: вызовы идут через батут.
  *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param hod — «ход»: «Ход оракула»
@@ -189221,6 +189190,26 @@ fl_status compiler_flang_stroka_morfizma_funktora_bez_proverok(fl_ctx *ctx,
                                                                fl_error *error);
 
 /*
+ * Функция flang «Повторная замена без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tekst — «текст»: строка
+ * @param chto — «что»: строка
+ * @param chem — «чем»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_povtornaya_zamena_bez_proverok(fl_ctx *ctx,
+                                                        fl_value tekst,
+                                                        fl_value chto,
+                                                        fl_value chem,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
  * Функция flang «Пропустить разделители без проверок».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -190178,7 +190167,7 @@ fl_status compiler_flang_tablica_arnostey_form_bez_proverok(fl_ctx *ctx,
  * Функция flang «Таблица замены кириллицы без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @return значение: список: «Замена»
+ * @return значение: список: «Пара транслитерации»
  */
 fl_status compiler_flang_tablica_zameny_kirillicy_bez_proverok(fl_ctx *ctx,
                                                                fl_value *result,
@@ -190192,6 +190181,18 @@ fl_status compiler_flang_tablica_zameny_kirillicy_bez_proverok(fl_ctx *ctx,
  */
 fl_status compiler_flang_uzel_nichto_bez_proverok(fl_ctx *ctx, fl_value *result,
                                                   fl_error *error);
+
+/*
+ * Функция flang «Первое из полей без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param polya — «поля»: список: «Поле значения»
+ * @return значение: «Может быть узел»
+ */
+fl_status compiler_flang_pervoe_iz_poley_bez_proverok(fl_ctx *ctx,
+                                                      fl_value polya,
+                                                      fl_value *result,
+                                                      fl_error *error);
 
 /*
  * Функция flang «Поле узла без проверок».
@@ -191053,6 +191054,71 @@ fl_status compiler_flang_dobavit_imya_vyzova_bez_proverok(fl_ctx *ctx,
 fl_status compiler_flang_telo_pust_bez_proverok(fl_ctx *ctx, fl_value uzel,
                                                 fl_value *result,
                                                 fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста случая без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sluchay — «случай»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_sluchaya_bez_proverok(fl_ctx *ctx,
+                                                            fl_value sluchay,
+                                                            fl_value naydeno,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста случаев без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sluchai — «случаи»: список: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_sluchaev_bez_proverok(fl_ctx *ctx,
+                                                            fl_value sluchai,
+                                                            fl_value naydeno,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_bez_proverok(fl_ctx *ctx, fl_value uzel,
+                                                   fl_value naydeno,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста ветвей без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_vetvey_bez_proverok(fl_ctx *ctx,
+                                                          fl_value uzel,
+                                                          fl_value naydeno,
+                                                          fl_value *result,
+                                                          fl_error *error);
 
 /*
  * Функция flang «Добавить вызов без проверок».
@@ -199734,6 +199800,100 @@ fl_status compiler_flang_obhod_vsego_java_bez_proverok(fl_ctx *ctx,
                                                        fl_error *error);
 
 /*
+ * Функция flang «Шаг отрезания Java без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param akk — «акк»: «Отрезание Java»
+ * @param element — «элемент»: строка
+ * @param predel — «предел»: число
+ * @return значение: «Отрезание Java»
+ */
+fl_status compiler_flang_shag_otrezaniya_java_bez_proverok(fl_ctx *ctx,
+                                                           fl_value akk,
+                                                           fl_value element,
+                                                           fl_value predel,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Без последней строки Java без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroki — «строки»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_bez_posledney_stroki_java_bez_proverok(fl_ctx *ctx,
+                                                                fl_value stroki,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Последняя строка Java без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroki — «строки»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_poslednyaya_stroka_java_bez_proverok(fl_ctx *ctx,
+                                                              fl_value stroki,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Записать компоненту Java без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Тарьян Java»
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян Java»
+ */
+fl_status compiler_flang_zapisat_komponentu_java_bez_proverok(fl_ctx *ctx,
+                                                              fl_value sostoyanie,
+                                                              fl_value nabrano,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Снять вершину стека Java без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Снять компоненту Java без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Java»
+ * @param imya — «имя»: строка
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян Java»
+ */
+fl_status compiler_flang_snyat_vershinu_steka_java_bez_proverok(fl_ctx *ctx,
+                                                                fl_value sostoyanie,
+                                                                fl_value imya,
+                                                                fl_value nabrano,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Снять компоненту Java без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Снять вершину стека Java без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Java»
+ * @param imya — «имя»: строка
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян Java»
+ */
+fl_status compiler_flang_snyat_komponentu_java_bez_proverok(fl_ctx *ctx,
+                                                            fl_value sostoyanie,
+                                                            fl_value imya,
+                                                            fl_value nabrano,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
  * Функция flang «Заменить счётчик Java без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -202786,6 +202946,20 @@ fl_status compiler_flang_nayti_metku_python_bez_proverok(fl_ctx *ctx,
                                                          fl_error *error);
 
 /*
+ * Функция flang «Есть метка Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param metki — «метки»: список: «Метка Python»
+ * @param klyuch — «ключ»: строка
+ * @return значение
+ */
+fl_status compiler_flang_est_metka_python_bez_proverok(fl_ctx *ctx,
+                                                       fl_value metki,
+                                                       fl_value klyuch,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
  * Функция flang «Метка или ноль Python без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -202800,6 +202974,93 @@ fl_status compiler_flang_metka_ili_nol_python_bez_proverok(fl_ctx *ctx,
                                                            fl_error *error);
 
 /*
+ * Функция flang «Обновить метку Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param metka — «метка»: «Метка Python»
+ * @param klyuch — «ключ»: строка
+ * @param znachenie — «значение»: число
+ * @return значение: «Метка Python»
+ */
+fl_status compiler_flang_obnovit_metku_python_bez_proverok(fl_ctx *ctx,
+                                                           fl_value metka,
+                                                           fl_value klyuch,
+                                                           fl_value znachenie,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Положить метку Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param metki — «метки»: список: «Метка Python»
+ * @param klyuch — «ключ»: строка
+ * @param znachenie — «значение»: число
+ * @return значение: список: «Метка Python»
+ */
+fl_status compiler_flang_polozhit_metku_python_bez_proverok(fl_ctx *ctx,
+                                                            fl_value metki,
+                                                            fl_value klyuch,
+                                                            fl_value znachenie,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Меньшее Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pervoe — «первое»: число
+ * @param vtoroe — «второе»: число
+ * @return значение: число
+ */
+fl_status compiler_flang_menshee_python_bez_proverok(fl_ctx *ctx,
+                                                     fl_value pervoe,
+                                                     fl_value vtoroe,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Цели Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param ryobra — «рёбра»: список: «Рёбра Python»
+ * @param imya — «имя»: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_celi_python_bez_proverok(fl_ctx *ctx, fl_value ryobra,
+                                                  fl_value imya,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Добавить уникальное Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_dobavit_unikalnoe_python_bez_proverok(fl_ctx *ctx,
+                                                               fl_value imya,
+                                                               fl_value naydeno,
+                                                               fl_value *result,
+                                                               fl_error *error);
+
+/*
+ * Функция flang «Добавить имя вызова Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_dobavit_imya_vyzova_python_bez_proverok(fl_ctx *ctx,
+                                                                 fl_value uzel,
+                                                                 fl_value naydeno,
+                                                                 fl_value *result,
+                                                                 fl_error *error);
+
+/*
  * Функция flang «Тело пусть Python без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -202810,6 +203071,296 @@ fl_status compiler_flang_telo_pust_python_bez_proverok(fl_ctx *ctx,
                                                        fl_value uzel,
                                                        fl_value *result,
                                                        fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста случая Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sluchay — «случай»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_sluchaya_python_bez_proverok(fl_ctx *ctx,
+                                                                   fl_value sluchay,
+                                                                   fl_value naydeno,
+                                                                   fl_value *result,
+                                                                   fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста случаев Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sluchai — «случаи»: список: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_sluchaev_python_bez_proverok(fl_ctx *ctx,
+                                                                   fl_value sluchai,
+                                                                   fl_value naydeno,
+                                                                   fl_value *result,
+                                                                   fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_python_bez_proverok(fl_ctx *ctx,
+                                                          fl_value uzel,
+                                                          fl_value naydeno,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста ветвей Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_vetvey_python_bez_proverok(fl_ctx *ctx,
+                                                                 fl_value uzel,
+                                                                 fl_value naydeno,
+                                                                 fl_value *result,
+                                                                 fl_error *error);
+
+/*
+ * Функция flang «Шаг отрезания Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param akk — «акк»: «Отрезание Python»
+ * @param element — «элемент»: строка
+ * @param predel — «предел»: число
+ * @return значение: «Отрезание Python»
+ */
+fl_status compiler_flang_shag_otrezaniya_python_bez_proverok(fl_ctx *ctx,
+                                                             fl_value akk,
+                                                             fl_value element,
+                                                             fl_value predel,
+                                                             fl_value *result,
+                                                             fl_error *error);
+
+/*
+ * Функция flang «Без последней строки Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroki — «строки»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_bez_posledney_stroki_python_bez_proverok(fl_ctx *ctx,
+                                                                  fl_value stroki,
+                                                                  fl_value *result,
+                                                                  fl_error *error);
+
+/*
+ * Функция flang «Последняя строка Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroki — «строки»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_poslednyaya_stroka_python_bez_proverok(fl_ctx *ctx,
+                                                                fl_value stroki,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Записать компоненту Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_zapisat_komponentu_python_bez_proverok(fl_ctx *ctx,
+                                                                fl_value sostoyanie,
+                                                                fl_value nabrano,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Снять компоненту Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Снять вершину стека Python без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_snyat_komponentu_python_bez_proverok(fl_ctx *ctx,
+                                                              fl_value sostoyanie,
+                                                              fl_value imya,
+                                                              fl_value nabrano,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Снять вершину стека Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Снять компоненту Python без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_snyat_vershinu_steka_python_bez_proverok(fl_ctx *ctx,
+                                                                  fl_value sostoyanie,
+                                                                  fl_value imya,
+                                                                  fl_value nabrano,
+                                                                  fl_value *result,
+                                                                  fl_error *error);
+
+/*
+ * Функция flang «Заменить низ Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param niz — «низ»: число
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_zamenit_niz_python_bez_proverok(fl_ctx *ctx,
+                                                         fl_value sostoyanie,
+                                                         fl_value imya,
+                                                         fl_value niz,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Обратное ребро Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_obratnoe_rebro_python_bez_proverok(fl_ctx *ctx,
+                                                            fl_value sostoyanie,
+                                                            fl_value imya,
+                                                            fl_value cel,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Закрыть вершину Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_zakryt_vershinu_python_bez_proverok(fl_ctx *ctx,
+                                                             fl_value sostoyanie,
+                                                             fl_value imya,
+                                                             fl_value *result,
+                                                             fl_error *error);
+
+/*
+ * Функция flang «Ребро вглубь Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра Python»
+ * @return значение: «Тарьян Python»
+ */
+fl_status
+compiler_flang_rebro_vglub_python_bez_proverok(fl_ctx *ctx, fl_value sostoyanie,
+                                               fl_value imya, fl_value cel,
+                                               fl_value imena, fl_value ryobra,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Ребро внутри Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра Python»
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_rebro_vnutri_python_bez_proverok(fl_ctx *ctx,
+                                                          fl_value sostoyanie,
+                                                          fl_value imya,
+                                                          fl_value cel,
+                                                          fl_value imena,
+                                                          fl_value ryobra,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Ребро Тарьяна Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра Python»
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_rebro_taryana_python_bez_proverok(fl_ctx *ctx,
+                                                           fl_value sostoyanie,
+                                                           fl_value imya,
+                                                           fl_value cel,
+                                                           fl_value imena,
+                                                           fl_value ryobra,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Обойти вершину Python без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян Python»
+ * @param imya — «имя»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра Python»
+ * @return значение: «Тарьян Python»
+ */
+fl_status compiler_flang_oboyti_vershinu_python_bez_proverok(fl_ctx *ctx,
+                                                             fl_value sostoyanie,
+                                                             fl_value imya,
+                                                             fl_value imena,
+                                                             fl_value ryobra,
+                                                             fl_value *result,
+                                                             fl_error *error);
 
 /*
  * Функция flang «Заменить счётчик Python без проверок».
@@ -205450,6 +206001,20 @@ fl_status compiler_flang_nayti_metku_csharp_bez_proverok(fl_ctx *ctx,
                                                          fl_error *error);
 
 /*
+ * Функция flang «Есть метка CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param metki — «метки»: список: «Метка CSharp»
+ * @param klyuch — «ключ»: строка
+ * @return значение
+ */
+fl_status compiler_flang_est_metka_csharp_bez_proverok(fl_ctx *ctx,
+                                                       fl_value metki,
+                                                       fl_value klyuch,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
  * Функция flang «Метка или ноль CSharp без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -205462,6 +206027,52 @@ fl_status compiler_flang_metka_ili_nol_csharp_bez_proverok(fl_ctx *ctx,
                                                            fl_value klyuch,
                                                            fl_value *result,
                                                            fl_error *error);
+
+/*
+ * Функция flang «Обновить метку CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param metka — «метка»: «Метка CSharp»
+ * @param klyuch — «ключ»: строка
+ * @param znachenie — «значение»: число
+ * @return значение: «Метка CSharp»
+ */
+fl_status compiler_flang_obnovit_metku_csharp_bez_proverok(fl_ctx *ctx,
+                                                           fl_value metka,
+                                                           fl_value klyuch,
+                                                           fl_value znachenie,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Положить метку CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param metki — «метки»: список: «Метка CSharp»
+ * @param klyuch — «ключ»: строка
+ * @param znachenie — «значение»: число
+ * @return значение: список: «Метка CSharp»
+ */
+fl_status compiler_flang_polozhit_metku_csharp_bez_proverok(fl_ctx *ctx,
+                                                            fl_value metki,
+                                                            fl_value klyuch,
+                                                            fl_value znachenie,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Меньшее CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pervoe — «первое»: число
+ * @param vtoroe — «второе»: число
+ * @return значение: число
+ */
+fl_status compiler_flang_menshee_csharp_bez_proverok(fl_ctx *ctx,
+                                                     fl_value pervoe,
+                                                     fl_value vtoroe,
+                                                     fl_value *result,
+                                                     fl_error *error);
 
 /*
  * Функция flang «Между CSharp без проверок».
@@ -205775,6 +206386,19 @@ fl_status compiler_flang_imena_variantov_csharp_bez_proverok(fl_ctx *ctx,
                                                              fl_error *error);
 
 /*
+ * Функция flang «Цели CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param ryobra — «рёбра»: список: «Рёбра CSharp»
+ * @param imya — «имя»: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_celi_csharp_bez_proverok(fl_ctx *ctx, fl_value ryobra,
+                                                  fl_value imya,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
  * Функция flang «Добавить уникальное CSharp без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -205813,6 +206437,72 @@ fl_status compiler_flang_telo_pust_csharp_bez_proverok(fl_ctx *ctx,
                                                        fl_value uzel,
                                                        fl_value *result,
                                                        fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста случая CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sluchay — «случай»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_sluchaya_csharp_bez_proverok(fl_ctx *ctx,
+                                                                   fl_value sluchay,
+                                                                   fl_value naydeno,
+                                                                   fl_value *result,
+                                                                   fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста случаев CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sluchai — «случаи»: список: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_sluchaev_csharp_bez_proverok(fl_ctx *ctx,
+                                                                   fl_value sluchai,
+                                                                   fl_value naydeno,
+                                                                   fl_value *result,
+                                                                   fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_csharp_bez_proverok(fl_ctx *ctx,
+                                                          fl_value uzel,
+                                                          fl_value naydeno,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Обход хвоста ветвей CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param naydeno — «найдено»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_obhod_hvosta_vetvey_csharp_bez_proverok(fl_ctx *ctx,
+                                                                 fl_value uzel,
+                                                                 fl_value naydeno,
+                                                                 fl_value *result,
+                                                                 fl_error *error);
 
 /*
  * Функция flang «Добавить вызов CSharp без проверок».
@@ -205859,6 +206549,230 @@ fl_status compiler_flang_obhod_poley_csharp_bez_proverok(fl_ctx *ctx,
                                                          fl_value naydeno,
                                                          fl_value *result,
                                                          fl_error *error);
+
+/*
+ * Функция flang «Шаг отрезания CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param akk — «акк»: «Отрезание CSharp»
+ * @param element — «элемент»: строка
+ * @param predel — «предел»: число
+ * @return значение: «Отрезание CSharp»
+ */
+fl_status compiler_flang_shag_otrezaniya_csharp_bez_proverok(fl_ctx *ctx,
+                                                             fl_value akk,
+                                                             fl_value element,
+                                                             fl_value predel,
+                                                             fl_value *result,
+                                                             fl_error *error);
+
+/*
+ * Функция flang «Без последней строки CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroki — «строки»: список: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_bez_posledney_stroki_csharp_bez_proverok(fl_ctx *ctx,
+                                                                  fl_value stroki,
+                                                                  fl_value *result,
+                                                                  fl_error *error);
+
+/*
+ * Функция flang «Последняя строка CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stroki — «строки»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_poslednyaya_stroka_csharp_bez_proverok(fl_ctx *ctx,
+                                                                fl_value stroki,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Записать компоненту CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_zapisat_komponentu_csharp_bez_proverok(fl_ctx *ctx,
+                                                                fl_value sostoyanie,
+                                                                fl_value nabrano,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Снять компоненту CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Снять вершину стека CSharp без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_snyat_komponentu_csharp_bez_proverok(fl_ctx *ctx,
+                                                              fl_value sostoyanie,
+                                                              fl_value imya,
+                                                              fl_value nabrano,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Снять вершину стека CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Взаимная хвостовая рекурсия с «Снять компоненту CSharp без проверок»: вызовы идут через батут.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param nabrano — «набрано»: список: строка
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_snyat_vershinu_steka_csharp_bez_proverok(fl_ctx *ctx,
+                                                                  fl_value sostoyanie,
+                                                                  fl_value imya,
+                                                                  fl_value nabrano,
+                                                                  fl_value *result,
+                                                                  fl_error *error);
+
+/*
+ * Функция flang «Заменить низ CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param niz — «низ»: число
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_zamenit_niz_csharp_bez_proverok(fl_ctx *ctx,
+                                                         fl_value sostoyanie,
+                                                         fl_value imya,
+                                                         fl_value niz,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Обратное ребро CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_obratnoe_rebro_csharp_bez_proverok(fl_ctx *ctx,
+                                                            fl_value sostoyanie,
+                                                            fl_value imya,
+                                                            fl_value cel,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Закрыть вершину CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_zakryt_vershinu_csharp_bez_proverok(fl_ctx *ctx,
+                                                             fl_value sostoyanie,
+                                                             fl_value imya,
+                                                             fl_value *result,
+                                                             fl_error *error);
+
+/*
+ * Функция flang «Ребро вглубь CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра CSharp»
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status
+compiler_flang_rebro_vglub_csharp_bez_proverok(fl_ctx *ctx, fl_value sostoyanie,
+                                               fl_value imya, fl_value cel,
+                                               fl_value imena, fl_value ryobra,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Ребро внутри CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра CSharp»
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_rebro_vnutri_csharp_bez_proverok(fl_ctx *ctx,
+                                                          fl_value sostoyanie,
+                                                          fl_value imya,
+                                                          fl_value cel,
+                                                          fl_value imena,
+                                                          fl_value ryobra,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Ребро Тарьяна CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param cel — «цель»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра CSharp»
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_rebro_taryana_csharp_bez_proverok(fl_ctx *ctx,
+                                                           fl_value sostoyanie,
+                                                           fl_value imya,
+                                                           fl_value cel,
+                                                           fl_value imena,
+                                                           fl_value ryobra,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Обойти вершину CSharp без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sostoyanie — «состояние»: «Тарьян CSharp»
+ * @param imya — «имя»: строка
+ * @param imena — «имена»: список: строка
+ * @param ryobra — «рёбра»: список: «Рёбра CSharp»
+ * @return значение: «Тарьян CSharp»
+ */
+fl_status compiler_flang_oboyti_vershinu_csharp_bez_proverok(fl_ctx *ctx,
+                                                             fl_value sostoyanie,
+                                                             fl_value imya,
+                                                             fl_value imena,
+                                                             fl_value ryobra,
+                                                             fl_value *result,
+                                                             fl_error *error);
 
 /*
  * Функция flang «Синонимы форм CSharp без проверок».
@@ -207975,6 +208889,1526 @@ fl_status compiler_flang_vhody_tipa_funkcii_bez_proverok(fl_ctx *ctx,
                                                          fl_value tip,
                                                          fl_value *result,
                                                          fl_error *error);
+
+/*
+ * Функция flang «Ноль многочлен без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: число
+ */
+fl_status compiler_flang_nol_mnogochlen_bez_proverok(fl_ctx *ctx,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Константа без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param znachenie — «значение»: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_konstanta_bez_proverok(fl_ctx *ctx, fl_value znachenie,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Размер входа без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: число
+ */
+fl_status compiler_flang_razmer_vhoda_bez_proverok(fl_ctx *ctx,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Кадр вызова без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: список: число
+ */
+fl_status compiler_flang_kadr_vyzova_bez_proverok(fl_ctx *ctx, fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Приписать коэффициент без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chislo — «число»: число
+ * @param hvost — «хвост»: список: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_pripisat_koefficient_bez_proverok(fl_ctx *ctx,
+                                                           fl_value chislo,
+                                                           fl_value hvost,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Первое число без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chisla — «числа»: список: число
+ * @return значение: число
+ */
+fl_status compiler_flang_pervoe_chislo_bez_proverok(fl_ctx *ctx,
+                                                    fl_value chisla,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Хвост чисел без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chisla — «числа»: список: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_hvost_chisel_bez_proverok(fl_ctx *ctx, fl_value chisla,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Большее из оценки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pervoe — «первое»: число
+ * @param vtoroe — «второе»: число
+ * @return значение: число
+ */
+fl_status compiler_flang_bolshee_iz_ocenki_bez_proverok(fl_ctx *ctx,
+                                                        fl_value pervoe,
+                                                        fl_value vtoroe,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Сложить многочлены без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param pervyy — «первый»: список: число
+ * @param vtoroy — «второй»: список: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_slozhit_mnogochleny_bez_proverok(fl_ctx *ctx,
+                                                          fl_value pervyy,
+                                                          fl_value vtoroy,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Максимум многочленов без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param pervyy — «первый»: список: число
+ * @param vtoroy — «второй»: список: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_maksimum_mnogochlenov_bez_proverok(fl_ctx *ctx,
+                                                            fl_value pervyy,
+                                                            fl_value vtoroy,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Умножить на число без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param mnogochlen — «многочлен»: список: число
+ * @param mnozhitel — «множитель»: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_umnozhit_na_chislo_bez_proverok(fl_ctx *ctx,
+                                                         fl_value mnogochlen,
+                                                         fl_value mnozhitel,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Умножить многочлены без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param pervyy — «первый»: список: число
+ * @param vtoroy — «второй»: список: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_umnozhit_mnogochleny_bez_proverok(fl_ctx *ctx,
+                                                           fl_value pervyy,
+                                                           fl_value vtoroy,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Подставить оценки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param mnogochlen — «многочлен»: список: число
+ * @param argument — «аргумент»: список: число
+ * @return значение: список: число
+ */
+fl_status compiler_flang_podstavit_ocenki_bez_proverok(fl_ctx *ctx,
+                                                       fl_value mnogochlen,
+                                                       fl_value argument,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Степень без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param mnogochlen — «многочлен»: список: число
+ * @return значение: число
+ */
+fl_status compiler_flang_stepen_bez_proverok(fl_ctx *ctx, fl_value mnogochlen,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Размер значения без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param znachenie — «значение»: «Значение»
+ * @return значение: число
+ */
+fl_status compiler_flang_razmer_znacheniya_bez_proverok(fl_ctx *ctx,
+                                                        fl_value znachenie,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Части значения без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param polya — «поля»: список: «Поле значения»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_chasti_znacheniya_bez_proverok(fl_ctx *ctx,
+                                                        fl_value polya,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Найти поле по ключу без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param polya — «поля»: список: «Поле значения»
+ * @param klyuch — «ключ»: строка
+ * @return значение: «Может быть узел»
+ */
+fl_status compiler_flang_nayti_pole_po_klyuchu_bez_proverok(fl_ctx *ctx,
+                                                            fl_value polya,
+                                                            fl_value klyuch,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Размер частей без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param chasti — «части»: «Значение»
+ * @return значение: число
+ */
+fl_status compiler_flang_razmer_chastey_bez_proverok(fl_ctx *ctx,
+                                                     fl_value chasti,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Знаков в скаляре без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param skalyar — «скаляр»: «Скаляр»
+ * @return значение: число
+ */
+fl_status compiler_flang_znakov_v_skalyare_bez_proverok(fl_ctx *ctx,
+                                                        fl_value skalyar,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Причина числовая без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_chislovaya_bez_proverok(fl_ctx *ctx,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Причина ветвящаяся без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_vetvyaschayasya_bez_proverok(fl_ctx *ctx,
+                                                               fl_value *result,
+                                                               fl_error *error);
+
+/*
+ * Функция flang «Причина взаимная без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_vzaimnaya_bez_proverok(fl_ctx *ctx,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Причина в цикле без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_v_cikle_bez_proverok(fl_ctx *ctx,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Причина применение без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_primenenie_bez_proverok(fl_ctx *ctx,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Причина растущий без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_rastuschiy_bez_proverok(fl_ctx *ctx,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Причина через без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_cherez_bez_proverok(fl_ctx *ctx,
+                                                      fl_value imya,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Причина неизвестная без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_neizvestnaya_bez_proverok(fl_ctx *ctx,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Причина размер без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_razmer_bez_proverok(fl_ctx *ctx,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Причина вида без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_prichina_vida_bez_proverok(fl_ctx *ctx, fl_value uzel,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Текст вида без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: строка
+ */
+fl_status compiler_flang_tekst_vida_bez_proverok(fl_ctx *ctx, fl_value uzel,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Есть в среде без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param imya — «имя»: строка
+ * @return значение
+ */
+fl_status compiler_flang_est_v_srede_bez_proverok(fl_ctx *ctx, fl_value sreda,
+                                                  fl_value imya,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Взять из среды без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param imya — «имя»: строка
+ * @return значение: «Происхождение оценки»
+ */
+fl_status compiler_flang_vzyat_iz_sredy_bez_proverok(fl_ctx *ctx,
+                                                     fl_value sreda,
+                                                     fl_value imya,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Положить в среду без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param imya — «имя»: строка
+ * @param otkuda — «откуда»: «Происхождение оценки»
+ * @return значение: список: «Связка среды»
+ */
+fl_status
+compiler_flang_polozhit_v_sredu_bez_proverok(fl_ctx *ctx, fl_value sreda,
+                                             fl_value imya, fl_value otkuda,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Ниоткуда ли без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param otkuda — «откуда»: «Происхождение оценки»
+ * @return значение
+ */
+fl_status compiler_flang_niotkuda_li_bez_proverok(fl_ctx *ctx, fl_value otkuda,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Глубже на один без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param otkuda — «откуда»: «Происхождение оценки»
+ * @return значение: «Происхождение оценки»
+ */
+fl_status compiler_flang_glubzhe_na_odin_bez_proverok(fl_ctx *ctx,
+                                                      fl_value otkuda,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Разбирающая форма без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @return значение
+ */
+fl_status compiler_flang_razbirayuschaya_forma_bez_proverok(fl_ctx *ctx,
+                                                            fl_value imya,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Происхождение оценки без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: «Происхождение оценки»
+ */
+fl_status compiler_flang_proishozhdenie_ocenki_bez_proverok(fl_ctx *ctx,
+                                                            fl_value uzel,
+                                                            fl_value sreda,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Первый аргумент без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_pervyy_argument_bez_proverok(fl_ctx *ctx,
+                                                      fl_value uzel,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Аргумент по номеру оценки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param argumenty — «аргументы»: список: «Значение»
+ * @param nomer — «номер»: число
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_argument_po_nomeru_ocenki_bez_proverok(fl_ctx *ctx,
+                                                                fl_value argumenty,
+                                                                fl_value nomer,
+                                                                fl_value *result,
+                                                                fl_error *error);
+
+/*
+ * Функция flang «Связать оценки без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param obrazec — «образец»: «Значение»
+ * @param cel — «цель»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: список: «Связка среды»
+ */
+fl_status
+compiler_flang_svyazat_ocenki_bez_proverok(fl_ctx *ctx, fl_value obrazec,
+                                           fl_value cel, fl_value sreda,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Связать хвостом без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param obrazec — «образец»: «Значение»
+ * @param chast — «часть»: «Происхождение оценки»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: список: «Связка среды»
+ */
+fl_status
+compiler_flang_svyazat_hvostom_bez_proverok(fl_ctx *ctx, fl_value obrazec,
+                                            fl_value chast, fl_value sreda,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Связать имя поля без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param obrazec — «образец»: «Значение»
+ * @param klyuch — «ключ»: строка
+ * @param chast — «часть»: «Происхождение оценки»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: список: «Связка среды»
+ */
+fl_status
+compiler_flang_svyazat_imya_polya_bez_proverok(fl_ctx *ctx, fl_value obrazec,
+                                               fl_value klyuch, fl_value chast,
+                                               fl_value sreda, fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Связать вариантом без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param obrazec — «образец»: «Значение»
+ * @param chast — «часть»: «Происхождение оценки»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: список: «Связка среды»
+ */
+fl_status compiler_flang_svyazat_variantom_bez_proverok(fl_ctx *ctx,
+                                                        fl_value obrazec,
+                                                        fl_value chast,
+                                                        fl_value sreda,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Имена связок без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param svyazi — «связи»: «Значение»
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_imena_svyazok_bez_proverok(fl_ctx *ctx,
+                                                    fl_value svyazi,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Связать любым без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param obrazec — «образец»: «Значение»
+ * @param otkuda — «откуда»: «Происхождение оценки»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: список: «Связка среды»
+ */
+fl_status
+compiler_flang_svyazat_lyubym_bez_proverok(fl_ctx *ctx, fl_value obrazec,
+                                           fl_value otkuda, fl_value sreda,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Размер сверху без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: «Может быть размер»
+ */
+fl_status compiler_flang_razmer_sverhu_bez_proverok(fl_ctx *ctx, fl_value uzel,
+                                                    fl_value sreda,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Значения полей оценки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param polya — «поля»: «Значение»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_znacheniya_poley_ocenki_bez_proverok(fl_ctx *ctx,
+                                                              fl_value polya,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Сумма размеров без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param uzly — «узлы»: список: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: «Может быть размер»
+ */
+fl_status compiler_flang_summa_razmerov_bez_proverok(fl_ctx *ctx, fl_value uzly,
+                                                     fl_value sreda,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Шаг суммы размеров без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param sbor — «сбор»: «Сбор размеров»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: «Сбор размеров»
+ */
+fl_status compiler_flang_shag_summy_razmerov_bez_proverok(fl_ctx *ctx,
+                                                          fl_value sbor,
+                                                          fl_value uzel,
+                                                          fl_value sreda,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Слить размер без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sbor — «сбор»: «Сбор размеров»
+ * @param chast — «часть»: «Может быть размер»
+ * @return значение: «Сбор размеров»
+ */
+fl_status compiler_flang_slit_razmer_bez_proverok(fl_ctx *ctx, fl_value sbor,
+                                                  fl_value chast,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Сбором размер без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sbor — «сбор»: «Сбор размеров»
+ * @return значение: «Может быть размер»
+ */
+fl_status compiler_flang_sborom_razmer_bez_proverok(fl_ctx *ctx, fl_value sbor,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Больший размер без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pervyy — «первый»: «Может быть размер»
+ * @param vtoroy — «второй»: «Может быть размер»
+ * @return значение: «Может быть размер»
+ */
+fl_status compiler_flang_bolshiy_razmer_bez_proverok(fl_ctx *ctx,
+                                                     fl_value pervyy,
+                                                     fl_value vtoroy,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Оценка без спуска без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param mnogochlen — «многочлен»: список: число
+ * @return значение: «Итог оценки»
+ */
+fl_status compiler_flang_ocenka_bez_spuska_bez_proverok(fl_ctx *ctx,
+                                                        fl_value mnogochlen,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Оценка со спуском без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param mnogochlen — «многочлен»: список: число
+ * @param spusk — «спуск»: число
+ * @return значение: «Итог оценки»
+ */
+fl_status compiler_flang_ocenka_so_spuskom_bez_proverok(fl_ctx *ctx,
+                                                        fl_value mnogochlen,
+                                                        fl_value spusk,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Оценки нет без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param prichina — «причина»: строка
+ * @return значение: «Итог оценки»
+ */
+fl_status compiler_flang_ocenki_net_bez_proverok(fl_ctx *ctx, fl_value prichina,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Есть в памяти без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @param imya — «имя»: строка
+ * @return значение
+ */
+fl_status compiler_flang_est_v_pamyati_bez_proverok(fl_ctx *ctx,
+                                                    fl_value pamyat,
+                                                    fl_value imya,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Взять из памяти без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @param imya — «имя»: строка
+ * @return значение: «Итог оценки»
+ */
+fl_status compiler_flang_vzyat_iz_pamyati_bez_proverok(fl_ctx *ctx,
+                                                       fl_value pamyat,
+                                                       fl_value imya,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Назвать беду без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param beda — «беда»: строка
+ * @return значение: «Состояние оценки»
+ */
+fl_status compiler_flang_nazvat_bedu_bez_proverok(fl_ctx *ctx,
+                                                  fl_value sostoyanie,
+                                                  fl_value beda,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «С памятью без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @return значение: «Состояние оценки»
+ */
+fl_status compiler_flang_s_pamyatyu_bez_proverok(fl_ctx *ctx,
+                                                 fl_value sostoyanie,
+                                                 fl_value pamyat,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Со спусками без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param spuski — «спуски»: список: число
+ * @return значение: «Состояние оценки»
+ */
+fl_status compiler_flang_so_spuskami_bez_proverok(fl_ctx *ctx,
+                                                  fl_value sostoyanie,
+                                                  fl_value spuski,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Шагом оценки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param vitki — «витки»: список: число
+ * @param rekursiy — «рекурсий»: число
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_shagom_ocenki_bez_proverok(fl_ctx *ctx, fl_value vitki,
+                                                    fl_value rekursiy,
+                                                    fl_value sostoyanie,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Один виток без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_odin_vitok_bez_proverok(fl_ctx *ctx,
+                                                 fl_value sostoyanie,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Прибавить витки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param shag — «шаг»: «Шаг счёта»
+ * @param skolko — «сколько»: число
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_pribavit_vitki_bez_proverok(fl_ctx *ctx, fl_value shag,
+                                                     fl_value skolko,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Сложить шаги без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param pervyy — «первый»: «Шаг счёта»
+ * @param vtoroy — «второй»: «Шаг счёта»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_slozhit_shagi_bez_proverok(fl_ctx *ctx,
+                                                    fl_value pervyy,
+                                                    fl_value vtoroy,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
+ * Функция flang «Найти описание оценки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sobrano — «собрано»: список: «Описание функции оценки»
+ * @param imya — «имя»: строка
+ * @return значение: «Может быть описание оценки»
+ */
+fl_status compiler_flang_nayti_opisanie_ocenki_bez_proverok(fl_ctx *ctx,
+                                                            fl_value sobrano,
+                                                            fl_value imya,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Первое описание без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param naydennye — «найденные»: список: «Описание функции оценки»
+ * @return значение: «Может быть описание оценки»
+ */
+fl_status compiler_flang_pervoe_opisanie_bez_proverok(fl_ctx *ctx,
+                                                      fl_value naydennye,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Оценить без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param imya — «имя»: строка
+ * @param v_rabote — «в работе»: список: строка
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @return значение: «Ответ оценки»
+ */
+fl_status compiler_flang_ocenit_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                             fl_value imya, fl_value v_rabote,
+                                             fl_value pamyat, fl_value *result,
+                                             fl_error *error);
+
+/*
+ * Функция flang «Оценить описание без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param imya — «имя»: строка
+ * @param v_rabote — «в работе»: список: строка
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @param opisanie — «описание»: «Может быть описание оценки»
+ * @return значение: «Ответ оценки»
+ */
+fl_status
+compiler_flang_ocenit_opisanie_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                            fl_value imya, fl_value v_rabote,
+                                            fl_value pamyat, fl_value opisanie,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Оценить найденное без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param imya — «имя»: строка
+ * @param v_rabote — «в работе»: список: строка
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @param uzel — «узел»: «Значение»
+ * @return значение: «Ответ оценки»
+ */
+fl_status
+compiler_flang_ocenit_naydennoe_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                             fl_value imya, fl_value v_rabote,
+                                             fl_value pamyat, fl_value uzel,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Запомнить оценку без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @param otvet — «ответ»: «Ответ оценки»
+ * @return значение: «Ответ оценки»
+ */
+fl_status compiler_flang_zapomnit_ocenku_bez_proverok(fl_ctx *ctx,
+                                                      fl_value imya,
+                                                      fl_value otvet,
+                                                      fl_value *result,
+                                                      fl_error *error);
+
+/*
+ * Функция flang «Оценить тело без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param v_rabote — «в работе»: список: строка
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @return значение: «Ответ оценки»
+ */
+fl_status compiler_flang_ocenit_telo_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                                  fl_value uzel,
+                                                  fl_value v_rabote,
+                                                  fl_value pamyat,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «С постусловиями без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param opora — «опора»: «Опора оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param shag — «шаг»: «Шаг счёта»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_s_postusloviyami_bez_proverok(fl_ctx *ctx, fl_value opora,
+                                             fl_value uzel, fl_value shag,
+                                             fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «С постусловием без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param opora — «опора»: «Опора оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param shag — «шаг»: «Шаг счёта»
+ * @param u — «у»: «Значение»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_s_postusloviem_bez_proverok(fl_ctx *ctx,
+                                                     fl_value opora,
+                                                     fl_value uzel,
+                                                     fl_value shag, fl_value u,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
+ * Функция flang «Среда параметров оценки без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: список: «Связка среды»
+ */
+fl_status compiler_flang_sreda_parametrov_ocenki_bez_proverok(fl_ctx *ctx,
+                                                              fl_value uzel,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
+ * Функция flang «Шаг среды параметров без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param sbor — «сбор»: «Сбор среды оценки»
+ * @param parametr — «параметр»: «Значение»
+ * @return значение: «Сбор среды оценки»
+ */
+fl_status compiler_flang_shag_sredy_parametrov_bez_proverok(fl_ctx *ctx,
+                                                            fl_value sbor,
+                                                            fl_value parametr,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Начало состояния без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @return значение: «Состояние оценки»
+ */
+fl_status compiler_flang_nachalo_sostoyaniya_bez_proverok(fl_ctx *ctx,
+                                                          fl_value uzel,
+                                                          fl_value pamyat,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Позиции параметров без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param parametry — «параметры»: список: «Значение»
+ * @return значение: список: число
+ */
+fl_status compiler_flang_pozicii_parametrov_bez_proverok(fl_ctx *ctx,
+                                                         fl_value parametry,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Свести тело без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param shag — «шаг»: «Шаг счёта»
+ * @return значение: «Ответ оценки»
+ */
+fl_status compiler_flang_svesti_telo_bez_proverok(fl_ctx *ctx, fl_value shag,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Свести спуск без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param shag — «шаг»: «Шаг счёта»
+ * @param spusk — «спуск»: число
+ * @return значение: «Ответ оценки»
+ */
+fl_status compiler_flang_svesti_spusk_bez_proverok(fl_ctx *ctx, fl_value shag,
+                                                   fl_value spusk,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Наименьший спуск без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param spuski — «спуски»: список: число
+ * @return значение: число
+ */
+fl_status compiler_flang_naimenshiy_spusk_bez_proverok(fl_ctx *ctx,
+                                                       fl_value spuski,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Считать без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_schitat_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                              fl_value uzel, fl_value sreda,
+                                              fl_value sostoyanie,
+                                              fl_value v_rabote,
+                                              fl_value v_cikle,
+                                              fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Это скаляр узла без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение
+ */
+fl_status compiler_flang_eto_skalyar_uzla_bez_proverok(fl_ctx *ctx,
+                                                       fl_value uzel,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Считать дальше без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param vid — «вид»: строка
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_schitat_dalshe_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                           fl_value vid, fl_value uzel,
+                                           fl_value sreda, fl_value sostoyanie,
+                                           fl_value v_rabote, fl_value v_cikle,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Считать в конце без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param vid — «вид»: строка
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_schitat_v_konce_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                            fl_value vid, fl_value uzel,
+                                            fl_value sreda, fl_value sostoyanie,
+                                            fl_value v_rabote, fl_value v_cikle,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Последовательно без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzly — «узлы»: список: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_posledovatelno_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                           fl_value uzly, fl_value sreda,
+                                           fl_value sostoyanie,
+                                           fl_value v_rabote, fl_value v_cikle,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Стороны двучлена без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: список: «Значение»
+ */
+fl_status compiler_flang_storony_dvuchlena_bez_proverok(fl_ctx *ctx,
+                                                        fl_value uzel,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Счёт связывания без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_schyot_svyazyvaniya_bez_proverok(fl_ctx *ctx,
+                                                          fl_value tablica,
+                                                          fl_value uzel,
+                                                          fl_value sreda,
+                                                          fl_value sostoyanie,
+                                                          fl_value v_rabote,
+                                                          fl_value v_cikle,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Тело связывания без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @return значение: «Значение»
+ */
+fl_status compiler_flang_telo_svyazyvaniya_bez_proverok(fl_ctx *ctx,
+                                                        fl_value uzel,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Счёт развилки без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_schyot_razvilki_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                            fl_value uzel, fl_value sreda,
+                                            fl_value sostoyanie,
+                                            fl_value v_rabote, fl_value v_cikle,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Счёт разбора без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_schyot_razbora_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                           fl_value uzel, fl_value sreda,
+                                           fl_value sostoyanie,
+                                           fl_value v_rabote, fl_value v_cikle,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Шаг ветви оценки без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param hod — «ход»: «Ход ветвей»
+ * @param sluchay — «случай»: «Значение»
+ * @param cel — «цель»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Ход ветвей»
+ */
+fl_status
+compiler_flang_shag_vetvi_ocenki_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                              fl_value hod, fl_value sluchay,
+                                              fl_value cel, fl_value sreda,
+                                              fl_value v_rabote,
+                                              fl_value v_cikle,
+                                              fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Слить ветвь без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param hod — «ход»: «Ход ветвей»
+ * @param vetv — «ветвь»: «Шаг счёта»
+ * @return значение: «Ход ветвей»
+ */
+fl_status compiler_flang_slit_vetv_bez_proverok(fl_ctx *ctx, fl_value hod,
+                                                fl_value vetv, fl_value *result,
+                                                fl_error *error);
+
+/*
+ * Функция flang «Счёт вызова без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_schyot_vyzova_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                          fl_value uzel, fl_value sreda,
+                                          fl_value sostoyanie,
+                                          fl_value v_rabote, fl_value v_cikle,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Свой вызов без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param v_cikle — «в цикле»
+ * @param argumenty — «аргументы»: «Шаг счёта»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_svoy_vyzov_bez_proverok(fl_ctx *ctx, fl_value uzel,
+                                                 fl_value sreda,
+                                                 fl_value v_cikle,
+                                                 fl_value argumenty,
+                                                 fl_value *result,
+                                                 fl_error *error);
+
+/*
+ * Функция flang «Аргументы не растут без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param argumenty — «аргументы»: список: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение
+ */
+fl_status compiler_flang_argumenty_ne_rastut_bez_proverok(fl_ctx *ctx,
+                                                          fl_value argumenty,
+                                                          fl_value sreda,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Аргумент не растёт без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param argument — «аргумент»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение
+ */
+fl_status compiler_flang_argument_ne_rastyot_bez_proverok(fl_ctx *ctx,
+                                                          fl_value argument,
+                                                          fl_value sreda,
+                                                          fl_value *result,
+                                                          fl_error *error);
+
+/*
+ * Функция flang «Размер постоянен без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param razmer — «размер»: «Может быть размер»
+ * @return значение
+ */
+fl_status compiler_flang_razmer_postoyanen_bez_proverok(fl_ctx *ctx,
+                                                        fl_value razmer,
+                                                        fl_value *result,
+                                                        fl_error *error);
+
+/*
+ * Функция flang «Сузить спуски без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param argumenty — «аргументы»: список: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @return значение: список: число
+ */
+fl_status
+compiler_flang_suzit_spuski_bez_proverok(fl_ctx *ctx, fl_value sostoyanie,
+                                         fl_value argumenty, fl_value sreda,
+                                         fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Спуск держится без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param otkuda — «откуда»: «Происхождение оценки»
+ * @param poziciya — «позиция»: число
+ * @return значение
+ */
+fl_status compiler_flang_spusk_derzhitsya_bez_proverok(fl_ctx *ctx,
+                                                       fl_value otkuda,
+                                                       fl_value poziciya,
+                                                       fl_value *result,
+                                                       fl_error *error);
+
+/*
+ * Функция flang «Чужой вызов без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param v_rabote — «в работе»: список: строка
+ * @param argumenty — «аргументы»: «Шаг счёта»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_chuzhoy_vyzov_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                          fl_value uzel, fl_value sreda,
+                                          fl_value v_rabote, fl_value argumenty,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Вызов с подстановкой без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param argumenty — «аргументы»: «Шаг счёта»
+ * @param itog — «итог»: «Итог оценки»
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_vyzov_s_podstanovkoy_bez_proverok(fl_ctx *ctx,
+                                                           fl_value uzel,
+                                                           fl_value sreda,
+                                                           fl_value argumenty,
+                                                           fl_value itog,
+                                                           fl_value pamyat,
+                                                           fl_value *result,
+                                                           fl_error *error);
+
+/*
+ * Функция flang «Свести подстановку без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param argumenty — «аргументы»: «Шаг счёта»
+ * @param itog — «итог»: «Итог оценки»
+ * @param pamyat — «память»: список: «Запись памяти»
+ * @param razmer — «размер»: «Может быть размер»
+ * @param cherez — «через»: строка
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_svesti_podstanovku_bez_proverok(fl_ctx *ctx, fl_value argumenty,
+                                               fl_value itog, fl_value pamyat,
+                                               fl_value razmer, fl_value cherez,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Счёт свёртки без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_schyot_svyortki_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                            fl_value uzel, fl_value sreda,
+                                            fl_value sostoyanie,
+                                            fl_value v_rabote, fl_value v_cikle,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Свёртка с длиной без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param po — «по»: «Шаг счёта»
+ * @param nachalo — «начало»: «Шаг счёта»
+ * @param telo — «тело»: «Шаг счёта»
+ * @param dlina — «длина»: «Может быть размер»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_svyortka_s_dlinoy_bez_proverok(fl_ctx *ctx, fl_value po,
+                                              fl_value nachalo, fl_value telo,
+                                              fl_value dlina, fl_value *result,
+                                              fl_error *error);
+
+/*
+ * Функция flang «Счёт обхода без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param tablica — «таблица»: список: «Описание функции оценки»
+ * @param uzel — «узел»: «Значение»
+ * @param sreda — «среда»: список: «Связка среды»
+ * @param sostoyanie — «состояние»: «Состояние оценки»
+ * @param v_rabote — «в работе»: список: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: «Шаг счёта»
+ */
+fl_status
+compiler_flang_schyot_obhoda_bez_proverok(fl_ctx *ctx, fl_value tablica,
+                                          fl_value uzel, fl_value sreda,
+                                          fl_value sostoyanie,
+                                          fl_value v_rabote, fl_value v_cikle,
+                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Обход с длиной без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param po — «по»: «Шаг счёта»
+ * @param telo — «тело»: «Шаг счёта»
+ * @param dlina — «длина»: «Может быть размер»
+ * @return значение: «Шаг счёта»
+ */
+fl_status compiler_flang_obhod_s_dlinoy_bez_proverok(fl_ctx *ctx, fl_value po,
+                                                     fl_value telo,
+                                                     fl_value dlina,
+                                                     fl_value *result,
+                                                     fl_error *error);
 
 /*
  * Функция flang «мера убывает».

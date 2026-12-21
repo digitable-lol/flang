@@ -1,16 +1,26 @@
 # Functions and tests
 
-Start with a price and a percentage discount. Write one function to
-calculate the discounted price and a second to call it, then use examples
-to check both functions. Follow [Your first program](getting-started.html)
-if you need help setting up the compiler.
+A **function** computes a result from its inputs. For instance, a price and a
+discount rate determine how much a customer pays for an item. Calling a function
+with the same inputs gives the same answer.
 
-The examples use the Russian keywords, the way most flang code is written. Each
-table below gives the meaning of the words it introduces.
+- `function` names a computation and declares its return type. If the function
+  returns, its result must have that type.
+- `total function` also requires a [termination argument](tour-termination.html)
+  for every allowed input. For instance, a recursive call must make progress
+  towards a case that needs no further calls.
+
+Even a total function can charge the wrong amount. Use `ensures` to state
+a **postcondition**, a property of every result. Use `requires` to restrict the
+inputs that callers may supply.
 
 ## A file with two functions
 
-Save this as `price.flang`:
+An item costs 200. The customer gets 10% off the item and pays 50 for shipping.
+In this Russian-language example, `«К оплате»` (total due) calls
+`«Цена со скидкой»` (discounted price), then adds shipping to the resulting 180.
+
+Save the program as `price.flang`.
 
 ```flang insert docs/examples/tour/functions/price.flang
 модуль «Prices»
@@ -40,97 +50,141 @@ Save this as `price.flang`:
   («Цена со скидкой» от цена и скидка) плюс доставка
 ```
 
-The module is called «Prices». `«Цена со скидкой»` is "price with discount",
-`«К оплате»` is "amount due". What the lines mean:
-
-| Line | What it is | In other languages |
-| --- | --- | --- |
-| `принимает цена: число, скидка: число` | "accepts": parameters with types, comma-separated | `fn f(price: f64, discount: f64)` in Rust |
-| `возвращает число` | "returns": the result type | `-> f64` |
-| `пример «name»` with `дано` and `ожидается` | a test: "given" arguments and the "expected" result | `#[test]`, `test(...)` in Jest |
-| `пусть вычет равно …` | "let … equal": a name for a value; it cannot be changed later | `let` in Rust, `const` in TypeScript |
-| `«Цена со скидкой» от цена и скидка` | a call: arguments follow `от` ("of"), separated by `и` ("and") | `price_with_discount(price, discount)` |
-| the last line of the body | the result; there is no `return` word | the last expression of a block in Rust |
-
-Arithmetic is written in words: `плюс` (plus), `минус` (minus), `умножить на`
-(times), `делить на` (divided by), `остаток от` (remainder). Precedence is the
-usual one, and parentheses work as in mathematics.
-
-The type `число` is a floating-point number (`f64` in Rust, `number` in
-TypeScript). There are also `строка` (string) and `признак` (boolean) with the
-values `да` and `нет`.
-
-## Check
-
-```text insert output: check docs/examples/tour/functions/price.flang
-$ flang check docs/examples/tour/functions/price.flang
-модуль «Prices»: функций 2, из них с доказанным завершением 2; типов 0
-предупреждений FLANG_DEPRECATED: 7 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/functions/price.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
-```
-
-The output on the tour pages was taken in the flang repository, so it names the
-file by its full path. Yours will say `price.flang` instead.
-
-The first line counts declarations: two functions, and the compiler proved that
-both terminate. The second line is the verdict. «проверено» means the file
-parsed, passed the type check and passed its tests. The three zeros count
-postconditions: this file has none, and [Your first proof](first-proof.html)
-covers them. «замечаний нет» means "no errors". The exit code is 0.
-
-`flang test` runs the tests alone:
-
-```text insert output: test docs/examples/tour/functions/price.flang
-$ flang test docs/examples/tour/functions/price.flang
-docs/examples/tour/functions/price.flang: примеров 3, прошло 3, не прошло 0
-```
-
-The file has three tests («примеров 3»), and all of them passed.
-
 ## Run
 
-```text insert output: run docs/examples/tour/functions/price.flang --function "К оплате" --args '{"цена": 1000, "скидка": 15, "доставка": 300}'
-$ flang run docs/examples/tour/functions/price.flang --function "К оплате" --args '{"цена": 1000, "скидка": 15, "доставка": 300}'
-доказано: утверждений 0
+```bash
+flang run price.flang 'К оплате' цена=1000 скидка=15 доставка=300
+```
+
+```text title="Total due · 1000 − 150 + 300"
 1150
 ```
 
-On the command line a function name is written without guillemets. Arguments
-are a JSON object keyed by parameter names. The first output line says how many
-postconditions of the file are proved: there are none here. The second line is
-the result.
+Named arguments can appear in any order. Try the original order with shipping
+(`доставка`) first, followed by discount (`скидка`) and price (`цена`).
 
-An argument of the wrong type never reaches the function:
-
-```text insert output: run docs/examples/tour/functions/price.flang --function "К оплате" --args '{"цена": "сто", "скидка": 15, "доставка": 300}'
-$ flang run docs/examples/tour/functions/price.flang --function "К оплате" --args '{"цена": "сто", "скидка": 15, "доставка": 300}'
-доказано: утверждений 0
-FLANG_TYPE: вызов функции «К оплате»: аргумент «цена» не соответствует типу число
-$ echo $?
-1
+```bash
+flang run price.flang 'К оплате' доставка=50 скидка=10 цена=200
 ```
 
-The string `"сто"` does not fit a parameter of type `число`. The function was
-not evaluated, and the exit code is 1.
+```text title="Total due · 200 − 20 + 50"
+230
+```
+
+## Arithmetic
+
+| Expression | Result |
+| --- | --- |
+| `200 умножить на 10 делить на 100` | `20` discounted from the price |
+| `200 минус 20 плюс 50` | `230` including shipping |
+| `230 остаток от 100` | `30` left after division by 100 |
+
+Multiplication and division come before addition and subtraction.
+Parentheses change the order. Applying the discount to `(200 плюс 50)`
+would charge 225. Which example in the file would catch this mistake?
+
+The `число` type in `price.flang` uses floating point. For actual payments,
+use an integer number of cents and specify how to round the discount.
+
+## How to check a function
+
+```bash
+flang check price.flang --proof
+flang test price.flang
+```
+
+Both functions terminate. All three examples pass. The file has no postconditions,
+so the examples are the only checks of the pricing formula.
+
+| When | Command | What it tells you and what it misses |
+| --- | --- | --- |
+| Inspect one purchase | `run` | Returns the amount. You compare it with your expectation. |
+| Repeat known cases | `test` | Compares results with `expected`. Other inputs may still fail. |
+| Check a property | `check --proof` | Checks types and examples and reports proofs. A file without claims can pass. |
+| Require proofs in a build | `check --proof --strict` | Rejects missing claims and incomplete proofs. A weak claim can still be proved. |
+| Replay proofs | Add `--independent` to the strict check | A separate program replays the proofs. This requires the [independent checker](trust.html). |
+
+## Do I need tests?
+
+Yes. An example can capture a requirement that you forgot to put in the
+postcondition. Say a store caps discounts at 100%. A request for 120% should
+give the customer 100% off.
+
+Save this rule as `cap.flang`.
+
+```flang
+module «Discount»
+
+total function «Cap»
+  accepts request: nat
+  returns nat
+  ensures «at most one hundred» result is at most 100
+  example «already in range»
+    given request equals 15
+    expected 15
+  if request is greater than 100 then 100 else request
+```
+
+```bash
+flang check cap.flang --proof --strict
+flang run cap.flang Cap request=120
+```
+
+```text title="Discount for a request of 120%"
+100
+```
+
+Change `then 100` to `then 0` and repeat both commands. The proof still
+succeeds because zero is at most one hundred. The 15% example passes,
+but the customer requesting 120% gets no discount.
+
+Add a second example before the `if` line and run `flang test cap.flang`.
+
+```flang
+  example «above one hundred»
+    given request equals 120
+    expected 100
+```
+
+The test now catches the mistake. Restore `then 100` to pass both examples.
+To prove the rule for **every** request above one hundred, add a postcondition
+specifying the exact discount for those inputs.
+
+## Build
+
+You need `make` and a C99 compiler. The `emit` command generates C source and
+skips the example run. Run the tests before building.
+
+```bash
+flang test price.flang
+flang emit price.flang --target c --out build
+make -C build
+```
+
+The resulting executable, `build/flang_cli`, runs without flang installed.
+It accepts one JSON request per line. Encode numbers as `{"n":"1000"}` and
+supply arguments in the order of the parameters in the function declaration.
+
+```bash
+printf '%s\n' '{"fn":"К оплате","args":[{"n":"1000"},{"n":"15"},{"n":"300"}]}' |
+  ./build/flang_cli
+```
+
+```json title="Same total as flang run"
+{"ok":true,"value":{"n":"1150"}}
+```
+
+[Generating C and JavaScript](emit-walkthrough.html) shows how to compare two builds.
 
 ## A name the language has taken
 
-Some Russian words belong to the language: `к`, `по`, `процент`, `список`. The
-compiler rejects a parameter with such a name at the place where the name is
-used:
-
-```text
-FLANG_PARSE … неожиданное 'процент' — это слово занято языком, именем оно быть не может …
-```
-
-The message says "this word is taken by the language and cannot be a name".
-Rename the parameter or put the name in guillemets: `«процент»`. Every reserved
-word is listed in the [language dictionary](../glossary.html).
+The Russian word `процент` is a [keyword](glossary.html). To use it as
+a parameter name, write `«процент»` in the declaration and at each use.
 
 ## Check yourself
 
-Write the body of `«Стоимость заказа»` ("cost of an order"): the price times the
-number of pieces, plus delivery. The starting file `total-price.flang`:
+An order can contain several identical items. Charge shipping once, even
+if the order contains no items. Save this starter program as `total-price.flang`.
 
 ```flang refused insert docs/examples/tour/exercises/1-total-price/stub/total-price.flang
 модуль «Exercise 1»
@@ -151,22 +205,12 @@ number of pieces, plus delivery. The starting file `total-price.flang`:
   0
 ```
 
-While the body is `0`, both tests fail:
-
-```text insert output: check docs/examples/tour/exercises/1-total-price/stub/total-price.flang
-$ flang check docs/examples/tour/exercises/1-total-price/stub/total-price.flang
-модуль «Exercise 1»: функций 1, из них с доказанным завершением 1; типов 0
-FLANG_EXAMPLE: пример «три по сто и доставка» функции «Стоимость заказа»: значение не совпало с ожидаемым: ожидалось 350, получено 0
-FLANG_EXAMPLE: пример «ноль штук — только доставка» функции «Стоимость заказа»: значение не совпало с ожидаемым: ожидалось 50, получено 0
-предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/exercises/1-total-price/stub/total-price.flang: не проверено — замечаний 2
-$ echo $?
-1
+```bash
+flang test total-price.flang
 ```
 
-A `FLANG_EXAMPLE` line names the test, the expected value («ожидалось») and
-the value received («получено»). You are done when `flang check` answers
-«замечаний нет».
+Both examples return zero. The first expects 350 and the second expects 50.
+Replace the last line of the function and try again.
 
 <details>
 <summary>Solution</summary>
@@ -191,18 +235,8 @@ the value received («получено»). You are done when `flang check` answe
   товары плюс доставка
 ```
 
-```text insert output: check docs/examples/tour/exercises/1-total-price/solution/total-price.flang
-$ flang check docs/examples/tour/exercises/1-total-price/solution/total-price.flang
-модуль «Exercise 1»: функций 1, из них с доказанным завершением 1; типов 0
-предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/exercises/1-total-price/solution/total-price.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
-```
-
 </details>
 
 ## Next
 
-- [Lists and strings](tour-lists-and-strings.html) — the next page of the tour
-- [Your first proof](first-proof.html) — a postcondition, a precondition and a
-  proof by induction
-- [Command reference](cli.html) — every option of `check`, `test` and `run`
+[Lists and strings](tour-lists-and-strings.html) · [First proof](first-proof.html) · [Command reference](cli.html)

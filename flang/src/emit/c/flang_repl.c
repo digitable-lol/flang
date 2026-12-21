@@ -270,7 +270,7 @@ extern const fl_entry_table *FL_PROGRAM_ENTRY(void);
  * СОБРАННОГО бинарника. Иначе `flang --version` однажды назвал бы версию,
  * которой нет ни в одном релизе.
  */
-#define FLANG_VERSION "0.9.7"
+#define FLANG_VERSION "0.9.8"
 
 /*
  * ОТПЕЧАТОК ОБОЛОЧКИ: восемь знаков sha256 этого файла без самой этой строки.

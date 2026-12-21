@@ -1,6 +1,63 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.8": {
+      "ru": {
+        "заголовок": "Компилятор сохраняет проверки постусловий, если доказательство опирается на неподтверждённые условия.",
+        "исправления": [
+          "[генератор] Исправлено снятие условных проверок на десяти целевых языках. Пересоберите программы, выпущенные прежним генератором",
+          "[песочница] При запуске User Story видны результаты каждой строки примера и расхождения с ожидаемым ответом",
+          "[доказательства] Убраны повторные записи в ведомости. Проверка отклоняет дубликаты путей"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[песочница] Включите перенос длинных строк. Shift+Enter добавляет строку в аргументы, Enter запускает пример",
+          "[учебник] Четыре примера User Story открываются в браузере. В справочнике и редакторе общая подсветка синтаксиса",
+          "[теория категорий] В Lean доказан обратный переход в критерии Сегала для модели Резка. В учебнике разобрано объединение двух проходов по списку",
+          "[генератор] Сгенерированный проект C можно собрать с CC=ccomp. Добавлена экспериментальная проверка функций на u8 через Rattle",
+          "[выпуск] В примечаниях к выпуску есть таблица изменений метрик с прошлого тега"
+        ],
+        "известные": [
+          "[Rattle] Поддерживается одна переменная u8, константы и ветвления. Проверка сравнивает результаты со всеми 256 ответами интерпретатора",
+          "[CompCert] Компилятор устанавливается отдельно по своей лицензии. Переход от flang к C требует отдельного доказательства"
+        ]
+      },
+      "en": {
+        "заголовок": "Generated programs keep postcondition checks when a proof depends on unverified assumptions.",
+        "исправления": [
+          "[code generation] Retain conditional checks on ten targets. Rebuild programs generated with earlier versions",
+          "[playground] User Story reports each example row and shows the actual value when an expectation fails",
+          "[proofs] Remove duplicate ledger entries and reject repeated file paths"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[playground] Toggle soft wrap for long lines. Shift+Enter adds a line to the arguments and Enter runs the example",
+          "[guide] Open four User Story examples in the browser. The guide and editor share syntax highlighting",
+          "[category theory] Lean proves the converse of the Segal criterion for the Rezk model. A lesson shows how to fuse two list traversals",
+          "[code generation] Build generated C projects with CC=ccomp. Try the experimental Rattle verification of functions on u8",
+          "[release] Release notes compare project metrics with the previous tag"
+        ],
+        "известные": [
+          "[Rattle] The prototype handles one u8 argument, constants and branches. The reference consists of all 256 interpreter results",
+          "[CompCert] Install CompCert separately under its own licence. The translation from flang to C still needs a proof"
+        ]
+      },
+      "замеры": {
+        "тег": "v0.9.8",
+        "база": "v0.9.7",
+        "методика": "Linux x86_64, AMD EPYC 7742, GCC 15.2 -O2 -flto. out/flang_cli, JSON «Один» via stdin. 3 warm-ups, 101 launches. RSS via smaps_rollup before and during 31 requests. [Протокол / Protocol](https://github.com/digitable-lol/flang/blob/v0.9.8/docs/benchmarks/README.md)",
+        "строки": {
+          "Медиана запуска CLI / Median CLI launch, ns": [
+            "1413000",
+            "1421900"
+          ],
+          "Медиана наблюдаемых пиков RSS / Median observed peak RSS, KiB": [
+            "2552",
+            "2560"
+          ]
+        }
+      }
+    },
     "0.9.7": {
       "ru": {
         "заголовок": "Lean проверяет эквивалентность Квиллена между квазикатегориями и полными пространствами Сегала.",

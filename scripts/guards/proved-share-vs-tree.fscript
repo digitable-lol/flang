@@ -3,7 +3,7 @@
 примечание "СВЕРКА ВЕДОМОСТИ ДОКАЗАННОГО С ДЕРЕВОМ. Зовут тремя ярлыками:"
 примечание "  bootstrap/flang run-script proved-share-tree:check    сверка, код 1 при беде"
 примечание "  bootstrap/flang run-script proved-share-tree:numbers  только итоги, код 0"
-примечание "  bootstrap/flang run-script proved-share-tree:forgery  четыре стороны порчи описи"
+примечание "  bootstrap/flang run-script proved-share-tree:forgery  исходные данные и пять подмен"
 
 примечание "ЗАЧЕМ. scripts/ledgers/proved-share-ledger.txt — опись, из которой берут числа"
 примечание "для Г7 и для доли доказанного. Прибора, который снимал бы её заново и сверял с"
@@ -26,6 +26,7 @@
 примечание "  · файл дерева несёт обязательства, а строки в описи нет — красно;"
 примечание "  · строка описи есть, а файла в дереве нет — красно;"
 примечание "  · строка описи есть, а обязательств в файле не осталось — красно;"
+примечание "  · путь указан дважды, даже с одинаковыми данными — красно;"
 примечание "  · «написано» в описи не сходится со счётом по исходнику — красно;"
 примечание "  · md5 разошёлся, а «написано» сошлось — НЕ красно: это протухший приговор,"
 примечание "    он печатается числом и ждёт того, кто перемерит."
@@ -60,6 +61,12 @@
   «path»: строка
   «written»: число
   «unjudged»: число
+
+объект «Findings»
+  «missing»: список строки
+  «extra»: список строки
+  «differing»: список строки
+  «repeated»: список строки
 
 объект «Side»
   «name»: строка
@@ -287,6 +294,15 @@
     ожидается "\na.flang\t"
   соединить ["\n", path, "\t"] по ""
 
+тотальная функция «Pieces at mark»
+  принимает index: строка, key: строка
+  возвращает список строки
+  пример «An empty marker never splits a line»
+    дано index равно "one"
+    дано key равно ""
+    ожидается ["one"]
+  если пусто key то [index] иначе разделить index по key
+
 тотальная функция «At mark»
   принимает index: строка, key: строка
   возвращает строка
@@ -298,7 +314,7 @@
     дано index равно "\na.flang\t3\n"
     дано key равно "\nb.flang\t"
     ожидается ""
-  пусть pieces равно (если пусто key то [index] иначе разделить index по key)
+  пусть pieces равно («Pieces at mark» от index и key)
   если (длина pieces) меньше 2
     то ""
     иначе голова (разделить («Piece number» от 2 и pieces) по "\n")
@@ -664,6 +680,39 @@
   пусть found равно (отфильтровать rows где row → («Is differing» от row и index))
   отобразить found как row → («Differing of» от row и index)
 
+тотальная функция «Repeated names»
+  принимает lines: список строки, index: строка
+  возвращает список строки
+  пример «Three rows for one path yield one warning and a longer path stays separate»
+    дано lines равно ["x|1|1|0|0|0|a", "y|1|1|0|0|0|ab", "x|1|1|0|0|0|a", "z|3|3|0|0|0|a"]
+    дано index равно "\na\tx|1|1|0|0|0|a\nab\ty|1|1|0|0|0|ab\na\tx|1|1|0|0|0|a\na\tz|3|3|0|0|0|a\n"
+    ожидается ["a"]
+  пусть paths равно (отобразить lines как line → «Path of» от line)
+  пусть repeated равно (отфильтровать paths где path → (длина («Pieces at mark» от index и («Keyed» от path))) больше 2)
+  (свёртка repeated начиная с пустой список как seen и path →
+    (если seen содержит path то seen иначе добавить path к seen))
+
+примечание "У каждого пути в Git одна строка. Если лишних путей нет, число строк описи"
+примечание "вместе с числом пропусков равно числу путей в дереве только при отсутствии повторов."
+
+тотальная функция «Inspect rows»
+  принимает rows: список «Row», lines: список строки
+  возвращает «Findings»
+  пусть index равно («Ledger index» от lines)
+  пусть missing равно («Missing troubles» от rows и index)
+  пусть extra равно («Extra troubles» от lines и («Row paths» от rows))
+  пусть fits равно ((пусто extra) и притом (((длина lines) плюс (длина missing)) равен (длина rows)))
+  пусть repeated равно (если fits то пустой список иначе («Repeated names» от lines и index))
+  (запись «Findings» с missing равным missing и extra равным extra и repeated равным repeated и
+    differing равным («Differing troubles» от rows и index))
+
+тотальная функция «Messages»
+  принимает findings: «Findings»
+  возвращает список строки
+  пусть repeated равно (отобразить (findings.«repeated») как path → соединить "ПОВТОР ПУТИ " с path)
+  пусть front равно («Joined» от (findings.«missing») и (findings.«extra»))
+  «Joined» от front и («Joined» от (findings.«differing») и repeated)
+
 тотальная функция «Troubles of»
   принимает rows: список «Row», lines: список строки
   возвращает список строки
@@ -671,25 +720,36 @@
     дано rows равно [(запись «Row» с «path» равным "a.flang" и «written» равным 1 и «unjudged» равным 0)]
     дано lines равно ["aa|1|1|0|0|0|a.flang"]
     ожидается пустой список
-  пусть index равно («Ledger index» от lines)
-  пусть missing равно («Missing troubles» от rows и index)
-  пусть extra равно («Extra troubles» от lines и («Row paths» от rows))
-  пусть front равно («Joined» от missing и extra)
-  «Joined» от front и («Differing troubles» от rows и index)
+  пример «Two identical rows do not count twice»
+    дано rows равно [(запись «Row» с «path» равным "a.flang" и «written» равным 1 и «unjudged» равным 0)]
+    дано lines равно ["aa|1|1|0|0|0|a.flang", "aa|1|1|0|0|0|a.flang"]
+    ожидается ["ПОВТОР ПУТИ a.flang"]
+  пример «The first row agrees and the second disagrees»
+    дано rows равно [(запись «Row» с «path» равным "a.flang" и «written» равным 1 и «unjudged» равным 0)]
+    дано lines равно ["aa|1|1|0|0|0|a.flang", "bb|2|1|1|0|0|a.flang"]
+    ожидается ["ПОВТОР ПУТИ a.flang"]
+  пример «A duplicate can hide a missing path without changing the row count»
+    дано rows равно [(запись «Row» с «path» равным "a.flang" и «written» равным 1 и «unjudged» равным 0),
+      (запись «Row» с «path» равным "b.flang" и «written» равным 1 и «unjudged» равным 0)]
+    дано lines равно ["aa|1|1|0|0|0|a.flang", "aa|1|1|0|0|0|a.flang"]
+    ожидается ["НЕТ СТРОКИ: b.flang несёт 1 обязательств, а в описи его нет", "ПОВТОР ПУТИ a.flang"]
+  «Messages» от («Inspect rows» от rows и lines)
 
 тотальная функция «Summary word»
-  принимает rows: список «Row», lines: список строки
+  принимает findings: «Findings»
   возвращает строка
   пример «The troubles are counted apart»
-    дано rows равно [(запись «Row» с «path» равным "a.flang" и «written» равным 1 и «unjudged» равным 0)]
-    дано lines равно ["bb|1|1|0|0|0|b.flang"]
-    ожидается "бед 2: нет строки 1, лишних 1, «написано» не сходится 0"
-  пусть index равно («Ledger index» от lines)
-  пусть missing равно (длина («Missing troubles» от rows и index))
-  пусть extra равно (длина («Extra troubles» от lines и («Row paths» от rows)))
-  пусть differing равно (длина («Differing troubles» от rows и index))
-  соединить ["бед ", (к строке ((missing плюс extra) плюс differing)), ": нет строки ", (к строке missing),
-    ", лишних ", (к строке extra), ", «написано» не сходится ", (к строке differing)] по ""
+    дано findings равно (запись «Findings» с missing равным ["a"] и extra равным ["b"] и
+      differing равным пустой список и repeated равным ["c"])
+    ожидается "Расхождений 3, нет строки 1, лишних 1, «написано» не сходится 0, повторов пути 1"
+  пусть missing равно (длина (findings.«missing»))
+  пусть extra равно (длина (findings.«extra»))
+  пусть differing равно (длина (findings.«differing»))
+  пусть repeated равно (длина (findings.«repeated»))
+  пусть count равно ((missing плюс extra) плюс (differing плюс repeated))
+  соединить ["Расхождений ", (к строке count), ", нет строки ", (к строке missing),
+    ", лишних ", (к строке extra), ", «написано» не сходится ", (к строке differing),
+    ", повторов пути ", (к строке repeated)] по ""
 
 примечание "── ОТЧЁТ ───────────────────────────────────────────────────────────────────"
 
@@ -738,14 +798,17 @@
 тотальная функция «Judge»
   принимает mode: строка, rows: список «Row», lines: список строки, hashes: строка
   возвращает «Продолжение»
-  пусть report равно («Report» от rows и lines и hashes)
-  пусть troubles равно («Troubles of» от rows и lines)
-  пусть summary равно («Summary word» от rows и lines)
+  пусть findings равно («Inspect rows» от rows и lines)
+  пусть troubles равно («Messages» от findings)
+  пусть summary равно («Summary word» от findings)
+  пусть report равно (если пусто (findings.«repeated») то («Report» от rows и lines и hashes)
+    иначе "Суммы не вычислены из-за повторных строк.")
   если mode равен "numbers"
-    то вариант «Конец работы» с значение равным report
+    то вариант «Конец работы» с значение равным (если пусто (findings.«repeated») то report
+      иначе соединить («Joined» от [report] и troubles) по "\n")
     иначе «Verdict» от report и troubles и summary
 
-примечание "── ПОРЧА ОПИСИ В ПАМЯТИ: ЧЕТЫРЕ СТОРОНЫ ───────────────────────────────────"
+примечание "── ПРОВЕРКА НА ИСХОДНОЙ ОПИСИ И ПЯТИ ПОДМЕНАХ ────────────────────────────"
 
 примечание "ФАЙЛ ОПИСИ НЕ ТРОГАЕТСЯ: порча идёт над уже прочитанным списком строк, и"
 примечание "откатывать нечего. Это то же решение, что у плана «Подлог» описи дерева"
@@ -884,6 +947,21 @@
   возвращает строка
   "сторона третья: в опись вписана строка о файле, которого в дереве нет"
 
+тотальная функция «Repeat row»
+  принимает lines: список строки, changed: признак
+  возвращает список строки
+  пример «Copy the selected row to the end of the ledger»
+    дано lines равно ["aa|1|1|0|0|0|a", "bb|2|1|1|0|0|b"]
+    дано changed равно нет
+    ожидается ["aa|1|1|0|0|0|a", "bb|2|1|1|0|0|b", "aa|1|1|0|0|0|a"]
+  пример «Only the appended row changes»
+    дано lines равно ["aa|1|1|0|0|0|a", "bb|2|1|1|0|0|b"]
+    дано changed равно да
+    ожидается ["aa|1|1|0|0|0|a", "bb|2|1|1|0|0|b", "aa|2|1|0|0|0|a"]
+  разбор (отфильтровать lines где line → «Is bumpable» от line)
+    случай пусто то lines
+    случай голова и хвост то добавить (если changed то («Bumped line» от голова) иначе голова) к lines
+
 тотальная функция «Sides of»
   принимает rows: список «Row», lines: список строки
   возвращает список «Side»
@@ -893,7 +971,9 @@
   пусть one равно («Side made» от («Title one») и bumped и "«НАПИСАНО» НЕ СХОДИТСЯ")
   пусть two равно («Side made» от («Title two») и dropped и "НЕТ СТРОКИ")
   пусть three равно («Side made» от («Title three») и («Added» от lines) и "ЛИШНЯЯ СТРОКА")
-  [zero, one, two, three]
+  пусть four равно («Side made» от "повтор той же строки" и («Repeat row» от lines и нет) и "ПОВТОР ПУТИ")
+  пусть five равно («Side made» от "тот же путь с другим числом" и («Repeat row» от lines и да) и "ПОВТОР ПУТИ")
+  [zero, one, two, three, four, five]
 
 тотальная функция «Side shown»
   принимает side: «Side», found: список строки
@@ -1014,7 +1094,7 @@
 
 тотальная функция «Caught word»
   возвращает строка
-  "подлог пойман: все четыре стороны показаны прогоном, опись на диске не тронута."
+  "подлог пойман. Исходные данные прошли проверку, все пять подмен отклонены."
 
 тотальная функция «Hollow word»
   возвращает строка
@@ -1314,4 +1394,4 @@
 
 тотальная функция «Объявление короткой команды proved-share-tree:forgery»
   возвращает строка
-  "bootstrap/flang io --plan Forgery — четыре порчи описи в памяти краснят сверку, код 1"
+  "bootstrap/flang io --plan Forgery — проверяются исходные данные и пять подмен в памяти, код 1"

@@ -7,7 +7,7 @@
         "исправления": [
           "[генератор] Исправлено снятие условных проверок на десяти целевых языках. Пересоберите программы, выпущенные прежним генератором",
           "[песочница] При запуске User Story видны результаты каждой строки примера и расхождения с ожидаемым ответом",
-          "[доказательства] Убраны повторные записи в ведомости. Проверка отклоняет дубликаты путей"
+          "[доказательства] Отчёт о доказательствах учитывает каждый файл один раз. Проверка отклоняет повторные пути"
         ],
         "ломающие": [],
         "улучшения": [
@@ -27,7 +27,7 @@
         "исправления": [
           "[code generation] Retain conditional checks on ten targets. Rebuild programs generated with earlier versions",
           "[playground] User Story reports each example row and shows the actual value when an expectation fails",
-          "[proofs] Remove duplicate ledger entries and reject repeated file paths"
+          "[proofs] Count each file once in the proof report and reject repeated paths"
         ],
         "ломающие": [],
         "улучшения": [

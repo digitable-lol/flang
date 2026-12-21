@@ -815,7 +815,7 @@ d4ae0219a73f513c49ded21b2a4ea7a9|0|0|0|0|1|docs/examples/usage/discount-on-call.
 bdfed2d3f41e6eb7bee5d707cde1cba5|1|1|0|0|0|docs/site/build.flang
 9bfd195bedc8dd6e127efb8878f18cf2|1|0|1|0|0|docs/site/highlighting.flang
 13cc066ec1da19c5c3161fa060ac5e50|4|2|2|0|0|docs/site/numbers.flang
-a0fb13a944a76b8fc16b17c599bdbe19|5|5|0|0|0|docs/site/sitemap.flang
+971db21b30e2d76c606d02ca9054de46|5|5|0|0|0|docs/site/sitemap.flang
 d008844300e06d3061431dd50a06a964|4|4|0|0|0|flang/concurrency/bench/by-cores.fscript
 a8de3ad33b9baa83ebb848e1835d59bd|4|4|0|0|0|flang/concurrency/bench/parallel-map.fscript
 a8a4bc5a69a3ca169dc935df04d2b9a7|4|4|0|0|0|flang/concurrency/examples/backpressure.flang

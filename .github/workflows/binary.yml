@@ -1958,6 +1958,8 @@ jobs:
 
       - name: Check strict mode
         run: bootstrap/flang io flang/proof/probes/strict/run.fscript --plan Binary
+      - name: Keep runtime checks for conditional proofs
+        run: bootstrap/flang io flang/proof/probes/conditional-postconditions/run.fscript --plan Binary
       - name: Check the binary says the truth
         run: bootstrap/flang io flang/proof/probes/binary-says-the-truth/run.fscript --plan Binary --timeout 900000
       - name: Check function value probes

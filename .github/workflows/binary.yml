@@ -407,25 +407,20 @@ jobs:
       # разработки; FLANG_TMP больше не нужен — времянок план не заводит.
       - name: Check proved share
         run: ./bootstrap/flang run-script proved-share-tree:check
-      # Четыре стороны порчи — нулевая (опись как есть, бед быть не должно) и по
-      # одной на каждую беду, которую сверка обязана назвать: «написано» первой
-      # мерной строки +1, строка о первом файле дерева вынута, вписана строка о
-      # файле, которого нет. Порча идёт В ПАМЯТИ: файл описи не трогается, и
-      # откатывать нечего даже если прогон убьют на середине.
-      # КОДЫ ПЕРЕВЁРНУТЫ, как у пары про опись дерева выше: код 1 — подлог
-      # пойман на всех четырёх сторонах; код 0 — сверка промолчала хотя бы на
-      # одной, ЛИБО порча не собралась. Оба случая обязаны красить шаг.
-      # Прогнано на выпотрошенной копии сверки («Troubles of», возвращающая
-      # пустой список на любом входе): она даёт этому шагу код 0.
-      # Зовётся ФАЙЛОМ, а не командой `proved-share-tree:forgery`: прибор проб
-      # порчи (scripts/guards/guards-without-forgery-probe.fscript) относит
-      # пробу к сторожу по файлу, а не по имени парной команды.
       - name: Probe proved share
         run: |
-          if ./bootstrap/flang io scripts/guards/proved-share-vs-tree.fscript --plan Forgery; then
-            echo "сверка промолчала на порченой описи — проверять ею нечего" >&2
+          log="$RUNNER_TEMP/proved-share-probe.log"
+          if ./bootstrap/flang io scripts/guards/proved-share-vs-tree.fscript --plan Forgery > "$log" 2>&1; then
+            cat "$log" >&2
             exit 1
+          else
+            code=$?
           fi
+          cat "$log"
+          test "$code" = 1
+          grep -Fq '"code":"FLANG_PROVED_SHARE_PODLOG"' "$log"
+          grep -Fq 'повтор той же строки' "$log"
+          grep -Fq 'тот же путь с другим числом' "$log"
 
       - name: Check records follow their sources
         run: ./bootstrap/flang io scripts/guards/record-follows-its-source.fscript --plan Проверка

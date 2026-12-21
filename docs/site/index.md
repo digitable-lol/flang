@@ -7,6 +7,11 @@ for every permitted input.
 
 [Install flang](install.html) · [First program](getting-started.html) · [Practical guide](learning.html) · [Language reference](language.html)
 
+## User Story
+
+A customer requests 40% off, but the card allows up to 30%.
+[Write a checkout rule](user-stories.html) and [test four purchases](playground.html#example=story-cases).
+
 ## Sum a list
 
 Save this program as `sum.flang` or run it in the browser.

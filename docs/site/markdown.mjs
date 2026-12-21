@@ -17,6 +17,18 @@
 import { схемаВSVG } from './diagram.mjs';
 import { подсветить, снятьРазметку, целаяПрограмма } from './highlighting.mjs';
 
+import './playground.js';
+
+function externalCode(source, language) {
+  const aliases = new Map([['bash', 'sh'], ['shell', 'sh'], ['typescript', 'ts'], ['javascript', 'js'],
+    ['c++', 'cpp'], ['py', 'python'], ['cs', 'csharp'], ['rs', 'rust']]);
+  const lang = aliases.get(language) || language;
+  return globalThis.флангСтраница.codeSegments(source, lang).map(([text, cls]) => {
+    const safe = экранировать(text);
+    return cls ? '<span class="' + cls + '">' + safe + '</span>' : safe;
+  }).join('');
+}
+
 const ЭКРАН = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
 export function экранировать(текст) {
@@ -201,7 +213,7 @@ export function разобрать(исходник, { ссылкиБазы = tr
          `highlighting.mjs`, там же и довод, почему не регулярками и почему блок
          без метки языка проверяется парсером, а не лексером. Здесь остаётся
          только решение «наш блок или чужой» и счёт для вывода сборки. */
-      const помечен = язык === 'flang';
+      const помечен = ['flang', 'fscript', 'фп'].includes(язык);
       const распознан = язык === '' && целаяПрограмма(исходникБлока);
       if (помечен || распознан) {
         подсветка.всего += 1;
@@ -215,7 +227,7 @@ export function разобрать(исходник, { ссылкиБазы = tr
       }
 
       const классЯзыка = язык ? ` class="lang-${экранировать(язык)}"` : '';
-      вывод.push(`<pre${классЯзыка}${заголовокПесочницы(шапка)}><code>${экранировать(исходникБлока)}</code></pre>`);
+      вывод.push(`<pre${классЯзыка}${заголовокПесочницы(шапка)}><code>${externalCode(исходникБлока, язык)}</code></pre>`);
       continue;
     }
 

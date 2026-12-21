@@ -14,6 +14,7 @@ a primary command and a set of result tabs.
 | Setup | What it does | Address |
 |---|---|---|
 | First program | computes a function and runs its tests | `#setup=first` |
+| User Story | runs a checkout policy and tests each sale | [Try it](playground.html#setup=stories) |
 | Proofs | shows which postconditions and statements are proved | `#setup=proof` |
 | Tests | shows a table of tests: input, expected, actual | `#setup=tests` |
 | Code generation | translates the program to C, Go, Rust and seven more languages | `#setup=emit` |
@@ -285,6 +286,29 @@ The ladder of examples, from simple to complex:
 8. Sentences that are not understood
 9. A text with a list of references
 10. A nominal and an over-long sentence
+
+## User Story
+
+[Open an example](playground.html#setup=stories) · [Write your own](user-stories.html)
+
+Use “Wrap lines” below the editor to toggle soft wrapping. The source, line numbers
+and diagnostic positions stay the same.
+
+1. A cap at checkout
+
+Ask for 40. The till returns 30. Set the manager flag to false and run it again.
+
+2. Four purchases
+
+Compare the results for 0, 15, 30 and 40. Replace the expected 15 with 12 and run the tests. Which case fails?
+
+3. Two cards
+
+Request 20. Switch the function to «Золотая карта». Does the discount change? Why do both stories pass their tests?
+
+4. Calling the story
+
+The final line passes the role and request to the story. Set the request to 7 and compare the result with the cap.
 
 ## Your own language (DSL)
 

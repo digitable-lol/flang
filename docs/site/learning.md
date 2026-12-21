@@ -260,6 +260,8 @@ processes might both read 800 in a [database program](database.html).
 
 ## Turn a user story into code
 
+[User Story guide](user-stories.html) · [Test four purchases](playground.html#example=story-cases)
+
 A cashier enters a discount as a percentage. The store caps discounts at
 30%. Should the till reject a request for 40% or reduce it to 30%? The
 last line records the store's choice.

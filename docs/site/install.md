@@ -1,185 +1,64 @@
 # Installing
 
-Choose an installation method for your system. The latest release is
-[flang {{выпуск.версия}}](https://github.com/digitable-lol/flang/releases/latest).
-After installation, run `flang --version` to verify which executable is on your path.
+For DEB and RPM, download the package for your processor and run the command in the download directory.
 
-| Way | What it installs | Needed on the machine |
-| --- | --- | --- |
-| [One line](#one-line) | a prebuilt build into `~/.local`, no `sudo` | `curl` or `wget`, `sha256sum` or `shasum` |
-| [Homebrew](#homebrew) | `flang`, the library, the headers, `man flang` | `brew` |
-| [asdf](#asdf) | `flang` alongside other versions | `asdf` |
-| [deb and rpm](#deb-and-rpm) | a system package | `apt` or `dnf` |
-| [From source](#from-source) | `flang` from a clone | `git`, `cc`, `make` |
+| Platform or method | [flang {{выпуск.версия}}](https://github.com/digitable-lol/flang/releases/tag/v{{выпуск.версия}}) |
+| --- | --- |
+| [Homebrew](https://github.com/digitable-lol/homebrew-tap/blob/main/Formula/flang-package.rb) on macOS and Linux | `brew install digitable-lol/tap/flang-package` |
+| [Script](https://github.com/digitable-lol/flang/blob/main/install.sh) without sudo | `curl -fsSLo flang-install.sh https://raw.githubusercontent.com/digitable-lol/flang/main/install.sh && sh flang-install.sh` |
+| Prebuilt packages | Linux on x86_64 and aarch64, macOS on Apple Silicon and Intel. The script checks [SHA256SUMS](https://github.com/digitable-lol/flang/releases/download/v{{выпуск.версия}}/SHA256SUMS) and installs `~/.local/bin/flang`. |
+| Version and directory | To install in a different directory, run the downloaded script with these settings. `FLANG_VERSION={{выпуск.версия}} PREFIX="$HOME/opt/flang" sh flang-install.sh` |
+| Windows | Run `wsl --install` in PowerShell as an administrator to install [WSL](https://learn.microsoft.com/en-us/windows/wsl/install). Open Ubuntu and use a Linux command above. |
+| Debian, Ubuntu | DEB for [amd64](https://github.com/digitable-lol/flang/releases/download/v{{выпуск.версия}}/flang-package_{{выпуск.версия}}_amd64.deb) or [arm64](https://github.com/digitable-lol/flang/releases/download/v{{выпуск.версия}}/flang-package_{{выпуск.версия}}_arm64.deb) · `sudo apt install ./flang-package_{{выпуск.версия}}_$(dpkg --print-architecture).deb` |
+| Fedora | RPM for [x86_64](https://github.com/digitable-lol/flang/releases/download/v{{выпуск.версия}}/flang-package-{{выпуск.версия}}-1.x86_64.rpm) or [aarch64](https://github.com/digitable-lol/flang/releases/download/v{{выпуск.версия}}/flang-package-{{выпуск.версия}}-1.aarch64.rpm) · `sudo dnf install ./flang-package-{{выпуск.версия}}-1.$(uname -m).rpm` |
+| [asdf](https://github.com/digitable-lol/asdf-flang) {#asdf} | Add the plugin once with `asdf plugin add flang https://github.com/digitable-lol/asdf-flang.git`. In your project directory, run `asdf install flang {{выпуск.версия}} && asdf set flang {{выпуск.версия}}` to save the version in `.tool-versions`. |
+| [Source](https://github.com/digitable-lol/flang/tree/v{{выпуск.версия}}/bootstrap) with `git`, `cc` and `make` | `git clone --depth 1 --branch v{{выпуск.версия}} https://github.com/digitable-lol/flang.git && make -C flang/bootstrap install PREFIX="$HOME/.local"` |
 
-Prebuilt builds exist for Linux x86_64 and aarch64 (static, they run on any
-distribution) and for macOS arm64 and x86_64. The package is called
-**flang-package**; the command is `flang`. Every build has program checking, proofs,
-code generation for all {{цели.поАнглийски}} target languages and the language
-server (`flang lsp --stdio`).
-
-There is no native Windows build: install inside WSL.
-
-**The name `flang` is also used by LLVM Flang.** LLVM's Fortran compiler
-installs a command with the same name. If both are installed, whichever comes
-first on `PATH` runs. Ours answers `flang --version` with `flang <version>` on
-the first line. Fix it by the order of directories on `PATH` or by calling the
-command by its full path.
-
-## One line
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/digitable-lol/flang/main/install.sh | sh
-```
-
-The script picks the build for the system and the CPU and downloads it. It
-checks the checksum against the release's `SHA256SUMS`; when the checksum
-differs, nothing is installed. It installs into `~/.local`. Its last line is
-the uninstall command.
-
-| Environment variable | What it sets | Example |
-| --- | --- | --- |
-| `FLANG_VERSION` | a version instead of the latest | `FLANG_VERSION={{выпуск.версия}}` |
-| `PREFIX` | a directory instead of `~/.local` | `PREFIX=/opt/flang` |
-
-## Homebrew
-
-```bash
-brew install digitable-lol/tap/flang-package
-```
-
-Installs `flang`, `libcompiler_flang.a`, the headers and the `man flang` page.
-`brew install digitable-lol/tap/flang` is another name of the same formula.
-
-## asdf
-
-```bash
-asdf plugin add flang https://github.com/digitable-lol/asdf-flang.git
-asdf install flang latest
-asdf set -u flang latest
-```
-
-The plugin downloads the prebuilt build and checks its checksum. With
-`ASDF_FLANG_FROM_SOURCE=1` it builds from source, which needs `cc` and `make`.
-The same plugin works in mise:
-`mise plugin add flang https://github.com/digitable-lol/asdf-flang.git`.
-
-## deb and rpm
-
-Download the package for your CPU from the
-[latest release](https://github.com/digitable-lol/flang/releases/latest) and
-install it:
-
-```bash
-sudo apt install ./flang-package_<version>_amd64.deb     # or _arm64.deb
-sudo dnf install ./flang-package-<version>-1.x86_64.rpm   # or .aarch64.rpm
-```
-
-The rpm conflicts with Fedora's `flang` package (LLVM Flang): both own
-`/usr/bin/flang`.
-
-## From source
-
-```bash
-git clone https://github.com/digitable-lol/flang.git
-cd flang
-make -C bootstrap -j4
-sudo make -C bootstrap install        # or PREFIX=$HOME/.local, no sudo
-```
-
-The build is slow: the compiler is one large C file, and `-j` does not speed it
-up. On the developers' machine it takes about 13 minutes. The last line of the
-output says where it went ("installed: … — check with
-`flang --version`"):
-
-```text
-поставлено: /usr/local/bin/flang — проверьте: flang --version
-```
-
-`PREFIX` receives `bin/flang`, `lib/libcompiler_flang.a`, the headers in
-`include/`, the run-time libraries of the target languages in
-`share/flang/<language>/` and the standard library in `share/flang/stdlib/`.
-The version is the one in the clone.
-
-This way installs neither the `man` page nor `checker`, the program that
-re-checks proofs independently; the prebuilt builds have both. Where the
-compiler looks for the standard library is in the
-[guide](../guide/installed-library.md).
-
-Without `make`, one call to `cc` is enough:
-
-```bash
-cd bootstrap
-cc -std=c99 -Wall -Wextra -Werror -pedantic -O2 -o flang \
-   flang_cli.c flang_repl.c flang_runtime.c compiler_flang.c -lm -lpthread
-```
+Prebuilt packages include the [flang command](cli.html), the [standard library](stdlib.html),
+[man flang](https://github.com/digitable-lol/flang/blob/main/packaging/flang.1) and the [independent proof checker](how-proofs-work.html).
+On macOS they also include `lib/libcompiler_flang.a` and the [C headers](https://github.com/digitable-lol/flang/tree/main/bootstrap) in `include/`.
 
 ## Checking the install
 
+If you installed into `~/.local`, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` or `~/.bashrc` and open a new terminal.
+
 ```bash
-flang --version
+command -v flang
+flang --version | head -n 1
 ```
 
-```text
+```text title="Example output on Linux"
+/home/alex/.local/bin/flang
 flang {{выпуск.версия}}
-оболочка …: правит строку (стрелки, слова, история, Tab), цвет digitable
 ```
 
-The second line is about the interactive shell, which starts when `flang` is
-called without arguments.
+If the command is missing or starts another program, [check your PATH](troubleshooting.html#installing-and-building).
 
-File `two.flang`:
+## From source
 
-```flang
-module «Hello»
+When you run `make install`, the following paths are relative to `PREFIX`.
 
-total function «Two»
-  returns number
-  2
-```
+- `bin/flang` is the executable.
+- `lib/libcompiler_flang.a` and `include/` let you call flang from C.
+- `share/flang/stdlib/` contains the [standard library](stdlib.html).
+- `share/flang/<language>/` contains the support code for each target.
+
+Installing from a clone omits `man flang` and `libexec/flang/checker`.
+
+If `make` is unavailable, you can build the executable alone after `git clone`.
 
 ```bash
-flang check two.flang
+cd flang/bootstrap
+cc -std=c99 -O2 -o flang flang_cli.c flang_repl.c \
+  flang_runtime.c compiler_flang.c -lm -lpthread
+./flang --version | head -n 1
 ```
-
-```text
-модуль «Hello»: функций 1, из них с доказанным завершением 1; типов 0
-предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-two.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
-```
-
-Exit code 0 confirms a successful check. The file has no postconditions.
-The `FLANG_DEPRECATED` warning refers to `number`. Run
-`FLANG_LANG=en flang check two.flang --explain` for details with
-an English summary.
-
-```bash
-flang run two.flang --function Two
-```
-
-```text
-доказано: утверждений 0
-2
-```
-
-The first line says how many postconditions are proved: this file has none.
-The second is the result of the function.
 
 ## Uninstalling
 
-| Way | Command |
-| --- | --- |
-| One line | `rm -rf …` — the script printed the ready command as its last line when it installed |
-| Homebrew | `brew uninstall flang-package` |
-| asdf | `asdf uninstall flang <version>`, then `asdf plugin remove flang` |
-| deb, rpm | `sudo apt remove flang-package`, `sudo dnf remove flang-package` |
-| From source | `make -C bootstrap uninstall` — with the same `PREFIX=…` you installed with |
-
-`make -C bootstrap uninstall` leaves the headers in `include/`
-(`compiler_flang.h`, `flang_runtime.h`, `tls_client.h`) — remove them by hand.
-
-## What next
-
-- [Your first program](getting-started.html) — write, check, run
-- [Your first proof](first-proof.html) — find a bug and prove a function
-- [If it does not work](troubleshooting.html) — install and start-up errors
+- The script prints the removal command on the final line, marked `to uninstall`.
+- Homebrew — `brew uninstall flang-package`.
+- asdf — `asdf uninstall flang {{выпуск.версия}}`.
+- Debian and Ubuntu — `sudo apt remove flang-package`.
+- Fedora — `sudo dnf remove flang-package`.
+- Source — `make -C flang/bootstrap uninstall PREFIX="$HOME/.local"` with the original `PREFIX`. The headers in `include/` remain.

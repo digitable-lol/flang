@@ -1,12 +1,109 @@
-# Your own types
+# Types and type checking
 
-Model an order with a record, represent alternatives with variants and
-handle a missing value without `null`. The previous chapter covers
-[termination checks](tour-termination.html).
+A **type** tells you which values are allowed and what operations make sense for them.
+The string `"чай"` (tea) works as a product name. You can multiply the quantity `3` by a price.
+The string `"3"` looks like a number, but the quantity field rejects it.
 
-## An order: a record and two types with variants
+The **type system** assigns types to expressions. The flang compiler checks the program
+before it runs. The program also checks the types of external arguments when you call a function.
 
-Save this as `order.flang`:
+## A record groups fields
+
+`объект` declares a record type. Each `«Позиция»` (order item) stores a name, a unit price
+and a quantity. Use `запись` to create a record and `позиция.цена` to read the price.
+To change the price, create a new record.
+
+Save the code in `cost.flang`. Run `export FLANG_LANG=en` for English summaries in the terminal.
+
+```flang
+модуль «CartItem»
+
+объект «Позиция»
+  название: строка
+  цена: неотрицательное
+  штук: неотрицательное
+
+тотальная функция «Стоимость позиции»
+  принимает позиция: «Позиция»
+  возвращает число
+  для всех позиция обеспечивает «цена за все штуки» результат равен (позиция.цена умножить на позиция.штук)
+  пример «три чая по сто двадцать»
+    дано позиция равно запись «Позиция» с название равным "чай" и цена равным 120 и штук равным 3
+    ожидается 360
+  позиция.цена умножить на позиция.штук
+```
+
+@@cost-item@@
+
+```bash
+flang run cost.flang --function "Стоимость позиции" --args '{"позиция":{"название":"чай","цена":120,"штук":3}}'
+```
+
+```text title="Total for three packs of tea at 120 each"
+360
+```
+
+Try passing `"штук":-1`. The call fails with `FLANG_TYPE`.
+The type `неотрицательное` allows only whole numbers from 0 to 2⁵³−1.
+
+## What types check and what a postcondition proves
+
+Both `цена плюс штук` (price plus quantity) and `цена умножить на штук` (price times quantity)
+meet the return type `возвращает число`. The postcondition introduced by `обеспечивает`
+specifies which formula the result must satisfy.
+
+```bash
+flang check cost.flang --proof --strict
+```
+
+```text title="The claim holds for every valid order item"
+postcondition «цена за все штуки» of «Стоимость позиции» — proved
+```
+
+On the last line, replace `позиция.штук` with `3`. Leave the postcondition unchanged.
+
+```bash
+flang test cost.flang
+flang check cost.flang --proof --strict
+```
+
+The test for three packs still passes. The strict check fails.
+For two packs at 120 each, the function would return 360 instead of 240.
+Restore `позиция.штук` on the last line.
+
+### Numeric types
+
+| Type | Allowed values | Example |
+| --- | --- | --- |
+| `неотрицательное` | Integers from 0 to 2⁵³−1 | Quantity, `3` |
+| `целое` | Integers from −(2⁵³−1) to 2⁵³−1 | Change in stock, `-2` |
+| `сотых` | Whole number of hundredths | `1999` represents 19.99 |
+| `число` | Double-precision floating point | A quotient, `2.5` |
+
+Multiplying two values of type `неотрицательное` yields a `число`.
+Large products may round. The proved equality refers to multiplication in flang.
+To restrict the quantity further, say to the range 1 to 150,
+add a [precondition](first-proof.html) with `требует`.
+
+## A variant type describes a choice
+
+A payment uses **one** method. The `вариант` lines in `тип «Оплата»` list
+the available methods and the data each one carries.
+
+| Variant | Data | Fee on 1000 |
+| --- | --- | --- |
+| `«Наличными»` (cash) | No extra fields | `0` |
+| `«Картой»` (card) | Bank name | `0` for “Свой”, `10` otherwise |
+| `«В рассрочку»` (instalments) | Number of months | `60` over 6 months |
+
+In the [C implementation](https://github.com/digitable-lol/flang/blob/main/flang/src/emit/c/flang_runtime.h#L343-L352)
+a record stores a collection of fields. A variant also stores the name of the selected alternative.
+The `разбор` expression selects a `случай` (case) by that name and makes its fields available.
+
+<details>
+<summary>The complete order module with cost, fees and search</summary>
+
+Save this module as `order.flang`.
 
 ```flang insert docs/examples/tour/types/order.flang
 модуль «Orders»
@@ -85,45 +182,20 @@ Save this as `order.flang`:
       то 0
 ```
 
-```text insert output: check docs/examples/tour/types/order.flang
-$ flang check docs/examples/tour/types/order.flang
-модуль «Orders»: функций 4, из них с доказанным завершением 4; типов 3
-предупреждений FLANG_DEPRECATED: 4 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/types/order.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
+```bash
+flang test order.flang
 ```
 
-The output was taken in the flang repository, so it names the file by its full
-path. Yours will say `order.flang` instead.
+```text title="Examples for all four functions"
+Examples passed   6/6   order.flang
+```
 
-## A record
+</details>
 
-`объект` is a record with named fields (`struct` in Rust, `interface` or `type`
-in TypeScript). Here `«Позиция»` is an order line with a name, a price and a
-number of pieces.
+<details>
+<summary>What happens if you omit instalments?</summary>
 
-| Action | In flang |
-| --- | --- |
-| declare | `объект «Позиция»` and typed fields under it |
-| create | `запись «Позиция» с название равным "чай" и цена равным 120 и штук равным 3` |
-| read a field | `позиция.цена` |
-
-A field cannot be changed: values are immutable. To "change" a record you
-create a new one.
-
-## A type with variants
-
-`тип` with several `вариант` lines is an enumeration whose variants may carry
-data (`enum` in Rust, a discriminated union in TypeScript). `«Оплата»` is a
-payment: cash, by card with a bank name, or in instalments with a number of
-months.
-
-A value is created with the word `вариант`: `вариант «Наличными»` or
-`вариант «В рассрочку» с месяцев равным 6`. It is read through `разбор` only.
-The line `случай вариант «Картой» с банк как банк` picks a variant and gives
-its field a name.
-
-A missing variant is a check error. The file `payment.flang` has no case for
-instalments:
+The type in `payment.flang` has three variants, but `«Комиссия»` handles only two cases.
 
 ```flang refused insert docs/examples/tour/types/refused/payment.flang
 модуль «Payments»
@@ -143,73 +215,111 @@ instalments:
       то сумма делить на 100
 ```
 
-```text insert output: check docs/examples/tour/types/refused/payment.flang
-$ flang check docs/examples/tour/types/refused/payment.flang
-модуль «Payments»: функций 1, из них с доказанным завершением 1; типов 1
-FLANG_MATCH_NOT_EXHAUSTIVE в файле docs/examples/tour/types/refused/payment.flang, строка 11, столбец 3: разбор «Оплата» не покрывает «В рассрочку»
-предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/types/refused/payment.flang: не проверено — замечаний 1
-$ echo $?
-1
+```bash
+flang check payment.flang --proof
 ```
 
-The message names the type and the variant that `разбор` does not cover. The
-exit code is 1.
+The compiler reports `FLANG_MATCH_NOT_EXHAUSTIVE`.
+Add the `«В рассрочку»` case from the complete module above.
 
-## Instead of `null`
+</details>
 
-The type `null` (`ничто` in Russian) has a single value. A search needs
-two outcomes. The function `«Найти»` (find) returns `«Поиск»` with two
-variants. `«Найдена»` (found) carries the order line and `«Не найдена»`
-(not found) carries no data.
+## A free item or a missing item?
 
-This is the same pattern as Rust’s `Option`. The compiler checks that
-`«Цена товара»` handles both cases. It returns the price of the matching
-line or 0 if no line matches. For an operation that can fail, use one
-variant for the result and another for the cause of failure, as in
-Rust’s `Result`.
+The `«Найти»` function in `order.flang` returns a `«Поиск»` (search result).
+The `«Найдена»` (found) variant has an item field named `позиция`, even when the price is zero.
+The `«Не найдена»` (missing) variant has no such field.
 
-```text insert output: run docs/examples/tour/types/order.flang --function Найти --args '{"позиции": [{"название": "чай", "цена": 120, "штук": 3}], "название": "чай"}'
-$ flang run docs/examples/tour/types/order.flang --function Найти --args '{"позиции": [{"название": "чай", "цена": 120, "штук": 3}], "название": "чай"}'
-доказано: утверждений 0
-{"вариант":"Найдена","позиция":{"название":"чай","цена":120,"штук":3}}
+```bash
+flang run order.flang --function Найти --args '{"позиции":[],"название":"чай"}'
 ```
 
-A record argument is a JSON object. A variant is shown as an object with the
-key `"вариант"` and its fields next to it.
-
-## Narrower number types
-
-The fields `цена` and `штук` are declared as `неотрицательное`: an integer from
-0 to 2⁵³−1. A value outside the type is rejected at the call, before anything
-is evaluated:
-
-```text insert output: run docs/examples/tour/types/order.flang --function "Стоимость позиции" --args '{"позиция": {"название": "чай", "цена": 120, "штук": -1}}'
-$ flang run docs/examples/tour/types/order.flang --function "Стоимость позиции" --args '{"позиция": {"название": "чай", "цена": 120, "штук": -1}}'
-доказано: утверждений 0
-FLANG_TYPE: вызов функции «Стоимость позиции»: аргумент «позиция».штук: -1 вне неотрицательное
-$ echo $?
-1
+```text title="An empty order contains no tea"
+{"вариант":"Не найдена"}
 ```
 
-| Type | Values | Used for |
-| --- | --- | --- |
-| `число` | floating point, including fractions and NaN | measurements, the result of division |
-| `целое` | integers from −(2⁵³−1) to 2⁵³−1 | differences, offsets |
-| `неотрицательное` | integers from 0 to 2⁵³−1 | counts, positions, lengths |
-| `сотых` | an integer number of hundredths | money: `1999` stands for 19.99 |
+`«Цена товара»` returns zero for both free and missing items.
+Use the result of `«Найти»` directly when this distinction matters.
 
-Put a narrow type on parameters and fields. The compiler treats the result of
-arithmetic as `число`, so such functions declare `возвращает число`.
+## The same question in other languages
 
-You cannot declare your own type with a condition, such as "a number from 1 to
-150". A condition on a parameter is written as a `требует` line; see
-[Your first proof](first-proof.html).
+Is there a price? Each example first checks a zero price and returns true.
+Then it checks a missing price and returns false.
+
+### Python
+
+[Optional](https://docs.python.org/3/library/typing.html#typing.Optional) permits an integer or `None`.
+Python does not enforce type annotations at runtime. The expression `is not None` checks for a price.
+
+```python
+from typing import Optional
+
+def found(price: Optional[int]) -> bool:
+    return price is not None
+
+print(found(0), found(None))
+```
+
+### TypeScript
+
+With [strictNullChecks](https://www.typescriptlang.org/tsconfig/strictNullChecks.html),
+`undefined` has its own type. The vertical bar combines the two allowed types.
+
+```typescript
+function found(price: number | undefined): boolean {
+  return price !== undefined;
+}
+console.log(found(0), found(undefined));
+```
+
+### Rust
+
+[Option](https://doc.rust-lang.org/std/option/enum.Option.html) holds either `Some` with a value
+or `None`. The `is_some` method checks the variant.
+
+```rust
+fn found(price: Option<u32>) -> bool {
+    price.is_some()
+}
+
+fn main() {
+    println!("{} {}", found(Some(0)), found(None));
+}
+```
+
+### Haskell
+
+[Maybe](https://hackage.haskell.org/package/base/docs/Data-Maybe.html) has similar alternatives,
+`Just` and `Nothing`. The function `isJust` recognizes the first.
+
+```haskell
+import Data.Maybe (isJust)
+
+found :: Maybe Integer -> Bool
+found = isJust
+
+main = print (found (Just 0), found Nothing)
+```
+
+### Lean
+
+[Option Nat](https://lean-lang.org/doc/reference/latest/Basic-Types/Optional-Values/) permits
+`some` with a natural number or `none`.
+`#eval` computes two answers. In the last line Lean
+[checks a proof](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/)
+that a zero price and a missing price are distinct.
+
+```lean
+def found (price : Option Nat) : Bool := price.isSome
+
+#eval (found (some 0), found none)
+example : (some 0 : Option Nat) ≠ none := by decide
+```
 
 ## Check yourself
 
-In the starting file `order-status.flang` the function `«Надпись»` ("label")
-handles two variants out of three. Add the third case:
+In `order-status.flang`, the `«Надпись»` function handles two of the three order statuses.
+Add a case for a cancelled order. Include the reason for cancellation in the result.
 
 ```flang refused insert docs/examples/tour/exercises/5-order-status/stub/order-status.flang
 модуль «Exercise 5»
@@ -238,15 +348,11 @@ handles two variants out of three. Add the third case:
       то соединить ["оплачено ", (к строке сумма), " ₽"] по ""
 ```
 
-```text insert output: check docs/examples/tour/exercises/5-order-status/stub/order-status.flang
-$ flang check docs/examples/tour/exercises/5-order-status/stub/order-status.flang
-модуль «Exercise 5»: функций 1, из них с доказанным завершением 1; типов 1
-FLANG_MATCH_NOT_EXHAUSTIVE в файле docs/examples/tour/exercises/5-order-status/stub/order-status.flang, строка 20, столбец 3: разбор «Статус» не покрывает «Отменён»
-предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/exercises/5-order-status/stub/order-status.flang: не проверено — замечаний 1
-$ echo $?
-1
+```bash
+flang check order-status.flang --proof
 ```
+
+Until you handle `«Отменён»`, the compiler stops before running any examples.
 
 <details>
 <summary>Solution</summary>
@@ -280,20 +386,12 @@ $ echo $?
       то соединить "отменён: " с причина
 ```
 
-```text insert output: check docs/examples/tour/exercises/5-order-status/solution/order-status.flang
-$ flang check docs/examples/tour/exercises/5-order-status/solution/order-status.flang
-модуль «Exercise 5»: функций 1, из них с доказанным завершением 1; типов 1
-предупреждений FLANG_DEPRECATED: 1 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/exercises/5-order-status/solution/order-status.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
+```bash
+flang test order-status.flang
+```
+
+```text title="After handling the reason for cancellation"
+Examples passed   3/3   order-status.flang
 ```
 
 </details>
-
-## Next
-
-- [Loops, classes, interfaces](tour-loops-and-classes.html) — the last page of
-  the tour
-- [Language constructs](language.html) — every type, including generic types
-  and exact numbers without a ceiling
-- [Which construct to use when](which-construct.html) — Optional and Result
-  step by step

@@ -1414,6 +1414,8 @@ b3aa0e726daa909b22c19ebe34f7236b|20|10|0|10|0|flang/self/distributive.flang
 // bootstrap/flang check <файл> --proof --json, без кеша. Учитываются собственные постусловия
 // и утверждения. Условные результаты не входят в число доказанных. В модулях с импортами
 // независимая проверка не подтвердила эти результаты. Код 3 означает отказ проверки модуля.
+// В c9efe7294 повторно измерены emit-c, emit-csharp, emit-elixir, emit-java, emit-python и emit-tables.
+// В f27919210 повторно измерен interpret. Все 2442 собственных вердикта совпали поимённо.
 // Условно (в таблице нет отдельного поля)
 //   emit-c.flang 64
 //   emit-csharp.flang 130
@@ -1426,17 +1428,17 @@ b3aa0e726daa909b22c19ebe34f7236b|20|10|0|10|0|flang/self/distributive.flang
 //   interpret.flang 39
 //   parser.flang 175
 //   proof-record.flang 4
-76e32bbb11cc744e011b1b20f98322dc|469|259|27|119|0|flang/self/emit-c.flang
+de1c465aa3565ed4bad1cdc25c5c55f9|469|259|27|119|0|flang/self/emit-c.flang
 756839210c07770f56009a773587bfc8|7|4|0|3|0|flang/self/emit-cpp.flang
-b818951ddce935bdcdc1e7aba8082f6d|664|404|55|75|0|flang/self/emit-csharp.flang
-b1ef9e55327280af4240541e612de7c4|144|102|3|31|0|flang/self/emit-elixir.flang
+d0af8bacbeb2bfd8e14f999ed5856b03|664|404|55|75|0|flang/self/emit-csharp.flang
+a03fccde7c5c2506060bc4a8ce9a5efc|144|102|3|31|0|flang/self/emit-elixir.flang
 1028048b56a2de5070e7932459795641|197|90|11|47|0|flang/self/emit-go.flang
-dbacc79b2ec9b5025f1acef904dd1597|214|133|12|43|0|flang/self/emit-java.flang
+9fae2a0273f196e08e2081c41f05eb64|214|133|12|43|0|flang/self/emit-java.flang
 205946c1f041d515108be6ca4d1f6d36|179|169|2|5|0|flang/self/emit-js.flang
 60db17ff1c4f50ad73b6c0d6c5661188|18|18|0|0|0|flang/self/emit-layout.flang
-3fcabe5202351c5a5701f38163ad6f15|645|425|51|42|0|flang/self/emit-python.flang
+33d317efac6519b7c8f932e408daf1a4|645|425|51|42|0|flang/self/emit-python.flang
 2b58affa4232c1aaeb24a09bebe1486f|114|74|1|34|0|flang/self/emit-rust.flang
-f4508b7be39ed5c073e19d36cc312822|2|2|0|0|0|flang/self/emit-tables.flang
+e953e8af4f9f4b6fa4b943bf4cb2cb04|2|2|0|0|0|flang/self/emit-tables.flang
 72150e5aad967e98fb24fdecbaedd803|1|1|0|0|0|flang/self/emit-ts.flang
 743f37c1a41c48771025f91de1092da5|155|93|23|39|0|flang/self/factcheck.flang
 3a4d2f3fb12d824ee4ffb10bfbb06bff|138|99|3|36|0|flang/self/failures.flang
@@ -1445,7 +1447,7 @@ f4508b7be39ed5c073e19d36cc312822|2|2|0|0|0|flang/self/emit-tables.flang
 d39f606f4980dfa7989225a85be0b390|21|21|0|0|0|flang/self/grid.flang
 042c876d151d463ce21a76f5888680f3|85|66|1|18|0|flang/self/hotswap.flang
 9ad6e89ff271ec1a939fb92656a5e5de|18|11|0|7|0|flang/self/idempotent.flang
-0c917778e6081ce20b7b5f4ab28e8b2c|304|184|36|45|0|flang/self/interpret.flang
+1880297eaad04e38f8dd32e371bed360|304|184|36|45|0|flang/self/interpret.flang
 0996ef264a0ec14b8d13b2ef027fd49b|19|11|0|8|0|flang/self/io.flang
 cba775911cef60214f2c3e48b4b9bcd2|24|10|10|4|0|flang/self/iso.flang
 3e34a5d7400f8400bb9b161eec246f2d|43|10|28|5|0|flang/self/law-oracle.flang
@@ -2641,3 +2643,5 @@ b763acb3de42e5f8aeed6f5396e10b2a|1|1|0|0|0|flang/proof/probes/linear-counterexam
 f2978996fca0c12ac8dcf140a2aa60aa|1|1|0|0|0|flang/proof/probes/linear-counterexample/programs/true-with-strict-precondition.flang
 f517dc06de758cbc76c82264c78bd38e|3|3|0|0|0|docs/ct/map-fusion/map-fusion.flang
 cddd694aac39c7f3961bc9bb976a3f8d|2|2|0|0|0|docs/ct/map-fusion/map-laws.flang
+// conditional.flang, 0719752ec. Два доказательства воспроизвёл C-сверщик. Третье условное.
+a8ed1711f1223381326aa105c4ef641a|3|2|0|0|0|flang/proof/probes/conditional-postconditions/programs/conditional.flang

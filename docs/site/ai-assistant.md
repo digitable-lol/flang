@@ -1,350 +1,167 @@
-# The flang service for an AI assistant
+# For LLMs
 
-Run `flang --mcp-mode` to expose compiler checks and proof reports to an
-MCP client. The server reads one JSON-RPC message per line from standard
-input and writes its replies to standard output. It does not use LSP
-`Content-Length` headers.
+Give your assistant the flang conventions, relevant reference material and
+access to a local compiler so it can check its own code.
 
-On a manual start, the server waits for the first request. The examples
-below show the messages in Russian as returned by the compiler.
+| Step | Resource |
+| --- | --- |
+| Give the agent instructions | [SKILL.md](https://digitable-lol.github.io/flang/skills/flang/SKILL.md) describes the workflow. |
+| Look up a construct | [llms.txt](https://digitable-lol.github.io/flang/llms.txt) lists the pages. [llms-full.txt](https://digitable-lol.github.io/flang/llms-full.txt) has syntax and examples in one file. |
+| Find sources | [Search the documentation and category theory](#search-the-documentation-and-category-theory) for text and links. |
+| Check the program | Use [MCP](#connect-mcp) to call `flang_check` for the whole program and `flang_prove` for one claim. |
 
-## How to connect it
+## Connect MCP
 
-```json
-{"mcpServers": {"flang": {"command": "flang", "args": ["--mcp-mode"], "env": {}}}}
-```
-
-Set the working directory of the service explicitly: whether it finds the files
-a program uses depends on it — see "The service cannot see neighbouring files".
-
-To check that the service answers:
-
-```bash
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' | flang --mcp-mode
-```
+[Install flang](install.html). If your client supports `mcpServers`, add this
+entry to its configuration and restart the client.
 
 ```json
-{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{}},"serverInfo":{"name":"flang","version":"{{выпуск.версия}}"}}}
+{
+  "mcpServers": {
+    "flang": {
+      "command": "flang",
+      "args": ["--mcp-mode"]
+    }
+  }
+}
 ```
 
-The `id` field comes back as it arrived: a number or a string.
+Running `flang --mcp-mode` starts a server that waits for JSON-RPC on standard input.
+A blank terminal is normal until the first request arrives.
+If the client cannot find `flang`, use the absolute path from `command -v flang` as `command`.
+Set the working directory to the directory containing the program. The server resolves relative imports from there.
 
-## Two tools
+| Tool | Arguments | Result |
+| --- | --- | --- |
+| `flang_check` | `source` holds the entire program | Diagnostics for syntax, types, termination and examples, or a proof report |
+| `flang_prove` | `source` and `claim`, the name of a claim without quotation marks | A verdict for the named claim or a reason for rejection |
 
-```bash
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-              '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
-  | flang --mcp-mode | tail -1 | python3 -m json.tool
-```
+The server accepts one JSON object per line. After `initialize`, send
+`notifications/initialized`, then `tools/list` to see the tool schemas.
+To run programs or execute I/O plans, use the [command line](cli.html).
 
-| Tool | Required fields | What it returns |
-|---|---|---|
-| `flang_check` | `source` | the proof report for the whole program |
-| `flang_prove` | `source`, `claim` | the verdict on one named claim |
+## Check one claim
 
-`source` is the whole text of the program. `claim` is the name from the line
-`обеспечивает «name» goal`, not the goal itself.
-
-## The answer is one text, with no "ok" field
-
-`result` has one key, and an element of `content` has two:
-
-```bash
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"flang_check","arguments":{"source":"модуль «П»\n"}}}' \
-  | flang --mcp-mode | tail -1 \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin); print(list(d["result"]), list(d["result"]["content"][0]))'
-```
-
-```
-['content'] ['type', 'text']
-```
-
-There is no `isError` and no success flag. The outcome is told apart by the
-first line of the text:
-
-| First line of the answer | What happened |
-|---|---|
-| `Слова ведомости, и они НЕ взаимозаменяемы:` | the program passed the check; the report follows |
-| `Программа НЕ ПРОШЛА проверку языка, и ведомость доказательства поэтому не печатается.` | a `flang_check` answer: the program is rejected |
-| `Программа НЕ ПРОШЛА проверку языка, доказывать нечего:` | the same in a `flang_prove` answer |
-| `Обещания «…» в программе нет.` | the name in `claim` was not found; the program itself is fine |
-
-In the service's output the proof report is called `ведомость` and a
-postcondition `обещание`. Under the `Программа НЕ ПРОШЛА…` ("the program did
-not pass") line come errors of the form
-`<code>, строка N, столбец M: …` (line N, column M), where the code is a name
-such as `FLANG_NOT_TOTAL`. A typo, a type mismatch, a failed example and a file
-not found are told apart only by the code — see
-[Diagnostics reference](diagnostics.html).
-
-## The words of the report
-
-A successful answer starts with a glossary. It comes in every answer, so there
-is no need to remember it between calls:
-
-```
-Слова ведомости, и они НЕ взаимозаменяемы:
-  «доказано» — утверждение обо ВСЕХ входах, выведенное из объявлений и структуры;
-  «доказано индукцией по «Т»» — то же обо всех входах типа «Т»;
-  «сетка N» — посчитано на N значениях автора. ЭТО НЕ ДОКАЗАТЕЛЬСТВО;
-  «объявлено, не доказано» — утверждение высказано, доказательства при нём нет;
-  «НАРУШЕНО» — ложь, уже найденная примером автора.
-Ни одно из этих слов не сводится к «ок».
-```
-
-In order: «доказано» — proved, a claim about all inputs; «доказано индукцией по
-«Т»» — proved by induction over the type «Т»; «сетка N» — only tested, on N of the
-author's values, which is not a proof; «объявлено, не доказано» — stated,
-not proved; «НАРУШЕНО» — false, as an example of the author's has already
-shown. The last line: none of these words reduces to "ok".
-
-Below comes the report itself — the same one `flang check --proof --explain`
-prints. Its header has a sixth word that the glossary above lacks: «на веру» —
-accepted without a proof and without tests.
-
-The last lines of the report count the outcomes. For
-`docs/examples/crypto/certificate.flang`:
-
-```
-итог:
-  функций 7: тотальных 7, обычных 0
-  обещание несёт: композиция 7, структура 0, точный шаг 0, постоянный шаг 0, объявленная мера 0
-  сторожей в рантайме: 0 мест
-  законов на сетке: 0 (значений в сетках 0); на веру: 0
-  утверждений 2: доказано 1 (из них без теоремы 1), сетка 1, объявлено, не доказано 0
-```
-
-7 functions, all total. The last line: of 2 postconditions 1 is proved and 1
-(`сетка 1`) is only tested on the author's example. The report counts only the
-text that was sent: the functions and claims of the modules it uses are not in
-it.
-
-## The verdict on one claim
-
-`flang_prove` is useful when a claim looks true. Here the author is sure that a
-term is never negative:
-
-```flang refused
-модуль «Срок»
-
-тотальная функция «Дней осталось»
-  принимает выдан: число, ныне: число
-  возвращает число
-  обеспечивает «срок никогда не отрицателен» результат не меньше 0
-  пример «просрочен»
-    дано выдан равно 10
-    дано ныне равно 400
-    ожидается -25
-  (выдан плюс 365) минус ныне
-```
-
-The request is built from the program file:
-
-```bash
-python3 -c 'import json; print(json.dumps({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}))' > request.jsonl
-python3 -c 'import json; print(json.dumps({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"flang_prove","arguments":{"source":open("term.flang").read(),"claim":"срок никогда не отрицателен"}}},ensure_ascii=False))' >> request.jsonl
-flang --mcp-mode < request.jsonl | tail -1 \
-  | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["content"][0]["text"])'
-```
-
-```
-Программа НЕ ПРОШЛА проверку языка, доказывать нечего:
-
-FLANG_BOUND_ON_NAN, строка 6, столбец 3: постусловие «срок никогда не отрицателен» функции «Дней осталось» ЛОЖНО, и контрпример назван: «выдан» объявлен типом «число», а «не число» живёт в этом типе и стоит ВНЕ ПОРЯДКА — оно не больше и не меньше ничего, включая самоё себя. Тело собрано только из арифметики над «выдан», а всякая арифметическая операция «не число» переносит, значит результат есть «не число», и сравнение с ним ложно. Позовите «Дней осталось» от (0 делить на 0) — рантайм ответит FLANG_PROPERTY. Чинится тремя способами: объявить вход отрезком («неотрицательное», «целое») — тогда «не число» не втащить вовсе; поставить предусловие — за него платит вызывающий; либо оговорить границу, и ядро оговорку читает: обеспечьте «не ((выдан минус выдан) равен 0) или (…)»
-```
-
-The error is `FLANG_BOUND_ON_NAN`: the postcondition is false. The answer names
-a counterexample: the
-argument is declared as `число` (number), NaN belongs to that type, and NaN is
-neither greater nor less than anything. It then names three ways to fix it:
-declare the input as a range type, add a precondition, or state the boundary in
-the claim. The counterexample is not the one in the author's example: the
-author thought of an overdue term, the service found NaN.
-
-If a claim is not false but not proved either, the answer says what will happen
-to it while the program runs:
+Save this program as `discount.flang`. A shop caps discounts at 30 percent.
 
 ```flang
-модуль «Удвоение»
+module «Checkout»
 
-тотальная функция «Удвоить»
-  принимает х: число
-  возвращает число
-  обеспечивает «вдвое больше входа» результат равен (х умножить на 2)
-  х плюс х
+total function «Discount»
+  accepts request: nat
+  returns nat
+  for all request ensures «cap» result is at most 30
+  example «over the cap»
+    given request equals 40
+    expected 30
+  if request is greater than 30 then 30 else request
 ```
 
-```
-  постусловие «вдвое больше входа» функции «Удвоить» — объявлено, не доказано: ни теоремы, ни примеров. Его считает рантайм после каждого возврата — на тех входах, которые придут
-```
-
-("stated, not proved: neither a theorem nor examples. The runtime computes it
-after every return — on the inputs that arrive".)
-
-A name the program does not have:
-
-```
-Обещания «нет такого» в программе нет. Обещание пишется строкой `обеспечивает «имя» цель` внутри функции.
-```
-
-## What the service finds by itself and what it does not
-
-The program below has four errors: the reserved word `список` (list) as a
-parameter name, two type mismatches, and one of meaning — the function counts
-not the length of the list but zero.
-
-```flang refused
-модуль «Отчёт»
-
-тотальная функция «Строк в списке»
-  принимает список: список строки
-  возвращает число
-  разбор список
-    случай пусто
-      то 0
-    случай голова и хвост
-      «Строк в списке» от хвост
-
-тотальная функция «Заголовок»
-  принимает имя: строка
-  возвращает число
-  имя плюс 1
-
-тотальная функция «Метка»
-  принимает номер: число
-  возвращает строка
-  номер
-```
-
-Below are the answers of `flang check` on a file `report.flang` holding this
-program. The service names the same errors under the line `Программа НЕ ПРОШЛА…`.
-
-**A parse error comes alone; the other errors are not shown behind it:**
-
-```
-FLANG_PARSE в файле report.flang, строка 6, столбец 10: не разобрана конструкция: неожиданное 'список' — это слово занято языком, именем оно быть не может: напишите имя в ёлочках («список») или переименуйте; а если слово попало в форму лишним — уберите его
-report.flang: не проверено — замечаний 1
-```
-
-**Type errors come together.** After the parameter is renamed to `строки`:
-
-```
-модуль «Отчёт»: функций 3, из них с доказанным завершением 3; типов 0
-FLANG_TYPE в файле report.flang, строка 15, столбец 3: левый операнд «add»: ожидался число, получен строка
-FLANG_TYPE в файле report.flang, строка 20, столбец 3: функция «Метка» объявлена как строка, а тело даёт число
-report.flang: не проверено — замечаний 2
-```
-
-**The error of meaning the service does not see.** After the types are fixed
-(`(длина имя) плюс 1` and `к строке номер`) the program passes, although
-«Строк в списке» returns zero on every list:
-
-```
-модуль «Отчёт»: функций 3, из них с доказанным завершением 3; типов 0
-report.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
-```
-
-Only an example or a postcondition written by the author finds it. An example with
-three strings and `ожидается 3` (expected 3) changes the answer:
-
-```
-модуль «Отчёт»: функций 3, из них с доказанным завершением 3; типов 0
-FLANG_EXAMPLE: пример «три строки» функции «Строк в списке»: значение не совпало с ожидаемым: ожидалось 3, получено 0
-report.flang: не проверено — замечаний 1
-```
-
-## Protocol errors
+Pass `cap` as the value of `claim`. In a terminal, use [jq](https://jqlang.org/) to build the request.
 
 ```bash
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
-  '{"jsonrpc":"2.0","id":2,"method":"resources/list","params":{}}' \
-  'это не json' \
-  '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"flang_check","arguments":{}}}' \
-  '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"flang_nonexistent","arguments":{}}}' \
-  | flang --mcp-mode
+jq -cn --rawfile source discount.flang '
+  {"jsonrpc":"2.0","id":1,"method":"initialize","params":{}},
+  {"jsonrpc":"2.0","method":"notifications/initialized"},
+  {"jsonrpc":"2.0","id":2,"method":"tools/call","params":{
+    "name":"flang_prove","arguments":{"source":$source,"claim":"cap"}
+  }}' | flang --mcp-mode | jq -r 'select(.id==2) | .error.message // .result.content[0].text'
 ```
 
-Five lines in, four answers out. The first is the answer to `initialize`; the
-other three:
+Find the line containing `cap` in the response. The kernel proves the upper bound by
+considering both branches. A request over 30 gives 30. Otherwise the request already
+fits under the cap.
 
-```json
-{"jsonrpc":"2.0","id":2,"error":{"code":-32601,"message":"служба flang не знает метода «resources/list»"}}
-{"jsonrpc":"2.0","id":4,"error":{"code":-32602,"message":"в запросе нет поля «source» — текста программы на flang"}}
-{"jsonrpc":"2.0","id":5,"error":{"code":-32602,"message":"служба flang не знает средства «flang_nonexistent». Их два: flang_check и flang_prove"}}
-```
+**What did we miss?** Replace the last line with `30`. Both the claim and the example
+still pass, yet a customer asking for a 5 percent discount gets 30 percent.
+Add an example with input 5 and expected result 5. To cover every request up to 30,
+write another postcondition.
 
-A line that does not parse as JSON gets no answer. The service writes about it
-to standard error:
+### Read the response
 
-```
-flang --mcp-mode: строка не разобрана как JSON, пропущена
-```
+- Look for the named claim in `result.content[0].text`. The opening lines describe all possible verdicts. The server may respond in Russian.
+- Record any assumptions behind a conditional proof. A grid verdict (`сетка`) covers a finite set of inputs.
+- For `FLANG_EXAMPLE`, inspect the input and the expected value. For `FLANG_IMPORT_NOT_FOUND`, check the working directory. See the [diagnostic codes](diagnostics.html).
+- A JSON-RPC response can contain program errors in the text. There is no `isError` flag. For request errors, look at `error`. Code `-32601` means an unknown method and `-32602` indicates an unknown tool or bad arguments.
 
-A client that waits for an answer to every line will hang here. Set a timeout
-and read standard error.
-
-## The service cannot see neighbouring files
-
-The service receives the text of a program, not a file. The text does have a
-line that uses another module:
-
-```flang fragment
-модуль «Сертификат»
-  использует «X.509» из "../../../flang/stdlib/x509.flang"
-```
-
-The service resolves a relative path from its own working directory. A program
-that `flang check` passes from disk without a remark answers like this through
-a service started in another directory:
-
-```
-FLANG_IMPORT_NOT_FOUND, строка 1, столбец 1: не найден модуль «X.509»: …/flang/stdlib/x509.flang (ENOENT: no such file or directory, …)
-FLANG_UNKNOWN_NAME, строка 47, столбец 31: неизвестная функция «Версия сертификата»
-…
-```
-
-One file not found gave 43 errors: 1 `FLANG_IMPORT_NOT_FOUND`, 27
-`FLANG_UNKNOWN_NAME` and 15 `FLANG_NOT_TOTAL`. They are counted like this
-(`request.jsonl` holds `initialize` and a `tools/call` of `flang_check` whose
-`source` is the text of `docs/examples/crypto/certificate.flang`):
+For independent verification, run this command in the directory containing the file.
 
 ```bash
-flang --mcp-mode < request.jsonl | tail -1 | python3 -c \
- 'import json,sys,re,collections; t=json.load(sys.stdin)["result"]["content"][0]["text"]; print(collections.Counter(re.findall(r"FLANG_[A-Z_]+", t)))'
+flang check discount.flang --proof --strict --independent
 ```
 
-There is nothing to fix in the program: one file was not found. Start the
-service in the working directory of the program, or send a program that uses no
-other modules.
+On flang 0.9.8 the kernel proved the bound, but the independent checker could not replay
+the proof and the command returned 3. In the [Russian version](https://digitable-lol.github.io/flang/ai-assistant.html)
+of this example, the checker replayed one proof out of one. Record both verdicts.
+See [what the compiler proves](what-is-proved.html).
 
-The same request from the directory of the program passes and returns the
-report whose last lines are shown above:
+## Search the documentation and category theory
+
+Download [query.mjs](https://digitable-lol.github.io/flang/rag/query.mjs).
+The script requires Node.js 18 or later. Without `--file`, it downloads the index
+for your chosen language. The query stays on your computer.
 
 ```bash
-cd docs/examples/crypto && flang --mcp-mode < request.jsonl | tail -1
+node query.mjs --lang en --domain category --limit 5 "quasi-categories"
+node query.mjs --lang ru --domain language --limit 5 "доказательство скидки"
 ```
 
-## What the service does not do
+To search offline, save [en.json.gz](https://digitable-lol.github.io/flang/rag/en.json.gz)
+or [ru.json.gz](https://digitable-lol.github.io/flang/rag/ru.json.gz) next to the script.
+Leave the file compressed. Use `--json` to receive an array of results for your application.
 
-- It does not answer "ok": the outcome has to be read from the words of the
-  report.
-- It does not find errors of meaning about which the author wrote neither an
-  example nor a claim.
-- It does not run the program and does not carry out plans.
-- It does not answer "what breaks if I change this" or "do the requirements
-  agree with each other".
+```bash
+node query.mjs --file ./en.json.gz --domain category --limit 5 --json "inner horn"
+```
 
-## What to give the model before it writes
+Set `--domain language` for the documentation or `--domain category` for the category
+map and library. Omit `--domain` to search both.
+The [index schema](https://digitable-lol.github.io/flang/rag/schema.json) describes the
+sparse TF-IDF vectors and the graph. Word weights help locate related passages.
+An edge between modules may only indicate an import. Check each theorem statement
+in the file linked from the `source` field.
 
-The service judges a program; it does not teach the language. Give the model
-the [reference card](llms-full.txt) first: one text file with a complete
-program, the grammar, the keyword table, the common mistakes with the
-compiler's messages, and the way to read the answer. The index of pages for
-models is [llms.txt](llms.txt).
+## Prompts for your assistant
 
-## Next
+Use the RCTF template to specify role, context, task and output format.
+Ask the assistant to identify commands it could not run if the compiler is unavailable.
 
-- [Specs: a proved rule](fspec.html) — how to write a requirement as a claim.
-- [What is proved and what is not](what-is-proved.html) — where the boundary runs.
-- [Diagnostics reference](diagnostics.html) — what to branch on after the first line.
+### Write a function
+
+```text
+[Role] You write flang programs.
+[Context] A ticket costs 80. The payment is an integer from 0 to 1000.
+[Task] Return change if the payment covers the price. Otherwise return
+the amount still due. Use distinct variants so callers can tell them apart.
+Test payments of 0, 79, 80 and 1000 using examples and flang_check.
+[Format] One ticket.flang file and a table of inputs, expected values
+and observed results. List any commands you could not run.
+```
+
+### Check a requirement
+
+```text
+[Role] You review checkout requirements in flang.
+[Context] A discount must equal the smaller of the request and 30.
+discount.flang proves only the upper bound.
+[Task] Show why a function returning 30 for every input is wrong.
+Keep the existing claim. Add a claim for requests up to 30 and test
+the boundary at 30 and 31. Call flang_prove for each claim and run
+flang check discount.flang --proof --strict --independent.
+[Format] Give a counterexample, the corrected file and a table of claim
+names, kernel verdicts, assumptions and independent checker results.
+```
+
+### Learn about quasi-categories
+
+```text
+[Role] You teach category theory to programmers.
+[Context] I know function composition. I have never seen an inner horn.
+[Task] Find the definition in the category index and read the source.
+Draw the chain 0 → 1 → 2 and show what is missing from the triangle.
+Explain why the unique filler in the nerve of an ordinary category
+does not imply uniqueness in every quasi-category.
+[Format] Give a diagram, a definition, a worked example and a review question.
+Link the definition and name the checked theorem if you find it.
+Say so if you cannot confirm a theorem.
+```

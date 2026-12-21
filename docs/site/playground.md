@@ -289,6 +289,8 @@ The ladder of examples, from simple to complex:
 
 ## User Story
 
+Use Shift+Enter to start a new line in JSON arguments. Enter runs the function.
+
 [Open an example](playground.html#setup=stories) · [Write your own](user-stories.html)
 
 Use “Wrap lines” below the editor to toggle soft wrapping. The source, line numbers

@@ -2508,6 +2508,12 @@ async function проверитьЛестницы(п, файл, pathToFileURL, r
             сказано = `check --proof ${проверка.код}`
             if (с.call) {
               const тесты = await п.команда(ст.text, "test", {})
+              if (с.key === "stories") {
+                const expected = (ст.text.match(/^ +(?:тогда|пример) /gmu) ?? []).length
+                const shown = страница.testRows(тесты, ст.text)
+                ждать(имя, expected > 0 && shown.length === expected && shown.every(row => row.state === "passed"),
+                  "таблица результатов должна показывать каждый пример истории и вызывающей функции")
+              }
               const запуск = await п.команда(ст.text, "run", { функция: ст.fn ?? "", доводы: ст.args ?? "" })
               ждать(имя, тесты.код === 0, `тесты: код ${тесты.код}`)
               ждать(имя, запуск.код === 0, `запуск «${ст.fn}» ${ст.args}: код ${запуск.код}\n${запуск.вывод}`)

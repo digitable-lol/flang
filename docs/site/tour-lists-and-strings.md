@@ -1,12 +1,32 @@
 # Lists and strings
 
-Compute a shopping cart total, apply a discount to each price and select
-prices above a threshold. Then use string operations to format a receipt
-and count words. This chapter builds on [functions and tests](tour-functions.html).
+A **list** is an ordered sequence of values of one type. The list `[100, 250, 50]`
+has three numbers. An empty list, `[]`, has none. Positions start at one.
+The expression `элемент 2 в [100, 250, 50]` gives `250`.
 
-## Three ways to walk a list
+A **string** is text in double quotes. The string `"чай"` has three letters,
+but `["чай"]` has one element. The operation `длина` counts list elements or Unicode code points
+in a string. A letter and a combining accent take two code points, so `"а́"` has length two.
 
-Save this as `cart.flang`:
+In the [C implementation](https://github.com/digitable-lol/flang/blob/main/flang/src/emit/c/flang_runtime.h#L296-L314)
+a list stores an array pointer and an element count. A string stores a pointer to UTF-8 text,
+its byte count and its code point count. In both cases `длина` reads a stored count.
+
+## Sum, discount and filter prices
+
+Apply each operation to the same cart. The original prices stay unchanged.
+
+| Task | Input | Result |
+| --- | --- | --- |
+| Sum prices with `свёртка` (fold) | `[100, 250, 50, 300]` | `700` |
+| Discount each price by 10% with `отобразить` (map) | `[100, 250, 50, 300]` | `[90, 225, 45, 270]` |
+| Keep prices above 100 with `отфильтровать` (filter) | `[100, 250, 50, 300]` | `[250, 300]` |
+| Count the remaining prices with `длина` (length) | `[250, 300]` | `2` |
+
+The fold starts at zero. At each step `сумма` holds the running total and `цена` holds the next
+price. The expression after `→` computes the new total. An empty cart keeps the starting value `0`.
+
+Save these functions in `cart.flang`.
 
 ```flang insert docs/examples/tour/lists/cart.flang
 модуль «Cart»
@@ -50,45 +70,29 @@ Save this as `cart.flang`:
   длина («Дорогие» от цены и порог)
 ```
 
-The type `список числа` is a list of numbers (`Vec<f64>` in Rust, `number[]` in
-TypeScript). A value is written in square brackets: `[100, 250, 50]`; the empty
-list is `[]`.
+@@cost-cart@@
 
-Three forms walk a list, and each one is familiar from other languages:
-
-| Form | What it does | In other languages |
-| --- | --- | --- |
-| `свёртка цены начиная с 0 как сумма и цена → …` | folds the list into one value | `reduce`, `fold` |
-| `отобразить цены как цена → …` | builds a list of the same length | `map` |
-| `отфильтровать цены где цена → …` | keeps the elements that fit | `filter` |
-
-`свёртка` is `reduce`. It starts from `0` (`начиная с 0`) and on every step
-receives the accumulated value (`сумма`) and the next element (`цена`). The
-expression after the arrow gives the new accumulated value. The arrow may be
-typed as `→`, `->` or `=>`.
-
-`длина` ("length") returns the number of elements. It accepts the result of
-another function, as in `«Сколько дорогих»` ("how many expensive ones").
-
-The output below was taken in the flang repository, so it names the file by its
-full path. Yours will say `cart.flang` instead.
-
-```text insert output: test docs/examples/tour/lists/cart.flang
-$ flang test docs/examples/tour/lists/cart.flang
-docs/examples/tour/lists/cart.flang: примеров 5, прошло 5, не прошло 0
+```bash
+flang run cart.flang --function Дорогие --args '{"цены":[100,250,50,300],"порог":100}'
 ```
 
-```text insert output: run docs/examples/tour/lists/cart.flang --function Дорогие --args '{"цены": [100, 250, 50, 300], "порог": 200}'
-$ flang run docs/examples/tour/lists/cart.flang --function Дорогие --args '{"цены": [100, 250, 50, 300], "порог": 200}'
-доказано: утверждений 0
+```text title="A price equal to the threshold of 100 drops out"
 [250,300]
 ```
 
-A list argument is a JSON array, and the result is shown as an array too.
+## Format a receipt and split product names
 
-## Strings
+Convert the price to a string to display it next to the product name.
+For a short receipt, take the first word of each name and join them with a comma and a space.
 
-Save this as `receipt.flang`:
+| Task | Input | Result |
+| --- | --- | --- |
+| Convert a number to text with `к строке` | `120` | `"120"` |
+| Join with an empty separator using `соединить` | `["чай", ": ", "120", " ₽"]` | `"чай: 120 ₽"` |
+| Split on a space with `разделить` | `"зелёный чай листовой"` | `["зелёный", "чай", "листовой"]` |
+| Take the first item with `элемент 1` | `["зелёный", "чай", "листовой"]` | `"зелёный"` |
+
+Save these functions in `receipt.flang`.
 
 ```flang insert docs/examples/tour/lists/receipt.flang
 модуль «Receipt»
@@ -127,38 +131,28 @@ Save this as `receipt.flang`:
   соединить (отобразить названия как название → «Первое слово» от название) по ", "
 ```
 
-| Form | What it does | In other languages |
-| --- | --- | --- |
-| `соединить [а, б, в] по ""` | joins a list of strings with a separator | `join` |
-| `разделить текст по " "` | splits a string into a list of strings | `split` |
-| `к строке цена` | turns a number into a string | `to_string()`, `String(x)` |
-| `элемент 1 в список` | takes an element by its number | `list[0]` |
+@@cost-text@@
 
-A number does not become a string on its own: `соединить` accepts strings only,
-so the price goes through `к строке`.
-
-Numbering starts at one. A number outside the list stops the program with the
-error `FLANG_BUILTIN_ARGS`. That cannot happen in `receipt.flang`: `разделить`
-returns one empty string even for an empty text. When the element is taken from
-a list parameter, `flang check` prints a warning that the number may fall
-outside the list. A warning does not change the exit code.
-
-```text insert output: run docs/examples/tour/lists/receipt.flang --function Чек --args '{"названия": ["чёрный чай", "мёд"]}'
-$ flang run docs/examples/tour/lists/receipt.flang --function Чек --args '{"названия": ["чёрный чай", "мёд"]}'
-доказано: утверждений 0
-"чёрный, мёд"
+```bash
+flang run receipt.flang --function Чек --args '{"названия":["зелёный чай","мёд"]}'
 ```
 
-A string is shown in quotes, as in JSON.
+```text title="The first words of the product names"
+"зелёный, мёд"
+```
 
-The other operations on lists and strings are collected on the page
-[Operations](operations.html).
+`«Число слов»` counts the parts separated by spaces. Two consecutive spaces leave an empty part.
+Splitting `"чай  мёд"` gives `["чай", "", "мёд"]` of length three. An empty string gives `[""]`,
+so `«Первое слово»` returns `""`.
 
 ## Check yourself
 
-Write the body of `«Сколько длинных слов»` ("how many long words"): the number
-of words in the text that are longer than the threshold. You need `разделить`,
-`отфильтровать` and `длина`. The starting file `long-words.flang`:
+Count the words whose length is **strictly greater** than the threshold.
+With a threshold of three, a three-letter word does not count.
+
+@@quiz-words@@
+
+Replace the final `0` of `long-words.flang` with an expression that counts the words.
 
 ```flang refused insert docs/examples/tour/exercises/2-long-words/stub/long-words.flang
 модуль «Exercise 2»
@@ -177,21 +171,19 @@ of words in the text that are longer than the threshold. You need `раздел�
   0
 ```
 
-```text insert output: check docs/examples/tour/exercises/2-long-words/stub/long-words.flang
-$ flang check docs/examples/tour/exercises/2-long-words/stub/long-words.flang
-модуль «Exercise 2»: функций 1, из них с доказанным завершением 1; типов 0
-FLANG_EXAMPLE: пример «два слова длиннее трёх букв» функции «Сколько длинных слов»: значение не совпало с ожидаемым: ожидалось 2, получено 0
-предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/exercises/2-long-words/stub/long-words.flang: не проверено — замечаний 1
-$ echo $?
-1
+```bash
+flang test long-words.flang
 ```
 
-The second test expects zero and passes with the starting file; the first one
-does not.
+```text title="Before the edit, only the short words test passes"
+Examples passed   1/2   long-words.flang
+```
 
 <details>
 <summary>Solution</summary>
+
+`разделить` produces the words. `отфильтровать` keeps those longer than the threshold.
+The inner `длина` counts code points in a word. The outer `длина` counts the remaining words.
 
 ```flang insert docs/examples/tour/exercises/2-long-words/solution/long-words.flang
 модуль «Exercise 2»
@@ -210,19 +202,12 @@ does not.
   длина (отфильтровать (разделить текст по " ") где слово → (длина слово) больше порог)
 ```
 
-```text insert output: check docs/examples/tour/exercises/2-long-words/solution/long-words.flang
-$ flang check docs/examples/tour/exercises/2-long-words/solution/long-words.flang
-модуль «Exercise 2»: функций 1, из них с доказанным завершением 1; типов 0
-предупреждений FLANG_DEPRECATED: 2 — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»
-docs/examples/tour/exercises/2-long-words/solution/long-words.flang: проверено — доказано 0, проверено только на тестах 0, не доказано 0 (постусловий и утверждений 0); замечаний нет
+```bash
+flang test long-words.flang
+```
+
+```text title="After replacing the last line"
+Examples passed   2/2   long-words.flang
 ```
 
 </details>
-
-## Next
-
-- [Branching, matching and recursion](tour-branching-and-recursion.html) — the
-  next page of the tour
-- [Operations](operations.html) — a task and the form that solves it
-- [Which construct to use when](which-construct.html) — `map`, `filter`,
-  `reduce` and other familiar techniques in flang

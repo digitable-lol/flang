@@ -1090,3 +1090,8 @@ html { scroll-padding-top: calc(var(--top-height,60px) + 1rem) }
   .content .pg-tools { flex: 1 1 100%; }
   .content .playground-examples { flex: 1; min-width: 0; max-width: none; }
 }
+
+.content .playground-call .playground-args {
+  display: block; field-sizing: content; min-height: 1.9em; max-height: 8em; line-height: 1.35;
+  white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical;
+}

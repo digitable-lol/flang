@@ -3391,7 +3391,7 @@
   var callBar = el('div', 'playground-call');
   var fnInput = el('input', 'playground-fn'); fnInput.type = 'text'; fnInput.placeholder = T.fnHint;
   fnInput.setAttribute('aria-label', T.fnLabel); fnInput.spellcheck = false; fnInput.setAttribute('autocapitalize', 'off');
-  var argsInput = el('input', 'playground-args'); argsInput.type = 'text'; argsInput.placeholder = '{"н": 21}';
+  var argsInput = el('textarea', 'playground-args'); argsInput.rows = 2; argsInput.placeholder = '{"н": 21}';
   argsInput.setAttribute('aria-label', T.argsLabel); argsInput.spellcheck = false; argsInput.setAttribute('autocapitalize', 'off');
   var fnWrap = el('label', 'playground-field', T.fnLabel + ' '); fnWrap.appendChild(fnInput);
   var argsWrap = el('label', 'playground-field playground-field-wide', T.argsLabel + ' '); argsWrap.appendChild(argsInput);
@@ -5121,7 +5121,7 @@
   }
   tabShown.emit = function () { if (emitState.text === null) doAction('emit', true); };
   [fnInput, argsInput].forEach(function (field) {
-    field.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); doRun(false, false); } });
+    field.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' && !(field === argsInput && ev.shiftKey)) { ev.preventDefault(); doRun(false, false); } });
   });
 
   /* ── сетапы ─────────────────────────────────────────────────────────────

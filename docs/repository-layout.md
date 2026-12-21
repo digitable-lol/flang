@@ -62,9 +62,9 @@ service; the 446 more programs in the other sets are single files, the LeetCode 
 
 **The bootstrap point.** `bootstrap/` holds the compiler already printed to C99, which is why
 `make` alone gives a working `flang`. That binary prints the compiler's sources again, and the
-result is compared with what is committed: `sh scripts/bootstrap-reprint.sh --check`. The file
-`scripts/seed-fingerprint` lists the hashes of 85 inputs and nine generated files.
-Including build settings and comments, it contains 104 lines.
+result is compared with what is committed: `sh scripts/bootstrap-reprint.sh --check`. The inputs are recorded in
+`scripts/seed-fingerprint`, one hashed line each — 85 lines in all. With the hashes
+of nine generated files, build settings and comments, the file contains 104 lines.
 <!-- СНЯТО 2026-12-20 строк scripts/seed-fingerprint = 104 (shared compiler helpers, aea9ca234) -->
 The command `bootstrap/flang io scripts/seed/what-lags-the-seed.fscript --plan Report --timeout 300000` lists which files and functions
 are newer than the seed, and a reprint (`sh scripts/bootstrap-reprint.sh`, hours on one core) is how edits

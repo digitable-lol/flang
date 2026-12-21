@@ -32,6 +32,7 @@ export const РАЗДЕЛЫ = [
       { адрес: 'getting-started.html', имя: 'Первая программа', из: 'docs/site/getting-started.ru.md' },
       { адрес: 'first-proof.html', имя: 'Первое доказательство', из: 'docs/site/first-proof.ru.md' },
       { адрес: 'playground.html', имя: 'Песочница', из: 'docs/site/playground.ru.md' },
+      { адрес: 'user-stories.html', имя: 'User Story', из: 'docs/site/user-stories.ru.md' },
       { адрес: 'editor.html', имя: 'Настройка редактора', из: 'docs/site/editor.ru.md' },
       { адрес: 'troubleshooting.html', имя: 'Диагностика ошибок', из: 'docs/site/troubleshooting.ru.md' },
     ],

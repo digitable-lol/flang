@@ -107,7 +107,7 @@
      ровно как было. Тот же приём и по той же причине применён у самих
      Digitable к Bebas Neue: имя в стопке оставлено, вес первой загрузки за
      него не платится. */
-  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas, monospace;
+  --mono: "JetBrains Mono", Menlo, "SF Mono", ui-monospace, "Cascadia Code", "DejaVu Sans Mono", Consolas, "Courier New", monospace;
 
   --side-w: 264px;
   --toc-w: 220px;
@@ -433,7 +433,7 @@ body {
 }
 .content pre code {
   background: none; padding: 0;
-  font-size: .82rem; line-height: 1.6; white-space: pre;
+  font-size: .82rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 
 /* Подсветка flang. Классы ставит СБОРКА настоящим лексером языка
@@ -751,7 +751,7 @@ body {
 }
 .content .pg-editor pre {
   position: absolute; inset: 0; pointer-events: none; scrollbar-width: none;
-  background: var(--flang-kod-fon); color: var(--flang-kod-tekst); border-left: 2px solid var(--flang-kod-ramka);
+  background: var(--flang-kod-fon); color: var(--flang-kod-tekst); box-shadow: inset 2px 0 var(--flang-kod-ramka);
 }
 .content .pg-editor pre::-webkit-scrollbar { display: none; }
 .content .pg-editor pre ~ .playground-input {
@@ -1067,4 +1067,26 @@ html { scroll-padding-top: calc(var(--top-height,60px) + 1rem) }
   .top .try { padding: .2rem .4rem; font-size: .78rem }
   .top .lang { padding-inline: .2rem }
   .content { padding-inline: 1rem }
+}
+
+.content .pg-editor[data-wrap="on"] pre.pg-paint,
+.content .pg-editor[data-wrap="on"] pre ~ .playground-input {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  overflow-x: hidden;
+}
+.content .pg-editor pre.pg-paint, .content .pg-editor pre ~ .playground-input { font-variant-ligatures: none; }
+.content .pg-wrap-toggle[aria-pressed="true"] { color: var(--accent); border-color: currentColor; }
+.content .pg-setups { position: relative; }
+.content .pg-editor pre.pg-gutter { box-shadow: none; }
+
+@media (min-width: 761px) {
+  .content .pg-setups { flex-wrap: wrap; }
+  .content .pg-setup { min-width: max-content; flex: 1 0 auto; align-items: center; }
+  .content .pg-setup-note { display: none; }
+}
+@media (max-width: 760px) {
+  .content .pg-tools { flex: 1 1 100%; }
+  .content .playground-examples { flex: 1; min-width: 0; max-width: none; }
 }

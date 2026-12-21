@@ -330,6 +330,10 @@
     { key: 'first', views: ['run', 'result', 'terminal'], enter: 'run', buttons: ['run', 'check'], call: true,
       name: { ru: 'Первая программа', en: 'First program' },
       note: { ru: 'функция и её тесты', en: 'a function and its tests' } },
+    { key: 'stories', views: ['tests', 'result', 'run', 'terminal'], enter: 'check', buttons: ['check', 'test', 'run'], call: true,
+      labels: { result: { ru: 'Доказательства', en: 'Proofs' } },
+      name: { ru: 'User Story', en: 'User Story' },
+      note: { ru: 'правило и примеры', en: 'a rule and its cases' } },
     { key: 'proof', views: ['result', 'formula', 'picture', 'terminal'], enter: 'check', buttons: ['check'],
       labels: { result: { ru: 'Доказательства', en: 'Proofs' } },
       name: { ru: 'Доказательства', en: 'Proofs' },
@@ -708,6 +712,114 @@
         text: [
           '∀ x ∈ ℤ, ∀ y ∈ ℤ, x − y = y − x', ''].join('\n') }
     ],
+    stories: [
+      { level: 1, key: 'story-limit', source: 'flang/proof/probes/parse-and-import/programs/story-discount-cap.flang',
+        fn: 'потолок скидки', args: '{"кто": {"менеджер зала": true}, "скидка": 40}',
+        name: { ru: 'Лимит на кассе', en: 'A cap at checkout' },
+        look: { ru: 'Запросите скидку 40. Касса вернёт 30. Уберите право менеджера в аргументах и повторите вызов.',
+          en: 'Ask for 40. The till returns 30. Set the manager flag to false and run it again.' },
+        want: { code: 0, value: '30' },
+        text: [
+          "модуль «Story discount cap»",
+          "",
+          "объект «Роль»",
+          "  «менеджер зала»: признак",
+          "",
+          "история «потолок скидки»",
+          "  как «менеджер зала»",
+          "  хочу «скидка» не больше 30",
+          "  чтобы \"кассир не отдал товар ниже себестоимости\"",
+          "  при «скидка» не меньше 0",
+          "  тогда при «скидка» 40 ответ 30",
+          ""].join('\n') },
+      { level: 2, key: 'story-cases', source: 'flang/experimental/discount-cases.flang',
+        fn: 'Ограничить скидку', args: '{"кто": {"кассир": true}, "скидка": 15}',
+        name: { ru: 'Четыре покупки', en: 'Four purchases' },
+        look: { ru: 'Сравните ответы для 0, 15, 30 и 40. Замените ответ 15 на 12 и запустите тесты. Какой пример теперь нарушен?',
+          en: 'Compare the results for 0, 15, 30 and 40. Replace the expected 15 with 12 and run the tests. Which case fails?' },
+        want: { code: 0, value: '15' },
+        text: [
+          "модуль «Скидка на кассе»",
+          "",
+          "объект «Роль»",
+          "  «кассир»: признак",
+          "",
+          "история «Ограничить скидку»",
+          "  как «кассир»",
+          "  хочу «скидка» не больше 30",
+          "  чтобы \"сохранить скидку покупателя в пределах лимита карты\"",
+          "  при скидке не меньше 0",
+          "  тогда при скидке 0 ответ 0",
+          "  тогда при скидке 15 ответ 15",
+          "  тогда при скидке 30 ответ 30",
+          "  тогда при скидке 40 ответ 30",
+          ""].join('\n') },
+      { level: 3, key: 'story-cards', source: 'docs/examples/playground/stories/3-cards.flang',
+        fn: 'Обычная карта', args: '{"кто": {"кассир": true}, "скидка": 20}',
+        name: { ru: 'Две карты', en: 'Two cards' },
+        look: { ru: 'Запросите 20. Смените имя функции на «Золотая карта». Меняется ли скидка? Почему тесты обеих историй проходят?',
+          en: 'Request 20. Switch the function to «Золотая карта». Does the discount change? Why do both stories pass their tests?' },
+        want: { code: 0, value: '10' },
+        text: [
+          "модуль «Two cards»",
+          "",
+          "объект «Роль»",
+          "  «кассир»: признак",
+          "",
+          "история «Обычная карта»",
+          "  как «кассир»",
+          "  хочу «скидка» не больше 10",
+          "  чтобы \"соблюсти условия обычной карты\"",
+          "  при скидке не меньше 0",
+          "  тогда при скидке 20 ответ 10",
+          "",
+          "история «Золотая карта»",
+          "  как «кассир»",
+          "  хочу «скидка» не больше 30",
+          "  чтобы \"применить условия золотой карты\"",
+          "  при скидке не меньше 0",
+          "  тогда при скидке 20 ответ 20",
+          ""].join('\n') },
+      { level: 4, key: 'story-call', source: 'flang/experimental/discount-story.flang',
+        fn: 'Скидка на кассе', args: '{"сотрудник": {"кассир": true}, "запрос": 40}',
+        name: { ru: 'Вызов из функции', en: 'Calling the story' },
+        look: { ru: 'Найдите последнюю строку функции. Она передаёт роль и запрос в историю. Измените запрос на 7 и сравните ответ с лимитом.',
+          en: 'The final line passes the role and request to the story. Set the request to 7 and compare the result with the cap.' },
+        want: { code: 0, value: '30' },
+        text: [
+          "модуль «Скидка по карте»",
+          "",
+          "объект «Роль»",
+          "  «кассир»: признак",
+          "",
+          "история «Ограничить скидку»",
+          "  как «кассир»",
+          "  хочу «скидка» не больше 30",
+          "  чтобы \"скидка по карте не превышала тридцати процентов\"",
+          "  при «скидка» не меньше 0",
+          "  тогда при «скидка» 40 ответ 30",
+          "",
+          "тотальная функция «Скидка на кассе»",
+          "  принимает сотрудник: «Роль», запрос: число с плавающей точкой",
+          "  возвращает число с плавающей точкой",
+          "  требует «есть право» сотрудник.«кассир»",
+          "  требует «неотрицательная скидка» запрос не меньше 0",
+          "  обеспечивает «лимит» результат не больше 30",
+          "  пример «без скидки»",
+          "    дано сотрудник равно запись «Роль» с «кассир» равным да",
+          "    дано запрос равно 0",
+          "    ожидается 0",
+          "  пример «ниже лимита»",
+          "    дано сотрудник равно запись «Роль» с «кассир» равным да",
+          "    дано запрос равно 15",
+          "    ожидается 15",
+          "  пример «ровно на границе»",
+          "    дано сотрудник равно запись «Роль» с «кассир» равным да",
+          "    дано запрос равно 30",
+          "    ожидается 30",
+          "  «Ограничить скидку» от сотрудник и запрос",
+          ""].join('\n') }
+    ],
     dsl: [
       { level: 1, key: 'dsl-commands', source: 'docs/examples/playground/dsl/1-commands.flang',
         fn: 'Программа', args: '{"команды": [{"variant": "Прибавить", "fields": {"сколько": 3}}, {"variant": "Удвоить", "fields": {}}]}',
@@ -1002,7 +1114,7 @@
     done: 'Выполнено', notDone: 'Не выполнено', exitCode: 'код возврата ', pageExamples: 'Примеры этой страницы',
     ladder: { group: 'Лестница раздела: от простого к сложному',
       step: function (level, of) { return 'Ступень ' + level + ' из ' + of; },
-      hint: function (of) { return 'В списке «Пример…» — лестница раздела: ступеней ' + of + ', от самой простой к самой сложной.'; } },
+      hint: function (of) { return 'Примеров в этом разделе — ' + of + '. Выберите пример над редактором.'; } },
     limitTitle: 'Остановлено: предел шагов', timeoutTitle: 'Остановлено: слишком долго',
     timeoutLead: function (sec) { return 'Запуск шёл дольше ' + sec + ' секунд и остановлен. Проверьте, что функции завершаются, или запустите программу в терминале.'; },
     unprovenLead: '«flang run» не запускает программу, в которой доказано не всё. Исправьте доказательство или запустите без него.', trustGo: 'Запустить без доказательства (--trust)',
@@ -1293,7 +1405,7 @@
   /* Функции самого текста: дерево программы с «использует» несёт и функции
      библиотеки, а строки и примеры нужны только свои. */
   function ownNames(text) {
-    var names = [], re = /(?:функция|function)\s+«([^»]+)»/gu, m;
+    var names = [], re = /(?:функция|function|^\s*(?:история|story))\s+«([^»]+)»/gmu, m;
     while ((m = re.exec(String(text || '')))) names.push(m[1]);
     return names;
   }
@@ -2803,7 +2915,71 @@
       reg: function (name) { var r = vim.reg(name); return r ? r.text : ''; } };
   }
 
+  /* Подсветка напечатанного и чужих языков: пять тех же видов токенов, что у
+     flang (слово, строка, число, комментарий), по таблице слов языка. Это не
+     разбор языка, а раскраска: ошибка в ней меняет цвет, а не смысл. */
+  var C_WORDS = 'auto break case char const continue default do double else enum extern float for goto if inline int long register return short signed sizeof static struct switch typedef union unsigned void volatile while bool true false NULL';
+  var LANGS = {
+    c: { line: '//', block: true, quotes: '"\'', words: C_WORDS + ' include define ifndef ifdef endif pragma' },
+    cpp: { line: '//', block: true, quotes: '"\'', words: C_WORDS + ' class namespace template typename public private protected virtual override new delete using nullptr auto constexpr noexcept std this throw try catch operator explicit friend mutable include define ifndef endif pragma' },
+    go: { line: '//', block: true, quotes: '"\'`', words: 'break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var nil true false error string int int64 bool' },
+    rust: { line: '//', block: true, quotes: '"', words: 'as break const continue crate else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while Some None Ok Err Box Vec String Option Result' },
+    java: { line: '//', block: true, quotes: '"\'', words: 'abstract boolean break byte case catch char class continue default do double else enum extends final finally float for if implements import instanceof int interface long new null package private protected public return short static super switch this throw throws try void while true false var String' },
+    js: { line: '//', block: true, quotes: '"\'`', words: 'async await break case catch class const continue default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield' },
+    ts: { line: '//', block: true, quotes: '"\'`', words: 'async await break case catch class const continue default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield type interface readonly number string boolean unknown any never as' },
+    elixir: { line: '#', block: false, quotes: '"', atoms: true, words: 'def defp defmodule defstruct defmacro do end if else unless case cond with fn when and or not in true false nil import alias require use raise rescue try after receive' },
+    python: { line: '#', block: false, quotes: '"\'', triple: true, words: 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield self' },
+    csharp: { line: '//', block: true, quotes: '"\'', words: 'abstract as bool break byte case catch char class const continue decimal default delegate do double else enum false finally for foreach if in int interface internal is long namespace new null object out override params private protected public readonly ref return sealed short static string struct switch this throw true try typeof using var virtual void while' },
+    make: { line: '#', block: false, quotes: '', words: '' },
+    json: { line: '', block: false, quotes: '"', words: 'true false null' },
+    sh: { line: '#', block: false, quotes: '"\'', words: 'if then else elif fi for while do done case esac in export set cd echo printf test git make flang check run test emit io run-script bootstrap curl source sudo npm node' },
+    lean: { line: '--', quotes: '"', words: 'example import namespace end structure class instance def theorem lemma where by have exact apply simp cases intro induction let match with fun variable Prop Type' },
+    lua: { line: '--', quotes: '"\'', words: 'local function if then else end do while for in true false nil return require' },
+    vim: { line: '', quotes: '"\'', words: 'set let if endif function endfunction call return autocmd autocmd! syntax highlight filetype au BufRead BufNewFile' },
+    text: { line: '', block: false, quotes: '', words: '' }
+  };
+  Object.keys(LANGS).forEach(function (k) { var set = new Set(); LANGS[k].words.split(' ').forEach(function (w) { if (w) set.add(w); }); LANGS[k].set = set; });
+  function langOfPath(path) {
+    var m = /\.([A-Za-z]+)$/.exec(path), ext = m ? m[1].toLowerCase() : '';
+    if (/(^|\/)Makefile$/.test(path) || ext === 'toml' || ext === 'mod') return 'make';
+    return { c: 'c', h: 'c', cpp: 'cpp', hpp: 'cpp', go: 'go', rs: 'rust', java: 'java', js: 'js', mjs: 'js', ts: 'ts', ex: 'elixir', exs: 'elixir', py: 'python', cs: 'csharp' }[ext] || 'text';
+  }
+  function codeSegments(src, lang) {
+    var L = Object.prototype.hasOwnProperty.call(LANGS, lang) ? LANGS[lang] : LANGS.text;
+    var out = [], i = 0, n = src.length, plain = '';
+    function flush() { if (plain) { out.push([plain, '']); plain = ''; } }
+    function push(t, cls) { flush(); out.push([t, cls]); }
+    while (i < n) {
+      var c = src[i], e;
+      if (L.line && src.startsWith(L.line, i)) { e = src.indexOf('\n', i); if (e < 0) e = n; push(src.slice(i, e), 'tok-kommentariy'); i = e; continue; }
+      if (L.block && c === '/' && src[i + 1] === '*') { e = src.indexOf('*/', i + 2); e = e < 0 ? n : e + 2; push(src.slice(i, e), 'tok-kommentariy'); i = e; continue; }
+      if (L.quotes.indexOf(c) >= 0 && c) {
+        if (L.triple && src.startsWith(c + c + c, i)) { e = src.indexOf(c + c + c, i + 3); e = e < 0 ? n : e + 3; }
+        else {
+          e = i + 1;
+          while (e < n && src[e] !== c && (c === '`' || src[e] !== '\n')) e += src[e] === '\\' ? 2 : 1;
+          if (src[e] === c) e += 1;
+        }
+        push(src.slice(i, e), 'tok-stroka'); i = e; continue;
+      }
+      var prev = i > 0 && /[\p{L}\p{N}_]/u.test(src[i - 1]);
+      if (L.atoms && c === ':' && /[a-z_]/.test(src[i + 1] || '') && !prev && src[i - 1] !== ':') {
+        var am = /^:[a-z_][A-Za-z0-9_]*[?!]?/.exec(src.slice(i, i + 80)); push(am[0], 'tok-stroka'); i += am[0].length; continue;
+      }
+      if (/[0-9]/.test(c) && !prev) { var nm = /^(0x[0-9a-fA-F_]+|[0-9][0-9_]*(\.[0-9_]+)?([eE][-+]?[0-9]+)?)[A-Za-z0-9]*/.exec(src.slice(i, i + 60)); push(nm[0], 'tok-chislo'); i += nm[0].length; continue; }
+      if (/[\p{L}_#]/u.test(c) && !prev) {
+        var wm = /^[#]?[\p{L}\p{N}_]+[?!]?/u.exec(src.slice(i, i + 120));
+        var w = wm ? wm[0] : c;
+        if (L.set.has(w.replace(/^#/, ''))) push(w, 'tok-slovo'); else plain += w;
+        i += w.length; continue;
+      }
+      plain += c; i += 1;
+    }
+    flush();
+    return out;
+  }
   var PAGE = {
+    codeSegments: codeSegments,
     starters: STARTERS, setups: SETUPS, setupOf: setupOf, setupText: setupText, starterOf: starterOf, words: WORDS, useWords: useWords,
     addressFields: addressFields, guessKind: guessKind, planOf: planOf, present: present, summarize: summarize, proofRows: proofRows,
     testRows: testRows, problemsOf: problemsOf, callOf: callOf, wordAt: wordAt, libraryHint: libraryHint, usesLibrary: usesLibrary,
@@ -2895,7 +3071,7 @@
     LEXICON = [];
   }
   var PHRASES = new Map();
-  LEXICON.forEach(function (w) {
+  LEXICON.concat(['история', 'при', 'тогда', 'ответ', 'как', 'чтобы', 'хочу']).forEach(function (w) {
     var first = w.split(' ')[0];
     if (!PHRASES.has(first)) PHRASES.set(first, []);
     PHRASES.get(first).push(w);
@@ -2954,63 +3130,6 @@
 
   function highlightHtml(src, deco) { return linesHtml(segments(src), deco); }
 
-  /* Подсветка напечатанного и чужих языков: пять тех же видов токенов, что у
-     flang (слово, строка, число, комментарий), по таблице слов языка. Это не
-     разбор языка, а раскраска: ошибка в ней меняет цвет, а не смысл. */
-  var C_WORDS = 'auto break case char const continue default do double else enum extern float for goto if inline int long register return short signed sizeof static struct switch typedef union unsigned void volatile while bool true false NULL';
-  var LANGS = {
-    c: { line: '//', block: true, quotes: '"\'', words: C_WORDS + ' include define ifndef ifdef endif pragma' },
-    cpp: { line: '//', block: true, quotes: '"\'', words: C_WORDS + ' class namespace template typename public private protected virtual override new delete using nullptr auto constexpr noexcept std this throw try catch operator explicit friend mutable include define ifndef endif pragma' },
-    go: { line: '//', block: true, quotes: '"\'`', words: 'break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var nil true false error string int int64 bool' },
-    rust: { line: '//', block: true, quotes: '"', words: 'as break const continue crate else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while Some None Ok Err Box Vec String Option Result' },
-    java: { line: '//', block: true, quotes: '"\'', words: 'abstract boolean break byte case catch char class continue default do double else enum extends final finally float for if implements import instanceof int interface long new null package private protected public return short static super switch this throw throws try void while true false var String' },
-    js: { line: '//', block: true, quotes: '"\'`', words: 'async await break case catch class const continue default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield' },
-    ts: { line: '//', block: true, quotes: '"\'`', words: 'async await break case catch class const continue default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield type interface readonly number string boolean unknown any never as' },
-    elixir: { line: '#', block: false, quotes: '"', atoms: true, words: 'def defp defmodule defstruct defmacro do end if else unless case cond with fn when and or not in true false nil import alias require use raise rescue try after receive' },
-    python: { line: '#', block: false, quotes: '"\'', triple: true, words: 'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield self' },
-    csharp: { line: '//', block: true, quotes: '"\'', words: 'abstract as bool break byte case catch char class const continue decimal default delegate do double else enum false finally for foreach if in int interface internal is long namespace new null object out override params private protected public readonly ref return sealed short static string struct switch this throw true try typeof using var virtual void while' },
-    make: { line: '#', block: false, quotes: '', words: '' },
-    text: { line: '', block: false, quotes: '', words: '' }
-  };
-  Object.keys(LANGS).forEach(function (k) { var set = new Set(); LANGS[k].words.split(' ').forEach(function (w) { if (w) set.add(w); }); LANGS[k].set = set; });
-  function langOfPath(path) {
-    var m = /\.([A-Za-z]+)$/.exec(path), ext = m ? m[1].toLowerCase() : '';
-    if (/(^|\/)Makefile$/.test(path) || ext === 'toml' || ext === 'mod') return 'make';
-    return { c: 'c', h: 'c', cpp: 'cpp', hpp: 'cpp', go: 'go', rs: 'rust', java: 'java', js: 'js', mjs: 'js', ts: 'ts', ex: 'elixir', exs: 'elixir', py: 'python', cs: 'csharp' }[ext] || 'text';
-  }
-  function codeSegments(src, lang) {
-    var L = LANGS[lang] || LANGS.text, out = [], i = 0, n = src.length, plain = '';
-    function flush() { if (plain) { out.push([plain, '']); plain = ''; } }
-    function push(t, cls) { flush(); out.push([t, cls]); }
-    while (i < n) {
-      var c = src[i], e;
-      if (L.line && src.startsWith(L.line, i)) { e = src.indexOf('\n', i); if (e < 0) e = n; push(src.slice(i, e), 'tok-kommentariy'); i = e; continue; }
-      if (L.block && c === '/' && src[i + 1] === '*') { e = src.indexOf('*/', i + 2); e = e < 0 ? n : e + 2; push(src.slice(i, e), 'tok-kommentariy'); i = e; continue; }
-      if (L.quotes.indexOf(c) >= 0 && c) {
-        if (L.triple && src.startsWith(c + c + c, i)) { e = src.indexOf(c + c + c, i + 3); e = e < 0 ? n : e + 3; }
-        else {
-          e = i + 1;
-          while (e < n && src[e] !== c && (c === '`' || src[e] !== '\n')) e += src[e] === '\\' ? 2 : 1;
-          if (src[e] === c) e += 1;
-        }
-        push(src.slice(i, e), 'tok-stroka'); i = e; continue;
-      }
-      var prev = i > 0 && /[\p{L}\p{N}_]/u.test(src[i - 1]);
-      if (L.atoms && c === ':' && /[a-z_]/.test(src[i + 1] || '') && !prev && src[i - 1] !== ':') {
-        var am = /^:[a-z_][A-Za-z0-9_]*[?!]?/.exec(src.slice(i, i + 80)); push(am[0], 'tok-stroka'); i += am[0].length; continue;
-      }
-      if (/[0-9]/.test(c) && !prev) { var nm = /^(0x[0-9a-fA-F_]+|[0-9][0-9_]*(\.[0-9_]+)?([eE][-+]?[0-9]+)?)[A-Za-z0-9]*/.exec(src.slice(i, i + 60)); push(nm[0], 'tok-chislo'); i += nm[0].length; continue; }
-      if (/[\p{L}_#]/u.test(c) && !prev) {
-        var wm = /^[#]?[\p{L}\p{N}_]+[?!]?/u.exec(src.slice(i, i + 120));
-        var w = wm ? wm[0] : c;
-        if (L.set.has(w.replace(/^#/, ''))) push(w, 'tok-slovo'); else plain += w;
-        i += w.length; continue;
-      }
-      plain += c; i += 1;
-    }
-    flush();
-    return out;
-  }
   /* Раскрашенные строки. `deco.bad` — номера строк, отмеченных целиком;
      `deco.ranges` — по номеру строки отрезок столбцов, подчёркнутый волной;
      `deco.over` — по номеру строки список `[от, до, класс]` (найденное поиском,
@@ -3299,13 +3418,13 @@
      `keys(ev)` — клавиша раньше самого редактора; `overlay()` — что дорисовать
      поверх текста; `numberOf(j)` — подпись строки в столбце номеров;
      `edit(text, from, to)` — правка без умных замен. Без них редактор тот же. */
-  var OPENER = /^\s*(?:(?:тотальная\s+)?функция|пример|разбор|случай|цикл|класс|интерфейс|тип|метод|утверждение|теорема|монада|моноид|объект|категория\s+«)/u;
+  var OPENER = /^\s*(?:(?:тотальная\s+)?функция|история|пример|разбор|случай|цикл|класс|интерфейс|тип|метод|утверждение|теорема|монада|моноид|объект|категория\s+«)/u;
   function makeEditor(lang, label, onRun, smart) {
     var box = el('div', 'pg-editor');
     var gutter = el('pre', 'pg-gutter'); gutter.setAttribute('aria-hidden', 'true');
     var paintLayer = el('pre', 'pg-paint'); paintLayer.setAttribute('aria-hidden', 'true');
     var area = el('textarea', 'playground-input');
-    area.spellcheck = false; area.setAttribute('wrap', 'off'); area.setAttribute('aria-label', label);
+    area.spellcheck = false; area.setAttribute('wrap', 'soft'); area.setAttribute('aria-label', label);
     area.setAttribute('autocapitalize', 'off'); area.setAttribute('autocomplete', 'off'); area.setAttribute('autocorrect', 'off');
     box.appendChild(gutter); box.appendChild(paintLayer); box.appendChild(area);
     var ed = { root: box, input: area, marks: [], lang: lang };
@@ -3343,8 +3462,24 @@
       var count = area.value.split('\n').length, html = '';
       for (var j = 1; j <= count; j++) html += '<span class="pg-num' + (marked.has(j) ? ' pg-num-bad' : '') + '">' + (ed.numberOf ? ed.numberOf(j) : j) + '</span>';
       gutter.innerHTML = html + '<span class="pg-num"> </span>';
+      ed.layout();
+    };
+    ed.layout = function () {
+      if (!area.clientWidth) return;
+      var wrapping = area.wrap !== 'off';
+      paintLayer.style.width = area.clientWidth + 'px';
+      var numbers = gutter.children;
+      var heights = Array.from(paintLayer.children, function (line) {
+        return wrapping ? line.getBoundingClientRect().height + 'px' : '';
+      });
+      heights.forEach(function (height, j) {
+        if (numbers[j] && numbers[j].style.height !== height) numbers[j].style.height = height;
+      });
       ed.sync();
     };
+    if (typeof ResizeObserver === 'function') new ResizeObserver(ed.layout).observe(area);
+    else window.addEventListener('resize', ed.layout);
+    if (document.fonts) document.fonts.ready.then(ed.layout);
     ed.sync = function () {
       paintLayer.scrollTop = area.scrollTop; paintLayer.scrollLeft = area.scrollLeft;
       gutter.scrollTop = area.scrollTop;
@@ -3357,7 +3492,9 @@
       pos += Math.max(0, Math.min((column || 1) - 1, (all[line - 1] || '').length));
       area.focus(); area.selectionStart = area.selectionEnd = pos;
       var lh = parseFloat(getComputedStyle(area).lineHeight) || 18;
-      area.scrollTop = Math.max(0, (line - 3) * lh);
+      var row = paintLayer.children[line - 1];
+      area.scrollTop = Math.max(0, row ? row.offsetTop - 2 * lh : (line - 3) * lh);
+      ed.sync();
     };
     /* Вставка, которую помнит отмена: `insertText` кладёт правку в историю
        поля. Где команды нет, текст меняется напрямую — без истории, но верно. */
@@ -3522,7 +3659,7 @@
      выключатель. Настройки (`vim`, `nu`, `rnu`, `ic`) лежат в хранилище
      браузера под ключом `flang-playground-editor`; по умолчанию режим выключен. */
   var EDITOR = 'flang-playground-editor';
-  var editorOpt = { vim: false, nu: true, rnu: false, ic: false };
+  var editorOpt = { wrap: true, vim: false, nu: true, rnu: false, ic: false };
   try {
     var keptOpt = JSON.parse(store.get(EDITOR) || '{}') || {};
     Object.keys(editorOpt).forEach(function (k) { if (typeof keptOpt[k] === 'boolean') editorOpt[k] = keptOpt[k]; });
@@ -3537,8 +3674,12 @@
   var keysNote = el('span', 'pg-keys'); keysNote.setAttribute('aria-hidden', 'true');
   var posNote = el('span', 'pg-pos');
   var vimToggle = el('button', 'pg-tool pg-vim-toggle', T.vim.toggle); vimToggle.type = 'button'; vimToggle.title = T.vim.toggleHint;
+  var wrapToggle = el('button', 'pg-tool pg-wrap-toggle', EN ? 'Wrap lines' : 'Перенос строк');
+  wrapToggle.type = 'button';
+  wrapToggle.title = EN ? 'Toggle soft wrapping without editing the source' : 'Переносить длинные строки без изменения кода';
+  wrapToggle.addEventListener('click', function () { setOption('wrap', !editorOpt.wrap); });
   vimToggle.hidden = touchOnly;
-  [modeBadge, cmdLine, keysNote, posNote, vimToggle].forEach(function (n) { modeLine.appendChild(n); });
+  [modeBadge, cmdLine, keysNote, posNote, wrapToggle, vimToggle].forEach(function (n) { modeLine.appendChild(n); });
   var quickfix = el('div', 'pg-quickfix'); quickfix.hidden = true;
   quickfix.setAttribute('role', 'region'); quickfix.setAttribute('aria-label', T.vim.quickfix);
   left.insertBefore(quickfix, statusBar); left.insertBefore(modeLine, statusBar);
@@ -3643,9 +3784,13 @@
   };
   function applyOptions(announce) {
     root.setAttribute('data-vim', editorOpt.vim ? 'on' : 'off');
+    wrapToggle.setAttribute('aria-pressed', String(editorOpt.wrap));
     vimToggle.setAttribute('aria-pressed', editorOpt.vim ? 'true' : 'false');
     vimEditors.forEach(function (x) {
+      x.ed.input.wrap = editorOpt.wrap ? 'soft' : 'off';
+      x.ed.root.setAttribute('data-wrap', editorOpt.wrap ? 'on' : 'off');
       x.ed.root.setAttribute('data-nu', editorOpt.nu || editorOpt.rnu ? 'on' : 'off');
+      x.ed.layout();
       if (announce) x.vim.reset();
       x.refresh();
     });
@@ -3683,8 +3828,14 @@
     /* Курсор всегда на виду: поле ввода само прокручивается только при наборе. */
     function reveal() {
       var at = place(), m = metrics(), top = m.top + at.line * m.line, room = area.clientHeight;
+      if (area.wrap !== 'off') {
+        var row = box.querySelector('.pg-paint').children[at.line];
+        var cursor = row && (row.querySelector('.pg-cursor') || row);
+        if (cursor) top = cursor.offsetTop;
+      }
       if (top - m.line < area.scrollTop) area.scrollTop = Math.max(0, top - m.line - m.top);
       else if (top + 2 * m.line > area.scrollTop + room) area.scrollTop = top + 2 * m.line - room;
+      if (area.wrap !== 'off') { ed.sync(); return; }
       if (!charWidth) {
         var probe = el('span', null, 'xxxxxxxxxxxxxxxxxxxx'); probe.style.cssText = 'position:absolute;visibility:hidden';
         box.querySelector('.pg-paint').appendChild(probe);
@@ -4997,6 +5148,10 @@
     });
     main.root.hidden = !!s.lang; foreignState.editor.root.hidden = !s.lang;
     if (s.lang) foreignState.choose(s.lang);
+    var tile = setupTiles[s.key];
+    if (tile.offsetLeft < setupBar.scrollLeft || tile.offsetLeft + tile.offsetWidth > setupBar.scrollLeft + setupBar.clientWidth) {
+      setupBar.scrollLeft = tile.offsetLeft - 8;
+    }
     var hasText = given.text !== null && given.text !== undefined;
     var draft = hasText ? null : readDraft(s.key);
     var text = hasText ? given.text : draft ? draft.text : setupText(s);

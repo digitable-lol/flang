@@ -399,12 +399,14 @@ jobs:
         env:
           FLANG: ${{ vars.FLANG_PRINTER }}
           FLANG_TMP: ${{ runner.temp }}
-          MEMORY_CEILING_GB: ${{ vars.PRINT_MEMORY_CEILING_GB || '140' }}
-          # Потоков рантайма 16 — почему, сказано у работы `two-prints`.
-          FLANG_THREADS: "16"
+          MEMORY_CEILING_GB: ${{ vars.PRINT_MEMORY_CEILING_GB || '192' }}
+          FLANG_THREADS: "12"
+          FLANG_JOBS: "12"
+          FLANG_MEMO_BYTES: "17179869184"
         run: |
           set -u
           ulimit -v $((MEMORY_CEILING_GB * 1024 * 1024))
+          printf 'RLIMIT_AS=%s KiB\n' "$(ulimit -v)"
           timeout 57600 sh scripts/bootstrap-reprint.sh --check
       # Итог заносится в ведомость руками, одной строкой: дата, «сверка», итог,
       # секунды, пик, байты, потолок, откуда. Иначе следующий не узнает, что
@@ -461,22 +463,12 @@ jobs:
     # старше всех октябрьских и в потолок больше не берётся.
     timeout-minutes: 2100
     env:
-      # Потолок памяти на одну печать, ГиБ: 140 — это пик партии 9a (90,3 ГиБ)
-      # с запасом в полтора раза. `ulimit -v` режет виртуальную память, она
-      # выше резидентной; упёршись, печать падает с ошибкой выделения, а не
-      # уводит раннер в подкачку. Переопределяется переменной репозитория.
-      MEMORY_CEILING_GB: ${{ vars.PRINT_MEMORY_CEILING_GB || '140' }}
+      # Both prints in run 50756077510 reported FLANG_MEMORY under a 140 GiB address-space limit.
+      # Use the same worker counts as the successful independent bootstrap check.
+      MEMORY_CEILING_GB: ${{ vars.PRINT_MEMORY_CEILING_GB || '192' }}
       PRINT_SECONDS: "57600"
-      # ПОТОКОВ РАНТАЙМА 16, а не по числу ядер. Без этой строки рантайм C
-      # берёт по ядру на поток до 64, и на раннере в 256 ядер каждый поток
-      # отнимает адресное пространство у кучи: `flang check` клиента TLS
-      # под 64 потоками — 28 ГиБ виртуальной памяти при 4 ГиБ резидентной,
-      # под 16 — 11 ГиБ, и на 11 % быстрее. Под `ulimit -v` 140 ГиБ вторая
-      # печать прогона 42727223924 упала FLANG_MEMORY в конце печати
-      # связанного, а первая прошла. 16 — столько ядер у gpu, где печатает
-      # куратор. Печатанное от числа потоков не зависит, и обе печати пары
-      # идут с одним и тем же.
-      FLANG_THREADS: "16"
+      FLANG_THREADS: "12"
+      FLANG_JOBS: "12"
       # ЧЕМ ПЕЧАТАТЬ. Пусто — семенем этого же дерева (bootstrap/). Иначе —
       # семенем из bootstrap/ названной ветки или метки (кнопка `printer_ref`
       # или переменная репозитория `PRINTER_REF`): так печатает и куратор,
@@ -560,6 +552,7 @@ jobs:
             exit 2
           fi
           ulimit -v $((MEMORY_CEILING_GB * 1024 * 1024))
+          printf 'RLIMIT_AS=%s KiB\n' "$(ulimit -v)"
           # Вывод идёт В ФАЙЛ, а не в конвейер `| tee`: после конвейера `$?` —
           # это код tee, то есть почти всегда 0, и отказ печати потерялся бы.
           # `2>&1` ОБЯЗАТЕЛЬНО: отметки хода печать пишет в stderr
@@ -612,6 +605,7 @@ jobs:
             exit 2
           fi
           ulimit -v $((MEMORY_CEILING_GB * 1024 * 1024))
+          printf 'RLIMIT_AS=%s KiB\n' "$(ulimit -v)"
           # ОЧЕРЕДЬ ТЯЖЁЛЫХ ПРОГОНОВ МАШИНЫ. Если раннер объявил свою очередь
           # (FLANG_HEAVY_WRAPPER в .env раннера), печать встаёт в неё как
           # всякий тяжёлый прогон: ждёт свободного места, под тем же потолком

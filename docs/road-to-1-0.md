@@ -244,7 +244,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 <!-- СНЯТО 2026-12-19 строк flang/proof/checker/checker.c = 17699 (replay user story calls) --> 17 699 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-12-15 файлов flang/proof/lean/*.lean = 41 (Segal.lean) --> 41 файл,
-<!-- СНЯТО 2026-12-19 строк-в flang/proof/lean/*.lean = 34209 (span monads and Segal maps) --> 34 209 строка.
+<!-- СНЯТО 2026-12-22 строк-в flang/proof/lean/*.lean = 34306 (exact quotient source) --> 34 306 строк.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 

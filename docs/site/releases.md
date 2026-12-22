@@ -6,6 +6,29 @@ Before upgrading, check the breaking changes and known issues for each version s
 
 For details, see the [merge history](../changelog.html) and the [commit log](../journal.html) in Russian.
 
+## 0.9.8 — 22 December 2026
+
+**Generated programs keep postcondition checks when a proof depends on unverified assumptions.**
+
+### Fixes
+
+- [code generation] Retain conditional checks on ten targets. Rebuild programs generated with earlier versions
+- [playground] User Story reports each example row and shows the actual value when an expectation fails
+- [proofs] Count each file once in the proof report and reject repeated paths
+
+### Improvements
+
+- [playground] Toggle soft wrap for long lines. Shift+Enter adds a line to the arguments and Enter runs the example
+- [guide] Open four User Story examples in the browser. The guide and editor share syntax highlighting
+- [category theory] Lean proves the converse of the Segal criterion for the Rezk model. A lesson shows how to fuse two list traversals
+- [code generation] Build generated C projects with CC=ccomp. Try the experimental Rattle verification of functions on u8
+- [release] Release notes compare project metrics with the previous tag
+
+### Known issues
+
+- [Rattle] The prototype handles one u8 argument, constants and branches. The reference consists of all 256 interpreter results
+- [CompCert] Install CompCert separately under its own licence. The translation from flang to C still needs a proof
+
 ## 0.9.7 — 20 December 2026
 
 **Lean verifies the Quillen equivalence between quasi-categories and complete Segal spaces.**

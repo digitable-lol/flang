@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.7",
-  "latest": "0.9.7",
+  "declared": "0.9.8",
+  "latest": "0.9.8",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -14,6 +14,86 @@
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.8",
+      "tag": "v0.9.8",
+      "date": "2026-12-22",
+      "human": "22 декабря 2026",
+      "commit": "4dc93ca",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.8 archive",
+          "commit": "d5cea65"
+        },
+        {
+          "text": "chore(release): version 0.9.8 and its release notes",
+          "commit": "347b86f"
+        },
+        {
+          "text": "test(playground): cover story rows and multiline arguments",
+          "commit": "ea487a2"
+        },
+        {
+          "text": "fix(probes): build article projections before the parallel checks",
+          "commit": "40743d9"
+        },
+        {
+          "text": "chore(seed): conditional contracts survive the compiler reprint",
+          "commit": "ec2175f"
+        },
+        {
+          "text": "fix(interpreter): successful steps return by a tail call",
+          "commit": "36ace3c"
+        },
+        {
+          "text": "fix(emit): transliteration tables have their own entry type",
+          "commit": "6f490a2"
+        },
+        {
+          "text": "fix(compiler): conditional proofs retain runtime postcondition checks",
+          "commit": "66c5e21"
+        },
+        {
+          "text": "chore(seed): the compiler uses shared emitter and parser helpers",
+          "commit": "7ececdf"
+        },
+        {
+          "text": "fix(compiler): decimal imports use an English module name",
+          "commit": "fd18570"
+        },
+        {
+          "text": "refactor(compiler): emitters and parsers share tables and read buffers",
+          "commit": "4245da6"
+        },
+        {
+          "text": "chore(seed): generated Makefiles select the CompCert profile",
+          "commit": "1091002"
+        },
+        {
+          "text": "style(c): the CompCert thread state follows LLVM formatting",
+          "commit": "e2f3d40"
+        },
+        {
+          "text": "fix(c): thread watch state stays local under CompCert",
+          "commit": "46c6296"
+        },
+        {
+          "text": "feat(c): generated Makefiles select CompCert flags for ccomp",
+          "commit": "046b6f3"
+        },
+        {
+          "text": "feat(experiments): compare models and verify list and Rattle examples",
+          "commit": "2e04f1c"
+        },
+        {
+          "text": "chore(release): publish 0.9.7 changelog and package links",
+          "commit": "107c8c5"
+        }
+      ],
+      "hidden": 32
+    },
     {
       "version": "0.9.7",
       "tag": "v0.9.7",

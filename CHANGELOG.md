@@ -6,6 +6,28 @@
 Изменения только в тестах и служебных файлах учтены в общем числе правок.
 Архивы и пакеты доступны на [GitHub](https://github.com/digitable-lol/flang/releases).
 
+## 0.9.8 — 22 декабря 2026
+
+- chore(release): sha256 of the 0.9.8 archive (`d5cea65`)
+- chore(release): version 0.9.8 and its release notes (`347b86f`)
+- test(playground): cover story rows and multiline arguments (`ea487a2`)
+- fix(probes): build article projections before the parallel checks (`40743d9`)
+- chore(seed): conditional contracts survive the compiler reprint (`ec2175f`)
+- fix(interpreter): successful steps return by a tail call (`36ace3c`)
+- fix(emit): transliteration tables have their own entry type (`6f490a2`)
+- fix(compiler): conditional proofs retain runtime postcondition checks (`66c5e21`)
+- chore(seed): the compiler uses shared emitter and parser helpers (`7ececdf`)
+- fix(compiler): decimal imports use an English module name (`fd18570`)
+- refactor(compiler): emitters and parsers share tables and read buffers (`4245da6`)
+- chore(seed): generated Makefiles select the CompCert profile (`1091002`)
+- style(c): the CompCert thread state follows LLVM formatting (`e2f3d40`)
+- fix(c): thread watch state stays local under CompCert (`46c6296`)
+- feat(c): generated Makefiles select CompCert flags for ccomp (`046b6f3`)
+- feat(experiments): compare models and verify list and Rattle examples (`2e04f1c`)
+- chore(release): publish 0.9.7 changelog and package links (`107c8c5`)
+
+Без заголовков учтено 32 правки.
+
 ## 0.9.7 — 20 декабря 2026
 
 - chore(release): sha256 of the 0.9.7 archive (`1a6e7fd`)

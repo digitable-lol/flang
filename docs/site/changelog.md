@@ -6,7 +6,7 @@
 
 См. также [выпуски](releases.html) и [журнал коммитов](journal.html).
 
-Пропущены коммиты с изменениями только в этих каталогах. В скобках указано число путей. `flang/foreign` (путей 63), `flang/experimental` (путей 45), `flang/format` (путей 9), `flang/services` (путей 3), `flang/sugar` (путей 3), `.flangrc` (путей 1), `"docs` (путей 1), `flang/messages` (путей 1), `flangtutor` (путей 1), `install.sh` (путей 1).
+Пропущены коммиты с изменениями только в этих каталогах. В скобках указано число путей. `flang/foreign` (путей 63), `flang/experimental` (путей 48), `flang/format` (путей 9), `flang/services` (путей 3), `flang/sugar` (путей 3), `.flangrc` (путей 1), `"docs` (путей 1), `flang/messages` (путей 1), `flangtutor` (путей 1), `install.sh` (путей 1).
 
 ## Показатели
 
@@ -27,31 +27,55 @@
 
 ## Сводка
 
-Коммит `f5f6d6274` от 20 декабря 2026. В цепочке первых родителей 6109, из них слияний 1262; коммитов в истории 11500.
+Коммит `4dc93ca88` от 21 декабря 2026. В цепочке первых родителей 6158, из них слияний 1262; коммитов в истории 11549.
 
 | Число | Сейчас | За последнее слияние | За десять последних |
 |---|---:|---:|---:|
 | Компилятор на JavaScript | 0 | 0 | 0 |
-| Эталон компилятора на flang | 149913 | 0 | +40 |
-| Программ на flang | 1813 | 0 | +4 |
-| Объявлений `тотальная функция` | 22350 | 0 | +6 |
-| Объявлений `функция` | 3988 | 0 | +2 |
+| Эталон компилятора на flang | 149375 | 0 | −498 |
+| Программ на flang | 1817 | 0 | +8 |
+| Объявлений `тотальная функция` | 22377 | 0 | +33 |
+| Объявлений `функция` | 3989 | 0 | +3 |
 | Объявлений `теорема` | 579 | 0 | 0 |
 | Файлов проверок | 0 | 0 | 0 |
 | Заметок базы знаний | 0 | 0 | 0 |
 
 Последний столбец показывает разницу с состоянием после десятого по счёту слияния, начиная с последнего.
 
+## 21 декабря 2026
+
+**Прямые коммиты**
+
+- chore(release): sha256 of the 0.9.8 archive (`d5cea6517`)
+- chore(release): version 0.9.8 and its release notes (`347b86f50`)
+- test(playground): cover story rows and multiline arguments (`ea487a220`)
+- fix(probes): build article projections before the parallel checks (`40743d927`)
+- chore(seed): conditional contracts survive the compiler reprint (`ec2175fba`)
+- fix(interpreter): successful steps return by a tail call (`36ace3c5e`)
+- fix(emit): transliteration tables have their own entry type (`6f490a26a`)
+
+Без заголовков учтено 20 правок.
+
 ## 20 декабря 2026
 
 **Прямые коммиты**
 
+- fix(compiler): conditional proofs retain runtime postcondition checks (`66c5e21ec`)
+- chore(seed): the compiler uses shared emitter and parser helpers (`7ececdf3c`)
+- fix(compiler): decimal imports use an English module name (`fd18570c4`)
+- refactor(compiler): emitters and parsers share tables and read buffers (`4245da6f0`)
+- chore(seed): generated Makefiles select the CompCert profile (`1091002a4`)
+- style(c): the CompCert thread state follows LLVM formatting (`e2f3d4015`)
+- fix(c): thread watch state stays local under CompCert (`46c6296d6`)
+- feat(c): generated Makefiles select CompCert flags for ccomp (`046b6f37c`)
+- feat(experiments): compare models and verify list and Rattle examples (`2e04f1ca4`)
+- chore(release): publish 0.9.7 changelog and package links (`107c8c526`)
 - chore(release): sha256 of the 0.9.7 archive (`1a6e7fdb4`)
 - chore(release): version 0.9.7 and its release notes (`278e0f619`)
 - feat(categories): prove the Joyal and Rezk model comparison (`0c3a0e1e6`)
 - chore(release): publish 0.9.6 changelog and package links (`0435b8620`)
 
-Без заголовков учтено 2 правки.
+Без заголовков учтено 14 правок.
 
 ## 19 декабря 2026
 

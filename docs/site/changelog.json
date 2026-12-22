@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "голова": "f5f6d6274429c8f300aac34a8145d6dea97a3c7e",
-  "головаКоротко": "f5f6d6274",
-  "головаДата": "2026-12-20",
-  "шаговСтвола": 6109,
-  "всегоКоммитов": 11500,
+  "голова": "4dc93ca88a76ade227efc9db8bedc4e5d7f04994",
+  "головаКоротко": "4dc93ca88",
+  "головаДата": "2026-12-21",
+  "шаговСтвола": 6158,
+  "всегоКоммитов": 11549,
   "измерители": [
     {
       "ключ": "js",
@@ -49,10 +49,10 @@
   ],
   "сейчас": {
     "js": 0,
-    "bliznec": 149913,
-    "programm": 1813,
-    "totalnyh": 22350,
-    "obychnyh": 3988,
+    "bliznec": 149375,
+    "programm": 1817,
+    "totalnyh": 22377,
+    "obychnyh": 3989,
     "teorem": 579,
     "proverok": 0,
     "zametok": 0
@@ -64,7 +64,7 @@
     },
     {
       "корень": "flang/experimental",
-      "путей": 45
+      "путей": 48
     },
     {
       "корень": "flang/format",
@@ -100,6 +100,7 @@
     }
   ],
   "дни": [
+    "2026-12-21",
     "2026-12-20",
     "2026-12-19",
     "2026-12-18",
@@ -42946,8 +42947,82 @@
   ],
   "прямые": [
     {
+      "дата": "2026-12-21",
+      "записи": [
+        {
+          "текст": "chore(release): sha256 of the 0.9.8 archive",
+          "коммит": "d5cea6517"
+        },
+        {
+          "текст": "chore(release): version 0.9.8 and its release notes",
+          "коммит": "347b86f50"
+        },
+        {
+          "текст": "test(playground): cover story rows and multiline arguments",
+          "коммит": "ea487a220"
+        },
+        {
+          "текст": "fix(probes): build article projections before the parallel checks",
+          "коммит": "40743d927"
+        },
+        {
+          "текст": "chore(seed): conditional contracts survive the compiler reprint",
+          "коммит": "ec2175fba"
+        },
+        {
+          "текст": "fix(interpreter): successful steps return by a tail call",
+          "коммит": "36ace3c5e"
+        },
+        {
+          "текст": "fix(emit): transliteration tables have their own entry type",
+          "коммит": "6f490a26a"
+        }
+      ],
+      "скрыто": 20
+    },
+    {
       "дата": "2026-12-20",
       "записи": [
+        {
+          "текст": "fix(compiler): conditional proofs retain runtime postcondition checks",
+          "коммит": "66c5e21ec"
+        },
+        {
+          "текст": "chore(seed): the compiler uses shared emitter and parser helpers",
+          "коммит": "7ececdf3c"
+        },
+        {
+          "текст": "fix(compiler): decimal imports use an English module name",
+          "коммит": "fd18570c4"
+        },
+        {
+          "текст": "refactor(compiler): emitters and parsers share tables and read buffers",
+          "коммит": "4245da6f0"
+        },
+        {
+          "текст": "chore(seed): generated Makefiles select the CompCert profile",
+          "коммит": "1091002a4"
+        },
+        {
+          "текст": "style(c): the CompCert thread state follows LLVM formatting",
+          "коммит": "e2f3d4015"
+        },
+        {
+          "текст": "fix(c): thread watch state stays local under CompCert",
+          "коммит": "46c6296d6"
+        },
+        {
+          "текст": "feat(c): generated Makefiles select CompCert flags for ccomp",
+          "коммит": "046b6f37c"
+        },
+        {
+          "текст": "feat(experiments): compare models and verify list and Rattle examples",
+          "коммит": "2e04f1ca4"
+        },
+        {
+          "текст": "chore(release): publish 0.9.7 changelog and package links",
+          "коммит": "107c8c526"
+        },
         {
           "текст": "chore(release): sha256 of the 0.9.7 archive",
           "коммит": "1a6e7fdb4"
@@ -42965,7 +43040,7 @@
           "коммит": "0435b8620"
         }
       ],
-      "скрыто": 2
+      "скрыто": 14
     },
     {
       "дата": "2026-12-19",

@@ -15,6 +15,27 @@
 | [Алгебра](../../flang/tt/library/algebra) | Моноиды, группы, кольца, модули, абелевы категории |
 | [Примеры](../../flang/tt/examples) | Небольшие модули и образцы развёрнутых утверждений |
 
+## Три результата и их предпосылки
+
+- [Аргумент малого объекта](../../flang/tt/library/category/factorization/small-object-conclusion.ttsrc)
+  даёт разложение стрелки в два шага. Сначала к области определения приклеивают
+  клетки из заданного семейства до предельного шага. Тогда для второй стрелки
+  можно решить задачу подъёма против каждой порождающей стрелки.
+  В определении `«Аргумент малого объекта»` перечислены нужные копределы,
+  условия на порядок шагов и малость областей. В доказательстве явно строится
+  [цепь](../../flang/tt/library/category/factorization/small-object-argument.ttsrc).
+- [Абелева категория Гротендика](../../flang/tt/library/algebra/grothendieck-category.ttsrc)
+  имеет малые копределы и семейство образующих. Фильтрованные копределы
+  сохраняют мономорфизмы. Для малой абелевой категории библиотека строит
+  [такую структуру на категории точных слева функторов в абелевы группы](../../flang/tt/library/algebra/left-exact-grothendieck.ttsrc).
+  Это отдельное понятие от [конструкции Гротендика](../../flang/tt/library/category/grothendieck-category.ttsrc),
+  где объекты собирают из данных над базовой категорией.
+- [Ограниченное вложение Йонеды](../../flang/tt/library/category/types/restricted-yoneda-equivalence.ttsrc)
+  сопоставляет объекту функтор, который на каждом выбранном пробном объекте
+  возвращает множество стрелок из него в исходный. Для доказательства
+  эквивалентности нужны полная строгость и существенная сюръективность.
+  Условия указаны в типе результата.
+
 ## Подготовка
 
 Выполняйте команды в корне репозитория в Linux. Нужны компилятор C, Make, Git,
@@ -72,7 +93,7 @@ lib=flang/tt/library
 plan=flang/tt/tools/check-library.fscript
 export TT_CACHE="$(mktemp -d)"
 export TT_KEEP_RECORD="$PWD/output/library.ttr"
-bootstrap/flang io "$plan" --plan Библиотека --timeout 14400000 -- \
+bootstrap/flang io "$plan" --plan Библиотека --timeout 43200000 -- \
   "$lib/manifest.txt" "$lib/category/limits/manifest.txt" \
   "$lib/manifest-after-limits.txt" "$lib/order/manifest.txt" "$lib/algebra/manifest.txt"
 ```

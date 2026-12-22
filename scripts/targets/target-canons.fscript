@@ -136,10 +136,13 @@
     "t=$0; o=$1; shift; ",
     "mkdir -p \"$o/$t\" || exit 1; ",
     "printf 'root = true\\n' > \"$o/$t/.editorconfig\" || exit 1; ",
-    "jobs=''; for f; do n=$(basename \"$f\" .flang); ",
+    "failed=0; jobs=''; count=0; ",
+    "wait_batch() { for job in $jobs; do wait \"$job\" || failed=1; done; jobs=''; count=0; }; ",
+    "for f; do n=$(basename \"$f\" .flang); ",
     "(bootstrap/flang emit \"$f\" --target \"$t\" --out \"$o/$t/$n\" >/dev/null 2>\"$o/$t.$n.err\" || ",
-    "{ echo \"emit $t: $f\" >&2; sed -n '1,3p' \"$o/$t.$n.err\" >&2; exit 1; }) & jobs=\"$jobs $!\"; done; ",
-    "failed=0; for job in $jobs; do wait \"$job\" || failed=1; done; exit \"$failed\""] по ""
+    "{ echo \"emit $t: $f\" >&2; sed -n '1,3p' \"$o/$t.$n.err\" >&2; exit 1; }) & jobs=\"$jobs $!\"; ",
+    "count=$((count + 1)); if [ \"$count\" -ge 2 ]; then wait_batch; fi; done; ",
+    "wait_batch; exit \"$failed\""] по ""
 
 тотальная функция «Tree»
   принимает answers: список «Answer»

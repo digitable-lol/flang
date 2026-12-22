@@ -21,7 +21,8 @@
 // в никуда. Молчаливое ухудшение —
 // то, ради чего этот проект вообще существует.
 
-import { categoryPage, readCategories } from './category-map.mjs';
+import { categoryExamples } from './category-practice.mjs';
+import { lessonProgram, categoryPage, readCategories } from './category-map.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, rmSync, copyFileSync, cpSync, statSync } from 'node:fs';
 import { join, dirname, basename, relative } from 'node:path';
@@ -817,6 +818,7 @@ const вРазметку = (значение) => JSON.stringify(значение
 // на странице либо внешний, либо ведёт на страницу или файл сборки. Считается
 // от каталога страницы, как считает браузер.
 const файлыСборки = new Set([
+  'skills/flang/SKILL.md', 'rag/ru.json.gz', 'rag/en.json.gz', 'rag/query.mjs', 'rag/schema.json',
   ...адресаСтраниц, ...адресаПереездов, 'style.css', 'search.js', 'playground.js', ...ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ,
 ]);
 for (const с of страницы) {
@@ -1204,6 +1206,357 @@ if (беды.length) {
   process.exit(1);
 }
 
+// Sparse TF-IDF. The downloaded client and the build share the same tokenizer and weighting.
+function ragTokens(value) {
+  const words = value.normalize('NFKC').toLowerCase().replaceAll('ё', 'е')
+    .match(/[\p{L}\d_]+/gu) || [];
+  const ignore = /^(what|is|the|a|an|are|to|of|how|do|does|and|что|такое|чем|как|это|в|у|на|для|и|отличается)$/u;
+  return words.filter(word => word.length <= 64 && !ignore.test(word)).map(word => {
+    if (word.length >= 4 && /^[а-я]+$/.test(word)) {
+      const suffix = /(иями|ами|ями|его|ого|ему|ому|ая|ый|ии|ия|ий|ию|ие|ей|ом|ем|ой|ам|ях|ах|ов|ы|а|я|е|у|и|о|ю)$/u;
+      return word.replace(suffix, '');
+    }
+    if (word === 'sheaves') return 'sheaf';
+    return word.replace(/^([a-z]{3,})ies$/, '$1y').replace(/^([a-z]{3,}[^s])s$/, '$1');
+  });
+}
+
+function ragVector(tokens, vocab, idf) {
+  const counts = new Map();
+  for (const token of tokens) {
+    const id = vocab.get(token);
+    if (id !== undefined) counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  let norm = 0;
+  const vector = [];
+  for (const id of [...counts.keys()].sort((a, b) => a - b)) {
+    const weight = (1 + Math.log(counts.get(id))) * idf[id];
+    norm += weight * weight;
+    vector.push(id, weight);
+  }
+  norm = Math.sqrt(norm);
+  for (let i = 1; i < vector.length; i += 2) vector[i] = Math.round(vector[i] * 65535 / norm);
+  return vector;
+}
+
+function encodeQuery(index, query) {
+  const vocab = new Map(index.terms.map((term, i) => [term, i]));
+  return ragVector(ragTokens(query), vocab, index.idf);
+}
+
+function search(index, query, options = {}) {
+  const { limit = 5, domain, kind } = options;
+  const queryVector = encodeQuery(index, query);
+  const weights = new Map();
+  for (let i = 0; i < queryVector.length; i += 2) weights.set(queryVector[i], queryVector[i + 1]);
+  if (!weights.size) return [];
+  const matched = new Set([...weights.keys()].map(id => index.terms[id]));
+  const matches = [];
+  for (const node of index.nodes) {
+    if ((domain && node.domain !== domain) || (kind && node.kind !== kind)) continue;
+    const { vector, ...record } = node;
+    let dot = 0, hits = 0;
+    for (let i = 0; i < vector.length; i += 2) {
+      const weight = weights.get(vector[i]);
+      if (!weight) continue;
+      dot += weight * vector[i + 1];
+      hits += 1;
+    }
+    if (!dot) continue;
+    const cosine = dot / 65535 ** 2;
+    const names = [node.title.split(' · ').at(-1), ...(node.aliases || [])];
+    let heading = 0;
+    for (const name of names) {
+      const title = new Set(ragTokens(name));
+      const overlap = [...matched].filter(token => title.has(token)).length;
+      heading = Math.max(heading, 2 * overlap / (matched.size + title.size));
+    }
+    const score = 0.45 * cosine + 0.3 * hits / matched.size + 0.25 * heading;
+    matches.push({ ...record, score: +score.toFixed(6), cosine: +cosine.toFixed(6) });
+  }
+  return matches.sort((a, b) => b.score - a.score).slice(0, limit);
+}
+
+async function loadIndex({ lang = 'ru', file } = {}) {
+  if (!['ru', 'en'].includes(lang)) throw Error('Expected --lang ru or --lang en');
+  let bytes;
+  if (file) bytes = readFileSync(file);
+  else {
+    const response = await fetch('https://digitable-lol.github.io/flang/rag/' + lang + '.json.gz');
+    if (!response.ok) throw Error('HTTP ' + response.status + ' fetching ' + response.url);
+    bytes = Buffer.from(await response.arrayBuffer());
+  }
+  const index = JSON.parse((bytes[0] === 31 && bytes[1] === 139 ? gunzipSync(bytes) : bytes).toString('utf8'));
+  if (index.schema !== 1 || !Array.isArray(index.nodes)) throw Error('Unsupported flang index');
+  return index;
+}
+
+async function ragMain() {
+  const { values, positionals } = parseArgs({
+    options: {
+      file: { type: 'string' }, lang: { type: 'string' }, limit: { type: 'string' },
+      domain: { type: 'string' }, kind: { type: 'string' },
+      json: { type: 'boolean' }, export: { type: 'boolean' }, help: { type: 'boolean' },
+    },
+    allowPositionals: true,
+  });
+  const query = positionals.join(' ').trim();
+  if (values.help || (!values.export && !query)) {
+    console.log('node query.mjs [--file ru.json.gz | --lang en] [--domain language|category] [--kind theorem]');
+    console.log('               [--limit 5] [--json] "search terms"');
+    console.log('node query.mjs --file ru.json.gz --export > chunks.jsonl');
+    return;
+  }
+  const limit = Number(values.limit ?? 5);
+  if (!Number.isSafeInteger(limit) || limit < 1) throw Error('Expected a positive --limit');
+  if (values.domain && !['language', 'category'].includes(values.domain)) throw Error('Unknown --domain');
+  const index = await loadIndex(values);
+  if (values.export) {
+    for (const { vector, ...row } of index.nodes) {
+      if (values.domain && values.domain !== row.domain) continue;
+      if (values.kind && values.kind !== row.kind) continue;
+      console.log(JSON.stringify({ lang: index.lang, version: index.version, commit: index.commit, ...row }));
+    }
+    return;
+  }
+  const rows = search(index, query, { ...values, limit });
+  if (values.json) console.log(JSON.stringify(rows));
+  else for (const row of rows) {
+    console.log(row.score.toFixed(3), row.title, '\n' + row.url + '\n' + row.text.slice(0, 360) + '\n');
+  }
+}
+
+const ragClient = [
+  "import { readFileSync } from 'node:fs';",
+  "import { gunzipSync } from 'node:zlib';",
+  "import { pathToFileURL } from 'node:url';",
+  "import { parseArgs } from 'node:util';",
+  ...[ragTokens, ragVector, encodeQuery, search, loadIndex, ragMain].map(fn => fn.toString()),
+  'export { loadIndex, encodeQuery, search };',
+  'if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await ragMain();',
+  '',
+].join('\n\n');
+
+function ragText(html) {
+  return html.replace(/<svg\b[\s\S]*?<\/svg>/gu, '')
+    .replace(/<\/(p|pre|li|tr|blockquote|h[1-6])>/gu, '\n').replace(/<\/t[dh]>/gu, '  ')
+    .replace(/<[^>]+>/gu, '').replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&quot;/gu, '"')
+    .replace(/&#39;/gu, "'").replace(/&amp;/gu, '&').replace(/\n{3,}/gu, '\n\n').trim();
+}
+
+function ragParts(text) {
+  const parts = [];
+  while (text.length > 1800) {
+    let end = text.lastIndexOf('\n', 1800);
+    if (end < 900) end = text.lastIndexOf(' ', 1800);
+    if (end < 900) end = /[\uD800-\uDBFF]/.test(text[1799]) ? 1799 : 1800;
+    parts.push(text.slice(0, end).trimEnd());
+    text = text.slice(end).trimStart();
+  }
+  parts.push(text);
+  return parts;
+}
+
+function ragIndex(lang) {
+  const base = 'https://digitable-lol.github.io/flang/';
+  const commit = ПРОИСХОЖДЕНИЕ.commit || null;
+  const github = 'https://github.com/digitable-lol/flang/blob/' + (commit || 'main') + '/';
+  const map = base + (lang === 'ru' ? '' : 'en/') + 'category-map.html#';
+  const nodes = [], edges = [], ids = new Set(), distinct = new Set();
+  const add = node => {
+    if (ids.has(node.id)) throw Error('Duplicate retrieval node ' + node.id);
+    ids.add(node.id);
+    nodes.push(node);
+    return node.id;
+  };
+  const link = (a, relation, b) => {
+    const key = [a, relation, b].join('\0');
+    if (!distinct.has(key)) edges.push([a, relation, b]);
+    distinct.add(key);
+  };
+  const pageAt = new Map(), pending = [];
+  for (const page of страницы) {
+    if ((page.язык || 'ru') !== lang) continue;
+    const url = base + page.адрес;
+    const domain = /^(en\/)?(category-map|categories)\.html$/.test(page.адрес) ? 'category' : 'language';
+    const source = page.из ? github + page.из : url;
+    const pageId = 'page:' + page.адрес;
+    const sections = page.html.split(/(?=<h[2-6] id=")/u);
+    const parents = [{ level: 1, id: pageId }];
+    for (const section of sections) {
+      const match = /^<h([2-6]) id="([^"]+)">([\s\S]*?)<\/h[2-6]>/u.exec(section);
+      const anchor = match ? '#' + match[2] : '';
+      const href = url + anchor;
+      const title = page.имя + (match ? ' · ' + ragText(match[3]) : '');
+      const id = pageId + anchor;
+      const kind = match ? 'section' : 'page';
+      pageAt.set(href, id);
+      const body = ragText(section);
+      const parts = ragParts(body || title);
+      for (const [i, text] of parts.entries()) {
+        const part = i ? id + '/' + i : id;
+        add({ id: part, domain, kind: i ? 'chunk' : kind, title, text, url: href, source });
+        if (i) link(id, 'contains', part);
+      }
+      if (match) {
+        const level = Number(match[1]);
+        while (parents.length > 1 && parents.at(-1).level >= level) parents.pop();
+        link(parents.at(-1).id, 'contains', id);
+        parents.push({ level, id });
+      }
+      for (const m of section.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gu)) {
+        const target = new URL(m[1].replaceAll('&amp;', '&'), url);
+        if (target.href.startsWith(base)) pending.push([id, decodeURI(target.href.split('?')[0])]);
+      }
+    }
+  }
+  for (const [from, address] of pending) {
+    const to = pageAt.get(address) || pageAt.get(address.split('#')[0]);
+    if (to && from !== to) link(from, 'links', to);
+  }
+
+  const { groups, modules, guide, stories } = categories;
+  const examples = categoryExamples((ru, en) => lang === 'ru' ? ru : en);
+  const names = new Map(groups.map(([id, ru, en]) => [id, lang === 'ru' ? ru : en]));
+  const guideFile = github + 'docs/site/category-guide.json';
+  const declaration = (path, title) => 'decl:' + path + ':' + title;
+  const cat = node => add({ domain: 'category', ...node });
+  const termLabels = new Map();
+  for (const [topic, title] of names) {
+    const lesson = guide.lessons[topic];
+    const exercise = examples[topic];
+    const story = stories[topic];
+    const id = 'topic:' + topic;
+    const url = map + 'topic/' + topic;
+    const text = lesson[lang].join('\n\n').replace(/\{(\w+):([^{}]+)\}/gu, (_, term, label) => {
+      if (!termLabels.has(term)) termLabels.set(term, new Set());
+      termLabels.get(term).add(label);
+      link(id, 'mentions', 'term:' + term);
+      return label;
+    });
+    const reference = 'https://ncatlab.org/nlab/show/' + exercise.ref;
+    const aliases = [decodeURIComponent(exercise.ref).replaceAll('+', ' ')];
+    cat({ id, kind: 'topic', topic, title, aliases, text, url, source: guideFile, reference });
+    link(pageAt.get(map.slice(0, -1)), 'contains', id);
+    link(id, 'next', 'topic:' + lesson.next);
+    const program = lessonProgram(lesson, exercise.fields.map(field => field.values));
+    const practice = cat({
+      id: 'practice:' + topic, kind: 'practice', topic, title: exercise.name, reference,
+      text: [exercise.idea, exercise.task, exercise.law, program].join('\n\n'),
+      url: map + 'practice/' + exercise.path, source: github + 'docs/site/category-practice.mjs',
+    });
+    link(id, 'contains', practice);
+    link(practice, 'uses', 'module:' + exercise.path);
+    const [path, name] = story.result;
+    const storyId = cat({
+      id: 'story:' + topic, kind: 'story', topic, title: story[lang][0], text: story[lang].join('\n'),
+      url: map + 'associations/topic/' + topic, source: github + 'docs/site/category-stories.json',
+    });
+    link(id, 'contains', storyId);
+    link(storyId, 'illustrates', declaration(path, name));
+  }
+  for (const [key, term] of Object.entries(guide.terms)) {
+    const topic = term.topic, text = term[lang];
+    const id = cat({
+      id: 'term:' + key, kind: 'term', topic, title: text.split('. ')[0], text,
+      aliases: [...(termLabels.get(key) || [])], url: map + 'topic/' + topic, source: guideFile,
+    });
+    link('topic:' + topic, 'contains', id);
+  }
+  const kinds = new Map([
+    ['теорема', 'theorem'], ['структура', 'structure'], ['определение', 'definition'],
+    ['индуктивный тип', 'inductive'],
+  ]);
+  for (const m of modules) {
+    const { path, topic, title, links, entries } = m;
+    const file = 'flang/tt/library/category/' + path + '.ttsrc';
+    const source = github + file, url = map + path;
+    const lines = readFileSync(join(КОРЕНЬ, file), 'utf8').split(/\r?\n/);
+    const header = lines.slice(0, entries[0][2] - 1).join('\n').trim();
+    const id = cat({ id: 'module:' + path, kind: 'module', topic, title, path, text: header, source, url });
+    link('topic:' + topic, 'contains', id);
+    for (const n of links) link(id, 'imports', 'module:' + modules[n].path);
+    const symbols = new Map();
+    for (const owner of [m, ...new Set(links.map(n => modules[n]))]) {
+      for (const [, name] of owner.entries) {
+        symbols.set(name, symbols.has(name) ? null : declaration(owner.path, name));
+      }
+    }
+    for (const [i, [tag, name, line]] of entries.entries()) {
+      const end = (entries[i + 1]?.[2] || lines.length + 1) - 1;
+      const text = lines.slice(line - 1, end).join('\n').trimEnd();
+      const entry = cat({
+        id: declaration(path, name), kind: kinds.get(tag), topic, title: name, path, line, text, url,
+        source: source + '#L' + line,
+      });
+      link(id, 'declares', entry);
+      for (const mention of text.matchAll(/«([^»\n]+)»/gu)) {
+        const to = symbols.get(mention[1]);
+        if (to && entry !== to) link(entry, 'quotes', to);
+      }
+    }
+  }
+  for (const [from, relation, to] of edges) {
+    if (!ids.has(from) || !ids.has(to)) throw Error('Unknown node in ' + [from, relation, to].join(' '));
+  }
+  const df = new Map(), bags = [];
+  for (const row of nodes) {
+    const labels = row.topic ? [names.get(row.topic), row.path || ''] : [];
+    const words = ragTokens([row.title, row.title, row.title, row.text, ...(row.aliases || []), ...labels].join('\n'));
+    for (const t of new Set(words)) df.set(t, (df.get(t) || 0) + 1);
+    bags.push(words);
+  }
+  const terms = [...df.keys()].sort();
+  const idf = terms.map(term => +(1 + Math.log((nodes.length + 1) / (df.get(term) + 1))).toFixed(6));
+  const vocab = new Map(terms.map((t, i) => [t, i]));
+  for (const [i, node] of nodes.entries()) node.vector = ragVector(bags[i], vocab, idf);
+  return { schema: 1, lang, version: ВЕРСИЯ, commit, terms, idf, nodes, edges };
+}
+
+async function makeRag() {
+  const files = new Map([['query.mjs', ragClient]]);
+  const schema = {
+    schema: 1, version: ВЕРСИЯ, commit: ПРОИСХОЖДЕНИЕ.commit || null,
+    files: {},
+    encoding: 'UTF-8 JSON, gzip. One index and one vocabulary per language.',
+    ids: 'Pages use published paths and anchors. Modules use TT paths. Declarations use TT paths and names.',
+    nodes: {
+      id: 'Stable key within a language', title: 'Human-readable title', text: 'Plain text or TT source',
+      domain: 'language or category', kind: 'Record type', topic: 'Optional category topic key',
+      source: 'Source URL; declarations use line permalinks. TT text stays in the original Russian in both files.',
+      aliases: 'Optional labels from the glossary and nLab',
+      url: 'Reader URL', reference: 'Optional nLab URL', line: 'Optional one-based line', path: 'Optional TT path',
+      vector: 'Alternating zero-based term index and round(65535 * L2-normalized TF-IDF weight).',
+    },
+    edges: '[from node ID, relation, to node ID]. Imports are direct imports within the category library.',
+    quotes: 'Quoted TT name unique in its module and direct imports. Does not imply a proof dependency.',
+    tokenizer: 'NFKC, lowercase, fold Russian yo, filter common words and trim suffixes. See ragTokens in query.mjs.',
+    tf: '1 + ln(count) over 3 copies of title, text, aliases, topic name and TT path. Queries use text once.',
+    idf: 'idf[i] = 1 + ln((1 + nodes.length) / (1 + document frequency of terms[i])), rounded to 6 decimals.',
+    cosine: 'Dot product of quantized query and document vectors divided by 65535 squared.',
+    score: '0.45 cosine + 0.3 query term coverage + 0.25 best heading or alias Dice overlap. Stable ties.',
+    reindex: 'node query.mjs --file ru.json.gz --export > chunks.jsonl. Embed title and text, keep id and source.',
+  };
+  for (const lang of ['ru', 'en']) {
+    const index = ragIndex(lang);
+    const topics = search(index, lang === 'ru' ? 'Квазикатегории' : 'Quasi-categories', { kind: 'topic' });
+    if (topics[0]?.id !== 'topic:higher') throw Error('Cannot retrieve the quasi-category lesson in ' + lang);
+    const name = lang + '.json.gz';
+    const bytes = new Blob([JSON.stringify(index)]).stream().pipeThrough(new CompressionStream('gzip'));
+    const buffer = Buffer.from(await new Response(bytes).arrayBuffer());
+    files.set(name, buffer);
+    const kinds = {}, relations = {};
+    for (const { kind } of index.nodes) kinds[kind] = (kinds[kind] || 0) + 1;
+    for (const [, relation] of index.edges) relations[relation] = (relations[relation] || 0) + 1;
+    schema.files[name] = { bytes: buffer.length, kinds, relations, terms: index.terms.length };
+    console.log('RAG', name, buffer.length, 'bytes', index.nodes.length, 'nodes', index.edges.length, 'edges');
+  }
+  files.set('schema.json', JSON.stringify(schema, null, 2) + '\n');
+  return files;
+}
+
+const ragFiles = await makeRag();
+
 if (ТОЛЬКО_ПРОВЕРКА) {
   const английских = страницы.filter((с) => с.язык === 'en').length;
   console.log(
@@ -1226,6 +1579,11 @@ if (ТОЛЬКО_ПРОВЕРКА) {
 
 rmSync(ВЫХОД, { recursive: true, force: true });
 mkdirSync(ВЫХОД, { recursive: true });
+mkdirSync(join(ВЫХОД, 'skills', 'flang'), { recursive: true });
+const skill = ['skills', 'flang', 'SKILL.md'];
+copyFileSync(join(КОРЕНЬ, 'docs', 'site', ...skill), join(ВЫХОД, ...skill));
+mkdirSync(join(ВЫХОД, 'rag'), { recursive: true });
+for (const [name, content] of ragFiles) writeFileSync(join(ВЫХОД, 'rag', name), content);
 for (const с of страницы) {
   const файл = join(ВЫХОД, с.адрес);
   mkdirSync(dirname(файл), { recursive: true });

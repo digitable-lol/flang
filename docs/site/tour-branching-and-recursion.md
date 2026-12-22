@@ -1,9 +1,7 @@
 # Branching, matching and recursion
 
-Use `если` to choose a value based on a condition. Then use `разбор` to
-distinguish an empty list from a nonempty one and write a recursive
-function. Compare the result with the operations in
-[Lists and strings](tour-lists-and-strings.html).
+A branch selects an expression. In flang, `если` uses a Boolean and `разбор` looks at the shape of a value.
+Recursion means calling a function from its own body, for instance on the items after the first one.
 
 ## One file, three functions
 
@@ -64,6 +62,8 @@ Save this as `delivery.flang`:
     случай голова и хвост
       то (голова равен 0) или («Есть бесплатные» от хвост)
 ```
+
+:::cost-branch
 
 ```text insert output: check docs/examples/tour/branching/delivery.flang
 $ flang check docs/examples/tour/branching/delivery.flang
@@ -210,10 +210,3 @@ docs/examples/tour/exercises/3-count-above/solution/count-above.flang: пров�
 ```
 
 </details>
-
-## Next
-
-- [Functions that always terminate](tour-termination.html) — the next page of
-  the tour: what to do when the compiler cannot see that recursion ends
-- [Which construct to use when](which-construct.html) — choosing a form for a
-  task, with examples

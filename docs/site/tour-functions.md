@@ -50,6 +50,8 @@ Save the program as `price.flang`.
   («Цена со скидкой» от цена и скидка) плюс доставка
 ```
 
+:::cost-functions
+
 ## Run
 
 ```bash
@@ -178,7 +180,7 @@ printf '%s\n' '{"fn":"К оплате","args":[{"n":"1000"},{"n":"15"},{"n":"300
 
 ## A name the language has taken
 
-The Russian word `процент` is a [keyword](glossary.html). To use it as
+The Russian word `процент` is a [keyword](../glossary.html). To use it as
 a parameter name, write `«процент»` in the declaration and at each use.
 
 ## Check yourself
@@ -236,7 +238,3 @@ Replace the last line of the function and try again.
 ```
 
 </details>
-
-## Next
-
-[Lists and strings](tour-lists-and-strings.html) · [First proof](first-proof.html) · [Command reference](cli.html)

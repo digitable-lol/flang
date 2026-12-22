@@ -33,7 +33,7 @@ Save the code in `cost.flang`. Run `export FLANG_LANG=en` for English summaries 
   позиция.цена умножить на позиция.штук
 ```
 
-@@cost-item@@
+:::cost-item
 
 ```bash
 flang run cost.flang --function "Стоимость позиции" --args '{"позиция":{"название":"чай","цена":120,"штук":3}}'

@@ -149,6 +149,8 @@ export function якорь(текст) {
    языком и словом playground может стоять refused — пример, который обязан
    быть опровергнут. */
 function заголовокПесочницы(шапка) {
+  const title = /(?:^|\s)title="([^"]+)"/u.exec(шапка);
+  if (title) return ` data-caption="${экранировать(title[1])}"`;
   const м = /^\S+(?:\s+refused)?\s+playground\s+(.+)$/u.exec(шапка);
   return м ? ` data-playground-title="${экранировать(м[1].trim())}"` : '';
 }
@@ -183,6 +185,12 @@ export function разобрать(исходник, { ссылкиБазы = tr
 
   while (i < строки.length) {
     const с = строки[i];
+    const chart = /^:::cost-([a-z-]+)$/u.exec(с);
+    if (chart) {
+      вывод.push(`<div class="cost-plot" data-cost="${chart[1]}"></div>`);
+      i++;
+      continue;
+    }
 
     // Блок кода
     if (/^```/.test(с)) {
@@ -290,7 +298,13 @@ export function разобрать(исходник, { ссылкиБазы = tr
           шапка.map((я, н) => `<th${кл(н)}>${строка(я, ссылки)}</th>`).join('') +
           '</tr></thead><tbody>' +
           тело
-            .map((р) => '<tr>' + р.map((я, н) => `<td${кл(н)}>${строка(я, ссылки)}</td>`).join('') + '</tr>')
+            .map((р) => {
+              const anchor = /\s+\{#([a-z][a-z0-9-]*)\}$/u.exec(р[0]);
+              if (anchor) р[0] = р[0].slice(0, anchor.index);
+              const attr = anchor ? ` id="${свободныйЯкорь(anchor[1])}"` : '';
+              const cells = р.map((я, н) => `<td${кл(н)}>${строка(я, ссылки)}</td>`);
+              return `<tr${attr}>${cells.join('')}</tr>`;
+            })
             .join('') +
           '</tbody></table></div>',
       );

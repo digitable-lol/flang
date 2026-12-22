@@ -70,7 +70,7 @@ Save these functions in `cart.flang`.
   длина («Дорогие» от цены и порог)
 ```
 
-@@cost-cart@@
+:::cost-cart
 
 ```bash
 flang run cart.flang --function Дорогие --args '{"цены":[100,250,50,300],"порог":100}'
@@ -131,7 +131,7 @@ Save these functions in `receipt.flang`.
   соединить (отобразить названия как название → «Первое слово» от название) по ", "
 ```
 
-@@cost-text@@
+:::cost-text
 
 ```bash
 flang run receipt.flang --function Чек --args '{"названия":["зелёный чай","мёд"]}'
@@ -150,7 +150,7 @@ so `«Первое слово»` returns `""`.
 Count the words whose length is **strictly greater** than the threshold.
 With a threshold of three, a three-letter word does not count.
 
-@@quiz-words@@
+:::cost-quiz-words
 
 Replace the final `0` of `long-words.flang` with an expression that counts the words.
 

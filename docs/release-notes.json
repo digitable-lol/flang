@@ -45,15 +45,87 @@
       "замеры": {
         "тег": "v0.9.8",
         "база": "v0.9.7",
-        "методика": "Linux x86_64, AMD EPYC 7742, GCC 15.2 -O2 -flto. out/flang_cli, JSON «Один» via stdin. 3 warm-ups, 101 launches. RSS via smaps_rollup before and during 31 requests. [Протокол / Protocol](https://github.com/digitable-lol/flang/blob/v0.9.8/docs/benchmarks/README.md)",
+        "методика": "Linux x86_64 · AMD EPYC 7742 · GCC 15.2. Медианы / medians. RSS в МБ / MB (10⁶ bytes). [Входы и повторы / Inputs and trials](https://github.com/digitable-lol/flang/blob/main/docs/benchmarks/README.md)",
         "строки": {
-          "Медиана запуска CLI / Median CLI launch, ns": [
+          "Готовая программа «Один» / Compiled CLI, ns": [
             "1413000",
             "1421900"
           ],
-          "Медиана наблюдаемых пиков RSS / Median observed peak RSS, KiB": [
+          "RSS программы «Один» / Compiled CLI RSS, KiB": [
             "2552",
             "2560"
+          ],
+          "Интерпретатор / flang run, ns": [
+            "24119071",
+            "24370957"
+          ],
+          "Интерпретатор / flang run · RSS, KiB": [
+            "16388",
+            "16388"
+          ],
+          "Доказательство / check --strict --independent, ns": [
+            "39006126",
+            "39852923"
+          ],
+          "Доказательство / check --strict --independent · RSS, KiB": [
+            "20524",
+            "20544"
+          ],
+          "Пять тестов / Five tests, ns": [
+            "76287469",
+            "77801475"
+          ],
+          "Пять тестов / Five tests · RSS, KiB": [
+            "16388",
+            "18436"
+          ],
+          "Сумма 16 чисел / Sum 16, ns": [
+            "123314596",
+            "125381326"
+          ],
+          "Сумма 16 чисел / Sum 16 · RSS, KiB": [
+            "22532",
+            "20484"
+          ],
+          "Сумма 1 024 чисел / Sum 1,024, ns": [
+            "143773213",
+            "145258614"
+          ],
+          "Сумма 1 024 чисел / Sum 1,024 · RSS, KiB": [
+            "32772",
+            "30724"
+          ],
+          "Фильтр 1 024 чисел / Filter 1,024, ns": [
+            "143332090",
+            "144792946"
+          ],
+          "Фильтр 1 024 чисел / Filter 1,024 · RSS, KiB": [
+            "32772",
+            "30724"
+          ],
+          "Подсчёт 256 слов / Count 256 words, ns": [
+            "108783145",
+            "110070604"
+          ],
+          "Подсчёт 256 слов / Count 256 words · RSS, KiB": [
+            "22532",
+            "20484"
+          ],
+          "Генерация C / Emit C, ns": [
+            "46938334",
+            "47946347"
+          ],
+          "Генерация C / Emit C · RSS, KiB": [
+            "24628",
+            "24580"
+          ],
+          "Сборка C / Build C, ns": [
+            "1389537137",
+            "1395952673"
+          ],
+          "Сборка C / Build C · RSS, KiB": [
+            "149000",
+            "148996"
           ]
         }
       }

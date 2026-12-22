@@ -270,7 +270,13 @@ gh api "repos/{owner}/{repo}/actions/runs/$run_id/jobs?per_page=100" \
 
 | работа | имя в интерфейсе | где идёт | срок, мин | условие |
 |---|---|---|---:|---|
-| `canons` | printed-code-follows-target-canons | ubuntu-latest | 120 | — |
+| `canons` | printed-code-follows-target-canons | ubuntu-26.04 | 120 | — |
+
+Для каждой цели запускается до двух процессов `flang emit` одновременно.
+Генерация лексера для Python на версии 0.9.8 заняла около 20 ГиБ оперативной памяти.
+Задание добавляет 12 ГиБ подкачки на временной машине GitHub и записывает
+версии инструментов и пиковый расход памяти в журнал.
+Пороги хранятся в [target-canons.tsv](../scripts/targets/target-canons.tsv).
 
 ## `target-twins.yml` — Target twins
 

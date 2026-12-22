@@ -1,11 +1,8 @@
 # Functions that always terminate
 
-Marking a function `тотальная` asks the compiler to check termination.
-In the next example the compiler reports `FLANG_NOT_TOTAL` even though
-the function returns the expected value for the sample input. Changing
-the parameter type makes the lower bound explicit.
-
-This chapter follows [Branching, matching and recursion](tour-branching-and-recursion.html).
+Termination means a computation finishes in a finite number of steps. For a `тотальная функция`,
+flang checks this for every permitted input. A recursive call can show progress by decreasing
+a measure, a quantity that cannot decrease indefinitely.
 
 ## Recursion that may not end
 
@@ -65,6 +62,8 @@ The type `неотрицательное` ("non-negative") is an integer from 0 
     то 0
     иначе н плюс («Сумма до» от (н минус 1))
 ```
+
+:::cost-countdown
 
 ```text insert output: check docs/examples/tour/termination/countdown.flang
 $ flang check docs/examples/tour/termination/countdown.flang
@@ -257,11 +256,3 @@ docs/examples/tour/exercises/4-digits/solution/digits.flang: проверено 
 ```
 
 </details>
-
-## Next
-
-- [Your own types](tour-types.html) — the next page of the tour
-- [Termination in detail](totality.html) — every way termination is proved and
-  where each one stops
-- [Your first proof](first-proof.html) — how to prove that a function returns
-  the right result

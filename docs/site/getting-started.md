@@ -46,6 +46,8 @@ function «Greet»
     else join ["Hello, ", name, "!"] by ""
 ```
 
+:::cost-hello
+
 Use `accepts` when a function has parameters. Pass the string `"Leo"` to `name`.
 The expression `join` combines three strings. The empty separator in `by ""` adds nothing between them.
 

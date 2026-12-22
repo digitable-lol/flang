@@ -1,12 +1,8 @@
 # Loops, classes, interfaces
 
-Write a loop over immutable state, then define a class and an interface.
-Use the [types from the previous chapter](tour-types.html) to follow the
-compiler's translation of these constructs.
-
-`цикл` (loop), `класс` (class) and `интерфейс` (interface) are shorthand. The
-compiler rewrites them into what you already know: functions, records, types
-with variants and `разбор`. It checks the result as ordinary code.
+A loop passes its updated state to the next iteration. A class groups data and operations.
+An interface specifies operations shared by several types. The compiler translates these constructs
+into functions, records and pattern matching before checking them.
 
 ## Loops
 
@@ -45,6 +41,8 @@ Save this as `savings.flang`:
     пусть остаток равно если осталось больше взнос то осталось минус взнос иначе 0
     дальше: осталось станет остаток, месяцев станет месяцев плюс 1
 ```
+
+:::cost-loops
 
 The function header is written on one line here: `принимает` and `возвращает`
 follow the name directly. Any function may be written this way.
@@ -282,13 +280,3 @@ docs/examples/tour/exercises/6-price-rises/solution/price-rises.flang: пров�
 ```
 
 </details>
-
-## Next
-
-The tour is done. Where to go now:
-
-- [Your first proof](first-proof.html) — if you have not read it yet
-- [flang for Rust and TypeScript users](flang-for-rust-and-typescript-users.html) —
-  a table of equivalents and the differences
-- [What loops and classes are rewritten into](surface-sugar.html) — the
-  rewriting rules and the error messages

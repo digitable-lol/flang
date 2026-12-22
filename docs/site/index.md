@@ -1,115 +1,89 @@
-# flang documentation
+# What is flang?
 
-flang is a statically typed functional language. A function can specify
-which inputs it accepts and what must hold about its result. The compiler
-runs the examples and tries to prove the result satisfies the specification
-for every permitted input.
+flang is a statically typed functional language. You can state a requirement about
+the result of a function and ask the compiler to prove it for every valid input.
 
-[Install flang](install.html) · [First program](getting-started.html) · [Practical guide](learning.html) · [Language reference](language.html)
+[Install](install.html) · [First program](getting-started.html) · [What can I build?](tasks.html) · [For LLMs](ai-assistant.html)
+
+## How much should a customer get back?
+
+A customer paid 800 and requests 900 back. The shop should refund 800.
+How do we know it **never refunds more than the customer paid**?
+
+Save this as `refund.flang`. Select an underlined word to see what it means.
+
+```flang title="refund.flang"
+module «Payment»
+
+total function «Refund»
+  accepts paid: nat, request: nat
+  returns nat
+  ensures «within payment» result is at most paid
+  example «request above payment»
+    given paid equals 800
+    given request equals 900
+    expected 800
+  if request is greater than paid then paid else request
+```
+
+```bash title="Check the postcondition"
+flang check refund.flang --proof
+```
+
+```text title="From the proof report"
+postcondition «within payment» of «Refund» — proved
+```
+
+**Why the proof works.** If the request exceeds the payment, the function
+returns the amount paid. Otherwise the request already fits within the payment.
+Those two cases cover every valid pair of inputs.
+
+A TypeScript return type of `number` admits both 800 and 900. Here `nat` rules
+out negative amounts. The postcondition relates the refund to this particular payment.
+[Compare types in Python, TypeScript, Rust, Haskell and Lean](tour-types.html).
+
+## Run with named arguments
+
+```bash title="Argument names let you change the order"
+flang run refund.flang Refund request=900 paid=800
+```
+
+```text title="Amount refunded"
+800
+```
+
+```bash title="The same call with JSON arguments"
+flang run refund.flang --function Refund \
+  --args '{"paid":800,"request":900}'
+```
+
+## What can go wrong?
+
+Change `then paid` to `then request` and check again.
+
+```text title="Why the example fails"
+Paid          800
+Requested     900
+Refunded      900
+Overpayment   100
+```
+
+A function that always returns 0 also satisfies the upper bound.
+The example catches that mistake because it expects 800.
+[Strengthen the requirement and check the proof independently](first-proof.html).
+
+:::cost-refund
+
+## Running and compiling programs
+
+- `flang run` evaluates your function in the interpreter. The [playground](playground.html) uses WebAssembly to run flang in a browser.
+- [Code generation](emit-walkthrough.html) supports {{цели.поАнглийски}} languages — {{цели.список}}. For C, `flang emit` creates a project with a Makefile.
+- Select [CompCert](https://github.com/digitable-lol/flang/blob/v0.9.8/scripts/targets/compcert.fscript) with `make CC=ccomp`. It is installed separately. Translation from flang to C still needs its own proof.
+- The [Rattle experiment](https://github.com/digitable-lol/flang/blob/v0.9.8/docs/experiments/rattle-check.ru.md) compares a function of one `u8` with interpreter results on all 256 inputs.
 
 ## User Story
 
-A customer requests 40% off, but the card allows up to 30%.
-[Write a checkout rule](user-stories.html) and [test four purchases](playground.html#example=story-cases).
+[Write the discount rule](user-stories.html). Can two stories assign different discounts
+to the same card? [Compare four purchases](playground.html#example=story-cases).
 
-## Sum a list
-
-Save this program as `sum.flang` or run it in the browser.
-
-```flang
-module «Example»
-
-total function «Sum»
-  accepts items: list of nat
-  returns number
-  ensures «the sum is not negative» result is at least 0
-  example «one, two, three»
-    given items equals [1, 2, 3]
-    expected 6
-  match items
-    case empty
-      then 0
-    case head h and tail t
-      then h plus («Sum» of t)
-```
-
-[Open the example in the playground](playground.html#text=bW9kdWxlIMKrRXhhbXBsZcK7Cgp0b3RhbCBmdW5jdGlvbiDCq1N1bcK7CiAgYWNjZXB0cyBpdGVtczogbGlzdCBvZiBuYXQKICByZXR1cm5zIG51bWJlcgogIGVuc3VyZXMgwqt0aGUgc3VtIGlzIG5vbi1uZWdhdGl2ZcK7IHJlc3VsdCBpcyBhdCBsZWFzdCAwCiAgZXhhbXBsZSDCq29uZSwgdHdvLCB0aHJlZcK7CiAgICBnaXZlbiBpdGVtcyBlcXVhbHMgWzEsIDIsIDNdCiAgICBleHBlY3RlZCA2CiAgbWF0Y2ggaXRlbXMKICAgIGNhc2UgZW1wdHkKICAgICAgdGhlbiAwCiAgICBjYXNlIGhlYWQgaCBhbmQgdGFpbCB0CiAgICAgIHRoZW4gaCBwbHVzICjCq1N1bcK7IG9mIHQpCg)
-
-The `check` command checks types, termination and postconditions. Set
-`FLANG_LANG=en` for English summaries. Some diagnostics remain in Russian.
-An ellipsis (`…`) marks omitted output.
-
-```bash
-FLANG_LANG=en flang check sum.flang
-```
-
-```text
-module «Example»: functions 1, with termination proved 1; types 0
-FLANG_DEPRECATED warnings: 1 …
-sum.flang: verified — proved 1, only tested 0, not proved 0 (postconditions and statements: 1); no problems found
-```
-
-The check exits with code 0. The `FLANG_DEPRECATED` warning refers to
-the `number` type. Add `--explain` to locate the declaration.
-
-| Declaration | Result |
-| --- | --- |
-| `total` | The recursion terminates. Each call processes a shorter list. |
-| `ensures` | The sum is non-negative. The empty list sums to zero, and adding a non-negative item preserves the bound. |
-| `example` | The function returns 6 for `[1, 2, 3]`. |
-
-Pass the arguments as a JSON object. The key `items` matches the parameter
-name in the `accepts` clause.
-
-```bash
-flang run sum.flang --function Sum --args '{"items": [1, 2, 3]}'
-```
-
-```text
-доказано: утверждений 1
-6
-```
-
-The first line reports one proved claim. The second line is the result.
-
-Replace `plus` with `minus` and run `FLANG_LANG=en flang check sum.flang` again.
-
-```text
-…
-FLANG_EXAMPLE: пример «one, two, three» функции «Sum»: FLANG_PROPERTY: нарушено свойство «the sum is not negative» функции «Sum»
-…
-sum.flang: not verified — problems found: 1
-```
-
-The recursive call on `[2, 3]` returns −1. The example exposes a postcondition
-violation and the compiler exits with code 1. Restore `plus` before running
-the program.
-
-## Interpret the results
-
-A file can pass `check` with unproved postconditions. Run
-`flang check sum.flang --proof` to see which claims were proved, which
-were only tested and which proofs an independent checker could replay.
-
-[Proof checking](trust.html) · [Category theory](categories.html) ·
-[Comparison on classic lemmas](mathematics.html)
-
-## Run and compile
-
-Functions operate on immutable values. For I/O, they return descriptions of
-actions such as reading a file. The `flang io` command performs the actions
-and passes the results back to the program.
-
-`flang emit` generates code for {{цели.поАнглийски}} languages — {{цели.список}}.
-See [Installation](install.html) to install flang {{выпуск.версия}} and
-check your version with `flang --version`.
-
-## Start here
-
-| Task | Documentation |
-| --- | --- |
-| Write a function and run tests | [Your first program](getting-started.html) |
-| Check an order, diagnose a bug and prove a refund amount | [Practical guide](learning.html) |
-| Learn the syntax | [Language tour](tour-functions.html) and [language reference](language.html) |
-| Find a function or command | [Standard library](stdlib.html) and [command line](cli.html) |
-| Study category theory | [Graph, module index and practice](category-map.html) |
+[Practical guide](learning.html) · [Language reference](language.html) · [Category theory](category-map.html) · [flang {{выпуск.версия}}](releases.html)

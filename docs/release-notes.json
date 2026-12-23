@@ -1,6 +1,139 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.9": {
+      "ru": {
+        "заголовок": "В библиотеке flang появились новые доказательства по теории категорий и алгебре, а в учебнике — задания с проверкой ответов.",
+        "исправления": [
+          "[теория типов] Проверка равенства учитывает проекции полей и η-правило для структур",
+          "[учебник] Кнопки копирования и запуска в песочнице находятся внутри листинга, длинные строки переносятся"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[теория категорий] Добавлены 54 модуля, включая аргумент малого объекта и результаты о категориях Гротендика",
+          "[алгебра] Добавлены 70 модулей с доказательствами, включая абелевы категории",
+          "[доказательства] Проверка Lean связывает модель точного частного с исходным текстом функции Bignum",
+          "[примеры] В `docs/examples/pythagoras/pythagoras.ttsrc` доказано равенство для перпендикулярных векторов",
+          "[учебник] Добавлены интерактивные уроки о типах, проверке программ, алгоритмах и машинном обучении",
+          "[LLM] Доступны инструкции для агентов, примеры запросов MCP и локальные индексы для поиска по документации и теории категорий",
+          "[выпуск] Сравнение десяти сценариев показывает время в секундах и память в мегабайтах"
+        ],
+        "известные": [
+          "[доказательства] Для точного частного независимая проверка по-прежнему покрывает только часть свойств",
+          "[CompCert] В автономном C при смешивании GCC и ccomp проверьте совместимость возврата структур. Можно передавать поля через указатели",
+          "[пакеты] В примере `discount.flang` перед упаковкой согласуйте имя модуля с манифестом"
+        ]
+      },
+      "en": {
+        "заголовок": "The flang library gains proofs in category theory and algebra, and the guide now includes interactive exercises.",
+        "исправления": [
+          "[type theory] Conversion now accounts for field projections and the eta rule for structures",
+          "[guide] Code blocks wrap long lines and include copy and playground actions"
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[category theory] The 54 extra modules include the small object argument and results on Grothendieck categories",
+          "[algebra] The 70 extra modules include proofs about abelian categories",
+          "[proofs] A Lean check connects the exact quotient model to the Bignum function source",
+          "[examples] `docs/examples/pythagoras/pythagoras.ttsrc` proves the identity for orthogonal vectors",
+          "[guide] Explore interactive lessons on types and program checks, plus examples of algorithms and machine learning",
+          "[LLM] Agent instructions, MCP queries and offline indexes cover the language guide and category theory",
+          "[release] Ten workloads now report seconds and megabytes for both versions"
+        ],
+        "известные": [
+          "[proofs] The independent checker still covers only some properties of the exact quotient",
+          "[CompCert] Check the struct return ABI when mixing GCC and ccomp for freestanding C. Passing fields through output pointers is an alternative",
+          "[packages] Match the module name to the manifest before packaging the `discount.flang` example"
+        ]
+      },
+      "замеры": {
+        "тег": "v0.9.9",
+        "база": "v0.9.8",
+        "методика": "Linux x86_64 · AMD EPYC 7742 · GCC 15.2 · make -C bootstrap · медианы / medians · 1 МБ / MB = 10⁶ bytes. [Методика / Method](https://github.com/digitable-lol/flang/blob/v0.9.9/docs/benchmarks/README.md)",
+        "строки": {
+          "Готовая программа «Один» / Compiled CLI, ns": [
+            "1431961",
+            "1431600"
+          ],
+          "RSS программы «Один» / Compiled CLI RSS, KiB": [
+            "2568",
+            "2568"
+          ],
+          "Интерпретатор / flang run, ns": [
+            "19299016",
+            "19276624"
+          ],
+          "Интерпретатор / flang run · RSS, KiB": [
+            "20764",
+            "20804"
+          ],
+          "Доказательство / check --strict --independent, ns": [
+            "32879766",
+            "32492476"
+          ],
+          "Доказательство / check --strict --independent · RSS, KiB": [
+            "23248",
+            "23132"
+          ],
+          "Пять тестов / Five tests, ns": [
+            "58077290",
+            "57991759"
+          ],
+          "Пять тестов / Five tests · RSS, KiB": [
+            "20740",
+            "20672"
+          ],
+          "Сумма 16 чисел / Sum 16, ns": [
+            "94139589",
+            "94013802"
+          ],
+          "Сумма 16 чисел / Sum 16 · RSS, KiB": [
+            "24876",
+            "24764"
+          ],
+          "Сумма 1 024 чисел / Sum 1,024, ns": [
+            "111283040",
+            "111725564"
+          ],
+          "Сумма 1 024 чисел / Sum 1,024 · RSS, KiB": [
+            "26976",
+            "24932"
+          ],
+          "Фильтр 1 024 чисел / Filter 1,024, ns": [
+            "112593652",
+            "112738977"
+          ],
+          "Фильтр 1 024 чисел / Filter 1,024 · RSS, KiB": [
+            "26756",
+            "26960"
+          ],
+          "Подсчёт 256 слов / Count 256 words, ns": [
+            "84641762",
+            "84747722"
+          ],
+          "Подсчёт 256 слов / Count 256 words · RSS, KiB": [
+            "20840",
+            "22756"
+          ],
+          "Генерация C / Emit C, ns": [
+            "42878739",
+            "42604631"
+          ],
+          "Генерация C / Emit C · RSS, KiB": [
+            "29056",
+            "29140"
+          ],
+          "Сборка C / Build C, ns": [
+            "1390979483",
+            "1391964362"
+          ],
+          "Сборка C / Build C · RSS, KiB": [
+            "149352",
+            "148960"
+          ]
+        }
+      }
+    },
     "0.9.8": {
       "ru": {
         "заголовок": "Компилятор сохраняет проверки постусловий, если доказательство опирается на неподтверждённые условия.",

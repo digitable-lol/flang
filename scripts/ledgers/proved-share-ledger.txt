@@ -2401,3 +2401,4 @@ c715595892b96ce6ce1cd753886d2e3a|3|3|0|0|0|docs/ct/map-fusion/map-fusion.flang
 9cf7e30331ec467380a788560ca33d3e|2|2|0|0|0|docs/ct/map-fusion/map-laws.flang
 // conditional.flang, 0719752ec. Два доказательства воспроизвёл C-сверщик. Третье условное.
 a8ed1711f1223381326aa105c4ef641a|3|2|0|0|0|flang/proof/probes/conditional-postconditions/programs/conditional.flang
+f4ae1105cf8b419a79120209fd3c0fe8|6|6|0|0|0|flang/test/fixtures/list-strings.flang

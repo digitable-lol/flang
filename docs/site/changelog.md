@@ -27,14 +27,14 @@
 
 ## Сводка
 
-Коммит `4dc93ca88` от 21 декабря 2026. В цепочке первых родителей 6158, из них слияний 1262; коммитов в истории 11549.
+Коммит `2a5bea9d2` от 23 декабря 2026. В цепочке первых родителей 6176, из них слияний 1262; коммитов в истории 11567.
 
 | Число | Сейчас | За последнее слияние | За десять последних |
 |---|---:|---:|---:|
 | Компилятор на JavaScript | 0 | 0 | 0 |
 | Эталон компилятора на flang | 149375 | 0 | −498 |
 | Программ на flang | 1817 | 0 | +8 |
-| Объявлений `тотальная функция` | 22377 | 0 | +33 |
+| Объявлений `тотальная функция` | 22412 | 0 | +68 |
 | Объявлений `функция` | 3989 | 0 | +3 |
 | Объявлений `теорема` | 579 | 0 | 0 |
 | Файлов проверок | 0 | 0 | 0 |
@@ -42,10 +42,30 @@
 
 Последний столбец показывает разницу с состоянием после десятого по счёту слияния, начиная с последнего.
 
+## 23 декабря 2026
+
+**Прямые коммиты**
+
+- chore(release): sha256 of the 0.9.9 archive (`b5f957594`)
+- chore(release): version 0.9.9 and its release notes (`55d3a27c8`)
+
+Без заголовков учтено 1 правка.
+
+## 22 декабря 2026
+
+**Прямые коммиты**
+
+- feat(tt): add small object and Grothendieck category results (`8b9ba1211`)
+- feat(tt): support projections and structure eta during conversion (`4dc3b3766`)
+- chore(release): publish 0.9.8 changelog and package links (`431aeb341`)
+
+Без заголовков учтено 5 правок.
+
 ## 21 декабря 2026
 
 **Прямые коммиты**
 
+- test(lean): check the exact quotient against the Bignum source (`eb1b09363`)
 - chore(release): sha256 of the 0.9.8 archive (`d5cea6517`)
 - chore(release): version 0.9.8 and its release notes (`347b86f50`)
 - test(playground): cover story rows and multiline arguments (`ea487a220`)
@@ -54,7 +74,7 @@
 - fix(interpreter): successful steps return by a tail call (`36ace3c5e`)
 - fix(emit): transliteration tables have their own entry type (`6f490a26a`)
 
-Без заголовков учтено 20 правок.
+Без заголовков учтено 26 правок.
 
 ## 20 декабря 2026
 

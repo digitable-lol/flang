@@ -6,6 +6,31 @@ Before upgrading, check the breaking changes and known issues for each version s
 
 For details, see the [merge history](../changelog.html) and the [commit log](../journal.html) in Russian.
 
+## 0.9.9 — 23 December 2026
+
+**The flang library gains proofs in category theory and algebra, and the guide now includes interactive exercises.**
+
+### Fixes
+
+- [type theory] Conversion now accounts for field projections and the eta rule for structures
+- [guide] Code blocks wrap long lines and include copy and playground actions
+
+### Improvements
+
+- [category theory] The 54 extra modules include the small object argument and results on Grothendieck categories
+- [algebra] The 70 extra modules include proofs about abelian categories
+- [proofs] A Lean check connects the exact quotient model to the Bignum function source
+- [examples] `docs/examples/pythagoras/pythagoras.ttsrc` proves the identity for orthogonal vectors
+- [guide] Explore interactive lessons on types and program checks, plus examples of algorithms and machine learning
+- [LLM] Agent instructions, MCP queries and offline indexes cover the language guide and category theory
+- [release] Ten workloads now report seconds and megabytes for both versions
+
+### Known issues
+
+- [proofs] The independent checker still covers only some properties of the exact quotient
+- [CompCert] Check the struct return ABI when mixing GCC and ccomp for freestanding C. Passing fields through output pointers is an alternative
+- [packages] Match the module name to the manifest before packaging the `discount.flang` example
+
 ## 0.9.8 — 22 December 2026
 
 **Generated programs keep postcondition checks when a proof depends on unverified assumptions.**

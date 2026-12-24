@@ -382,6 +382,23 @@
     «left» равным (свёртка (разделить name по " ") начиная с (names.«left») как left и word →
       (если пусто left то left иначе хвост left)))
 
+тотальная функция «Element word»
+  принимает taken: список строки, word: строка
+  возвращает строка
+  пример «only the element of a list takes the genitive plural»
+    дано taken равно ["список", "список"]
+    дано word равно "строк"
+    ожидается "строки"
+  пример «a single name does not change»
+    дано taken равно []
+    дано word равно "строк"
+    ожидается "строк"
+  если word не равен "строк"
+    то word
+    иначе
+      пусть previous равно (свёртка taken начиная с "" как last и piece → piece)
+      если previous равен "список" то "строки" иначе word
+
 тотальная функция «Name step»
   принимает marks: строка, names: «Names»
   возвращает «Names»
@@ -389,11 +406,15 @@
     случай пусто
       то names
     случай голова и хвост
-      то «Appended name» от names и («Leading name» от marks и голова и хвост)
+      то «Appended name» от names и («Element word» от (names.«taken») и («Leading name» от marks и голова и хвост))
 
 тотальная функция «Type names»
   принимает marks: строка, pieces: список строки
   возвращает список строки
+  пример «the genitive plural ends at a parameter boundary»
+    дано marks равно "|список|строки|"
+    дано pieces равно ["список", "строк,", "строк", "список", "невыдуманноеслово"]
+    ожидается ["список", "строки", "строк", "список", "невыдуманноеслово"]
   пример «phrases inside brackets and after a comma»
     дано marks равно "|список|точное целое|число|число с плавающей точкой|"
     дано pieces равно ["(список", "точное", "целое),число", "с", "плавающей", "точкой"]

@@ -145,5 +145,21 @@ total-word-shift-beyond-width.flang	proof-strict	1	функция «Сдвиг �
 total-word-sum-overflow.flang	check	0	замечаний нет
 total-word-sum-overflow.flang	proof	0	FLANG_OVERFLOW_RISK
 total-exact-remainder-by-zero.flang	check	0	замечаний нет
-total-requirement-takes-head-of-empty-list.flang	check	0	замечаний нет
+total-requirement-takes-head-of-empty-list.flang	check	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-requirement-takes-head-of-empty-list.flang	proof-strict	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-guarded-requirement.flang	check	0	замечаний нет
+total-prior-guard.flang	check	0	замечаний нет
+total-prior-guard.flang	run-head-empty	1	FLANG_PRECONDITION: не выполнено требование «есть числа»
+total-prior-guard.flang	run-head-zero	1	FLANG_PRECONDITION: не выполнено требование «голова больше нуля»
+total-prior-guard.flang	run-head-positive	0	1
+total-late-guard.flang	check	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-late-guard.flang	proof-strict	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-postcondition-takes-head-of-empty-list.flang	check	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-postcondition-takes-head-of-empty-list.flang	proof-strict	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-guarded-postcondition.flang	check	0	замечаний нет
+total-postcondition-prior-guard.flang	check	0	замечаний нет
+total-postcondition-shadowed.flang	check	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-postcondition-shadowed.flang	proof-strict	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-head-in-measure.flang	check	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
+total-head-in-measure.flang	proof-strict	1	функция «Первое положительно» объявлена тотальной, а встроенная операция «голова» может отказать
 variant-named-like-a-builtin-hides-the-number-outcome.flang	check	1	неизвестный тип «Исход числа»

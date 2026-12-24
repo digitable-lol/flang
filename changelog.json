@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.8",
-  "latest": "0.9.8",
+  "declared": "0.9.9",
+  "latest": "0.9.9",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -14,6 +14,42 @@
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.9",
+      "tag": "v0.9.9",
+      "date": "2026-12-23",
+      "human": "23 декабря 2026",
+      "commit": "2a5bea9",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): sha256 of the 0.9.9 archive",
+          "commit": "b5f9575"
+        },
+        {
+          "text": "chore(release): version 0.9.9 and its release notes",
+          "commit": "55d3a27"
+        },
+        {
+          "text": "feat(tt): add small object and Grothendieck category results",
+          "commit": "8b9ba12"
+        },
+        {
+          "text": "feat(tt): support projections and structure eta during conversion",
+          "commit": "4dc3b37"
+        },
+        {
+          "text": "test(lean): check the exact quotient against the Bignum source",
+          "commit": "eb1b093"
+        },
+        {
+          "text": "chore(release): publish 0.9.8 changelog and package links",
+          "commit": "431aeb3"
+        }
+      ],
+      "hidden": 12
+    },
     {
       "version": "0.9.8",
       "tag": "v0.9.8",

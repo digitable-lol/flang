@@ -6,6 +6,17 @@
 Изменения только в тестах и служебных файлах учтены в общем числе правок.
 Архивы и пакеты доступны на [GitHub](https://github.com/digitable-lol/flang/releases).
 
+## 0.9.9 — 23 декабря 2026
+
+- chore(release): sha256 of the 0.9.9 archive (`b5f9575`)
+- chore(release): version 0.9.9 and its release notes (`55d3a27`)
+- feat(tt): add small object and Grothendieck category results (`8b9ba12`)
+- feat(tt): support projections and structure eta during conversion (`4dc3b37`)
+- test(lean): check the exact quotient against the Bignum source (`eb1b093`)
+- chore(release): publish 0.9.8 changelog and package links (`431aeb3`)
+
+Без заголовков учтено 12 правок.
+
 ## 0.9.8 — 22 декабря 2026
 
 - chore(release): sha256 of the 0.9.8 archive (`d5cea65`)

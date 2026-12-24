@@ -12,8 +12,8 @@
 
 ## Состав каталога
 
-<!-- СНЯТО 2026-12-20 файлов flang/self/*.flang = 71 (shared compiler helpers, aea9ca234) --> 71 файл `.flang`,
-<!-- СНЯТО 2026-12-21 строк-в flang/self/*.flang = 158355 (transliteration and conditional proofs, f27919210) --> 158 355 строк.
+<!-- СНЯТО 2026-12-20 файлов flang/self/*.flang = 71 (string lists, 051bc0b5d) --> 71 файл `.flang`,
+<!-- СНЯТО 2026-12-24 строк-в flang/self/*.flang = 158367 (string lists, 051bc0b5d) --> 158 367 строк.
 Имя модуля — первая строка файла; здесь оно повторено, чтобы читать
 `использует «…»` в других файлах без поиска.
 

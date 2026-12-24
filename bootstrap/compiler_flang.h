@@ -16989,6 +16989,18 @@ fl_status compiler_flang_tip_spiskom(fl_ctx *ctx, fl_value r, fl_value *result,
                                      fl_error *error);
 
 /*
+ * Функция flang «Тип элемента списка».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param r — «р»: «Разборщик»
+ * @return значение: «Шаг»
+ */
+fl_status compiler_flang_tip_elementa_spiska(fl_ctx *ctx, fl_value r,
+                                             fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Тип состоянием».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -182161,6 +182173,20 @@ fl_status compiler_flang_tip_funkciey_bez_proverok(fl_ctx *ctx, fl_value r,
 fl_status compiler_flang_tip_spiskom_bez_proverok(fl_ctx *ctx, fl_value r,
                                                   fl_value *result,
                                                   fl_error *error);
+
+/*
+ * Функция flang «Тип элемента списка без проверок».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param r — «р»: «Разборщик»
+ * @return значение: «Шаг»
+ */
+fl_status compiler_flang_tip_elementa_spiska_bez_proverok(fl_ctx *ctx,
+                                                          fl_value r,
+                                                          fl_value *result,
+                                                          fl_error *error);
 
 /*
  * Функция flang «Тип состоянием без проверок».

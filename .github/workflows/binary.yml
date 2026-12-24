@@ -253,6 +253,7 @@ jobs:
           ./bootstrap/flang --version
           ./bootstrap/flang --help | grep -q "flang check"
           ./bootstrap/flang check flang/core/parser.flang
+          ./bootstrap/flang test flang/test/fixtures/list-strings.flang
 
       # Проверки, НАПИСАННЫЕ НА FLANG: программа судит сама, `sh` только возит.
       # Сверяется СПИСОК ИМЁН целиком, а не счётчик отказов, — файл, упавший

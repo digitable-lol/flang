@@ -24,6 +24,10 @@ A function needs a name, a return type and a body.
 Here `«World»` is the name, `string` is the type and the last line is the whole body.
 The function returns text. The `run` command displays it in quotes.
 
+All three Russian forms, `возвращает строку`, `возвращает строка` and
+`возвращает строки`, return a single string. For a list of strings,
+use `список строки` in 0.9.9. The `dev` branch also accepts `список строк`.
+
 `module «Hello»` names the module. You can omit it with `flang run`.
 The playground uses it to recognize a complete program.
 

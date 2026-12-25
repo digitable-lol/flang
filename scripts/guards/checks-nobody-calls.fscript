@@ -186,9 +186,12 @@
 
 тотальная функция «Доводы описи»
   возвращает список строки
-  обеспечивает «список берётся у git, а не обходом каталога» (элемент 2 в результат) содержит "git -c core.quotepath=false ls-files"
-  обеспечивает «незаведённые файлы тоже видны» (элемент 2 в результат) содержит "--exclude-standard"
-  обеспечивает «отбор строк-зовов идёт по именам самих проверок» (элемент 2 в результат) содержит "grep -nH -F -f"
+  обеспечивает «список берётся у git, а не обходом каталога» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "git -c core.quotepath=false ls-files"))
+  обеспечивает «незаведённые файлы тоже видны» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "--exclude-standard"))
+  обеспечивает «отбор строк-зовов идёт по именам самих проверок» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "grep -nH -F -f"))
   пример «Одна команда оболочки: перечень проверок, затем строки, называющие их по имени»
     ожидается ["-c", "cd ../.. && T=${FLANG_TMP:-/srv/tmp}/checks-nobody-calls.$$ && mkdir -p \"$T\" && git -c core.quotepath=false ls-files -c -o --exclude-standard -- ':(glob)flang/proof/probes/*/*.sh' ':(glob)flang/proof/probes/*/*.fscript' ':(glob)flang/proof/*/run.sh' ':(glob)flang/proof/*/run.fscript' ':(glob)flang/proof/*/*/run.sh' ':(glob)flang/proof/*/*/run.fscript' ':(glob)scripts/guards/*' ':(glob)flang/scripts/*guard*' ':(glob)flang/scripts/*forger*' | LC_ALL=C sort > \"$T/checks\" && sed 's#.*/##' \"$T/checks\" | LC_ALL=C sort -u > \"$T/names\" && echo '@@CHECKS' && cat \"$T/checks\" && echo '@@CALLS' && git -c core.quotepath=false ls-files -c -o --exclude-standard -- '*.yml' '*.yaml' '*.sh' '*.fscript' '*.flang' '*.mjs' '*.py' '.githooks/*' '.flangrc' '*Makefile' | tr '\\n' '\\0' | xargs -0 grep -nH -F -f \"$T/names\" 2>/dev/null; rm -rf \"$T\""]
   ["-c", "cd ../.. && T=${FLANG_TMP:-/srv/tmp}/checks-nobody-calls.$$ && mkdir -p \"$T\" && git -c core.quotepath=false ls-files -c -o --exclude-standard -- ':(glob)flang/proof/probes/*/*.sh' ':(glob)flang/proof/probes/*/*.fscript' ':(glob)flang/proof/*/run.sh' ':(glob)flang/proof/*/run.fscript' ':(glob)flang/proof/*/*/run.sh' ':(glob)flang/proof/*/*/run.fscript' ':(glob)scripts/guards/*' ':(glob)flang/scripts/*guard*' ':(glob)flang/scripts/*forger*' | LC_ALL=C sort > \"$T/checks\" && sed 's#.*/##' \"$T/checks\" | LC_ALL=C sort -u > \"$T/names\" && echo '@@CHECKS' && cat \"$T/checks\" && echo '@@CALLS' && git -c core.quotepath=false ls-files -c -o --exclude-standard -- '*.yml' '*.yaml' '*.sh' '*.fscript' '*.flang' '*.mjs' '*.py' '.githooks/*' '.flangrc' '*Makefile' | tr '\\n' '\\0' | xargs -0 grep -nH -F -f \"$T/names\" 2>/dev/null; rm -rf \"$T\""]
@@ -220,7 +223,8 @@
 тотальная функция «Доводы судей»
   возвращает список строки
   обеспечивает «оболочке дана одна команда» (длина результат) равен 2
-  обеспечивает «первый довод — ключ команды» (элемент 1 в результат) равен "-c"
+  обеспечивает «первый довод — ключ команды» (((длина результат) не меньше 1) и притом
+    ((элемент 1 в результат) равен "-c"))
   ["-c", («Команда описи судей»)]
 
 тотальная функция «Строки»
@@ -1009,8 +1013,10 @@
 
 тотальная функция «Доводы подлога»
   возвращает список строки
-  обеспечивает «подлог заводит набор проб и убирает его за собой» (элемент 2 в результат) содержит "rm -rf"
-  обеспечивает «подлог гоняет этого же сторожа планом Проверка» (элемент 2 в результат) содержит "--plan Проверка"
+  обеспечивает «подлог заводит набор проб и убирает его за собой» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "rm -rf"))
+  обеспечивает «подлог гоняет этого же сторожа планом Проверка» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "--plan Проверка"))
   пример «Одна команда оболочки: завести незваный набор, спросить сторожа, убрать»
     ожидается ["-c", "cd ../.. && K=flang/proof/probes/uncalled-forgery && rm -rf \"$K\" && mkdir -p \"$K\" && printf 'модуль «Uncalled forgery»\\n' > \"$K/run.fscript\" && bootstrap/flang io scripts/guards/checks-nobody-calls.fscript --plan Проверка --max-steps 4000000000 > \"$K/answer\" 2>&1; code=$?; echo \"code $code\"; echo '@@@'; cat \"$K/answer\"; rm -rf \"$K\""]
   ["-c", "cd ../.. && K=flang/proof/probes/uncalled-forgery && rm -rf \"$K\" && mkdir -p \"$K\" && printf 'модуль «Uncalled forgery»\\n' > \"$K/run.fscript\" && bootstrap/flang io scripts/guards/checks-nobody-calls.fscript --plan Проверка --max-steps 4000000000 > \"$K/answer\" 2>&1; code=$?; echo \"code $code\"; echo '@@@'; cat \"$K/answer\"; rm -rf \"$K\""]
@@ -1276,7 +1282,8 @@
 тотальная функция «Доводы подлога судьи»
   возвращает список строки
   обеспечивает «оболочке дана одна команда» (длина результат) равен 2
-  обеспечивает «первый довод — ключ команды» (элемент 1 в результат) равен "-c"
+  обеспечивает «первый довод — ключ команды» (((длина результат) не меньше 1) и притом
+    ((элемент 1 в результат) равен "-c"))
   ["-c", («Команда подлога судьи»)]
 
 тотальная функция «Судить подлог судьи»

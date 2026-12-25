@@ -1312,7 +1312,7 @@ f69ea100fd1ae6208cd3234e634b8f33|42|42|0|0|0|flang/self/sets.flang
 1a96c9b2191b5dde896fd1ab7661bf95|328|233|19|68|0|flang/self/totality.flang
 8509cc8c9dfe76c9cb6a3785f09d02ed|1|0|1|0|0|flang/self/type-refusals.flang
 // 25 декабря 2026. В types.flang добавлено одно постусловие. Хеш и результаты относятся к предыдущей проверке.
-fbd7adf92198defcaba87aa8a440c7a8|483|166|9|307|0|flang/self/types.flang
+7ef66d4ec1d62420d41aec6a7abdc162|483|170|9|304|0|flang/self/types.flang
 a6ed04b3a3ba2adffb5023069e58fc58|218|129|81|8|0|flang/stdlib/aes.flang
 d5440f13050122ce575f030be02331e5|132|129|3|0|0|flang/stdlib/automaton.flang
 080b569eb585c3fa4af1830e83294823|105|81|24|0|0|flang/stdlib/base64.flang

@@ -174,6 +174,7 @@ export function categoryPage(data, {language, commit, mark, icon, fallback}) {
       placeholder="${t('Найти модуль или теорему', 'Find a module or theorem')}">
     <kbd>/</kbd>
   </form>
+  <a id="atlas" data-doc href="atlas.html#category/base">${t('Атлас','Atlas')}</a>
   <a data-doc href="categories.html">${t('Справочник','Guide')}</a>
   <a id="language" hreflang="${t('en','ru')}" href="${t('en/', '../')}category-map.html">${t('EN','RU')}</a>
   <button id="theme" aria-label="${t('Сменить тему','Switch theme')}">◐</button>

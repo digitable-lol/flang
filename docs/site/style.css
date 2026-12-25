@@ -1357,3 +1357,13 @@ html { scroll-padding-top: calc(var(--top-height,60px) + 1rem) }
   display: block; field-sizing: content; min-height: 1.9em; max-height: 8em; line-height: 1.35;
   white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical;
 }
+
+.side .open-atlas {
+  display:block;
+  padding:.55rem .75rem;
+  margin-bottom:.75rem;
+  border:1px solid currentColor;
+  border-radius:.5rem;
+  text-decoration:none;
+  font-weight:600;
+}

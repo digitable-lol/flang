@@ -4,7 +4,7 @@
 предел-глубины 20000
 вход flang/self/bootstrap/compiler.flang
 ключи --cli --repl
-коммит fed0a0881eb28b135dc789f6b5cebd6f5bc77846
+коммит 64db6f69ef1cefe39ce27ca0152202fd47423225
 e200119e04672d9c574cd22cb41f6358a9508a1810f8a4f43ad287a8add8f923  flang/core/evaluate.flang
 d10afd66dfbd82aa3f5a138991634c8347c02422d8f1e979356e294f8ead8aea  flang/core/json.flang
 ea722fcd0572ad4a4b7da87408a81e2c10d992db6c04c82754805bcd11f7852f  flang/self/bootstrap/compiler.flang
@@ -54,7 +54,7 @@ fc131f88ff605892405f4883a411bd9d055d8f3254d5a9a6ee9929152317b56e  flang/self/par
 aa6b0ab20d2d0adf439d39afbb9cb02df973dbabb16d89299cf2165bd9f057d9  flang/self/partialorder.flang
 b1fc925623002b8c05af506c38aac032dc2ffe6257598ebf5ae22398e3808d88  flang/self/processes.flang
 6acea29822101466c041d4dc26f7a884ceb28e286af4d226bcfc6fe248592c12  flang/self/proof-initial.flang
-37bc9bfa3f578f61f755eaef3429a9eebc56062da63d70f8338c445ed45804f8  flang/self/proof-kernel.flang
+ca037b7d564ae7aab7cf8f36f8bda1687e54304a2b9c6bbddac4ddfd56e30bd6  flang/self/proof-kernel.flang
 a3c092beed019db2a8cb52779db0c8c2ee5d83adc3f3edd3245fd47a678d0e1e  flang/self/proof-record.flang
 bfc30b3ba96386d63ee1df1a81c1e243585163e43a13090156fb546e349ac4ac  flang/self/proof.flang
 fcc314c1d0694cb54147871408401f542a8a4a77cb0ae1ce7a748bf22fe59ac2  flang/self/proofterm.flang
@@ -94,7 +94,7 @@ f29b59b18de89c10196e708bd474035ece36a69c7b8564ca4e90054a188d2255  flang/stdlib/x
 # То, что печать положила в bootstrap/ и из чего соберётся двоичный.
 # Сверяется с рабочим деревом; расхождение красное всегда — довод у SEED_STAMP.
 666b078aaba29a48855989bdcd4c9138de83bcb21b363eb484095b0fc8d8b847  bootstrap/Makefile
-eb244d00d32a819333cbb75d0f667463f15bd743fa70480a03fad15167f198f3  bootstrap/compiler_flang.c
+fb0feb4025114014dd3392b4c4ac8cc9f7064bb6bf8675acc2b8731cbe3d6a86  bootstrap/compiler_flang.c
 1fbb303bf609c931df42e7f0fd32fe2f2123a3731197fdd5e29ad36dd76bf496  bootstrap/compiler_flang.h
 a2efc871d9793f38beb3776fad3aa8932a380e398d2bcfe86d2ae06e3c09ddfe  bootstrap/flang_cli.c
 6662f6e1a07914f60201520e4f1607c9260be36d9332c856d271d97d122c302a  bootstrap/flang_repl.c

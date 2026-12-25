@@ -69,8 +69,8 @@ bootstrap/flang io flang/proof/records-nesting.fscript
 
 ## 2. Формализация правил вывода
 
-В каталоге `flang/proof/lean/` вместе с подкаталогами 41 файл Lean.
-<!-- СНЯТО 2026-12-15 файлов flang/proof/lean/*.lean = 41 (Segal.lean) -->
+В каталоге `flang/proof/lean/` вместе с подкаталогами 43 файла Lean.
+<!-- СНЯТО 2026-12-25 файлов flang/proof/lean/*.lean = 43 (Lists.lean, Index.lean) -->
 
 - **Леммы о правилах.** Сценарий сопоставляет строки
   [перечня правил](../flang/proof/tables/inference-rules.tsv) с именами

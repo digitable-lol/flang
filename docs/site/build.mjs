@@ -1122,7 +1122,7 @@ function страницаЦеликом(с) {
   <a class="brand" href="${относительно(с.адрес, язык === 'en' ? 'en/index.html' : 'index.html')}" aria-label="${сл.наГлавную}">${ЗНАК}<span>flang</span></a>
   <a class="version" href="${относительно(с.адрес, язык === 'en' ? 'en/releases.html' : 'releases.html')}" title="${экранировать(сл.выпуск)} ${ВЕРСИЯ}">${ВЕРСИЯ}</a>
   ${поиск}
-  <a class="map-link" href="${относительно(с.адрес, язык === 'en' ? 'en/category-map.html' : 'category-map.html')}">${сл.карта}</a>
+  <a class="map-link" href="${относительно(с.адрес, язык === 'en' ? 'en/atlas.html' : 'atlas.html')}#category/base">${сл.карта}</a>
   <a class="github" href="https://github.com/digitable-lol/flang" rel="noopener" aria-label="${экранировать(сл.исходники)}" title="${экранировать(сл.исходники)}">GitHub</a>
   ${попробовать(с, сл)}
   ${переключатель}

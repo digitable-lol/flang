@@ -305,8 +305,8 @@ jobs:
       # глядя. Сверяется ЧИСЛО ФАЙЛОВ ДОЛГА, и только сверху: новый файл на
       # оболочке или на Python останавливает работу в тот же день.
       #
-      # Опись охватывает 268 файлов вне flang. Список для wc вычисляется один раз.
-      # СНЯТО 2026-12-15 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 268 (карта теории категорий и навигация сайта)
+      # Опись охватывает 272 файла вне flang. Список для wc вычисляется один раз.
+      # СНЯТО 2026-12-25 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 272 (атлас документации)
       #
       # А вот УМОЛЧАНИЮ этих десяти миллионов уже не хватает: 10 989 990 больше
       # десяти миллионов на одну десятую. Ключ выше не роскошь — без него шаг

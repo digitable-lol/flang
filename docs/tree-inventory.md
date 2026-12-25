@@ -1,4 +1,6 @@
 # Опись дерева по языкам
+
+В репозитории 272 файла на других языках.
 <!-- СНЯТО 2026-12-25 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 272 (атлас документации) -->
 
 Страница считает всё, что в дереве написано не на flang, по языкам и отделяет

@@ -7,8 +7,10 @@
 
 тотальная функция «Доводы спроса»
   возвращает список строки
-  обеспечивает «спрашивается отслеживание у git» (элемент 2 в результат) содержит "git ls-files package.json"
-  обеспечивает «спрашивается и наличие файла в корне» (элемент 2 в результат) содержит "[ -e package.json ]"
+  обеспечивает «спрашивается отслеживание у git» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "git ls-files package.json"))
+  обеспечивает «спрашивается и наличие файла в корне» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "[ -e package.json ]"))
   пример «Одна команда оболочки: корень, отслеживание, наличие»
     ожидается ["-c", "cd ../.. && pwd -P && { [ -n \"$(git ls-files package.json 2>/dev/null)\" ] && echo да || echo нет; } && { [ -e package.json ] && echo да || echo нет; }"]
   ["-c", "cd ../.. && pwd -P && { [ -n \"$(git ls-files package.json 2>/dev/null)\" ] && echo да || echo нет; } && { [ -e package.json ] && echo да || echo нет; }"]
@@ -152,9 +154,12 @@
 
 тотальная функция «Доводы подлога»
   возвращает список строки
-  обеспечивает «подлог идёт в копии дерева, а не в самом дереве» (элемент 2 в результат) содержит "no-package-json-podlog"
-  обеспечивает «в копии подложен package.json и он заведён в git» (элемент 2 в результат) содержит "git -C \"$KOP\" add package.json"
-  обеспечивает «в копии сторож гоняется сам собой» (элемент 2 в результат) содержит "--plan Проверка"
+  обеспечивает «подлог идёт в копии дерева, а не в самом дереве» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "no-package-json-podlog"))
+  обеспечивает «в копии подложен package.json и он заведён в git» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "git -C \"$KOP\" add package.json"))
+  обеспечивает «в копии сторож гоняется сам собой» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "--plan Проверка"))
   пример «Одна команда оболочки: копия дерева, подложенный package.json, прогон сторожа в копии»
     ожидается ["-c", "cd ../.. && KOP=${FLANG_TMP:-/srv/tmp}/no-package-json-podlog.$$ && rm -rf \"$KOP\" && mkdir -p \"$KOP/scripts/guards\" && cp scripts/guards/no-package-json-guard.fscript \"$KOP/scripts/guards/\" && git -C \"$KOP\" init -q && echo '{\"name\":\"podlog\",\"version\":\"0.0.0\"}' > \"$KOP/package.json\" && git -C \"$KOP\" add package.json && ./bootstrap/flang io \"$KOP/scripts/guards/no-package-json-guard.fscript\" --plan Проверка > \"$KOP/out\" 2>&1; kod=$?; echo \"код $kod\"; echo '@@@'; cat \"$KOP/out\"; rm -rf \"$KOP\""]
   ["-c", "cd ../.. && KOP=${FLANG_TMP:-/srv/tmp}/no-package-json-podlog.$$ && rm -rf \"$KOP\" && mkdir -p \"$KOP/scripts/guards\" && cp scripts/guards/no-package-json-guard.fscript \"$KOP/scripts/guards/\" && git -C \"$KOP\" init -q && echo '{\"name\":\"podlog\",\"version\":\"0.0.0\"}' > \"$KOP/package.json\" && git -C \"$KOP\" add package.json && ./bootstrap/flang io \"$KOP/scripts/guards/no-package-json-guard.fscript\" --plan Проверка > \"$KOP/out\" 2>&1; kod=$?; echo \"код $kod\"; echo '@@@'; cat \"$KOP/out\"; rm -rf \"$KOP\""]

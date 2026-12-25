@@ -1213,7 +1213,7 @@ da7fad16a84c755f2638b38faa0a9c94|20|19|1|0|0|flang/scripts/code-forgery.fscript
 566df784de903626dd9ab31f709780e4|10|10|0|0|0|flang/scripts/code-guard.fscript
 cd50b4ec140445992c5b5051918b76b0|1|1|0|0|0|flang/scripts/direct-run.flang
 4660f4078dbb69ef66df64263cb80208|48|48|0|0|0|flang/scripts/emptiness-guard.fscript
-14d0dff182fae21677ba08fb81ec4b76|77|72|5|0|0|flang/scripts/kernel-forgeries.fscript
+b99627f8a7ccc10234e8c2912946a2d8|77|72|5|0|0|flang/scripts/kernel-forgeries.fscript
 f32dfce3d0f2efc56aee6765f1119068|53|53|0|0|0|flang/scripts/kernel-lines-to-trust.fscript
 948a418a6ae7751f23fbe4f17496eb17|19|19|0|0|0|flang/scripts/ledger-summary.fscript
 ab165b8b111fc24802ea6c107bc52a94|6|6|0|0|0|flang/scripts/link-across-targets.fscript

@@ -21,6 +21,7 @@
 // в никуда. Молчаливое ухудшение —
 // то, ради чего этот проект вообще существует.
 
+import { writeAtlas } from './atlas.mjs';
 import { categoryExamples } from './category-practice.mjs';
 import { lessonProgram, categoryPage, readCategories } from './category-map.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -819,7 +820,7 @@ const вРазметку = (значение) => JSON.stringify(значение
 // от каталога страницы, как считает браузер.
 const файлыСборки = new Set([
   'skills/flang/SKILL.md', 'rag/ru.json.gz', 'rag/en.json.gz', 'rag/query.mjs', 'rag/schema.json',
-  ...адресаСтраниц, ...адресаПереездов, 'style.css', 'search.js', 'playground.js', ...ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ,
+  ...адресаСтраниц, ...адресаПереездов, 'atlas.html', 'en/atlas.html', 'style.css', 'search.js', 'playground.js', ...ТЕКСТЫ_ДЛЯ_МОДЕЛЕЙ,
 ]);
 for (const с of страницы) {
   for (const м of с.html.matchAll(/\b(?:href|src)="([^"]*)"/gu)) {
@@ -1128,7 +1129,9 @@ function страницаЦеликом(с) {
   <button class="theme" type="button" aria-label="${сл.тема}">◐</button>
 </header>
 <div class="shell">
-  <nav class="side" id="razdely" aria-label="${сл.разделы}">${боковое(с.адрес, язык)}</nav>
+  <nav class="side" id="razdely" aria-label="${сл.разделы}">
+    <a class="open-atlas" href="${относительно(с.адрес, язык === 'en' ? 'en/atlas.html' : 'atlas.html')}#language/${с.адрес.replace(/^en\//, '').replace(/\.html$/, '')}">${язык === 'ru' ? 'Атлас языка' : 'Language atlas'} ↗</a>
+    ${боковое(с.адрес, язык)}</nav>
   <main id="soderzhanie" class="content">${с.html}</main>
   ${рабочееМесто ? '' : оглавлениеСправа(с.оглавление, язык)}
 </div>
@@ -1600,6 +1603,7 @@ cpSync(join(КОРЕНЬ, 'docs', 'site', 'vendor'), join(ВЫХОД, 'vendor'),
 // Указатель поиска кладётся ОДНИМ файлом в корень сайта: страница из `en/`
 // берёт его через `../`, и второй копии нет.
 writeFileSync(join(ВЫХОД, 'search-index.js'), текстУказателя);
+writeAtlas(ВЫХОД, страницы, указатель.страницы, categories, ЗНАК, ЗНАЧОК, английскиеИмена);
 
 // Переезд — одна строка: и мгновенное перенаправление, и ссылка руками на
 // случай, если <meta refresh> выключен.

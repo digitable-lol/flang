@@ -1034,6 +1034,7 @@
     lab.hidden=mode!=='practice'&&mode!=='associations';
     for(const id of ['graph','list','associations','practice'])$(id).setAttribute('aria-pressed',String(mode===id));
     $('language').hash=location.hash;
+    $('atlas').hash='category/'+(current?'m/'+current.path:topic?.id||'base');
     crumbs();inspect();
     if(mode==='list'){
       filter=topic?.id||'';

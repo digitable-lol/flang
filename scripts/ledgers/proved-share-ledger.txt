@@ -1311,7 +1311,8 @@ f69ea100fd1ae6208cd3234e634b8f33|42|42|0|0|0|flang/self/sets.flang
 712e5a5c5953044d28bf18434a6ad128|3|0|2|1|0|flang/self/totality-refusals.flang
 1a96c9b2191b5dde896fd1ab7661bf95|328|233|19|68|0|flang/self/totality.flang
 8509cc8c9dfe76c9cb6a3785f09d02ed|1|0|1|0|0|flang/self/type-refusals.flang
-fbd7adf92198defcaba87aa8a440c7a8|482|166|9|307|0|flang/self/types.flang
+// 25 декабря 2026. В types.flang добавлено одно постусловие. Хеш и результаты относятся к предыдущей проверке.
+fbd7adf92198defcaba87aa8a440c7a8|483|166|9|307|0|flang/self/types.flang
 a6ed04b3a3ba2adffb5023069e58fc58|218|129|81|8|0|flang/stdlib/aes.flang
 d5440f13050122ce575f030be02331e5|132|129|3|0|0|flang/stdlib/automaton.flang
 080b569eb585c3fa4af1830e83294823|105|81|24|0|0|flang/stdlib/base64.flang
@@ -2240,6 +2241,14 @@ e119e44ab1e229ffc7b1b35454830cae|1|1|0|0|0|flang/proof/probes/check-verdict/prog
 b84a0d9b2c597e85945650941c5bb1c9|1|0|1|0|0|flang/proof/probes/check-verdict/programs/tested-postcondition.flang
 b903357f2acf5be4cd56dbf039b595d6|1|1|0|0|0|flang/proof/probes/check-verdict/programs/true-closed-statement.flang
 14c25f1bc6aa39509ec6c11f077055fc|2|0|0|2|0|flang/proof/probes/check-verdict/programs/unproved-postcondition.flang
+// 25 декабря 2026. Семь проб типизации из a994269a2. Три отказа подтверждены проверкой typing-holes:check.
+576f60e3a8924ca499199d4d69e1d298|1|1|0|0|0|flang/proof/probes/typing-holes/programs/total-guarded-postcondition.flang
+f12e3a469b409b487ce6f636e967caaf|0|0|0|0|1|flang/proof/probes/typing-holes/programs/total-guarded-requirement.flang
+0e134cc25c5b4663e9e7745a57e8de54|0|×|×|×|2|flang/proof/probes/typing-holes/programs/total-late-guard.flang
+5a588b1d1bdc79dd7c1eeedc4971859b|1|1|0|0|1|flang/proof/probes/typing-holes/programs/total-postcondition-prior-guard.flang
+d277485317476c749c1356f5460099fc|1|×|×|×|1|flang/proof/probes/typing-holes/programs/total-postcondition-shadowed.flang
+4d2b6ca11e0de6b259d35a831d0e3688|1|×|×|×|0|flang/proof/probes/typing-holes/programs/total-postcondition-takes-head-of-empty-list.flang
+ecadbb307dda2e28e63bbb99225ec9dc|0|0|0|0|2|flang/proof/probes/typing-holes/programs/total-prior-guard.flang
 8a10f000580700c56a229b44de00a3ed|0|×|×|×|1|flang/proof/probes/typing-holes/programs/total-requirement-takes-head-of-empty-list.flang
 de3e74b7ec7915fc0a99569b7372ce33|0|×|×|×|1|flang/proof/probes/typing-holes/programs/total-word-division-by-requirement.flang
 24a265f9c9624e317dd93819efe675e9|2|×|×|×|0|flang/proof/probes/c-without-libc/programs/header.flang

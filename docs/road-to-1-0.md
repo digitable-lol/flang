@@ -237,7 +237,7 @@ flang, — страница сайта «Что осталось до 1.0» (`do
 Доказанных путей осталось 31.
 
 **Размеры.** Ядро решений — `flang/self/proof-kernel.flang`,
-<!-- СНЯТО 2026-12-25 строк flang/self/proof-kernel.flang = 10699 (a994269a2) --> 10 699 строк.
+<!-- СНЯТО 2026-12-25 строк flang/self/proof-kernel.flang = 10696 (980e7e876) --> 10 696 строк.
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,

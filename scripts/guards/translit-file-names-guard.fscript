@@ -52,16 +52,20 @@
 
 тотальная функция «Доводы путей»
   возвращает список строки
-  обеспечивает «пути берутся у git, а не обходом каталога» (элемент 2 в результат) содержит "git -c core.quotepath=false ls-files"
-  обеспечивает «кириллические имена судит сосед, не этот сторож» (элемент 2 в результат) содержит "grep -v -P"
+  обеспечивает «пути берутся у git, а не обходом каталога» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "git -c core.quotepath=false ls-files"))
+  обеспечивает «кириллические имена судит сосед, не этот сторож» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "grep -v -P"))
   пример «Область списана у прежнего сторожа»
     ожидается ["-c", "cd ../.. && git -c core.quotepath=false ls-files -- scripts flang/test flang/scripts flang/proof docs/site docs/zettel .github | LC_ALL=C.UTF-8 grep -v -P '[А-Яа-яЁё][^/]*$'"]
   ["-c", "cd ../.. && git -c core.quotepath=false ls-files -- scripts flang/test flang/scripts flang/proof docs/site docs/zettel .github | LC_ALL=C.UTF-8 grep -v -P '[А-Яа-яЁё][^/]*$'"]
 
 тотальная функция «Доводы имён»
   возвращает список строки
-  обеспечивает «имена берутся из тех же путей, тем же порядком» (элемент 2 в результат) содержит "git -c core.quotepath=false ls-files"
-  обеспечивает «каталог и последнее расширение отсекаются, регистр снимается» (элемент 2 в результат) содержит "sed 's#.*/##; s#[.][^.]*$##' | tr 'A-Z' 'a-z'"
+  обеспечивает «имена берутся из тех же путей, тем же порядком» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "git -c core.quotepath=false ls-files"))
+  обеспечивает «каталог и последнее расширение отсекаются, регистр снимается» (((длина результат) не меньше 2) и притом
+    ((элемент 2 в результат) содержит "sed 's#.*/##; s#[.][^.]*$##' | tr 'A-Z' 'a-z'"))
   пример «Тот же поток, приведённый к имени без каталога и расширения»
     ожидается ["-c", "cd ../.. && git -c core.quotepath=false ls-files -- scripts flang/test flang/scripts flang/proof docs/site docs/zettel .github | LC_ALL=C.UTF-8 grep -v -P '[А-Яа-яЁё][^/]*$' | sed 's#.*/##; s#[.][^.]*$##' | tr 'A-Z' 'a-z'"]
   ["-c", "cd ../.. && git -c core.quotepath=false ls-files -- scripts flang/test flang/scripts flang/proof docs/site docs/zettel .github | LC_ALL=C.UTF-8 grep -v -P '[А-Яа-яЁё][^/]*$' | sed 's#.*/##; s#[.][^.]*$##' | tr 'A-Z' 'a-z'"]

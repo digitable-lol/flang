@@ -80341,6 +80341,19 @@ fl_status compiler_flang_sreda_parametrov(fl_ctx *ctx, fl_value parametry,
                                           fl_error *error);
 
 /*
+ * Функция flang «Имена после требований».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * @param funkciya — «функция»: «Значение»
+ * @param signatura — «сигнатура»: «Сигнатура»
+ * @return значение: «Имена»
+ */
+fl_status compiler_flang_imena_posle_trebovaniy(fl_ctx *ctx, fl_value funkciya,
+                                                fl_value signatura,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
  * Функция flang «Проверить меру».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -80360,16 +80373,16 @@ fl_status compiler_flang_proverit_meru(fl_ctx *ctx, fl_value funkciya,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param mera — «мера»: «Значение»
- * @param signatura — «сигнатура»: «Сигнатура»
+ * @param imena — «имена»: «Имена»
  * @param gde — «где»: строка
  * @param tablicy — «таблицы»: «Таблицы»
  * @param bedy — «беды»: список: «Беда»
  * @return значение: список: «Беда»
  */
-fl_status compiler_flang_sverit_meru(fl_ctx *ctx, fl_value mera,
-                                     fl_value signatura, fl_value gde,
-                                     fl_value tablicy, fl_value bedy,
-                                     fl_value *result, fl_error *error);
+fl_status compiler_flang_sverit_meru(fl_ctx *ctx, fl_value mera, fl_value imena,
+                                     fl_value gde, fl_value tablicy,
+                                     fl_value bedy, fl_value *result,
+                                     fl_error *error);
 
 /*
  * Функция flang «Проверить тело».
@@ -80437,18 +80450,36 @@ fl_status compiler_flang_proverit_predusloviya(fl_ctx *ctx, fl_value funkciya,
                                                fl_error *error);
 
 /*
+ * Функция flang «Шаг предусловий».
+ *
+ * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param usloviya — «условия»: список: «Значение»
+ * @param imena — «имена»: «Имена»
+ * @param gde — «где»: строка
+ * @param tablicy — «таблицы»: «Таблицы»
+ * @param bedy — «беды»: список: «Беда»
+ * @return значение: список: «Беда»
+ */
+fl_status compiler_flang_shag_predusloviy(fl_ctx *ctx, fl_value usloviya,
+                                          fl_value imena, fl_value gde,
+                                          fl_value tablicy, fl_value bedy,
+                                          fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Сверить предусловие».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param preduslovie — «предусловие»: «Значение»
- * @param signatura — «сигнатура»: «Сигнатура»
+ * @param imena — «имена»: «Имена»
  * @param gde — «где»: строка
  * @param tablicy — «таблицы»: «Таблицы»
  * @param bedy — «беды»: список: «Беда»
  * @return значение: список: «Беда»
  */
 fl_status compiler_flang_sverit_preduslovie(fl_ctx *ctx, fl_value preduslovie,
-                                            fl_value signatura, fl_value gde,
+                                            fl_value imena, fl_value gde,
                                             fl_value tablicy, fl_value bedy,
                                             fl_value *result, fl_error *error);
 
@@ -80603,7 +80634,7 @@ fl_status compiler_flang_sverit_imena_kvantora(fl_ctx *ctx, fl_value imena,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  * @param postuslovie — «постусловие»: «Значение»
- * @param signatura — «сигнатура»: «Сигнатура»
+ * @param imena — «имена»: «Имена»
  * @param gde — «где»: строка
  * @param metka — «метка»: строка
  * @param tablicy — «таблицы»: «Таблицы»
@@ -80611,7 +80642,7 @@ fl_status compiler_flang_sverit_imena_kvantora(fl_ctx *ctx, fl_value imena,
  * @return значение: список: «Беда»
  */
 fl_status compiler_flang_sverit_ogranichenie(fl_ctx *ctx, fl_value postuslovie,
-                                             fl_value signatura, fl_value gde,
+                                             fl_value imena, fl_value gde,
                                              fl_value metka, fl_value tablicy,
                                              fl_value bedy, fl_value *result,
                                              fl_error *error);
@@ -96273,6 +96304,8 @@ fl_status compiler_flang_vyzvat_posle_trebovaniy(fl_ctx *ctx, fl_value p,
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
  *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
  * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
  * @param p — «п»: «Программа»
  * @param op — «оп»: «Описание вычислителя»
@@ -96283,18 +96316,6 @@ fl_status compiler_flang_vyzvat_posle_trebovaniy(fl_ctx *ctx, fl_value p,
 fl_status compiler_flang_beda_trebovaniy(fl_ctx *ctx, fl_value p, fl_value op,
                                          fl_value znch, fl_value tr,
                                          fl_value *result, fl_error *error);
-
-/*
- * Функция flang «Первая беда».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param pervaya — «первая»: «Может быть беда при вычислении»
- * @param vtoraya — «вторая»: «Может быть беда при вычислении»
- * @return значение: «Может быть беда при вычислении»
- */
-fl_status compiler_flang_pervaya_beda(fl_ctx *ctx, fl_value pervaya,
-                                      fl_value vtoraya, fl_value *result,
-                                      fl_error *error);
 
 /*
  * Функция flang «Беда одного требования».

@@ -1,4 +1,6 @@
 import Std
+import Semantics.Lengths
+import Semantics.Json
 import Lean.Elab.Command
 
 /- A model of «Частное точных целых» in flang/stdlib/bignum.flang.
@@ -54,8 +56,8 @@ theorem correct (a d : Nat) (hd : 0 < d) :
     omega
 
 /- One description of the executable body, printed as flang and evaluated
-   over natural numbers. The source check detects drift. It does not check
-   the flang parser, the digit representation or the runtime primitives. -/
+   over natural numbers. The source check detects drift. The represented evaluator below uses the same body to build the
+   reference AST. This does not verify the parser or generated native code. -/
 namespace Source
 
 private structure Ops (α : Type) where
@@ -146,6 +148,247 @@ private theorem agrees (fuel a d : Nat) (hd : 0 < d) (enough : a + 1 - d < fuel)
 theorem verified (a d : Nat) (hd : 0 < d) :
     ∃ q, run (a + 1 - d + 1) a d = some q ∧ q * d + a % d = a ∧ q = a / d :=
   ⟨quotient a d hd, agrees _ a d hd (Nat.lt_succ_self _), restore a d hd, correct a d hd⟩
+
+namespace Represented
+
+open «Эталон» «Д64»
+
+/-- Little-endian base 2²² digits in the reference evaluator. -/
+def encode (n : Nat) : «Зн» := .«список» («числоВРазряды» n)
+
+theorem readDigit (n : Nat) (h : n < «основание») :
+    «целое64?» («изЦелого» n) = some (n : Int) := by
+  rw [«изЦелого-нат» n (by unfold «основание» at h; omega)]
+  simp [«целое64?», «вЕдиницах», Nat.mul_div_cancel _ _root_.«шаг-полож»]
+
+private theorem readCons {v : «Д64»} {n m : Nat} {xs : List «Зн»} {ds}
+    (hn : «целое64?» v = some (n : Int)) (hx : «числа?» xs = some ds) (hd : «разрядыВЧисло» ds = some m) :
+    ∃ ys, «числа?» (.«число» v :: xs) = some ys ∧
+      «разрядыВЧисло» ys = some (n + «основание» * m) := by
+  refine ⟨v :: ds, ?_, ?_⟩
+  · simp only [«числа?», hx, Option.map_some]
+  · simp only [«разрядыВЧисло», hn, hd]
+    simp only [Int.natCast_nonneg, ite_true, Int.toNat_natCast]
+
+theorem roundtrip (n : Nat) :
+    ∃ ds, «разряды?» (encode n) = some ds ∧ «разрядыВЧисло» ds = some n := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+  unfold encode
+  simp only [«разряды?»]
+  rw [«числоВРазряды»]
+  split
+  · next h => subst n; exact ⟨[], rfl, rfl⟩
+  · obtain ⟨ds, he, hd⟩ := ih (n / «основание») (Nat.div_lt_self (Nat.pos_of_ne_zero (by assumption)) (by decide))
+    have claim := readCons (readDigit _ (Nat.mod_lt n (by decide : 0 < «основание»))) he hd
+    rw [Nat.mod_add_div] at claim
+    exact claim
+
+
+theorem digitsOnly (n : Nat) : «дробь?» (encode n) = false := by
+  unfold encode
+  rw [«числоВРазряды»]
+  split
+  · rfl
+  · generalize «числоВРазряды» (n / «основание») = xs
+    cases xs with
+    | nil => rfl
+    | cons x xs => cases xs <;> rfl
+
+theorem pair (a d : Nat) :
+    «точно?» (encode a) (encode d) = some (some (a, d)) := by
+  obtain ⟨xs, ha, hx⟩ := roundtrip a
+  obtain ⟨ys, hd, hy⟩ := roundtrip d
+  simp [«точно?», ha, hd, hx, hy]
+
+theorem same (n : Nat) : «равны» (encode n) (encode n) = true := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+  unfold encode
+  rw [«числоВРазряды»]
+  split
+  · rfl
+  · have ih := ih (n / «основание») (Nat.div_lt_self (Nat.pos_of_ne_zero (by assumption)) (by decide))
+    simp only [encode, «равны»] at ih
+    simp [«равны», «равныСписки», «равен64», ih]
+
+
+theorem add (a d : Nat) :
+    «двучлен» "add" (encode a) (encode d) = .ok (encode (a + d)) := by
+  simp [«двучлен», digitsOnly, pair, «точныйСчёт»]
+  rfl
+
+theorem mul (a d : Nat) :
+    «двучлен» "mul" (encode a) (encode d) = .ok (encode (a * d)) := by
+  simp [«двучлен», digitsOnly, pair, «точныйСчёт»]
+  rfl
+
+theorem rem (a d : Nat) :
+    «двучлен» "mod" (encode a) (encode d) =
+      if d = 0 then «беда» "FLANG_PROPERTY" else .ok (encode (a % d)) := by
+  simp [«двучлен», digitsOnly, pair, «точныйСчёт»]
+  rfl
+
+theorem lt (a d : Nat) :
+    «двучлен» "lt" (encode a) (encode d) = .ok (.«признак» (decide (a < d))) := by
+  simp [«двучлен», digitsOnly, pair, «порядокНат»]
+
+def value : List Nat → Nat
+  | [] => 0
+  | d :: ds => d + «основание» * value ds
+
+def canonical : List Nat → Prop
+  | [] => True
+  | d :: ds => d < «основание» ∧ (ds = [] → d ≠ 0) ∧ canonical ds
+
+def digits (xs : List Nat) : «Зн» :=
+  .«список» (xs.map (fun (d : Nat) => .«число» («изЦелого» d)))
+
+theorem nonzero (d : Nat) (ds : List Nat) (h : canonical (d :: ds)) : value (d :: ds) ≠ 0 := by
+  induction ds generalizing d with
+  | nil =>
+    simp [canonical] at h
+    simpa [value] using h.2
+  | cons e es ih =>
+    have hv := ih e h.2.2
+    rw [value]
+    unfold «основание»
+    omega
+
+theorem canonicalDigits (xs : List Nat) (h : canonical xs) : encode (value xs) = digits xs := by
+  unfold encode digits
+  induction xs with
+  | nil => simp [value, «числоВРазряды»]
+  | cons d ds ih =>
+    have hv := nonzero d ds h
+    have hm : value (d :: ds) % «основание» = d := by
+      rw [value, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt h.1]
+    have hd : value (d :: ds) / «основание» = value ds := by
+      rw [value, Nat.add_mul_div_left _ _ (by decide : 0 < «основание»), Nat.div_eq_of_lt h.1, Nat.zero_add]
+    simp only [«Зн».«список».injEq] at ih
+    rw [«числоВРазряды», dite_eq_right hv, hm, hd, ih h.2.2]
+    rfl
+
+private def syntaxOps : Ops «Выр» where
+  zero := .«список» []
+  one := .«вызов» "Единица точного частного" []
+  add x y := .«двучлен» "add" x y
+  rem x y := .«двучлен» "mod" x y
+  call x y := .«вызов» "Частное точных целых" [x,y]
+  bind n rhs k := .«пусть» n rhs (k (.«имя» n))
+  branch _ x y t f := .«если» (.«двучлен» "lt" x y) t (f ())
+
+def unitFunction : «Функция» :=
+  ⟨"Единица точного частного", [], .«список» [.«лит» (.«число» («изЦелого» 1))], []⟩
+
+def post : «Постусловие» :=
+  ⟨"результат", "FLANG_PROPERTY",
+   .«двучлен» "eq"
+    (.«двучлен» "add" (.«двучлен» "mul" (.«имя» "результат") (.«имя» "делитель"))
+      (.«двучлен» "mod" (.«имя» "делимое") (.«имя» "делитель"))) (.«имя» "делимое")⟩
+
+def division : «Функция» :=
+  ⟨"Частное точных целых", ["делимое", "делитель"],
+    body syntaxOps (.«имя» "делимое") (.«имя» "делитель"), [post]⟩
+
+def args (a d : «Зн») : «Среда» := [("делимое", a), ("делитель", d)]
+
+def execute (P : «Программа») (fuel : Nat) (a d : «Зн») : «Исход» :=
+  «вызватьТело» («выч» P fuel) division (args a d)
+
+def Implements (P : «Программа») : Prop :=
+  «функцияПрограммы» P "Единица точного частного" = some unitFunction ∧
+  «функцияПрограммы» P "Частное точных целых" = some division
+
+theorem implements : Implements [unitFunction, division] := by
+  constructor <;> rfl
+
+private theorem zero : «Зн».«список» [] = encode 0 := by
+  simp [encode, «числоВРазряды»]
+
+private theorem one : «Зн».«список» [.«число» («изЦелого» 1)] = encode 1 := by
+  unfold encode
+  rw [«числоВРазряды»]
+  simp [«основание», «числоВРазряды»]
+
+private theorem unfoldAt (P : «Программа») (m : Nat) (ρ : «Среда») (e : «Выр») :
+    «выч» P (m+1) ρ e = «Эталон».«шаг» P («выч» P m) ρ e := rfl
+
+theorem check (P : «Программа») (k a d : Nat) (hd : 0 < d) :
+    «проверитьПост» («выч» P (k + 4)) (args (encode a) (encode d))
+      (encode (quotient a d hd)) [post] = .ok (encode (quotient a d hd)) := by
+  simp [«проверитьПост», post, args, unfoldAt, «Эталон».«шаг», «найти», bind, Except.bind,
+        mul, rem, add, Nat.ne_of_gt hd, restore]
+  simp [«двучлен», same]
+
+private theorem executeStep (P : «Программа») (hP : Implements P) (k a d : Nat) (hd : 0 < d)
+    (ih : d ≤ a → execute P (k + 7) (encode a) (encode (d + d)) =
+      .ok (encode (quotient a (d + d) (by omega)))) :
+    execute P (k + 12) (encode a) (encode d) = .ok (encode (quotient a d hd)) := by
+  have hbase := check P (k + 8) a d hd
+  unfold execute «вызватьТело»
+  suffices hh : «выч» P (k+12) (args (encode a) (encode d)) division.«тело» =
+      .ok (encode (quotient a d hd)) by
+    rw [hh]
+    exact hbase
+  change «выч» P (k+12) (args (encode a) (encode d))
+    (body syntaxOps (.«имя» "делимое") (.«имя» "делитель")) = _
+  rw [quotient]
+  by_cases h : a < d
+  · simp [unfoldAt, «Эталон».«шаг», args, body, syntaxOps, «найти», lt, h, «вычВсе», zero, bind, Except.bind, pure, Except.pure]
+  · have hi := ih (by omega)
+    unfold execute args at hi
+    have hu : «вызватьТело» («выч» P (k + 4)) unitFunction [] = .ok (encode 1) := by
+      simp [«вызватьТело», unitFunction, unfoldAt, «Эталон».«шаг», «вычВсе», «проверитьПост», one, bind, Except.bind, pure, Except.pure]
+    have hh : d ≠ 0 := by omega
+    have hp : division.«параметры» = ["делимое", "делитель"] := rfl
+    have hp' : unitFunction.«параметры» = [] := rfl
+    simp [unfoldAt, «Эталон».«шаг», args, body, syntaxOps, «найти», lt, add, rem, hh, h, «вычВсе», hP.1, hP.2,
+          hp, hp', «привязать», bind, Except.bind, pure, Except.pure, hi, hu]
+    by_cases hlt : a % (d + d) < d <;> simp [hlt]
+
+theorem verified (P : «Программа») (hP : Implements P) (a d fuel : Nat)
+    (hd : 0 < d) (enough : 5 * (a + 1 - d) + 12 ≤ fuel) :
+    execute P fuel (encode a) (encode d) = .ok (encode (a / d)) := by
+  rw [← correct a d hd]
+  obtain ⟨k, rfl⟩ : ∃ k, fuel = k + 12 := ⟨fuel - 12, by omega⟩
+  apply executeStep P hP k a d hd
+  intro h
+  rw [correct]
+  exact verified P hP a (d + d) (k + 7) (by omega) (by omega)
+termination_by a + 1 - d
+decreasing_by omega
+
+theorem verifiedDigits (P : «Программа») (hP : Implements P) (xs ys : List Nat)
+    (hx : canonical xs) (hy : canonical ys) (hd : 0 < value ys) :
+    execute P (5 * (value xs + 1 - value ys) + 12) (digits xs) (digits ys) =
+      .ok (encode (value xs / value ys)) := by
+  rw [← canonicalDigits xs hx, ← canonicalDigits ys hy]
+  exact verified P hP _ _ _ hd (Nat.le_refl _)
+
+theorem zeroDivisor (P : «Программа») (k a : Nat) :
+    execute P (k + 5) (encode a) (encode 0) = «беда» "FLANG_PROPERTY" := by
+  unfold execute «вызватьТело» division
+  simp [unfoldAt, «Эталон».«шаг», args, body, syntaxOps, «найти», lt, add, rem, «беда», bind, Except.bind]
+
+/-- A regression check compares the parser output to the two terms used in
+    the theorem. The parser and the native runtime are outside this proof. -/
+def checkCompiledAST (path : System.FilePath) : IO Unit := do
+  let .ok j := Lean.Json.parse (← IO.FS.readFile path) | throw (IO.userError "Malformed Bignum AST")
+  let p := «программаJson» j
+  for g in [unitFunction, division] do
+    let some actual := «функцияПрограммы» p g.«имя»
+      | throw (IO.userError s!"Missing function {g.«имя»}")
+    unless reprStr actual == reprStr g do
+      throw (IO.userError s!"Bignum AST differs from the proof for {g.«имя»}")
+  IO.println "BIGNUM_AST_OK"
+
+example : value [0, 0, 524288] = 2 ^ 63 := by decide
+example : canonical [0, 0, 524288] := by simp [canonical, «основание»]
+example : ¬ canonical [1, 0] := by simp [canonical]
+example : ¬ canonical [4194304] := by simp [canonical, «основание»]
+
+end Represented
 
 end Source
 

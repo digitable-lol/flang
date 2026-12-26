@@ -287,6 +287,9 @@
     "#print axioms «Опора».«набор-состоятелен»\n",
     "#print axioms Flang.ExactQuotient.restore\n",
     "#print axioms Flang.ExactQuotient.correct\n",
+    "#print axioms Flang.ExactQuotient.Source.Represented.verifiedDigits\n",
+    "#print axioms Flang.ExactQuotient.Source.Represented.zeroDivisor\n",
+    "#eval Flang.ExactQuotient.Source.Represented.checkCompiledAST \"bignum.json\"\n",
     "#print axioms Flang.Segal.Span.pullback\n",
     "#print axioms Flang.Segal.Span.pentagon\n",
     "#print axioms Flang.Segal.recover_category\n",
@@ -294,7 +297,9 @@
     "#print axioms Flang.Segal.Graph.Map.maps_iff\n",
     "#print axioms Flang.Segal.segal_iff_span\n",
     "#print axioms Flang.Segal.Simplicial.characterization\n"] по "")
-  пусть axioms равно [(«Write» от "axioms file" и («In work» от "axioms.lean" и answers) и text),
+  пусть axioms равно [(«Run» от "exact AST" и "sh" и ["-c", "\"$0\" ast ../../stdlib/bignum.flang > \"$1\"",
+    («Binary» от answers), («In work» от "bignum.json" и answers)]),
+    («Write» от "axioms file" и («In work» от "axioms.lean" и answers) и text),
     («Lean run» от "axioms" и "axioms.lean" и answers)]
   пусть compiler равно («Setting of» от "compiler" и "cc" и answers)
   пусть build равно [(«Run» от "cc" и compiler и ["-std=c99", "-O2", "-o", («In work» от "checker" и answers),
@@ -763,7 +768,10 @@
   пусть blind равно (запись «Section» с «lines» равным unread и «bad» равным да и «fatal» равным нет)
   пусть loud равно (запись «Section» с «lines» равным excess и «bad» равным да и «fatal» равным нет)
   пусть quiet равно (запись «Section» с «lines» равным plain и «bad» равным нет и «fatal» равным нет)
-  «Chosen» от [(«When» от ((пусто found) и притом (не none)) и blind), («When» от (не (пусто extra)) и loud)] и quiet
+  пусть absent равно (запись «Section» с «lines» равным ["Дерево Bignum не сверено с моделью частного."]
+    и «bad» равным да и «fatal» равным нет)
+  «Chosen» от [(«When» от ((пусто found) и притом (не none)) и blind),
+    («When» от (не (пусто extra)) и loud), («When» от (не (said содержит "BIGNUM_AST_OK")) и absent)] и quiet
 
 тотальная функция «Trap section»
   принимает answers: список «Answer»

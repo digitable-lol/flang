@@ -121,7 +121,7 @@
     }
     $(key).setAttribute('href',path);
     $('lang').hash=path;
-    $('back').href=key==='language'?active+'.html':'category-map.html#'+
+    $('back').href=key==='language'?(active==='index'?'index.html?view=handbook':active+'.html'):'category-map.html#'+
       (active.startsWith('m/')?'graph/'+active.slice(2):'associations/'+active);
     if(current===key){
       if(selected!==active)view.select(active);
@@ -132,6 +132,20 @@
     current=key;selected=active;
     view=window.DigitableAtlas.mount(root,{lang,groups:data[key],active,
       renderIntro:intro,renderExtra:exercise,
+      renderCodeActions(bar,item){
+        const emit=add(bar,'button',t('Другие языки','Generated code'));
+        emit.className='open';emit.type='button';
+        emit.setAttribute('aria-haspopup','dialog');
+        emit.onclick=async()=>{
+          const base=lang==='en'?'../':'./';
+          emit.disabled=true;
+          try{
+            if(!window.флангСтраница)await import(base+'playground.js');
+            window.флангСтраница.showGenerated(item.code,base,item.filename);
+          }catch{emit.textContent=t('Повторить загрузку','Retry loading')}
+          finally{emit.disabled=false}
+        };
+      },
       onSelect(id){selected=id;location.hash=key+'/'+id}
     });
   }

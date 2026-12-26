@@ -1110,6 +1110,11 @@ function страницаЦеликом(с) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${/^(en\/)?index\.html$/.test(с.адрес) ? `<script>
+if(!location.hash&&new URLSearchParams(location.search).get('view')!=='handbook'){
+  location.replace('atlas.html'+location.search+'#language/index');
+}
+</script>` : ''}
 <title>${экранировать(заголовок)}</title>
 <link rel="icon" href="${ЗНАЧОК}">
 <link rel="stylesheet" href="${корень}style.css">
@@ -1592,7 +1597,8 @@ for (const с of страницы) {
   mkdirSync(dirname(файл), { recursive: true });
   writeFileSync(файл, страницаЦеликом(с));
 }
-copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'style.css'), join(ВЫХОД, 'style.css'));
+writeFileSync(join(ВЫХОД, 'style.css'), ['style.css', 'generated.css']
+  .map(name => readFileSync(join(КОРЕНЬ, 'docs', 'site', name), 'utf8')).join('\n'));
 copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'search.js'), join(ВЫХОД, 'search.js'));
 copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'playground.js'), join(ВЫХОД, 'playground.js'));
 // llms.txt и llms-full.txt — тексты для языковых моделей; в корень сайта они едут без изменений.

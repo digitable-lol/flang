@@ -1110,6 +1110,11 @@ function страницаЦеликом(с) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${/^(en\/)?index\.html$/.test(с.адрес) ? `<script>
+if(!location.hash&&new URLSearchParams(location.search).get('view')!=='handbook'){
+  location.replace('atlas.html'+location.search+'#language/index');
+}
+</script>` : ''}
 <title>${экранировать(заголовок)}</title>
 <link rel="icon" href="${ЗНАЧОК}">
 <link rel="stylesheet" href="${корень}style.css">

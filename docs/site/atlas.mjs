@@ -84,14 +84,26 @@ function categoryGroups({groups,modules,guide,stories},lang) {
 }
 
 export function writeAtlas(output,pages,index,categories,mark,icon,translations) {
+  const courses=JSON.parse(asset('atlas-links.json'));
+  const unused=new Set(Object.entries(courses).flatMap(([scope,index])=>
+    Object.keys(index).map(key=>scope+'/'+key)));
   const ui = asset('atlas.js'), app = asset('atlas-view.js'), style = asset('atlas.css');
   for(const lang of ['ru','en']) {
     const ru=lang==='ru', t=(a,b)=>ru?a:b;
     const data={language:handbook(pages,index,lang,translations),category:categoryGroups(categories,lang)};
-    for(const groups of Object.values(data)) {
+    for(const [scope,groups] of Object.entries(data)) {
       const items=groups.flatMap(g=>g.items), ids=new Set(items.map(i=>i.id));
       if(!ids.size || ids.size!==items.length) throw Error('Empty or repeated atlas ids');
-      for(const item of items) {
+      for(const {items:rows} of groups)for(const item of rows) {
+        unused.delete(scope+'/'+item.id);
+        if(scope==='language'&&item.id==='index')item.href='index.html?view=handbook';
+        const readings=courses[scope]?.[item.id]??(scope==='category'?courses.category?.[rows[0].id]:null);
+        if(readings?.length)item.courses=readings.map(source=>{
+          const href=ru?source.href:source.hrefEn||source.href;
+          const url=new URL(href);
+          if(url.username||url.password||url.origin!=='https://courses.digitable.life'||!source[lang])throw Error('Invalid Courses link for '+item.id);
+          return {href:url.href,title:source[lang]};
+        });
         if(item.related.some(id=>!ids.has(id))) throw Error('Broken atlas link at '+item.id);
       }
     }
@@ -107,15 +119,15 @@ export function writeAtlas(output,pages,index,categories,mark,icon,translations)
 </head>
 <body>
 <header>
-  <a class="brand" href="index.html">${mark}flang</a>
+  <a class="brand" href="#language/index">${mark}flang</a>
   <nav aria-label="${t('Раздел','Section')}">
     <a id="language" href="#language/index">${t('Язык','Language')}</a>
     <a id="category" href="#category/base">${t('Теория категорий','Category theory')}</a>
   </nav>
-  <a id="back" href="index.html">${t('Справочник','Handbook')} ↗</a>
+  <a id="back" href="index.html?view=handbook">${t('Справочник','Handbook')} ↗</a>
   <a id="lang" href="${t('en/','../')}atlas.html">${t('EN','RU')}</a>
 </header>
-<main><noscript><a href="index.html">${t('Открыть текстовую версию','Read the text edition')}</a></noscript></main>
+<main><noscript><a href="index.html?view=handbook">${t('Открыть текстовую версию','Read the text edition')}</a></noscript></main>
 <script type="application/json" id="data">${json}</script>
 <script>${ui}</script>
 <script>
@@ -129,4 +141,5 @@ ${app}
 </html>`;
     writeFileSync(join(output,ru?'':'en','atlas.html'),page);
   }
+  if(unused.size)throw Error('Unknown course topics '+[...unused].join(', '));
 }

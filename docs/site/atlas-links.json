@@ -1,0 +1,2992 @@
+{
+  "language": {
+    "index": [
+      {
+        "ru": "Обзор flang",
+        "en": "Language overview",
+        "href": "https://courses.digitable.life/flang/overview/",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/"
+      },
+      {
+        "ru": "Введение в flang",
+        "en": "Introduction to flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/00-overview/"
+      }
+    ],
+    "tasks": [
+      {
+        "ru": "От спецификации заказа до сервиса",
+        "en": "From an order specification to a service",
+        "href": "https://courses.digitable.life/post/spec/15-capstone-order/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/15-capstone-order/"
+      },
+      {
+        "ru": "Библиотеки для терминала и окон",
+        "en": "Terminal and window libraries (RU)",
+        "href": "https://courses.digitable.life/flang/libraries/"
+      },
+      {
+        "ru": "Процессы и надзор в flang",
+        "en": "Processes and supervision in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#процесс-и-надзор-и-то-и-другое-выводится-в-настоящую-beam"
+      }
+    ],
+    "install": [
+      {
+        "ru": "Установка и переносимость",
+        "en": "Installation and portability",
+        "href": "https://courses.digitable.life/flang/overview/#установка-и-переносимость",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#installation-and-portability"
+      },
+      {
+        "ru": "Установка flang",
+        "en": "Installing flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/#установка"
+      }
+    ],
+    "getting-started": [
+      {
+        "ru": "Практикум по flang",
+        "en": "Hands-on flang",
+        "href": "https://courses.digitable.life/flang/practice/",
+        "hrefEn": "https://courses.digitable.life/en/flang/practice/"
+      },
+      {
+        "ru": "Первый запуск",
+        "en": "First run (RU)",
+        "href": "https://courses.digitable.life/post/flang/00-overview/#попробовать-за-пять-минут"
+      },
+      {
+        "ru": "Параметры и тело функции",
+        "en": "Function parameters and body (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функции"
+      }
+    ],
+    "first-proof": [
+      {
+        "ru": "Минимальный пример теоремы в spec",
+        "en": "A minimal theorem in spec",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#минимальный-пример-теорема",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#minimal-example-theorem"
+      },
+      {
+        "ru": "Проверка через check",
+        "en": "Checking a program (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/#check"
+      },
+      {
+        "ru": "Математическая индукция",
+        "en": "Mathematical induction (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#индукция"
+      }
+    ],
+    "playground": [
+      {
+        "ru": "Практикум по flang",
+        "en": "Hands-on flang",
+        "href": "https://courses.digitable.life/flang/practice/",
+        "hrefEn": "https://courses.digitable.life/en/flang/practice/"
+      },
+      {
+        "ru": "Первый запуск",
+        "en": "First run (RU)",
+        "href": "https://courses.digitable.life/post/flang/00-overview/#попробовать-за-пять-минут"
+      }
+    ],
+    "user-stories": [
+      {
+        "ru": "Как записать пользовательскую историю",
+        "en": "Writing a user story (RU)",
+        "href": "https://courses.digitable.life/post/systems-analysis/03-documentation/#3-user-story-карточка-разговор-подтверждение"
+      },
+      {
+        "ru": "Конфликтующие ограничения в спецификациях",
+        "en": "Conflicting specification constraints",
+        "href": "https://courses.digitable.life/post/spec/22-spec-driven/#несовместимые-пределы-между-спеками",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/22-spec-driven/#incompatible-limits-between-specs"
+      },
+      {
+        "ru": "Примеры поведения и BDD",
+        "en": "Behavioural examples and BDD (RU)",
+        "href": "https://courses.digitable.life/post/testing/14-tdd-and-bdd/"
+      }
+    ],
+    "ai-assistant": [
+      {
+        "ru": "Допуск AI-агента к операциям через MCP",
+        "en": "Authorising agent actions via MCP",
+        "href": "https://courses.digitable.life/post/spec/10-ai-agents/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/10-ai-agents/"
+      },
+      {
+        "ru": "Инструменты агентов и MCP",
+        "en": "Agent tools and MCP (RU)",
+        "href": "https://courses.digitable.life/post/ai-agents/05-tools-and-mcp/"
+      },
+      {
+        "ru": "Поиск по документам для RAG",
+        "en": "Document retrieval for RAG (RU)",
+        "href": "https://courses.digitable.life/post/ai-engineering/05-rag/"
+      }
+    ],
+    "architecture": [
+      {
+        "ru": "Устройство компилятора",
+        "en": "Compiler implementation",
+        "href": "https://courses.digitable.life/flang/overview/#реализация",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#implementation"
+      },
+      {
+        "ru": "Как flang компилирует сам себя",
+        "en": "How flang compiles itself (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/"
+      },
+      {
+        "ru": "Промежуточное представление",
+        "en": "Intermediate representations (RU)",
+        "href": "https://courses.digitable.life/post/compilers/06-intermediate-representation/"
+      }
+    ],
+    "editor": [
+      {
+        "ru": "Языковой сервер",
+        "en": "Language server (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/#языковой-сервер"
+      },
+      {
+        "ru": "Инструменты для разработки на языке",
+        "en": "Language tooling (RU)",
+        "href": "https://courses.digitable.life/post/compilers/13-language-tooling/"
+      }
+    ],
+    "troubleshooting": [
+      {
+        "ru": "Формат вывода команд",
+        "en": "Command output format (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/#контракт-вывода"
+      },
+      {
+        "ru": "Ошибки во время выполнения",
+        "en": "Runtime errors (RU)",
+        "href": "https://courses.digitable.life/post/flang/08-interpreter/#отказы-без-перехвата"
+      }
+    ],
+    "tour-functions": [
+      {
+        "ru": "Параметры и тело функции",
+        "en": "Function parameters and body (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функции"
+      },
+      {
+        "ru": "Примеры как тесты",
+        "en": "Examples as tests (RU)",
+        "href": "https://courses.digitable.life/post/flang/02-two-classes/#примеры-тесты"
+      },
+      {
+        "ru": "Чистые функции",
+        "en": "Pure functions (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/01-pure-functions/"
+      }
+    ],
+    "tour-lists-and-strings": [
+      {
+        "ru": "Операции над списками",
+        "en": "List operations (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#встроенные-формы-над-коллекциями"
+      },
+      {
+        "ru": "Строки в flang",
+        "en": "Strings in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#строки"
+      },
+      {
+        "ru": "Свёртка и обход структуры",
+        "en": "Folding and traversing a structure (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#foldable-и-traversable-свёртка-со-стороной"
+      }
+    ],
+    "tour-branching-and-recursion": [
+      {
+        "ru": "Сопоставление с образцом",
+        "en": "Pattern matching (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#сопоставление-с-образцом"
+      },
+      {
+        "ru": "Рекурсия",
+        "en": "Recursion (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/04-recursion/"
+      },
+      {
+        "ru": "Полнота разбора вариантов",
+        "en": "Exhaustive case analysis (RU)",
+        "href": "https://courses.digitable.life/post/flang/05-types/#исчерпывающность-разбора"
+      }
+    ],
+    "tour-termination": [
+      {
+        "ru": "Обычные и тотальные функции",
+        "en": "Ordinary and total functions (RU)",
+        "href": "https://courses.digitable.life/post/flang/02-two-classes/"
+      },
+      {
+        "ru": "Как компилятор доказывает завершение",
+        "en": "How the compiler proves termination (RU)",
+        "href": "https://courses.digitable.life/post/flang/06-totality/"
+      }
+    ],
+    "tour-types": [
+      {
+        "ru": "Система типов flang",
+        "en": "The flang type system (RU)",
+        "href": "https://courses.digitable.life/post/flang/05-types/"
+      },
+      {
+        "ru": "Суммы типов и разбор вариантов",
+        "en": "Sum types and pattern matching (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/06-adt-and-pattern-matching/"
+      },
+      {
+        "ru": "Проверка типов",
+        "en": "Type checking (RU)",
+        "href": "https://courses.digitable.life/post/compilers/05-type-checking/"
+      }
+    ],
+    "tour-loops-and-classes": [
+      {
+        "ru": "Инвариант цикла",
+        "en": "Loop invariants (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#81-инвариант-цикла--доказательство-корректности-на-месте"
+      },
+      {
+        "ru": "Суммы типов и разбор вариантов",
+        "en": "Sum types and pattern matching (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/06-adt-and-pattern-matching/"
+      }
+    ],
+    "algorithms": [
+      {
+        "ru": "Карта алгоритмов",
+        "en": "Algorithm guide (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/00-overview/"
+      },
+      {
+        "ru": "Время и память структур данных",
+        "en": "Time and space costs (RU)",
+        "href": "https://courses.digitable.life/post/data-structures/01-complexity-and-memory/"
+      },
+      {
+        "ru": "Оценка сложности и доказательство корректности",
+        "en": "Complexity and correctness proofs (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/01-analysis-and-proofs/"
+      }
+    ],
+    "genetic": [
+      {
+        "ru": "Генетические алгоритмы",
+        "en": "Genetic algorithms (RU)",
+        "href": "https://courses.digitable.life/post/sbse/03-genetic-algorithms/"
+      },
+      {
+        "ru": "Пространство поиска и функция приспособленности",
+        "en": "Search space and fitness (RU)",
+        "href": "https://courses.digitable.life/post/sbse/01-search-space-and-fitness/"
+      }
+    ],
+    "ml": [
+      {
+        "ru": "Задачи машинного обучения",
+        "en": "Machine learning tasks (RU)",
+        "href": "https://courses.digitable.life/post/machine-learning/00-overview/"
+      },
+      {
+        "ru": "Свёрточные сети и компьютерное зрение",
+        "en": "CNNs and computer vision (RU)",
+        "href": "https://courses.digitable.life/post/neural-networks/03-cnn/"
+      },
+      {
+        "ru": "Представление звука",
+        "en": "Digital audio representation (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#5-звук-как-непрерывную-волну-упаковать-в-биты"
+      }
+    ],
+    "images": [
+      {
+        "ru": "Цвет и представление пикселя",
+        "en": "Colour and pixel representation (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#4-цвет-пиксель--это-несколько-чисел"
+      },
+      {
+        "ru": "Свёрточные сети и компьютерное зрение",
+        "en": "CNNs and computer vision (RU)",
+        "href": "https://courses.digitable.life/post/neural-networks/03-cnn/"
+      }
+    ],
+    "flang-for-rust-and-typescript-users": [
+      {
+        "ru": "Система типов flang",
+        "en": "The flang type system (RU)",
+        "href": "https://courses.digitable.life/post/flang/05-types/"
+      },
+      {
+        "ru": "Типы и трейты в Rust",
+        "en": "Types and traits in Rust (RU)",
+        "href": "https://courses.digitable.life/post/rust/05-types-and-traits/"
+      },
+      {
+        "ru": "Основы TypeScript",
+        "en": "TypeScript fundamentals (RU)",
+        "href": "https://courses.digitable.life/post/typescript/02-fundamentals/"
+      }
+    ],
+    "surface-sugar": [
+      {
+        "ru": "Дерево программы",
+        "en": "Abstract syntax trees (RU)",
+        "href": "https://courses.digitable.life/post/compilers/03-ast/"
+      },
+      {
+        "ru": "Промежуточное представление",
+        "en": "Intermediate representations (RU)",
+        "href": "https://courses.digitable.life/post/compilers/06-intermediate-representation/"
+      }
+    ],
+    "totality": [
+      {
+        "ru": "Как компилятор доказывает завершение",
+        "en": "How the compiler proves termination (RU)",
+        "href": "https://courses.digitable.life/post/flang/06-totality/"
+      },
+      {
+        "ru": "Вычислимость и проблема остановки",
+        "en": "Computability and the halting problem (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/11-computability/"
+      },
+      {
+        "ru": "Обычные и тотальные функции",
+        "en": "Ordinary and total functions (RU)",
+        "href": "https://courses.digitable.life/post/flang/02-two-classes/"
+      }
+    ],
+    "which-construct": [
+      {
+        "ru": "Справочник конструкций flang",
+        "en": "flang syntax reference",
+        "href": "https://courses.digitable.life/flang/reference/",
+        "hrefEn": "https://courses.digitable.life/en/flang/reference/"
+      },
+      {
+        "ru": "Свёртка и обход структуры",
+        "en": "Folding and traversing a structure (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#foldable-и-traversable-свёртка-со-стороной"
+      },
+      {
+        "ru": "Суммы типов и разбор вариантов",
+        "en": "Sum types and pattern matching (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/06-adt-and-pattern-matching/"
+      }
+    ],
+    "dsl": [
+      {
+        "ru": "Проектирование предметного языка",
+        "en": "Domain-specific language design (RU)",
+        "href": "https://courses.digitable.life/post/compilers/12-dsl-design/"
+      },
+      {
+        "ru": "Четыре способа записи программы",
+        "en": "Four ways to write a program (RU)",
+        "href": "https://courses.digitable.life/post/flang/14-surfaces/"
+      },
+      {
+        "ru": "Синтаксический анализ",
+        "en": "Parsing (RU)",
+        "href": "https://courses.digitable.life/post/compilers/02-parsing/"
+      }
+    ],
+    "how-to-write-flang": [
+      {
+        "ru": "Практикум по flang",
+        "en": "Hands-on flang",
+        "href": "https://courses.digitable.life/flang/practice/",
+        "hrefEn": "https://courses.digitable.life/en/flang/practice/"
+      },
+      {
+        "ru": "Чистые функции",
+        "en": "Pure functions (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/01-pure-functions/"
+      },
+      {
+        "ru": "Параметры и тело функции",
+        "en": "Function parameters and body (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функции"
+      }
+    ],
+    "learning": [
+      {
+        "ru": "Практикум по flang",
+        "en": "Hands-on flang",
+        "href": "https://courses.digitable.life/flang/practice/",
+        "hrefEn": "https://courses.digitable.life/en/flang/practice/"
+      },
+      {
+        "ru": "От спецификации заказа до сервиса",
+        "en": "From an order specification to a service",
+        "href": "https://courses.digitable.life/post/spec/15-capstone-order/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/15-capstone-order/"
+      }
+    ],
+    "proofs": [
+      {
+        "ru": "Логика и методы доказательства",
+        "en": "Logic and proof techniques (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/"
+      },
+      {
+        "ru": "Теоремы и сертификаты в spec",
+        "en": "Theorems and certificates in spec",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/"
+      },
+      {
+        "ru": "Обычные и тотальные функции",
+        "en": "Ordinary and total functions (RU)",
+        "href": "https://courses.digitable.life/post/flang/02-two-classes/"
+      }
+    ],
+    "how-proofs-work": [
+      {
+        "ru": "Проверка через check",
+        "en": "Checking a program (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/#check"
+      },
+      {
+        "ru": "Обещание и вердикт проверяющего",
+        "en": "Promises and checker verdicts",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#обещание-вердикт-и-правило-ядра",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#promise-verdict-and-kernel-rule"
+      }
+    ],
+    "proof-refused": [
+      {
+        "ru": "Почему анализ завершения отклоняет код",
+        "en": "Why termination checks fail (RU)",
+        "href": "https://courses.digitable.life/post/flang/06-totality/#что-анализ-отвергает"
+      },
+      {
+        "ru": "Что именно доказывает правило",
+        "en": "Scope of a rule’s proof",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#что-это-не-доказывает",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#what-this-does-not-prove"
+      },
+      {
+        "ru": "Правила вывода",
+        "en": "Inference rules (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#6-правила-вывода-и-формальные-системы"
+      }
+    ],
+    "manual-proofs": [
+      {
+        "ru": "Правила вывода",
+        "en": "Inference rules (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#6-правила-вывода-и-формальные-системы"
+      },
+      {
+        "ru": "Математическая индукция",
+        "en": "Mathematical induction (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#индукция"
+      },
+      {
+        "ru": "Минимальный пример теоремы в spec",
+        "en": "A minimal theorem in spec",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#минимальный-пример-теорема",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#minimal-example-theorem"
+      }
+    ],
+    "what-the-kernel-accepts": [
+      {
+        "ru": "Кто проверяет доказательства",
+        "en": "Who checks proofs (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#кто-проверяет-доказательства"
+      },
+      {
+        "ru": "Доказательство и проверка на сетке",
+        "en": "Proof and finite sampling (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#граница-доказано--посчитано-на-сетке-проходит-внутри-одной-конструкции"
+      },
+      {
+        "ru": "Правила вывода",
+        "en": "Inference rules (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#6-правила-вывода-и-формальные-системы"
+      }
+    ],
+    "trust": [
+      {
+        "ru": "Границы проверки самосборки",
+        "en": "Limits of self-hosting checks (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#чего-круг-не-доказывает"
+      },
+      {
+        "ru": "Что именно доказывает правило",
+        "en": "Scope of a rule’s proof",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#что-это-не-доказывает",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#what-this-does-not-prove"
+      },
+      {
+        "ru": "Доказательство и проверка на сетке",
+        "en": "Proof and finite sampling (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#граница-доказано--посчитано-на-сетке-проходит-внутри-одной-конструкции"
+      }
+    ],
+    "flang-for-lean-and-dafny-users": [
+      {
+        "ru": "Типы и соответствие Карри — Ховарда",
+        "en": "Typed lambda calculus and Curry–Howard (RU)",
+        "href": "https://courses.digitable.life/post/lambda-calculus/09-typed-lambda/"
+      },
+      {
+        "ru": "Как компилятор доказывает завершение",
+        "en": "How the compiler proves termination (RU)",
+        "href": "https://courses.digitable.life/post/flang/06-totality/"
+      },
+      {
+        "ru": "Что именно доказывает правило",
+        "en": "Scope of a rule’s proof",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#что-это-не-доказывает",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#what-this-does-not-prove"
+      }
+    ],
+    "record-format": [
+      {
+        "ru": "Запись доказательства и сверщик",
+        "en": "Proof records and the checker",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#запись-доказательства-и-сверщик",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#the-proof-record-and-the-checker"
+      },
+      {
+        "ru": "Кто проверяет доказательства",
+        "en": "Who checks proofs (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#кто-проверяет-доказательства"
+      }
+    ],
+    "verdict-cache": [
+      {
+        "ru": "Механизмы кэширования",
+        "en": "Caching strategies (RU)",
+        "href": "https://courses.digitable.life/post/performance/09-caching/"
+      },
+      {
+        "ru": "Запись доказательства и сверщик",
+        "en": "Proof records and the checker",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#запись-доказательства-и-сверщик",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#the-proof-record-and-the-checker"
+      }
+    ],
+    "cost": [
+      {
+        "ru": "Оценка сложности и доказательство корректности",
+        "en": "Complexity and correctness proofs (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/01-analysis-and-proofs/"
+      },
+      {
+        "ru": "Стоимость проверки завершения",
+        "en": "Cost of termination checking (RU)",
+        "href": "https://courses.digitable.life/post/flang/06-totality/#сколько-это-стоит"
+      },
+      {
+        "ru": "Время и память структур данных",
+        "en": "Time and space costs (RU)",
+        "href": "https://courses.digitable.life/post/data-structures/01-complexity-and-memory/"
+      }
+    ],
+    "what-is-proved": [
+      {
+        "ru": "Кто проверяет доказательства",
+        "en": "Who checks proofs (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#кто-проверяет-доказательства"
+      },
+      {
+        "ru": "Границы проверки самосборки",
+        "en": "Limits of self-hosting checks (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#чего-круг-не-доказывает"
+      }
+    ],
+    "mathematics": [
+      {
+        "ru": "Математическая индукция",
+        "en": "Mathematical induction (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#индукция"
+      },
+      {
+        "ru": "Алгоритмы теории чисел",
+        "en": "Number theory algorithms (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/13-number-theory/"
+      }
+    ],
+    "language": [
+      {
+        "ru": "Справочник конструкций flang",
+        "en": "flang syntax reference",
+        "href": "https://courses.digitable.life/flang/reference/",
+        "hrefEn": "https://courses.digitable.life/en/flang/reference/"
+      },
+      {
+        "ru": "Синтаксис flang",
+        "en": "flang syntax (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/"
+      }
+    ],
+    "language-map": [
+      {
+        "ru": "Справочник конструкций flang",
+        "en": "flang syntax reference",
+        "href": "https://courses.digitable.life/flang/reference/",
+        "hrefEn": "https://courses.digitable.life/en/flang/reference/"
+      },
+      {
+        "ru": "Дерево программы",
+        "en": "Abstract syntax trees (RU)",
+        "href": "https://courses.digitable.life/post/compilers/03-ast/"
+      }
+    ],
+    "operations": [
+      {
+        "ru": "Арифметика и сравнения",
+        "en": "Arithmetic and comparisons (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#арифметика-и-сравнения"
+      },
+      {
+        "ru": "Операции над списками",
+        "en": "List operations (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#встроенные-формы-над-коллекциями"
+      },
+      {
+        "ru": "Строки в flang",
+        "en": "Strings in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#строки"
+      }
+    ],
+    "diagnostics": [
+      {
+        "ru": "Формат вывода команд",
+        "en": "Command output format (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/#контракт-вывода"
+      },
+      {
+        "ru": "Ошибки во время выполнения",
+        "en": "Runtime errors (RU)",
+        "href": "https://courses.digitable.life/post/flang/08-interpreter/#отказы-без-перехвата"
+      },
+      {
+        "ru": "Как читать ошибки компилятора spec",
+        "en": "Reading spec compiler errors",
+        "href": "https://courses.digitable.life/post/spec/16-diagnostics/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/16-diagnostics/"
+      }
+    ],
+    "cli": [
+      {
+        "ru": "Команды flang и их вывод",
+        "en": "flang commands and output (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/"
+      },
+      {
+        "ru": "Интерактивная оболочка",
+        "en": "Interactive shell (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/#repl"
+      }
+    ],
+    "settings": [
+      {
+        "ru": "Команды flang и их вывод",
+        "en": "flang commands and output (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/"
+      }
+    ],
+    "fspec": [
+      {
+        "ru": "Правила fspec",
+        "en": "Rules in fspec",
+        "href": "https://courses.digitable.life/flang/overview/#fspec-доказанное-правило-и-то-что-не-даёт-его-отменить",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#fspec-a-proven-rule-and-what-keeps-it-from-being-cancelled"
+      },
+      {
+        "ru": "Исполняемая спецификация",
+        "en": "Executable specifications",
+        "href": "https://courses.digitable.life/post/spec/00-overview/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/00-overview/"
+      },
+      {
+        "ru": "Теоремы и сертификаты в spec",
+        "en": "Theorems and certificates in spec",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/"
+      }
+    ],
+    "spec-catalog": [
+      {
+        "ru": "Проверка требований до реализации",
+        "en": "Checking requirements before implementation",
+        "href": "https://courses.digitable.life/post/spec/22-spec-driven/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/22-spec-driven/"
+      },
+      {
+        "ru": "От спецификации заказа до сервиса",
+        "en": "From an order specification to a service",
+        "href": "https://courses.digitable.life/post/spec/15-capstone-order/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/15-capstone-order/"
+      }
+    ],
+    "glossary": [
+      {
+        "ru": "Справочник конструкций flang",
+        "en": "flang syntax reference",
+        "href": "https://courses.digitable.life/flang/reference/",
+        "hrefEn": "https://courses.digitable.life/en/flang/reference/"
+      },
+      {
+        "ru": "Обзор flang",
+        "en": "Language overview",
+        "href": "https://courses.digitable.life/flang/overview/",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/"
+      }
+    ],
+    "surfaces": [
+      {
+        "ru": "Четыре способа записи программы",
+        "en": "Four ways to write a program (RU)",
+        "href": "https://courses.digitable.life/post/flang/14-surfaces/"
+      },
+      {
+        "ru": "Запись программы словами",
+        "en": "Programs written in words",
+        "href": "https://courses.digitable.life/flang/overview/#словесный-синтаксис",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#verbal-syntax"
+      },
+      {
+        "ru": "Одно правило на двух языках",
+        "en": "One rule in two languages",
+        "href": "https://courses.digitable.life/post/spec/03-russian-and-english/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/03-russian-and-english/"
+      }
+    ],
+    "limits": [
+      {
+        "ru": "Ограничения языка",
+        "en": "Language limitations",
+        "href": "https://courses.digitable.life/flang/overview/#ограничения",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#limitations"
+      },
+      {
+        "ru": "Стек вызовов и лимиты интерпретатора",
+        "en": "Interpreter stack and limits (RU)",
+        "href": "https://courses.digitable.life/post/flang/08-interpreter/"
+      }
+    ],
+    "stability": [
+      {
+        "ru": "Версии правил и снимки данных",
+        "en": "Rule versions and snapshots",
+        "href": "https://courses.digitable.life/post/spec/17-versioning/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/17-versioning/"
+      },
+      {
+        "ru": "Обновления, версии и откат",
+        "en": "Updates, versioning and rollback (RU)",
+        "href": "https://courses.digitable.life/post/software-distribution/11-updates-and-versions/"
+      }
+    ],
+    "stdlib": [
+      {
+        "ru": "Стандартная библиотека flang",
+        "en": "The flang standard library (RU)",
+        "href": "https://courses.digitable.life/post/flang/07-stdlib/"
+      },
+      {
+        "ru": "Библиотеки для терминала и окон",
+        "en": "Terminal and window libraries (RU)",
+        "href": "https://courses.digitable.life/flang/libraries/"
+      }
+    ],
+    "library-api": [
+      {
+        "ru": "Стандартная библиотека flang",
+        "en": "The flang standard library (RU)",
+        "href": "https://courses.digitable.life/post/flang/07-stdlib/"
+      },
+      {
+        "ru": "Справочник конструкций flang",
+        "en": "flang syntax reference",
+        "href": "https://courses.digitable.life/flang/reference/",
+        "hrefEn": "https://courses.digitable.life/en/flang/reference/"
+      }
+    ],
+    "packages": [
+      {
+        "ru": "Связывание модулей",
+        "en": "Linking modules (RU)",
+        "href": "https://courses.digitable.life/post/flang/07-stdlib/#связывание-модулей"
+      },
+      {
+        "ru": "Выборочный импорт",
+        "en": "Selective imports (RU)",
+        "href": "https://courses.digitable.life/post/flang/07-stdlib/#выборочный-импорт-только"
+      }
+    ],
+    "processes": [
+      {
+        "ru": "Процессы и надзор в flang",
+        "en": "Processes and supervision in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#процесс-и-надзор-и-то-и-другое-выводится-в-настоящую-beam"
+      },
+      {
+        "ru": "Как Supervisor перезапускает процессы в Elixir",
+        "en": "How Elixir supervisors restart processes (RU)",
+        "href": "https://courses.digitable.life/post/elixir/04-concurrency/#supervisor--тот-кто-перезапускает"
+      }
+    ],
+    "database": [
+      {
+        "ru": "Реляционная модель и SQL",
+        "en": "Relational model and SQL (RU)",
+        "href": "https://courses.digitable.life/post/databases/01-relational-model/"
+      },
+      {
+        "ru": "PostgreSQL, индексы и MVCC",
+        "en": "PostgreSQL, indexes and MVCC (RU)",
+        "href": "https://courses.digitable.life/post/databases/02-postgresql/"
+      },
+      {
+        "ru": "SQLite и встраиваемые базы",
+        "en": "SQLite and embedded databases (RU)",
+        "href": "https://courses.digitable.life/post/databases/05-sqlite-and-embedded/"
+      }
+    ],
+    "unicode-text": [
+      {
+        "ru": "От ASCII до Unicode",
+        "en": "From ASCII to Unicode (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#3-текст-от-ascii-до-unicode"
+      },
+      {
+        "ru": "Ошибки при работе с Unicode",
+        "en": "Unicode pitfalls (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#протечки-текста-о-которых-надо-знать"
+      }
+    ],
+    "categories": [
+      {
+        "ru": "Категории в синтаксисе flang",
+        "en": "Category syntax in flang",
+        "href": "https://courses.digitable.life/flang/overview/#категорная-поверхность",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#categorical-surface"
+      },
+      {
+        "ru": "Введение в теорию категорий",
+        "en": "Introduction to category theory (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/"
+      },
+      {
+        "ru": "Теория категорий в программах",
+        "en": "Category theory in programming (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/"
+      }
+    ],
+    "lib/aes": [
+      {
+        "ru": "Симметричное шифрование",
+        "en": "Symmetric encryption (RU)",
+        "href": "https://courses.digitable.life/post/security/09-applied-crypto/#симметричное-шифрование-только-aead"
+      }
+    ],
+    "lib/automaton": [
+      {
+        "ru": "Автоматы и формальные языки",
+        "en": "Automata and formal languages (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/13-automata-and-languages/"
+      }
+    ],
+    "lib/bignum": [
+      {
+        "ru": "Представление целых чисел",
+        "en": "Integer representation (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#1-целые-числа-позиционная-запись-и-её-пределы"
+      },
+      {
+        "ru": "Алгоритмы теории чисел",
+        "en": "Number theory algorithms (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/13-number-theory/"
+      }
+    ],
+    "lib/certificate-path": [
+      {
+        "ru": "Сертификаты и цепочки доверия",
+        "en": "Certificates and chains of trust (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#сертификаты-и-цепочка-доверия"
+      },
+      {
+        "ru": "Проверка сертификата клиентом",
+        "en": "Client certificate validation (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#алгоритм-проверки-который-выполняет-клиент"
+      }
+    ],
+    "lib/cli": [
+      {
+        "ru": "Команды flang и их вывод",
+        "en": "flang commands and output (RU)",
+        "href": "https://courses.digitable.life/post/flang/03-cli/"
+      }
+    ],
+    "lib/code-page-data": [
+      {
+        "ru": "От ASCII до Unicode",
+        "en": "From ASCII to Unicode (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#3-текст-от-ascii-до-unicode"
+      }
+    ],
+    "lib/crl": [
+      {
+        "ru": "Проверка сертификата клиентом",
+        "en": "Client certificate validation (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#алгоритм-проверки-который-выполняет-клиент"
+      }
+    ],
+    "lib/der": [
+      {
+        "ru": "Как устроен сертификат",
+        "en": "Certificate structure (RU)",
+        "href": "https://courses.digitable.life/post/security/10-transport-security/#что-такое-сертификат-на-самом-деле"
+      }
+    ],
+    "lib/dictionary": [
+      {
+        "ru": "Операции над списками",
+        "en": "List operations (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#встроенные-формы-над-коллекциями"
+      },
+      {
+        "ru": "Списки пар в хеш-таблице",
+        "en": "Lists of pairs in a hash table (RU)",
+        "href": "https://courses.digitable.life/post/data-structures/05-hash-tables/#метод-цепочек-separate-chaining"
+      }
+    ],
+    "lib/dns": [
+      {
+        "ru": "Система доменных имён DNS",
+        "en": "The domain name system (RU)",
+        "href": "https://courses.digitable.life/post/networking/05-dns/"
+      }
+    ],
+    "lib/ecdsa": [
+      {
+        "ru": "Криптография с открытым ключом",
+        "en": "Public-key cryptography (RU)",
+        "href": "https://courses.digitable.life/post/security/09-applied-crypto/#асимметричная-криптография-когда-общего-секрета-нет"
+      }
+    ],
+    "lib/fmath": [
+      {
+        "ru": "Округление и численная устойчивость",
+        "en": "Rounding and numerical stability (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/15-numerical-methods/"
+      }
+    ],
+    "lib/hashmap": [
+      {
+        "ru": "Хеш-таблицы и коллизии",
+        "en": "Hash tables and collisions (RU)",
+        "href": "https://courses.digitable.life/post/data-structures/05-hash-tables/"
+      }
+    ],
+    "lib/higher-order": [
+      {
+        "ru": "Функции высшего порядка",
+        "en": "Higher-order functions (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/03-higher-order-functions/"
+      },
+      {
+        "ru": "Функция как значение",
+        "en": "First-class functions (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функция-как-значение--и-ни-одного-нового-слова"
+      }
+    ],
+    "lib/hmac": [
+      {
+        "ru": "Хеш-функции и их применение",
+        "en": "Hash functions and their uses (RU)",
+        "href": "https://courses.digitable.life/post/security/09-applied-crypto/#хеш-функции-где-они-уместны-и-где-нет"
+      }
+    ],
+    "lib/http": [
+      {
+        "ru": "Методы, заголовки и ответы HTTP",
+        "en": "HTTP methods, headers and responses (RU)",
+        "href": "https://courses.digitable.life/post/networking/06-http/"
+      }
+    ],
+    "lib/json": [
+      {
+        "ru": "Инструменты spec, WebAssembly и JSON",
+        "en": "The spec toolchain, WebAssembly and JSON",
+        "href": "https://courses.digitable.life/post/spec/02-toolchain-and-json/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/02-toolchain-and-json/"
+      },
+      {
+        "ru": "Вызов правила из Node.js",
+        "en": "Calling a rule from Node.js",
+        "href": "https://courses.digitable.life/post/spec/07-nodejs/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/07-nodejs/"
+      }
+    ],
+    "lib/kdf": [
+      {
+        "ru": "Выведение ключей",
+        "en": "Key derivation (RU)",
+        "href": "https://courses.digitable.life/post/security/09-applied-crypto/#выведение-ключей-kdf-решают-три-разные-задачи"
+      }
+    ],
+    "lib/list-facts": [
+      {
+        "ru": "Математическая индукция",
+        "en": "Mathematical induction (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#индукция"
+      },
+      {
+        "ru": "Свёртка и обход структуры",
+        "en": "Folding and traversing a structure (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#foldable-и-traversable-свёртка-со-стороной"
+      }
+    ],
+    "lib/lists": [
+      {
+        "ru": "Операции над списками",
+        "en": "List operations (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#встроенные-формы-над-коллекциями"
+      },
+      {
+        "ru": "Свёртка и обход структуры",
+        "en": "Folding and traversing a structure (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#foldable-и-traversable-свёртка-со-стороной"
+      }
+    ],
+    "lib/logic": [
+      {
+        "ru": "Логика и методы доказательства",
+        "en": "Logic and proof techniques (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/"
+      },
+      {
+        "ru": "Ошибки в импликациях и кванторах",
+        "en": "Mistakes in implications and quantifiers",
+        "href": "https://courses.digitable.life/post/logic/06-modern-formal-fallacies/",
+        "hrefEn": "https://courses.digitable.life/en/post/logic/06-modern-formal-fallacies/"
+      }
+    ],
+    "lib/math-classics-lists": [
+      {
+        "ru": "Свёртка и обход структуры",
+        "en": "Folding and traversing a structure (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#foldable-и-traversable-свёртка-со-стороной"
+      },
+      {
+        "ru": "Математическая индукция",
+        "en": "Mathematical induction (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#индукция"
+      }
+    ],
+    "lib/math-classics": [
+      {
+        "ru": "Математическая индукция",
+        "en": "Mathematical induction (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#индукция"
+      },
+      {
+        "ru": "Алгоритмы теории чисел",
+        "en": "Number theory algorithms (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/13-number-theory/"
+      }
+    ],
+    "lib/number-format": [
+      {
+        "ru": "Округление и численная устойчивость",
+        "en": "Rounding and numerical stability (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/15-numerical-methods/"
+      }
+    ],
+    "lib/numbers": [
+      {
+        "ru": "Числовые типы flang",
+        "en": "Number types in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/05-types/#числа"
+      },
+      {
+        "ru": "Округление и численная устойчивость",
+        "en": "Rounding and numerical stability (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/15-numerical-methods/"
+      }
+    ],
+    "lib/numtree": [
+      {
+        "ru": "Двоичные деревья поиска",
+        "en": "Binary search trees (RU)",
+        "href": "https://courses.digitable.life/post/data-structures/06-trees-bst/"
+      }
+    ],
+    "lib/optional": [
+      {
+        "ru": "Суммы типов и разбор вариантов",
+        "en": "Sum types and pattern matching (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/06-adt-and-pattern-matching/"
+      },
+      {
+        "ru": "Функторы и аппликативы",
+        "en": "Functors and applicatives (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/07-functors-and-applicatives/"
+      }
+    ],
+    "lib/parsing": [
+      {
+        "ru": "Синтаксический анализ",
+        "en": "Parsing (RU)",
+        "href": "https://courses.digitable.life/post/compilers/02-parsing/"
+      }
+    ],
+    "lib/postgres": [
+      {
+        "ru": "PostgreSQL, индексы и MVCC",
+        "en": "PostgreSQL, indexes and MVCC (RU)",
+        "href": "https://courses.digitable.life/post/databases/02-postgresql/"
+      },
+      {
+        "ru": "Блокировки в PostgreSQL",
+        "en": "PostgreSQL locking (RU)",
+        "href": "https://courses.digitable.life/post/databases/02-postgresql/#транзакции-и-блокировки-специфика-postgresql"
+      },
+      {
+        "ru": "Транзакции и уровни изоляции",
+        "en": "Transactions and isolation levels (RU)",
+        "href": "https://courses.digitable.life/post/databases/07-transactions-and-isolation/"
+      }
+    ],
+    "lib/protobuf": [
+      {
+        "ru": "Схема Protocol Buffers",
+        "en": "Protocol Buffers schemas (RU)",
+        "href": "https://courses.digitable.life/post/networking/09-rpc-and-grpc/#protocol-buffers-схема-из-которой-растёт-всё-остальное"
+      },
+      {
+        "ru": "Двоичное представление сообщений",
+        "en": "Message wire format (RU)",
+        "href": "https://courses.digitable.life/post/networking/09-rpc-and-grpc/#байты-на-проводе"
+      }
+    ],
+    "lib/rationals": [
+      {
+        "ru": "Алгоритмы теории чисел",
+        "en": "Number theory algorithms (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/13-number-theory/"
+      }
+    ],
+    "lib/redis": [
+      {
+        "ru": "Структуры данных Redis",
+        "en": "Redis data structures (RU)",
+        "href": "https://courses.digitable.life/post/databases/11-redis/"
+      },
+      {
+        "ru": "Стратегии кэширования в Redis",
+        "en": "Redis caching patterns (RU)",
+        "href": "https://courses.digitable.life/post/databases/11-redis/#паттерны-кэширования"
+      }
+    ],
+    "lib/result": [
+      {
+        "ru": "Ошибки через суммы типов",
+        "en": "Errors as sum types (RU)",
+        "href": "https://courses.digitable.life/post/flang/07-stdlib/#суммы-типов-вместо-исключений"
+      },
+      {
+        "ru": "Обработка ошибок в функциональном коде",
+        "en": "Functional error handling (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/10-error-handling/"
+      }
+    ],
+    "lib/rsa": [
+      {
+        "ru": "Криптография с открытым ключом",
+        "en": "Public-key cryptography (RU)",
+        "href": "https://courses.digitable.life/post/security/09-applied-crypto/#асимметричная-криптография-когда-общего-секрета-нет"
+      }
+    ],
+    "lib/scram": [
+      {
+        "ru": "Аутентификация",
+        "en": "Authentication (RU)",
+        "href": "https://courses.digitable.life/post/security/05-authentication/"
+      }
+    ],
+    "lib/sets": [
+      {
+        "ru": "Операции над множествами",
+        "en": "Set operations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/01-set-theory/#базовые-операции"
+      }
+    ],
+    "lib/sha1": [
+      {
+        "ru": "Хеш-функции и их применение",
+        "en": "Hash functions and their uses (RU)",
+        "href": "https://courses.digitable.life/post/security/09-applied-crypto/#хеш-функции-где-они-уместны-и-где-нет"
+      }
+    ],
+    "lib/sha256": [
+      {
+        "ru": "Хеш-функции и их применение",
+        "en": "Hash functions and their uses (RU)",
+        "href": "https://courses.digitable.life/post/security/09-applied-crypto/#хеш-функции-где-они-уместны-и-где-нет"
+      }
+    ],
+    "lib/sqlite": [
+      {
+        "ru": "SQLite и встраиваемые базы",
+        "en": "SQLite and embedded databases (RU)",
+        "href": "https://courses.digitable.life/post/databases/05-sqlite-and-embedded/"
+      },
+      {
+        "ru": "Журнал транзакций SQLite",
+        "en": "SQLite transaction journal (RU)",
+        "href": "https://courses.digitable.life/post/databases/05-sqlite-and-embedded/#транзакции-rollback-journal-против-wal"
+      },
+      {
+        "ru": "Типы значений в SQLite",
+        "en": "SQLite value types (RU)",
+        "href": "https://courses.digitable.life/post/databases/05-sqlite-and-embedded/#типизация-динамическая-по-умолчанию-строгая-по-требованию"
+      }
+    ],
+    "lib/stats": [
+      {
+        "ru": "Вероятности и статистика",
+        "en": "Probability and statistics (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/14-probability-and-statistics/"
+      }
+    ],
+    "lib/strings": [
+      {
+        "ru": "Строки в flang",
+        "en": "Strings in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#строки"
+      },
+      {
+        "ru": "Алгоритмы на строках",
+        "en": "String algorithms (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/11-string-algorithms/"
+      }
+    ],
+    "lib/strlists": [
+      {
+        "ru": "Операции над списками",
+        "en": "List operations (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#встроенные-формы-над-коллекциями"
+      },
+      {
+        "ru": "Строки в flang",
+        "en": "Strings in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#строки"
+      }
+    ],
+    "lib/text-decoding": [
+      {
+        "ru": "От ASCII до Unicode",
+        "en": "From ASCII to Unicode (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#3-текст-от-ascii-до-unicode"
+      }
+    ],
+    "lib/tls-client": [
+      {
+        "ru": "Проверка сертификата клиентом",
+        "en": "Client certificate validation (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#алгоритм-проверки-который-выполняет-клиент"
+      }
+    ],
+    "lib/tls-handshake": [
+      {
+        "ru": "Рукопожатие TLS 1.3",
+        "en": "The TLS 1.3 handshake (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#рукопожатие-tls-13-за-один-rtt"
+      },
+      {
+        "ru": "Согласование ключей TLS",
+        "en": "TLS key schedule (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#ключевое-расписание-откуда-берутся-ключи"
+      }
+    ],
+    "lib/tls": [
+      {
+        "ru": "TLS и HTTPS",
+        "en": "TLS and HTTPS (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/"
+      }
+    ],
+    "lib/tree": [
+      {
+        "ru": "Двоичные деревья поиска",
+        "en": "Binary search trees (RU)",
+        "href": "https://courses.digitable.life/post/data-structures/06-trees-bst/"
+      },
+      {
+        "ru": "Персистентные структуры данных",
+        "en": "Persistent data structures (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/12-persistent-data-structures/"
+      }
+    ],
+    "lib/trust-store": [
+      {
+        "ru": "Сертификаты и цепочки доверия",
+        "en": "Certificates and chains of trust (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#сертификаты-и-цепочка-доверия"
+      },
+      {
+        "ru": "Проверка сертификата клиентом",
+        "en": "Client certificate validation (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#алгоритм-проверки-который-выполняет-клиент"
+      }
+    ],
+    "lib/unicode-case-data": [
+      {
+        "ru": "Ошибки при работе с Unicode",
+        "en": "Unicode pitfalls (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#протечки-текста-о-которых-надо-знать"
+      }
+    ],
+    "lib/unicode-case": [
+      {
+        "ru": "Ошибки при работе с Unicode",
+        "en": "Unicode pitfalls (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#протечки-текста-о-которых-надо-знать"
+      }
+    ],
+    "lib/unicode-grapheme-data": [
+      {
+        "ru": "Кодовая точка и её байты",
+        "en": "Code points and bytes (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#unicode-разделить-символ-и-его-биты"
+      }
+    ],
+    "lib/unicode-graphemes": [
+      {
+        "ru": "Кодовая точка и её байты",
+        "en": "Code points and bytes (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#unicode-разделить-символ-и-его-биты"
+      },
+      {
+        "ru": "Ошибки при работе с Unicode",
+        "en": "Unicode pitfalls (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#протечки-текста-о-которых-надо-знать"
+      }
+    ],
+    "lib/unicode-normalization-data": [
+      {
+        "ru": "Ошибки при работе с Unicode",
+        "en": "Unicode pitfalls (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#протечки-текста-о-которых-надо-знать"
+      }
+    ],
+    "lib/unicode-normalization": [
+      {
+        "ru": "Ошибки при работе с Unicode",
+        "en": "Unicode pitfalls (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#протечки-текста-о-которых-надо-знать"
+      }
+    ],
+    "lib/unicode-tables": [
+      {
+        "ru": "От ASCII до Unicode",
+        "en": "From ASCII to Unicode (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#3-текст-от-ascii-до-unicode"
+      }
+    ],
+    "lib/utf8": [
+      {
+        "ru": "Кодовая точка и её байты",
+        "en": "Code points and bytes (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#unicode-разделить-символ-и-его-биты"
+      }
+    ],
+    "lib/websocket": [
+      {
+        "ru": "Обмен сообщениями по WebSocket",
+        "en": "WebSocket messaging (RU)",
+        "href": "https://courses.digitable.life/post/networking/08-websockets-and-realtime/"
+      }
+    ],
+    "lib/wire": [
+      {
+        "ru": "Порядок байтов в памяти и протоколах",
+        "en": "Byte order in memory and protocols (RU)",
+        "href": "https://courses.digitable.life/post/computer-science/03-data-representation/#порядок-байтов"
+      },
+      {
+        "ru": "Двоичное представление сообщений",
+        "en": "Message wire format (RU)",
+        "href": "https://courses.digitable.life/post/networking/09-rpc-and-grpc/#байты-на-проводе"
+      }
+    ],
+    "lib/x25519": [
+      {
+        "ru": "Согласование ключей TLS",
+        "en": "TLS key schedule (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#ключевое-расписание-откуда-берутся-ключи"
+      }
+    ],
+    "lib/x509": [
+      {
+        "ru": "Как устроен сертификат",
+        "en": "Certificate structure (RU)",
+        "href": "https://courses.digitable.life/post/security/10-transport-security/#что-такое-сертификат-на-самом-деле"
+      },
+      {
+        "ru": "Сертификаты и цепочки доверия",
+        "en": "Certificates and chains of trust (RU)",
+        "href": "https://courses.digitable.life/post/networking/07-tls/#сертификаты-и-цепочка-доверия"
+      }
+    ],
+    "emit-walkthrough": [
+      {
+        "ru": "Генерация кода",
+        "en": "Code generation",
+        "href": "https://courses.digitable.life/flang/overview/#печать-в-целевые-языки",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#printing-in-target-languages"
+      },
+      {
+        "ru": "Одна программа на десяти языках",
+        "en": "One program in ten languages (RU)",
+        "href": "https://courses.digitable.life/post/flang/09-codegen/"
+      },
+      {
+        "ru": "Компиляция и компоновка C",
+        "en": "C compilation and linking (RU)",
+        "href": "https://courses.digitable.life/post/systems-programming/05-build-and-linking/"
+      }
+    ],
+    "integration": [
+      {
+        "ru": "Встраивание сгенерированного модуля",
+        "en": "Embedding a generated module (RU)",
+        "href": "https://courses.digitable.life/post/flang/09-codegen/#модуль-а-не-только-прогонщик"
+      },
+      {
+        "ru": "Вызов правила из Node.js",
+        "en": "Calling a rule from Node.js",
+        "href": "https://courses.digitable.life/post/spec/07-nodejs/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/07-nodejs/"
+      },
+      {
+        "ru": "Перенос бизнес-логики из приложения",
+        "en": "Extracting business logic from an application",
+        "href": "https://courses.digitable.life/post/spec/19-migration/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/19-migration/"
+      }
+    ],
+    "optimization": [
+      {
+        "ru": "Как искать узкое место",
+        "en": "Finding bottlenecks (RU)",
+        "href": "https://courses.digitable.life/post/performance/12-optimization-workflow/"
+      },
+      {
+        "ru": "Оптимизация алгоритмов",
+        "en": "Algorithm optimisation (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/18-practical-optimization/"
+      },
+      {
+        "ru": "Оптимизации компилятора",
+        "en": "Compiler optimisations (RU)",
+        "href": "https://courses.digitable.life/post/compilers/07-optimization/"
+      }
+    ],
+    "performance": [
+      {
+        "ru": "Что и как измерять",
+        "en": "What to measure and how (RU)",
+        "href": "https://courses.digitable.life/post/performance/01-measuring/"
+      },
+      {
+        "ru": "Постановка бенчмарка",
+        "en": "Designing a benchmark (RU)",
+        "href": "https://courses.digitable.life/post/performance/02-benchmarking/"
+      },
+      {
+        "ru": "Измерение расхода памяти",
+        "en": "Measuring memory use (RU)",
+        "href": "https://courses.digitable.life/post/performance/04-memory/"
+      }
+    ],
+    "typescript-target": [
+      {
+        "ru": "Одна программа на десяти языках",
+        "en": "One program in ten languages (RU)",
+        "href": "https://courses.digitable.life/post/flang/09-codegen/"
+      },
+      {
+        "ru": "Модули и объявления TypeScript",
+        "en": "TypeScript modules and declarations (RU)",
+        "href": "https://courses.digitable.life/post/typescript/09-modules-and-declarations/"
+      },
+      {
+        "ru": "Типы данных на границе API",
+        "en": "Type-safe API contracts (RU)",
+        "href": "https://courses.digitable.life/post/typescript/11-typed-api-contracts/"
+      }
+    ],
+    "embedding": [
+      {
+        "ru": "Встраивание сгенерированного модуля",
+        "en": "Embedding a generated module (RU)",
+        "href": "https://courses.digitable.life/post/flang/09-codegen/#модуль-а-не-только-прогонщик"
+      },
+      {
+        "ru": "Компиляция и компоновка C",
+        "en": "C compilation and linking (RU)",
+        "href": "https://courses.digitable.life/post/systems-programming/05-build-and-linking/"
+      },
+      {
+        "ru": "Указатели и память в C",
+        "en": "Pointers and memory in C (RU)",
+        "href": "https://courses.digitable.life/post/systems-programming/02-memory-and-pointers/"
+      }
+    ],
+    "c-without-libc": [
+      {
+        "ru": "C на микроконтроллерах",
+        "en": "C on microcontrollers (RU)",
+        "href": "https://courses.digitable.life/post/embedded/02-c-for-embedded/"
+      },
+      {
+        "ru": "Сборка для встраиваемых систем",
+        "en": "Embedded toolchains (RU)",
+        "href": "https://courses.digitable.life/post/embedded/12-build-and-toolchain/"
+      }
+    ],
+    "browser-app": [
+      {
+        "ru": "Инструменты spec, WebAssembly и JSON",
+        "en": "The spec toolchain, WebAssembly and JSON",
+        "href": "https://courses.digitable.life/post/spec/02-toolchain-and-json/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/02-toolchain-and-json/"
+      },
+      {
+        "ru": "События браузера и DOM",
+        "en": "Browser events and the DOM (RU)",
+        "href": "https://courses.digitable.life/post/frontend/06-dom-and-events/"
+      },
+      {
+        "ru": "Форма в React из модели",
+        "en": "Building a React form from a model",
+        "href": "https://courses.digitable.life/post/spec/08-react/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/08-react/"
+      }
+    ],
+    "host-boundary": [
+      {
+        "ru": "Запросы к среде и планы",
+        "en": "Environment requests and plans (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#запрос-к-среде-и-план-как-чистый-язык-читает-файл"
+      },
+      {
+        "ru": "Эффекты и ввод-вывод",
+        "en": "Effects and I/O (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/13-effects-and-io/"
+      },
+      {
+        "ru": "Системные вызовы и ввод-вывод",
+        "en": "System calls and I/O (RU)",
+        "href": "https://courses.digitable.life/post/systems-programming/07-syscalls-and-io/"
+      }
+    ],
+    "examples": [
+      {
+        "ru": "Практикум по flang",
+        "en": "Hands-on flang",
+        "href": "https://courses.digitable.life/flang/practice/",
+        "hrefEn": "https://courses.digitable.life/en/flang/practice/"
+      },
+      {
+        "ru": "От спецификации заказа до сервиса",
+        "en": "From an order specification to a service",
+        "href": "https://courses.digitable.life/post/spec/15-capstone-order/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/15-capstone-order/"
+      }
+    ],
+    "rosetta": [
+      {
+        "ru": "Карта алгоритмов",
+        "en": "Algorithm guide (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/00-overview/"
+      },
+      {
+        "ru": "Оценка сложности и доказательство корректности",
+        "en": "Complexity and correctness proofs (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/01-analysis-and-proofs/"
+      }
+    ],
+    "case-studies": [
+      {
+        "ru": "Карта алгоритмов",
+        "en": "Algorithm guide (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/00-overview/"
+      },
+      {
+        "ru": "Оптимизация алгоритмов",
+        "en": "Algorithm optimisation (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/18-practical-optimization/"
+      }
+    ],
+    "shortener": [
+      {
+        "ru": "Методы, заголовки и ответы HTTP",
+        "en": "HTTP methods, headers and responses (RU)",
+        "href": "https://courses.digitable.life/post/networking/06-http/"
+      },
+      {
+        "ru": "Механизмы кэширования",
+        "en": "Caching strategies (RU)",
+        "href": "https://courses.digitable.life/post/performance/09-caching/"
+      }
+    ],
+    "wal": [
+      {
+        "ru": "Как PostgreSQL восстанавливается по WAL",
+        "en": "PostgreSQL recovery with WAL (RU)",
+        "href": "https://courses.digitable.life/post/databases/02-postgresql/#wal-долговечность-и-контрольные-точки"
+      },
+      {
+        "ru": "Журнал транзакций SQLite",
+        "en": "SQLite transaction journal (RU)",
+        "href": "https://courses.digitable.life/post/databases/05-sqlite-and-embedded/#транзакции-rollback-journal-против-wal"
+      },
+      {
+        "ru": "Транзакции и уровни изоляции",
+        "en": "Transactions and isolation levels (RU)",
+        "href": "https://courses.digitable.life/post/databases/07-transactions-and-isolation/"
+      }
+    ],
+    "allocator": [
+      {
+        "ru": "Динамическое выделение памяти",
+        "en": "Dynamic memory allocation (RU)",
+        "href": "https://courses.digitable.life/post/systems-programming/04-dynamic-memory/"
+      },
+      {
+        "ru": "Управление памятью в ОС",
+        "en": "OS memory management (RU)",
+        "href": "https://courses.digitable.life/post/operating-systems/04-memory-management/"
+      },
+      {
+        "ru": "Управление памятью без сборщика мусора",
+        "en": "Memory without garbage collection (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#память-без-сборщика-мусора"
+      }
+    ],
+    "msi-driver": [
+      {
+        "ru": "Ввод-вывод и драйверы",
+        "en": "I/O and drivers (RU)",
+        "href": "https://courses.digitable.life/post/operating-systems/06-io-and-drivers/"
+      },
+      {
+        "ru": "Прерывания и таймеры",
+        "en": "Interrupts and timers (RU)",
+        "href": "https://courses.digitable.life/post/embedded/04-interrupts-and-timing/"
+      }
+    ],
+    "russian-grammar": [
+      {
+        "ru": "Моноид и единица",
+        "en": "Monoids and identities (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#моноид-самая-полезная-структура-для-инженера"
+      },
+      {
+        "ru": "Автоматы и формальные языки",
+        "en": "Automata and formal languages (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/13-automata-and-languages/"
+      }
+    ],
+    "russian-syntax": [
+      {
+        "ru": "Разбор суждений",
+        "en": "Analysing statements",
+        "href": "https://courses.digitable.life/flang/overview/#разбор-суждений",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#analysis-of-judgments"
+      },
+      {
+        "ru": "Представление графов",
+        "en": "Graph representations (RU)",
+        "href": "https://courses.digitable.life/post/data-structures/10-graphs-representation/"
+      },
+      {
+        "ru": "Синтаксический анализ",
+        "en": "Parsing (RU)",
+        "href": "https://courses.digitable.life/post/compilers/02-parsing/"
+      }
+    ],
+    "argue": [
+      {
+        "ru": "Разбор суждений",
+        "en": "Analysing statements",
+        "href": "https://courses.digitable.life/flang/overview/#разбор-суждений",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#analysis-of-judgments"
+      },
+      {
+        "ru": "Проверка утверждений в тексте",
+        "en": "Checking claims in text (RU)",
+        "href": "https://courses.digitable.life/post/flang/13-factcheck/"
+      },
+      {
+        "ru": "Практикум по разбору аргументов",
+        "en": "Argument analysis workshop",
+        "href": "https://courses.digitable.life/post/logic/12-practice-cases-and-checklists/",
+        "hrefEn": "https://courses.digitable.life/en/post/logic/12-practice-cases-and-checklists/"
+      }
+    ],
+    "releases": [
+      {
+        "ru": "Архив версий 0.4.0–0.7.32",
+        "en": "Versions 0.4.0–0.7.32 (RU)",
+        "href": "https://courses.digitable.life/flang/changelog/"
+      }
+    ],
+    "contributing": [
+      {
+        "ru": "Репозиторий и участие в разработке",
+        "en": "Repository and contributions (RU)",
+        "href": "https://courses.digitable.life/post/flang/12-contributing/"
+      },
+      {
+        "ru": "Подготовка pull request",
+        "en": "Preparing a pull request (RU)",
+        "href": "https://courses.digitable.life/post/git/13-pull-request/"
+      }
+    ],
+    "developing": [
+      {
+        "ru": "Проверки перед отправкой изменений",
+        "en": "Pre-submission checks (RU)",
+        "href": "https://courses.digitable.life/post/flang/12-contributing/#проверки"
+      },
+      {
+        "ru": "Как компилятор генерирует код",
+        "en": "How a compiler generates code (RU)",
+        "href": "https://courses.digitable.life/post/compilers/08-code-generation/"
+      }
+    ],
+    "project-layout": [
+      {
+        "ru": "Расположение исходников",
+        "en": "Source layout (RU)",
+        "href": "https://courses.digitable.life/post/flang/12-contributing/#что-где-лежит"
+      }
+    ],
+    "bootstrap-circle": [
+      {
+        "ru": "Как flang компилирует сам себя",
+        "en": "How flang compiles itself (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/"
+      },
+      {
+        "ru": "Границы проверки самосборки",
+        "en": "Limits of self-hosting checks (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#чего-круг-не-доказывает"
+      }
+    ],
+    "single-source": [
+      {
+        "ru": "Генерация кода и проверка в CI",
+        "en": "Code generation and CI",
+        "href": "https://courses.digitable.life/post/spec/13-generation-and-ci/",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/13-generation-and-ci/"
+      }
+    ],
+    "c-into-flang": [
+      {
+        "ru": "Указатели и память в C",
+        "en": "Pointers and memory in C (RU)",
+        "href": "https://courses.digitable.life/post/systems-programming/02-memory-and-pointers/"
+      },
+      {
+        "ru": "Одна программа на десяти языках",
+        "en": "One program in ten languages (RU)",
+        "href": "https://courses.digitable.life/post/flang/09-codegen/"
+      }
+    ],
+    "spec": [
+      {
+        "ru": "Синтаксис flang",
+        "en": "flang syntax (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/"
+      },
+      {
+        "ru": "Система типов flang",
+        "en": "The flang type system (RU)",
+        "href": "https://courses.digitable.life/post/flang/05-types/"
+      },
+      {
+        "ru": "Справочник конструкций flang",
+        "en": "flang syntax reference",
+        "href": "https://courses.digitable.life/flang/reference/",
+        "hrefEn": "https://courses.digitable.life/en/flang/reference/"
+      }
+    ],
+    "spec-proof": [
+      {
+        "ru": "Запись доказательства и сверщик",
+        "en": "Proof records and the checker",
+        "href": "https://courses.digitable.life/post/spec/11-proofs-and-certificates/#запись-доказательства-и-сверщик",
+        "hrefEn": "https://courses.digitable.life/en/post/spec/11-proofs-and-certificates/#the-proof-record-and-the-checker"
+      },
+      {
+        "ru": "Кто проверяет доказательства",
+        "en": "Who checks proofs (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#кто-проверяет-доказательства"
+      }
+    ],
+    "spec-cat": [
+      {
+        "ru": "Функторы и монады в flang",
+        "en": "Functors and monads in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функтор-бифунктор-изоморфизм-моноид-монада"
+      },
+      {
+        "ru": "Введение в теорию категорий",
+        "en": "Introduction to category theory (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/"
+      }
+    ],
+    "spec-conc": [
+      {
+        "ru": "Процессы и надзор в flang",
+        "en": "Processes and supervision in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#процесс-и-надзор-и-то-и-другое-выводится-в-настоящую-beam"
+      },
+      {
+        "ru": "Процессы в сгенерированном коде",
+        "en": "Processes in generated code (RU)",
+        "href": "https://courses.digitable.life/post/flang/09-codegen/#процессы-c-javascript-и-elixir"
+      }
+    ],
+    "spec-self": [
+      {
+        "ru": "Как flang компилирует сам себя",
+        "en": "How flang compiles itself (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/"
+      }
+    ],
+    "changelog": [
+      {
+        "ru": "Архив версий 0.4.0–0.7.32",
+        "en": "Versions 0.4.0–0.7.32 (RU)",
+        "href": "https://courses.digitable.life/flang/changelog/"
+      }
+    ],
+    "lib/registry": [
+      {
+        "ru": "Обновления, версии и откат",
+        "en": "Updates, versioning and rollback (RU)",
+        "href": "https://courses.digitable.life/post/software-distribution/11-updates-and-versions/"
+      },
+      {
+        "ru": "Связывание модулей",
+        "en": "Linking modules (RU)",
+        "href": "https://courses.digitable.life/post/flang/07-stdlib/#связывание-модулей"
+      }
+    ],
+    "lib/samples": [
+      {
+        "ru": "Алгоритмы на строках",
+        "en": "String algorithms (RU)",
+        "href": "https://courses.digitable.life/post/algorithms/11-string-algorithms/"
+      }
+    ],
+    "lib/toml": [
+      {
+        "ru": "Синтаксический анализ",
+        "en": "Parsing (RU)",
+        "href": "https://courses.digitable.life/post/compilers/02-parsing/"
+      },
+      {
+        "ru": "Пример конфигурации Cargo.toml",
+        "en": "A Cargo.toml configuration example (RU)",
+        "href": "https://courses.digitable.life/post/rust/01-setup-tooling/#cargotoml-cargolock-и-профили"
+      }
+    ],
+    "lib/uuid": [
+      {
+        "ru": "UUID как первичный ключ",
+        "en": "UUIDs as primary keys (RU)",
+        "href": "https://courses.digitable.life/post/databases/01-relational-model/#ключи"
+      }
+    ],
+    "lib/base64": [
+      {
+        "ru": "Пример Base64URL в формате JWT",
+        "en": "Base64URL in JWTs (RU)",
+        "href": "https://courses.digitable.life/post/security/07-jwt-and-tokens/#устройство-три-части-две-из-которых-подписаны"
+      }
+    ],
+    "lib/datetime": [
+      {
+        "ru": "Календарь, часовые пояса и границы суток",
+        "en": "Calendars, time zones and day boundaries (RU)",
+        "href": "https://courses.digitable.life/post/ddd/12-time-in-the-domain/#6-календарь-домена-часовые-пояса-и-границы-суток"
+      }
+    ],
+    "journal": [
+      {
+        "ru": "Поиск изменений через git log и bisect",
+        "en": "Tracing changes with git log and bisect (RU)",
+        "href": "https://courses.digitable.life/post/git/11-history-search/"
+      }
+    ],
+    "roadmap": [
+      {
+        "ru": "Ограничения языка",
+        "en": "Language limitations",
+        "href": "https://courses.digitable.life/flang/overview/#ограничения",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#limitations"
+      },
+      {
+        "ru": "Границы проверки самосборки",
+        "en": "Limits of self-hosting checks (RU)",
+        "href": "https://courses.digitable.life/post/flang/10-selfhosting/#чего-круг-не-доказывает"
+      }
+    ]
+  },
+  "category": {
+    "base": [
+      {
+        "ru": "Объекты, стрелки и композиция",
+        "en": "Objects, arrows and composition (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#определение-категории"
+      },
+      {
+        "ru": "Восемь примеров категорий",
+        "en": "Eight examples of categories (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      },
+      {
+        "ru": "Категории в синтаксисе flang",
+        "en": "Category syntax in flang",
+        "href": "https://courses.digitable.life/flang/overview/#категорная-поверхность",
+        "hrefEn": "https://courses.digitable.life/en/flang/overview/#categorical-surface"
+      }
+    ],
+    "examples": [
+      {
+        "ru": "Моноид и единица",
+        "en": "Monoids and identities (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#моноид-самая-полезная-структура-для-инженера"
+      },
+      {
+        "ru": "Группа и обратные элементы",
+        "en": "Groups and inverses (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#группа-моноид-в-котором-всё-обратимо"
+      },
+      {
+        "ru": "Восемь примеров категорий",
+        "en": "Eight examples of categories (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      }
+    ],
+    "functors": [
+      {
+        "ru": "Как функтор переносит стрелки",
+        "en": "How functors map arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#функторы-отображения-между-категориями"
+      },
+      {
+        "ru": "Проверка законов функтора в коде",
+        "en": "Testing functor laws in code (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#проверяем-функтор-кодом"
+      },
+      {
+        "ru": "Функторы и монады в flang",
+        "en": "Functors and monads in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функтор-бифунктор-изоморфизм-моноид-монада"
+      }
+    ],
+    "free": [
+      {
+        "ru": "Пути графа как стрелки в Free(G)",
+        "en": "Paths as arrows in Free(G) (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      },
+      {
+        "ru": "Вершины и рёбра ориентированного графа",
+        "en": "Vertices and edges of directed graphs (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/04-graph-theory/#1-строгие-определения"
+      }
+    ],
+    "nerve": [
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      },
+      {
+        "ru": "Объекты, стрелки и композиция",
+        "en": "Objects, arrows and composition (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#определение-категории"
+      }
+    ],
+    "internal": [
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      },
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      }
+    ],
+    "monoidal": [
+      {
+        "ru": "Ассоциативность операции",
+        "en": "Associativity (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#ассоциативность--это-разрешение-на-параллелизм"
+      },
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "enriched": [
+      {
+        "ru": "Как функтор переносит стрелки",
+        "en": "How functors map arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#функторы-отображения-между-категориями"
+      },
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "tannaka": [
+      {
+        "ru": "Группа перестановок",
+        "en": "Permutation groups (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#симметрическая-группа-руками"
+      },
+      {
+        "ru": "Гомоморфизмы",
+        "en": "Homomorphisms (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#гомоморфизмы-структурно-совместимые-отображения"
+      }
+    ],
+    "karoubi": [
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      },
+      {
+        "ru": "Мономорфизмы и эпиморфизмы",
+        "en": "Monomorphisms and epimorphisms (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#мономорфизм-и-эпиморфизм-осторожно"
+      }
+    ],
+    "two": [
+      {
+        "ru": "Категория функторов",
+        "en": "Functor categories (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#категория-функторов"
+      },
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "span": [
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      },
+      {
+        "ru": "Соединение таблиц в SQL",
+        "en": "SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/databases/01-relational-model/#соединения-что-реально-происходит-со-строками"
+      }
+    ],
+    "limits": [
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      },
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      },
+      {
+        "ru": "Начальный и терминальный объекты",
+        "en": "Initial and terminal objects (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#начальные-и-терминальные-объекты"
+      }
+    ],
+    "logic": [
+      {
+        "ru": "Предикаты и кванторы",
+        "en": "Predicates and quantifiers (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#5-логика-предикатов-кванторы"
+      },
+      {
+        "ru": "Ошибки в импликациях и кванторах",
+        "en": "Mistakes in implications and quantifiers",
+        "href": "https://courses.digitable.life/post/logic/06-modern-formal-fallacies/",
+        "hrefEn": "https://courses.digitable.life/en/post/logic/06-modern-formal-fallacies/"
+      }
+    ],
+    "adjunction": [
+      {
+        "ru": "Сопряжённые функторы в миграции данных",
+        "en": "Adjoint functors in data migration (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#где-это-реально-используется"
+      },
+      {
+        "ru": "Экспоненты и соответствие Карри — Ховарда — Ламбека",
+        "en": "Exponentials and Curry–Howard–Lambek (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#экспоненциалы-и-карриховардламбек"
+      },
+      {
+        "ru": "Композиция и каррирование",
+        "en": "Composition and currying (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/05-composition-and-currying/"
+      }
+    ],
+    "kan": [
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      },
+      {
+        "ru": "Сопряжённые функторы в миграции данных",
+        "en": "Adjoint functors in data migration (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#где-это-реально-используется"
+      }
+    ],
+    "monad": [
+      {
+        "ru": "Композиция функций с эффектами",
+        "en": "Composing effectful functions (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#монада-композиция-эффектных-функций"
+      },
+      {
+        "ru": "Законы монад",
+        "en": "Monad laws (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/08-monads/#законы-монад-зачем-и-что-ломается-без-них"
+      },
+      {
+        "ru": "Функторы и монады в flang",
+        "en": "Functors and monads in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функтор-бифунктор-изоморфизм-моноид-монада"
+      }
+    ],
+    "big": [
+      {
+        "ru": "Законы монад",
+        "en": "Monad laws (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/08-monads/#законы-монад-зачем-и-что-ломается-без-них"
+      },
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "factorization": [
+      {
+        "ru": "Мономорфизмы и эпиморфизмы",
+        "en": "Monomorphisms and epimorphisms (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#мономорфизм-и-эпиморфизм-осторожно"
+      },
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      }
+    ],
+    "grothendieck": [
+      {
+        "ru": "Как функтор переносит стрелки",
+        "en": "How functors map arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#функторы-отображения-между-категориями"
+      },
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "yoneda": [
+      {
+        "ru": "Лемма Йонеды",
+        "en": "The Yoneda lemma (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#лемма-йонеды-за-пять-минут"
+      },
+      {
+        "ru": "Естественность и параметричность",
+        "en": "Naturality and parametricity (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественность--параметричность"
+      },
+      {
+        "ru": "Параметричность и свободные теоремы",
+        "en": "Parametricity and free theorems (RU)",
+        "href": "https://courses.digitable.life/post/lambda-calculus/13-system-f-and-parametricity/#параметричность-теоремы-задаром"
+      }
+    ],
+    "types": [
+      {
+        "ru": "Категория типов",
+        "en": "The category of types (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#категория-типов-где-именно-мы-работаем"
+      },
+      {
+        "ru": "Как функтор переносит стрелки",
+        "en": "How functors map arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#функторы-отображения-между-категориями"
+      }
+    ],
+    "gabriel-ulmer": [
+      {
+        "ru": "Лемма Йонеды",
+        "en": "The Yoneda lemma (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#лемма-йонеды-за-пять-минут"
+      },
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "sheaf": [
+      {
+        "ru": "Операции над множествами",
+        "en": "Set operations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/01-set-theory/#базовые-операции"
+      },
+      {
+        "ru": "Противоположная категория и двойственность",
+        "en": "Opposite categories and duality (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#двойственность-одна-теорема--две-теоремы"
+      },
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      }
+    ],
+    "topos": [
+      {
+        "ru": "Предикаты и кванторы",
+        "en": "Predicates and quantifiers (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#5-логика-предикатов-кванторы"
+      },
+      {
+        "ru": "Экспоненты и соответствие Карри — Ховарда — Ламбека",
+        "en": "Exponentials and Curry–Howard–Lambek (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#экспоненциалы-и-карриховардламбек"
+      }
+    ],
+    "higher": [
+      {
+        "ru": "Объекты, стрелки и композиция",
+        "en": "Objects, arrows and composition (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#определение-категории"
+      },
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      }
+    ],
+    "model": [
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      },
+      {
+        "ru": "Обратимые стрелки",
+        "en": "Invertible arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#изоморфизм"
+      }
+    ],
+    "localization": [
+      {
+        "ru": "Обратимые стрелки",
+        "en": "Invertible arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#изоморфизм"
+      },
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "profunctor": [
+      {
+        "ru": "Контравариантные функторы и профункторы",
+        "en": "Contravariant functors and profunctors (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#три-соседние-ветви-contravariant-bifunctor-profunctor"
+      },
+      {
+        "ru": "Линзы и оптика",
+        "en": "Lenses and optics (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#линзы-и-оптика-композируемый-доступ-к-вложенным-данным"
+      }
+    ],
+    "closed": [
+      {
+        "ru": "Экспоненты и соответствие Карри — Ховарда — Ламбека",
+        "en": "Exponentials and Curry–Howard–Lambek (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#экспоненциалы-и-карриховардламбек"
+      },
+      {
+        "ru": "Композиция и каррирование",
+        "en": "Composition and currying (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/05-composition-and-currying/"
+      },
+      {
+        "ru": "Типы и соответствие Карри — Ховарда",
+        "en": "Typed lambda calculus and Curry–Howard (RU)",
+        "href": "https://courses.digitable.life/post/lambda-calculus/09-typed-lambda/"
+      }
+    ],
+    "coend": [
+      {
+        "ru": "Лемма Йонеды",
+        "en": "The Yoneda lemma (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#лемма-йонеды-за-пять-минут"
+      },
+      {
+        "ru": "Контравариантные функторы и профункторы",
+        "en": "Contravariant functors and profunctors (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#три-соседние-ветви-contravariant-bifunctor-profunctor"
+      }
+    ],
+    "comonad": [
+      {
+        "ru": "Комонада и контекст",
+        "en": "Comonads and context (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#комонада-тип-из-которого-всегда-можно-достать-значение"
+      },
+      {
+        "ru": "Комонада через двойственность",
+        "en": "Comonads through duality (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#определение-через-дуальность"
+      }
+    ],
+    "derived": [
+      {
+        "ru": "Подпространства в линейной алгебре",
+        "en": "Linear subspaces (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/05-linear-algebra-vectors/#подпространства-и-как-они-возникают-в-коде"
+      },
+      {
+        "ru": "Обратимые стрелки",
+        "en": "Invertible arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#изоморфизм"
+      }
+    ],
+    "m/basic": [
+      {
+        "ru": "Объекты, стрелки и композиция",
+        "en": "Objects, arrows and composition (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#определение-категории"
+      },
+      {
+        "ru": "Объявление категории в flang",
+        "en": "Declaring a category in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#категорная-поверхность-стрелка-композиция-цепочка-единица"
+      }
+    ],
+    "m/arrow": [
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      }
+    ],
+    "m/isomorphism": [
+      {
+        "ru": "Обратимые стрелки",
+        "en": "Invertible arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#изоморфизм"
+      }
+    ],
+    "m/mono-epi": [
+      {
+        "ru": "Мономорфизмы и эпиморфизмы",
+        "en": "Monomorphisms and epimorphisms (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#мономорфизм-и-эпиморфизм-осторожно"
+      }
+    ],
+    "m/opposite": [
+      {
+        "ru": "Противоположная категория и двойственность",
+        "en": "Opposite categories and duality (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#двойственность-одна-теорема--две-теоремы"
+      }
+    ],
+    "m/triangle": [
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      }
+    ],
+    "m/one-object": [
+      {
+        "ru": "Моноид как категория с одним объектом",
+        "en": "A monoid as a one-object category (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      },
+      {
+        "ru": "Моноид и единица",
+        "en": "Monoids and identities (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#моноид-самая-полезная-структура-для-инженера"
+      }
+    ],
+    "m/groupoid": [
+      {
+        "ru": "Обратимые стрелки",
+        "en": "Invertible arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#изоморфизм"
+      },
+      {
+        "ru": "Группа и обратные элементы",
+        "en": "Groups and inverses (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#группа-моноид-в-котором-всё-обратимо"
+      }
+    ],
+    "m/monoid-object": [
+      {
+        "ru": "Моноид и единица",
+        "en": "Monoids and identities (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#моноид-самая-полезная-структура-для-инженера"
+      },
+      {
+        "ru": "Ассоциативность операции",
+        "en": "Associativity (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#ассоциативность--это-разрешение-на-параллелизм"
+      }
+    ],
+    "m/endomorphism": [
+      {
+        "ru": "Моноид и единица",
+        "en": "Monoids and identities (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#моноид-самая-полезная-структура-для-инженера"
+      }
+    ],
+    "m/functor": [
+      {
+        "ru": "Как функтор переносит стрелки",
+        "en": "How functors map arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#функторы-отображения-между-категориями"
+      },
+      {
+        "ru": "Проверка законов функтора в коде",
+        "en": "Testing functor laws in code (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#проверяем-функтор-кодом"
+      },
+      {
+        "ru": "Функторы и монады в flang",
+        "en": "Functors and monads in flang (RU)",
+        "href": "https://courses.digitable.life/post/flang/04-syntax/#функтор-бифунктор-изоморфизм-моноид-монада"
+      }
+    ],
+    "m/functor-category": [
+      {
+        "ru": "Категория функторов",
+        "en": "Functor categories (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#категория-функторов"
+      }
+    ],
+    "m/natural-transformation": [
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      },
+      {
+        "ru": "Естественные преобразования в коде",
+        "en": "Natural transformations in code (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#естественные-преобразования-интерфейсы-между-функторами"
+      }
+    ],
+    "m/natural-isomorphism-composition": [
+      {
+        "ru": "Обратимые стрелки",
+        "en": "Invertible arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#изоморфизм"
+      },
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "m/whiskering": [
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      },
+      {
+        "ru": "Категория функторов",
+        "en": "Functor categories (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#категория-функторов"
+      }
+    ],
+    "m/limits/binary-product": [
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "m/limits/binary-coproduct": [
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      },
+      {
+        "ru": "Противоположная категория и двойственность",
+        "en": "Opposite categories and duality (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#двойственность-одна-теорема--две-теоремы"
+      }
+    ],
+    "m/limits/terminal": [
+      {
+        "ru": "Начальный и терминальный объекты",
+        "en": "Initial and terminal objects (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#начальные-и-терминальные-объекты"
+      }
+    ],
+    "m/limits/pullback": [
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      },
+      {
+        "ru": "Соединение таблиц в SQL",
+        "en": "SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/databases/01-relational-model/#соединения-что-реально-происходит-со-строками"
+      }
+    ],
+    "m/limits/pullback-pasting": [
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      },
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      }
+    ],
+    "m/limits/pushout": [
+      {
+        "ru": "Склейка по общей части и слияние в Git",
+        "en": "Pushouts and three-way merge in Git (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      },
+      {
+        "ru": "Противоположная категория и двойственность",
+        "en": "Opposite categories and duality (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#двойственность-одна-теорема--две-теоремы"
+      }
+    ],
+    "m/limits/limit": [
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      },
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      }
+    ],
+    "m/limits/colimit": [
+      {
+        "ru": "Противоположная категория и двойственность",
+        "en": "Opposite categories and duality (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#двойственность-одна-теорема--две-теоремы"
+      },
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "m/quantifiers": [
+      {
+        "ru": "Предикаты и кванторы",
+        "en": "Predicates and quantifiers (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#5-логика-предикатов-кванторы"
+      },
+      {
+        "ru": "Ошибки в импликациях и кванторах",
+        "en": "Mistakes in implications and quantifiers",
+        "href": "https://courses.digitable.life/post/logic/06-modern-formal-fallacies/",
+        "hrefEn": "https://courses.digitable.life/en/post/logic/06-modern-formal-fallacies/"
+      }
+    ],
+    "m/predicate-order": [
+      {
+        "ru": "Предикаты и кванторы",
+        "en": "Predicates and quantifiers (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#5-логика-предикатов-кванторы"
+      }
+    ],
+    "m/predicate-change": [
+      {
+        "ru": "Предикаты и кванторы",
+        "en": "Predicates and quantifiers (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/02-logic-and-proofs/#5-логика-предикатов-кванторы"
+      }
+    ],
+    "m/monad/basic": [
+      {
+        "ru": "Законы монад",
+        "en": "Monad laws (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/08-monads/#законы-монад-зачем-и-что-ломается-без-них"
+      },
+      {
+        "ru": "Композиция функций с эффектами",
+        "en": "Composing effectful functions (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#монада-композиция-эффектных-функций"
+      }
+    ],
+    "m/monad/kleisli": [
+      {
+        "ru": "Композиция функций с эффектами",
+        "en": "Composing effectful functions (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#монада-композиция-эффектных-функций"
+      }
+    ],
+    "m/monad/algebra": [
+      {
+        "ru": "F-алгебры и катаморфизмы",
+        "en": "F-algebras and catamorphisms (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#f-алгебры-и-катаморфизмы-рекурсия-как-данные"
+      },
+      {
+        "ru": "Законы монад",
+        "en": "Monad laws (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/08-monads/#законы-монад-зачем-и-что-ломается-без-них"
+      }
+    ],
+    "m/monad/adjunction": [
+      {
+        "ru": "Экспоненты и соответствие Карри — Ховарда — Ламбека",
+        "en": "Exponentials and Curry–Howard–Lambek (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#экспоненциалы-и-карриховардламбек"
+      },
+      {
+        "ru": "Законы монад",
+        "en": "Monad laws (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/08-monads/#законы-монад-зачем-и-что-ломается-без-них"
+      }
+    ],
+    "m/yoneda": [
+      {
+        "ru": "Лемма Йонеды",
+        "en": "The Yoneda lemma (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#лемма-йонеды-за-пять-минут"
+      }
+    ],
+    "m/representable": [
+      {
+        "ru": "Лемма Йонеды",
+        "en": "The Yoneda lemma (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#лемма-йонеды-за-пять-минут"
+      }
+    ],
+    "m/hom-functor": [
+      {
+        "ru": "Лемма Йонеды",
+        "en": "The Yoneda lemma (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#лемма-йонеды-за-пять-минут"
+      },
+      {
+        "ru": "Примеры функторов",
+        "en": "Examples of functors (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#зоопарк-функторов"
+      }
+    ],
+    "m/types": [
+      {
+        "ru": "Категория типов",
+        "en": "The category of types (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#категория-типов-где-именно-мы-работаем"
+      }
+    ],
+    "m/profunctor": [
+      {
+        "ru": "Контравариантные функторы и профункторы",
+        "en": "Contravariant functors and profunctors (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#три-соседние-ветви-contravariant-bifunctor-profunctor"
+      },
+      {
+        "ru": "Линзы и оптика",
+        "en": "Lenses and optics (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/10-category-theory-in-programming/#линзы-и-оптика-композируемый-доступ-к-вложенным-данным"
+      }
+    ],
+    "m/closed": [
+      {
+        "ru": "Экспоненты и соответствие Карри — Ховарда — Ламбека",
+        "en": "Exponentials and Curry–Howard–Lambek (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#экспоненциалы-и-карриховардламбек"
+      },
+      {
+        "ru": "Композиция и каррирование",
+        "en": "Composition and currying (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/05-composition-and-currying/"
+      }
+    ],
+    "m/coend-yoneda": [
+      {
+        "ru": "Лемма Йонеды",
+        "en": "The Yoneda lemma (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#лемма-йонеды-за-пять-минут"
+      }
+    ],
+    "m/comonad": [
+      {
+        "ru": "Комонада и контекст",
+        "en": "Comonads and context (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#комонада-тип-из-которого-всегда-можно-достать-значение"
+      },
+      {
+        "ru": "Комонада через двойственность",
+        "en": "Comonads through duality (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#определение-через-дуальность"
+      }
+    ],
+    "m/span": [
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      }
+    ],
+    "m/span-monad": [
+      {
+        "ru": "Расслоенное произведение как SQL JOIN",
+        "en": "Pullbacks as SQL joins (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#пределы-pullback-как-inner-join"
+      },
+      {
+        "ru": "Законы монад",
+        "en": "Monad laws (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/08-monads/#законы-монад-зачем-и-что-ломается-без-них"
+      }
+    ],
+    "m/tannaka/group": [
+      {
+        "ru": "Группа и обратные элементы",
+        "en": "Groups and inverses (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#группа-моноид-в-котором-всё-обратимо"
+      }
+    ],
+    "m/tannaka/monoid-action": [
+      {
+        "ru": "Моноид и единица",
+        "en": "Monoids and identities (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#моноид-самая-полезная-структура-для-инженера"
+      }
+    ],
+    "m/bicategory": [
+      {
+        "ru": "Коммутативные диаграммы",
+        "en": "Commutative diagrams (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#коммутативные-диаграммы-как-категорщики-пишут-уравнения"
+      },
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "m/two-category": [
+      {
+        "ru": "Категория функторов",
+        "en": "Functor categories (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#категория-функторов"
+      },
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "m/monoidal/basic": [
+      {
+        "ru": "Ассоциативность операции",
+        "en": "Associativity (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/08-abstract-algebra/#ассоциативность--это-разрешение-на-параллелизм"
+      },
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "m/thin": [
+      {
+        "ru": "Частичный порядок как категория",
+        "en": "A partial order as a category (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      },
+      {
+        "ru": "Когда диаграмма коммутирует автоматически",
+        "en": "When a diagram commutes automatically (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#типичные-заблуждения"
+      }
+    ],
+    "m/free": [
+      {
+        "ru": "Пути графа как стрелки в Free(G)",
+        "en": "Paths as arrows in Free(G) (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      }
+    ],
+    "m/free-functor": [
+      {
+        "ru": "Пути графа как стрелки в Free(G)",
+        "en": "Paths as arrows in Free(G) (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      },
+      {
+        "ru": "Как функтор переносит стрелки",
+        "en": "How functors map arrows (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#функторы-отображения-между-категориями"
+      }
+    ],
+    "m/free-naturality": [
+      {
+        "ru": "Пути графа как стрелки в Free(G)",
+        "en": "Paths as arrows in Free(G) (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      },
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "m/quiver-representation": [
+      {
+        "ru": "Пути графа как стрелки в Free(G)",
+        "en": "Paths as arrows in Free(G) (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#восемь-категорий-из-которых-надо-собрать-интуицию"
+      },
+      {
+        "ru": "Вершины и рёбра ориентированного графа",
+        "en": "Vertices and edges of directed graphs (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/04-graph-theory/#1-строгие-определения"
+      }
+    ],
+    "m/adjunction/basic": [
+      {
+        "ru": "Сопряжённые функторы в миграции данных",
+        "en": "Adjoint functors in data migration (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#где-это-реально-используется"
+      },
+      {
+        "ru": "Экспоненты и соответствие Карри — Ховарда — Ламбека",
+        "en": "Exponentials and Curry–Howard–Lambek (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#экспоненциалы-и-карриховардламбек"
+      }
+    ],
+    "m/adjunction/transformations": [
+      {
+        "ru": "Естественные преобразования",
+        "en": "Natural transformations (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#естественные-преобразования-морфизмы-между-функторами"
+      }
+    ],
+    "m/adjunction/hom-equivalence": [
+      {
+        "ru": "Экспоненты и соответствие Карри — Ховарда — Ламбека",
+        "en": "Exponentials and Curry–Howard–Lambek (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#экспоненциалы-и-карриховардламбек"
+      }
+    ],
+    "m/limits/initial-from-family": [
+      {
+        "ru": "Начальный и терминальный объекты",
+        "en": "Initial and terminal objects (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#начальные-и-терминальные-объекты"
+      }
+    ],
+    "m/limits/product-associativity": [
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "m/limits/product-unit": [
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      },
+      {
+        "ru": "Начальный и терминальный объекты",
+        "en": "Initial and terminal objects (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#начальные-и-терминальные-объекты"
+      }
+    ],
+    "m/kan/adjoint-as-kan": [
+      {
+        "ru": "Сопряжённые функторы в миграции данных",
+        "en": "Adjoint functors in data migration (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#где-это-реально-используется"
+      }
+    ],
+    "m/comonad-category": [
+      {
+        "ru": "Комонада и контекст",
+        "en": "Comonads and context (RU)",
+        "href": "https://courses.digitable.life/post/functional-programming/09-functor-map/#комонада-тип-из-которого-всегда-можно-достать-значение"
+      }
+    ],
+    "m/limits/family-product": [
+      {
+        "ru": "Универсальное свойство произведения и копроизведения",
+        "en": "Universal properties of products and coproducts (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#универсальные-свойства-произведение-и-копроизведение"
+      }
+    ],
+    "m/limits/weakly-initial": [
+      {
+        "ru": "Начальный и терминальный объекты",
+        "en": "Initial and terminal objects (RU)",
+        "href": "https://courses.digitable.life/post/mathematics/09-category-theory-basics/#начальные-и-терминальные-объекты"
+      }
+    ]
+  }
+}

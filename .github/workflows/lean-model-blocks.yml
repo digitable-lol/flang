@@ -10,6 +10,7 @@ on:
       - "flang/proof/checker/tests/records/corpus/**"
       - "flang/proof/examples/**"
       - "flang/proof/tables/lean-soundness-debt.tsv"
+      - "flang/proof/tables/lean-model-witnesses.tsv"
       - ".github/workflows/lean-model-blocks.yml"
   pull_request:
     branches: [dev]
@@ -20,6 +21,7 @@ on:
       - "flang/proof/checker/tests/records/corpus/**"
       - "flang/proof/examples/**"
       - "flang/proof/tables/lean-soundness-debt.tsv"
+      - "flang/proof/tables/lean-model-witnesses.tsv"
       - ".github/workflows/lean-model-blocks.yml"
   schedule:
     - cron: "47 4 * * *"

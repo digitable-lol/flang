@@ -10,7 +10,7 @@
 
 ```
 $ bootstrap/flang run-script inventory:languages
-опись дерева по языкам: файлов вне flang 273, строк 1617009
+опись дерева по языкам: файлов вне flang 273, строк 1624672
 …
 ДОЛГ ВНЕ JavaScript: файлов 46, строк 4434, потолок файлов 63
 ```
@@ -31,7 +31,7 @@ $ bootstrap/flang run-script inventory:languages
 | язык | файлов | строк | долг файлов | долг строк |
 |---|---:|---:|---:|---:|
 | оболочка | 49 | 8 639 | 39 | 3 863 <!-- СНЯТО 2026-11-17 долг файлов/строк оболочки = 39/3863 (the published guard tells a release in preparation from a drift and lost two lines of history) --><!-- СНЯТО 2026-11-17 файлов *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 49 (packaging/prebuilt/publish-tap.sh puts the formula of a published release into the tap) --><!-- СНЯТО 2026-12-20 строк-в *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 8639 (compiler helpers and kernel call check) --> |
-| C | 73 | 1 540 283 | 1 | 105 <!-- СНЯТО 2026-11-30 файлов *.c,*.h = 73 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-12-26 строк-в *.c,*.h = 1540283 (composition calls) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
+| C | 73 | 1 547 946 | 1 | 105 <!-- СНЯТО 2026-11-30 файлов *.c,*.h = 73 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-12-26 строк-в *.c,*.h = 1547946 (target conventions and compiler reprint) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
 | C++ | 2 | 527 | 1 | 105 <!-- СНЯТО 2026-10-04 файлов *.cpp,*.cc,*.hpp,*.hh = 2 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-10-11 строк-в *.cpp,*.cc,*.hpp,*.hh = 527 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp, 107 строк) --><!-- СНЯТО 2026-10-04 долг файлов/строк C++ = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C++ до него не было, снято 2026-10-04) --> |
 | Python | 47 | 4 250 | 0 | 0 <!-- СНЯТО 2026-11-30 файлов *.py = 47 (the example ladders of the playground: six Python inputs of the translator) --><!-- СНЯТО 2026-12-15 строк-в *.py = 4250 (git ls-files + wc -l, 7a917d6) --> |
 | HTML | 6 | 412 | 0 | 0 <!-- СНЯТО 2026-10-08 файлов *.html = 6 --><!-- СНЯТО 2026-10-08 строк-в *.html = 412 --> |
@@ -76,10 +76,10 @@ $ bootstrap/flang run-script inventory:languages
 файла, 29 638 строк), но по родам не раскладывает: это делает
 [`javascript-inventory.md`](javascript-inventory.md).
 
-Больше миллиона строк C — не долг: 1 163 396 из
+Больше миллиона строк C — не долг: 1 170 870 из
 них — `bootstrap/compiler_flang.c`, то есть сам компилятор, напечатанный из
 flang в C.
-<!-- СНЯТО 2026-12-25 строк bootstrap/compiler_flang.c = 1163396 (980e7e876) -->
+<!-- СНЯТО 2026-12-26 строк bootstrap/compiler_flang.c = 1170870 (726b40ec6) -->
 
 ## Не долг: двенадцать доводов, у каждого свой счёт
 
@@ -90,10 +90,10 @@ flang в C.
 
 | довод | что под ним | файлов | строк |
 |---|---|---:|---:|
-| напечатано самим компилятором | `bootstrap/**` — восемь файлов на C, вывод печати | 8 | 1 465 502 <!-- СНЯТО 2026-12-19 файлов bootstrap/*.c,bootstrap/*.h = 8 (print batch six: bootstrap/tls_client.c and bootstrap/tls_client.h printed by the reprint) --><!-- СНЯТО 2026-12-25 строк-в bootstrap/*.c,bootstrap/*.h = 1465502 (980e7e876) --> |
-| рантайм цели печати | `flang/src/emit/{c,cpp,python,java,csharp,elixir,go,rust}/**` — уезжает в напечатанную программу дословно | 29 | 70 438 <!-- СНЯТО 2026-09-06 файлов flang/src/emit/c/*,flang/src/emit/cpp/*,flang/src/emit/python/*,flang/src/emit/java/*,flang/src/emit/csharp/*,flang/src/emit/elixir/*,flang/src/emit/go/*,flang/src/emit/rust/* = 29 --><!-- СНЯТО 2026-12-22 строк-в flang/src/emit/c/*,flang/src/emit/cpp/*,flang/src/emit/python/*,flang/src/emit/java/*,flang/src/emit/csharp/*,flang/src/emit/elixir/*,flang/src/emit/go/*,flang/src/emit/rust/* = 70438 (conditional proofs and tail calls, f27919210) --> |
+| напечатано самим компилятором | `bootstrap/**` — восемь файлов на C, вывод печати | 8 | 1 473 125 <!-- СНЯТО 2026-12-19 файлов bootstrap/*.c,bootstrap/*.h = 8 (print batch six: bootstrap/tls_client.c and bootstrap/tls_client.h printed by the reprint) --><!-- СНЯТО 2026-12-26 строк-в bootstrap/*.c,bootstrap/*.h = 1473125 (target conventions and compiler reprint) --> |
+| рантайм цели печати | `flang/src/emit/{c,cpp,python,java,csharp,elixir,go,rust}/**` — уезжает в напечатанную программу дословно | 29 | 70 453 <!-- СНЯТО 2026-09-06 файлов flang/src/emit/c/*,flang/src/emit/cpp/*,flang/src/emit/python/*,flang/src/emit/java/*,flang/src/emit/csharp/*,flang/src/emit/elixir/*,flang/src/emit/go/*,flang/src/emit/rust/* = 29 --><!-- СНЯТО 2026-12-26 строк-в flang/src/emit/c/*,flang/src/emit/cpp/*,flang/src/emit/python/*,flang/src/emit/java/*,flang/src/emit/csharp/*,flang/src/emit/elixir/*,flang/src/emit/go/*,flang/src/emit/rust/* = 70453 (target conventions and compiler reprint) --> |
 | замеряемый материал | `benchmarks/**` без оболочки и без оснастки на Python (`tasks.py` — набор задач замера, он материал) плюс `flang/concurrency/bench/beam.erl` — это то, с чем сравнивают | 12 | 3 217 |
-| проба рантайма C | `flang/test/oblast/*.c` и `flang/concurrency/bench/sizes.c` — двенадцать проб памяти, их заголовок и размеры записей; на flang они проверяли бы не рантайм, а себя. Гоняет их `scripts/targets/region-in-c-target.flang`, уже написанный на flang | 14 | 674 |
+| проба рантайма C | `flang/test/oblast/*.c` и `flang/concurrency/bench/sizes.c` — двенадцать проб памяти, их заголовок и размеры записей; на flang они проверяли бы не рантайм, а себя. Гоняет их `scripts/targets/region-in-c-target.flang`, уже написанный на flang | 14 | 783 |
 | чужая среда: редактор | `docs/editors/vim/**` — vim и neovim грузят только vimscript и Lua | 11 | 645 <!-- СНЯТО 2026-08-31 файлов docs/editors/vim/*.vim,docs/editors/vim/*.lua = 11 --><!-- СНЯТО 2026-10-21 строк-в docs/editors/vim/*.vim,docs/editors/vim/*.lua = 645 (this branch: the installs ship the spec template, chunked http bodies, nested run arguments, the Vim plugin takes flang lsp) --> |
 | код на стороне цели | `flang/concurrency/bin/node.{c,cs,ex,go,java,py,rs}` — семь хозяев узлов на семи языках | 7 | 7 988 <!-- СНЯТО 2026-12-15 файлов flang/concurrency/bin/node.c,flang/concurrency/bin/node.cs,flang/concurrency/bin/node.ex,flang/concurrency/bin/node.go,flang/concurrency/bin/node.java,flang/concurrency/bin/node.py,flang/concurrency/bin/node.rs = 7 (git ls-files) --><!-- СНЯТО 2026-12-15 строк-в flang/concurrency/bin/node.c,flang/concurrency/bin/node.cs,flang/concurrency/bin/node.ex,flang/concurrency/bin/node.go,flang/concurrency/bin/node.java,flang/concurrency/bin/node.py,flang/concurrency/bin/node.rs = 7988 (wc -l, b5fd576) --> |
 | разметка и оформление | четыре `.html` и `docs/site/style.css` — цели HTML у языка нет и не заявлено | 5 | 1 785 |

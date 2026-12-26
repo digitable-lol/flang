@@ -102,8 +102,10 @@
     случай "go"
       то ["b 'go build ./...'", "d '*.go' gofmt gofmt", "l 'go vet ./...' '[.]go:[0-9]' go-vet"]
     случай "rust"
-      то ["b 'CARGO_TARGET_DIR=$W/cargo cargo build -q'", "d '*.rs' 'rustfmt --edition 2021' rustfmt",
-        "l 'CARGO_TARGET_DIR=$W/cargo cargo clippy -q --message-format=short' '^src/.*: (warning|error)' clippy"]
+      то [(соединить ["b 'export CARGO_TARGET_DIR=\"$W/cargo\"; cargo build -q; built=$?; ",
+        "cargo clippy -q --message-format=short >>\"$W/clippy\" 2>&1 && test $built -eq 0'"] по ""),
+        "d '*.rs' 'rustfmt --edition 2021' rustfmt",
+        "echo \"clippy $(grep -cE '^src/.*: (warning|error)' \"$W/clippy\")\""]
     случай "java"
       то ["b 'javac -encoding UTF-8 -d $W/classes *.java'",
         "l 'javac -encoding UTF-8 -Xlint:all -d $W/classes *.java' '[.]java:[0-9]+: warning' javac-lint"]

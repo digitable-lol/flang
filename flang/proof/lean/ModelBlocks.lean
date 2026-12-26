@@ -9,6 +9,7 @@ import Semantics.Ceiling
 import Semantics.Cases
 import Semantics.Lengths
 import Semantics.Forms
+import Semantics.Folds
 import Semantics.Closed
 import Semantics.Requirement
 import Semantics.Lists
@@ -585,6 +586,93 @@ def «судХодов» (D : Option (Lean.Json)) («сырые» : List String)
           s!"{R}{if R = «правило» then "" else s!" при правиле блока «{«правило»}»"}; ходы блока не проиграны, цель выведена из дерева функции")
       | none => none
 
+def «видыДоводов» (j : Lean.Json) (f : String) : List String :=
+  match («Эталон».«массив» j "functions").find? (fun g => «Эталон».«строка?» g "name" = f) with
+  | none => []
+  | some g =>
+    («Эталон».«массив» g "params").map fun p =>
+      «Эталон».«строка?» ((«Эталон».«поле?» p "type").getD .null) "kind"
+
+def «судУсловия» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
+    Option (String × String × String) :=
+  match D with
+  | none => none
+  | some j =>
+    let f := «вЁлочках» h 2
+    let name := «вЁлочках» h 1
+    let n := «Второй».«номерПосле» h "строка "
+    match «номерУтверждения» j f name with
+    | none => none
+    | some i =>
+      if b.contains "вид postcondition" && b.contains "вердикт доказано" &&
+          !(b.any (·.startsWith "посылка ")) && «Эталон».«хозяинСтроки» src n == some f &&
+          («Эталон».«строкаИсходника» src n).contains ("обеспечивает «" ++ name ++ "»") &&
+          «Эталон».«Образ».applies («Эталон».«программаJson» j) («видыДоводов» j f) f i then
+        some ("утверждение-форма-на-пути", "ПРИНЯЛ", "постусловие доказано в эталоне на всех входах объявленных типов")
+      else none
+
+theorem «принятое-условие» (j : Lean.Json) (src : List String) (h : String) (b : List String)
+    (r : String × String × String) (hr : «судУсловия» (some j) src h b = some r) :
+    r.2.1 = "ПРИНЯЛ" ∧ ∃ i,
+      «номерУтверждения» j («вЁлочках» h 2) («вЁлочках» h 1) = some i ∧
+      «Эталон».«Образ».applies («Эталон».«программаJson» j)
+        («видыДоводов» j («вЁлочках» h 2)) («вЁлочках» h 2) i = true := by
+  simp only [«судУсловия»] at hr
+  split at hr
+  · cases hr
+  · rename_i i hi
+    split at hr
+    · rename_i ok
+      cases hr
+      exact ⟨rfl,i,hi,(Bool.and_eq_true _ _).mp ok |>.2⟩
+    · cases hr
+
+def «видыСвёртки» (j : Lean.Json) (f : String) : List String :=
+  match («Эталон».«массив» j "functions").find? (fun g => «Эталон».«строка?» g "name" = f) with
+  | none => []
+  | some g =>
+    («Эталон».«массив» g "params").map fun p =>
+      let t := («Эталон».«поле?» p "type").getD .null
+      let kind := «Эталон».«строка?» t "kind"
+      if kind = "list" && «Эталон».«строка?» ((«Эталон».«поле?» t "of").getD .null) "kind" = "number" then
+        "list-number"
+      else if kind = "fn" then "fn" else ""
+
+def «судСвёртки» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
+    Option (String × String × String) :=
+  match D with
+  | none => none
+  | some j =>
+    let f := «вЁлочках» h 2
+    let name := «вЁлочках» h 1
+    let n := «Второй».«номерПосле» h "строка "
+    match «номерУтверждения» j f name with
+    | none => none
+    | some i =>
+      if b.contains "вид postcondition" && b.contains "вердикт доказано" &&
+          «Эталон».«хозяинСтроки» src n == some f &&
+          («Эталон».«строкаИсходника» src n).contains ("обеспечивает «" ++ name ++ "»") &&
+          «Эталон».«Образ».foldApplies («Эталон».«программаJson» j) («видыСвёртки» j f) f i then
+        some ("утверждение-по-построению", "ПРИНЯЛ",
+          "индукция по списку в эталоне при длине до 2^53 включительно")
+      else none
+
+theorem «принятая-свёртка» (j : Lean.Json) (src : List String) (h : String) (b : List String)
+    (r : String × String × String) (hr : «судСвёртки» (some j) src h b = some r) :
+    r.2.1 = "ПРИНЯЛ" ∧ ∃ i,
+      «номерУтверждения» j («вЁлочках» h 2) («вЁлочках» h 1) = some i ∧
+      «Эталон».«Образ».foldApplies («Эталон».«программаJson» j)
+        («видыСвёртки» j («вЁлочках» h 2)) («вЁлочках» h 2) i = true := by
+  simp only [«судСвёртки»] at hr
+  split at hr
+  · cases hr
+  · rename_i i hi
+    split at hr
+    · rename_i ok
+      cases hr
+      exact ⟨rfl,i,hi,(Bool.and_eq_true _ _).mp ok |>.2⟩
+    · cases hr
+
 /-- The caller first checks the complete record with the second checker.
     The second derivation reads the source and recomputes all goals from the AST. -/
 def «судФормыНаПути» (D : Option Lean.Json) («сырые» : List String) (h : String) (b : List String) :
@@ -805,10 +893,12 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
         if «вид» = "утверждение-на-слове" && «чемЗакрыто» b = "по предположению" then «судПосылкой» D h
         else if «вид» = "утверждение-на-слове" then «судИндекса» D h b
         else if «вид» = "утверждение-посылки" && «проверена» then «судПосылокХодами» D «сырые» h b else none)
+        |>.orElse (fun _ => if «проверена» then «судСвёртки» D «сырые» h b else none)
       else if «вид» = "утверждение-ходы" then
         ((«судСчёта» D h b).orElse (fun _ => if «ходамиТребования?» b then «судПосылкой» D h else none)).orElse
           (fun _ => (if «проверена» then
-              («судХодов» D «сырые» h b).orElse (fun _ => «судФормыНаПути» D «сырые» h b)
+              («судХодов» D «сырые» h b).orElse (fun _ =>
+                («судФормыНаПути» D «сырые» h b).orElse (fun _ => «судУсловия» D «сырые» h b))
             else none).orElse
             (fun _ => «судОпровержения» D h b))
       else none
@@ -1033,6 +1123,8 @@ run_cmd do
       ``«Эталон».«ограниченность-по-построению», ``«Эталон».«пример-на-значении»,
       ``«Эталон».«порядок-по-построению», ``«Эталон».«разбор-цели-по-условию»,
       ``«Эталон».«тождество-длин», ``«Эталон».«тождество-длин-в-эталоне», ``«Эталон».«база-по-пути-верна»,
+      ``«Перепись».«принятая-свёртка», ``«Эталон».«Образ».foldChecked,
+      ``«Перепись».«принятое-условие», ``«Эталон».«Образ».checked, ``«Эталон».«Образ».valid_at_any_fuel,
       ``«Перепись».«принятая-форма-на-пути», ``«Эталон».«форма-на-пути-верна»,
       ``«Перепись».«принятый-счёт», ``«Перепись».«принятая-посылка», ``«Перепись».«принятые-ходы»,
       ``«Перепись».«приёмщик-правила-с-теоремой», ``«Перепись».«принятые-посылки-ходами», ``«Перепись».«опровергнутые-ходы»,

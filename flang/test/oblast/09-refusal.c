@@ -28,12 +28,37 @@ fl_value spisok(size_t n) {
   for (i = 0; i < n; i += 1) items[i] = fl_number((double)i);
   return fl_list(items, n);
 }
+
+/* The host can hand us an empty borrowed string with a null pointer.
+   A nonempty span without storage cannot be moved or dereferenced. */
+static int borrowed_string(size_t bytes) {
+  fl_error error = {0};
+  fl_value value = fl_text_borrow(NULL, bytes, bytes);
+  fl_mark mark = fl_region_open(&ctx);
+  size_t before;
+  musor(10000);
+  before = arena.handed;
+  if (fl_region_close(&ctx, mark, FL_OK, &value, &error) != FL_OK)
+    return 0;
+  if (value.tag != FL_STRING || value.as.string.bytes != bytes ||
+      value.as.string.points != bytes)
+    return 0;
+  if (bytes == 0)
+    return arena.handed < before && value.as.string.utf8 != NULL &&
+           value.as.string.utf8[0] == 0;
+  return arena.handed == before && value.as.string.utf8 == NULL;
+}
+
 int main(void) {
   fl_mark region;
   fl_error error;
   fl_value result = fl_nothing();
   fl_status status = FL_OK;
   nachalo();
+  if (!borrowed_string(1) || !borrowed_string(0)) {
+    fl_arena_release(&arena);
+    return 1;
+  }
   error.code = NULL;
   error.message = NULL;
   region = fl_region_open(&ctx);

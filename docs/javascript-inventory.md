@@ -134,7 +134,7 @@ JavaScript стало 55, строк 29 733; в трёх каталогах о
 17:00 UTC; дерево сборки не установлено, не новее `883fe9a9` (родословная —
 `AGENTS.md`).
 
-В [описи дерева](tree-inventory.md) на 25 декабря учтено 272 файла вне flang.
+В [описи дерева](tree-inventory.md) на 26 декабря учтено 273 файла вне flang.
 <!-- СНЯТО 2026-12-26 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 273 (окно генерации кода) -->
 Из них 46 файлов на других языках, кроме JavaScript, подлежат замене.
 Встроенные скрипты в файлах HTML учитываются отдельно.

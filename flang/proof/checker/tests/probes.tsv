@@ -1564,3 +1564,14 @@ P	Во входном списке головы могло не быть	flang/p
 P	В результате не обязательно есть семёрка	flang/proof/checker/tests/families/list-prepend/start.flang	flang/proof/checker/tests/families/list-prepend/start.record	9s/содержит первый/содержит 7/	-	-	-	3	-	-	-
 P	Вхождение не устанавливает порядковый номер	flang/proof/checker/tests/families/list-prepend/start.flang	flang/proof/checker/tests/families/list-prepend/start.record	-	s/правило «разбор цели по условию»/правило «вхождение по построению»/	-	-	3	-	-	-
 P	Порядок не устанавливает вхождение	flang/proof/checker/tests/families/list-prepend/start.flang	flang/proof/checker/tests/families/list-prepend/start.record	-	s/правило «вхождение по построению»/правило «порядок по построению»/	-	-	3	-	-	-
+C	Не пустой последний довод на второй строке	flang/proof/checker/tests/families/nested-call/pair.flang	flang/proof/checker/tests/families/nested-call/pair.record	-	-	-	-	0	-	-	-
+P	Справа от переноса передана пустая строка	flang/proof/checker/tests/families/nested-call/pair.flang	flang/proof/checker/tests/families/nested-call/pair.record	16s/".md"/""/	-	-	-	1	-	-	-
+P	Вызов указан на строке последнего аргумента	flang/proof/checker/tests/families/nested-call/pair.flang	flang/proof/checker/tests/families/nested-call/pair.record	-	22s/строка 15/строка 16/	-	-	1	-	-	-
+P	Вызов указан правее начала имени	flang/proof/checker/tests/families/nested-call/pair.flang	flang/proof/checker/tests/families/nested-call/pair.record	-	22s/столбец 4/столбец 5/	-	-	1	-	-	-
+P	Имя вместо строкового литерала не гарантирует длину	flang/proof/checker/tests/families/nested-call/pair.flang	flang/proof/checker/tests/families/nested-call/pair.record	16s/".md"/текст/	-	-	-	3	-	-	-
+P	Проверяется длина другого аргумента	flang/proof/checker/tests/families/nested-call/pair.flang	flang/proof/checker/tests/families/nested-call/pair.record	5s/длина хвостик/длина текст/	-	-	-	3	-	-	-
+C	Подстановка полей не меняет последний аргумент вызова	flang/proof/checker/tests/families/nested-call/table.flang	flang/proof/checker/tests/families/nested-call/table.record	-	-	-	-	0	-	-	-
+P	Довод другой функции подменён в записи	flang/proof/checker/tests/families/nested-call/table.flang	flang/proof/checker/tests/families/nested-call/table.record	-	18s/т ) и н⟩/т ) и кл⟩/	-	-	1	-	-	-
+P	Другой параметр вместо значения прежней таблицы	flang/proof/checker/tests/families/nested-call/table.flang	flang/proof/checker/tests/families/nested-call/table.record	-	18s/прежняя равным т/прежняя равным зн/	-	-	1	-	-	-
+P	Дважды указано одно поле	flang/proof/checker/tests/families/nested-call/table.flang	flang/proof/checker/tests/families/nested-call/table.record	-	18s/прежняя равным т/значение равным т/	-	-	1	-	-	-
+P	Подменён результат совпадения ключей	flang/proof/checker/tests/families/nested-call/table.flang	flang/proof/checker/tests/families/nested-call/table.record	-	18s/то зн иначе/то 0 иначе/	-	-	1	-	-	-

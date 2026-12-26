@@ -41,6 +41,14 @@
     ожидается ""
   «Leading digits» от («Key value» от "--judged-floor" и («Given of» от "arguments" и answers))
 
+тотальная функция «Replay floor»
+  принимает answers: список «Answer»
+  возвращает строка
+  пример «No floor unless named by --replay-floor»
+    дано answers равно пустой список
+    ожидается ""
+  «Leading digits» от («Key value» от "--replay-floor" и («Given of» от "arguments" и answers))
+
 тотальная функция «Verbose»
   принимает answers: список «Answer»
   возвращает признак
@@ -90,13 +98,13 @@
       "for m in Semantics/Eval Semantics/Fuel Semantics/Json Semantics/Termination Semantics/Recursion",
       "Semantics/Tables Semantics/Examples Semantics/Prefix Semantics/Nonnegative Semantics/Ceiling Semantics/Facts",
       "Semantics/Unfold Semantics/Walk Semantics/Symbolic Semantics/Bridge Semantics/Cases Semantics/Lengths",
-      "Semantics/Closed Semantics/Requirement Semantics/Lists Semantics/Index Verdicts Reading;",
+      "Semantics/Forms Semantics/Closed Semantics/Requirement Semantics/Lists Semantics/Index Verdicts Reading;",
       "do LEAN_PATH=\"$0:$2\" $1 -o \"$2/$m.olean\" \"$m.lean\" 2>&1 || exit 1; done"]
   ["mkdir -p \"$2/Semantics\" &&",
     "for m in Semantics/Eval Semantics/Fuel Semantics/Json Semantics/Termination Semantics/Recursion",
     "Semantics/Tables Semantics/Examples Semantics/Prefix Semantics/Nonnegative Semantics/Ceiling Semantics/Facts",
     "Semantics/Unfold Semantics/Walk Semantics/Symbolic Semantics/Bridge Semantics/Cases Semantics/Lengths",
-    "Semantics/Closed Semantics/Requirement Semantics/Lists Semantics/Index Verdicts Reading;",
+    "Semantics/Forms Semantics/Closed Semantics/Requirement Semantics/Lists Semantics/Index Verdicts Reading;",
     "do LEAN_PATH=\"$0:$2\" $1 -o \"$2/$m.olean\" \"$m.lean\" 2>&1 || exit 1; done"]
 
 тотальная функция «Census parts»
@@ -270,8 +278,11 @@
   пример «A claim closed by a premise is read whether the model accepts or refuses it»
     дано kind равно запись «Kind» с «name» равным "утверждение-посылкой" и «counts» равным [3, 1, 2, 0, 0]
     ожидается да
+  пример «A form checked again on every branch has its own proof in Lean»
+    дано kind равно запись «Kind» с «name» равным "утверждение-форма-на-пути" и «counts» равным [1, 1, 0, 0, 0]
+    ожидается да
   пусть read равно ["утверждение-вывод", "тотальность", "снятие", "таблица", "утверждение-примером",
-    "утверждение-по-построению", "утверждение-счётом", "утверждение-посылкой"]
+    "утверждение-по-построению", "утверждение-счётом", "утверждение-посылкой", "утверждение-форма-на-пути"]
   read содержит (kind.«name»)
 
 тотальная функция «Is a proof»
@@ -371,6 +382,50 @@
       ["«судитьУтверждение»", "доказано", "т"], ["«проигратьБлок»", "нет модели", "x"]]
     ожидается 3
   «Sum of» от (отфильтровать kinds где kind → «Judged by a theorem» от kind и debt) и "blocks"
+
+тотальная функция «Replayed moves»
+  принимает rows: список список строки, debt: список список строки
+  возвращает число
+  пример «Both replay paths still have theorems and Lean accepted the same claim»
+    дано rows равно [["a", "утверждение-форма-на-пути", "A", "ЧИТАЕТ", "ПРИНЯЛ", ""],
+      ["b", "утверждение-форма-на-пути", "B", "ЧИТАЕТ", "ОТВЕРГ", ""]]
+    дано debt равно [["«судитьУтверждение»", "доказано", "т"], ["«проигратьБлок»", "доказано", "т"]]
+    ожидается 1
+  пример «Model acceptance alone is insufficient if either replay path has a gap»
+    дано rows равно [["a", "утверждение-форма-на-пути", "A", "ЧИТАЕТ", "ПРИНЯЛ", ""]]
+    дано debt равно [["«судитьУтверждение»", "доказано", "т"], ["«проигратьБлок»", "нет модели", "x"]]
+    ожидается 0
+  пусть paths равно («Judging paths» от "утверждение-ходы")
+  пусть open равно (отфильтровать paths где path → не («Proved path» от debt и path))
+  пусть accepted равно (отфильтровать rows где row → ((«Cell» от 2 и row) равен "утверждение-форма-на-пути")
+    и притом ((«Cell» от 4 и row) равен "ЧИТАЕТ") и притом ((«Cell» от 5 и row) равен "ПРИНЯЛ"))
+  если (пусто paths) или (не (пусто open)) то 0 иначе (длина accepted)
+
+тотальная функция «Judged with replays»
+  принимает outside: число, accepted: число, replay: строка
+  возвращает число
+  пример «Without opt in the original floor still covers only outside blocks»
+    дано outside равно 18
+    дано accepted равно 8
+    дано replay равно ""
+    ожидается 18
+  пример «The model proof still needs both checker paths»
+    дано outside равно 18
+    дано accepted равно 7
+    дано replay равно "8"
+    ожидается 25
+  пример «Additional model proofs cannot mask a lost outside path»
+    дано outside равно 17
+    дано accepted равно 9
+    дано replay равно "8"
+    ожидается 25
+  пример «Count each independently replayed proof once»
+    дано outside равно 18
+    дано accepted равно 8
+    дано replay равно "8"
+    ожидается 26
+  пусть limit равно («Number or zero» от replay)
+  outside плюс (если accepted меньше limit то accepted иначе limit)
 
 тотальная функция «Judged kinds»
   принимает kinds: список «Kind», debt: список список строки
@@ -785,11 +840,19 @@
     (к строке («total» минус read)), " вне модели (", («Percent» от judged и («total» минус read)), " %): ",
     («Judged kinds» от kinds и debt)] по "")]
   пусть exceeded равно ((«total» минус read) больше («Number or zero» от ceiling))
-  пусть below равно (judged меньше («Number or zero» от floor))
+  пусть replay равно («Cell» от 3 и caps)
+  пусть actual равно («Replayed moves» от blocks и debt)
+  пусть counted равно («Judged with replays» от judged и actual и replay)
+  пусть below равно (counted меньше («Number or zero» от floor))
   пусть ceilings равно (если пусто ceiling то (пустой список) иначе [(соединить ["потолок вне модели ", ceiling, ": ",
     (если exceeded то "ПРЕВЫШЕН" иначе "не превышен")] по "")])
-  пусть floors равно (если пусто floor то (пустой список) иначе [(соединить ["пол судимых путём с теоремой ", floor,
+  пусть label равно (если пусто replay то "пол судимых путём с теоремой " иначе
+    (соединить ["блоков с доказанными путями сверщика ", (к строке counted), ", минимум "] по ""))
+  пусть floors равно (если пусто floor то (пустой список) иначе [(соединить [label, floor,
     ": ", (если below то "НАРУШЕН" иначе "не нарушен")] по "")])
+  пусть replayed равно (если пусто replay то (пустой список) иначе [(соединить
+    ["ходы с повторным доказательством ", (к строке actual), ", минимум ", replay,
+      (если actual меньше («Number or zero» от replay) то " НАРУШЕН" иначе " выполнен")] по "")])
   пусть records равно (если пусто names то (пустой список) иначе («Соединить списки» от ["", "-- по записям --"]
     и (отобразить names как name → «Record line» от rows и name)))
   пусть detail равно (если verbose то («Соединить списки» от ["", "-- по блокам --"]
@@ -800,7 +863,7 @@
     и («Соединить списки» от rules и («Соединить списки» от share
       и («Соединить списки» от [(«Refused line» от rows)]
         и («Соединить списки» от theorems и [(«Form line» от rows)])))))
-  пусть caps равно («Соединить списки» от ceilings и floors)
+  пусть caps равно («Соединить списки» от ceilings и («Соединить списки» от floors и replayed))
   пусть «tail» равно («Соединить списки» от («Form troubles» от rows) и («Соединить списки» от caps
     и («Соединить списки» от records и («Соединить списки» от detail и lean))))
   «Соединить списки» от «head» и («Соединить списки» от middle и «tail»)
@@ -815,14 +878,18 @@
   пусть ceiling равно («Ceiling» от answers)
   пусть floor равно («Floor» от answers)
   пусть debt равно («Rows» от («Output of» от "debt" и answers))
-  пусть lines равно («Report lines» от rows и [ceiling, floor] и («Verbose» от answers)
+  пусть replay равно («Replay floor» от answers)
+  пусть lines равно («Report lines» от rows и [ceiling, floor, replay] и («Verbose» от answers)
     и («Output of» от "errors" и answers) и debt)
   пусть troubles равно («Form troubles» от rows)
   пусть exceeded равно ((не (пусто ceiling))
     и притом (((длина proofs) минус (длина read)) больше («Number or zero» от ceiling)))
   пусть kinds равно (отобразить («Kind names» от blocks) как name → «Kind of» от blocks и name)
-  пусть below равно (не (пусто floor)) и притом ((«Judged blocks» от kinds и debt) меньше («Number or zero» от floor))
-  если (пусто troubles) и притом ((не exceeded) и притом (не below))
+  пусть actual равно («Replayed moves» от blocks и debt)
+  пусть counted равно («Judged with replays» от («Judged blocks» от kinds и debt) и actual и replay)
+  пусть below равно (не (пусто floor)) и притом (counted меньше («Number or zero» от floor))
+  пусть lost равно (actual меньше («Number or zero» от replay))
+  если (пусто troubles) и притом ((не exceeded) и притом (не below)) и притом (не lost)
     то вариант «Конец работы» с значение равным (соединить lines по "\n")
     иначе вариант «Провал» с код равным "FLANG_LEAN_MODEL_BLOCKS" и сообщение равным (соединить lines по "\n")
 

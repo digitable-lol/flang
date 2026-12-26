@@ -8,6 +8,7 @@ import Semantics.Nonnegative
 import Semantics.Ceiling
 import Semantics.Cases
 import Semantics.Lengths
+import Semantics.Forms
 import Semantics.Closed
 import Semantics.Requirement
 import Semantics.Lists
@@ -584,6 +585,36 @@ def «судХодов» (D : Option (Lean.Json)) («сырые» : List String)
           s!"{R}{if R = «правило» then "" else s!" при правиле блока «{«правило»}»"}; ходы блока не проиграны, цель выведена из дерева функции")
       | none => none
 
+/-- The caller first checks the complete record with the second checker.
+    The second derivation reads the source and recomputes all goals from the AST. -/
+def «судФормыНаПути» (D : Option Lean.Json) («сырые» : List String) (h : String) (b : List String) :
+    Option (String × String × String) :=
+  match D with
+  | none => none
+  | some j =>
+    let f := «вЁлочках» h 2
+    let «имя» := «вЁлочках» h 1
+    let n := «Второй».«номерПосле» h "строка "
+    if b.contains "вид postcondition" && b.contains "вердикт доказано" &&
+        («правилоБлока» b == «правилоРазбора» || «правилоБлока» b == «правилоНачала») && !(b.any (·.startsWith "посылка ")) &&
+        («номерУтверждения» j f «имя»).isSome &&
+        «Эталон».«принятьФормуНаПути» («Эталон».«программаJson» j) «сырые» f «имя» n then
+      some ("утверждение-форма-на-пути", "ПРИНЯЛ", "повторное вычисление по дереву формы на каждой ветви")
+    else none
+
+theorem «принятая-форма-на-пути» (j : Lean.Json) («сырые» : List String) (h : String) (b : List String)
+    (r : String × String × String) (hr : «судФормыНаПути» (some j) «сырые» h b = some r) :
+    r.2.1 = "ПРИНЯЛ" ∧
+    «Эталон».«принятьФормуНаПути» («Эталон».«программаJson» j) «сырые» («вЁлочках» h 2)
+      («вЁлочках» h 1) («Второй».«номерПосле» h "строка ") = true := by
+  simp only [«судФормыНаПути»] at hr
+  split at hr
+  · rename_i ok
+    cases hr
+    simp only [Bool.and_eq_true] at ok
+    exact ⟨rfl, ok.2⟩
+  · cases hr
+
 /-- Правило ядра, названное строкой `сведение «…»` блока посылок индукции. -/
 def «сведениеБлока» (b : List String) : String := «вЁлочках» («строкаБлока» b "сведение «") 1
 
@@ -776,7 +807,9 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
         else if «вид» = "утверждение-посылки" && «проверена» then «судПосылокХодами» D «сырые» h b else none)
       else if «вид» = "утверждение-ходы" then
         ((«судСчёта» D h b).orElse (fun _ => if «ходамиТребования?» b then «судПосылкой» D h else none)).orElse
-          (fun _ => (if «проверена» then «судХодов» D «сырые» h b else none).orElse
+          (fun _ => (if «проверена» then
+              («судХодов» D «сырые» h b).orElse (fun _ => «судФормыНаПути» D «сырые» h b)
+            else none).orElse
             (fun _ => «судОпровержения» D h b))
       else none
     if let some («видП», «вердикт», «причина») := «построение» then
@@ -1000,6 +1033,7 @@ run_cmd do
       ``«Эталон».«ограниченность-по-построению», ``«Эталон».«пример-на-значении»,
       ``«Эталон».«порядок-по-построению», ``«Эталон».«разбор-цели-по-условию»,
       ``«Эталон».«тождество-длин», ``«Эталон».«тождество-длин-в-эталоне», ``«Эталон».«база-по-пути-верна»,
+      ``«Перепись».«принятая-форма-на-пути», ``«Эталон».«форма-на-пути-верна»,
       ``«Перепись».«принятый-счёт», ``«Перепись».«принятая-посылка», ``«Перепись».«принятые-ходы»,
       ``«Перепись».«приёмщик-правила-с-теоремой», ``«Перепись».«принятые-посылки-ходами», ``«Перепись».«опровергнутые-ходы»,
       ``«Эталон».«тело-есть-результат», ``«Эталон».«мера-сохранена», ``«Эталон».«элемент-на-месте», ``«Эталон».«последний-на-месте»,

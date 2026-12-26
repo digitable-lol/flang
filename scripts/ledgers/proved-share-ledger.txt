@@ -837,10 +837,10 @@ ec1f624e7568f4537f7518b1b4c0d0fd|1|1|0|0|0|flang/concurrency/examples/budget.fla
 48b521ac03a608a7ab6a860cd7dfc813|32|29|3|0|1|flang/concurrency/link.flang
 08e86506be1a1ba8ba2b61f3f6196894|9|9|0|0|0|flang/concurrency/node-benchmark.flang
 b1082b8fc60ec4c41059c565b10b1bc5|60|54|3|3|0|flang/concurrency/scheduler.flang
-4a0b1cee525ec066895024e465426e64|5|×|×|×|0|flang/concurrency/services/file-read.flang
-521a207c82805b8502b2b40e692448ae|6|×|×|×|0|flang/concurrency/services/host-io-survey.flang
+4c1375b3370fbe1087dfadb1a13e7f29|5|5|0|0|0|flang/concurrency/services/file-read.flang
+17f7e39057d937b1d5e703106b780534|6|6|0|0|0|flang/concurrency/services/host-io-survey.flang
 c21138380e993a1c284bbdc534e1488e|3|3|0|0|0|flang/concurrency/services/two-on-our-own-engine.flang
-d12bbb4087f2b3c81797a7dc34666e85|55|46|1|8|0|flang/concurrency/supervisor.flang
+2ff02b8c83c65b2a0616a7c6a9feae1f|55|45|6|4|0|flang/concurrency/supervisor.flang
 a10ae5cd97ed4f53d1ec46a80c951bcf|5|5|0|0|0|flang/concurrency/temporal/explore.flang
 49b92a4d45817e5de061e881ca67e1c6|1|1|0|0|0|flang/concurrency/temporal/probes.fscript
 c9ada194623f84cf972701a608568544|40|21|8|11|1|flang/concurrency/wire.flang
@@ -971,7 +971,7 @@ b70c57f3fcd0712925355ab321cb5d8e|3|×|×|×|0|flang/proof/probes/typing-holes/pr
 6149baa1a83baa17194cfe8469f5541c|3|3|0|0|0|flang/proof/probes/typing-holes/programs/written-step-cites-a-promise-at-its-own-type.flang
 cff86fb783ef230c008a0936f92d9938|3|×|×|×|0|flang/proof/probes/typing-holes/programs/closed-existence-proved-by-computation.flang
 f815bee97dda3e744f67747a972e9c13|3|×|×|×|0|flang/proof/probes/typing-holes/programs/two-statements-under-one-name.flang
-d1e9dd121763559e58123f912c7c1686|52|45|2|0|0|flang/proof/small-reducer.flang
+238d264b06fbe200d8cbbb20db8a1f03|52|45|2|5|0|flang/proof/small-reducer.flang
 a075e8a26bed6fd0228f15824bad848a|1|0|0|1|0|flang/proof/forgeries/by-division.flang
 ab1156261b804cb48ee0df2e25cad46f|1|1|0|0|0|flang/proof/forgeries/base-with-field.flang
 a9d405136d2f0a9c1663ba61e821f920|1|×|×|×|0|flang/proof/forgeries/circle.flang
@@ -1087,6 +1087,10 @@ be5b73b9ed53a4c40775eb35b4bd68a0|5|0|0|5|0|flang/proof/checker/tests/families/if
 8bc96e9c0bef1ebf264788932b78744c|2|1|0|1|0|flang/proof/checker/tests/families/if-body/corrupt/option-flag-lies.flang
 e28d3964a2bea76c0ba96af43e4e6ec0|1|1|0|0|0|flang/proof/checker/tests/families/pattern-shadow/plain-case.flang
 c3d110927d3b7a1b994d52259c0ce03e|1|1|0|0|0|flang/proof/checker/tests/families/pattern-shadow/variant-case.flang
+// 26 декабря 2026. Сверка конструкторов списков и вызовов. Проверено с --proof.
+761982f2bcdb6b7062ddd000780aa592|3|3|0|0|0|flang/proof/checker/tests/families/list-prepend/start.flang
+96ee115cbf8cace411984992ba813a5a|1|1|0|0|1|flang/proof/checker/tests/families/nested-call/pair.flang
+3613e19e534c92dfb1d834a4a5c7e3e5|1|1|0|0|0|flang/proof/checker/tests/families/nested-call/table.flang
 dcdf98a5c22b7eac4510ef6d47df7db2|1|×|×|×|1|flang/proof/checker/tests/families/nested-quantifier/each-is-in-the-originals.flang
 1bbcfccfab94346174f722d0ce22ab6a|1|×|×|×|1|flang/proof/checker/tests/families/nested-quantifier/each-with-each.flang
 2004ef6c873a51e37e0e1aa36fa1a735|1|1|0|0|0|flang/proof/checker/tests/families/nested-recursion/list-field.flang
@@ -2126,7 +2130,7 @@ c38be63d01428bc0f51dafdffcdc4be2|3|×|×|×|0|flang/proof/probes/quantifier-insi
 ccb51e941d7a451c4898f27838e0478b|1|×|×|×|0|flang/proof/probes/quantifier-inside-a-formula/programs/or-with-a-wrong-witness-and-a-true-half.flang
 069bf89cead9ee3d10d7bc4ff82dc4f7|3|3|0|0|0|flang/concurrency/bench/spread-map.fscript
 c158a54ca2d085c52bf1df5536f33737|1|0|1|0|0|flang/concurrency/bench/spread-map.flang
-421be55eb82ac825b52c355ada8a461d|1|×|×|×|0|flang/proof/probes/kernel-speed/programs/let-parse.flang
+f595002675bce1fae2056058926b4865|1|0|0|1|0|flang/proof/probes/kernel-speed/programs/let-parse.flang
 b491c468ed16af382968358f50af4d4e|4|×|×|×|0|flang/proof/probes/kernel-speed/programs/xor-weights.flang
 9c6d4288880bc7d886cbaf0bd28b0f23|3|×|×|×|0|flang/proof/probes/kernel-speed/run.fscript
 c114fef308990fe8b52bc572904b9856|1|1|0|0|0|flang/proof/parity/programs/finite-bounded-quantifier.flang

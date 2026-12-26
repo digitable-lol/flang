@@ -10,6 +10,7 @@ import Semantics.Cases
 import Semantics.Lengths
 import Semantics.Forms
 import Semantics.Stack
+import Semantics.Traversal
 import Semantics.Carrier
 import Semantics.Closed
 import Semantics.Requirement
@@ -160,7 +161,11 @@ def «судТотальности» (P : Option «Эталон».«Програ
     | some h => «внеЭталона» P h
     | none => [])
   match «вне» with
-  | w :: _ => ("тотальность-вне-модели", "", w)
+  | w :: _ =>
+    if «Эталон».Traversal.accepts P «имя» «названы» &&
+        P.all (fun fn => («внеЭталона» P fn).all (· == "применение значения-функции")) then
+      ("тотальность", "ПРИНЯЛ", "обход списка, для каждой цели вызова проверено убывание по данным и захватам")
+    else ("тотальность-вне-модели", "", w)
   | [] =>
   let «все» := («Эталон».«зовыФункции» g).eraseDups
   let «изТела» := «достижимые» P (P.length + 1) («Эталон».«зовыТела» g).eraseDups
@@ -1213,6 +1218,7 @@ theorem «принятая-таблица» (P : «Эталон».«Програ
 open Lean Elab Command in
 run_cmd do
   for «имя» in [``«Перепись».«принятый-блок-тотальности», ``«Перепись».«принятый-блок-над-рекурсией»,
+      ``«Эталон».Traversal.checked,
       ``«Перепись».«принятый-пример», ``«Перепись».«принятое-снятие», ``«Разбор».«ступень»,
       ``«Разбор».«формула-не-зависит-от-запаса»,
       ``«Перепись».«принятая-таблица», ``«Эталон».«неотрицательность-по-построению»,

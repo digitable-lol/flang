@@ -6,11 +6,11 @@
 Страница считает всё, что в дереве написано не на flang, по языкам и отделяет
 долг — файлы, которые можно и нужно перевести на flang, — от остального.
 
-Состав репозитория на 25 декабря 2026 года
+Состав репозитория на 26 декабря 2026 года
 
 ```
 $ bootstrap/flang run-script inventory:languages
-опись дерева по языкам: файлов вне flang 272, строк 1616494
+опись дерева по языкам: файлов вне flang 272, строк 1616510
 …
 ДОЛГ ВНЕ JavaScript: файлов 46, строк 4434, потолок файлов 63
 ```
@@ -31,7 +31,7 @@ $ bootstrap/flang run-script inventory:languages
 | язык | файлов | строк | долг файлов | долг строк |
 |---|---:|---:|---:|---:|
 | оболочка | 49 | 8 639 | 39 | 3 863 <!-- СНЯТО 2026-11-17 долг файлов/строк оболочки = 39/3863 (the published guard tells a release in preparation from a drift and lost two lines of history) --><!-- СНЯТО 2026-11-17 файлов *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 49 (packaging/prebuilt/publish-tap.sh puts the formula of a published release into the tap) --><!-- СНЯТО 2026-12-20 строк-в *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 8639 (compiler helpers and kernel call check) --> |
-| C | 73 | 1 540 261 | 1 | 105 <!-- СНЯТО 2026-11-30 файлов *.c,*.h = 73 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-12-25 строк-в *.c,*.h = 1540261 (980e7e876) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
+| C | 73 | 1 540 277 | 1 | 105 <!-- СНЯТО 2026-11-30 файлов *.c,*.h = 73 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-12-26 строк-в *.c,*.h = 1540277 (bc16be50b) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
 | C++ | 2 | 527 | 1 | 105 <!-- СНЯТО 2026-10-04 файлов *.cpp,*.cc,*.hpp,*.hh = 2 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-10-11 строк-в *.cpp,*.cc,*.hpp,*.hh = 527 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp, 107 строк) --><!-- СНЯТО 2026-10-04 долг файлов/строк C++ = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C++ до него не было, снято 2026-10-04) --> |
 | Python | 47 | 4 250 | 0 | 0 <!-- СНЯТО 2026-11-30 файлов *.py = 47 (the example ladders of the playground: six Python inputs of the translator) --><!-- СНЯТО 2026-12-15 строк-в *.py = 4250 (git ls-files + wc -l, 7a917d6) --> |
 | HTML | 6 | 412 | 0 | 0 <!-- СНЯТО 2026-10-08 файлов *.html = 6 --><!-- СНЯТО 2026-10-08 строк-в *.html = 412 --> |

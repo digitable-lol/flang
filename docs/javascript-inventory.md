@@ -1,8 +1,8 @@
 # JavaScript в дереве исходников
 
 На 26 декабря 2026 года в репозитории 49 файлов с расширениями `.js` и `.mjs`.
-Их суммарный объём составляет 33 242 строк.
-<!-- СНЯТО 2026-12-26 строк-в *.js,*.mjs = 33242 (ветви атласа) -->
+Их суммарный объём составляет 33 499 строк.
+<!-- СНЯТО 2026-12-26 строк-в *.js,*.mjs = 33499 (код примера на целевых языках) -->
 Встроенные скрипты в HTML считаются отдельно. Общую статистику по языкам
 содержит [опись дерева](tree-inventory.md). В разделах ниже сохранены
 результаты предыдущих замеров с указанием дат.
@@ -135,7 +135,7 @@ JavaScript стало 55, строк 29 733; в трёх каталогах о
 `AGENTS.md`).
 
 В [описи дерева](tree-inventory.md) на 25 декабря учтено 272 файла вне flang.
-<!-- СНЯТО 2026-12-25 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 272 (атлас документации) -->
+<!-- СНЯТО 2026-12-26 файлов *.sh,*.c,*.h,*.py,*.html,*.css,*.awk,*.erl,*.js,*.mjs,*.java,*.cs,*.ex,*.go,*.rs,*.lua,*.vim,*.rb,*.cpp,*.cc,*.hpp,*.hh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 273 (окно генерации кода) -->
 Из них 46 файлов на других языках, кроме JavaScript, подлежат замене.
 Встроенные скрипты в файлах HTML учитываются отдельно.
 

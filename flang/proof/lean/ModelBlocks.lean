@@ -9,7 +9,7 @@ import Semantics.Ceiling
 import Semantics.Cases
 import Semantics.Lengths
 import Semantics.Forms
-import Semantics.Insertion
+import Semantics.Stack
 import Semantics.Carrier
 import Semantics.Closed
 import Semantics.Requirement
@@ -809,6 +809,65 @@ def «ходамиТребования?» (b : List String) : Bool :=
 def «выражениеJson» (j : Lean.Json) : «Эталон».«Выр» :=
   «Эталон».«вырJson» ((«Эталон».«поле?» j "expr").getD .null)
 
+def «стопкаJson» (j g : Lean.Json) : Bool :=
+  let ty := fun (field : Lean.Json) => («Эталон».«поле?» field "type").getD .null
+  let k := fun (t : Lean.Json) => «Эталон».«строка?» t "kind"
+  let n := fun (t : Lean.Json) => «Эталон».«строка?» t "name"
+  let p := «Эталон».«массив» g "params"
+  let a := ty (p.headD .null)
+  k a == "named" && (p.drop 1).all (fun u => k (ty u) == "number") &&
+    match («Эталон».«массив» j "types").filter (fun t => n t == n a) with
+    | [t] =>
+      k t == "sum" &&
+      match «Эталон».«массив» t "variants" with
+      | [z,s] =>
+        n z == "Пусто" && («Эталон».«массив» z "fields").isEmpty && n s == "Звено" &&
+        match «Эталон».«массив» s "fields" with
+        | [u,v] => n u == "голова" && n v == "хвост" && k (ty v) == "named" && n (ty v) == n a
+        | _ => false
+      | _ => false
+    | _ => false
+
+def «судСтопки» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
+    Option (String × String × String) :=
+  match D with
+  | none => none
+  | some j =>
+    let f := «вЁлочках» h 2
+    let name := «вЁлочках» h 1
+    let n := «Второй».«номерПосле» h "строка "
+    match («Эталон».«массив» j "functions").filter (fun g => «Эталон».«строка?» g "name" = f),
+        «номерУтверждения» j f name with
+    | [g], some i =>
+      let pre := («Эталон».«массив» g "preconditions").map «выражениеJson»
+      if b.contains "вид postcondition" && b.contains "вердикт доказано" &&
+          !((«Второй».«посылкиБлока» b).isEmpty) && («посылкиБезХодов» b).isEmpty &&
+          «Эталон».«хозяинСтроки» src n == some f &&
+          («Эталон».«строкаИсходника» src n).contains ("обеспечивает «" ++ name ++ "»") &&
+          «стопкаJson» j g && decide (pre.length ≤ 1) &&
+          «Эталон».«Образ».checkStack («Эталон».«программаJson» j) f i pre.head? then
+        some ("утверждение-индукция-на-пути", "ПРИНЯЛ", "индукция по числу звеньев при объявленном предусловии")
+      else none
+    | _, _ => none
+
+theorem «принятая-стопка» (j : Lean.Json) (src : List String) (h : String) (b : List String)
+    (r : String × String × String) (hr : «судСтопки» (some j) src h b = some r) :
+    r.2.1 = "ПРИНЯЛ" ∧ ∃ i g,
+      «номерУтверждения» j («вЁлочках» h 2) («вЁлочках» h 1) = some i ∧
+      «стопкаJson» j g = true ∧
+      «Эталон».«Образ».checkStack («Эталон».«программаJson» j) («вЁлочках» h 2) i
+        ((«Эталон».«массив» g "preconditions").map «выражениеJson»).head? = true := by
+  simp only [«судСтопки»] at hr
+  split at hr
+  · rename_i g i hg hi
+    split at hr
+    · rename_i ok
+      cases hr
+      simp only [Bool.and_eq_true] at ok
+      exact ⟨rfl,i,g,hi,ok.1.1.2,ok.2⟩
+    · cases hr
+  · cases hr
+
 def «посылкиИЦель» (j : Lean.Json) (h : String) : Option (String × List «Эталон».«Выр» × «Эталон».«Выр») :=
   let «имя» := «вЁлочках» h 1
   let f := «вЁлочках» h 2
@@ -929,6 +988,7 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
         else if «вид» = "утверждение-на-слове" then «судИндекса» D h b
         else if «вид» = "утверждение-посылки" && «проверена» then «судПосылокХодами» D «сырые» h b else none)
         |>.orElse (fun _ => if «проверена» then «судПутиСписка» D «сырые» h b else none)
+        |>.orElse (fun _ => if «проверена» && «вид» = "утверждение-посылки" then «судСтопки» D «сырые» h b else none)
         |>.orElse (fun _ => if «вид» = "утверждение-посылки" then «судНосителя» D «сырые» h b else none)
       else if «вид» = "утверждение-ходы" then
         ((«судСчёта» D h b).orElse (fun _ => if «ходамиТребования?» b then «судПосылкой» D h else none)).orElse
@@ -1159,7 +1219,7 @@ run_cmd do
       ``«Эталон».«ограниченность-по-построению», ``«Эталон».«пример-на-значении»,
       ``«Эталон».«порядок-по-построению», ``«Эталон».«разбор-цели-по-условию»,
       ``«Эталон».«тождество-длин», ``«Эталон».«тождество-длин-в-эталоне», ``«Эталон».«база-по-пути-верна»,
-      ``«Эталон».«Образ».growthChecked,
+      ``«Перепись».«принятая-стопка», ``«Эталон».«Образ».stackChecked, ``«Эталон».«Образ».growthChecked,
       ``«Перепись».«отказ-по-носителю», ``«Эталон».Carrier.rejected,
       ``«Перепись».«принятый-путь-списка», ``«Эталон».«Образ».foldChecked, ``«Эталон».«Образ».posChecked,
       ``«Перепись».«принятое-условие», ``«Эталон».«Образ».checked, ``«Эталон».«Образ».valid_at_any_fuel,

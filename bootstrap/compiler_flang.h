@@ -29904,6 +29904,40 @@ fl_status compiler_flang_c_wrap_signature(fl_ctx *ctx, fl_value line,
                                           fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «C constant step».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param acc — «acc»: «C words»
+ * @param sign — «sign»: строка
+ * @return значение: «C words»
+ */
+fl_status compiler_flang_c_constant_step(fl_ctx *ctx, fl_value acc,
+                                         fl_value sign, fl_value *result,
+                                         fl_error *error);
+
+/*
+ * Функция flang «C constant pieces».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param text — «text»: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_c_constant_pieces(fl_ctx *ctx, fl_value text,
+                                           fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «C literal rows».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param head — «head»: строка
+ * @param body — «body»: строка
+ * @return значение: список: строка
+ */
+fl_status compiler_flang_c_literal_rows(fl_ctx *ctx, fl_value head,
+                                        fl_value body, fl_value *result,
+                                        fl_error *error);
+
+/*
  * Функция flang «C wrap constant».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -42589,6 +42623,31 @@ fl_status compiler_flang_chislo_rust(fl_ctx *ctx, fl_value znachenie,
                                      fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Дробь литерала Rust».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_drob_literala_rust(fl_ctx *ctx, fl_value tekst,
+                                            fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Отношение целых Rust».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @param cifry — «цифры»: строка
+ * @param drobnaya — «дробная»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_otnoshenie_celyh_rust(fl_ctx *ctx, fl_value tekst,
+                                               fl_value cifry,
+                                               fl_value drobnaya,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
  * Функция flang «Нечётный хвост слешей».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -44607,6 +44666,19 @@ fl_status compiler_flang_pechat_hvosta_rust(fl_ctx *ctx, fl_value uzel,
                                             fl_value sostoyanie,
                                             fl_value otstup, fl_value *result,
                                             fl_error *error);
+
+/*
+ * Функция flang «Результат хвоста Rust».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param vyrazhenie — «выражение»: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: строка
+ */
+fl_status compiler_flang_rezultat_hvosta_rust(fl_ctx *ctx, fl_value vyrazhenie,
+                                              fl_value v_cikle,
+                                              fl_value *result,
+                                              fl_error *error);
 
 /*
  * Функция flang «Хвостовое значение Rust».
@@ -196822,6 +196894,34 @@ fl_status compiler_flang_chislo_rust_bez_proverok(fl_ctx *ctx,
                                                   fl_error *error);
 
 /*
+ * Функция flang «Дробь литерала Rust без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_drob_literala_rust_bez_proverok(fl_ctx *ctx,
+                                                         fl_value tekst,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
+ * Функция flang «Отношение целых Rust без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param tekst — «текст»: строка
+ * @param cifry — «цифры»: строка
+ * @param drobnaya — «дробная»: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_otnoshenie_celyh_rust_bez_proverok(fl_ctx *ctx,
+                                                            fl_value tekst,
+                                                            fl_value cifry,
+                                                            fl_value drobnaya,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
  * Функция flang «Нечётный хвост слешей без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -198785,6 +198885,20 @@ fl_status compiler_flang_pechat_hvosta_rust_bez_proverok(fl_ctx *ctx,
                                                          fl_value otstup,
                                                          fl_value *result,
                                                          fl_error *error);
+
+/*
+ * Функция flang «Результат хвоста Rust без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param vyrazhenie — «выражение»: строка
+ * @param v_cikle — «в цикле»
+ * @return значение: строка
+ */
+fl_status compiler_flang_rezultat_hvosta_rust_bez_proverok(fl_ctx *ctx,
+                                                           fl_value vyrazhenie,
+                                                           fl_value v_cikle,
+                                                           fl_value *result,
+                                                           fl_error *error);
 
 /*
  * Функция flang «Хвостовое значение Rust без проверок».

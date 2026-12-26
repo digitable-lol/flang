@@ -978,21 +978,31 @@ static bool fl_exact_defect(fl_value digits, char *defect, size_t size) {
   const size_t count = digits.as.list.count;
   const fl_value *items = digits.as.list.items;
   if (count > 0 && items[count - 1].tag == FL_NUMBER &&
-      items[count - 1].as.number == 0.0 && !signbit(items[count - 1].as.number)) {
-    snprintf(defect, size, "старший разряд нулевой, а канон требует снять старшие нули");
+      items[count - 1].as.number == 0.0 &&
+      !signbit(items[count - 1].as.number)) {
+    snprintf(defect, size,
+             "старший разряд нулевой, а канон требует снять старшие нули");
     return true;
   }
   for (index = 0; index < count; index += 1) {
     const double digit = items[index].as.number;
     fl_number_text(digit, text);
     if (items[index].tag != FL_NUMBER || !isfinite(digit)) {
-      snprintf(defect, size, "разряд не написан числом: посчитанное в точное целое без названного перевода не втекает");
+      snprintf(defect, size,
+               "разряд не написан числом: посчитанное в точное целое без "
+               "названного перевода не втекает");
     } else if (digit < 0.0) {
-      snprintf(defect, size, "разряд %s отрицателен, а точное целое ниже нуля значений не имеет", text);
+      snprintf(
+          defect, size,
+          "разряд %s отрицателен, а точное целое ниже нуля значений не имеет",
+          text);
     } else if (floor(digit) != digit) {
-      snprintf(defect, size, "разряд %s не целый, а разряды точного целого целы", text);
+      snprintf(defect, size,
+               "разряд %s не целый, а разряды точного целого целы", text);
     } else if (signbit(digit)) {
-      snprintf(defect, size, "разряд минус ноль — не ноль канона: нулевой разряд пишется без знака");
+      snprintf(defect, size,
+               "разряд минус ноль — не ноль канона: нулевой разряд пишется без "
+               "знака");
     } else if (digit >= 4194304.0) {
       snprintf(defect, size, "разряд %s не меньше основания 4194304", text);
     } else {
@@ -1020,13 +1030,16 @@ static bool fl_fraction_defect(fl_value value, char *defect, size_t size) {
   double right = 0.0;
   int steps = 128;
   if (value.as.list.count != 2) {
-    snprintf(defect, size, "точное дробное записывается парой: числитель над знаменателем");
+    snprintf(defect, size,
+             "точное дробное записывается парой: числитель над знаменателем");
     return true;
   }
   top = value.as.list.items[0];
   bottom = value.as.list.items[1];
   if (top.tag != FL_LIST || bottom.tag != FL_LIST) {
-    snprintf(defect, size, "обе половины точного дробного — списки разрядов: числитель и знаменатель");
+    snprintf(defect, size,
+             "обе половины точного дробного — списки разрядов: числитель и "
+             "знаменатель");
   } else if (fl_exact_defect(top, half, sizeof half)) {
     snprintf(defect, size, "числитель: %s", half);
   } else if (fl_exact_defect(bottom, half, sizeof half)) {
@@ -1037,9 +1050,12 @@ static bool fl_fraction_defect(fl_value value, char *defect, size_t size) {
     if (bottom.as.list.count == 1 && bottom.as.list.items[0].as.number == 1.0) {
       return false;
     }
-    snprintf(defect, size, "нулевая дробь записывается пустыми разрядами над [1]");
+    snprintf(defect, size,
+             "нулевая дробь записывается пустыми разрядами над [1]");
   } else if (top.as.list.count > 2 || bottom.as.list.count > 2) {
-    snprintf(defect, size, "дробь длиннее двух разрядов в записи не сверяется на сокращённость — получите её вычислением");
+    snprintf(defect, size,
+             "дробь длиннее двух разрядов в записи не сверяется на "
+             "сокращённость — получите её вычислением");
   } else {
     left = fl_exact_small(top);
     right = fl_exact_small(bottom);
@@ -1053,9 +1069,12 @@ static bool fl_fraction_defect(fl_value value, char *defect, size_t size) {
     }
     fl_number_text(left, text);
     if (steps == 0) {
-      snprintf(defect, size, "сокращённость не установлена за 128 шагов Евклида");
+      snprintf(defect, size,
+               "сокращённость не установлена за 128 шагов Евклида");
     } else {
-      snprintf(defect, size, "дробь не сокращена: числитель и знаменатель делятся на %s", text);
+      snprintf(defect, size,
+               "дробь не сокращена: числитель и знаменатель делятся на %s",
+               text);
     }
   }
   return true;
@@ -1145,7 +1164,8 @@ static const fl_field *fl_find_field(const fl_field *fields, size_t count,
 
 static fl_field *fl_own_fields(fl_ctx *ctx, const fl_field *fields,
                                size_t count) {
-  fl_field *own = (fl_field *)fl_arena_alloc(ctx->arena, (count + 1u) * sizeof *own);
+  fl_field *own =
+      (fl_field *)fl_arena_alloc(ctx->arena, (count + 1u) * sizeof *own);
   if (own != NULL && count > 0u) {
     memcpy(own, fields, count * sizeof *own);
   }
@@ -1153,14 +1173,15 @@ static fl_field *fl_own_fields(fl_ctx *ctx, const fl_field *fields,
 }
 
 static fl_status fl_check_fields(fl_ctx *ctx, const fl_entry_table *table,
-                                 size_t from, size_t count,
-                                 fl_field *given, size_t given_count, bool take,
+                                 size_t from, size_t count, fl_field *given,
+                                 size_t given_count, bool take,
                                  const char *label, const char *owner,
                                  bool of_variant, fl_error *error) {
   size_t index = 0;
   for (index = 0; index < count; index += 1) {
     const fl_type_field *declared = &table->fields[from + index];
-    fl_field *found = (fl_field *)fl_find_field(given, given_count, declared->name);
+    fl_field *found =
+        (fl_field *)fl_find_field(given, given_count, declared->name);
     const char *inner = NULL;
     if (found == NULL) {
       /* Необязательное поле можно не задавать: отсутствие — это «ничто». */
@@ -1210,18 +1231,19 @@ static fl_status fl_check_typed(fl_ctx *ctx, const fl_entry_table *table,
     if (strcmp(type->name, FL_SIGNED_NAME) == 0) {
       /* Слово без ширины: ширину из имени не вычитать. Довод — число или
          строка цифр, без предела величины. */
-      if (value.tag == FL_WORD ? value.as.word.width == 0u
-                               : take && fl_b_signed(ctx, value, slot, NULL) ==
-                                             FL_OK) {
+      if (value.tag == FL_WORD
+              ? value.as.word.width == 0u
+              : take && fl_b_signed(ctx, value, slot, NULL) == FL_OK) {
         return FL_OK;
       }
       return fl_fail(ctx, error, FL_CODE_TYPE, "%s не соответствует типу %s",
                      label, type->name);
     }
     const unsigned width = (unsigned)strtoul(type->name + 1, NULL, 10);
-    if (value.tag == FL_WORD ? value.as.word.width == width && value.as.word.sign == sign
-        : take && fl_word_convert(ctx, type->name, width, sign, value, slot,
-                                  NULL) == FL_OK) {
+    if (value.tag == FL_WORD
+            ? value.as.word.width == width && value.as.word.sign == sign
+            : take && fl_word_convert(ctx, type->name, width, sign, value, slot,
+                                      NULL) == FL_OK) {
       return FL_OK;
     }
     return fl_fail(ctx, error, FL_CODE_TYPE, "%s не соответствует типу %s",
@@ -1278,7 +1300,8 @@ static fl_status fl_check_typed(fl_ctx *ctx, const fl_entry_table *table,
         return fl_no_memory(error);
       }
       record->count = value.as.record->count;
-      record->fields = fl_own_fields(ctx, value.as.record->fields, record->count);
+      record->fields =
+          fl_own_fields(ctx, value.as.record->fields, record->count);
       if (record->fields == NULL) {
         return fl_no_memory(error);
       }
@@ -1324,11 +1347,10 @@ static fl_status fl_check_typed(fl_ctx *ctx, const fl_entry_table *table,
       return fl_fail(ctx, error, FL_CODE_TYPE, "%s: ожидался вариант типа «%s»",
                      label, type->owner);
     }
-    return fl_check_fields(ctx, table, variant->field_from,
-                           variant->field_count,
-                           (fl_field *)value.as.variant->fields,
-                           value.as.variant->count, false, label, variant->name,
-                           true, error);
+    return fl_check_fields(
+        ctx, table, variant->field_from, variant->field_count,
+        (fl_field *)value.as.variant->fields, value.as.variant->count, false,
+        label, variant->name, true, error);
   }
   case FL_TYPE_UNKNOWN:
   default:
@@ -1937,8 +1959,8 @@ static fl_status fl_entry(fl_ctx *ctx, const fl_entry_table *table,
     if (label == NULL) {
       return fl_no_memory(error);
     }
-    FL_TRY(fl_check_typed(ctx, table, param->type, &args[at], take, label,
-                          error));
+    FL_TRY(
+        fl_check_typed(ctx, table, param->type, &args[at], take, label, error));
     at += 1;
   }
   return FL_OK;
@@ -3106,6 +3128,9 @@ static bool fl_pack_node(fl_pack *pack, fl_value value, size_t depth,
     return true;
   case FL_STRING: {
     char *text = NULL;
+    if (value.as.string.utf8 == NULL && value.as.string.bytes != 0) {
+      return false;
+    }
     if (value.as.string.utf8 != NULL &&
         !fl_live_in(pack->zone, value.as.string.utf8)) {
       *out = value;
@@ -4294,8 +4319,8 @@ static fl_status fl_signed_ordered(fl_ctx *ctx, fl_value left, fl_value right,
                                    int *order, fl_error *error);
 static bool fl_signed_equal(fl_value left, fl_value right);
 static bool fl_signed_exact(fl_value value, double *out);
-static fl_status fl_signed_to_number(fl_ctx *ctx, fl_value value,
-                                     fl_value *out, fl_error *error);
+static fl_status fl_signed_to_number(fl_ctx *ctx, fl_value value, fl_value *out,
+                                     fl_error *error);
 static fl_status fl_signed_to_text(fl_ctx *ctx, fl_value value, fl_value *out,
                                    fl_error *error);
 static const char *fl_signed_text(fl_ctx *ctx, fl_value value);
@@ -5803,8 +5828,8 @@ static fl_status fl_signed_from_digits(fl_ctx *ctx, fl_value value,
   return FL_OK;
 }
 
-static fl_status fl_signed_from_word(fl_ctx *ctx, fl_value value,
-                                     fl_value *out, fl_error *error) {
+static fl_status fl_signed_from_word(fl_ctx *ctx, fl_value value, fl_value *out,
+                                     fl_error *error) {
   uint64_t magnitude = fl_word_magnitude(value);
   fl_nat nat;
   if (magnitude <= FL_SIGNED_SMALL_MAX) {
@@ -5844,7 +5869,8 @@ fl_status fl_b_signed(fl_ctx *ctx, fl_value value, fl_value *out,
     return fl_signed_from_word(ctx, value, out, error);
   }
   return fl_fail(ctx, error, FL_CODE_BUILTIN_ARGS,
-                 "«" FL_SIGNED_NAME "»: переводится число или слово, получено %s",
+                 "«" FL_SIGNED_NAME
+                 "»: переводится число или слово, получено %s",
                  fl_type_name(ctx, value));
 }
 
@@ -5917,8 +5943,8 @@ static const char *fl_signed_text(fl_ctx *ctx, fl_value value) {
     return "0";
   }
   text = (char *)fl_arena_alloc(ctx->arena, 7u * count + 3u);
-  work = (double *)fl_arena_alloc(ctx->arena,
-                                  (3u * count + 2u) * sizeof(double));
+  work =
+      (double *)fl_arena_alloc(ctx->arena, (3u * count + 2u) * sizeof(double));
   if (text == NULL || work == NULL) {
     return "0";
   }
@@ -6013,8 +6039,8 @@ static fl_status fl_signed_into_word(fl_ctx *ctx, unsigned width, bool sign,
   return FL_OK;
 }
 
-static fl_status fl_signed_to_number(fl_ctx *ctx, fl_value value,
-                                     fl_value *out, fl_error *error) {
+static fl_status fl_signed_to_number(fl_ctx *ctx, fl_value value, fl_value *out,
+                                     fl_error *error) {
   double number = 0.0;
   if (!fl_signed_exact(value, &number)) {
     return fl_fail(ctx, error, FL_CODE_OVERFLOW,
@@ -6033,8 +6059,7 @@ static fl_status fl_signed_to_text(fl_ctx *ctx, fl_value value, fl_value *out,
 
 /* Вторая сторона — число переводится, как в «точное целое со знаком x»;
    прочее не смешивается. Первая сторона уже точное целое со знаком. */
-static fl_status fl_signed_side(fl_ctx *ctx, fl_value *other,
-                                fl_error *error) {
+static fl_status fl_signed_side(fl_ctx *ctx, fl_value *other, fl_error *error) {
   if (other->tag == FL_NUMBER) {
     return fl_signed_from_number(ctx, other->as.number, other, error);
   }
@@ -6094,8 +6119,8 @@ static fl_status fl_signed_sum(fl_ctx *ctx, fl_value left, fl_value right,
 }
 
 static fl_status fl_signed_divide(fl_ctx *ctx, const char *op, fl_value left,
-                                  fl_value right, bool remainder,
-                                  fl_value *out, fl_error *error) {
+                                  fl_value right, bool remainder, fl_value *out,
+                                  fl_error *error) {
   double left_room[3];
   double right_room[3];
   const fl_nat b = fl_signed_nat(right, right_room);
@@ -6108,8 +6133,8 @@ static fl_status fl_signed_divide(fl_ctx *ctx, const char *op, fl_value left,
     return fl_fail(ctx, error, FL_CODE_PROPERTY,
                    FL_SIGNED_NAME ": «%s» на ноль не определено", op);
   }
-  FL_TRY(fl_nat_divmod(ctx, fl_signed_nat(left, left_room), b, &quotient,
-                       &rest, error));
+  FL_TRY(fl_nat_divmod(ctx, fl_signed_nat(left, left_room), b, &quotient, &rest,
+                       error));
   /* Частное усечено к нулю; при разных знаках и ненулевом остатке пол на
      единицу дальше от нуля, а остаток — дополнение до делителя. */
   if (rest.n > 0u && a_negative != b_negative) {
@@ -6131,8 +6156,8 @@ static fl_status fl_signed_divide(fl_ctx *ctx, const char *op, fl_value left,
  * Быстрый путь: оба значения малые. Модули не больше 2^53 - 1, поэтому сумма и
  * разность считаются в int64_t без переполнения. Произведение сначала
  * считается в double: если точное произведение не больше 2^53 - 1, double
- * его не округляет, а если больше — округлённое тоже больше 2^53 - 1 (округление
- * монотонно, 2^53 представимо). Так выход за предел виден без
+ * его не округляет, а если больше — округлённое тоже больше 2^53 - 1
+ * (округление монотонно, 2^53 представимо). Так выход за предел виден без
  * __builtin_*_overflow, и код остаётся C99. Деление округляет вниз, как и
  * медленный путь. Отвечает false, если действие уходит в разряды.
  */
@@ -6192,8 +6217,8 @@ static bool fl_signed_small_do(fl_small_op op, fl_value left, fl_value right,
   return true;
 }
 
-static bool fl_signed_small_arith(const char *op, fl_value left,
-                                  fl_value right, fl_value *out) {
+static bool fl_signed_small_arith(const char *op, fl_value left, fl_value right,
+                                  fl_value *out) {
   fl_small_op code = FL_SMALL_NONE;
   if (strcmp(op, "add") == 0) {
     code = FL_SMALL_ADD;
@@ -8057,7 +8082,7 @@ fl_status fl_trampoline(fl_ctx *ctx, fl_step step, const fl_value *args,
 #ifndef FL_MEMO_CAP
 #define FL_MEMO_CAP                                                            \
   ((size_t)-1 / 2u > (size_t)0xFFFFFFFFul ? (size_t)4u * 1024u * 1024u * 1024u \
-                                         : (size_t)512u * 1024u * 1024u)
+                                          : (size_t)512u * 1024u * 1024u)
 #endif
 #define FL_MEMO_TALLIES 16
 #define FL_MEMO_OFF 0
@@ -8605,8 +8630,7 @@ static void fl_memo_carry_note(int phase, fl_tag tag, const void *from,
     }
     if (phase == 1 && carry->staged == NULL && carry->pin.address == from) {
       carry->staged = to;
-    } else if (phase == 2 && carry->settled == NULL &&
-               carry->staged == from) {
+    } else if (phase == 2 && carry->settled == NULL && carry->staged == from) {
       carry->settled = to;
     }
   }
@@ -9291,8 +9315,8 @@ static bool fl_memo_read_value(fl_memo_reader *reader, fl_value *out,
         reader->failed = true;
         return false;
       }
-      digits = (double *)fl_memo_take((size_t)out->as.word.bits *
-                                      sizeof(double));
+      digits =
+          (double *)fl_memo_take((size_t)out->as.word.bits * sizeof(double));
       if (digits == NULL) {
         reader->failed = true;
         return false;
@@ -10384,9 +10408,9 @@ size_t fl_spread_jobs(void) {
     if (jobs == 0) {
 #ifdef FL_POSIX_STACK
       const long online = sysconf(_SC_NPROCESSORS_ONLN);
-      jobs = online < 1                                 ? 1
+      jobs = online < 1                                ? 1
              : (size_t)online > FL_SPREAD_DEFAULT_JOBS ? FL_SPREAD_DEFAULT_JOBS
-                                                        : (size_t)online;
+                                                       : (size_t)online;
 #else
       jobs = 1;
 #endif
@@ -10485,8 +10509,8 @@ static void fl_spread_ticks_clear(void) {
 
 static void fl_spread_ticks_put(fl_memo_buffer *out, unsigned long long kind,
                                 const char *name, unsigned long long count) {
-  const unsigned long long row[3] = {
-      kind, (unsigned long long)(size_t)name, count};
+  const unsigned long long row[3] = {kind, (unsigned long long)(size_t)name,
+                                     count};
   fl_memo_put(out, row, sizeof row);
 }
 
@@ -10538,8 +10562,7 @@ static bool fl_spread_ticks_take(const unsigned char *bytes, size_t size) {
     case 0u:
     case 1u:
     case 2u:
-      if (!fl_ticks_add(tables[row[0]], (const char *)(size_t)row[1],
-                        row[2])) {
+      if (!fl_ticks_add(tables[row[0]], (const char *)(size_t)row[1], row[2])) {
         if (row[0] == 2u) {
           fl_charge_lost += row[2];
         } else {
@@ -10569,9 +10592,9 @@ static bool fl_spread_ticks_take(const unsigned char *bytes, size_t size) {
   return true;
 }
 
-static void fl_spread_work(fl_ctx *ctx, fl_value list, size_t from,
-                           size_t rest, fl_par_item body, const fl_value *env,
-                           int task, int result, size_t workers) {
+static void fl_spread_work(fl_ctx *ctx, fl_value list, size_t from, size_t rest,
+                           fl_par_item body, const fl_value *env, int task,
+                           int result, size_t workers) {
   const size_t steps = ctx->steps;
   const size_t copied = ctx->copied;
   const size_t depth = ctx->depth;
@@ -10637,7 +10660,6 @@ static void fl_spread_work(fl_ctx *ctx, fl_value list, size_t from,
     (void)fl_region_close(ctx, mark, FL_OK, &none, NULL);
   }
 }
-
 
 typedef struct fl_spread_name {
   unsigned long long hash;
@@ -10874,8 +10896,8 @@ static bool fl_spread_take(fl_ctx *ctx, fl_memo_reader *reader, fl_value *out,
         reader->failed = true;
         return false;
       }
-      digits = (double *)fl_arena_alloc(
-          ctx->arena, (size_t)out->as.word.bits * sizeof(double));
+      digits = (double *)fl_arena_alloc(ctx->arena, (size_t)out->as.word.bits *
+                                                        sizeof(double));
       if (digits == NULL) {
         reader->failed = true;
         return false;
@@ -10890,7 +10912,6 @@ static bool fl_spread_take(fl_ctx *ctx, fl_memo_reader *reader, fl_value *out,
     return false;
   }
 }
-
 
 static void fl_spread_say(size_t workers, size_t done, size_t rest,
                           long started) {
@@ -10909,8 +10930,7 @@ static void fl_spread_say(size_t workers, size_t done, size_t rest,
           "%4ld:%02ld  раздача: работников %lu, готово %lu из %lu, сейчас "
           "«%s»\n",
           spent / 60, spent % 60, (unsigned long)workers, (unsigned long)done,
-          (unsigned long)rest,
-          fl_now != NULL ? fl_now : "раздача");
+          (unsigned long)rest, fl_now != NULL ? fl_now : "раздача");
   fclose(pulse);
 }
 
@@ -11095,8 +11115,7 @@ static bool fl_spread_rest(fl_ctx *ctx, fl_value list, size_t from,
       }
       close(down[1]);
       close(up[0]);
-      fl_spread_work(ctx, list, from, rest, body, env, down[0], up[1],
-                     workers);
+      fl_spread_work(ctx, list, from, rest, body, env, down[0], up[1], workers);
       _exit(6);
     }
     close(down[0]);
@@ -11255,8 +11274,7 @@ static bool fl_spread_rest(fl_ctx *ctx, fl_value list, size_t from,
 }
 
 fl_status fl_spread_map(fl_ctx *ctx, fl_value list, fl_par_item body,
-                        const fl_value *env, fl_value *items,
-                        fl_error *error) {
+                        const fl_value *env, fl_value *items, fl_error *error) {
   const size_t count = list.as.list.count;
   bool may = count > 1 && fl_spread_allowed(ctx);
   const long started = may ? fl_par_clock() : 0;
@@ -11287,8 +11305,7 @@ fl_status fl_spread_map(fl_ctx *ctx, fl_value list, fl_par_item body,
 #else
 
 fl_status fl_spread_map(fl_ctx *ctx, fl_value list, fl_par_item body,
-                        const fl_value *env, fl_value *items,
-                        fl_error *error) {
+                        const fl_value *env, fl_value *items, fl_error *error) {
   size_t index = 0;
   for (index = 0; index < list.as.list.count; index += 1) {
     FL_TRY(body(ctx, list.as.list.items[index], env, &items[index], error));

@@ -89,6 +89,9 @@ dialog .listing{margin:0;border:0;border-radius:0}dialog pre{max-height:64dvh;ov
 .resources a{font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:6px;padding:7px 10px;background:#19283d;color:#baddff}
 .resources a svg{flex-shrink:0}.read .open{margin:3px 0}
 .listing header .open{margin:0 3px 0 auto}
+.listing header button.open{background:transparent;color:var(--accent,#63dec6);border:1px solid var(--stroke);margin-left:2px}
+.listing header button.open:hover{background:#1c344b}
+.read .listing header:has(button.open)>span{display:none}
 `;
   function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -229,7 +232,10 @@ dialog .listing{margin:0;border:0;border-radius:0}dialog pre{max-height:64dvh;ov
           copy.title=t('Нажмите Ctrl+C или ⌘C','Press Ctrl+C or ⌘C')}
       },'icon','copy');
       const run=safeLink(t('В песочницу','Playground'),item.play);
-      if(run)bar.append(run);
+      if(run){
+        bar.append(run);
+        if(options.renderCodeActions)options.renderCodeActions(bar,item);
+      }
       const pre=el('pre');bar.append(copy);box.append(bar,pre);
       const lines=code.split('\n'),limit=compactView?5:18;
       const signature=lines.findIndex((l,i)=>i>0&&/^\s*(обеспечивает|требует|пример|ensures|requires|example)\s/.test(l));

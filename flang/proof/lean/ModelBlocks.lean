@@ -11,6 +11,7 @@ import Semantics.Lengths
 import Semantics.Forms
 import Semantics.Stack
 import Semantics.Traversal
+import Semantics.Neighbor
 import Semantics.Carrier
 import Semantics.Closed
 import Semantics.Requirement
@@ -592,6 +593,44 @@ def «судХодов» (D : Option (Lean.Json)) («сырые» : List String)
           s!"{R}{if R = «правило» then "" else s!" при правиле блока «{«правило»}»"}; ходы блока не проиграны, цель выведена из дерева функции")
       | none => none
 
+def «обстСоседей» (src : List String) (h : String) (b : List String) : «Второй».«Обст» :=
+  let f := «вЁлочках» h 2
+  let name := «вЁлочках» h 1
+  let n := «Второй».«номерПосле» h "строка "
+  let line := «Эталон».«строкаИсходника» src n
+  let goal := ((line.splitOn ("обеспечивает «" ++ name ++ "» ")).getD 1 "")
+  let raw := «Второй».«строкиПоРусски» src
+  let s : «Второй».«Исх» := ({ «Второй».«исходник» (String.intercalate "\n" src)
+    with «сырые» := raw.toArray } : «Второй».«Исх»).«сМногострочными»
+  let args := s.«доводы» f
+  { «исх» := s, «свои» := b, «цель» := «Второй».«т» goal, «функция» := f, «по» := args.«имена».headD "",
+    «хвост» := args.«хвост», «обяз» := name }
+
+def «судСоседей» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) (verdict : String) :
+    Option (String × String × String) :=
+  if verdict.startsWith "НЕ СОШЛОСЬ" && «Второй».Neighbor.rejects b &&
+      («судХодов» D src h b).isSome &&
+      b.any (fun l => «Второй».Neighbor.invalid l &&
+        («Второй».«проигратьБлок» («обстСоседей» src h b)).«беды».contains («Второй».Neighbor.message l)) then
+    some ("утверждение-отказ-на-пути", "ОТВЕРГ",
+      "шаг «соседи» требует двух слагаемых или множителей на верхнем уровне выражения")
+  else none
+
+theorem «отказ-соседей» (D : Option Lean.Json) (src : List String) (h : String) (b : List String)
+    (verdict : String) (r : String × String × String) (hr : «судСоседей» D src h b verdict = some r) :
+    r.2.1 = "ОТВЕРГ" ∧ («судХодов» D src h b).isSome = true ∧
+    ∃ l ∈ b, «Второй».Neighbor.message l ∈ («Второй».«проигратьБлок» («обстСоседей» src h b)).«беды» ∧
+      ∀ (p : «Второй».«Прогон») (o : «Второй».«Обст»), p.«идёт» = true →
+        («Второй».«ходШага» p l o).«оборван» = true ∧ («Второй».«ходШага» p l o).«беды» ≠ [] := by
+  unfold «судСоседей» at hr
+  split at hr
+  · rename_i ok
+    cases hr
+    simp only [Bool.and_eq_true,List.any_eq_true,List.contains_iff_mem] at ok
+    obtain ⟨⟨_,hs⟩,l,hl,hi,hb⟩ := ok
+    exact ⟨rfl,hs,l,hl,hb,«Второй».Neighbor.fails l hi⟩
+  · cases hr
+
 def «видыДоводов» (j : Lean.Json) (f : String) : List String :=
   match («Эталон».«массив» j "functions").find? (fun g => «Эталон».«строка?» g "name" = f) with
   | none => []
@@ -1001,7 +1040,7 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
               («судХодов» D «сырые» h b).orElse (fun _ =>
                 («судФормыНаПути» D «сырые» h b).orElse (fun _ => «судУсловия» D «сырые» h b))
             else none).orElse
-            (fun _ => «судОпровержения» D h b))
+            (fun _ => («судОпровержения» D h b).orElse (fun _ => «судСоседей» D «сырые» h b «вердиктЗаписи»)))
       else none
     if let some («видП», «вердикт», «причина») := «построение» then
       IO.println s!"{«метка»}\t{«видП»}\t{«имя»}\tЧИТАЕТ\t{«вердикт»}\t{«причина»}"
@@ -1218,7 +1257,7 @@ theorem «принятая-таблица» (P : «Эталон».«Програ
 open Lean Elab Command in
 run_cmd do
   for «имя» in [``«Перепись».«принятый-блок-тотальности», ``«Перепись».«принятый-блок-над-рекурсией»,
-      ``«Эталон».Traversal.checked,
+      ``«Эталон».Traversal.checked, ``«Перепись».«отказ-соседей», ``«Второй».Neighbor.rejected,
       ``«Перепись».«принятый-пример», ``«Перепись».«принятое-снятие», ``«Разбор».«ступень»,
       ``«Разбор».«формула-не-зависит-от-запаса»,
       ``«Перепись».«принятая-таблица», ``«Эталон».«неотрицательность-по-построению»,

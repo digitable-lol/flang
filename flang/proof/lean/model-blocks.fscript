@@ -100,7 +100,7 @@
       "Semantics/Unfold Semantics/Walk Semantics/Symbolic Semantics/Bridge Semantics/Cases Semantics/Lengths",
       "Semantics/Forms Semantics/Closed Semantics/Requirement Semantics/Lists Semantics/Index",
       "Semantics/Conditions Semantics/Folds Semantics/Positions",
-      "Semantics/Insertion Semantics/Stack Semantics/Traversal Semantics/Carrier Verdicts Reading;",
+      "Semantics/Insertion Semantics/Stack Semantics/Traversal Semantics/Carrier Semantics/Neighbor Verdicts Reading;",
       "do LEAN_PATH=\"$0:$2\" $1 -o \"$2/$m.olean\" \"$m.lean\" 2>&1 || exit 1; done"]
   ["mkdir -p \"$2/Semantics\" &&",
     "for m in Semantics/Eval Semantics/Fuel Semantics/Json Semantics/Termination Semantics/Recursion",
@@ -108,7 +108,7 @@
     "Semantics/Unfold Semantics/Walk Semantics/Symbolic Semantics/Bridge Semantics/Cases Semantics/Lengths",
     "Semantics/Forms Semantics/Closed Semantics/Requirement Semantics/Lists Semantics/Index",
     "Semantics/Conditions Semantics/Folds Semantics/Positions",
-    "Semantics/Insertion Semantics/Stack Semantics/Traversal Semantics/Carrier Verdicts Reading;",
+    "Semantics/Insertion Semantics/Stack Semantics/Traversal Semantics/Carrier Semantics/Neighbor Verdicts Reading;",
     "do LEAN_PATH=\"$0:$2\" $1 -o \"$2/$m.olean\" \"$m.lean\" 2>&1 || exit 1; done"]
 
 тотальная функция «Census parts»
@@ -287,7 +287,7 @@
     ожидается да
   пусть read равно ["утверждение-вывод", "тотальность", "снятие", "таблица", "утверждение-примером",
     "утверждение-по-построению", "утверждение-счётом", "утверждение-посылкой", "утверждение-форма-на-пути",
-    "утверждение-индукция-на-пути"]
+    "утверждение-индукция-на-пути", "утверждение-отказ-на-пути"]
   read содержит (kind.«name»)
 
 тотальная функция «Is a proof»
@@ -408,6 +408,11 @@
     дано rows равно [["a", "утверждение-индукция-на-пути", "A", "ЧИТАЕТ", "ПРИНЯЛ", ""]]
     дано debt равно [["«судитьПосылки»", "доказано", "т"], ["«проигратьБлок»", "доказано", "т"]]
     ожидается 1
+  пример «The failed move must be rejected independently and replayed»
+    дано rows равно [["a", "утверждение-отказ-на-пути", "A", "ЧИТАЕТ", "ОТВЕРГ", ""],
+      ["b", "утверждение-отказ-на-пути", "B", "ЧИТАЕТ", "ПРИНЯЛ", ""]]
+    дано debt равно [["«судитьУтверждение»", "доказано", "т"], ["«проигратьБлок»", "доказано", "т"]]
+    ожидается 1
   пусть direct равно («Judging paths» от "утверждение-ходы")
   пусть premises равно («Judging paths» от "утверждение-посылки")
   пусть open равно (отфильтровать direct где path → не («Proved path» от debt и path))
@@ -416,7 +421,9 @@
     и притом ((«Cell» от 5 и row) равен "ПРИНЯЛ"))
   пусть forms равно (отфильтровать ok где row → («Cell» от 2 и row) равен "утверждение-форма-на-пути")
   пусть stacks равно (отфильтровать ok где row → («Cell» от 2 и row) равен "утверждение-индукция-на-пути")
-  пусть count равно (если (пусто direct) или (не (пусто open)) то 0 иначе (длина forms))
+  пусть rejected равно (отфильтровать rows где row → ((«Cell» от 2 и row) равен "утверждение-отказ-на-пути")
+    и притом ((«Cell» от 4 и row) равен "ЧИТАЕТ") и притом ((«Cell» от 5 и row) равен "ОТВЕРГ"))
+  пусть count равно (если (пусто direct) или (не (пусто open)) то 0 иначе (длина forms) плюс (длина rejected))
   count плюс (если (пусто premises) или (не (пусто gaps)) то 0 иначе (длина stacks))
 
 тотальная функция «Judged with replays»
@@ -714,6 +721,23 @@
       случай любое
         то 0
 
+тотальная функция «Exceeds ceiling»
+  принимает outside: число, cap: строка
+  возвращает признак
+  пример «Zero rejects a single unmodelled block»
+    дано outside равно 1
+    дано cap равно "0"
+    ожидается да
+  пример «Zero admits complete coverage»
+    дано outside равно 0
+    дано cap равно "0"
+    ожидается нет
+  пример «An omitted ceiling does not reject»
+    дано outside равно 1
+    дано cap равно ""
+    ожидается нет
+  (не (пусто cap)) и притом (outside больше («Number or zero» от cap))
+
 тотальная функция «Labelled»
   принимает row: список строки, label: строка
   возвращает число
@@ -857,7 +881,7 @@
   пусть theorems равно [(соединить ["из них судится путём с теоремой: ", (к строке judged), " из ",
     (к строке («total» минус read)), " вне модели (", («Percent» от judged и («total» минус read)), " %): ",
     («Judged kinds» от kinds и debt)] по "")]
-  пусть exceeded равно ((«total» минус read) больше («Number or zero» от ceiling))
+  пусть exceeded равно («Exceeds ceiling» от («total» минус read) и ceiling)
   пусть replay равно («Cell» от 3 и caps)
   пусть actual равно («Replayed moves» от blocks и debt)
   пусть counted равно («Judged with replays» от judged и actual и replay)
@@ -900,8 +924,7 @@
   пусть lines равно («Report lines» от rows и [ceiling, floor, replay] и («Verbose» от answers)
     и («Output of» от "errors" и answers) и debt)
   пусть troubles равно («Form troubles» от rows)
-  пусть exceeded равно ((не (пусто ceiling))
-    и притом (((длина proofs) минус (длина read)) больше («Number or zero» от ceiling)))
+  пусть exceeded равно («Exceeds ceiling» от ((длина proofs) минус (длина read)) и ceiling)
   пусть kinds равно (отобразить («Kind names» от blocks) как name → «Kind of» от blocks и name)
   пусть actual равно («Replayed moves» от blocks и debt)
   пусть counted равно («Judged with replays» от («Judged blocks» от kinds и debt) и actual и replay)

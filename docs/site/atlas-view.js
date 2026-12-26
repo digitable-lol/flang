@@ -121,7 +121,7 @@
     }
     $(key).setAttribute('href',path);
     $('lang').hash=path;
-    $('back').href=key==='language'?active+'.html':'category-map.html#'+
+    $('back').href=key==='language'?(active==='index'?'index.html?view=handbook':active+'.html'):'category-map.html#'+
       (active.startsWith('m/')?'graph/'+active.slice(2):'associations/'+active);
     if(current===key){
       if(selected!==active)view.select(active);

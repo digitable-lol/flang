@@ -9,7 +9,7 @@ import Semantics.Ceiling
 import Semantics.Cases
 import Semantics.Lengths
 import Semantics.Forms
-import Semantics.Folds
+import Semantics.Positions
 import Semantics.Closed
 import Semantics.Requirement
 import Semantics.Lists
@@ -627,7 +627,7 @@ theorem «принятое-условие» (j : Lean.Json) (src : List String) 
       exact ⟨rfl,i,hi,(Bool.and_eq_true _ _).mp ok |>.2⟩
     · cases hr
 
-def «видыСвёртки» (j : Lean.Json) (f : String) : List String :=
+def «видыСписка» (j : Lean.Json) (f : String) : List String :=
   match («Эталон».«массив» j "functions").find? (fun g => «Эталон».«строка?» g "name" = f) with
   | none => []
   | some g =>
@@ -638,7 +638,10 @@ def «видыСвёртки» (j : Lean.Json) (f : String) : List String :=
         "list-number"
       else if kind = "fn" then "fn" else ""
 
-def «судСвёртки» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
+def «принимаетСписок» (P : «Эталон».«Программа») (types : List String) (f : String) (i : Nat) : Bool :=
+  «Эталон».«Образ».foldApplies P types f i || «Эталон».«Образ».posApplies P types f i
+
+def «судПутиСписка» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
     Option (String × String × String) :=
   match D with
   | none => none
@@ -652,18 +655,18 @@ def «судСвёртки» (D : Option Lean.Json) (src : List String) (h : Str
       if b.contains "вид postcondition" && b.contains "вердикт доказано" &&
           «Эталон».«хозяинСтроки» src n == some f &&
           («Эталон».«строкаИсходника» src n).contains ("обеспечивает «" ++ name ++ "»") &&
-          «Эталон».«Образ».foldApplies («Эталон».«программаJson» j) («видыСвёртки» j f) f i then
+          «принимаетСписок» («Эталон».«программаJson» j) («видыСписка» j f) f i then
         some ("утверждение-по-построению", "ПРИНЯЛ",
           "индукция по списку в эталоне при длине до 2^53 включительно")
       else none
 
-theorem «принятая-свёртка» (j : Lean.Json) (src : List String) (h : String) (b : List String)
-    (r : String × String × String) (hr : «судСвёртки» (some j) src h b = some r) :
+theorem «принятый-путь-списка» (j : Lean.Json) (src : List String) (h : String) (b : List String)
+    (r : String × String × String) (hr : «судПутиСписка» (some j) src h b = some r) :
     r.2.1 = "ПРИНЯЛ" ∧ ∃ i,
       «номерУтверждения» j («вЁлочках» h 2) («вЁлочках» h 1) = some i ∧
-      «Эталон».«Образ».foldApplies («Эталон».«программаJson» j)
-        («видыСвёртки» j («вЁлочках» h 2)) («вЁлочках» h 2) i = true := by
-  simp only [«судСвёртки»] at hr
+      «принимаетСписок» («Эталон».«программаJson» j)
+        («видыСписка» j («вЁлочках» h 2)) («вЁлочках» h 2) i = true := by
+  simp only [«судПутиСписка»] at hr
   split at hr
   · cases hr
   · rename_i i hi
@@ -893,7 +896,7 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
         if «вид» = "утверждение-на-слове" && «чемЗакрыто» b = "по предположению" then «судПосылкой» D h
         else if «вид» = "утверждение-на-слове" then «судИндекса» D h b
         else if «вид» = "утверждение-посылки" && «проверена» then «судПосылокХодами» D «сырые» h b else none)
-        |>.orElse (fun _ => if «проверена» then «судСвёртки» D «сырые» h b else none)
+        |>.orElse (fun _ => if «проверена» then «судПутиСписка» D «сырые» h b else none)
       else if «вид» = "утверждение-ходы" then
         ((«судСчёта» D h b).orElse (fun _ => if «ходамиТребования?» b then «судПосылкой» D h else none)).orElse
           (fun _ => (if «проверена» then
@@ -1123,7 +1126,7 @@ run_cmd do
       ``«Эталон».«ограниченность-по-построению», ``«Эталон».«пример-на-значении»,
       ``«Эталон».«порядок-по-построению», ``«Эталон».«разбор-цели-по-условию»,
       ``«Эталон».«тождество-длин», ``«Эталон».«тождество-длин-в-эталоне», ``«Эталон».«база-по-пути-верна»,
-      ``«Перепись».«принятая-свёртка», ``«Эталон».«Образ».foldChecked,
+      ``«Перепись».«принятый-путь-списка», ``«Эталон».«Образ».foldChecked, ``«Эталон».«Образ».posChecked,
       ``«Перепись».«принятое-условие», ``«Эталон».«Образ».checked, ``«Эталон».«Образ».valid_at_any_fuel,
       ``«Перепись».«принятая-форма-на-пути», ``«Эталон».«форма-на-пути-верна»,
       ``«Перепись».«принятый-счёт», ``«Перепись».«принятая-посылка», ``«Перепись».«принятые-ходы»,

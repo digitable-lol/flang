@@ -514,6 +514,12 @@ def «вызовСнятия» (s : «Исх») (c : «Снятие») : «Вы�
   let «с» := match s.«язык» with
     | some y => «поРусски» «с0» y
     | none => «с0»
+  -- Only a parenthesised call can continue across source lines.
+  let «с» := if s.«язык».isNone && c.«столбец» > 1 &&
+      ((s.«сырая» c.«строка»).take (c.«столбец» - 1)).toString.endsWith "(" then
+    let (last, text) := s.«доЗакрытия» c.«строка» ("(" ++ «с»)
+    if «скобокОткрыто» text == 0 && s.«хозяин» last == c.«функция» then (text.drop 1).toString else «с»
+  else «с»
   let «зов» := s!"«{c.«зовёт»}» от "
   let story := (s.«блок» c.«зовёт»).any fun (start, _) =>
     (s.«подлинная» start).startsWith "история «"
@@ -540,11 +546,61 @@ def «цельСнятия» (s : «Исх») (c : «Снятие») : Option St
   | some «у» => if v.«арги».length = v.«парам».length then some («подставитьДоводы» «у» v.«парам» v.«арги») else none
   | none => none
 
+/-- A closed string-length precondition without recorded steps. Validate the
+    source position, the entire requirement and its argument before reconstructing
+    a calculation. The ordinary replay must still prove the goal, including the
+    comparison with zero. Unknown arguments stay outside the accepted fragment. -/
+def «длинаНаЛитерале» (s : «Исх») (c : «Снятие») (goal : String) : Bool := Id.run do
+  if s.«язык».isSome || c.«столбец» == 0 || !s.«строкаТела?» c.«функция» c.«строка» then return false
+  let some (a,b) := s.«блок» c.«функция» | return false
+  if c.«строка» ≤ a || c.«строка» ≥ b then return false
+  let code := «кодИсходника» s.«текст»
+  let row := code.getD (c.«строка» - 1) ""
+  if !(row.drop (c.«столбец» - 1)).toString.startsWith s!"«{c.«зовёт»}» от " then return false
+  let some (start,_) := s.«блок» c.«зовёт» | return false
+  if (s.«подлинная» start).startsWith "история «" then return false
+  let body := s.«внутри» c.«зовёт»
+  let [i] := body.filter (fun k => (s.«строка» k).startsWith s!"требует «{c.«имя»}» ") | return false
+  if let some j := body.find? (fun k => k > i && «кодСтроки» code k != "") then
+    if «отступ» (s.«сырая» j) > «отступ» (s.«сырая» i) then return false
+  let v := «вызовСнятия» s c
+  let some req := v.«у» | return false
+  if v.«парам».length != v.«арги».length || goal.contains "⟨" || goal.contains "⟩" then return false
+  return (v.«парам».zip v.«арги»).any fun (x,arg) =>
+    «т» req == «т» s!"(длина {x}) больше 0" && («строковыйЛитерал?» («ужатьТ» arg)).isSome &&
+      goal == «т» s!"(длина {«т» arg}) больше 0"
+
+def «ходыСнятия» (s : «Исх») (c : «Снятие») (goal : String) : List String :=
+  let ls := c.«внутри»
+  if !ls.any (fun l => l.startsWith "вывод " || l.startsWith "ход ") &&
+      ls.contains "правило «вычисление замкнутой цели»" && «длинаНаЛитерале» s c goal then
+    ls ++ ["ход цель", s!"ход 1 вычислить ⟨{goal}⟩ ⟨да⟩", "ход 2 закрыть истиной", "ход конец"]
+  else ls
+
 /-- Обстоятельства прогона ходов снятия. -/
 def «обстСнятия» (s : «Исх») (c : «Снятие») («цель» : String) («доказанные» «объявленные» : List String) : «Обст» :=
   let o : «Обст» := { «исх» := s }
-  let o := { o with «свои» := c.«внутри», «цель» := «цель», «функция» := c.«функция» }
+  let o := { o with «свои» := «ходыСнятия» s c «цель», «цель» := «цель», «функция» := c.«функция» }
   { o with «доказанные» := «доказанные», «объявленные» := «объявленные» }
+
+private def probeDischarge (arg : String) (offset : Nat := 4) (parameter : String := "y")
+    (extra : String := "") : Bool :=
+  let s := «исходник» ("тотальная функция «F»\n  принимает x: строка, y: строка\n" ++
+    "  возвращает признак\n  требует «R» (длина " ++ parameter ++ ") больше 0" ++ extra ++
+    "\n  да\nтотальная функция «G»\n  принимает x: строка\n  возвращает признак\n  («F» от x и\n" ++
+    "    " ++ arg ++ ")")
+  let c : «Снятие» := ⟨"R", "G", "F", 9, offset, ["снятие", "вид precondition-at-call",
+    "вердикт доказано", "правило «вычисление замкнутой цели»", "конец снятия"]⟩
+  let goal := («цельСнятия» s c).getD ""
+  let p := «проигратьБлок» («обстСнятия» s c goal [] [])
+  p.«беды».isEmpty && p.«неВзялся».isEmpty && p.«проиграно» == 1
+
+#guard probeDischarge "\".md\""
+#guard !probeDischarge "\"\""
+#guard !probeDischarge "x"
+#guard !probeDischarge "\".md\"" 5
+#guard !probeDischarge "\".md\"" 4 "x"
+#guard !probeDischarge "\".md\"" 4 "y" "\n    и притом нет"
 
 /-- Решение о снятии с принятой формой: блок вывода судит модель (`«выводСнятия»`),
     ходы — прогон `«проигратьБлок»`. -/
@@ -578,7 +634,7 @@ def «решениеСнятия» (s : «Исх») (h : Array String) («стр
           | none => ""
         if «факт» ≠ "" && !«доказанные».contains «факт» then
           r.«слово» s!"{«место»}: обещание «{«факт»}» не проверено по существу"
-        else if !«внутри».any (·.startsWith "ход ") then r.«слово» s!"{«место»}: вывода нет"
+        else if !(«ходыСнятия» s c «цель»).any (·.startsWith "ход ") then r.«слово» s!"{«место»}: вывода нет"
         else
           let p := «проигратьБлок» («обстСнятия» s c «цель» «доказанные» «объявленные»)
           let r := r.«еслиНе» p.«беды».isEmpty s!"{«место»}, сведение: {"; ".intercalate p.«беды»}"

@@ -1010,6 +1010,28 @@ def «членствоПоТелу» (c : «Счёт») («чья» «цель»
   if rs.contains (some false) then throw s!"случай разбора по членству в строке «{L}» ЛОЖЕН"
   return rs.all (· = some true)
 
+/-- Первый элемент доступен под проверкой непустоты. Вхождение следует
+    как из добавления в начало, так и из добавления в конец списка. -/
+def «Исх».«звеноПоТелу» (s : «Исх») (m : «Место») : Bool := Id.run do
+  if m.«чья» = "" || m.«высказывание».isSome || !m.«свои».contains "вид postcondition" then return false
+  if m.«свои».any (fun l => l.startsWith "ход " || l.startsWith "для всех ") then return false
+  let [rule] := m.«свои».filter (·.startsWith "правило «") | return false
+  let member := rule = "правило «вхождение по построению»"
+  if !member && rule ≠ "правило «разбор цели по условию»" then return false
+  let some (a, b) := s.«блокС» m.«чья» | return false
+  let body := s.«телоБезПуст» a b
+  let some (x, xs) := (if member then «добавлениеВ» body else «приписатьКуски» body) | return false
+  if x = xs || x = "результат" || xs = "результат" then return false
+  let args := s.«подпись» m.«чья»
+  let [(_, t)] := args.filter (·.1 = x) | return false
+  let [(_, ts)] := args.filter (·.1 = xs) | return false
+  if t = "" || ts ≠ s!"список {t}" || ts ≠ s.«типВозврата» a b then return false
+  let g := «т» m.«цель»
+  if member then return «надвоеВ» g "содержит" == some ("результат", x)
+  let some (guard, eq) := «надвоеВ» g "и притом" | return false
+  return «надвоеВ» guard "не меньше" == some ("длина результат", "1") &&
+    «надвоеВ» eq "равен" == some ("элемент 1 в результат", x)
+
 def «крюкиПоТелу» (c : «Счёт») (m : «Место») : «ИтогКрюков» := Id.run do
   let s := c.«исх»
   let mut r : «ИтогКрюков» := {}
@@ -1019,6 +1041,7 @@ def «крюкиПоТелу» (c : «Счёт») (m : «Место») : «Ит�
       | .ok false => r
       | .error b => { r with «беды» := [s!"утверждение «{m.«имя»}»: {b}"] }
   if !m.«свои».any (fun l => l.startsWith "посылка " || l.startsWith "принцип ") then
+    if s.«звеноПоТелу» m then return { r with «снял» := "звено_по_телу" }
     match «кванторПодСвязкойПроигран» c m with
     | (1, _) => return { r with «снял» := "разбор" }
     | (2, b) => return { r with «беды» := [b] }

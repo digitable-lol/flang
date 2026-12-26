@@ -10,6 +10,7 @@ on:
       - "flang/proof/checker/tests/records/corpus/**"
       - "flang/proof/examples/**"
       - "flang/proof/tables/lean-soundness-debt.tsv"
+      - "flang/proof/tables/lean-model-witnesses.tsv"
       - ".github/workflows/lean-model-blocks.yml"
   pull_request:
     branches: [dev]
@@ -20,6 +21,7 @@ on:
       - "flang/proof/checker/tests/records/corpus/**"
       - "flang/proof/examples/**"
       - "flang/proof/tables/lean-soundness-debt.tsv"
+      - "flang/proof/tables/lean-model-witnesses.tsv"
       - ".github/workflows/lean-model-blocks.yml"
   schedule:
     - cron: "47 4 * * *"
@@ -58,16 +60,27 @@ jobs:
         env:
           LC_ALL: C.UTF-8
           FLANG_TMP: ${{ runner.temp }}
-        # 29 → 26: a0fe23dc4 перевёл «судитьТотальности» в «нет модели», 3 блока вида
-        # «тотальность-вне-модели» больше не судятся теоремой; вернуть 29, когда у пути
-        # будет модель (задача 5126).
+        # All 26 blocks judged by theorem-backed paths now
+        # have a model check. Keep both lower bounds.
         run: |
-          bootstrap/flang run-script lean-model:blocks -- --ceiling 39 --judged-floor 26
-          if bootstrap/flang run-script lean-model:blocks -- --ceiling 38; then
-            echo "the census kept silent at a ceiling below the fact" >&2
-            exit 1
-          fi
-          if bootstrap/flang run-script lean-model:blocks -- --judged-floor 27; then
-            echo "the census kept silent at a floor above the fact" >&2
-            exit 1
-          fi
+          bootstrap/flang run-script lean-model:blocks -- --complete --ceiling 0 --judged-floor 26 --replay-floor 26
+          expect_limit_failure() {
+            local code=0 log="$FLANG_TMP/model-blocks-$2.log" expected="$1"
+            shift
+            bootstrap/flang run-script lean-model:blocks -- "$@" 2>"$log" || code=$?
+            if [ "$code" -ne 1 ] || ! grep -Fq '"code":"FLANG_LEAN_MODEL_BLOCKS"' "$log" ||
+               ! grep -Fq "$expected" "$log"; then
+              cat "$log" >&2
+              echo "expected a census rejection for $1 $2, got exit code $code" >&2
+              exit 1
+            fi
+          }
+          # A zero ceiling has no smaller natural number. Test 1 > 0 directly.
+          bootstrap/flang check flang/proof/lean/model-blocks.fscript
+          code=0
+          bootstrap/flang run-script lean-model:blocks -- --ceiling -1 2>"$FLANG_TMP/invalid-limit" || code=$?
+          test "$code" -eq 3
+          grep -Fq "FLANG_LEAN_MODEL_BLOCKS_NOT_MEASURED" "$FLANG_TMP/invalid-limit"
+          grep -Fq -- "--ceiling" "$FLANG_TMP/invalid-limit"
+          expect_limit_failure "27: НАРУШЕН" --judged-floor 27 --replay-floor 26
+          expect_limit_failure "минимум 27 НАРУШЕН" --replay-floor 27

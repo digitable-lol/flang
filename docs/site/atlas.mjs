@@ -22,8 +22,8 @@ function handbook(pages, index, lang, translations) {
     const group=lang==='en'?(translations.get(section)??section):section;
     const paragraphs = Array.from(html.matchAll(/<p(?: [^>]*)?>([\s\S]*?)<\/p>/g), m=>plain(m[1]))
       .filter(s=>s.length>30 && s.length<650 && !s.includes('↗'));
-    const samples = [...html.matchAll(/<pre class="lang-([a-z]+)"[^>]*><code>([\s\S]*?)<\/code><\/pre>/g)]
-      .map(([,language,text])=>({language,code:plain(text)}))
+    const samples = [...html.matchAll(/<pre class="lang-([a-z]+)"([^>]*)><code>([\s\S]*?)<\/code><\/pre>/g)]
+      .map(([,language,attrs,text])=>({language,code:plain(text),filename:/data-caption="([^."]+[.]flang)"/u.exec(attrs)?.[1]}))
       .filter(s=>s.code && s.code.length<2500 && !['playground','text','mermaid'].includes(s.language));
     const whole = s=>s.language==='flang' && /^(?:модуль|module|категория|category)\s/m.test(s.code);
     const sample = samples.find(whole)??samples.find(s=>s.language==='flang')??samples[0];
@@ -87,7 +87,7 @@ export function writeAtlas(output,pages,index,categories,mark,icon,translations)
   const courses=JSON.parse(asset('atlas-links.json'));
   const unused=new Set(Object.entries(courses).flatMap(([scope,index])=>
     Object.keys(index).map(key=>scope+'/'+key)));
-  const ui = asset('atlas.js'), app = asset('atlas-view.js'), style = asset('atlas.css');
+  const ui = asset('atlas.js'), app = asset('atlas-view.js'), style = asset('atlas.css') + '\n' + asset('generated.css');
   for(const lang of ['ru','en']) {
     const ru=lang==='ru', t=(a,b)=>ru?a:b;
     const data={language:handbook(pages,index,lang,translations),category:categoryGroups(categories,lang)};

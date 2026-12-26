@@ -1,0 +1,49 @@
+/* Shared by the handbook and the atlas. */
+.emit-view {
+  box-sizing:border-box; width:min(1220px,96vw); max-width:none;
+  max-height:94dvh; overflow:auto; overscroll-behavior:contain;
+  margin:auto; padding:0; color-scheme:dark; text-align:left;
+  --line:#2e405b; --paper:#0e1726; --dim:#bccbe1; --hot:#63dec6;
+  color:#eaf1ff; background:var(--paper); border:1px solid var(--line); border-radius:14px;
+  font:14px/1.5 system-ui,sans-serif; box-shadow:0 20px 70px #0007;
+}
+.emit-view::backdrop {background:#02060ecc}
+.emit-view * {box-sizing:border-box;min-width:0}
+.emit-view .emit-bar {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 16px}
+.emit-view strong {font-size:17px;margin-right:auto}
+.emit-view button,.emit-view select {
+  max-width:100%;font:inherit;font-weight:500;line-height:1.35;
+  padding:6px 9px;border-radius:6px;border:1px solid var(--line);
+  cursor:pointer;color:inherit;background:var(--paper)
+}
+.emit-view :focus-visible {outline:2px solid var(--hot);outline-offset:-2px}
+.emit-view button:hover,.emit-view select:hover {border-color:var(--hot)}
+.emit-view button[aria-pressed=true] {background:var(--hot);border-color:var(--hot);color:#082122}
+.emit-view .emit-targets {padding-top:0}
+.emit-view .emit-note {padding:8px 16px 14px;overflow-wrap:anywhere;color:var(--dim)}
+.emit-view .emit-note code {color:var(--hot);background:transparent;font:13px/1.65 'SFMono-Regular','Liberation Mono','DejaVu Sans Mono',Consolas,monospace}
+.emit-view summary {cursor:pointer}
+.emit-view .emit-panes {display:grid;grid-template-columns: minmax(0, 43fr) minmax(0,57fr);background:var(--line);gap:1px;border-block:1px solid var(--line)}
+.emit-view .emit-panes>div {display:flex;flex-direction:column;background:#070e19}
+.emit-view .emit-panes .emit-bar {min-height:54px;background:#162337;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.emit-view select {max-width:100%}
+.emit-view select:last-of-type {margin-right:auto;max-width:min(100%,260px)}
+.emit-view select[hidden] {display:none}
+.emit-view pre,.emit-view pre code {
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;tab-size:2;margin:0;
+  color:#f5f7fa;background:transparent;border:0;padding:0;font:13px/1.6 'SFMono-Regular','Liberation Mono','DejaVu Sans Mono',Consolas,monospace
+}
+.emit-view pre {padding:14px 16px;height:clamp(245px,50dvh,580px);overflow:auto;scrollbar-color:#425574 transparent}
+.emit-view .tok-kommentariy {color:var(--flang-syn-zametka,#9baab8)}
+.emit-view .tok-slovo {color:var(--flang-syn-slovo,#6ccfff)}
+.emit-view .tok-stroka {color:var(--flang-syn-stroka,#9bee92)}
+.emit-view .tok-chislo {color:var(--flang-syn-chislo,#ffab63)}
+@media(max-width:780px){
+  .emit-view .emit-panes {grid-template-columns:100%}
+  .emit-view .emit-bar {gap:4px;padding:7px 10px}
+  .emit-view .emit-note {padding:7px 10px}
+  .emit-view .emit-panes>div:first-child pre {height:auto;max-height:19dvh}
+  .emit-view .emit-panes .emit-bar {min-height:34px}
+  .emit-view button,.emit-view select {font-size:13px;padding:6px}
+  .emit-view pre {padding:10px;font-size:12px}
+}

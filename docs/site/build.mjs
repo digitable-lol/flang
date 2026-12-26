@@ -1597,7 +1597,8 @@ for (const с of страницы) {
   mkdirSync(dirname(файл), { recursive: true });
   writeFileSync(файл, страницаЦеликом(с));
 }
-copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'style.css'), join(ВЫХОД, 'style.css'));
+writeFileSync(join(ВЫХОД, 'style.css'), ['style.css', 'generated.css']
+  .map(name => readFileSync(join(КОРЕНЬ, 'docs', 'site', name), 'utf8')).join('\n'));
 copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'search.js'), join(ВЫХОД, 'search.js'));
 copyFileSync(join(КОРЕНЬ, 'docs', 'site', 'playground.js'), join(ВЫХОД, 'playground.js'));
 // llms.txt и llms-full.txt — тексты для языковых моделей; в корень сайта они едут без изменений.

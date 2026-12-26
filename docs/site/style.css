@@ -651,12 +651,13 @@ body {
   tab-size: 2;
 }
 .content .code-sample pre code { display: block; line-height: 1.56; }
-.content .code-bar .run-in-playground, .code-bar .code-copy {
+.content .code-bar .run-in-playground, .code-bar .code-emit, .code-bar .code-copy {
   display: inline-flex; gap: .4rem; align-items: center;
   cursor: pointer; border: 1px solid transparent; border-radius: .35rem;
   padding: .35rem .5rem; font: inherit; background: transparent;
   text-decoration: none; color: var(--ink);
 }
+.code-bar .code-emit::before { content:'‹/›'; color:var(--accent); font-weight:650; }
 .content .code-bar .run-in-playground { color: var(--accent); }
 .code-bar .run-in-playground::before {
   content: ''; width: 0; height: 0;
@@ -694,7 +695,7 @@ body {
   .content .tw th, .content .tw td { padding: .45rem .4rem; }
 }
 @media print {
-  .code-bar .code-copy, .code-bar .run-in-playground, .code-help { display: none !important; }
+  .code-bar .code-emit, .code-bar .code-copy, .code-bar .run-in-playground, .code-help { display: none !important; }
 }
 @media screen and (max-width: 559px) {
   .content .tw table.pairs, .content .tw .pairs :is(thead, tbody, tr, td, th) {

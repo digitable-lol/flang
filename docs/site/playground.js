@@ -2978,7 +2978,236 @@
     flush();
     return out;
   }
+  var TARGETS = [
+    { target: 'c', name: 'C' }, { target: 'cpp', name: 'C++' }, { target: 'go', name: 'Go' }, { target: 'rust', name: 'Rust' },
+    { target: 'java', name: 'Java' }, { target: 'js', name: 'JavaScript' }, { target: 'ts', name: 'TypeScript' },
+    { target: 'elixir', name: 'Elixir' }, { target: 'python', name: 'Python' }, { target: 'csharp', name: 'C#' }
+  ];
+
+  // Документация и атлас передают тот же исходник, что и в песочницу.
+  function showGenerated(source, root, filename) {
+    const t = (ru, en) => document.documentElement.lang === 'en' ? en : ru;
+    const descriptions = {
+      c: t('Функция возвращает статус fl_status и записывает значение через указатель result. Объявления лежат в program.h.',
+           'The function returns fl_status and writes its value through the result pointer. See program.h for declarations.'),
+      cpp: t('В program.hpp находятся объявления. Реализация сохраняет соглашение о вызовах C со статусом и указателем на результат.',
+             'Declarations live in program.hpp. The implementation uses the C calling convention with a status and an output pointer.'),
+      go: t('Из функции возвращается пара значений. Перед использованием результата вызывающий проверяет ошибку.',
+            'Functions return a pair. The caller checks the error before using the value.'),
+      rust: t('Result различает значение и ошибку. Знак ? передаёт ошибку вызывающей функции.',
+              'Result separates a value from an error. The ? operator propagates errors to the caller.'),
+      java: t('Функции становятся статическими методами FlangProgram. Контекст Ctx хранит настройки вычисления.',
+              'Functions become static methods of FlangProgram. Ctx holds evaluation settings.'),
+      js: t('Именованные функции экспортируются из модуля. В начале файла находится код, который реализует операции flang.',
+            'The module exports named functions. Helpers at the top implement flang operations.'),
+      ts: t('Типы видны в сигнатуре функции. Вспомогательные операции вынесены в flang_runtime.js.',
+            'Types appear in the function signature. Helper operations live in flang_runtime.js.'),
+      elixir: t('Функции объявлены через def. Вызов по исходному имени проходит через call, операции flang выполняет Flang.Rt.',
+                'Functions use def. The call dispatcher accepts the original name. Flang.Rt implements flang operations.'),
+      python: t('Аргумент ctx хранит настройки вычисления. За операции со значениями flang отвечает модуль flang_runtime.',
+                'The ctx argument holds evaluation settings. The flang_runtime module handles operations on flang values.'),
+      csharp: t('Функции становятся статическими методами FlangProgram. Тип Value представляет значения flang.',
+                'Functions become static methods of FlangProgram. Value represents flang values.')
+    };
+    function add(parent, tag, text, cls) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text) node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    function button(parent, label, action) {
+      const node = add(parent, 'button', label);
+      node.type = 'button';
+      node.onclick = action;
+      return node;
+    }
+    const dialog = add(document.body, 'dialog', '', 'emit-view');
+    const title = t('Код на других языках', 'Generated code');
+    dialog.setAttribute('aria-label', title);
+    const top = add(dialog, 'div', '', 'emit-bar');
+    add(top, 'strong', title);
+    button(top, '×', () => dialog.close()).setAttribute('aria-label', t('Закрыть', 'Close'));
+    const targets = add(dialog, 'div', '', 'emit-bar emit-targets');
+    targets.setAttribute('role','group');
+    targets.setAttribute('aria-label',t('Язык результата','Target language'));
+    const status = add(dialog, 'div', '', 'emit-note');
+    status.setAttribute('role', 'status');
+    const panes = add(dialog, 'div', '', 'emit-panes');
+    const left = add(panes, 'div');
+    add(left, 'div', filename || 'flang', 'emit-bar');
+    const original = add(left, 'pre');
+    const words = /«[^»]+»|"[^"\n]*"|[0-9]+|[\p{L}_]+/gu;
+    const syntax = new Set(('модуль тотальная функция принимает возвращает обеспечивает требует пример дано равно ожидается ' +
+      'если то иначе больше меньше не плюс минус список строка число module total function accepts returns ensures requires ' +
+      'example given equals expected if then else is at most greater than').split(' '));
+    let end = 0;
+    for (const match of source.matchAll(words)) {
+      const token = match[0];
+      const cls = syntax.has(token) ? 'tok-slovo' : /^["«]/.test(token) ? 'tok-stroka' : /^\d/.test(token) ? 'tok-chislo' : '';
+      if (!cls) continue;
+      original.append(source.slice(end, match.index));
+      add(original, 'span', token, cls);
+      end = match.index + token.length;
+    }
+    original.append(source.slice(end));
+    original.tabIndex = 0;
+    const right = add(panes, 'div');
+    const footer = add(dialog, 'div', '', 'emit-note');
+    const base = new URL(root + 'playground/', document.baseURI).href;
+    const cache = new Map(), buttons = new Map();
+    let worker, timer, serial = 0, active, pending;
+    function stop() {
+      clearTimeout(timer);
+      if (worker) worker.terminate();
+      worker = pending = null;
+    }
+    function failure(reason) {
+      stop();
+      status.textContent = reason + ' ';
+      button(status, t('Повторить', 'Retry'), () => select(active));
+    }
+    function show(answer) {
+      right.replaceChildren();
+      footer.replaceChildren();
+      if (answer.код !== 0 || !answer.файлы?.length) {
+        status.textContent = t('Генератор не выдал файлов. Проверьте программу в песочнице.',
+                               'No files generated. Check the program in the playground.');
+        const message = (answer.вывод || answer.ошибки || '').replace(/^\$ flang emit [^\n]*\n?/,'');
+        add(right, 'div', t('Сообщение компилятора', 'Compiler output'), 'emit-bar');
+        add(right, 'pre', message || 'flang emit · ' + answer.код).tabIndex = 0;
+        return;
+      }
+      const files = answer.файлы;
+      const own = files.filter(f => langOfPath(f.путь) === active);
+      const main = own.find(f => /функция flang «/iu.test(f.текст))
+        || own.find(f => !/(?:runtime|\.[hH](pp)?$|(?:^|\/)(main|lib)\.rs$)/i.test(f.путь)) || own[0] || files[0];
+      const tools = add(right, 'div', '', 'emit-bar');
+      const picker = add(tools, 'select');
+      picker.setAttribute('aria-label', t('Файл', 'File'));
+      for (const f of files) add(picker, 'option', f.путь);
+      picker.selectedIndex = files.indexOf(main);
+      const pre = add(right, 'pre');
+      pre.tabIndex = 0;
+      const text = add(pre, 'code');
+      const jump = add(tools, 'select');
+      jump.setAttribute('aria-label', t('Перейти к функции', 'Jump to function'));
+      jump.onchange = () => {
+        if (!jump.selectedIndex) { pre.scrollTop = 0; return; }
+        const marker = text.querySelectorAll('.emit-marker')[jump.selectedIndex - 1];
+        pre.scrollTop += marker.getBoundingClientRect().top - pre.getBoundingClientRect().top - 6;
+      };
+      const copyLabel = t('Копировать', 'Copy');
+      const copy = button(tools, copyLabel, async () => {
+        try {
+          await navigator.clipboard.writeText(text.textContent);
+          copy.textContent = t('Скопировано', 'Copied');
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          copy.textContent = 'Ctrl/Cmd+C';
+        }
+        setTimeout(() => { copy.textContent = copyLabel; }, 1800);
+      });
+      function display() {
+        const file = files[picker.selectedIndex], code = file.текст;
+        text.replaceChildren();
+        copy.textContent = copyLabel;
+        pre.scrollTop = 0;
+        jump.replaceChildren();
+        add(jump, 'option', t('Начало файла', 'Top of file'));
+        const offsets = [];
+        // Mark only declarations with a source name in an emitter comment.
+        if (file === main) for (const comment of code.matchAll(/функция flang «([^»]+)»/giu)) {
+          const start = active === 'python' ? code.lastIndexOf('\ndef ', comment.index) : comment.index;
+          if (start < 0) continue;
+          const decl = /\n[ \t]*(?:fl_status |func |pub fn |public static \w+ |export function |def )([\w$]+)/.exec(code.slice(start, start + 8192));
+          if (!decl) continue;
+          const pos = start + decl.index + 1;
+          if (pos <= offsets.at(-1)) continue;
+          offsets.push(pos);
+          add(jump, 'option', comment[1] + ' → ' + decl[1]);
+        }
+        const language = langOfPath(file.путь);
+        function highlight(s) {
+          if (s.length > 300000) { text.append(s); return; }
+          for (const [part, color] of codeSegments(s, language)) {
+            if (color) add(text, 'span', part, color);
+            else text.append(part);
+          }
+        }
+        let start = 0;
+        for (const offset of offsets) {
+          highlight(code.slice(start, offset));
+          add(text, 'span', '', 'emit-marker');
+          start = offset;
+        }
+        highlight(code.slice(start));
+        jump.hidden = !offsets.length;
+        if (offsets.length) { jump.selectedIndex = 1; jump.onchange(); }
+        status.textContent = file === main ? descriptions[active] :
+          /Makefile|\.toml$|\.mod$|\.csproj$|package\.json$/.test(file.путь) ?
+            t('Этот файл задаёт правила сборки или зависимости проекта.', 'This file defines build rules or project dependencies.') :
+            t('Вспомогательный файл проекта. Реализация — ', 'Supporting file. For the implementation open ') + main.путь;
+      }
+      picker.onchange = display;
+      display();
+      add(footer, 'code', 'flang emit ' + (/^[\p{L}\d_][\p{L}\d_.-]*\.flang$/u.test(filename) ? filename : 'example.flang') + ' --target ' + active + ' --out out');
+      const removed = /проверок при работе снято (\d+)/.exec(answer.вывод || '');
+      add(footer, 'div', (Number(removed?.[1]) === 1 ? t('Одно условие уже доказано. При запуске его проверять не нужно. ', 'One condition was proved and its runtime check removed. ') :
+        Number(removed?.[1]) > 1 ? t('Проверок снято после доказательства — ', 'Runtime checks removed by proof — ') + removed[1] + '. ' : '') +
+        t('Примеры запускает flang test.', 'Run the examples with flang test.'));
+      if (answer.рантайм?.length) {
+        const details = add(footer, 'details');
+        add(details, 'summary', t('Файлы среды выполнения', 'Runtime files') + ' · ' + answer.рантайм.length);
+        add(details, 'code', answer.рантайм.join(', '));
+      }
+    }
+    function select(key) {
+      active = key;
+      for (const [k, node] of buttons) node.setAttribute('aria-pressed', String(k === active));
+      if (cache.has(key)) { show(cache.get(key)); return; }
+      right.replaceChildren();
+      footer.replaceChildren();
+      status.textContent = t('Генерация кода…', 'Generating code…');
+      if (pending) return;
+      const unavailable = () => failure(t('Не удалось запустить компилятор в браузере.', 'Could not start the browser compiler.'));
+      if (!worker) {
+        status.textContent = t('Загрузка компилятора…', 'Loading the compiler…');
+        try { worker = new Worker(base + 'flang_host_browser.js', {type:'module'}); }
+        catch { unavailable(); return; }
+        worker.onerror = unavailable;
+        worker.onmessage = ({data}) => {
+          const pr = data.прогресс;
+          if (pr && pr.файл === 'flang.wasm' && !cache.has(active)) {
+            status.textContent = pr.готово ? t('Генерация кода…', 'Generating code…') :
+              t('Загрузка компилятора · ', 'Loading compiler · ') + (pr.байт / 1e6).toFixed(1) + ' MB';
+          }
+          if (data.номер !== serial || !pending || pr || data.ход) return;
+          clearTimeout(timer);
+          const finished = pending;
+          pending = null;
+          if (data.код === 0) cache.set(finished, data);
+          if (finished === active) show(data);
+          else if (!cache.has(active)) select(active);
+        };
+      }
+      pending = key;
+      timer = setTimeout(() => failure(t('Истекло время генерации.', 'Generation timed out.')), TIME_LIMIT_MS);
+      worker.postMessage({номер:++serial, текст:source, база:base, действие:'напечатать', цель:key});
+    }
+    for (const {target, name} of TARGETS) buttons.set(target, button(targets, name, () => select(target)));
+    dialog.addEventListener('close', () => { stop(); dialog.remove(); }, {once:true});
+    dialog.showModal();
+    select('ts');
+  }
+
+
   var PAGE = {
+    showGenerated: showGenerated,
     codeSegments: codeSegments,
     starters: STARTERS, setups: SETUPS, setupOf: setupOf, setupText: setupText, starterOf: starterOf, words: WORDS, useWords: useWords,
     addressFields: addressFields, guessKind: guessKind, planOf: planOf, present: present, summarize: summarize, proofRows: proofRows,
@@ -4279,11 +4508,6 @@
   }
 
   /* ── генерация кода: flang → язык ───────────────────────────────────────── */
-  var TARGETS = [
-    { target: 'c', name: 'C' }, { target: 'cpp', name: 'C++' }, { target: 'go', name: 'Go' }, { target: 'rust', name: 'Rust' },
-    { target: 'java', name: 'Java' }, { target: 'js', name: 'JavaScript' }, { target: 'ts', name: 'TypeScript' },
-    { target: 'elixir', name: 'Elixir' }, { target: 'python', name: 'Python' }, { target: 'csharp', name: 'C#' }
-  ];
   var emitState = { target: 'go', text: null, cache: {}, file: {} };
   var emitStale = function () {};
   (function buildEmit() {

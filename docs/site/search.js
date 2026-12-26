@@ -462,6 +462,18 @@
         const base = адресПесочницы + '#';
         a.href = base + 'text=' + вОснование64(new TextEncoder().encode(code.textContent)) + args;
         вАдрес(code.textContent).then(hash => { a.href = base + hash + args; });
+        const emit = part(bar, 'button', 'code-emit', say('Код на других языках', 'Generated code'));
+        emit.type = 'button';
+        emit.setAttribute('aria-haspopup', 'dialog');
+        emit.onclick = async () => {
+          emit.disabled = true;
+          try {
+            if (!window.флангСтраница) await import('./playground.js');
+            window.флангСтраница.showGenerated(code.textContent, корень, name);
+          } catch {
+            emit.textContent = say('Повторить загрузку', 'Retry loading');
+          } finally { emit.disabled = false; }
+        };
       }
       copyButton(bar, code);
       pre.replaceWith(figure);

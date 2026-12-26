@@ -59,7 +59,63 @@ permissions:
   contents: read
 
 jobs:
+  # Keep the two flag sets independent. A failed rerun can still download
+  # its original producer's files, and a full rerun replaces both artifacts.
+  bootstrap-ci:
+    name: Linux bootstrap (CI)
+    runs-on: ubuntu-latest
+    env:
+      PROFILE: ci
+    steps: &build-linux
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Check verdict cache
+        uses: ./.github/actions/release-without-cache
+      - name: Identify compiler
+        id: tool
+        run: echo "cc=$(cc -dumpmachine)-$(cc -dumpfullversion)" >> "$GITHUB_OUTPUT"
+      - name: Restore compiler and static library
+        if: github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/tags/')
+        uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            bootstrap/flang
+            bootstrap/libcompiler_flang.a
+          key: bootstrap-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.tool.outputs.cc }}-${{ env.PROFILE }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
+      - name: Prepare Linux binaries
+        env:
+          HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          set -eu
+          if [ "$HIT" != true ] || ! bootstrap/flang --version || ! ar t bootstrap/libcompiler_flang.a >/dev/null; then
+            make -C bootstrap clean
+            if [ "$PROFILE" = ci ]; then
+              make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+            else
+              make -C bootstrap -j"$(nproc)"
+            fi
+          fi
+          bootstrap/flang --version
+          ar t bootstrap/libcompiler_flang.a
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bootstrap-${{ env.PROFILE }}-${{ github.sha }}
+          path: |
+            bootstrap/flang
+            bootstrap/libcompiler_flang.a
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  bootstrap-default:
+    name: Linux bootstrap (Makefile)
+    runs-on: ubuntu-latest
+    env:
+      PROFILE: default
+    steps: *build-linux
+
   sborka:
+    needs: bootstrap-ci
     name: build
     runs-on: ubuntu-latest
     steps:
@@ -125,55 +181,17 @@ jobs:
       - name: Check bootstrap body
         continue-on-error: true
         run: sh scripts/bootstrap-reprint.sh --telo
-
-      # ── ДВОИЧНЫЙ БЕРЁТСЯ ГОТОВЫМ, ЕСЛИ ВХОДЫ СБОРКИ ТЕ ЖЕ (задача 6890) ─────
-      #
-      # Единственная работа этого файла, что собирала БЕЗУСЛОВНО. Пять соседних
-      # (`self-examples`, `povtorimost`, `imena`, `storozha`, `korpus`) уже
-      # берут двоичный из кеша по ключу «хеш входов сборки + флаги», и на пуше,
-      # не тронувшем `bootstrap/**`, не собирают вовсе. Тот же ключ здесь:
-      # разойдись байт входа или флаг — ключ другой, работа собирает честно.
-      #
-      # ЗАЧЕМ КЕШ, А НЕ «БЕЗ LTO НА ПУШЕ». Голый -O2 на этом дереве не дешевле,
-      # а ДОРОЖЕ по обеим осям: `bootstrap/compiler_flang.c` — 607 354 строки,
-      # один процесс `cc -O2` жмёт его 262-264 с при пике 2,2 ГиБ, тогда как
-      # `-flto=auto` откладывает работу и раздаёт LTRANS по ядрам — 120-123 с,
-      # пик 1,6 ГиБ (замер 6 сентября 2026, `taskset -c 0-3`, чистая пересборка,
-      # два прогона каждого). LTO тут и быстрее, и легче по памяти; экономия на
-      # пуше не в смене флагов, а в том, что на неизменном `bootstrap/**` сборки
-      # нет вовсе.
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
+      - &use-ci
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      # Время сборки называется числом в логе, а не «быстро». Подорожает —
-      # будет видно в логе, а не выяснится жалобой.
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
+          name: bootstrap-ci-${{ github.sha }}
+          path: bootstrap
+      - &activate-bootstrap
+        name: Verify downloaded compiler
         run: |
-          set -eu
-          echo "ядер: $(nproc)"
-          # Имя переменной латиницей не по вкусу: `sh` и `bash` принимают в имени
-          # только ASCII, и `начало=$(date +%s)` — это не присваивание, а попытка
-          # запустить команду с таким именем. Поймано прогоном работы из чистого
-          # клона; тот же довод записан в шапке `flang/test/обход.sh`.
-          started=$(date +%s)
-          make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          echo "сборка двоичного: $(( $(date +%s) - started )) с"
-      # Кеш мог отдать негодное: файл есть, а не запускается. Проверяем и
-      # собираем честно, если так. Молчаливого «ну и ладно» здесь нет.
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+          chmod +x bootstrap/flang
+          bootstrap/flang --version
+          test -s bootstrap/libcompiler_flang.a
 
       # Двоичный только что собран из этого же bootstrap/, и сверка обязана
       # пройти. Стоит она здесь не ради ответа — ответ известен, — а ради самой
@@ -623,6 +641,7 @@ jobs:
           FLANG_WATCH_STEP: 5
 
   self-examples:
+    needs: bootstrap-ci
     name: self-examples
     if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -642,25 +661,8 @@ jobs:
         env:
           FLANG_TMP: ${{ runner.temp }}
           LC_ALL: C
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       - name: Require self examples on dev or main at this commit
         if: >-
           vars.BIG_MEMORY_RUNNER != 'yes' ||
@@ -734,6 +736,7 @@ jobs:
   # sha256sum. Двоичный нужен только пробе отказа ниже (задача 8570), и он из
   # кеша работы `build`; без кеша сборка — минуты, отсюда timeout-minutes: 30.
   semya:
+    needs: bootstrap-ci
     name: seed-fingerprint
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -789,27 +792,8 @@ jobs:
         run: sh scripts/bootstrap-reprint.sh --bystro
         env:
           FLANG_TMP: ${{ runner.temp }}
-
-      # Отказ `--bystro` называет цену последнего дошедшего захода печати, и
-      # число берётся из docs/reprint-ledger.tsv, а не вписано в рецепт (задача
-      # 8570: рецепт называл 8 ч 34 мин, когда ведомость давно говорила 1 ч 28
-      # мин). Проба заводит копию дерева (git worktree), правит в ней вход
-      # печати и спрашивает отказ: число в нём обязано совпасть с ведомостью.
-      # Подлоги: дописанная строка ведомости обязана сменить число в отказе, а
-      # MAX_STEPS ниже MEASURED_COST — дать отказ кодом 2. Плану нужен двоичный;
-      # он берётся из того же кеша, что у работы `build`, и собирается, если
-      # кеша нет.
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+      - *use-ci
+      - *activate-bootstrap
       - name: Check reprint refusal
         run: bootstrap/flang run-script reprint-refusal:forgery && bootstrap/flang run-script reprint-refusal:check
         env:
@@ -883,6 +867,7 @@ jobs:
   # 7 разошедшихся файлов с байтом первого расхождения. Порча откачена,
   # `git status` чист.
   povtorimost:
+    needs: bootstrap-ci
     name: reprint-determinism
     runs-on: ubuntu-latest
     # Три печати по 12,2 с на машине отряда; на раннере GitHub одно ядро
@@ -892,28 +877,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      # Тот же кеш и тот же ключ, что у соседних работ этого файла: на пуше,
-      # не тронувшем `bootstrap/**`, сборка не идёт вовсе, и работа стоит
-      # ровно три печати.
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       # ПРОБА ИДЁТ ПЕРВОЙ И СТОИТ ОДНУ ПЕЧАТЬ ИЗ ТРЁХ. Сторож, которого нельзя
       # покрасить, неотличим от выключенного (scripts/guards/guards-without-forgery-probe.fscript:
       # за одни сутки 5 сентября 2026 эта порода поймана четырежды, и ни разу
@@ -1003,6 +968,7 @@ jobs:
   # не знал нового значения Word, а rustc отвечал E0004 — за пять часов до этого
   # dev был зелёным.
   rust-node:
+    needs: bootstrap-default
     name: rust-node
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1010,11 +976,17 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - run: make -C bootstrap -j"$(nproc)"
+      - &use-default
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: bootstrap-default-${{ github.sha }}
+          path: bootstrap
+      - *activate-bootstrap
       - name: The Rust node builds and keeps supervision over the wire
         run: bootstrap/flang io flang/scripts/supervisor-across-targets.fscript --plan 'Надзор поднимает упавший процесс на цели rust' --timeout 300000
 
   imena:
+    needs: bootstrap-ci
     name: link-collisions
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -1102,39 +1074,8 @@ jobs:
       # большой памятью, — тем же порядком, что и `reprint-check` в `reprint.yml`.
       # Здесь остаются два сторожа столкновений и потолок строк ядра: они
       # читают текст и в 16 ГиБ влезают.
-      # ── ДВОИЧНЫЙ БЕРЁТСЯ ГОТОВЫМ, ЕСЛИ ВХОДЫ СБОРКИ ТЕ ЖЕ ──────────────────
-      #
-      # 27 работ дерева собирали одно и то же заново. Ключ кеша — хеш ВСЕХ
-      # входов сборки (`bootstrap/*.c`, `*.h`, `Makefile`) ПЛЮС сами флаги:
-      # разойдись хоть один байт входа или флаг — ключ другой, и работа
-      # собирает честно. Тихо взять чужой двоичный ключ не позволяет.
-      #
-      # ЧЕМ ЭТО МЕНЯЕТ ДОВЕРИЕ, И ЭТО НАДО СКАЗАТЬ. Раньше каждая работа
-      # судила дерево двоичным, собранным ЕЮ ЖЕ. Теперь — двоичным, собранным
-      # из тех же байтов входа в другой работе. Равенство входов проверяет
-      # ключ, а равенство ВЫХОДА при равных входах проверено отдельно:
-      # sha256 двоичного после двух независимых сборок совпал знак в знак.
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      # Кеш мог отдать негодное: файл есть, а не запускается. Проверяем и
-      # собираем честно, если так. Молчаливого «ну и ладно» здесь нет.
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
 
       # СЕРАЯ СТРОКА «Skipped» — ЭТО МОЛЧАНИЕ, А МОЛЧАНИЕ ЗДЕСЬ ЗАПРЕЩЕНО.
       # Работа `srashchivanie` без своего раннера не запускается вовсе, и в
@@ -1320,6 +1261,7 @@ jobs:
   # против 46,5 МБ), и сборка из семени на раннере выросла с 356 до 480 с
   # (заходы 39138300135 и 39138924496, 18 октября 2026) — работа упёрлась в 10.
   chekker:
+    needs: bootstrap-default
     name: proof-checker
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -1329,8 +1271,8 @@ jobs:
         uses: ./.github/actions/release-without-cache
       - name: Build proof checker
         run: make -C flang/proof/checker
-      - name: Build flang from the seed
-        run: make -C bootstrap -j4
+      - *use-default
+      - *activate-bootstrap
       - name: Run checker probes
         run: bootstrap/flang io flang/proof/checker/tests/run.fscript --max-steps 4000000000 --timeout 600000
         env:
@@ -1397,6 +1339,7 @@ jobs:
   # ждёт от обоих кода 1; `checker:second` сличает честные записи и падает и на
   # расхождении, и на записи, за которую второй не взялся целиком.
   second-checker:
+    needs: bootstrap-default
     name: second-checker
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -1405,7 +1348,7 @@ jobs:
       - name: Install Lean
         run: |
           set -eu
-          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -fsSL --retry 4 --retry-delay 2 --retry-max-time 120 --connect-timeout 10 --max-time 45 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain "$(cat flang/proof/lean/lean-toolchain)"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
@@ -1415,8 +1358,8 @@ jobs:
         run: make -C flang/proof/checker
       - name: Build the second checker
         run: make -C flang/proof/checker second
-      - name: Build flang from the seed
-        run: make -C bootstrap -j4
+      - *use-default
+      - *activate-bootstrap
       - name: Forged copy to the second checker is named
         run: bootstrap/flang run-script checker:second-forgery
         env:
@@ -1439,6 +1382,7 @@ jobs:
   # увидел это агент, прогнавший сторож руками. Замер 11 октября 2026 на
   # рабочей машине: 2 мин 10 с.
   tables-guard:
+    needs: bootstrap-default
     name: tables-guard
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -1446,8 +1390,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Build proof checker
         run: make -C flang/proof/checker
-      - name: Build flang from the seed
-        run: make -C bootstrap -j4
+      - *use-default
+      - *activate-bootstrap
       - name: Check the rule tables and the trusted base ceiling
         run: bootstrap/flang io flang/proof/tables-guard.fscript --max-steps 4000000000 --timeout 900000
         env:
@@ -1468,13 +1412,14 @@ jobs:
   # (копия страницы в памяти), проба порчи снаружи (страница в дереве) и сама
   # проверка.
   jargon:
+    needs: bootstrap-default
     name: jargon
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Build flang from the seed
-        run: make -C bootstrap -j4
+      - *use-default
+      - *activate-bootstrap
       - name: Test the jargon guard
         run: LC_ALL=C.UTF-8 bootstrap/flang test flang/test/jargon.flang
       - name: Probe - a forged copy of the front page must fail
@@ -1524,6 +1469,7 @@ jobs:
   # не показывает, что сличитель читает C, а не один протокол. `sed` без `-i`
   # — по доводу соседней пробы обещаний о печати (BSD-шный ключ на macOS).
   perevod:
+    needs: bootstrap-ci
     name: translation-matcher
     runs-on: ubuntu-latest
     # Было 10, пока набор гоняла оболочка: `cc` и шестнадцать опытов. План
@@ -1535,28 +1481,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      # Двоичный берётся готовым по тем же правилам, что у соседних работ:
-      # ключ кеша — хеш всех входов сборки плюс флаги; негодный кеш собирается
-      # заново, а не принимается молча.
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       - name: Probe translation matcher
         run: |
           set -u
@@ -1584,6 +1510,7 @@ jobs:
         run: bootstrap/flang run-script translation:check
 
   falsifier:
+    needs: bootstrap-ci
     name: falsifier
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -1591,24 +1518,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       - name: Build proof checker
         run: make -C flang/proof/checker
       - name: Probe falsifier
@@ -1646,6 +1557,7 @@ jobs:
   # мин): зелёный прогон занял 21 мин, а два прогона сняты потолком на 30-й
   # минуте на шаге разбора статьи по разметке. Потолок — 45 минут.
   storozha:
+    needs: bootstrap-ci
     name: guards-selftest
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -1654,39 +1566,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      # ── ДВОИЧНЫЙ БЕРЁТСЯ ГОТОВЫМ, ЕСЛИ ВХОДЫ СБОРКИ ТЕ ЖЕ ──────────────────
-      #
-      # 27 работ дерева собирали одно и то же заново. Ключ кеша — хеш ВСЕХ
-      # входов сборки (`bootstrap/*.c`, `*.h`, `Makefile`) ПЛЮС сами флаги:
-      # разойдись хоть один байт входа или флаг — ключ другой, и работа
-      # собирает честно. Тихо взять чужой двоичный ключ не позволяет.
-      #
-      # ЧЕМ ЭТО МЕНЯЕТ ДОВЕРИЕ, И ЭТО НАДО СКАЗАТЬ. Раньше каждая работа
-      # судила дерево двоичным, собранным ЕЮ ЖЕ. Теперь — двоичным, собранным
-      # из тех же байтов входа в другой работе. Равенство входов проверяет
-      # ключ, а равенство ВЫХОДА при равных входах проверено отдельно:
-      # sha256 двоичного после двух независимых сборок совпал знак в знак.
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      # Кеш мог отдать негодное: файл есть, а не запускается. Проверяем и
-      # собираем честно, если так. Молчаливого «ну и ладно» здесь нет.
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       # Записи корпуса доказательств могут отстать от печати ядра — та же
       # порода, что у семени: расхождение объявляют «числом», а не отказом,
       # и никто не краснеет. Прибор `--вложенность` печатает записи заново
@@ -2080,6 +1961,7 @@ jobs:
   # В запуске 152557838252 проверка грамматик заняла 33 мин 43 с.
   # За оставшееся время не успел установиться компилятор RISC-V.
   storozha-2:
+    needs: bootstrap-ci
     name: guards-selftest-2
     runs-on: ubuntu-latest
     timeout-minutes: 75
@@ -2087,25 +1969,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       - name: Build proof checker
         run: make -C flang/proof/checker
 
@@ -2320,6 +2185,7 @@ jobs:
   # 1050 с — около 22,5 мин; потолок 45 минут, как у `storozha`. Двоичный и
   # чекер берутся тем же путём, что в двух соседних работах.
   storozha-3:
+    needs: bootstrap-ci
     name: guards-selftest-3
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -2327,25 +2193,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       - name: Build proof checker
         run: make -C flang/proof/checker
 
@@ -2369,6 +2218,7 @@ jobs:
   # Подлог идёт перед своим сторожем: зелёному верят после того, как он
   # покраснел на подложенном.
   guards-called-again:
+    needs: bootstrap-ci
     name: guards-called-again
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -2378,25 +2228,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: binary-cache-again
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.binary-cache-again.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.binary-cache-again.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       # Подлог kernel-verdict гоняет записи через сверщик на C.
       - name: Build proof checker
         run: make -C flang/proof/checker
@@ -2440,6 +2273,7 @@ jobs:
   # тот же сторож идёт на раннере GitHub: замер на машине разработки — 16 мин и
   # 6,6 ГБ памяти.
   splicing-on-pull-request:
+    needs: bootstrap-ci
     name: splicing-on-pull-request
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -2450,21 +2284,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: binary-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+      - *use-ci
+      - *activate-bootstrap
       - name: Every called name is declared
         run: ./bootstrap/flang io scripts/guards/name-splicing-guard.fscript --на-веру --max-orders 8000
 
   guards-without-a-caller:
+    needs: bootstrap-ci
     name: guards-without-a-caller
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -2479,25 +2305,8 @@ jobs:
           fetch-depth: 0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: binary-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.binary-cache.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       - name: Guards that only the switched-off workflow called
         run: >-
           bootstrap/flang io scripts/guards/guard-runner.fscript --plan Run --timeout 900000 --max-orders 1000 --
@@ -2571,6 +2380,7 @@ jobs:
   # команды — 443 с, сверка с грамматикой — 60 с; вместе 15 минут. Набор одной
   # команды с тех пор вырос и идёт отдельной работой `argue-article-probes`.
   argue-probes:
+    needs: bootstrap-ci
     name: argue-probes
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -2580,17 +2390,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: binary-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+      - *use-ci
+      - *activate-bootstrap
       # Учебный текст, реферат с заложенными ошибками, числа, кванторы
       # вперемешку, роды шага и отрицательные контроли: подложная цитата,
       # необъявленное понятие, шаг сверх предела (ADR-0247, ADR-0252).
@@ -2615,6 +2416,7 @@ jobs:
   # считается один раз, и статьи идут разом по числу ядер; на машине разработки
   # набор занял 213 с вместо 1265 с при одном запуске на статью.
   argue-article-probes:
+    needs: bootstrap-ci
     name: argue-article-probes
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -2624,17 +2426,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: binary-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
+      - *use-ci
+      - *activate-bootstrap
       # Одна команда от статьи до отчёта (ADR-0253): карта рассуждения, допущения,
       # выброшенная цитата, разметка командой по частям, отчёт в JSON, пропущенный
       # шаг, роды шага и источник суждений. Программы перевода и языковая модель
@@ -2677,6 +2470,7 @@ jobs:
   # счёт на месте, — значит краснеет проба СВОИМ предметом (кодом на ложном
   # ожидании), а не сломанной сборкой.
   progony:
+    needs: bootstrap-ci
     name: runs-not-executed
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -2684,25 +2478,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       # Имена переменных — латиницей: POSIX не допускает кириллицу в именах
       # переменных оболочки.
       - name: Probe runs gate
@@ -2729,6 +2506,7 @@ jobs:
         run: bootstrap/flang io flang/proof/probes/runs-not-executed/run.fscript --plan Check --timeout 900000
 
   plan-rules-asked:
+    needs: bootstrap-ci
     name: plan-rules-asked
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -2736,25 +2514,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      - name: Restore binary cache
-        id: binary-cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.binary-cache.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      - name: Verify cached binary
-        if: steps.binary-cache.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::the cached binary does not start, rebuilding"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       - name: Probe the plan gate on a forged shell
         run: |
           set -eu
@@ -2792,6 +2553,7 @@ jobs:
 
   # ── Дорогая половина: только тег и ручной запуск ──────────────────────────
   korpus:
+    needs: bootstrap-ci
     name: corpus-examples
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
@@ -2800,39 +2562,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Check verdict cache
         uses: ./.github/actions/release-without-cache
-      # ── ДВОИЧНЫЙ БЕРЁТСЯ ГОТОВЫМ, ЕСЛИ ВХОДЫ СБОРКИ ТЕ ЖЕ ──────────────────
-      #
-      # 27 работ дерева собирали одно и то же заново. Ключ кеша — хеш ВСЕХ
-      # входов сборки (`bootstrap/*.c`, `*.h`, `Makefile`) ПЛЮС сами флаги:
-      # разойдись хоть один байт входа или флаг — ключ другой, и работа
-      # собирает честно. Тихо взять чужой двоичный ключ не позволяет.
-      #
-      # ЧЕМ ЭТО МЕНЯЕТ ДОВЕРИЕ, И ЭТО НАДО СКАЗАТЬ. Раньше каждая работа
-      # судила дерево двоичным, собранным ЕЮ ЖЕ. Теперь — двоичным, собранным
-      # из тех же байтов входа в другой работе. Равенство входов проверяет
-      # ключ, а равенство ВЫХОДА при равных входах проверено отдельно:
-      # sha256 двоичного после двух независимых сборок совпал знак в знак.
-      - name: Restore binary cache
-        id: kesh-dvoichnogo
-        uses: actions/cache@v4
-        with:
-          path: |
-            bootstrap/flang
-            bootstrap/libcompiler_flang.a
-          key: flang-bootstrap-${{ runner.os }}-${{ hashFiles('bootstrap/*.c', 'bootstrap/*.h', 'bootstrap/Makefile') }}-${{ env.FLANG_CFLAGS }}
-      - name: Build bootstrap
-        if: steps.kesh-dvoichnogo.outputs.cache-hit != 'true'
-        run: make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-      # Кеш мог отдать негодное: файл есть, а не запускается. Проверяем и
-      # собираем честно, если так. Молчаливого «ну и ладно» здесь нет.
-      - name: Verify cached binary
-        if: steps.kesh-dvoichnogo.outputs.cache-hit == 'true'
-        run: |
-          set -u
-          if ! ./bootstrap/flang --version >/dev/null 2>&1; then
-            echo "::warning::двоичный из кеша не запускается — собираю заново"
-            make -C bootstrap -j"$(nproc)" CFLAGS="$FLANG_CFLAGS"
-          fi
+      - *use-ci
+      - *activate-bootstrap
       # Корпусный режим `flang test <каталог>` есть ТОЛЬКО у двоичного, и учить
       # ему что-то ещё незачем: он написан на самом flang
       # (`flang/self/bootstrap/corpus.flang`, 763 строки), и вторая реализация
@@ -2861,6 +2592,7 @@ jobs:
         run: LC_ALL=C.UTF-8 ./bootstrap/flang io flang/scripts/discriminating-search.fscript --plan 'Различительный поиск' --max-steps 2000000000 --max-orders 100000
 
   translation-validation:
+    needs: bootstrap-default
     name: translation-validation
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -2869,14 +2601,14 @@ jobs:
       - name: Install Lean
         run: |
           set -eu
-          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -fsSL --retry 4 --retry-delay 2 --retry-max-time 120 --connect-timeout 10 --max-time 45 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --default-toolchain "$(cat flang/proof/lean/lean-toolchain)"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Check Lean version
         run: lean --version
-      - name: Build flang from the seed
-        run: make -C bootstrap -j"$(nproc)"
+      - *use-default
+      - *activate-bootstrap
       - name: Printed C agrees with the reference, counts within their bounds
         env:
           FLANG_TMP: ${{ runner.temp }}

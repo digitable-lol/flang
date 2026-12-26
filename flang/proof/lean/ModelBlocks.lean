@@ -10,6 +10,7 @@ import Semantics.Cases
 import Semantics.Lengths
 import Semantics.Forms
 import Semantics.Positions
+import Semantics.Carrier
 import Semantics.Closed
 import Semantics.Requirement
 import Semantics.Lists
@@ -627,6 +628,36 @@ theorem «принятое-условие» (j : Lean.Json) (src : List String) 
       exact ⟨rfl,i,hi,(Bool.and_eq_true _ _).mp ok |>.2⟩
     · cases hr
 
+def «судНосителя» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
+    Option (String × String × String) :=
+  match D with
+  | none => none
+  | some j =>
+    let f := «вЁлочках» h 2
+    let name := «вЁлочках» h 1
+    let n := «Второй».«номерПосле» h "строка "
+    let pr := «строкаБлока» b "принцип "
+    if b.contains "вид postcondition" && b.contains "вердикт доказано" &&
+        (b.filter (·.startsWith "принцип ")).length == 1 &&
+        («номерУтверждения» j f name).isSome && «Эталон».«хозяинСтроки» src n == some f &&
+        («Эталон».«строкаИсходника» src n).contains ("обеспечивает «" ++ name ++ "»") &&
+        «Эталон».Carrier.reject j f («вЁлочках» pr 1) («вЁлочках» pr 2) pr then
+      some ("утверждение-по-построению", "ОТВЕРГ",
+        "индукция от нуля с шагом один пропускает допустимый вход −1, истинность самого постусловия не оценивалась")
+    else none
+
+theorem «отказ-по-носителю» (j : Lean.Json) (src : List String) (h : String) (b : List String)
+    (r : String × String × String) (hr : «судНосителя» (some j) src h b = some r) :
+    r.2.1 = "ОТВЕРГ" ∧
+    let pr := «строкаБлока» b "принцип "
+    ¬«Эталон».Carrier.covers j («вЁлочках» h 2) («вЁлочках» pr 1) («вЁлочках» pr 2) := by
+  simp only [«судНосителя»] at hr
+  split at hr
+  · rename_i ok
+    cases hr
+    exact ⟨rfl,(«Эталон».Carrier.rejected _ _ _ _ _ ((Bool.and_eq_true _ _).mp ok).2).2.2⟩
+  · cases hr
+
 def «видыСписка» (j : Lean.Json) (f : String) : List String :=
   match («Эталон».«массив» j "functions").find? (fun g => «Эталон».«строка?» g "name" = f) with
   | none => []
@@ -897,6 +928,7 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
         else if «вид» = "утверждение-на-слове" then «судИндекса» D h b
         else if «вид» = "утверждение-посылки" && «проверена» then «судПосылокХодами» D «сырые» h b else none)
         |>.orElse (fun _ => if «проверена» then «судПутиСписка» D «сырые» h b else none)
+        |>.orElse (fun _ => if «вид» = "утверждение-посылки" then «судНосителя» D «сырые» h b else none)
       else if «вид» = "утверждение-ходы" then
         ((«судСчёта» D h b).orElse (fun _ => if «ходамиТребования?» b then «судПосылкой» D h else none)).orElse
           (fun _ => (if «проверена» then
@@ -1126,6 +1158,7 @@ run_cmd do
       ``«Эталон».«ограниченность-по-построению», ``«Эталон».«пример-на-значении»,
       ``«Эталон».«порядок-по-построению», ``«Эталон».«разбор-цели-по-условию»,
       ``«Эталон».«тождество-длин», ``«Эталон».«тождество-длин-в-эталоне», ``«Эталон».«база-по-пути-верна»,
+      ``«Перепись».«отказ-по-носителю», ``«Эталон».Carrier.rejected,
       ``«Перепись».«принятый-путь-списка», ``«Эталон».«Образ».foldChecked, ``«Эталон».«Образ».posChecked,
       ``«Перепись».«принятое-условие», ``«Эталон».«Образ».checked, ``«Эталон».«Образ».valid_at_any_fuel,
       ``«Перепись».«принятая-форма-на-пути», ``«Эталон».«форма-на-пути-верна»,

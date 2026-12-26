@@ -720,9 +720,9 @@ static void write_value(fl_value value) {
     const uint64_t mask = value.as.word.width >= 64u
                               ? UINT64_MAX
                               : ((UINT64_C(1) << value.as.word.width) - 1u);
-    const bool negative =
-        value.as.word.sign &&
-        (value.as.word.bits & (UINT64_C(1) << (value.as.word.width - 1u))) != 0u;
+    const bool negative = value.as.word.sign &&
+                          (value.as.word.bits &
+                           (UINT64_C(1) << (value.as.word.width - 1u))) != 0u;
     printf("{\"w\":\"%c%u\",\"v\":\"%s%" PRIu64 "\"}",
            value.as.word.sign ? 'i' : 'u', (unsigned)value.as.word.width,
            negative ? "-" : "",
@@ -1209,32 +1209,31 @@ static const cli_io_plan CLI_IO_PLANS[] = FL_PROGRAM_IO_PLANS;
 /* Сколько поручений исполнитель выдаёт, прежде чем сдаться. */
 #define CLI_IO_LIMIT 10000
 
-static const char *const CLI_IO_ORDERS[] = {
-    "Прочитать файл",
-    "Записать файл",
-    "Прочитать октеты из файла",
-    "Записать октеты в файл",
-    "Запросить",
-    "Текущее время",
-    "Случайное число",
-    "Случайные октеты",
-    "Показать",
-    "Ждать событие",
-    "Перечислить каталог",
-    "Запустить процесс",
-    "Запустить процесс с вводом",
-    "Запустить процесс с пределом",
-    "Открыть соединение",
-    "Принять соединение",
-    "Прочитать из соединения",
-    "Ответить в соединение",
-    "Прочитать октеты из соединения",
-    "Ответить октетами в соединение",
-    "Удалить файл",
-    "Завести временный каталог",
-    "Прочитать переменную среды",
-    "Прочитать доводы",
-    "Размер экрана"};
+static const char *const CLI_IO_ORDERS[] = {"Прочитать файл",
+                                            "Записать файл",
+                                            "Прочитать октеты из файла",
+                                            "Записать октеты в файл",
+                                            "Запросить",
+                                            "Текущее время",
+                                            "Случайное число",
+                                            "Случайные октеты",
+                                            "Показать",
+                                            "Ждать событие",
+                                            "Перечислить каталог",
+                                            "Запустить процесс",
+                                            "Запустить процесс с вводом",
+                                            "Запустить процесс с пределом",
+                                            "Открыть соединение",
+                                            "Принять соединение",
+                                            "Прочитать из соединения",
+                                            "Ответить в соединение",
+                                            "Прочитать октеты из соединения",
+                                            "Ответить октетами в соединение",
+                                            "Удалить файл",
+                                            "Завести временный каталог",
+                                            "Прочитать переменную среды",
+                                            "Прочитать доводы",
+                                            "Размер экрана"};
 
 static bool cli_io_is_order(fl_value value) {
   size_t index = 0;
@@ -1325,8 +1324,8 @@ static int cli_io_by_points(const void *left, const void *right) {
   return strcmp(*(const char *const *)left, *(const char *const *)right);
 }
 
-static fl_status cli_io_list_names(fl_ctx *ctx, const char *path,
-                                   fl_value *out, fl_error *error) {
+static fl_status cli_io_list_names(fl_ctx *ctx, const char *path, fl_value *out,
+                                   fl_error *error) {
   DIR *directory = opendir(path);
   char **names = NULL;
   size_t count = 0;
@@ -1681,11 +1680,12 @@ static void cli_io_plain(fl_value value, FILE *sink) {
     const uint64_t mask = value.as.word.width >= 64u
                               ? UINT64_MAX
                               : ((UINT64_C(1) << value.as.word.width) - 1u);
-    const bool negative =
-        value.as.word.sign &&
-        (value.as.word.bits & (UINT64_C(1) << (value.as.word.width - 1u))) != 0u;
+    const bool negative = value.as.word.sign &&
+                          (value.as.word.bits &
+                           (UINT64_C(1) << (value.as.word.width - 1u))) != 0u;
     fprintf(sink, "%s%" PRIu64, negative ? "-" : "",
-            negative ? ((~value.as.word.bits) & mask) + 1u : value.as.word.bits);
+            negative ? ((~value.as.word.bits) & mask) + 1u
+                     : value.as.word.bits);
     return;
   }
   case FL_STRING:
@@ -1746,8 +1746,7 @@ static int cli_io_refuse(const char *code, const char *message, int exit_code) {
 static const char *cli_io_say(fl_value value, const char *spare,
                               bool allow_empty, fl_ctx *ctx) {
   char *copy = NULL;
-  if (value.tag != FL_STRING ||
-      (!allow_empty && value.as.string.bytes == 0)) {
+  if (value.tag != FL_STRING || (!allow_empty && value.as.string.bytes == 0)) {
     return spare;
   }
   copy = (char *)fl_arena_alloc(ctx->arena, value.as.string.bytes + 1);
@@ -1781,9 +1780,8 @@ static int cli_io_run(const char *name, const cli_io_args *args) {
   }
   if (plan == NULL) {
     return cli_io_refuse("FLANG_UNKNOWN_PLAN",
-                         name[0] == '\0'
-                             ? "планов несколько — назовите нужный"
-                             : "не найден план",
+                         name[0] == '\0' ? "планов несколько — назовите нужный"
+                                         : "не найден план",
                          3);
   }
   fl_arena_init(&arena);

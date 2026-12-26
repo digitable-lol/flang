@@ -12,6 +12,7 @@ import Semantics.Forms
 import Semantics.Stack
 import Semantics.Traversal
 import Semantics.Neighbor
+import Semantics.Recorded
 import Semantics.Carrier
 import Semantics.Closed
 import Semantics.Requirement
@@ -638,6 +639,133 @@ def «видыДоводов» (j : Lean.Json) (f : String) : List String :=
     («Эталон».«массив» g "params").map fun p =>
       «Эталон».«строка?» ((«Эталон».«поле?» p "type").getD .null) "kind"
 
+/-- A registry entry is available only after the length invariant was
+    checked on the actual function and on this exact source declaration. -/
+def «длинаИзНачала» (j : Lean.Json) (src : List String) (hb : String × List String) : Bool :=
+  let (h,b) := hb
+  let f := «вЁлочках» h 2
+  let name := «вЁлочках» h 1
+  let n := «Второй».«номерПосле» h "строка "
+  b.contains "вердикт доказано" && b.contains "вид postcondition" &&
+    («номерУтверждения» j f name).isSome &&
+    «Эталон».«принятьДлины» («Эталон».«программаJson» j) true src f name n
+
+def «заверенныеДлины» (j : Lean.Json) (src : List String) (record h : String) : List «Постусловие» :=
+  let prior := («утвержденияТекстом» record).takeWhile (·.1 != h)
+  (prior.filter («длинаИзНачала» j src)).filterMap fun p =>
+    match «утверждение» p.1 p.2 src [] with
+    | .ok u => some («постусловиеИз» u)
+    | .error _ => none
+
+theorem «длина-из-начала» (j : Lean.Json) (src : List String) (h : String) (b : List String)
+    (ok : «длинаИзНачала» j src (h,b) = true) :
+    «Эталон».«принятьДлины» («Эталон».«программаJson» j) true src («вЁлочках» h 2)
+      («вЁлочках» h 1) («Второй».«номерПосле» h "строка ") = true := by
+  exact ((Bool.and_eq_true _ _).mp ok).2
+
+def «повторитьВывод» (j : Lean.Json) (src : List String) (record h : String) (b : List String) :
+    Except String «Утверждение» :=
+  «утверждение» h b src («определения» src («строкиРазв3» record)) («заверенныеДлины» j src record h)
+
+def «проверитьМеру» (j : Lean.Json) (src : List String) (record h : String) (b : List String) : Bool :=
+  match «повторитьВывод» j src record h b with
+  | .ok u => «принят?» u
+  | .error _ => false
+
+theorem «мера-на-пути» (j : Lean.Json) (src : List String) (record h : String) (b : List String)
+    (ok : «проверитьМеру» j src record h b = true) :
+    ∃ u, «повторитьВывод» j src record h b = .ok u ∧ «Принят» u := by
+  unfold «проверитьМеру» at ok
+  split at ok
+  · exact ⟨_,by assumption,«принят?-верно» _ ok⟩
+  · cases ok
+
+/-- A proof by cases on a string is accepted only with the same guard,
+    branch and scope as the postcondition. No arbitrary fourth step is skipped. -/
+def «строкиРазбора» (x a : String) (m : Nat) (builtin : Bool) : List String :=
+  let cond := if builtin then "пусто " ++ x else "( длина " ++ x ++ " ) равен 0"
+  let eq := "результат равен " ++ a
+  let target := "если " ++ cond ++ " то " ++ eq ++ " иначе да"
+  ["вывод цель ⟨" ++ target ++ "⟩",
+   "вывод 1 ГипО ⟨" ++ cond ++ "⟩ сам",
+   "вывод 2 Р5 ⟨" ++ eq ++ "⟩ из 1 строка " ++ toString m,
+   "вывод 3 Р1 ⟨" ++ target ++ "⟩ из 1 2",
+   "вывод конец"]
+
+#guard «строкиРазбора» "x" "a" 5 true != «строкиРазбора» "x" "a" 5 false
+#guard «строкиРазбора» "x" "a" 5 true != «строкиРазбора» "x" "a" 6 true
+
+def «шагПоСтроке» (P : «Эталон».«Программа») (src : List String) (f : String) (i : Nat)
+    (b : List String) : Bool :=
+  match «Эталон».«функцияПрограммы» P f with
+  | none => false
+  | some g =>
+    match g.«параметры», g.«постусловия»[i]? with
+    | [x,a], some q =>
+      let m := «Второй».«номерПосле» («строкаБлока» b "вывод 2 Р5 ") "строка "
+      let lines := b.filter (·.startsWith "вывод ")
+      «Эталон».«хозяинСтроки» src m == some f && «Эталон».«строкаИсходника» src m == "разбор " ++ x &&
+        [true,false].any (fun builtin => lines == «строкиРазбора» x a m builtin &&
+          «Эталон».«Образ».matchesExpr q.«выражение» («Эталон».Recorded.goal x a q.«связка» builtin))
+    | _,_ => false
+
+def «проверитьСтроку» (j : Lean.Json) (src : List String) (h : String) (b : List String) : Bool :=
+  let f := «вЁлочках» h 2
+  let name := «вЁлочках» h 1
+  let n := «Второй».«номерПосле» h "строка "
+  match «номерУтверждения» j f name with
+  | none => false
+  | some i =>
+    b.contains "вид postcondition" && b.contains "вердикт доказано" &&
+      «Эталон».«хозяинСтроки» src n == some f &&
+      («Эталон».«строкаИсходника» src n).contains ("обеспечивает «" ++ name ++ "»") &&
+      «видыДоводов» j f == ["string","number"] &&
+      «шагПоСтроке» («Эталон».«программаJson» j) src f i b &&
+      «Эталон».Recorded.accepts («Эталон».«программаJson» j) f i
+
+theorem «строка-на-пути» (j : Lean.Json) (src : List String) (h : String) (b : List String)
+    (ok : «проверитьСтроку» j src h b = true) :
+    ∃ i, «номерУтверждения» j («вЁлочках» h 2) («вЁлочках» h 1) = some i ∧
+      «Эталон».Recorded.accepts («Эталон».«программаJson» j) («вЁлочках» h 2) i = true := by
+  simp only [«проверитьСтроку»] at ok
+  split at ok
+  · cases ok
+  · exact ⟨_,by assumption,((Bool.and_eq_true _ _).mp ok).2⟩
+
+def «расширенноеСуждение» (s : «Суждение») (D : Option Lean.Json) (src : List String)
+    (record h : String) (b : List String) (replayed : Bool) : String × String :=
+  if s.«вердикт» = "ВНЕ" && replayed then
+    match D with
+    | some j =>
+      if s.«почему» = "Р5" && «проверитьСтроку» j src h b then
+        ("ПРИНЯЛ", "Р5 по строке: цель доказана в эталонной семантике")
+      else if s.«почему» = "М2" && «проверитьМеру» j src record h b then
+        ("ПРИНЯЛ", "М2: вывод перепроверен с доказанным постусловием функции шага")
+      else (s.«вердикт»,s.«почему»)
+    | none => (s.«вердикт»,s.«почему»)
+  else (s.«вердикт»,s.«почему»)
+
+theorem «новое-суждение» (s : «Суждение») (D : Option Lean.Json) (src : List String)
+    (record h : String) (b : List String) (replayed : Bool)
+    (old : s.«вердикт» = "ВНЕ")
+    (ok : («расширенноеСуждение» s D src record h b replayed).1 = "ПРИНЯЛ") :
+    replayed = true ∧ ∃ j, D = some j ∧
+      ((s.«почему» = "Р5" ∧ «проверитьСтроку» j src h b = true) ∨
+       (s.«почему» = "М2" ∧ «проверитьМеру» j src record h b = true)) := by
+  cases replayed with
+  | false => simp [«расширенноеСуждение»,old] at ok
+  | true =>
+    cases D with
+    | none => simp [«расширенноеСуждение»,old] at ok
+    | some j =>
+      refine ⟨rfl,j,rfl,?_⟩
+      simp only [«расширенноеСуждение»,old,decide_true,Bool.and_true,ite_true] at ok
+      split at ok
+      · rename_i hr; left; simpa only [Bool.and_eq_true,decide_eq_true_eq] using hr
+      split at ok
+      · rename_i hm; right; simpa only [Bool.and_eq_true,decide_eq_true_eq] using hm
+      · simp at ok
+
 def «судУсловия» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
     Option (String × String × String) :=
   match D with
@@ -1050,7 +1178,8 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
         «вТексте» := «вТексте» + «шаговВТексте» b
         «прочитано» := «прочитано» + s.«шагов»
         if s.«вердикт» = "НЕ ПРОЧЁЛ" then «неПрочёл» := «неПрочёл» + 1
-        IO.println s!"{«метка»}\t{«вид»}\t{«имя»}\tЧИТАЕТ\t{s.«вердикт»}\t{s.«почему»}"
+        let (v,reason) := «расширенноеСуждение» s D «исходник» «текст» h b «проверена»
+        IO.println s!"{«метка»}\t{«вид»}\t{«имя»}\tЧИТАЕТ\t{v}\t{reason}"
       | none => IO.println s!"{«метка»}\t{«вид»}\t{«имя»}\tЧИТАЕТ\tНЕ ПРОЧЁЛ\tприёмка блока не нашла"
     else if «вид» = "утверждение-вывод" then
       IO.println s!"{«метка»}\tутверждение-вывод-не-проигрывается\t{«имя»}\tНЕ ЧИТАЕТ\t\t"
@@ -1257,7 +1386,9 @@ theorem «принятая-таблица» (P : «Эталон».«Програ
 open Lean Elab Command in
 run_cmd do
   for «имя» in [``«Перепись».«принятый-блок-тотальности», ``«Перепись».«принятый-блок-над-рекурсией»,
-      ``«Эталон».Traversal.checked, ``«Перепись».«отказ-соседей», ``«Второй».Neighbor.rejected,
+      ``«Перепись».«новое-суждение», ``«принят?-верно»,
+      ``«Эталон».Recorded.checked, ``«Перепись».«строка-на-пути», ``«Перепись».«мера-на-пути»,
+      ``«Перепись».«длина-из-начала», ``«Эталон».Traversal.checked, ``«Перепись».«отказ-соседей», ``«Второй».Neighbor.rejected,
       ``«Перепись».«принятый-пример», ``«Перепись».«принятое-снятие», ``«Разбор».«ступень»,
       ``«Разбор».«формула-не-зависит-от-запаса»,
       ``«Перепись».«принятая-таблица», ``«Эталон».«неотрицательность-по-построению»,

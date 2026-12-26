@@ -41,8 +41,8 @@
   вариант «Making place» содержит setup: «Setup», debt: список строки
   вариант «Forging» содержит setup: «Setup», debt: список строки, place: строка
   вариант «Listing» содержит setup: «Setup», debt: список строки, place: строка
-  вариант «Writing list» содержит setup: «Setup», debt: список строки, place: строка
-  вариант «Probing» содержит setup: «Setup», debt: список строки, place: строка
+  вариант «Writing list» содержит setup: «Setup», debt: список строки, place: строка, paths: список строки
+  вариант «Probing» содержит setup: «Setup», debt: список строки, place: строка, paths: список строки
   вариант «Reading errors» содержит setup: «Setup», debt: список строки, place: строка, probes: список «Probe», pending: список «Probe», said: список «Said»
   вариант «Scanning» содержит setup: «Setup», place: строка
   вариант «Clearing» содержит verdict: «Продолжение»
@@ -828,7 +828,7 @@
             "/modules"] по "") и
             содержимое равным (соединить (отобразить («Sorted» от («Text lines» от output)) как path → соединить [path,
             "\n"] по "") по "")) и потом равным (вариант «Writing list» с setup равным setup и debt равным debt и
-            place равным place)
+            place равным place и paths равным («Text lines» от output))
         иначе «Clear» от place и («Not judged» от (соединить ["нет каталога библиотеки: ", (setup.«catalogue»)] по ""))
     случай любое
       то «Clear» от place и («Not judged» от (соединить ["нет каталога библиотеки: ", (setup.«catalogue»)] по ""))
@@ -845,12 +845,42 @@
           (голова.«module»), ".err"] по "")) и потом равным (вариант «Reading errors» с setup равным setup и
           debt равным debt и place равным place и probes равным probes и pending равным pending и said равным said)
 
+тотальная функция «Probe coverage»
+  принимает paths: список строки, lines: список строки
+  возвращает признак
+  пример «All modules may finish out of order»
+    дано paths равно ["/tmp/a.flang", "/tmp/b.flang"]
+    дано lines равно ["b\t3\t1\t25", "a\t0\t1\t42"]
+    ожидается да
+  пример «A duplicate cannot replace a missing module»
+    дано paths равно ["/tmp/a.flang", "/tmp/b.flang"]
+    дано lines равно ["a\t0\t1\t42", "a\t0\t1\t42"]
+    ожидается нет
+  пример «Partial output is not a verdict»
+    дано paths равно ["/tmp/a.flang", "/tmp/b.flang"]
+    дано lines равно ["a\t0\t1\t42"]
+    ожидается нет
+  пусть files равно (отобразить paths как path → свёртка (разделить path по "/")
+    начиная с "" как previous и part → part)
+  пусть found равно (отобразить lines как line → соединить [(«First piece» от line и "\t"), ".flang"] по "")
+  («Sorted» от files) равен («Sorted» от found)
+
+тотальная функция «Read probes»
+  принимает setup: «Setup», debt: список строки, place: строка, paths: список строки, lines: список строки
+  возвращает «Продолжение»
+  если «Probe coverage» от paths и lines
+    то «Probed» от setup и debt и place и (отобразить lines как line → «Probe of» от line)
+    иначе «Clear» от place и («Not judged» от "Список проверенных модулей не совпал со списком файлов")
+
 тотальная функция «After probing»
-  принимает setup: «Setup», debt: список строки, place: строка, reply: «Отклик»
+  принимает setup: «Setup», debt: список строки, place: строка, paths: список строки, reply: «Отклик»
   возвращает «Продолжение»
   разбор reply
     случай вариант «Процесс завершён» с код как code и вывод как output и ошибки как errors
-      то «Probed» от setup и debt и place и (отобразить («Text lines» от output) как line → «Probe of» от line)
+      то если code равен 0
+        то «Read probes» от setup и debt и place и paths и («Text lines» от output)
+        иначе «Clear» от place и («Not judged» от (соединить ["xargs завершился с кодом ",
+          (к строке code), ": ", errors] по ""))
     случай вариант «Процесс убит» с сигнал как signal и вывод как output и ошибки как errors
       то «Clear» от place и («Not judged» от (соединить ["прогон убит сигналом ", signal,
         " — поднимите срок потомка ключом --timeout"] по ""))
@@ -951,11 +981,12 @@
       то «After forging» от setup и debt и place и reply
     случай вариант «Listing» с setup как setup и debt как debt и place как place
       то «After listing» от setup и debt и place и reply
-    случай вариант «Writing list» с setup как setup и debt как debt и place как place
+    случай вариант «Writing list» с setup как setup и debt как debt и place как place и paths как paths
       то вариант «Сделать» с поручение равным («Probe order» от setup и
-          place) и потом равным (вариант «Probing» с setup равным setup и debt равным debt и place равным place)
-    случай вариант «Probing» с setup как setup и debt как debt и place как place
-      то «After probing» от setup и debt и place и reply
+          place) и потом равным (вариант «Probing» с setup равным setup и debt равным debt и
+          place равным place и paths равным paths)
+    случай вариант «Probing» с setup как setup и debt как debt и place как place и paths как paths
+      то «After probing» от setup и debt и place и paths и reply
     случай вариант «Reading errors» с setup как setup и debt как debt и place как place и probes как probes и pending как pending и said как said
       то «After error» от setup и debt и place и probes и pending и said и reply
     случай вариант «Scanning» с setup как setup и place как place

@@ -407,9 +407,31 @@ def «судитьБлок» (s : «Исх») («все» : List «Тоталь�
   | .«структура» _ _ m a d vs _ => { «беды» := «заг» ++ «бедыРекурсии» s k f true m a d vs «сам» «чужие» }
   | .«шаг» _ _ m a d vs _ => { «беды» := «заг» ++ «бедыРекурсии» s k f false m a d vs «сам» «чужие» }
 
-def «круги» («все» : List «Тотальность») : List String :=
+/-- Include calls made when the postconditions are evaluated. The name
+    following «обеспечивает» labels the property. It is not a call. -/
+def «Исх».«зовыПоста» (s : «Исх») (code : Array String) (known : List String) (f : String) :
+    List String := Id.run do
+  let mut result := []
+  let mut depth : Option Nat := none
+  for i in s.«внутри» f do
+    let l := «кодСтроки» code i
+    if l.isEmpty then continue
+    let indent := ((s.«сырая» i).toList.takeWhile (fun c => c == ' ' || c == '\t')).length
+    let start := l.startsWith "обеспечивает «"
+    if start then depth := some indent
+    else if indent ≤ depth.getD indent then
+      depth := none
+      continue
+    for u in («упоминания» l).drop (if start then 1 else 0) do
+      if !«конструктор?» u && (u.«после».startsWith "от " || u.«после» == "от" || known.contains u.«имя») then
+        result := u.«имя» :: result
+  return result.reverse.eraseDups
+
+def «круги» (s : «Исх») («все» : List «Тотальность») : List String :=
+  let code := «кодИсходника» s.«текст»
+  let known := s.«функции»
   let «рёбра» : List (String × String) := «все».flatMap fun t => match t with
-    | .«композиция» f _ zs => zs.filterMap (fun | .«функ» g _ => some (f, g) | _ => none)
+    | .«композиция» f _ zs => («зовомыеЗаписи» zs ++ s.«зовыПоста» code known f).map (fun g => (f,g))
     | _ => []
   let «шаг» := fun (e : List (String × String)) =>
     (e ++ e.flatMap (fun (a, b) => e.filterMap (fun (c, d) => if c = b then some (a, d) else none))).eraseDups
@@ -441,9 +463,26 @@ def «судитьТотальности» (s : «Исх») («обещано» 
   let r0 : «Суд» := { «беды» := («если» («обещано».getD 0 = «блоки».length)
       s!"шапка обещает тотальностей {«обещано».getD 0}, а блоков {«блоки».length}" ++ «форма») }
   let r := «все».foldl (fun r t => r.«и» («судитьБлок» s «все» t)) r0
-  let k := «круги» «все»
+  let k := «круги» s «все»
   let «безРанга» := («все».filter (fun t => («ранг» «все» («все».length + 1) t.«имя»).isNone)).map (·.«имя»)
   let r1 := r.«еслиНе» k.isEmpty s!"тотальность: зовы по кругу — {", ".intercalate k}"
   r1.«еслиНе» «безРанга».isEmpty s!"тотальность: ранг зовов не считается — круг через {", ".intercalate «безРанга»}"
+
+
+/-- The contract's name, text, comments and fields are not calls. The
+    continued line is evaluated. A return edge may come from the body. -/
+private def postProbe (s : String) : List String :=
+  let p := «исходник» ("тотальная функция «F»\n  возвращает число\n  обеспечивает «F» " ++ s ++ "\n  0")
+  p.«зовыПоста» («кодИсходника» p.«текст») ["F","G"] "F"
+
+#guard postProbe "да" == []
+#guard postProbe "результат равен «F»" == ["F"]
+#guard postProbe "результат равен\n    («G» от 2)" == ["G"]
+#guard postProbe "x.«F» равен 0 // «F» от 1" == []
+#guard postProbe "\"«F» от 1\" равен \"x\"" == []
+#guard postProbe "да /* «F» от 1 */" == []
+#guard postProbe "да\n  пример «F»\n    ожидается «F»" == []
+#guard («круги» («исходник» "тотальная функция «F»\n  обеспечивает «q» «G»\n  0\nтотальная функция «G»\n  «F»")
+  [.«композиция» "F" 1 [],.«композиция» "G" 4 [.«функ» "F" 1]]).contains "F"
 
 end «Второй»

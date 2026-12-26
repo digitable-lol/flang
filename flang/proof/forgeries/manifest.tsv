@@ -8,7 +8,7 @@ flang/test/fixtures/poddelka-element-po-nomeru.flang	flang/proof/checker/tests/r
 flang/test/fixtures/poddelka-integrality-from-fact.flang	flang/proof/checker/tests/records/corpus/poddelka-integrality-from-fact.record	program-lies
 flang/test/fixtures/poddelka-istinnaya-vetv.flang	flang/proof/checker/tests/records/corpus/poddelka-istinnaya-vetv.record	program-lies
 flang/test/fixtures/poddelka-konyunkciya.flang	flang/proof/checker/tests/records/corpus/poddelka-konyunkciya.record	program-lies
-flang/test/fixtures/poddelka-krug-pri-rabote.flang	flang/proof/checker/tests/records/corpus/poddelka-krug-pri-rabote.record	program-lies
+flang/test/fixtures/poddelka-krug-pri-rabote.flang	flang/proof/checker/tests/records/corpus/poddelka-krug-pri-rabote.record	record-lies
 flang/test/fixtures/poddelka-lozhnaya-polovina.flang	flang/proof/checker/tests/records/corpus/poddelka-lozhnaya-polovina.record	program-lies
 flang/test/fixtures/poddelka-mera-dliny-stroki.flang	flang/proof/checker/tests/records/corpus/poddelka-mera-dliny-stroki.record	program-lies
 flang/test/fixtures/poddelka-nachalo-po-postroeniyu.flang	flang/proof/checker/tests/records/corpus/poddelka-nachalo-po-postroeniyu.record	program-lies
@@ -44,3 +44,5 @@ flang/proof/forgeries/negative-zero/a-minus-a.flang	flang/proof/checker/tests/re
 flang/proof/examples/forgery-unfold-without-arguments.flang	flang/proof/checker/tests/records/corpus/forgery-unfold-without-arguments.record	record-lies
 flang/proof/examples/forgery-unfold-inside-a-list.flang	flang/proof/checker/tests/records/corpus/forgery-unfold-inside-a-list.record	record-lies
 flang/proof/examples/forgery-unfold-of-a-whole-comparison.flang	flang/proof/checker/tests/records/corpus/forgery-unfold-of-a-whole-comparison.record	record-lies
+flang/proof/map/order.flang	flang/proof/checker/tests/records/corpus/order.record	record-lies
+flang/test/fixtures/krug-tuda-i-obratno.flang	flang/proof/checker/tests/records/corpus/krug-tuda-i-obratno.record	record-lies

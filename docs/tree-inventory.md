@@ -79,7 +79,7 @@ $ bootstrap/flang run-script inventory:languages
 Больше миллиона строк C — не долг: 1 170 870 из
 них — `bootstrap/compiler_flang.c`, то есть сам компилятор, напечатанный из
 flang в C.
-<!-- СНЯТО 2026-12-26 строк bootstrap/compiler_flang.c = 1170870 (726b40ec6) -->
+<!-- СНЯТО 2026-12-26 строк bootstrap/compiler_flang.c = 1170870 (29d4303f4) -->
 
 ## Не долг: двенадцать доводов, у каждого свой счёт
 

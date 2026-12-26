@@ -253,7 +253,7 @@ CI также сверяет имена и результаты 29 контро�
 <!-- СНЯТО 2026-12-26 строк flang/proof/checker/checker.c = 17721 (composition calls) --> 17 721 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-12-26 файлов flang/proof/lean/*.lean = 53 (Forms through Recorded) --> 53 файла,
-<!-- СНЯТО 2026-12-26 строк-в flang/proof/lean/*.lean = 37815 (independent block replay) --> 37 815 строк.
+<!-- СНЯТО 2026-12-26 строк-в flang/proof/lean/*.lean = 37960 (compiled quotient call) --> 37 960 строк.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 
@@ -284,7 +284,7 @@ CI также сверяет имена и результаты 29 контро�
 | Тотальность обхода с функцией-параметром | `Traversal.checked` | `lean/Semantics/Traversal.lean` | — |
 | Перестановка слагаемых вне суммы | `«отказ-соседей»` и `Neighbor.rejected` | `lean/Semantics/Neighbor.lean`, `lean/ModelBlocks.lean` | — |
 | Разбор строки и свёртка с вызовом | `Recorded.checked`, `«мера-на-пути»` | `lean/Semantics/Recorded.lean`, `lean/ModelBlocks.lean` | — |
-| Частное в разрядах по основанию 2²² | `Represented.verifiedDigits` и `Represented.zeroDivisor` | `lean/ExactQuotient.lean` | — |
+| Частное в разрядах по основанию 2²² | `Represented.compiledCall`, `verifiedDigits` и `zeroDivisor` | `lean/ExactQuotient.lean` | — |
 | равенство результата списку, собранному из параметров | `«принятьСписок»`, «список-доказан» | `lean/Semantics/Lists.lean` | — |
 | чтение элемента из локального списка по номеру или длине | `«принятьИндекс»`, «индекс-доказан» | `lean/Semantics/Index.lean` | — |
 | утверждение, ложное в эталоне | `«опровергнутьНа»`, «опровергнуто-на-значениях»; `«судОпровержения»`, «опровергнутые-ходы» | `lean/Semantics/Requirement.lean`, `lean/ModelBlocks.lean` | — |

@@ -289,6 +289,7 @@
     "#print axioms Flang.ExactQuotient.correct\n",
     "#print axioms Flang.ExactQuotient.Source.Represented.verifiedDigits\n",
     "#print axioms Flang.ExactQuotient.Source.Represented.zeroDivisor\n",
+    "#print axioms Flang.ExactQuotient.Source.Represented.compiledCall\n",
     "#eval Flang.ExactQuotient.Source.Represented.checkCompiledAST \"bignum.json\"\n",
     "#print axioms Flang.Segal.Span.pullback\n",
     "#print axioms Flang.Segal.Span.pentagon\n",

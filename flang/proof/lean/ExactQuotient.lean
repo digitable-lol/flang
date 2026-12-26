@@ -371,16 +371,161 @@ theorem zeroDivisor (P : «Программа») (k a : Nat) :
   unfold execute «вызватьТело» division
   simp [unfoldAt, «Эталон».«шаг», args, body, syntaxOps, «найти», lt, add, rem, «беда», bind, Except.bind]
 
-/-- A regression check compares the parser output to the two terms used in
-    the theorem. The parser and the native runtime are outside this proof. -/
+/-- A successful comparison carries a proof of equality. Unsupported syntax
+    has no certificate. In particular, printed representations play no part. -/
+private def atom {α : Type} [DecidableEq α] (x y : α) : Option (PLift (x = y)) :=
+  if h : x = y then some ⟨h⟩ else none
+
+private def expression : (x y : «Выр») → Option (PLift (x = y))
+  | .«имя» x, .«имя» y => do
+    let ⟨h⟩ ← atom x y
+    return ⟨by rw [h]⟩
+  | .«лит» (.«число» x), .«лит» (.«число» y) => do
+    let ⟨h⟩ ← atom x y
+    return ⟨by rw [h]⟩
+  | .«список» [], .«список» [] => some ⟨rfl⟩
+  | .«список» [x], .«список» [y] => do
+    let ⟨h⟩ ← expression x y
+    return ⟨by rw [h]⟩
+  | .«вызов» f [], .«вызов» g [] => do
+    let ⟨h⟩ ← atom f g
+    return ⟨by rw [h]⟩
+  | .«вызов» f [x,y], .«вызов» g [a,b] => do
+    let ⟨hf⟩ ← atom f g
+    let ⟨hx⟩ ← expression x a
+    let ⟨hy⟩ ← expression y b
+    return ⟨by rw [hf, hx, hy]⟩
+  | .«двучлен» f x y, .«двучлен» g a b => do
+    let ⟨hf⟩ ← atom f g
+    let ⟨hx⟩ ← expression x a
+    let ⟨hy⟩ ← expression y b
+    return ⟨by rw [hf, hx, hy]⟩
+  | .«пусть» f x y, .«пусть» g a b => do
+    let ⟨hf⟩ ← atom f g
+    let ⟨hx⟩ ← expression x a
+    let ⟨hy⟩ ← expression y b
+    return ⟨by rw [hf, hx, hy]⟩
+  | .«если» c x y, .«если» d a b => do
+    let ⟨hc⟩ ← expression c d
+    let ⟨hx⟩ ← expression x a
+    let ⟨hy⟩ ← expression y b
+    return ⟨by rw [hc, hx, hy]⟩
+  | _, _ => none
+termination_by x _ => sizeOf x
+
+private def contract : (x y : List «Постусловие») → Option (PLift (x = y))
+  | [], [] => some ⟨rfl⟩
+  | [⟨n,k,x⟩], [⟨m,l,y⟩] => do
+    let ⟨hn⟩ ← atom n m
+    let ⟨hk⟩ ← atom k l
+    let ⟨hx⟩ ← expression x y
+    return ⟨by rw [hn, hk, hx]⟩
+  | _, _ => none
+
+private def declaration : (x y : «Функция») → Option (PLift (x = y))
+  | ⟨n,p,b,c⟩, ⟨m,q,d,e⟩ => do
+    let ⟨hn⟩ ← atom n m
+    let ⟨hp⟩ ← atom p q
+    let ⟨hb⟩ ← expression b d
+    let ⟨hc⟩ ← contract c e
+    return ⟨by rw [hn, hp, hb, hc]⟩
+
+private def lookup (P : «Программа») (g : «Функция») :
+    Option (PLift («функцияПрограммы» P g.«имя» = some g)) :=
+  match «функцияПрограммы» P g.«имя» with
+  | none => none
+  | some f => do
+    let ⟨h⟩ ← declaration f g
+    return ⟨congrArg some h⟩
+
+/-- Check the signature before projection. The semantic AST drops types and
+    preconditions. Reject duplicate declarations and unknown header fields. -/
+private def signature (j : Lean.Json) (g : «Функция») (total : Bool) (contracts : List String) : Bool := Id.run do
+  let [f] := («массив» j "functions").filter (fun x => «строка?» x "name" == g.«имя») | return false
+  let .obj fields := f | return false
+  let some (.arr ps) := «поле?» f "params" | return false
+  let clauses := «массив» f "postconditions"
+  if (clauses.map (fun x => «строка?» x "name")) != contracts then return false
+  let keys := ["name", "params", "returns", "total", "postconditions", "examples", "span", "body"]
+  let typ := Lean.Json.mkObj [("kind", .str "exactInt")]
+  return «поле?» f "total" == some (.bool total) && fields.toList.all (fun e => keys.contains e.1) &&
+    «поле?» f "returns" == some typ && ps.all (fun x => «поле?» x "type" == some typ)
+
+/-- The certificate is indexed by the actual program returned by the AST
+    reader. The parser, JSON reader and native runtime are outside the proof. -/
+def certificate (j : Lean.Json) : Option (PLift (Implements («программаJson» j))) := do
+  guard (signature j unitFunction true [] && signature j division false ["восстановление делимого"])
+  let p := «программаJson» j
+  let ⟨u⟩ ← lookup p unitFunction
+  let ⟨d⟩ ← lookup p division
+  return ⟨u, d⟩
+
+/-- The recursive calls double the divisor. A number of calls bounded by
+    the bit length of the dividend suffices for all positive divisors. -/
+private theorem bounded (P : «Программа») (hP : Implements P) (n a d : Nat)
+    (hd : 0 < d) (less : a < 2 ^ n * d) :
+    execute P (5 * n + 12) (encode a) (encode d) = .ok (encode (quotient a d hd)) := by
+  induction n generalizing d with
+  | zero =>
+    simp only [Nat.pow_zero, Nat.one_mul] at less
+    exact executeStep P hP 0 a d hd (fun h => False.elim (Nat.not_le_of_lt less h))
+  | succ n ih =>
+    rw [show 5 * (n + 1) + 12 = 5 * n + 5 + 12 by omega]
+    apply executeStep P hP
+    intro _
+    rw [show 5 * n + 5 + 7 = 5 * n + 12 by omega]
+    rw [Nat.pow_succ, Nat.mul_assoc, Nat.two_mul] at less
+    exact ih _ (by omega) less
+
+def invoke (P : «Программа») (fuel : Nat) (a d : «Зн») : «Исход» :=
+  «выч» P fuel [] (.«вызов» "Частное точных целых" [.«лит» a, .«лит» d])
+
+private theorem enter (P : «Программа») (hP : Implements P) (k : Nat) (a d : «Зн») :
+    invoke P (k + 2) a d = execute P (k + 1) a d := by
+  have hp : division.«параметры» = ["делимое", "делитель"] := rfl
+  simp [invoke, unfoldAt, «Эталон».«шаг», «вычВсе», hP.2, hp, «привязать»,
+        bind, Except.bind, pure, Except.pure, execute, args]
+
+def budget (a : Nat) : Nat := 5 * (a.log2 + 1) + 13
+
+/-- A call by name in the program decoded from the compiler output. No
+    separate assumption about function lookup or the postcondition is needed.
+    The same call and fuel budget cover division by zero. -/
+theorem compiledCall (j : Lean.Json) (accepted : (certificate j).isSome = true)
+    (xs ys : List Nat) (hx : canonical xs) (hy : canonical ys) :
+    invoke («программаJson» j) (budget (value xs)) (digits xs) (digits ys) =
+      if value ys = 0 then «беда» "FLANG_PROPERTY" else .ok (encode (value xs / value ys)) := by
+  have hp : Implements («программаJson» j) := ((certificate j).get accepted).down
+  rw [← canonicalDigits xs hx, ← canonicalDigits ys hy, budget]
+  let n := (value xs).log2 + 1
+  rw [enter _ hp (5 * n + 11)]
+  split
+  · next h =>
+    rw [h]
+    exact zeroDivisor _ (5 * n + 7) _
+  · next h =>
+    have hd := Nat.pos_of_ne_zero h
+    have lt : value xs < 2 ^ n * value ys :=
+      Nat.lt_of_lt_of_le Nat.lt_log2_self (Nat.le_mul_of_pos_right _ hd)
+    rw [← correct _ _ hd]
+    exact bounded _ hp n _ _ hd lt
+
+#guard (declaration division division).isSome
+#guard (declaration unitFunction {unitFunction with «тело» := .«список» []}).isNone
+#guard (declaration division {division with «параметры» := ["делитель", "делимое"]}).isNone
+#guard (declaration division {division with «постусловия» := []}).isNone
+#guard (declaration division {division with «постусловия» := [{post with «код» := ""}]}).isNone
+
 def checkCompiledAST (path : System.FilePath) : IO Unit := do
   let .ok j := Lean.Json.parse (← IO.FS.readFile path) | throw (IO.userError "Malformed Bignum AST")
-  let p := «программаJson» j
-  for g in [unitFunction, division] do
-    let some actual := «функцияПрограммы» p g.«имя»
-      | throw (IO.userError s!"Missing function {g.«имя»}")
-    unless reprStr actual == reprStr g do
-      throw (IO.userError s!"Bignum AST differs from the proof for {g.«имя»}")
+  unless (certificate j).isSome do
+    throw (IO.userError "Bignum AST differs from the proof")
+  let call := invoke («программаJson» j) (budget (2^63)) (digits [0, 0, 524288])
+  let .ok q := call (digits [2]) | throw (IO.userError "Bignum call failed")
+  unless «равны» q (digits [0, 0, 262144]) do
+    throw (IO.userError "Expected 2^63 / 2 = 2^62")
+  let .error (.«беда» "FLANG_PROPERTY") := call (digits [])
+    | throw (IO.userError "Expected FLANG_PROPERTY for divisor zero")
   IO.println "BIGNUM_AST_OK"
 
 example : value [0, 0, 524288] = 2 ^ 63 := by decide

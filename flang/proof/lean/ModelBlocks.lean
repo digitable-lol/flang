@@ -9,7 +9,7 @@ import Semantics.Ceiling
 import Semantics.Cases
 import Semantics.Lengths
 import Semantics.Forms
-import Semantics.Positions
+import Semantics.Insertion
 import Semantics.Carrier
 import Semantics.Closed
 import Semantics.Requirement
@@ -670,7 +670,8 @@ def «видыСписка» (j : Lean.Json) (f : String) : List String :=
       else if kind = "fn" then "fn" else ""
 
 def «принимаетСписок» (P : «Эталон».«Программа») (types : List String) (f : String) (i : Nat) : Bool :=
-  «Эталон».«Образ».foldApplies P types f i || «Эталон».«Образ».posApplies P types f i
+  «Эталон».«Образ».foldApplies P types f i || «Эталон».«Образ».posApplies P types f i ||
+    «Эталон».«Образ».acceptsGrowth P f i
 
 def «судПутиСписка» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) :
     Option (String × String × String) :=
@@ -688,7 +689,7 @@ def «судПутиСписка» (D : Option Lean.Json) (src : List String) (h
           («Эталон».«строкаИсходника» src n).contains ("обеспечивает «" ++ name ++ "»") &&
           «принимаетСписок» («Эталон».«программаJson» j) («видыСписка» j f) f i then
         some ("утверждение-по-построению", "ПРИНЯЛ",
-          "индукция по списку в эталоне при длине до 2^53 включительно")
+          "индукция по списку при длинах входа и результата не более 2^53")
       else none
 
 theorem «принятый-путь-списка» (j : Lean.Json) (src : List String) (h : String) (b : List String)
@@ -1158,6 +1159,7 @@ run_cmd do
       ``«Эталон».«ограниченность-по-построению», ``«Эталон».«пример-на-значении»,
       ``«Эталон».«порядок-по-построению», ``«Эталон».«разбор-цели-по-условию»,
       ``«Эталон».«тождество-длин», ``«Эталон».«тождество-длин-в-эталоне», ``«Эталон».«база-по-пути-верна»,
+      ``«Эталон».«Образ».growthChecked,
       ``«Перепись».«отказ-по-носителю», ``«Эталон».Carrier.rejected,
       ``«Перепись».«принятый-путь-списка», ``«Эталон».«Образ».foldChecked, ``«Эталон».«Образ».posChecked,
       ``«Перепись».«принятое-условие», ``«Эталон».«Образ».checked, ``«Эталон».«Образ».valid_at_any_fuel,

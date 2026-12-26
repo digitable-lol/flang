@@ -607,6 +607,60 @@ def «обстСоседей» (src : List String) (h : String) (b : List String
   { «исх» := s, «свои» := b, «цель» := «Второй».«т» goal, «функция» := f, «по» := args.«имена».headD "",
     «хвост» := args.«хвост», «обяз» := name }
 
+/-- Checking a postcondition of one total function is independent of
+    rejecting a different function's termination proof in the same file.
+    Demand a fresh replay from the source with no external facts, plus
+    the existing semantic proof of this goal. Never relabel the record. -/
+def «самостоятельныеХоды» (src : List String) (h : String) (b : List String) : Bool :=
+  let p := «Второй».«проигратьБлок» («обстСоседей» src h b)
+  let steps := b.filter (·.startsWith "ход ")
+  decide (p.«беды» = [] ∧ p.«неВзялся» = [] ∧ p.«безПривязки» = 0 ∧ p.«оборван» = false ∧
+    p.«проиграно» = 1 ∧ p.«ходов» > 0 ∧ steps.length = p.«ходов» + 2 ∧
+    steps.head? = some "ход цель" ∧ steps.getLast? = some "ход конец")
+
+def «блокОтдельно» (D : Option Lean.Json) (src lines : List String)
+    (h : String) (b : List String) (verdict : String) : Option (String × String × String) :=
+  match D with
+  | none => none
+  | some j =>
+    let f := «вЁлочках» h 2
+    let name := «вЁлочках» h 1
+    let n := «Второй».«номерПосле» h "строка "
+    let P := some («Эталон».«программаJson» j)
+    let blocks := («прочиеБлоки» lines).filter (·.1 == "тотальность")
+    let own := blocks.filter (·.2.1 == f)
+    if verdict.startsWith "НЕ СОШЛОСЬ" &&
+        (blocks.any (fun (_,g,t) => g != f &&
+          («судТотальности» P g t).2.2 == "круг зовов через постусловие функции")) &&
+        own.length == 1 && own.all (fun (_,g,t) => («судТотальности» P g t).2.1 == "ПРИНЯЛ") &&
+        b.contains "вердикт доказано" && («номерУтверждения» j f name).isSome &&
+        «Эталон».«хозяинСтроки» src n == some f &&
+        («Эталон».«строкаИсходника» src n).startsWith ("обеспечивает «" ++ name ++ "» ") &&
+        «самостоятельныеХоды» src h b && («судХодов» D src h b).isSome then
+      some ("утверждение-по-построению", "ПРИНЯЛ",
+        "цель доказана в эталоне, ходы проверены отдельно, тотальность другой функции отвергнута")
+    else none
+
+theorem «отдельно-проверено» (D : Option Lean.Json) (src lines : List String)
+    (h : String) (b : List String) (verdict : String) (r : String × String × String)
+    (ok : «блокОтдельно» D src lines h b verdict = some r) :
+    let p := «Второй».«проигратьБлок» («обстСоседей» src h b)
+    («судХодов» D src h b).isSome = true ∧ p.«беды» = [] ∧ p.«неВзялся» = [] ∧
+      p.«безПривязки» = 0 ∧ p.«оборван» = false ∧ p.«проиграно» = 1 ∧
+      (b.filter (·.startsWith "ход ")).length = p.«ходов» + 2 := by
+  cases D with
+  | none => cases ok
+  | some j =>
+    simp only [«блокОтдельно»] at ok
+    split at ok
+    · rename_i valid
+      obtain ⟨prior,judged⟩ := (Bool.and_eq_true _ _).mp valid
+      have replay := ((Bool.and_eq_true _ _).mp prior).2
+      simp only [«самостоятельныеХоды»,decide_eq_true_eq] at replay
+      obtain ⟨h1,h2,h3,h4,h5,_,h6,_⟩ := replay
+      exact ⟨judged,h1,h2,h3,h4,h5,h6⟩
+    · cases ok
+
 def «судСоседей» (D : Option Lean.Json) (src : List String) (h : String) (b : List String) (verdict : String) :
     Option (String × String × String) :=
   if verdict.startsWith "НЕ СОШЛОСЬ" && «Второй».Neighbor.rejects b &&
@@ -1167,7 +1221,7 @@ def «одна» («деревья» «метка» «исх» «зап» : Stri
           (fun _ => (if «проверена» then
               («судХодов» D «сырые» h b).orElse (fun _ =>
                 («судФормыНаПути» D «сырые» h b).orElse (fun _ => «судУсловия» D «сырые» h b))
-            else none).orElse
+            else «блокОтдельно» D «сырые» «строки» h b «вердиктЗаписи»).orElse
             (fun _ => («судОпровержения» D h b).orElse (fun _ => «судСоседей» D «сырые» h b «вердиктЗаписи»)))
       else none
     if let some («видП», «вердикт», «причина») := «построение» then
@@ -1386,7 +1440,7 @@ theorem «принятая-таблица» (P : «Эталон».«Програ
 open Lean Elab Command in
 run_cmd do
   for «имя» in [``«Перепись».«принятый-блок-тотальности», ``«Перепись».«принятый-блок-над-рекурсией»,
-      ``«Перепись».«новое-суждение», ``«принят?-верно»,
+      ``«Перепись».«отдельно-проверено», ``«Перепись».«новое-суждение», ``«принят?-верно»,
       ``«Эталон».Recorded.checked, ``«Перепись».«строка-на-пути», ``«Перепись».«мера-на-пути»,
       ``«Перепись».«длина-из-начала», ``«Эталон».Traversal.checked, ``«Перепись».«отказ-соседей», ``«Второй».Neighbor.rejected,
       ``«Перепись».«принятый-пример», ``«Перепись».«принятое-снятие», ``«Разбор».«ступень»,

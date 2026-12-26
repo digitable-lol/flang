@@ -809,6 +809,35 @@ def «пустьМешает» (p : «Прогон») (o : «Обст») («ф»
         some s!"развёртка «{«ф»}»: имя «{«им»}», связанное «пусть» строки {i}, связано и утверждением либо уже стоит в цели — после развёртки это было бы одно имя"
       else none
 
+/-- A nested constructor can pass an outer parameter as one of its fields.
+    The branch must not use that name until the fields have been substituted.
+    Permit only simple renamings that cannot capture or rewrite one another. -/
+def «поляВложенногоВызова» (pattern arg body first : String) : Bool := Id.run do
+  let fields := «сверху» («разрез» («словаС» pattern 1) "с").«право» "и"
+  let values := «сверху» («разрез» arg "с").«право» "и"
+  if first.isEmpty || fields.isEmpty || fields.length != values.length ||
+      «естьТ» body first || «подСвязывателем» body || body.contains "→" then return false
+  let mut seen := []
+  let mut bound := []
+  for (field, value) in fields.zip values do
+    let [name, "как", x] := field.splitOn " " | return false
+    let [label, "равным", y] := value.splitOn " " | return false
+    if name.isEmpty || name != label || x.isEmpty || x == first || (x != y && y != first) ||
+        seen.contains name || bound.contains x then return false
+    seen := name :: seen
+    bound := x :: bound
+  return true
+
+private def nestedFields (arg : String) (body : String := "x равен y") : Bool :=
+  «поляВложенногоВызова» "случай вариант «P» с a как x и b как y" ("вариант «P» с " ++ arg) body "t"
+
+#guard nestedFields "a равным x и b равным t"
+#guard !nestedFields "a равным x и b равным x"
+#guard !nestedFields "a равным x и a равным t"
+#guard !nestedFields "b равным t и a равным x"
+#guard !nestedFields "a равным x и b равным t" "x равен t"
+#guard !nestedFields "a равным x и b равным t" "пусть t равно 0"
+
 /-- Тело, которым развёртка заменяет вызов: `.error (да, …)` — беда, `.error (нет, …)` — не
     взялся. Развёртка без строки исходника (тело — только из записи) не берётся: тело
     записи ничем не сверено (ADR-0220 §2.7). Развёртка по варианту — только когда тело
@@ -820,14 +849,18 @@ def «телоРазвёртки» (p : «Прогон») (l : String) (o : «О
   let «имя» := «ёлочка» «что» 1
   let mut «довод» := «обрезать» («после» «что» s!"«{«имя»}» от ")
   let mut «первыйДовод» := true
-  if o.«хвост» ≠ "" && «довод».endsWith o.«хвост» then «довод» := («довод».dropEnd o.«хвост».length).toString
+  let suffix := o.«хвост» != "" && «довод».endsWith o.«хвост»
+  let mut nested := false
+  if suffix then «довод» := («довод».dropEnd o.«хвост».length).toString
   -- ХВОСТ ДОВОДОВ БЕЗ ПОДПИСИ (ADR-0186): прочие доводы знак в знак — параметры функции
-  if o.«хвост» = "" then
+  -- When a nested call has a different arity, verify its own trailing parameters.
+  if o.«хвост» = "" || (!suffix && «довод».startsWith "( вариант «") then
     let «арги» := «доводыВызова» «довод»
     let «пар» := (o.«исх».«доводы» «имя»).«голые»
     if «арги».length > 1 && «арги».length = «пар».length &&
        ((«арги».drop 1).zip («пар».drop 1)).all (fun (a, x) => «голо» («ужатьТ» («т» a)) = x) then
       «довод» := «арги».headD «довод»
+      nested := !o.«хвост».isEmpty
     else if «арги».length > 1 then «первыйДовод» := false
   «довод» := «ужатьТ» («обрезать» «довод»)
   -- Довод со знаком сверху либо довод-вызов — не конструктор: второе его слово не имя
@@ -886,8 +919,11 @@ def «телоРазвёртки» (p : «Прогон») (l : String) (o : «О
     | some (r, «разб») =>
       if «обрезать» «разб» ≠ p1 || «отступ» (o.«исх».«сырая» («где» - 1)) ≠ «отступ» (o.«исх».«сырая» r) + 2 || «где» - 1 ≤ r then
         return .error (false, s!"развёртка «{«имя»}»: над строкой {«где»} не случай разбора первого параметра «{p1}»")
-      let «ветвь» := «телоПоОбразцу» «образец» («т» («словаС» «тело» 1)) «довод»
-      if «естьТ» «ветвь» p1 && «довод» ≠ p1 then
+      let original := «т» («словаС» «тело» 1)
+      if nested && !«поляВложенногоВызова» «образец» «довод» original p1 then
+        return .error (false, s!"развёртка «{«имя»}»: не установлена подстановка полей вложенного вызова")
+      let «ветвь» := «телоПоОбразцу» «образец» original «довод»
+      if !nested && «естьТ» «ветвь» p1 && «довод» ≠ p1 then
         return .error (false, s!"развёртка «{«имя»}»: разбираемый параметр «{p1}» стоит в ветви")
       return .ok «ветвь»
 

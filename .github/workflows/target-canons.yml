@@ -1,9 +1,19 @@
 name: Target canons
 
 on:
+  pull_request:
+    paths:
+      - "flang/self/emit-*.flang"
+      - "flang/src/emit/**"
+      - "scripts/targets/target-canons.*"
+      - ".github/workflows/target-canons.yml"
   schedule:
     - cron: "0 5 * * 1"
   workflow_dispatch:
+
+concurrency:
+  group: target-canons-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read

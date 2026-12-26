@@ -892,7 +892,9 @@
     ожидается запись «Brace» с «kind» равным "object" и «statement» равным да
   пусть «до» равно («Trimmed» от «перед»)
   пусть «класс» равно «Starts with any» от «строка» и ["class ", "export class "]
-  пусть «блок» равно «класс» или («Ends with any» от «до» и («Block openers»)) или (пусто «до»)
+  пусть «заголовок» равно («Starts with any» от «до» и ["export function ", "function ", "): "])
+  пусть «тело» равно «заголовок» и притом («до» содержит "): ")
+  пусть «блок» равно «класс» или «тело» или («Ends with any» от «до» и («Block openers»)) или (пусто «до»)
   пусть «утверждение» равно «Starts with any» от «строка» и («Statement starts»)
   «Brace of» от (если «блок» то "block" иначе "object") и «утверждение»
 
@@ -1145,6 +1147,12 @@
 тотальная функция «Tidy JS»
   принимает «текст»: строка
   возвращает строка
+  пример «A typed function ends its return statement inside the body»
+    дано «текст» равно "export function f(x: number): number {\n  return x\n}"
+    ожидается "export function f(x: number): number {\n  return x;\n}"
+  пример «A typed body after a wrapped signature contains an object expression»
+    дано «текст» равно "function f(\n  x: number,\n): Box {\n  return { x }\n}"
+    ожидается "function f(\n  x: number,\n): Box {\n  return { x };\n}"
   пример «A statement gets its semicolon»
     дано «текст» равно "const x = f(1)"
     ожидается "const x = f(1);"
@@ -2119,6 +2127,52 @@
   пусть chosen равно (если shorter то alone иначе aligned)
   если holds то chosen иначе пустой список
 
+тотальная функция «C constant step»
+  принимает acc: «C words», sign: строка
+  возвращает «C words»
+  пусть cur равно (acc.«cur»)
+  если (длина cur) равен 30
+    то запись «C words» с «done» равным (добавить cur к (acc.«done»)) и «cur» равным sign
+    иначе запись «C words» с «done» равным (acc.«done») и «cur» равным (соединить cur с sign)
+
+тотальная функция «C constant pieces»
+  принимает text: строка
+  возвращает список строки
+  пример «A wide character occupies at most two columns»
+    дано text равно "1234567890123456789012345678中aб"
+    ожидается ["1234567890123456789012345678中a", "б"]
+  пусть start равно (запись «C words» с «done» равным пустой список и «cur» равным "")
+  пусть chars равно (разложить text на символы)
+  пусть split равно (свёртка chars начиная с start как acc и sign → «C constant step» от acc и sign)
+  добавить (split.«cur») к (split.«done»)
+
+тотальная функция «C literal rows»
+  принимает «head»: строка, body: строка
+  возвращает список строки
+  пример «Adjacent literal tokens keep both lengths»
+    дано «head» равно "static const fl_value a = {"
+    дано body равно "{.string = {\"123456789012345678901234567890ю\", 32, 31}}};"
+    ожидается ["static const fl_value a = {", "    FL_STRING,",
+      "    {.string = {\"123456789012345678901234567890\"", "                \"ю\",", "                32, 31}}};"]
+  пример «A backslash escape stays intact»
+    дано «head» равно "static const fl_value a = {"
+    дано body равно "{.string = {\"a\\n\", 2, 2}}};"
+    ожидается пустой список
+  пусть parts равно (разделить body по "\"")
+  пусть prefix равно («First of» от parts)
+  пусть suffix равно («C last of» от parts)
+  пусть shape равно (prefix равен "{.string = {") и притом (suffix начинается с ", ")
+  если (не shape) или ((длина parts) не равен 3) или (body содержит "\\")
+    то пустой список
+    иначе
+      пусть value равно («First of» от («C tail of» от parts))
+      пусть pieces равно («C constant pieces» от value)
+      пусть quoted равно (отобразить pieces как part → «C quoted» от part)
+      пусть joined равно (соединить quoted по "\n                ")
+      пусть init равно (соединить ["    {.string = {", joined, ","] по "")
+      пусть sizes равно (соединить "                " с («Piece» от suffix и 3 и (длина suffix)))
+      «Соединить списки» от [«head», "    FL_STRING,"] и (добавить sizes к (разделить init по "\n"))
+
 тотальная функция «C wrap constant»
   принимает line: строка
   возвращает список строки
@@ -2136,7 +2190,9 @@
   пусть beside равно [(соединить «head» с "FL_STRING,"), (соединить («C spaces» от (длина «head»)) с body)]
   пусть under равно [«head», (соединить "    FL_STRING, " с body)]
   пусть apart равно [«head», "    FL_STRING,", (соединить "    " с body)]
-  «C first fitting» от (kind и притом value и притом («C name only» от name)) и [beside, under, apart]
+  пусть allowed равно kind и притом value и притом («C name only» от name)
+  пусть simple равно («C first fitting» от allowed и [beside, under, apart])
+  если allowed и притом (пусто simple) то «C literal rows» от «head» и body иначе simple
 
 тотальная функция «C assignment shape»
   принимает lead: строка, value: строка, body: строка

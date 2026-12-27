@@ -27,7 +27,6 @@ proof.verdict	{file}: {verdict} — утверждений {claims}: доказ�
 {verdict}	НЕЗАВИСИМАЯ ПРОВЕРКА НЕПОЛНА	INDEPENDENT CHECK INCOMPLETE
 {verdict}	НЕТ УТВЕРЖДЕНИЙ	NO CLAIMS
 {verdict}	ПРОВЕРЕНО ЯДРОМ	VERIFIED BY THE KERNEL
-{verdict}	ДОКАЗАНО ЯДРОМ	PROVED BY THE KERNEL
 {verdict}	ПРОВЕРЕНО САМОСТОЯТЕЛЬНО	VERIFIED ON ITS OWN
 {verdict}	НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ	NOT PROVED — THE SUPPORT WAS NOT JUDGED
 {verdict}	НЕ ПРОВЕРЕНО	NOT VERIFIED

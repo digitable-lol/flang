@@ -11467,10 +11467,11 @@ static void proof_say_verdict(const char *path, const proof_tally *t, int code, 
     word = strict ? proof_strict_gap(t) : proof_default_gap(t);
   } else if (t->total == 0) {
     word = "НЕТ УТВЕРЖДЕНИЙ";
-  } else if (t->checker != 0 || proof_replay.replayed != t->proved) {
-    word = strict ? "ДОКАЗАНО ЯДРОМ" : "ПРОВЕРЕНО ЯДРОМ";
+  } else if (strict) {
+    /* The falsifier and argument tools read this prefix. Replay has its own line. */
+    word = "ДОКАЗАНО";
   } else {
-    word = strict ? "ДОКАЗАНО" : "ПРОВЕРЕНО САМОСТОЯТЕЛЬНО";
+    word = t->checker == 0 && proof_replay.replayed == t->proved ? "ПРОВЕРЕНО САМОСТОЯТЕЛЬНО" : "ПРОВЕРЕНО ЯДРОМ";
   }
   msg_printf(stderr, "proof.verdict",
           "%s: %s — утверждений %ld: доказано %ld, условно %ld, сетка %ld, объявлено, не доказано %ld, "

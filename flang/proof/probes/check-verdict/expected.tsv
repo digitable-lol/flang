@@ -16,7 +16,12 @@ induction-leaves-cases-open.flang	check	1	теорема «скидка не б�
 induction-leaves-cases-open.flang	check --explain	1	порядок по построению не проходит
 independent-check-replays-all.flang	check --proof --strict --independent	0	ДОКАЗАНО
 independent-check-replays-a-part.flang	check --proof --strict --independent	3	независимая проверка повторила 2 из 3 доказанных
-independent-check-replays-a-part.flang	check --proof --strict	0	ДОКАЗАНО
+independent-check-replays-all.flang	check --proof --json --independent	0	ПРОВЕРЕНО САМОСТОЯТЕЛЬНО
+independent-check-replays-a-part.flang	check --proof --strict --independent	3	НЕЗАВИСИМАЯ ПРОВЕРКА НЕПОЛНА
+independent-check-replays-a-part.flang	check --proof --json --independent	3	код возврата 3
+independent-check-replays-a-part.flang	check --proof --json	0	ПРОВЕРЕНО ЯДРОМ
+independent-check-replays-a-part.flang	check --proof --explain	0	ПРОВЕРЕНО ЯДРОМ
+independent-check-replays-a-part.flang	check --proof --strict	0	ДОКАЗАНО ЯДРОМ
 proved-postcondition.flang	human	0	Доказано               1/1
 proved-postcondition.flang	human --proof	0	Подтверждено повторно
 tested-postcondition.flang	human --strict	3	Только на примерах

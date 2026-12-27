@@ -24,6 +24,10 @@ check.place-without-file	место указано строкой и столб�
 check.deprecated-warnings	предупреждений FLANG_DEPRECATED: {count} — смысл этих мест изменится в выпуске, который сменит смысл чисел; код возврата они не меняют; места — с «--explain», заглушить — «--silence FLANG_DEPRECATED»	FLANG_DEPRECATED warnings: {count} — the meaning of these places will change in the release that changes the meaning of numbers; they do not change the exit code; places — with «--explain», silence them — «--silence FLANG_DEPRECATED»
 run.not-checked	{file}: не запущено — программа не прошла проверку разбора, связывания и типов; согласие на недоказанное эту проверку не снимает	{file}: not run — the program did not pass the parsing, linking and type checks; consent to unproven claims does not lift these checks
 proof.verdict	{file}: {verdict} — утверждений {claims}: доказано {proved}, условно {conditional}, сетка {grid}, объявлено, не доказано {declared}, отвергнуто {refused}, нарушено {violated}; законов на сетке {laws-grid}, на веру {laws-trusted} — код возврата {code}	{file}: {verdict} — claims {claims}: proved {proved}, conditionally {conditional}, grid {grid}, declared but not proved {declared}, refused {refused}, violated {violated}; laws on a grid {laws-grid}, on trust {laws-trusted} — exit code {code}
+{verdict}	НЕЗАВИСИМАЯ ПРОВЕРКА НЕПОЛНА	INDEPENDENT CHECK INCOMPLETE
+{verdict}	НЕТ УТВЕРЖДЕНИЙ	NO CLAIMS
+{verdict}	ПРОВЕРЕНО ЯДРОМ	VERIFIED BY THE KERNEL
+{verdict}	ДОКАЗАНО ЯДРОМ	PROVED BY THE KERNEL
 {verdict}	ПРОВЕРЕНО САМОСТОЯТЕЛЬНО	VERIFIED ON ITS OWN
 {verdict}	НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ	NOT PROVED — THE SUPPORT WAS NOT JUDGED
 {verdict}	НЕ ПРОВЕРЕНО	NOT VERIFIED

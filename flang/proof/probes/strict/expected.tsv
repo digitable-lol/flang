@@ -5,7 +5,7 @@ false-postcondition-without-examples.flang	--proof --explain	1	постусло�
 false-postcondition-without-examples.flang	--proof --строго --explain	1	постусловие «удвоенное мало» функции «Удвоить» нарушено на входе н = 2147483647
 honest.flang	--proof --explain	0	ПРОВЕРЕНО САМОСТОЯТЕЛЬНО
 honest.flang	--proof --строго --explain	0	ДОКАЗАНО
-no-obligations.flang	--proof --explain	0	ПРОВЕРЕНО САМОСТОЯТЕЛЬНО
+no-obligations.flang	--proof --explain	0	НЕТ УТВЕРЖДЕНИЙ
 no-obligations.flang	--proof --строго --explain	3	НЕ УДАЛОСЬ ДОКАЗАТЬ — ПРОВЕРЕНО ВПУСТУЮ, ОБЯЗАТЕЛЬСТВ НЕТ ВОВСЕ
 grid-without-proof.flang	--proof --explain	3	НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ
 grid-without-proof.flang	--proof --explain	3	нарушений на них нет: проверка прогнала каждый пример
@@ -16,7 +16,7 @@ precedence.flang	--proof --explain	3	НЕ ПРОВЕРЕНО
 precedence.flang	--proof --строго --explain	3	НЕ УДАЛОСЬ ДОКАЗАТЬ — ОБЪЯВЛЕНО, НЕ ДОКАЗАНО
 monad-with-arrow-example.flang	--proof --explain	0	законов утверждениями 3: доказано ядром 3
 monad-with-arrow-example.flang	--proof --explain	0	законов на сетке: 0 (значений в сетках 0)
-monad-with-arrow-example.flang	--proof --строго --explain	0	ДОКАЗАНО — утверждений 3: доказано 3
+monad-with-arrow-example.flang	--proof --строго --explain	0	ДОКАЗАНО ЯДРОМ — утверждений 3: доказано 3
 monad-with-arrow-example.flang	-	0	монада «Ящик»: сетка 1 значений, троек 4, нарушений 0
 not-judged.flang	--proof --explain	1	сетку строить не из чего
 not-judged.flang	--proof --строго --explain	1	FLANG_MONAD

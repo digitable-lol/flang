@@ -226,6 +226,8 @@ body {
    Шапка от него не растёт: строка `flang` и без знака выше 24 пикселей. */
 .brand .znak { width: 24px; height: 24px; flex: none; }
 
+.views, .graph-link { display: flex; align-items: center; gap: inherit; }
+.graph-link { gap: .35rem; }
 .map-link { font-size: .88rem; font-weight: 500; text-decoration: none; white-space: nowrap; color: var(--muted) }
 .map-link:hover { color: var(--accent) }
 .version, .github {
@@ -603,17 +605,15 @@ body {
     border-bottom: 1px solid var(--rule); padding: 1rem 1.2rem;
   }
   .content { padding: 1.8rem 1.2rem 4rem; }
-  .map-link { display: none; }
+  .views { order: 11; }
   .version, .github { display: none; }
   .try { padding: .25rem .65rem; margin-right: auto; }
   .try .try-long { display: none; }
   .try .try-short { display: inline; }
-  /* С кнопкой песочницы шапка в строку не влезает: поиск уходит второй
-     строкой во всю ширину, а первая — знак, «Попробовать», язык и тема. */
   .top { flex-wrap: wrap; gap: .6rem .8rem; padding: .7rem 1rem; }
   .poisk { order: 10; }
 
-  .top .poisk { flex: 1 1 100%; }
+  .top .poisk { flex: 1 1 11rem; }
   .poisk input { width: 100%; max-width: none; }
 }
 
@@ -1259,7 +1259,7 @@ body {
    первом экране телефона. */
 @media (max-width: 760px) {
   .pg-page .poisk { display: none; }
-  .pg-page .top { flex-wrap: nowrap; }
+  .pg-page .top { flex-wrap: wrap; }
   .pg-page .menu-word { display: none; }
   .pg-page .content { padding: 0 1.2rem 4rem; }
   .content .playground { margin: 0 -1.2rem 2rem; }
@@ -1305,6 +1305,7 @@ html { scroll-padding-top: calc(var(--top-height,60px) + 1rem) }
 @media (max-width: 1020px) {
   .top { gap: .75rem }
   .top .github, .top .menu-word { display: none }
+  .top .poisk input { min-width: 0; max-width: 100% }
 }
 @media (max-width: 900px) { .top .version { display: none } }
 @media (max-width: 760px) {
@@ -1323,6 +1324,10 @@ html { scroll-padding-top: calc(var(--top-height,60px) + 1rem) }
   .content { font-size: .98rem; padding: 1.6rem 1.2rem 4rem }
   .content h2 { font-size: 1.35rem }
   .content table { display: block; max-width: 100%; overflow-x: auto }
+}
+@media (max-width: 520px) {
+  .top .views { width: 100%; justify-content: center; gap: 1.5rem }
+  .top .poisk { order: 12 }
 }
 @media (max-width: 400px) {
   .top { padding: .6rem .65rem; gap: .5rem }
@@ -1357,14 +1362,4 @@ html { scroll-padding-top: calc(var(--top-height,60px) + 1rem) }
 .content .playground-call .playground-args {
   display: block; field-sizing: content; min-height: 1.9em; max-height: 8em; line-height: 1.35;
   white-space: pre-wrap; overflow-wrap: anywhere; resize: vertical;
-}
-
-.side .open-atlas {
-  display:block;
-  padding:.55rem .75rem;
-  margin-bottom:.75rem;
-  border:1px solid currentColor;
-  border-radius:.5rem;
-  text-decoration:none;
-  font-weight:600;
 }

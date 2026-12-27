@@ -993,6 +993,7 @@ const ЗНАЧОК =
 const СЛОВА = {
   ru: {
     кСодержанию: 'К содержанию',
+    граф: 'Режим графа',
     карта: 'Теория категорий',
     разделы: 'Разделы',
     тема: 'Сменить тему',
@@ -1002,7 +1003,7 @@ const СЛОВА = {
     попробоватьЧто: 'Открыть редактор в браузере',
     установить: 'Установить',
     поиск: 'Поиск по документации',
-    поискКратко: 'Поиск по документации',
+    поискКратко: 'Поиск',
     документация: 'Документация flang',
     дерево: 'дерево',
     от: 'от',
@@ -1017,6 +1018,7 @@ const СЛОВА = {
   },
   en: {
     кСодержанию: 'Skip to content',
+    граф: 'Graph view',
     карта: 'Category theory',
     разделы: 'Sections',
     тема: 'Switch theme',
@@ -1026,7 +1028,7 @@ const СЛОВА = {
     попробоватьЧто: 'Open the editor in your browser',
     установить: 'Install',
     поиск: 'Search the documentation',
-    поискКратко: 'Search documentation',
+    поискКратко: 'Search',
     документация: 'flang documentation',
     дерево: 'tree',
     от: 'of',
@@ -1088,6 +1090,8 @@ function страницаЦеликом(с) {
   }
   const заголовок = `${с.имя} · flang`;
   const корень = относительно(с.адрес, '');
+  const атлас = относительно(с.адрес, язык === 'en' ? 'en/atlas.html' : 'atlas.html');
+  const раздел = с.адрес.replace(/^en\//, '').replace(/\.html$/, '');
   /* Страница песочницы — рабочее место во всю ширину окна: левое меню свёрнуто
      в кнопку шапки, правого оглавления нет, текст страницы идёт под песочницей.
      Без JavaScript кнопки нечем открыть, поэтому меню тогда стоит на месте. */
@@ -1110,11 +1114,6 @@ function страницаЦеликом(с) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${/^(en\/)?index\.html$/.test(с.адрес) ? `<script>
-if(!location.hash&&new URLSearchParams(location.search).get('view')!=='handbook'){
-  location.replace('atlas.html'+location.search+'#language/index');
-}
-</script>` : ''}
 <title>${экранировать(заголовок)}</title>
 <link rel="icon" href="${ЗНАЧОК}">
 <link rel="stylesheet" href="${корень}style.css">
@@ -1127,7 +1126,14 @@ if(!location.hash&&new URLSearchParams(location.search).get('view')!=='handbook'
   <a class="brand" href="${относительно(с.адрес, язык === 'en' ? 'en/index.html' : 'index.html')}" aria-label="${сл.наГлавную}">${ЗНАК}<span>flang</span></a>
   <a class="version" href="${относительно(с.адрес, язык === 'en' ? 'en/releases.html' : 'releases.html')}" title="${экранировать(сл.выпуск)} ${ВЕРСИЯ}">${ВЕРСИЯ}</a>
   ${поиск}
-  <a class="map-link" href="${относительно(с.адрес, язык === 'en' ? 'en/atlas.html' : 'atlas.html')}#category/base">${сл.карта}</a>
+  <div class="views">
+    <a class="map-link graph-link" href="${атлас}#language/${раздел}">
+      <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M5 13 9 7m2 0 4 6"/><circle cx="10" cy="5" r="2.5"/><circle cx="4" cy="15" r="2.5"/><circle cx="16" cy="15" r="2.5"/>
+      </svg>${сл.граф}
+    </a>
+    <a class="map-link" href="${атлас}#category/base">${сл.карта}</a>
+  </div>
   <a class="github" href="https://github.com/digitable-lol/flang" rel="noopener" aria-label="${экранировать(сл.исходники)}" title="${экранировать(сл.исходники)}">GitHub</a>
   ${попробовать(с, сл)}
   ${переключатель}
@@ -1135,7 +1141,6 @@ if(!location.hash&&new URLSearchParams(location.search).get('view')!=='handbook'
 </header>
 <div class="shell">
   <nav class="side" id="razdely" aria-label="${сл.разделы}">
-    <a class="open-atlas" href="${относительно(с.адрес, язык === 'en' ? 'en/atlas.html' : 'atlas.html')}#language/${с.адрес.replace(/^en\//, '').replace(/\.html$/, '')}">${язык === 'ru' ? 'Атлас языка' : 'Language atlas'} ↗</a>
     ${боковое(с.адрес, язык)}</nav>
   <main id="soderzhanie" class="content">${с.html}</main>
   ${рабочееМесто ? '' : оглавлениеСправа(с.оглавление, язык)}

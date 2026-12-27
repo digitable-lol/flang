@@ -1234,14 +1234,14 @@ ed9c9b6a5de7aca5154692ab88afd44c|1|1|0|0|0|flang/scripts/link-collision-guard.fs
 c11ba770f0c6597164e5e6034a986a38|4|4|0|0|0|flang/scripts/tempdir-guard.fscript
 e1ed0b5724f4d71811890773fd6a6e22|1|0|1|0|0|flang/scripts/jargon-samples.flang
 75e5509c0a7221fce5fd27570780e56a|4|4|0|0|0|flang/scripts/generate-atom-table.fscript
-af296a5839d250342ca4c8cf67e66060|54|×|×|×|0|flang/self/bootstrap/compiler.flang
-fb6ad03307c7a5f4850301c8984c4f10|1|×|×|×|0|flang/self/bootstrap/emit-from-source.flang
+dd76353c8088aaa9d3f0aa052e9c5b77|54|46|3|2|0|flang/self/bootstrap/compiler.flang
+5d12dbf4924ee21b8093b012b6a4b882|1|1|0|0|0|flang/self/bootstrap/emit-from-source.flang
 d8426638d0554e78b048fd19e9cd63da|153|81|26|27|0|flang/self/bounded.flang
 81def025878dbf7d4983ba958afcf0dd|98|48|22|28|0|flang/self/builtins.flang
 d2a1a0fd32334830891c39c993644c0c|10|3|2|5|0|flang/self/carriers.flang
 0c3b014edbaa72234069dfdc9db890d7|81|61|6|14|0|flang/self/cli.flang
 e7d114a807642c19e67b9c1333f17872|13|9|0|4|0|flang/self/commutative.flang
-b144bfd26c80a40526535d51bd9b8726|203|128|22|53|0|flang/self/conc.flang
+536b297471fba6d7f9754f5183c01a29|203|123|22|49|0|flang/self/conc.flang
 ea021774f60404f3a2168050d16ecb2f|19|14|2|3|0|flang/self/declared-properties.flang
 d00fa6414f02b49d3f008f79510fed3d|189|109|37|43|0|flang/self/defunc.flang
 83f4ce54c051aee482e3bc5a0f9e1c81|81|59|8|14|1|flang/self/distributed.flang
@@ -1264,17 +1264,17 @@ b3aa0e726daa909b22c19ebe34f7236b|20|10|0|10|0|flang/self/distributive.flang
 //   interpret.flang 39
 //   parser.flang 175
 //   proof-record.flang 4
-de1c465aa3565ed4bad1cdc25c5c55f9|469|259|27|119|0|flang/self/emit-c.flang
+9dde30fd5a1f91ec81c29770ce1dbde4|469|263|26|118|0|flang/self/emit-c.flang
 756839210c07770f56009a773587bfc8|7|4|0|3|0|flang/self/emit-cpp.flang
-d0af8bacbeb2bfd8e14f999ed5856b03|664|404|55|75|0|flang/self/emit-csharp.flang
-a03fccde7c5c2506060bc4a8ce9a5efc|144|102|3|31|0|flang/self/emit-elixir.flang
+cd9105d124728df1de7db938817022cb|664|411|55|74|0|flang/self/emit-csharp.flang
+aaa8b671cc8e1896274cd9ab3bdf1293|144|105|3|30|0|flang/self/emit-elixir.flang
 1028048b56a2de5070e7932459795641|197|90|11|47|0|flang/self/emit-go.flang
-9fae2a0273f196e08e2081c41f05eb64|214|133|12|43|0|flang/self/emit-java.flang
+9085f7c3095918c6364f8fb80039183c|214|136|12|42|0|flang/self/emit-java.flang
 205946c1f041d515108be6ca4d1f6d36|179|169|2|5|0|flang/self/emit-js.flang
 60db17ff1c4f50ad73b6c0d6c5661188|18|18|0|0|0|flang/self/emit-layout.flang
-33d317efac6519b7c8f932e408daf1a4|645|425|51|42|0|flang/self/emit-python.flang
+69a5a12060ab5a3c409c9c00bf3f0e3f|645|432|51|41|0|flang/self/emit-python.flang
 2b58affa4232c1aaeb24a09bebe1486f|114|74|1|34|0|flang/self/emit-rust.flang
-e953e8af4f9f4b6fa4b943bf4cb2cb04|2|2|0|0|0|flang/self/emit-tables.flang
+290076fe3bf7e6a7c191ce9a641cb2b1|2|2|0|0|0|flang/self/emit-tables.flang
 72150e5aad967e98fb24fdecbaedd803|1|1|0|0|0|flang/self/emit-ts.flang
 743f37c1a41c48771025f91de1092da5|155|93|23|39|0|flang/self/factcheck.flang
 3a4d2f3fb12d824ee4ffb10bfbb06bff|138|99|3|36|0|flang/self/failures.flang
@@ -1295,10 +1295,10 @@ b44d6ad0efdaf7b6e4a163d38c0b8207|110|88|18|4|0|flang/self/monad-expand.flang
 36b92d891f768555902f9608c1be2c82|37|31|0|6|0|flang/self/monad.flang
 cf6d0a7707cbdf98c6925930ff62657c|32|32|0|0|0|flang/self/monoid.flang
 1cdba492ba540c1c711e4908201d2dbe|21|12|0|9|0|flang/self/monotone.flang
-72a97dbf214a6c37b7de0e3b1e144702|3|0|2|0|0|flang/self/obligations-and-kernel-examples.flang
+811d5f54ff711164dfd254b62d0aab67|3|1|1|1|0|flang/self/obligations-and-kernel-examples.flang
 ae4a09dbb07b1a09883e02f77f6bf477|60|49|2|4|0|flang/self/obligations.flang
 3fb5f67a4d501c8151dfad34ef625bab|43|14|0|29|0|flang/self/oracle.flang
-af0408505b86fe0070876dd63f7e965f|819|346|19|279|0|flang/self/parser.flang
+756476f2849daa7f47da83fe58231c19|822|361|10|275|0|flang/self/parser.flang
 dd54b4608df88bb6e83f770f150e092b|22|22|0|0|0|flang/self/partialorder.flang
 1b603ded000a8f6aa20d5409467eec9b|21|18|3|0|0|flang/self/processes.flang
 363ec5cac2a8982045aade91db9dca34|100|75|5|8|0|flang/self/proof-initial.flang

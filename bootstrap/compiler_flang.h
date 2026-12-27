@@ -984,6 +984,15 @@ fl_status compiler_flang_sozdat_para_transliteracii(fl_ctx *ctx, fl_value bukva,
                                                     fl_value *out,
                                                     fl_error *error);
 
+/* Запись FTS «Часть стека Тарьяна»: «стек», «на стеке», «набрано», «закрыта». */
+/* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
+fl_status compiler_flang_sozdat_chast_steka_taryana(fl_ctx *ctx, fl_value stek,
+                                                    fl_value na_steke,
+                                                    fl_value nabrano,
+                                                    fl_value zakryta,
+                                                    fl_value *out,
+                                                    fl_error *error);
+
 /* Запись FTS «Пара имён»: «ключ», «значение». */
 /* Запись flang тотальна: пропущенное поле — это «ничто», а не дырка. */
 fl_status compiler_flang_sozdat_para_imyon(fl_ctx *ctx, fl_value klyuch,
@@ -9640,145 +9649,14 @@ fl_status compiler_flang_variant_potolok_nayden(fl_ctx *ctx, fl_value potolok,
 fl_status compiler_flang_variant_potolka_net(fl_ctx *ctx, fl_value *out,
                                              fl_error *error);
 
-/* Сумма типов FTS «Итог завода»: «Заведено» | «Не завелось». */
+/* Сумма типов FTS «Итог завода»: «Прогон заведён» | «Не завелось». */
 /* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
-fl_status compiler_flang_variant_zavedeno(fl_ctx *ctx, fl_value progon,
-                                          fl_value *out, fl_error *error);
+fl_status compiler_flang_variant_progon_zavedyon(fl_ctx *ctx, fl_value progon,
+                                                 fl_value *out,
+                                                 fl_error *error);
 fl_status compiler_flang_variant_ne_zavelos(fl_ctx *ctx, fl_value kod,
                                             fl_value soobschenie, fl_value *out,
                                             fl_error *error);
-
-/* Сумма типов FTS «Свойство страницы»: «Свойство узла». */
-/* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
-fl_status compiler_flang_variant_svoystvo_uzla(fl_ctx *ctx, fl_value imya,
-                                               fl_value znachenie,
-                                               fl_value *out, fl_error *error);
-
-/* Сумма типов FTS «Узел страницы»: «Текст страницы» | «Элемент страницы». */
-/* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
-fl_status compiler_flang_variant_tekst_stranicy(fl_ctx *ctx, fl_value tekst,
-                                                fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_element_stranicy(fl_ctx *ctx, fl_value imya,
-                                                  fl_value svoystva,
-                                                  fl_value deti, fl_value *out,
-                                                  fl_error *error);
-
-/* Сумма типов FTS «Поручение»: «Прочитать файл» | «Записать файл» | «Прочитать октеты из файла» | «Записать октеты в файл» | «Запросить» | «Текущее время» | «Случайное число» | «Случайные октеты» | «Показать» | «Ждать событие» | «Перечислить каталог» | «Запустить процесс» | «Запустить процесс с вводом» | «Запустить процесс с пределом» | «Открыть соединение» | «Принять соединение» | «Прочитать из соединения» | «Ответить в соединение» | «Прочитать октеты из соединения» | «Ответить октетами в соединение» | «Удалить файл» | «Завести временный каталог» | «Прочитать переменную среды» | «Прочитать доводы» | «Размер экрана» | «Отправить датаграмму» | «Принять датаграмму» | «Показать страницу». */
-/* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
-fl_status compiler_flang_variant_prochitat_fayl(fl_ctx *ctx, fl_value put,
-                                                fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_zapisat_fayl(fl_ctx *ctx, fl_value put,
-                                              fl_value soderzhimoe,
-                                              fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_prochitat_oktety_iz_fayla(fl_ctx *ctx,
-                                                           fl_value put,
-                                                           fl_value *out,
-                                                           fl_error *error);
-fl_status compiler_flang_variant_zapisat_oktety_v_fayl(fl_ctx *ctx,
-                                                       fl_value put,
-                                                       fl_value oktety,
-                                                       fl_value *out,
-                                                       fl_error *error);
-fl_status compiler_flang_variant_zaprosit(fl_ctx *ctx, fl_value sposob,
-                                          fl_value adres, fl_value telo,
-                                          fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_tekuschee_vremya(fl_ctx *ctx, fl_value *out,
-                                                  fl_error *error);
-fl_status compiler_flang_variant_sluchaynoe_chislo(fl_ctx *ctx, fl_value *out,
-                                                   fl_error *error);
-fl_status compiler_flang_variant_sluchaynye_oktety(fl_ctx *ctx, fl_value skolko,
-                                                   fl_value *out,
-                                                   fl_error *error);
-fl_status compiler_flang_variant_pokazat(fl_ctx *ctx, fl_value mesto,
-                                         fl_value tekst, fl_value *out,
-                                         fl_error *error);
-fl_status compiler_flang_variant_zhdat_sobytie(fl_ctx *ctx, fl_value srok,
-                                               fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_perechislit_katalog(fl_ctx *ctx, fl_value put,
-                                                     fl_value *out,
-                                                     fl_error *error);
-fl_status compiler_flang_variant_zapustit_process(fl_ctx *ctx,
-                                                  fl_value programma,
-                                                  fl_value argumenty,
-                                                  fl_value *out,
-                                                  fl_error *error);
-fl_status compiler_flang_variant_zapustit_process_s_vvodom(fl_ctx *ctx,
-                                                           fl_value programma,
-                                                           fl_value argumenty,
-                                                           fl_value vvod,
-                                                           fl_value *out,
-                                                           fl_error *error);
-fl_status compiler_flang_variant_zapustit_process_s_predelom(fl_ctx *ctx,
-                                                             fl_value programma,
-                                                             fl_value argumenty,
-                                                             fl_value pamyat,
-                                                             fl_value srok,
-                                                             fl_value *out,
-                                                             fl_error *error);
-fl_status compiler_flang_variant_otkryt_soedinenie(fl_ctx *ctx, fl_value adres,
-                                                   fl_value port, fl_value *out,
-                                                   fl_error *error);
-fl_status compiler_flang_variant_prinyat_soedinenie(fl_ctx *ctx, fl_value port,
-                                                    fl_value *out,
-                                                    fl_error *error);
-fl_status compiler_flang_variant_prochitat_iz_soedineniya(fl_ctx *ctx,
-                                                          fl_value soedinenie,
-                                                          fl_value *out,
-                                                          fl_error *error);
-fl_status compiler_flang_variant_otvetit_v_soedinenie(fl_ctx *ctx,
-                                                      fl_value soedinenie,
-                                                      fl_value soderzhimoe,
-                                                      fl_value *out,
-                                                      fl_error *error);
-fl_status compiler_flang_variant_prochitat_oktety_iz_soedineniya(fl_ctx *ctx,
-                                                                 fl_value soedinenie,
-                                                                 fl_value *out,
-                                                                 fl_error *error);
-fl_status compiler_flang_variant_otvetit_oktetami_v_soedinenie(fl_ctx *ctx,
-                                                               fl_value soedinenie,
-                                                               fl_value oktety,
-                                                               fl_value *out,
-                                                               fl_error *error);
-fl_status compiler_flang_variant_udalit_fayl(fl_ctx *ctx, fl_value put,
-                                             fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_zavesti_vremennyy_katalog(fl_ctx *ctx,
-                                                           fl_value obrazec,
-                                                           fl_value *out,
-                                                           fl_error *error);
-fl_status compiler_flang_variant_prochitat_peremennuyu_sredy(fl_ctx *ctx,
-                                                             fl_value imya,
-                                                             fl_value *out,
-                                                             fl_error *error);
-fl_status compiler_flang_variant_prochitat_dovody(fl_ctx *ctx, fl_value *out,
-                                                  fl_error *error);
-fl_status compiler_flang_variant_razmer_ekrana(fl_ctx *ctx, fl_value *out,
-                                               fl_error *error);
-fl_status
-compiler_flang_variant_otpravit_datagrammu(fl_ctx *ctx, fl_value adres,
-                                           fl_value port, fl_value otkuda,
-                                           fl_value oktety, fl_value *out,
-                                           fl_error *error);
-fl_status compiler_flang_variant_prinyat_datagrammu(fl_ctx *ctx, fl_value port,
-                                                    fl_value srok,
-                                                    fl_value *out,
-                                                    fl_error *error);
-fl_status compiler_flang_variant_pokazat_stranicu(fl_ctx *ctx, fl_value mesto,
-                                                  fl_value uzly, fl_value *out,
-                                                  fl_error *error);
-
-/* Сумма типов FTS «Продолжение»: «Сделать» | «Конец работы» | «Провал» | «Не проверено». */
-/* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
-fl_status compiler_flang_variant_sdelat(fl_ctx *ctx, fl_value poruchenie,
-                                        fl_value potom, fl_value *out,
-                                        fl_error *error);
-fl_status compiler_flang_variant_konec_raboty(fl_ctx *ctx, fl_value znachenie,
-                                              fl_value *out, fl_error *error);
-fl_status compiler_flang_variant_proval(fl_ctx *ctx, fl_value kod,
-                                        fl_value soobschenie, fl_value *out,
-                                        fl_error *error);
-fl_status compiler_flang_variant_ne_provereno(fl_ctx *ctx, fl_value kod,
-                                              fl_value soobschenie,
-                                              fl_value *out, fl_error *error);
 
 /* Сумма типов FTS «Счёт примера»: «Пример досчитан» | «Пример не досчитан». */
 /* Дискриминант — имя варианта: fl_variant_is(значение, "Имя"). */
@@ -15745,6 +15623,16 @@ fl_status compiler_flang_razlozhit_pachkami(fl_ctx *ctx, fl_value tokeny,
  */
 fl_status compiler_flang_posledniy_token(fl_ctx *ctx, fl_value tokeny,
                                          fl_value *result, fl_error *error);
+
+/*
+ * Функция flang «Токен после потока».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param konec — «конец»: «Токен»
+ * @return значение: «Токен»
+ */
+fl_status compiler_flang_token_posle_potoka(fl_ctx *ctx, fl_value konec,
+                                            fl_value *result, fl_error *error);
 
 /*
  * Функция flang «Тяга из пачек».
@@ -24376,6 +24264,16 @@ fl_status compiler_flang_sobrat_domen(fl_ctx *ctx, fl_value r, fl_value imena,
                                       fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Конец кодомена».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param r — «р»: «Разборщик»
+ * @return значение
+ */
+fl_status compiler_flang_konec_kodomena(fl_ctx *ctx, fl_value r,
+                                        fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Собрать кодомен».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -30049,6 +29947,37 @@ fl_status compiler_flang_tablica_zameny_kirillicy(fl_ctx *ctx, fl_value *result,
                                                   fl_error *error);
 
 /*
+ * Функция flang «Шаг снятия компоненты».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chast — «часть»: «Часть стека Тарьяна»
+ * @param imya — «имя»: строка
+ * @param koren — «корень»: строка
+ * @return значение: «Часть стека Тарьяна»
+ */
+fl_status compiler_flang_shag_snyatiya_komponenty(fl_ctx *ctx, fl_value chast,
+                                                  fl_value imya, fl_value koren,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Снять до корня компоненты».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stek — «стек»: список: строка
+ * @param na_steke — «на стеке»: список: строка
+ * @param nabrano — «набрано»: список: строка
+ * @param koren — «корень»: строка
+ * @return значение: «Часть стека Тарьяна»
+ */
+fl_status compiler_flang_snyat_do_kornya_komponenty(fl_ctx *ctx, fl_value stek,
+                                                    fl_value na_steke,
+                                                    fl_value nabrano,
+                                                    fl_value koren,
+                                                    fl_value *result,
+                                                    fl_error *error);
+
+/*
  * Функция flang «Узел ничто».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -31309,9 +31238,7 @@ fl_status compiler_flang_zapisat_komponentu(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Снять компоненту».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -31324,9 +31251,7 @@ fl_status compiler_flang_snyat_komponentu(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Снять вершину стека».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -31366,7 +31291,7 @@ fl_status compiler_flang_obratnoe_rebro(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Закрыть вершину».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян»
  * @param imya — «имя»: строка
  * @return значение: «Тарьян»
@@ -47205,9 +47130,7 @@ fl_status compiler_flang_zapisat_komponentu_java(fl_ctx *ctx,
 /*
  * Функция flang «Снять вершину стека Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Java»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -47221,9 +47144,7 @@ compiler_flang_snyat_vershinu_steka_java(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Снять компоненту Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Java»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -47263,7 +47184,7 @@ fl_status compiler_flang_obratnoe_rebro_java(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Закрыть вершину Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Java»
  * @param imya — «имя»: строка
  * @return значение: «Тарьян Java»
@@ -56597,9 +56518,7 @@ fl_status compiler_flang_zapisat_komponentu_elixir(fl_ctx *ctx,
 /*
  * Функция flang «Снять компоненту Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Elixir»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -56613,9 +56532,7 @@ compiler_flang_snyat_komponentu_elixir(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Снять вершину стека Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Elixir»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -56656,7 +56573,7 @@ fl_status compiler_flang_obratnoe_rebro_elixir(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Закрыть вершину Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Elixir»
  * @param imya — «имя»: строка
  * @return значение: «Тарьян Elixir»
@@ -62067,9 +61984,7 @@ fl_status compiler_flang_zapisat_komponentu_python(fl_ctx *ctx,
 /*
  * Функция flang «Снять компоненту Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Python»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -62083,9 +61998,7 @@ compiler_flang_snyat_komponentu_python(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Снять вершину стека Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Python»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -62126,7 +62039,7 @@ fl_status compiler_flang_obratnoe_rebro_python(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Закрыть вершину Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Python»
  * @param imya — «имя»: строка
  * @return значение: «Тарьян Python»
@@ -67053,9 +66966,7 @@ fl_status compiler_flang_zapisat_komponentu_csharp(fl_ctx *ctx,
 /*
  * Функция flang «Снять компоненту CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян CSharp»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -67069,9 +66980,7 @@ compiler_flang_snyat_komponentu_csharp(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Снять вершину стека CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян CSharp»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -67112,7 +67021,7 @@ fl_status compiler_flang_obratnoe_rebro_csharp(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Закрыть вершину CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян CSharp»
  * @param imya — «имя»: строка
  * @return значение: «Тарьян CSharp»
@@ -180905,6 +180814,28 @@ compiler_flang_polozhit_v_uzel_bez_proverok(fl_ctx *ctx, fl_value uzel,
                                             fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Пустой токен без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @return значение: «Токен»
+ */
+fl_status compiler_flang_pustoy_token_bez_proverok(fl_ctx *ctx,
+                                                   fl_value *result,
+                                                   fl_error *error);
+
+/*
+ * Функция flang «Токен после потока без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param konec — «конец»: «Токен»
+ * @return значение: «Токен»
+ */
+fl_status compiler_flang_token_posle_potoka_bez_proverok(fl_ctx *ctx,
+                                                         fl_value konec,
+                                                         fl_value *result,
+                                                         fl_error *error);
+
+/*
  * Функция flang «Тяга из пачек без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -189468,6 +189399,17 @@ fl_status compiler_flang_sobrat_domen_bez_proverok(fl_ctx *ctx, fl_value r,
                                                    fl_error *error);
 
 /*
+ * Функция flang «Конец кодомена без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param r — «р»: «Разборщик»
+ * @return значение
+ */
+fl_status compiler_flang_konec_kodomena_bez_proverok(fl_ctx *ctx, fl_value r,
+                                                     fl_value *result,
+                                                     fl_error *error);
+
+/*
  * Функция flang «Собрать кодомен без проверок».
  *
  * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
@@ -190291,6 +190233,40 @@ fl_status compiler_flang_tablica_arnostey_form_bez_proverok(fl_ctx *ctx,
 fl_status compiler_flang_tablica_zameny_kirillicy_bez_proverok(fl_ctx *ctx,
                                                                fl_value *result,
                                                                fl_error *error);
+
+/*
+ * Функция flang «Шаг снятия компоненты без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param chast — «часть»: «Часть стека Тарьяна»
+ * @param imya — «имя»: строка
+ * @param koren — «корень»: строка
+ * @return значение: «Часть стека Тарьяна»
+ */
+fl_status compiler_flang_shag_snyatiya_komponenty_bez_proverok(fl_ctx *ctx,
+                                                               fl_value chast,
+                                                               fl_value imya,
+                                                               fl_value koren,
+                                                               fl_value *result,
+                                                               fl_error *error);
+
+/*
+ * Функция flang «Снять до корня компоненты без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param stek — «стек»: список: строка
+ * @param na_steke — «на стеке»: список: строка
+ * @param nabrano — «набрано»: список: строка
+ * @param koren — «корень»: строка
+ * @return значение: «Часть стека Тарьяна»
+ */
+fl_status compiler_flang_snyat_do_kornya_komponenty_bez_proverok(fl_ctx *ctx,
+                                                                 fl_value stek,
+                                                                 fl_value na_steke,
+                                                                 fl_value nabrano,
+                                                                 fl_value koren,
+                                                                 fl_value *result,
+                                                                 fl_error *error);
 
 /*
  * Функция flang «Узел ничто без проверок».
@@ -199961,100 +199937,6 @@ fl_status compiler_flang_obhod_vsego_java_bez_proverok(fl_ctx *ctx,
                                                        fl_error *error);
 
 /*
- * Функция flang «Шаг отрезания Java без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param akk — «акк»: «Отрезание Java»
- * @param element — «элемент»: строка
- * @param predel — «предел»: число
- * @return значение: «Отрезание Java»
- */
-fl_status compiler_flang_shag_otrezaniya_java_bez_proverok(fl_ctx *ctx,
-                                                           fl_value akk,
-                                                           fl_value element,
-                                                           fl_value predel,
-                                                           fl_value *result,
-                                                           fl_error *error);
-
-/*
- * Функция flang «Без последней строки Java без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param stroki — «строки»: список: строка
- * @return значение: список: строка
- */
-fl_status compiler_flang_bez_posledney_stroki_java_bez_proverok(fl_ctx *ctx,
-                                                                fl_value stroki,
-                                                                fl_value *result,
-                                                                fl_error *error);
-
-/*
- * Функция flang «Последняя строка Java без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param stroki — «строки»: список: строка
- * @return значение: строка
- */
-fl_status compiler_flang_poslednyaya_stroka_java_bez_proverok(fl_ctx *ctx,
-                                                              fl_value stroki,
-                                                              fl_value *result,
-                                                              fl_error *error);
-
-/*
- * Функция flang «Записать компоненту Java без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param sostoyanie — «состояние»: «Тарьян Java»
- * @param nabrano — «набрано»: список: строка
- * @return значение: «Тарьян Java»
- */
-fl_status compiler_flang_zapisat_komponentu_java_bez_proverok(fl_ctx *ctx,
-                                                              fl_value sostoyanie,
-                                                              fl_value nabrano,
-                                                              fl_value *result,
-                                                              fl_error *error);
-
-/*
- * Функция flang «Снять вершину стека Java без проверок».
- *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Снять компоненту Java без проверок»: вызовы идут через батут.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
- * @param sostoyanie — «состояние»: «Тарьян Java»
- * @param imya — «имя»: строка
- * @param nabrano — «набрано»: список: строка
- * @return значение: «Тарьян Java»
- */
-fl_status compiler_flang_snyat_vershinu_steka_java_bez_proverok(fl_ctx *ctx,
-                                                                fl_value sostoyanie,
-                                                                fl_value imya,
-                                                                fl_value nabrano,
-                                                                fl_value *result,
-                                                                fl_error *error);
-
-/*
- * Функция flang «Снять компоненту Java без проверок».
- *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Снять вершину стека Java без проверок»: вызовы идут через батут.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
- * @param sostoyanie — «состояние»: «Тарьян Java»
- * @param imya — «имя»: строка
- * @param nabrano — «набрано»: список: строка
- * @return значение: «Тарьян Java»
- */
-fl_status compiler_flang_snyat_komponentu_java_bez_proverok(fl_ctx *ctx,
-                                                            fl_value sostoyanie,
-                                                            fl_value imya,
-                                                            fl_value nabrano,
-                                                            fl_value *result,
-                                                            fl_error *error);
-
-/*
  * Функция flang «Заменить счётчик Java без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -203300,46 +203182,6 @@ fl_status compiler_flang_obhod_hvosta_vetvey_python_bez_proverok(fl_ctx *ctx,
                                                                  fl_error *error);
 
 /*
- * Функция flang «Шаг отрезания Python без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param akk — «акк»: «Отрезание Python»
- * @param element — «элемент»: строка
- * @param predel — «предел»: число
- * @return значение: «Отрезание Python»
- */
-fl_status compiler_flang_shag_otrezaniya_python_bez_proverok(fl_ctx *ctx,
-                                                             fl_value akk,
-                                                             fl_value element,
-                                                             fl_value predel,
-                                                             fl_value *result,
-                                                             fl_error *error);
-
-/*
- * Функция flang «Без последней строки Python без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param stroki — «строки»: список: строка
- * @return значение: список: строка
- */
-fl_status compiler_flang_bez_posledney_stroki_python_bez_proverok(fl_ctx *ctx,
-                                                                  fl_value stroki,
-                                                                  fl_value *result,
-                                                                  fl_error *error);
-
-/*
- * Функция flang «Последняя строка Python без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param stroki — «строки»: список: строка
- * @return значение: строка
- */
-fl_status compiler_flang_poslednyaya_stroka_python_bez_proverok(fl_ctx *ctx,
-                                                                fl_value stroki,
-                                                                fl_value *result,
-                                                                fl_error *error);
-
-/*
  * Функция flang «Записать компоненту Python без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -203356,11 +203198,7 @@ fl_status compiler_flang_zapisat_komponentu_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Снять компоненту Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Снять вершину стека Python без проверок»: вызовы идут через батут.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Python»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -203376,11 +203214,7 @@ fl_status compiler_flang_snyat_komponentu_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Снять вершину стека Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Снять компоненту Python без проверок»: вызовы идут через батут.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Python»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -203428,7 +203262,7 @@ fl_status compiler_flang_obratnoe_rebro_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Закрыть вершину Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян Python»
  * @param imya — «имя»: строка
  * @return значение: «Тарьян Python»
@@ -206712,46 +206546,6 @@ fl_status compiler_flang_obhod_poley_csharp_bez_proverok(fl_ctx *ctx,
                                                          fl_error *error);
 
 /*
- * Функция flang «Шаг отрезания CSharp без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param akk — «акк»: «Отрезание CSharp»
- * @param element — «элемент»: строка
- * @param predel — «предел»: число
- * @return значение: «Отрезание CSharp»
- */
-fl_status compiler_flang_shag_otrezaniya_csharp_bez_proverok(fl_ctx *ctx,
-                                                             fl_value akk,
-                                                             fl_value element,
-                                                             fl_value predel,
-                                                             fl_value *result,
-                                                             fl_error *error);
-
-/*
- * Функция flang «Без последней строки CSharp без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param stroki — «строки»: список: строка
- * @return значение: список: строка
- */
-fl_status compiler_flang_bez_posledney_stroki_csharp_bez_proverok(fl_ctx *ctx,
-                                                                  fl_value stroki,
-                                                                  fl_value *result,
-                                                                  fl_error *error);
-
-/*
- * Функция flang «Последняя строка CSharp без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param stroki — «строки»: список: строка
- * @return значение: строка
- */
-fl_status compiler_flang_poslednyaya_stroka_csharp_bez_proverok(fl_ctx *ctx,
-                                                                fl_value stroki,
-                                                                fl_value *result,
-                                                                fl_error *error);
-
-/*
  * Функция flang «Записать компоненту CSharp без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -206768,11 +206562,7 @@ fl_status compiler_flang_zapisat_komponentu_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Снять компоненту CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Снять вершину стека CSharp без проверок»: вызовы идут через батут.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян CSharp»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -206788,11 +206578,7 @@ fl_status compiler_flang_snyat_komponentu_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Снять вершину стека CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Взаимная хвостовая рекурсия с «Снять компоненту CSharp без проверок»: вызовы идут через батут.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян CSharp»
  * @param imya — «имя»: строка
  * @param nabrano — «набрано»: список: строка
@@ -206840,7 +206626,7 @@ fl_status compiler_flang_obratnoe_rebro_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Закрыть вершину CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Тарьян CSharp»
  * @param imya — «имя»: строка
  * @return значение: «Тарьян CSharp»

@@ -11464,11 +11464,25 @@ static const char *proof_default_gap(const proof_tally *t) {
   return "НЕ ДОКАЗАНО — ОПОРА НЕ СУДИЛАСЬ";
 }
 
+static bool proof_replay_gap(const proof_tally *t, int code, bool strict) {
+  return code == 3 && proof_independent && proof_verdict(t, strict) == 0;
+}
+
 static void proof_say_verdict(const char *path, const proof_tally *t, int code, bool strict) {
-  const char *word = code == 1   ? (strict ? "ОПРОВЕРГНУТО" : "НЕ СОШЛОСЬ")
-                     : code == 3 ? (strict ? proof_strict_gap(t) : proof_default_gap(t))
-                     : strict    ? "ДОКАЗАНО"
-                                 : "ПРОВЕРЕНО САМОСТОЯТЕЛЬНО";
+  const char *word;
+  if (code == 1) {
+    word = strict ? "ОПРОВЕРГНУТО" : "НЕ СОШЛОСЬ";
+  } else if (proof_replay_gap(t, code, strict)) {
+    word = "НЕЗАВИСИМАЯ ПРОВЕРКА НЕПОЛНА";
+  } else if (code == 3) {
+    word = strict ? proof_strict_gap(t) : proof_default_gap(t);
+  } else if (t->total == 0) {
+    word = "НЕТ УТВЕРЖДЕНИЙ";
+  } else if (t->checker != 0 || proof_replay.replayed != t->proved) {
+    word = strict ? "ДОКАЗАНО ЯДРОМ" : "ПРОВЕРЕНО ЯДРОМ";
+  } else {
+    word = strict ? "ДОКАЗАНО" : "ПРОВЕРЕНО САМОСТОЯТЕЛЬНО";
+  }
   msg_printf(stderr, "proof.verdict",
           "%s: %s — утверждений %ld: доказано %ld, условно %ld, сетка %ld, объявлено, не доказано %ld, "
           "отвергнуто %ld, нарушено %ld; законов на сетке %ld, на веру %ld — код возврата %d\n",
@@ -11483,7 +11497,7 @@ static void proof_say_verdict(const char *path, const proof_tally *t, int code, 
  * unproved premise. A false claim is named separately — it is an error.
  */
 static const char *proof_brief_word(const proof_tally *t, int code, bool strict) {
-  if (code == 3 && proof_independent && proof_verdict(t, strict) == 0) {
+  if (proof_replay_gap(t, code, strict)) {
     return "независимая проверка повторила не всё доказанное";
   }
   if (t->checker == 1) {
@@ -12680,7 +12694,6 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
   } else if (val_field(result, "годно", &field) && field.tag == FL_FLAG && field.as.flag) {
     proof_tally tally;
     bool counted = false;
-    int kernel_code = 0;
     /* ПРИГОВОР СНИМАЕТСЯ С МАШИННОГО ВИДА ВЕДОМОСТИ, а не со слов: слова
        ведомости — для человека и меняются от редакции к редакции, поля JSON
        названы объектом «Итоги утверждений» и меняются вместе с ним. Поле «в
@@ -12727,7 +12740,6 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
                           : -1;
       proof_brief = false;
       code = proof_verdict(&tally, strict);
-      kernel_code = code;
       if (proof_independent && code == 0 && proof_replay.replayed < tally.proved) {
         code = 3;
         if (!brief) {
@@ -12740,7 +12752,7 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
         if (human) human_proof(path, &tally, code);
         else proof_say_brief_verdict(path, &tally, code, strict);
       } else {
-        proof_say_verdict(path, &tally, kernel_code, strict);
+        proof_say_verdict(path, &tally, code, strict);
       }
     }
     /* ЗАПИСЬ ДОКАЗАТЕЛЬСТВА кладётся ОТДЕЛЬНЫМ файлом, а не в поток вывода:

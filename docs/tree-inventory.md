@@ -10,7 +10,7 @@
 
 ```
 $ bootstrap/flang run-script inventory:languages
-опись дерева по языкам: файлов вне flang 273, строк 1624672
+опись дерева по языкам: файлов вне flang 273, строк 1624676
 …
 ДОЛГ ВНЕ JavaScript: файлов 46, строк 4434, потолок файлов 63
 ```
@@ -31,7 +31,7 @@ $ bootstrap/flang run-script inventory:languages
 | язык | файлов | строк | долг файлов | долг строк |
 |---|---:|---:|---:|---:|
 | оболочка | 49 | 8 639 | 39 | 3 863 <!-- СНЯТО 2026-11-17 долг файлов/строк оболочки = 39/3863 (the published guard tells a release in preparation from a drift and lost two lines of history) --><!-- СНЯТО 2026-11-17 файлов *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 49 (packaging/prebuilt/publish-tap.sh puts the formula of a published release into the tap) --><!-- СНЯТО 2026-12-20 строк-в *.sh,ярлык,packaging/asdf/bin/download,packaging/asdf/bin/install,packaging/asdf/bin/list-all,.githooks/pre-push,.githooks/commit-msg,.githooks/pre-commit = 8639 (compiler helpers and kernel call check) --> |
-| C | 73 | 1 547 946 | 1 | 105 <!-- СНЯТО 2026-11-30 файлов *.c,*.h = 73 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-12-26 строк-в *.c,*.h = 1547946 (target conventions and compiler reprint) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
+| C | 73 | 1 547 950 | 1 | 105 <!-- СНЯТО 2026-11-30 файлов *.c,*.h = 73 (the example ladders of the playground: six C inputs of the translator) --><!-- СНЯТО 2026-12-27 строк-в *.c,*.h = 1547950 (list insertion and literal parsing) --><!-- СНЯТО 2026-10-04 долг файлов/строк C = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.c — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C до него не было, снято 2026-10-04) --> |
 | C++ | 2 | 527 | 1 | 105 <!-- СНЯТО 2026-10-04 файлов *.cpp,*.cc,*.hpp,*.hh = 2 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели) --><!-- СНЯТО 2026-10-11 строк-в *.cpp,*.cc,*.hpp,*.hh = 527 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp, 107 строк) --><!-- СНЯТО 2026-10-04 долг файлов/строк C++ = 1/107 (задача 1413: водитель пробы flang/proof/probes/exact-integer-in-targets/drivers/driver.cpp — судья, который считает десятичную запись точного целого на самой цели, оснастка на чужом языке, а не рантайм цели; долга в C++ до него не было, снято 2026-10-04) --> |
 | Python | 47 | 4 250 | 0 | 0 <!-- СНЯТО 2026-11-30 файлов *.py = 47 (the example ladders of the playground: six Python inputs of the translator) --><!-- СНЯТО 2026-12-15 строк-в *.py = 4250 (git ls-files + wc -l, 7a917d6) --> |
 | HTML | 6 | 412 | 0 | 0 <!-- СНЯТО 2026-10-08 файлов *.html = 6 --><!-- СНЯТО 2026-10-08 строк-в *.html = 412 --> |
@@ -72,8 +72,8 @@ $ bootstrap/flang run-script inventory:languages
 Файл оболочки без расширения вне этих двух мест опись не увидит: для этого
 пришлось бы читать первую строку файла.
 
-Долг вне JavaScript — 46 файлов, 4434 строки. JavaScript опись считает (43
-файла, 29 638 строк), но по родам не раскладывает: это делает
+Долг вне JavaScript — 46 файлов, 4434 строки. JavaScript опись считает (49
+файлов, 33 504 строки), но по родам не раскладывает: это делает
 [`javascript-inventory.md`](javascript-inventory.md).
 
 Больше миллиона строк C — не долг: 1 170 870 из
@@ -101,7 +101,7 @@ flang в C.
 | точка раскрутки и приёмка | `scripts/bootstrap-reprint.sh`, `scripts/bootstrap-c.fscript`, `scripts/seed/new-binary-acceptance.fscript`, `scripts/seed/build-ledger-binary.fscript` — разобраны отдельно ниже | 4 | 4 832 |
 | сверка двоичного и его печати | `scripts/seed/binary-origin.fscript` и `scripts/guards/overlong-string-guard.sh` — заведены 29 августа, разобраны 30-го, см. ниже | 2 | 876 |
 | чужой хозяин примера | `docs/examples/host-boundary/host.c` — этим примером и показывают границу с чужим кодом | 1 | 225 <!-- СНЯТО 2026-10-11 строк docs/examples/host-boundary/host.c = 225 --> |
-| независимый чекер записи | `flang/proof/checker/**` — сверщик записи доказательства на C, прогон его проб и одна проба-подделка на оболочке; заведён 31 августа, разобран ниже | 3 | 4 417 |
+| независимый сверщик | `flang/proof/checker/checker.c` проверяет запись доказательства по исходной программе | 1 | 17 725 <!-- СНЯТО 2026-12-27 строк-в flang/proof/checker/checker.c = 17725 (list insertion and literal parsing) --> |
 
 Восьмой хозяин узла (`node.js`) и восьмой рантайм (`flang/src/emit/js/**`)
 стоят в счёте JavaScript и разобраны в его собственной описи — по тем же

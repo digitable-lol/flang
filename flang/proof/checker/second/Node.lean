@@ -686,14 +686,48 @@ def «шагДлиныСписка» (t f tail : String) (i n : Nat) : Bool := I
   let args := «сверху» (rest.«сн» call.length) "и"
   return args.length = n && «ужатьТ» (args.getD i "") = tail
 
-/-- У пустого списка нет элементов, длина равна нулю. В непустом случае
-    проверяем обе ветви для длины, а для включения — сохранение самой головы
-    и вызов на хвосте. Имена головы и хвоста берём из разбора. -/
+def «приростНаОдин» (goal xs : String) : Bool :=
+  «т» goal = s!"( длина результат ) равен ( ( длина {xs} ) плюс 1 )"
+
+/-- В начале одно значение. За один шаг в накопитель попадает ровно один
+    элемент исходного списка. Проверяем тело, включая имена обеих связанных
+    переменных. Для вызова из ветви чужое обещание о длине не используется. -/
+def «Исх».«свёрткаПлюсОдин» (s : «Исх») (f : String) (goal : Option String) : Bool := Id.run do
+  let d := s.«доводы» f
+  let [x, xs] := d.«голые» | return false
+  let [_, ty] := d.«типы» | return false
+  if x = "" || xs = "" || x = xs || !ty.startsWith "список " then return false
+  if let some g := goal then
+    if !«приростНаОдин» g xs then return false
+  let some (a, b) := s.«блокС» f | return false
+  let t := «т» (s.«телоТекстом» a b)
+  let acc := «слово» t 7
+  let item := «слово» t 9
+  if acc = "" || item = "" || acc = item || d.«голые».contains acc || d.«голые».contains item then return false
+  return t = s!"свёртка {xs} начиная с [{x}] как {acc} и {item} → добавить {item} к {acc}"
+
+/-- Вызов целиком добавляет один элемент ко всему списку либо к результату
+    той же функции на хвосте. В обоих случаях итоговая длина равна n + 1. -/
+def «Исх».«шагПрироста» (s : «Исх») (arm f xs tail : String) : Bool := Id.run do
+  let t := «ужатьТ» arm
+  if !«вызовЦеликом» t then return false
+  let add := «ёлочка» t 1
+  let [_, rest] := «доводыВызова» («после» t s!"«{add}» от ") | return false
+  if !s.«свёрткаПлюсОдин» add none then return false
+  let r := «ужатьТ» rest
+  if r = xs then return true
+  if !«вызовЦеликом» r || «ёлочка» r 1 ≠ f then return false
+  let [_, _, sub] := «доводыВызова» («после» r s!"«{f}» от ") | return false
+  return «ужатьТ» sub = tail
+
+/-- Размер результата на пустом входе задаёт прибавку. Для длины проверяем
+    обе ветви, для включения — сохранение самой головы и вызов на хвосте. -/
 def «Исх».«индукцияПоСписку» (s : «Исх») (f g po : String) (ps : List String) : Bool := Id.run do
   let d := s.«доводы» f
   let some i := d.«голые».idxOf? po | return false
   if d.«голые».length ≠ d.«типы».length || !(d.«типы».getD i "").startsWith "список " then return false
-  let len := match «разрезРавенства» («т» g) with
+  let grow := «приростНаОдин» g po
+  let len := grow || match «разрезРавенства» («т» g) with
     | some (l, r) => «ужатьТ» l = "длина результат" && «ужатьТ» r = s!"длина {po}"
     | none => false
   if !len then
@@ -709,12 +743,22 @@ def «Исх».«индукцияПоСписку» (s : «Исх») (f g po : S
   if xs ≠ po || (s.«найтиЛюбое» a b po).isSome then return false
   let some ci := s.«случайРазбора» r b "пусто" | return false
   let some cj := s.«случайРазбора» r b "голова и хвост" | return false
-  if !(«т» (s.«телоСлучая» ci b) ∈ [«т» "[]", "пустой список"]) then return false
+  let start := «т» (s.«телоСлучая» ci b)
+  if grow then
+    let some [x] := «членыСпискаВывода» start | return false
+    if !d.«голые».contains x then return false
+  else if !(start ∈ [«т» "[]", "пустой список"]) then return false
   let [h, tail] := «связанныеСлучая» («словаС» (s.«строка» cj) 1) | return false
   if h = tail || h = po || tail = po then return false
   let t := «т» (s.«телоСлучая» cj b)
   if len then
-    let some (_, yes, no) := «разрезВыбора» t | return false
+    let some (condition, yes, no) := «разрезВыбора» t | return false
+    if grow then
+      let [cmp, x, _] := d.«голые» | return false
+      if i ≠ 2 || d.«типы» ≠ ["функция из числа и числа в признак", "число", "список числа"] then return false
+      -- Перемена порядка аргументов сравнения меняет место вставки и сохраняет длину.
+      if !(«ужатьТ» condition ∈ [s!"{cmp} от {x} и {h}", s!"{cmp} от {h} и {x}"]) then return false
+      return s.«шагПрироста» yes f po tail && s.«шагПрироста» no f po tail
     let kept := fun arm => «шагДлиныСписка» arm f tail i d.«голые».length
     return kept yes && kept no
   let some (head, rest) := «добавлениеВ» t | return false
@@ -951,6 +995,7 @@ structure «ИтогКрюков» where
 
 def «Исх».«тождествоПоТелу» (s : «Исх») («чья» «цель» «правило» : String) : Bool :=
   if «чья» = "" || «правило» ≠ "тождество после переписки допущением" then false else
+  if s.«свёрткаПлюсОдин» «чья» (some «цель») then true else
   match s.«блокС» «чья» with
   | none => false
   | some (a, b) =>

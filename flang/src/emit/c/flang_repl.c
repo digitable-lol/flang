@@ -292,7 +292,7 @@ extern const fl_entry_table *FL_PROGRAM_ENTRY(void);
  * Ставится не рукой: `sh scripts/repl-proba.sh --отпечаток` печатает верное
  * значение, а сама проба краснеет, пока строка ниже не сходится с файлом.
  */
-#define FLANG_SHELL_ID "06106080"
+#define FLANG_SHELL_ID "a766013a"
 
 /* Чем эта сборка оболочки отличается от прежних — одной строкой, для «--version». */
 #define FLANG_SHELL_ABLE "правит строку (стрелки, слова, история, Tab), цвет digitable"
@@ -492,6 +492,7 @@ static const char HELP_CHECK[] =
 static const char HELP_CHECK_2[] =
     "  --independent      вместе с --proof: код 0, только если независимая\n"
     "                     проверка повторила каждое доказанное; иначе код 3.\n"
+    "                     Для импортов создаёт записи по загруженным исходникам.\n"
     "                     Кириллицей: --независимо\n"
     "  --strict без --proof: код 3, если недоказанное есть, а\n"
     "                     ложного нет (без ключа код 0)\n"
@@ -12314,10 +12315,10 @@ static char *proof_checker_path(void) {
 }
 
 #ifdef __wasi__
-static int proof_say_independent(const char *path, const char *record, size_t bytes, long proved, bool imports) {
+static int proof_say_independent(const char *path, const char *record, size_t bytes, long proved, fl_value sources) {
   (void)record;
   (void)bytes;
-  (void)imports;
+  (void)sources;
   proof_replay.replayed = 0;
   proof_replay.why = "в этой сборке независимую проверку запустить нечем";
   fprintf(stderr,
@@ -12326,17 +12327,72 @@ static int proof_say_independent(const char *path, const char *record, size_t by
   return -1;
 }
 #else
-static int proof_say_independent(const char *path, const char *record, size_t bytes, long proved, bool imports) {
+/* Keep the import bytes used for linking, including filters and locked packages.
+ * A later disk read or a neighbouring .record may refer to another program. */
+static bool proof_temp(repl_strings *files, const char *data, size_t bytes) {
+  const char *place = getenv("FLANG_TMP");
+  char *name = repl_join(place != NULL && place[0] != '\0' ? place : "/tmp", "flang-record.XXXXXX");
+  int fd = mkstemp(name);
+  if (fd >= 0) strings_say(files, name);
+  free(name);
+  if (fd < 0) return false;
+  while (bytes > 0) {
+    ssize_t n = write(fd, data, bytes);
+    if (n < 0 && errno == EINTR) continue;
+    if (n <= 0) {
+      close(fd);
+      return false;
+    }
+    data += n;
+    bytes -= (size_t)n;
+  }
+  return close(fd) == 0;
+}
+
+static void proof_cleanup(repl_strings *files) {
+  size_t i;
+  for (i = 0; i < files->count; i += 1) unlink(files->items[i]);
+  strings_free(files);
+}
+
+/* Print a fresh record per imported entry in a short-lived arena. The checker
+ * independently replays the imported statements before admitting a reference. */
+static bool proof_dependency(repl_strings *files, fl_value sources, size_t i) {
+  fl_value args[2], result = fl_nothing(), field = fl_nothing();
+  fl_arena arena;
+  fl_ctx ctx;
+  fl_error error = {0};
+  const char *text = NULL;
+  size_t bytes = 0;
+  bool ready;
+  args[0] = sources;
+  if (!val_field(sources.as.list.items[i], "путь", &args[1]) ||
+      !val_field(sources.as.list.items[i], "текст", &field) ||
+      !val_text(field, &text, &bytes) || !proof_temp(files, text, bytes)) return false;
+  fl_arena_init(&arena);
+  fl_ctx_init(&ctx, &arena);
+  ready = FL_PROGRAM_CALL(&ctx, "Ведомость исходников", args, 2, &result, &error) == FL_OK &&
+          val_field(result, "годно", &field) && field.tag == FL_FLAG && field.as.flag &&
+          val_field(result, "запись", &field) && val_text(field, &text, &bytes) && bytes > 0 &&
+          proof_temp(files, text, bytes);
+  fl_arena_release(&arena);
+  return ready;
+}
+
+static int proof_say_independent(const char *path, const char *record, size_t bytes, long proved, fl_value sources) {
   char *checker = proof_checker_path();
   const char *reason = NULL;
   int said = -1;
-  const char *place = getenv("FLANG_TMP");
-  char *pattern = NULL;
+  const bool imports = sources.tag == FL_LIST && sources.as.list.count > 1;
+  const bool bundle = imports && proof_independent && proved > 0;
+  const size_t count = bundle ? sources.as.list.count - 1 : 0;
+  repl_strings files;
+  char **words;
+  size_t i;
   repl_buf answer;
   long checked = 0;
   int status = 0;
   int pipes[2];
-  int fd = -1;
   pid_t child;
   proof_replay.replayed = 0;
   proof_replay.why = NULL;
@@ -12355,35 +12411,43 @@ static int proof_say_independent(const char *path, const char *record, size_t by
     free(checker);
     return -1;
   }
-  pattern = repl_join(place != NULL && place[0] != '\0' ? place : "/tmp", "flang-record.XXXXXX");
-  fd = mkstemp(pattern);
-  if (fd < 0 || write(fd, record, bytes) != (ssize_t)bytes || pipe(pipes) != 0) {
-    fprintf(stderr, "%s: НЕЗАВИСИМО НЕ ПРОВЕРЕНО — запись для сверщика не положена во временный файл\n", path);
-    if (fd >= 0) {
-      close(fd);
-      unlink(pattern);
+  strings_init(&files);
+  if (!proof_temp(&files, record, bytes)) {
+    proof_replay.why = "не удалось сохранить запись для сверщика";
+  }
+  for (i = 1; i <= count && proof_replay.why == NULL; i += 1) {
+    if (!proof_dependency(&files, sources, i)) {
+      proof_replay.why = "не удалось подготовить запись импортированного модуля";
     }
-    free(pattern);
+  }
+  if (proof_replay.why == NULL && pipe(pipes) != 0) proof_replay.why = "не удалось запустить сверщик";
+  if (proof_replay.why != NULL) {
+    fprintf(stderr, "%s: НЕЗАВИСИМО НЕ ПРОВЕРЕНО — %s\n", path, proof_replay.why);
+    proof_cleanup(&files);
     free(checker);
     return -1;
   }
-  close(fd);
+  words = repl_grow(NULL, (5 + 3 * count) * sizeof(*words));
+  words[0] = checker;
+  words[1] = (char *)"--по-утверждениям";
+  for (i = 0; i < count; i += 1) {
+    words[2 + 3 * i] = (char *)"--зависимость";
+    words[3 + 3 * i] = files.items[1 + 2 * i];
+    words[4 + 3 * i] = files.items[2 + 2 * i];
+  }
+  words[2 + 3 * count] = (char *)path;
+  words[3 + 3 * count] = files.items[0];
+  words[4 + 3 * count] = NULL;
   buf_init(&answer);
   buf_char(&answer, '\n');
   child = fork();
   if (child == 0) {
-    char *words[5];
     int null = open("/dev/null", O_WRONLY);
     dup2(pipes[1], 1);
     if (null >= 0) {
       dup2(null, 2);
     }
     close(pipes[0]);
-    words[0] = checker;
-    words[1] = (char *)"--по-утверждениям";
-    words[2] = (char *)path;
-    words[3] = pattern;
-    words[4] = NULL;
     execv(checker, words);
     _exit(127);
   }
@@ -12391,6 +12455,7 @@ static int proof_say_independent(const char *path, const char *record, size_t by
   for (;;) {
     char chunk[4096];
     ssize_t read_now = read(pipes[0], chunk, sizeof(chunk));
+    if (read_now < 0 && errno == EINTR) continue;
     if (read_now <= 0) {
       break;
     }
@@ -12398,10 +12463,14 @@ static int proof_say_independent(const char *path, const char *record, size_t by
   }
   close(pipes[0]);
   if (child > 0) {
-    waitpid(child, &status, 0);
+    pid_t waited;
+    do {
+      waited = waitpid(child, &status, 0);
+    } while (waited < 0 && errno == EINTR);
+    if (waited < 0) child = -1;
   }
-  unlink(pattern);
-  free(pattern);
+  free(words);
+  proof_cleanup(&files);
   buf_char(&answer, '\0');
   {
     const char *scan = answer.data;
@@ -12415,10 +12484,10 @@ static int proof_say_independent(const char *path, const char *record, size_t by
     }
   }
   reason = strstr(answer.data, "\nНЕ СОШЛОСЬ: ");
-  if (!WIFEXITED(status) || WEXITSTATUS(status) == 2 || WEXITSTATUS(status) == 127) {
+  if (child < 0 || !WIFEXITED(status) || WEXITSTATUS(status) == 2 || WEXITSTATUS(status) == 127) {
     proof_replay.why = "программа checker не отработала";
-  } else if (WEXITSTATUS(status) == 1 && imports) {
-    proof_replay.why = "файл ввозит модули, а такие файлы независимая проверка пока не проверяет";
+  } else if (WEXITSTATUS(status) == 1 && imports && !bundle) {
+    proof_replay.why = "для проверки с записями импортов добавьте --independent";
   } else if (WEXITSTATUS(status) != 1) {
     proof_replay.replayed = checked;
   }
@@ -12426,17 +12495,17 @@ static int proof_say_independent(const char *path, const char *record, size_t by
     said = proof_replay.why == NULL ? WEXITSTATUS(status) : -1;
   } else if (proof_brief && proof_replay.why != NULL) {
     said = -1;
-  } else if (!WIFEXITED(status) || WEXITSTATUS(status) == 2 || WEXITSTATUS(status) == 127) {
+  } else if (child < 0 || !WIFEXITED(status) || WEXITSTATUS(status) == 2 || WEXITSTATUS(status) == 127) {
     fprintf(stderr, "%s: НЕЗАВИСИМО НЕ ПРОВЕРЕНО — сверщик %s не отработал: все %ld доказанных стоят на слове ядра\n",
             path, checker, proved);
-  } else if (WEXITSTATUS(status) == 1 && imports) {
+  } else if (WEXITSTATUS(status) == 1 && imports && !bundle) {
     fprintf(stderr,
-            "%s: НЕЗАВИСИМО НЕ ПРОВЕРЕНО — сверщик не сошёлся с записью (код 1; файлу с ввозом сверщику нужны"
-            " записи ввезённых модулей ключом --зависимость): все %ld доказанных стоят на слове ядра\n",
+            "%s: НЕЗАВИСИМО НЕ ПРОВЕРЕНО — сверщик не сошёлся с записью (код 1; файлу с ввозом нужны"
+            " записи зависимостей, добавьте --independent): все %ld доказанных стоят на слове ядра\n",
             path, proved);
   } else if (WEXITSTATUS(status) == 1) {
     said = 1;
-    fprintf(stderr, "%s: НЕ СОШЛОСЬ СО СВЕРЩИКОМ — сверщик не принял запись доказательства файла без ввоза: %.*s\n",
+    fprintf(stderr, "%s: НЕ СОШЛОСЬ СО СВЕРЩИКОМ — сверщик не принял запись доказательства: %.*s\n",
             path, reason == NULL ? (int)strlen("причины сверщик не назвал") : (int)strcspn(reason + 1, "\n"),
             reason == NULL ? "причины сверщик не назвал" : reason + 1);
   } else {
@@ -12726,7 +12795,7 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
     } else {
       proof_brief = brief;
       tally.checker = val_field(result, "запись", &field) && val_text(field, &utf8, &bytes)
-                          ? proof_say_independent(path, utf8, bytes, tally.proved, paths.count > 1)
+                          ? proof_say_independent(path, utf8, bytes, tally.proved, args[0])
                           : -1;
       proof_brief = false;
       code = proof_verdict(&tally, strict);

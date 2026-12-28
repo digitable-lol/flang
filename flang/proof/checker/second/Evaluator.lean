@@ -644,6 +644,11 @@ partial def «оценить» (c : «Счёт») (e : «Среда») («сыр
     let ps := «членыСписка» bp
     if !ps.isEmpty then return .«спис» bp ps.length
     if bp.length = 2 then return .«спис» bp 0
+  if t.startsWith "пусто " then
+    let a ← «оценить» c e (t.«сн» 6) («гл» + 1)
+    return match a with
+      | .«спис» _ n => .«приз» (n == 0)
+      | _ => .«нет»
   if t.startsWith "длина " then
     let a ← «оценить» c e (t.«сн» 6) («гл» + 1)
     return match a with
@@ -741,6 +746,12 @@ partial def «отношение» (c : «Счёт») (e : «Среда») (t : 
   if k = 0 || k = 1 then
     return match a, b with
       | .«стр» x, .«стр» y => .«приз» (if k = 0 then ((x.splitOn y).length > 1 || y = "") else x.startsWith y)
+      | .«спис» xs n, .«стр» y =>
+        let parts := «членыСписка» xs
+        if k ≠ 0 || parts.length ≠ n || (parts.isEmpty && xs ≠ "[]") then .«нет»
+        else match parts.mapM «литерал?» with
+          | some items => .«приз» (items.contains y)
+          | none => .«нет»
       | _, _ => .«нет»
   if k = 2 || k = 3 || k = 11 then
     if a.«вид» ≠ b.«вид» || a.«мера?» then return .«нет»

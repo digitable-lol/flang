@@ -81,8 +81,14 @@
 тотальная функция «Lint count»
   возвращает строка
   соединить [
-    "l() { n=0; for p in */; do n=$((n+$(cd \"$p\" && eval \"$1\" 2>&1 | grep -cE \"$2\"))); done; ",
-    "echo \"$3 $n\"; }; "] по ""
+    "l() { n=0; for p in */; do status=0; ",
+    "(cd \"$p\" && eval \"$1\") >\"$W/lint\" 2>&1 || status=$?; ",
+    "hits=$(grep -cE \"$2\" \"$W/lint\") || test $? -eq 1 || exit 1; ",
+    "case \"$status:$3\" in 0:*) ;; ",
+    "1:go-vet|1:ruff|1:mypy|[12]:tsc-strict|[12]:dotnet-format) ",
+    "if test \"$hits\" -eq 0; then echo \"$3 $p $status\" >&2; cat \"$W/lint\" >&2; exit 1; fi ;; ",
+    "*) echo \"$3 $p $status\" >&2; cat \"$W/lint\" >&2; exit 1 ;; esac; ",
+    "n=$((n+hits)); done; echo \"$3 $n\"; }; "] по ""
 
 тотальная функция «Target lines»
   принимает target: строка
@@ -94,11 +100,11 @@
     случай "c"
       то ["b 'cc -std=c99 -fsyntax-only -I. *.c'",
         "d '*.[ch]' 'clang-format --style=LLVM --assume-filename=x.c' clang-format",
-        "l 'for f in *.c; do clang-tidy -quiet $f -- -I. -std=c99; done' ': warning:' clang-tidy"]
+        "l 'for f in *.c; do clang-tidy -quiet $f -- -I. -std=c99 || exit 1; done' ': warning:' clang-tidy"]
     случай "cpp"
       то ["b 'g++ -std=c++17 -fsyntax-only -I. *.cpp'",
         "d '*.[ch]pp' 'clang-format --style=LLVM --assume-filename=x.cpp' clang-format",
-        "l 'for f in *.cpp; do clang-tidy -quiet $f -- -I. -std=c++17; done' ': warning:' clang-tidy"]
+        "l 'for f in *.cpp; do clang-tidy -quiet $f -- -I. -std=c++17 || exit 1; done' ': warning:' clang-tidy"]
     случай "go"
       то ["b 'go build ./...'", "d '*.go' gofmt gofmt", "l 'go vet ./...' '[.]go:[0-9]' go-vet"]
     случай "rust"
@@ -320,6 +326,21 @@
   возвращает список строки
   отфильтровать («All tools») где tool → не ((«Exit code of» от (соединить "tool " с tool) и answers) равен 0)
 
+тотальная функция «Failed targets»
+  принимает answers: список «Answer», action: строка, message: строка
+  возвращает список строки
+  пример «Failed measurement discards partial results»
+    дано answers равно [запись «Answer» с «name» равным "measure python" и «reply» равным (вариант «Процесс завершён» с
+        код равным 1 и вывод равным "build-failures 0" и ошибки равным "ruff failed")]
+    дано action равно "measure "
+    дано message равно "не измерена цель "
+    ожидается ["не измерена цель python: ruff failed"]
+  пусть failed равно (отфильтровать («Targets») где target →
+      («Answered» от (соединить action с target) и answers) и притом
+      (не ((«Exit code of» от (соединить action с target) и answers) равен 0)))
+  отобразить failed как target → соединить [message, target, ": ",
+      («Errors of» от (соединить action с target) и answers)] по ""
+
 тотальная функция «Failed emissions»
   принимает answers: список «Answer»
   возвращает список строки
@@ -332,17 +353,14 @@
       запись «Answer» с «name» равным "emit go" и «reply» равным (вариант «Процесс завершён» с
         код равным 0 и вывод равным "" и ошибки равным "")]
     ожидается ["не напечатана цель c: emit c: broken.flang"]
-  пусть failed равно (отфильтровать («Targets») где target →
-      («Answered» от (соединить "emit " с target) и answers) и притом
-      (не ((«Exit code of» от (соединить "emit " с target) и answers) равен 0)))
-  отобразить failed как target → соединить ["не напечатана цель ", target, ": ",
-      («Errors of» от (соединить "emit " с target) и answers)] по ""
+  «Failed targets» от answers и "emit " и "не напечатана цель "
 
 тотальная функция «Obstacles»
   принимает answers: список «Answer»
   возвращает список строки
   пусть missing равно («Missing tools» от answers)
-  пусть failed равно («Failed emissions» от answers)
+  пусть failed равно («Соединить списки» от («Failed emissions» от answers)
+      и («Failed targets» от answers и "measure " и "не измерена цель "))
   пусть «no tree» равно («Answered» от "tree" и answers) и притом (пусто («Tree» от answers))
   пусть «no work» равно («Answered» от "work" и answers) и притом (пусто («Work» от answers))
   пусть named равно (соединить ["НЕ ИЗМЕРЯЛ: нет инструментов — ", (соединить missing по ", ")] по "")

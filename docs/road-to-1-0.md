@@ -469,7 +469,7 @@ SHA-256. Номер версии формата — первая строка ш
 ([ADR-0214](adr/0214-a-package-is-a-link-with-a-hash-and-there-is-no-registry.md)).
 Профили в `.flangrc` выбирают модули библиотеки
 ([ADR-0054](adr/0054-a-profile-in-the-settings-file-selects-library-modules.md)).
-Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-12-25 строк-в flang/stdlib/*.flang = 65899 (a994269a2) --> 65 899 строк.
+Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-12-28 строк-в flang/stdlib/*.flang = 65906 (Logic, Optional) --> 65 906 строк.
 
 `link-import:check` собирает программу с импортом по ссылке на чистом HOME. Первая сборка
 скачивает модуль и его соседа и пишет замок. Вторая, без сети и без исходников, даёт тот

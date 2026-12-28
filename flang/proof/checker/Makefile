@@ -22,12 +22,14 @@ lean-pinned:
 	@v=$$($(LEAN) --version 2>/dev/null | sed -n 's/^Lean (version \([0-9.]*\).*/\1/p'); \
 	if test -z "$$v"; then echo "Lean $(PINNED) не найден (команда «$(LEAN)»). Поставьте elan: он сам возьмёт версию из flang/proof/lean/lean-toolchain. Свой Lean: LEAN=… LEANC=…" >&2; exit 2; fi; \
 	if test "$$v" != "$(PINNED)" && test -z "$(LEAN_ANY_VERSION)"; then echo "найден Lean $$v, а закреплён $(PINNED) (flang/proof/lean/lean-toolchain). Поставить: elan toolchain install $(TOOLCHAIN). Собрать найденным: LEAN_ANY_VERSION=1" >&2; exit 2; fi
+$(OUT)/второй-сверщик: ../tables/record-version-2-words.tsv
 $(OUT)/второй-сверщик: $(wildcard second/*.lean) $(wildcard ../lean/*.lean) | lean-pinned
 	rm -rf $(OUT) && mkdir -p $(OUT)
+	cp ../tables/record-version-2-words.tsv $(OUT)/
 	for p in $(MODULES); do cp ../lean/$${p%%:*}.lean $(OUT)/$${p##*:}.lean || exit 1; done
 	for m in $(SECOND); do cp second/$$m.lean $(OUT)/$$m.lean || exit 1; done
 	cd $(OUT) && for p in $(MODULES) $(SECOND); do m=$${p##*:}; \
-	  LEAN_PATH=. $(LEAN) --root=. -o $$m.olean -c $$m.c $$m.lean || exit 1; done
+	  LEAN_PATH=. $(LEAN) --root=. -o $$m.olean -c $$m.c "$$PWD/$$m.lean" || exit 1; done
 	cd $(OUT) && $(LEANC) -O2 -o второй-сверщик *.c
 # Сверка записи теории типов ядром Lean (docs/flang/type-theory-record.ru.md). Отдельная
 # программа: ей нужна библиотека Lean (import Lean.Environment), второму сверщику — нет.

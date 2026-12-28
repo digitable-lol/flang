@@ -17337,8 +17337,9 @@ static char *строка_из_второй(const char *l, const char *язык)
     if (*p == '"') { q = конец_литерала2(p); добавить(&r, копия(p, (size_t)(q - p))); пред = ""; p = q; continue; }
     if (начинается(p, "⟨")) {
       const char *e = конец_уголков2(p);
+      if (!*e) return (char *)"незакрытая формула";
       добавить(&r, fmt("⟨%s⟩", формула_из_второй(копия(p + strlen("⟨"), (size_t)(e - p) - strlen("⟨")), язык)));
-      p = *e ? e + strlen("⟩") : e; пред = ""; continue;
+      p = e + strlen("⟩"); пред = ""; continue;
     }
     if (*p == ' ' || *p == '\t') { добавить(&r, копия(p, 1)); p++; continue; }
     if (граница_записи2(p)) { добавить(&r, копия(p, 1)); пред = ""; p++; continue; }

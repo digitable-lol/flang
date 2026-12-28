@@ -1120,6 +1120,157 @@ def «исходЗаписи» (r : «Итог») : String × UInt32 :=
   ((if a.2 = 0 then "ПРОВЕРЕНО О РАСКРЫТОМ ТЕКСТЕ" ++ a.1.«сн» 9 else a.1) ++
     s!"\nРАСКРЫТИЕ ПРИНЯТО НА ВЕРУ: строк раскрытого текста {r.«раскрыто»}. Исходник несёт цикл, класс, интерфейс или заголовок в одну строку; запись сверена с раскрытым текстом, который она несёт, и всё сказанное выше сказано о нём. Что раскрытый текст значит то же, что исходник, не проверено: раскрытию доверяют, как компилятору C (ADR-0238).", a.2)
 
+namespace «ФорматДва»
+
+/-- Версия 2 меняет слова записи, но сохраняет имена, строки и позиции в исходнике.
+Таблица попадает в двоичный файл при сборке, запись с диска её заменить не может. -/
+private def keys : List (String × String × String) :=
+  (((include_str "record-version-2-words.tsv").splitOn "\n").drop 1).filterMap fun line =>
+    match line.splitOn "\t" with
+    | [kind, ru, key] => some (kind, key, ru)
+    | _ => none
+
+private def word (kind key : String) : Option String :=
+  (keys.find? (fun (k,v,_) => k == kind && v == key)).map (·.2.2)
+
+private def family (w : String) : String := Id.run do
+  for (k,key,ru) in keys do
+    if k != "family" || !w.startsWith key then continue
+    let tail := (w.drop key.length).toString
+    let mark := tail.toList.dropWhile Char.isDigit
+    if [[],['↑'],['✗']].contains mark then return ru ++ tail
+  return w
+
+private def signs : List (String × String) :=
+  [("=", "cmpEq"), ("≠", "cmpNeq"), ("<", "cmpLt"), ("≤", "cmpLte"), (">", "cmpGt"),
+   ("≥", "cmpGte"), ("+", "opAdd"), ("−", "opSub"), ("·", "opMul"), ("/", "opDiv"),
+   ("∧", "andAlso"), ("∨", "or"), ("¬", "not"), ("⊤", "litTrue"), ("⊥", "litFalse"),
+   ("∀", "forall"), ("∃", "exists"), ("ℕ", "tExact")]
+
+private structure Frame where
+  first : String := ""
+  prev : String := ""
+  prev2 : String := ""
+  concept : String := ""
+  made : Bool := false
+  adding : Bool := false
+  equality : Bool := false
+
+private def Frame.push (f : Frame) (w : String) (key : String := "") : Frame :=
+  { first := if f.first == "" then w else f.first
+    prev := w, prev2 := f.prev, concept := key
+    equality := f.equality || key == "cmpEq"
+    adding := f.adding || key == "add" || key == "prepend"
+    made := f.made || key == "record" || key == "variant" }
+
+private def formula (f : Frame) (lang : Option String) (w : String) : String × Frame := Id.run do
+  let key := (signs.lookup w).getD w
+  let some (_,_,_,ru) := «словаПоверхностей».find? (fun (_,_,k,_) => k == key)
+    | return (w,f.push w)
+  let mut result := ru
+  if let some l := lang then
+    let form := fun s => «словаПоверхностей».find? (fun (_,v,k,_) => v == s && k == key)
+    result := ((form l <|> form "en").map (·.1)).getD w
+  else if key == "cmpEq" then
+    result := if ["дано","пусть"].contains f.first && !f.equality then "равно"
+              else if f.made && ["с","и"].contains f.prev2 then "равным" else "равен"
+  else if key == "to" && f.adding then result := "к"
+  else if ["list","listOf","of"].contains f.concept then
+    result := ([("tNumber","числа"),("tString","строки"),("tFlag","признака")].lookup key).getD ru
+  return (result, f.push result key)
+
+private def quoted (prev text : String) : String :=
+  if ["ruleIs","reducedBy"].contains prev then (word "rule" text).getD text
+  else if prev == "primitive" then (word "primitive" text).getD text
+  else if ["lawOf","lawIs"].contains prev then family text else text
+
+/-- Скобки ⟨ ⟩ переключают словарь формулы. Внутри строк и имён они остаются текстом. -/
+private def line (lang : Option String) (s : String) : Option String := Id.run do
+  let mut out := ""
+  let mut atom := ""
+  let mut prev := ""
+  let mut frame : Frame := {}
+  let mut parents : List Frame := []
+  let mut stop : Option Char := none
+  let mut escape := false
+  for ch in s.toList ++ ['\n'] do
+    if let some endChar := stop then
+      if ch == endChar && !escape then
+        let text := if ch == '»' && parents.isEmpty then quoted prev atom else atom
+        out := (out ++ text).push ch
+        frame := frame.push "«»"
+        stop := none
+        atom := ""
+        prev := ""
+      else
+        atom := atom.push ch
+        escape := endChar == '"' && !escape && ch == '\\'
+      continue
+    if !«границаСлова» ch && !['«','"','⟨','⟩','\n'].contains ch then
+      atom := atom.push ch
+      continue
+    if atom != "" then
+      if parents.isEmpty then
+        if prev == "verdict" && !["proved","noIs","grid","refuted"].contains atom then return none
+        out := out ++ ((word "word" atom).getD (family atom))
+        prev := atom
+      else
+        let (token, next) := formula frame lang atom
+        out := out ++ token
+        frame := next
+      atom := ""
+    if ch == '\n' then break
+    out := out.push ch
+    if ch == '«' || ch == '"' then
+      stop := some (if ch == '«' then '»' else '"')
+    else if ch == '⟨' then
+      parents := frame :: parents
+      frame := {}
+    else if ch == '⟩' then
+      let f :: fs := parents | return none
+      parents := fs
+      frame := {f with concept := ""}
+      prev := ""
+    else if ch != ' ' && ch != '\t' then
+      frame := {frame with concept := ""}
+      prev := ""
+  if stop.isSome || !parents.isEmpty then return none
+  return some out
+
+def decode (src text : String) : Option String := Id.run do
+  if !text.startsWith "proof record 2\n" then return some text
+  if !text.startsWith "proof record 2\nsourceFile " then return none
+  let lang := «языкИсходника» (src.splitOn "\n")
+  let mut raw := false
+  let mut rows := #["запись доказательства 1"]
+  for s in (text.splitOn "\n").drop 1 do
+    if raw then
+      if s == "theEnd expansionOf" then
+        rows := rows.push "конец раскрытия"
+        raw := false
+      else rows := rows.push s
+    else if s.startsWith "sourceFile " then
+      rows := rows.push ("исходник " ++ (s.drop "sourceFile ".length).toString)
+    else
+      let some t := line lang s | return none
+      let key := s.trimAscii.toString
+      if key.startsWith "verdict " && !["verdict proved", "verdict noIs verdictOf",
+          "verdict proved under condition", "verdict grid", "verdict refuted"].contains key then return none
+      if s.startsWith "expansion lineCount " then raw := true
+      rows := rows.push t
+  return if raw then none else some ("\n".intercalate rows.toList)
+
+#guard line none "assertion «result ⟨≥⟩» line 7" == some "утверждение «result ⟨≥⟩» строка 7"
+#guard line none "inference 1 Nonneg3 ⟨result ≥ 0⟩" == some "вывод 1 Н3 ⟨результат не меньше 0⟩"
+#guard line none "verdict provedd" == none
+#guard line none "move 3 ⟨result ≥ 0" == none
+#guard decode "" "proof record 2\nsourceFile a\nexpansion lineCount 1\n| proofStep\n" == none
+#guard decode "" "proof record 2\nsourceFile a\nexpansion lineCount 1\n| proofStep\ntheEnd expansionOf" ==
+  some "запись доказательства 1\nисходник a\nраскрытие строк 1\n| proofStep\nконец раскрытия"
+
+end «ФорматДва»
+
+
 end «Второй»
 
 def main (args : List String) : IO UInt32 := do
@@ -1137,8 +1288,11 @@ def main (args : List String) : IO UInt32 := do
       IO.println "НЕ ВЗЯЛСЯ ЦЕЛИКОМ: исходник не в UTF-8"
       pure 4
     | some «т» =>
+      let some «запись» := «Второй».«ФорматДва».decode «т» «тз» | do
+        IO.println "НЕ СОШЛОСЬ: незакрытая кавычка, формула или раскрытие записи второй версии"
+        return 1
       let «кат» ← IO.currentDir
-      let (s, k) := «Второй».«исходЗаписи» («Второй».«сверитьЗапись» «т» «исх» «тз» «кат».toString)
+      let (s, k) := «Второй».«исходЗаписи» («Второй».«сверитьЗапись» «т» «исх» «запись» «кат».toString)
       IO.println s
       pure k
   | _ =>

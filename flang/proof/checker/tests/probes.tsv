@@ -1434,6 +1434,7 @@ C	честная вторая версия esperanto-factorial.record	flang/proo
 C	честная вторая версия traffic-light.record	flang/proof/examples/traffic-light.flang	flang/proof/checker/tests/families/record-version-2/traffic-light.record	-	-	-	-	0	-	-	-
 P	подделка второй версии: число строк в шапке	flang/proof/examples/corpus-natural.flang	flang/proof/checker/tests/families/record-version-2/corrupt/line-count.record	-	-	-	-	1	-	-	-
 P	подделка второй версии: знак формулы ≥ заменён на ≤	flang/proof/examples/corpus-natural.flang	flang/proof/checker/tests/families/record-version-2/corrupt/sign.record	-	-	-	-	1	-	-	-
+P	подделка второй версии: цель без закрывающей скобки	flang/proof/examples/corpus-natural.flang	flang/proof/checker/tests/families/record-version-2/corrupt/open-goal.record	-	-	-	-	1	-	-	-
 P	подделка второй версии: ключ рамки, которого нет в таблице	flang/proof/examples/traffic-light.flang	flang/proof/checker/tests/families/record-version-2/corrupt/unknown-key.record	-	-	-	-	1	-	-	-
 say	── ходы под правилом по построению над ложной целью: каждая подделка → 1, развёртка строки, которая не всё тело, → 3; модель Lean (lean-model:blocks) таких блоков не принимает ──	-	-	-	-	-	-	-	-	-	-
 P	ходы по построению: длина склейки объявлена длиной левой части	flang/test/fixtures/poddelka-dlina.flang	flang/proof/checker/tests/families/moves-by-construction/false-length-of-a-concatenation.record	-	-	-	-	1	-	-	-

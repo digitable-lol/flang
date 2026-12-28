@@ -157,6 +157,8 @@ struct fl_chunk {
   fl_chunk *next;
   size_t used;
   size_t capacity;
+  size_t recycle_mark;
+  size_t recycle_next;
 };
 
 static size_t fl_round_up(size_t size) {
@@ -322,6 +324,8 @@ void *fl_arena_alloc(fl_arena *arena, size_t size) {
     chunk->capacity = capacity;
     chunk->used = wanted;
     chunk->next = NULL;
+    chunk->recycle_mark = 0;
+    chunk->recycle_next = 0;
     if (arena->current == NULL) {
       chunk->next = arena->chunks;
       arena->chunks = chunk;
@@ -431,9 +435,11 @@ void fl_arena_reset(fl_arena *arena) {
   fl_memo_unpin(arena, NULL, 0);
   for (chunk = arena->chunks; chunk != NULL; chunk = chunk->next) {
     chunk->used = 0;
+    chunk->recycle_next = 0;
   }
   arena->current = arena->chunks;
   arena->handed = 0;
+  arena->recycle_next = 0;
   /* Открытых областей после сброса не бывает: сбрасывают между запросами, а не
      посреди вызова. Граница снимается, иначе она сторожила бы пустоту. */
   arena->guard_chunk = NULL;
@@ -3444,6 +3450,16 @@ static bool fl_region_staging(fl_arena *arena, size_t need) {
   return true;
 }
 
+/* Одна и та же отметка может встретиться снова после отката или у вложенной
+   свёртки, открытой до первой выдачи. Порог не переходит между ними. */
+static void fl_region_clear_retry(fl_arena *arena, fl_mark mark) {
+  if (mark.chunk == NULL) {
+    arena->recycle_next = 0;
+  } else if (mark.chunk->recycle_mark == mark.handed) {
+    mark.chunk->recycle_next = 0;
+  }
+}
+
 fl_mark fl_region_open(fl_ctx *ctx) {
   fl_mark mark;
   fl_arena *arena = ctx == NULL ? NULL : ctx->arena;
@@ -3462,6 +3478,7 @@ fl_mark fl_region_open(fl_ctx *ctx) {
   mark.guard_used = arena->guard_used;
   arena->guard_chunk = mark.chunk;
   arena->guard_used = mark.used;
+  fl_region_clear_retry(arena, mark);
   return mark;
 }
 
@@ -3511,6 +3528,7 @@ fl_status fl_region_close(fl_ctx *ctx, fl_mark mark, fl_status status,
   }
   arena->guard_chunk = mark.guard_chunk;
   arena->guard_used = mark.guard_used;
+  fl_region_clear_retry(arena, mark);
   if (status != FL_OK || result == NULL) {
     return status;
   }
@@ -3639,6 +3657,7 @@ fl_status fl_region_close(fl_ctx *ctx, fl_mark mark, fl_status status,
 fl_status fl_region_recycle(fl_ctx *ctx, fl_mark mark, fl_value *result,
                             fl_error *error) {
   fl_arena *arena = ctx == NULL ? NULL : ctx->arena;
+  size_t *next = NULL;
   size_t grown = 0;
   size_t live = 0;
   fl_status status = FL_OK;
@@ -3650,14 +3669,18 @@ fl_status fl_region_recycle(fl_ctx *ctx, fl_mark mark, fl_value *result,
   if (grown < (size_t)FL_REGION_MIN) {
     return FL_OK;
   }
-  /* Другая область — счёт отступа начинается заново. Совпадение отметок у двух
-     разных свёрток обмеру не вредит: оно стоит лишней попытки, а не пропуска.
-   */
-  if (mark.handed != arena->recycle_mark) {
-    arena->recycle_mark = mark.handed;
-    arena->recycle_next = 0;
+  /* Начальный кусок жив до закрытия области. Вложенный цикл в другом куске
+     не собьёт её порог. Две отметки в одном куске могут вытеснить друг друга,
+     тогда обмер просто состоится раньше. До первой выдачи порог у арены. */
+  next = &arena->recycle_next;
+  if (mark.chunk != NULL) {
+    next = &mark.chunk->recycle_next;
+    if (mark.chunk->recycle_mark != mark.handed) {
+      mark.chunk->recycle_mark = mark.handed;
+      *next = 0;
+    }
   }
-  if (grown < arena->recycle_next) {
+  if (grown < *next) {
     /* В прошлый раз обмер отказал, и наросшее с тех пор не удвоилось. Пробовать
        снова незачем: ответ будет тот же, а стоить он будет уже дороже. */
     return FL_OK;
@@ -3665,10 +3688,9 @@ fl_status fl_region_recycle(fl_ctx *ctx, fl_mark mark, fl_value *result,
   if (!fl_region_size(arena, fl_region_live(arena, mark), *result,
                       grown / FL_REGION_LOOP_GAIN, 0, &live)) {
     /* Накопление: живого столько же, сколько наросло. Откат не окупится. */
-    arena->recycle_next = grown > ((size_t)-1) / 2 ? (size_t)-1 : grown * 2;
+    *next = grown > ((size_t)-1) / 2 ? (size_t)-1 : grown * 2;
     return FL_OK;
   }
-  arena->recycle_next = 0;
   status = fl_region_close(ctx, mark, FL_OK, result, error);
   if (status != FL_OK) {
     return status;

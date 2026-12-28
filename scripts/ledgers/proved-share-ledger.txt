@@ -1324,7 +1324,7 @@ f69ea100fd1ae6208cd3234e634b8f33|42|42|0|0|0|flang/self/sets.flang
 a6ed04b3a3ba2adffb5023069e58fc58|218|129|81|8|0|flang/stdlib/aes.flang
 d5440f13050122ce575f030be02331e5|132|129|3|0|0|flang/stdlib/automaton.flang
 080b569eb585c3fa4af1830e83294823|105|81|24|0|0|flang/stdlib/base64.flang
-4a37bfe22126a42518d845b709402ba2|21|17|3|0|0|flang/stdlib/bignum.flang
+c04ad84b64c060e9f6868e452393cbc6|21|18|3|0|0|flang/stdlib/bignum.flang
 5465e1ce911d0cf83e921282f2ce54ec|53|20|33|0|0|flang/stdlib/cli.flang
 607dc370eaa4a5fbae33ad185ce06c4e|68|50|13|0|0|flang/stdlib/crl.flang
 340eacba2d4fd792ddad520878aa7bd3|79|36|43|0|0|flang/stdlib/datetime.flang
@@ -1339,7 +1339,7 @@ a72b254aee594d501c5d74900c85db08|136|62|68|6|0|flang/stdlib/http.flang
 cc5bf00fc672144084a17d4e2a6ca672|110|13|63|34|0|flang/stdlib/json.flang
 c2307f1b4a2fc981d6ac01a479496ffa|11|8|3|0|0|flang/stdlib/kdf.flang
 893590d5b851cf3e88d053bfae5658d1|66|33|28|5|0|flang/stdlib/lists.flang
-efaae27f0f5763ab87ecf6a4395dba43|16|13|3|0|0|flang/stdlib/logic.flang
+a64b1165e943d317401719fb0801f06f|16|16|0|0|0|flang/stdlib/logic.flang
 900f7e018973099fe46750bbf4a56f2c|37|16|21|0|3|flang/stdlib/math-classics-lists.flang
 17c0ed7eab4e217ec1c4cc1c7c0865d3|70|32|38|0|14|flang/stdlib/math-classics.flang
 c51e318ac9db1d5bc7515cf9f54710cb|30|13|17|0|0|flang/stdlib/number-format.flang
@@ -2419,3 +2419,4 @@ c715595892b96ce6ce1cd753886d2e3a|3|3|0|0|0|docs/ct/map-fusion/map-fusion.flang
 // conditional.flang, 0719752ec. Два доказательства воспроизвёл C-сверщик. Третье условное.
 a8ed1711f1223381326aa105c4ef641a|3|2|0|0|0|flang/proof/probes/conditional-postconditions/programs/conditional.flang
 f4ae1105cf8b419a79120209fd3c0fe8|6|6|0|0|0|flang/test/fixtures/list-strings.flang
+423f882cb5eb9cac60b0a4edb3bacb82|6|6|0|0|0|flang/proof/checker/tests/families/closed-list/membership.flang

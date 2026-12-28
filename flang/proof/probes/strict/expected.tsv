@@ -27,6 +27,8 @@ checker-says-no.flang	--proof --строго --explain	3	НЕ СОШЛОСЬ С�
 imported-module.flang	--proof --explain	0	ПРОВЕРЕНО САМОСТОЯТЕЛЬНО
 checker-says-no-with-import.flang	--proof --explain	0	сверщик не сошёлся с записью (код 1; файлу с ввозом
 checker-says-no-with-import.flang	--proof --строго --explain	0	ДОКАЗАНО
+checker-says-no-with-import.flang	--proof --independent --strict --explain	3	НЕ СОШЛОСЬ СО СВЕРЩИКОМ
+../../../checker/tests/families/fmath/scores.flang	--proof --independent --strict --explain	0	проиграно 2 из 2 доказанных
 honest.flang	--строго	0	проверено — доказано 1, проверено только на тестах 0, не доказано 0
 honest.flang	--быстро	4	часть проверок НЕ ЗАПУСКАЛАСЬ — код возврата 4, а не 0
 honest.flang	-	0	проверено — доказано 1, проверено только на тестах 0, не доказано 0

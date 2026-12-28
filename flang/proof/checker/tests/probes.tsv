@@ -243,9 +243,9 @@ say	── 8615: написанная теорема не роняет долю 
 C	8615 теорема настоящая — доля не падает	flang/proof/checker/tests/records/8615-theorem-keeps/countdown-with-theorem.flang	flang/proof/checker/tests/records/8615-theorem-keeps/countdown-with-theorem.record	-	-	-	-	0	-	-	-
 P	8615 спуск не убывает — запись подложена	flang/proof/checker/tests/records/8615-theorem-keeps/descent-does-not-decrease.flang	flang/proof/checker/tests/records/8615-theorem-keeps/countdown-with-theorem.record	-	-	-	-	1	-	-	-
 say		-	-	-	-	-	-	-	-	-	-
-say	── ИЗВЕСТНЫЕ ДЫРЫ: ведомость долга, а не провалы ──	-	-	-	-	-	-	-	-	-	-
-D	2718: ветвь на месте, а цель ядру не по зубам	flang/proof/map/substantive.flang	flang/proof/checker/tests/records/2718/branch-exists-but-goal-not-reducible.record	-	-	-	-	-	-	-	proved=4
-say	  (честная запись на том же исходнике даёт 3 — разница и есть остаток)	-	-	-	-	-	-	-	-	-	-
+say	── Проверка правил сведения и контрпримеры ──	-	-	-	-	-	-	-	-	-	-
+P	2718: подставлено тождество вместо разбора условия	flang/proof/map/substantive.flang	flang/proof/checker/tests/records/2718/branch-exists-but-goal-not-reducible.record	-	-	-	-	1	правило тождества не закрывает «если» с равенством в условии	-	-
+P	2718: разбор условия указан, но шаг индукции не подтверждён	flang/proof/map/substantive.flang	flang/proof/checker/tests/records/2718/branch-exists-but-goal-not-reducible.record	-	/^утверждение «С4 /,/^конец утверждения$/{ /^  сведение «тождество после переписки допущением»$/d; s/правило «тождество после переписки допущением»/правило «разбор цели по условию»/; }	-	-	3	НЕ ПРОВЕРЕНО	-	-
 P	6341: цель та же знак в знак, а ветвь лжёт — найден контрпример	flang/test/fixtures/poddelka-dlina.flang	flang/proof/checker/tests/records/6341/same-goal-but-the-branch-lies.record	-	-	-	-	1	записано доказанным, а оно ЛОЖНО	-	-
 P	7113 ходы без теоремы не прячут долг	flang/test/fixtures/poddelka-dlina.flang	flang/proof/checker/tests/records/7113/moves-without-theorem-hide-the-debt.record	-	-	-	-	1	ход под посылкой не сходится	-	-
 say		-	-	-	-	-	-	-	-	-	-
@@ -1605,3 +1605,17 @@ P	Запятая внутри строки заменена пробелом	fla
 P	На месте элемента теперь незнакомый вызов	flang/proof/checker/tests/families/closed-list/membership.flang	flang/proof/checker/tests/families/closed-list/membership.record	16s/"ветка"/«Метка по умолчанию»/	-	-	-	3	-	-	-
 P	Источник поля содержит элемент другого типа	flang/proof/checker/tests/families/closed-list/membership.flang	flang/proof/checker/tests/families/closed-list/membership.record	16s/"ветка"/12/	-	-	-	3	-	-	-
 P	Условие и ветви поиска не соответствуют записи	flang/proof/checker/tests/families/closed-list/membership.flang	flang/proof/checker/tests/families/closed-list/membership.record	7s/то нет/то да/	-	-	-	1	-	-	-
+C	Два слова в имени довода	flang/proof/checker/tests/families/call-shape/guard-name.flang	flang/proof/checker/tests/families/call-shape/guard-name.record	-	-	-	-	0	-	-	-
+P	Неверное следствие условия с составным именем	flang/proof/checker/tests/families/call-shape/guard-name.flang	flang/proof/checker/tests/families/call-shape/guard-name.record	-	17s/то нет иначе/то да иначе/	-	-	1	-	-	-
+P	Указана другая строка условия	flang/proof/checker/tests/families/call-shape/guard-name.flang	flang/proof/checker/tests/families/call-shape/guard-name.record	-	17s/строка 13/строка 14/	-	-	1	-	-	-
+P	Изменён довод с составным именем	flang/proof/checker/tests/families/call-shape/guard-name.flang	flang/proof/checker/tests/families/call-shape/guard-name.record	-	17s/от ( «имя сторожа» )/от ( «сторож» )/	-	-	1	-	-	-
+C	Вложенное поле в условии многострочного выбора	flang/proof/checker/tests/families/call-shape/field-chain.flang	flang/proof/checker/tests/families/call-shape/field-chain.record	-	-	-	-	0	-	-	-
+P	Переставлены вложенные поля	flang/proof/checker/tests/families/call-shape/field-chain.flang	flang/proof/checker/tests/families/call-shape/field-chain.record	-	17s/«узел»).«ключи»/«ключи»).«узел»/	-	-	1	-	-	-
+P	Неверный результат ветки о членстве в списке	flang/proof/checker/tests/families/call-shape/field-chain.flang	flang/proof/checker/tests/families/call-shape/field-chain.record	-	17s/то «код» иначе/то «имя» иначе/	-	-	1	-	-	-
+P	Ссылка на строку ветки вместо условия	flang/proof/checker/tests/families/call-shape/field-chain.flang	flang/proof/checker/tests/families/call-shape/field-chain.record	-	17s/строка 18/строка 19/	-	-	1	-	-	-
+C	Длина списка строк с кавычкой и запятой	flang/proof/checker/tests/families/table-size/strings.flang	flang/proof/checker/tests/families/table-size/strings.record	-	-	-	-	0	-	-	-
+P	Неверная длина упакованного списка	flang/proof/checker/tests/families/table-size/strings.flang	flang/proof/checker/tests/families/table-size/strings.record	5s/равен 4/равен 5/	-	-	-	3	-	-	-
+P	Добавлена строка внутри списка	flang/proof/checker/tests/families/table-size/strings.flang	flang/proof/checker/tests/families/table-size/strings.record	7s/"a,b"/"a","b"/	-	-	-	3	-	-	-
+P	Число элементов вместо количества строк	flang/proof/checker/tests/families/table-size/strings.flang	flang/proof/checker/tests/families/table-size/strings.record	-	11s/звеньев 1/звеньев 4/	-	-	1	-	-	-
+C	Две записи на одной строке	flang/proof/checker/tests/families/table-size/records.flang	flang/proof/checker/tests/families/table-size/records.record	-	-	-	-	0	-	-	-
+P	Длина списка принята равной числу строк с записями	flang/proof/checker/tests/families/table-size/records.flang	flang/proof/checker/tests/families/table-size/records.record	8s/равен 2/равен 1/	-	-	-	3	-	-	-

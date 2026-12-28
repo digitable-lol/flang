@@ -1091,6 +1091,10 @@ c3d110927d3b7a1b994d52259c0ce03e|1|1|0|0|0|flang/proof/checker/tests/families/pa
 761982f2bcdb6b7062ddd000780aa592|3|3|0|0|0|flang/proof/checker/tests/families/list-prepend/start.flang
 96ee115cbf8cace411984992ba813a5a|1|1|0|0|1|flang/proof/checker/tests/families/nested-call/pair.flang
 3613e19e534c92dfb1d834a4a5c7e3e5|1|1|0|0|0|flang/proof/checker/tests/families/nested-call/table.flang
+e38a62f988a83df0772db921055de9c2|1|1|0|0|0|flang/proof/checker/tests/families/call-shape/field-chain.flang
+a4a4c9d2aa5a5306f0006be25a3de628|2|2|0|0|0|flang/proof/checker/tests/families/call-shape/guard-name.flang
+76dd1b22f927083630c71b71792017cf|1|1|0|0|0|flang/proof/checker/tests/families/table-size/records.flang
+fb9d3d0ed10b7ccc1b3d2dc04d27a888|1|1|0|0|0|flang/proof/checker/tests/families/table-size/strings.flang
 dcdf98a5c22b7eac4510ef6d47df7db2|1|×|×|×|1|flang/proof/checker/tests/families/nested-quantifier/each-is-in-the-originals.flang
 1bbcfccfab94346174f722d0ce22ab6a|1|×|×|×|1|flang/proof/checker/tests/families/nested-quantifier/each-with-each.flang
 2004ef6c873a51e37e0e1aa36fa1a735|1|1|0|0|0|flang/proof/checker/tests/families/nested-recursion/list-field.flang

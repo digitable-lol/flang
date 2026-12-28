@@ -786,8 +786,15 @@ def «проигратьУзел» (c : «Счёт») (m : «Место») : «�
   if m.«высказывание».isSome && nos = "algebra" && !«естьТ» («т» g) "результат" then
     return s.«узелВысказывания» c m.«имя» g pr pos
   let post := m.«высказывание».isNone && m.«свои».contains "вид postcondition" && m.«свои».contains "теоремы нет"
-  if post && nos = "algebra" && «ёлочка» pr 1 = "список" && s.«индукцияПоСписку» m.«чья» g («ёлочка» pr 2) pos then
-    return .«проигран» false
+  if post && nos = "algebra" && «ёлочка» pr 1 = "список" then
+    -- Сравнение в условии не сворачивается до литерала. Верхний «если»
+    -- сохраняется в базе и не может стать равенством или литералом «да».
+    if let some (u, _, "да") := «разрезВыбора» («т» g) then
+      if let some (l, "да") := «разрезРавенства» («ужатьТ» u) then
+        if «однаПараТ» l && pos.any (fun q => «вариантПосылки» q = "пусто" &&
+            «слово» («после» q "закрыта ") 1 = "reduction" && «правилоПосылки» q = "тождество после переписки допущением") then
+          return .«ложь» [s!"утверждение «{m.«имя»}», случай «пусто»: правило тождества не закрывает «если» с равенством в условии"]
+    if s.«индукцияПоСписку» m.«чья» g («ёлочка» pr 2) pos then return .«проигран» false
   if nos = "algebra" then return s.«узелАлгебры» c m.«чья» g pr pos
   if nos = "fold" then return s.«узелСвёртки» m.«чья» g pr pos
   return s.«узелОтрезка» m.«имя» m.«чья» g pr pos post
@@ -941,10 +948,31 @@ def «кванторПодСвязкойПроигран» (c : «Счёт») (m
     let dno := (s.«именаДоводовФункции» m.«чья»).filter (s.«доводСДном» a b ·)
     if s.«подСвязкойЗакрыто» c m.«цель» body m.«чья» (s.«требованияФункции» a b) dno 0 then (1, "") else (0, "")
 
-/-- Контрпример (`пф_контрпример` на C): значения 0…3 имён из их типа —
-    квантора утверждения либо доводов функции постусловия, все типа-отрезка, не больше
-    четырёх, — при которых допущения (`таких что` либо `требует`) верны, а цель ложна;
-    `результат` — тело функции на этих значениях. Найден — ложь записи. -/
+/-- Аргументы поиска опровержения. Для неизвестного типа поиск пропускается,
+    даже если цель не использует этот аргумент. -/
+private def «пробыТипа» (t : String) : List String :=
+  if «пфНатуральное» t then ["0", "1", "2", "3"]
+  else if t = "строка" then ["\"\"", "\"а\"", "\"аб\""]
+  else if t.startsWith "список " && («пфНатуральное» (t.«сн» 7) ||
+      ["число", "числа"].contains (t.«сн» 7)) then ["пустой список", "[1]", "[1, 2]"]
+  else []
+
+/-- У списка вычислитель хранит текст элементов. Для поиска по длинам
+    исключаем сравнения списков по записи и вызовы с чужими предусловиями. -/
+private def «простоеИзмерение» (t : String) : Bool :=
+  t ≠ "" && !t.toList.any (fun x => ['[', '"', '«'].contains x)
+
+private def «поискПоДлинам» (s : «Исх») (f g : String) (ds : List String) : Bool := Id.run do
+  let some (_, op, _) := «разборСравнения» g | return false
+  if op = 2 || !«простоеИзмерение» g || !ds.all «простоеИзмерение» then return false
+  if f = "" then return true
+  let some (a, b) := s.«блокС» f | return false
+  let guards := (s.«меж» a b).filter (fun i => (s.«строка» i).startsWith "требует ")
+  return guards.length = ds.length && «простоеИзмерение» (s.«телоТекстом» a b)
+
+/-- Ищем не более 256 наборов. Опровержение требует определённых значений
+    всех аргументов, истинных допущений и вычисленного ложного результата.
+    Исчерпание проб не даёт доказательства. -/
 def «контрпример» (c : «Счёт») («свои» : List String) («чья» «цель» : String) : Option String := Id.run do
   let s := c.«исх»
   let G := «т» «цель»
@@ -961,15 +989,24 @@ def «контрпример» (c : «Счёт») («свои» : List String) (
       (kv.map (fun l => «ёлочка» l 1), kv.map (fun l => «обрезать» («уголок» l 1)),
        («свои».filter (·.startsWith "таких что ")).map (fun l => «т» («уголок» l 1)))
   if «чья» ≠ "" && ns.isEmpty then return none
-  if !ts.all «пфНатуральное» then return none
-  let n := ns.length
-  if n > 4 then return none
-  for k in [0:4 ^ n] do
-    let vals := (List.range n).map (fun i => (k / 4 ^ i) % 4)
+  if ns.length > 4 then return none
+  let domains := ts.map «пробыТипа»
+  if domains.any List.isEmpty then return none
+  if !ts.all «пфНатуральное» && !«поискПоДлинам» s «чья» G dop then return none
+  let total := domains.foldl (fun n xs => n * xs.length) 1
+  if total > 256 then return none
+  for k in [0:total] do
+    let mut index := k
+    let mut vals := #[]
     let mut e : «Среда» := {}
     let mut ok := true
-    for (nm, v) in ns.zip vals do
-      match e.«связать» nm (.«чис» v.toFloat) with
+    for (nm, xs) in ns.zip domains do
+      let arg := xs.getD (index % xs.length) ""
+      index := index / xs.length
+      vals := vals.push arg
+      let z := «значениеС» c arg
+      if !z.«есть» then ok := false
+      match e.«связать» nm z with
       | some e2 => e := e2
       | none => ok := false
     for d in dop do
@@ -979,19 +1016,68 @@ def «контрпример» (c : «Счёт») («свои» : List String) (
         | _ => ok := false
     let mut rez : «Зн» := .«нет»
     if ok && «чья» ≠ "" then
-      rez := ((«применить» c e «чья» (vals.map toString) 0).run' 0)
+      rez := ((«применить» c e «чья» vals.toList 0).run' 0)
       if !rez.«есть» then ok := false
     if ok then
       match ((«оценить» c { e with «рез» := rez } G 0).run' 0) with
       | .«приз» false =>
-        return some (if n = 0 then "любых значениях: имён нет" else ", ".intercalate ((ns.zip vals).map (fun (a, v) => s!"{a} = {v}")))
+        return some (if ns.isEmpty then "любых значениях: имён нет" else ", ".intercalate ((ns.zip vals.toList).map (fun (a, v) => s!"{a} = {v}")))
       | _ => pure ()
   return none
+
+private def lengthWitness (t g : String) (ds : List String := []) : Option String :=
+  «контрпример» { «исх» := «исходник» "" } (s!"для всех «л» ⟨{t}⟩ строка 1" :: ds) "" g
+
+#guard lengthWitness "список числа" "(длина л) не меньше 1" == some "л = пустой список"
+#guard lengthWitness "список число" "(длина л) не больше 0" == some "л = [1]"
+#guard lengthWitness "строка" "(длина л) не больше 0" == some "л = \"а\""
+#guard lengthWitness "список числа" "(длина л) не меньше 1" ["таких что ⟨(длина л) больше 0⟩"] == none
+#guard lengthWitness "список числа" "(длина л) не меньше 1" ["таких что ⟨неизвестно⟩"] == none
+#guard lengthWitness "список «Ч»" "(длина л) не меньше 1" == none
+#guard lengthWitness "список числа" "(длина л) не больше 2" == none
+#guard lengthWitness "нат" "л меньше 3" == some "л = 3"
 
 structure «ИтогКрюков» where
   «снял» : String := ""
   «беды» : List String := []
   «причины» : List String := []
+
+/-- Число элементов вычисляем заново по исходнику. В оглавлении указано число строк. -/
+def «Исх».«длинаТаблицы» (s : «Исх») (a b : Nat) : Option Nat := Id.run do
+  let mut phase := 0
+  let mut ready := false
+  let mut n := 0
+  for i in [a+1:b] do
+    let l := s.«строка» i
+    if l == "" then continue
+    if phase == 0 && (l.startsWith "возвращает список " || l.startsWith "обеспечивает «") then continue
+    if phase == 0 && l == "[" then phase := 1; continue
+    if phase != 1 then return none
+    if ready && l == "]" then phase := 2; continue
+    let mut record := false
+    let mut stop : Option Char := none
+    let mut esc := false
+    let cs := l.toList.toArray
+    for j in [0:cs.size] do
+      let c := cs[j]!
+      if let some z := stop then
+        if !esc && c == z then stop := none
+        esc := !esc && c == '\\'
+      else if record then
+        if c == '"' || c == '\'' then stop := some c
+        else if c == '«' then stop := some '»'
+        else if c == ')' then record := false
+        else if "([,]".toList.contains c then return none
+      else if c == ' ' then continue
+      else if ready && c == ',' then ready := false
+      else if !ready && (c == '"' || (c == '(' && (l.drop j).toString.startsWith "(запись «")) then
+        ready := true
+        n := n + 1
+        record := c == '('
+        if !record then stop := some '"'
+      else return none
+    if record || stop.isSome then return none
+  return if phase == 2 then some n else none
 
 def «Исх».«тождествоПоТелу» (s : «Исх») («чья» «цель» «правило» : String) : Bool :=
   if «чья» = "" || «правило» ≠ "тождество после переписки допущением" then false else
@@ -999,6 +1085,8 @@ def «Исх».«тождествоПоТелу» (s : «Исх») («чья» �
   match s.«блокС» «чья» with
   | none => false
   | some (a, b) =>
+    if «цель».contains "длина результат" && (s.«длинаТаблицы» a b).any (fun n =>
+        n > 0 && «т» «цель» == «т» s!"(длина результат) равен {n}") then true else
     let body := s.«телоБезПуст» a b
     if body = "" || !«кавычкиЧисты» body || «естьСвязыватель» body then false else
     match «разрезРавенства» («т» («сРезультатом» «цель» body)) with

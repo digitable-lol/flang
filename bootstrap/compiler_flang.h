@@ -17350,7 +17350,7 @@ fl_status compiler_flang_obrazec_imenem(fl_ctx *ctx, fl_value r,
 /*
  * Функция flang «Образец именем и остатком».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Шаг»
@@ -17710,7 +17710,7 @@ fl_status compiler_flang_hvost_soderzhaniya(fl_ctx *ctx, fl_value r,
 /*
  * Функция flang «Хвост варианта».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param sleva — «слева»: «Значение»
  * @param token — «токен»: «Токен»
@@ -17861,7 +17861,7 @@ fl_status compiler_flang_poryadok_sosednih(fl_ctx *ctx, fl_value spisok,
 /*
  * Функция flang «Хвост порядка».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param sleva — «слева»: «Значение»
  * @return значение: «Шаг»
@@ -20232,7 +20232,7 @@ fl_status compiler_flang_forma_posle_pri(fl_ctx *ctx, fl_value imya,
 /*
  * Функция flang «Имя после при».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @param obrazec — «образец»: строка
@@ -20245,7 +20245,7 @@ fl_status compiler_flang_imya_posle_pri(fl_ctx *ctx, fl_value r, fl_value imya,
 /*
  * Функция flang «Условие истории».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Часть истории»
@@ -20256,7 +20256,7 @@ fl_status compiler_flang_uslovie_istorii(fl_ctx *ctx, fl_value r, fl_value imya,
 /*
  * Функция flang «Условие истории после при».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Часть истории»
@@ -20305,7 +20305,7 @@ fl_status compiler_flang_dobavit_primer_istorii(fl_ctx *ctx, fl_value shag,
 /*
  * Функция flang «Пример истории после тогда».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Часть истории»
@@ -24494,7 +24494,7 @@ fl_status compiler_flang_razobrat_teoremu(fl_ctx *ctx, fl_value r,
 /*
  * Функция flang «Теорема о категориях впереди».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @return значение
  */
@@ -24809,6 +24809,18 @@ fl_status compiler_flang_konec_cepochki_umnozheniya(fl_ctx *ctx, fl_value r,
                                                     fl_error *error);
 
 /*
+ * Функция flang «Аргумент слова литерала».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param vid — «вид»: строка
+ * @return значение: «Может быть узел при разборе»
+ */
+fl_status compiler_flang_argument_slova_literala(fl_ctx *ctx, fl_value uzel,
+                                                 fl_value vid, fl_value *result,
+                                                 fl_error *error);
+
+/*
  * Функция flang «Слово литералом ли».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -24834,7 +24846,7 @@ fl_status compiler_flang_tip_shiriny_po_imeni(fl_ctx *ctx, fl_value imya,
 /*
  * Функция flang «Свернуть слово литерала».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param uzel — «узел»: «Значение»
  * @param token — «токен»: «Токен»
@@ -29978,6 +29990,57 @@ fl_status compiler_flang_snyat_do_kornya_komponenty(fl_ctx *ctx, fl_value stek,
                                                     fl_error *error);
 
 /*
+ * Функция flang «Имя длиннее занятых».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param osnova — «основа»: строка
+ * @param vzyato — «взято»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_imya_dlinnee_zanyatyh(fl_ctx *ctx, fl_value osnova,
+                                               fl_value vzyato,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
+ * Функция flang «Свободное имя с номером».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param osnova — «основа»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param nomer — «номер»: число
+ * @param ostatok — «остаток»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_svobodnoe_imya_s_nomerom(fl_ctx *ctx, fl_value osnova,
+                                                  fl_value vzyato,
+                                                  fl_value nomer,
+                                                  fl_value ostatok,
+                                                  fl_value *result,
+                                                  fl_error *error);
+
+/*
+ * Функция flang «Обойти временные имена».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param nomer — «номер»: число
+ * @param baza — «база»: строка
+ * @param rezerv — «резерв»
+ * @return значение: строка
+ */
+fl_status compiler_flang_oboyti_vremennye_imena(fl_ctx *ctx, fl_value imya,
+                                                fl_value vzyato, fl_value nomer,
+                                                fl_value baza, fl_value rezerv,
+                                                fl_value *result,
+                                                fl_error *error);
+
+/*
  * Функция flang «Узел ничто».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -30617,9 +30680,7 @@ fl_status compiler_flang_zhelaemyy_identifikator(fl_ctx *ctx, fl_value imya,
 /*
  * Функция flang «Свободное имя».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -30632,7 +30693,7 @@ fl_status compiler_flang_svobodnoe_imya(fl_ctx *ctx, fl_value zhelaemoe,
 /*
  * Функция flang «Шаг уникальных».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Набор имён»
  * @param imya — «имя»: строка
  * @return значение: «Набор имён»
@@ -30644,7 +30705,7 @@ fl_status compiler_flang_shag_unikalnyh(fl_ctx *ctx, fl_value akk,
 /*
  * Функция flang «Уникальные имена».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param imena — «имена»: список: строка
  * @return значение: список: строка
  */
@@ -31432,7 +31493,7 @@ fl_status compiler_flang_prefiks_programmy(fl_ctx *ctx, fl_value programma,
 /*
  * Функция flang «Идентификаторы параметров».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param funkciya — «функция»: «Функция»
  * @return значение: «Именованные идентификаторы»
  */
@@ -31761,7 +31822,7 @@ fl_status compiler_flang_vremennoe(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Свежее имя».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние»
  * @param imya — «имя»: строка
  * @return значение: «Свежее»
@@ -33848,7 +33909,7 @@ fl_status compiler_flang_ssylka_na_okruzhenie(fl_ctx *ctx, fl_value okruzhenie,
 /*
  * Функция flang «Связать захваченное».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Связанный захват»
  * @param para — «пара»: «Пара имён»
  * @param okruzhenie — «окружение»: строка
@@ -33935,7 +33996,7 @@ fl_status compiler_flang_vynesti_kusok(fl_ctx *ctx, fl_value kusok,
 /*
  * Функция flang «Связать параметры куска».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param kontekst — «контекст»: «Контекст»
  * @param parametry — «параметры»: список: «Пара имён»
  * @return значение: «Контекст»
@@ -34113,7 +34174,7 @@ fl_status compiler_flang_svyazki_varianta(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связать простое».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания в C»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -34129,7 +34190,7 @@ fl_status compiler_flang_svyazat_prostoe(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связать поле варианта в C».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания в C»
  * @param svyazka — «связка»: «Пара имён»
  * @param predmet — «предмет»: строка
@@ -34146,7 +34207,7 @@ fl_status compiler_flang_svyazat_pole_varianta_v_c(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связывание образца».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст»
@@ -34164,7 +34225,7 @@ fl_status compiler_flang_svyazyvanie_obrazca(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание любого».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания в C»
@@ -34179,7 +34240,7 @@ fl_status compiler_flang_svyazyvanie_lyubogo(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание головы и хвоста».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания в C»
@@ -34195,7 +34256,7 @@ compiler_flang_svyazyvanie_golovy_i_hvosta(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание головы».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания в C»
@@ -34729,7 +34790,7 @@ fl_status compiler_flang_pometka_imeni_tipa(fl_ctx *ctx, fl_value tip,
 /*
  * Функция flang «Объявление фабрики».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zapis — «запись»: «Запись типа»
  * @param obschee — «общее»: «Общее»
  * @return значение: строка
@@ -34741,7 +34802,7 @@ fl_status compiler_flang_obyavlenie_fabriki(fl_ctx *ctx, fl_value zapis,
 /*
  * Функция flang «Объявление конструктора».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param variant — «вариант»: «Вариант типа»
  * @param obschee — «общее»: «Общее»
  * @return значение: строка
@@ -34875,7 +34936,7 @@ fl_status compiler_flang_shag_prisvoeniya_fabriki(fl_ctx *ctx, fl_value zip,
 /*
  * Функция flang «Печать фабрики».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zapis — «запись»: «Запись типа»
  * @param obschee — «общее»: «Общее»
  * @param sostoyanie — «состояние»: «Состояние»
@@ -34888,7 +34949,7 @@ fl_status compiler_flang_pechat_fabriki(fl_ctx *ctx, fl_value zapis,
 /*
  * Функция flang «Печать конструктора варианта».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param variant — «вариант»: «Вариант типа»
  * @param summa — «сумма»: строка
  * @param obschee — «общее»: «Общее»
@@ -35529,7 +35590,7 @@ fl_status compiler_flang_zagolovok_modulya(fl_ctx *ctx, fl_value fayl,
 /*
  * Функция flang «Объявление записи в заголовке».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zapis — «запись»: «Запись типа»
  * @param obschee — «общее»: «Общее»
  * @return значение: строка
@@ -35543,7 +35604,7 @@ fl_status compiler_flang_obyavlenie_zapisi_v_zagolovke(fl_ctx *ctx,
 /*
  * Функция flang «Объявление суммы в заголовке».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param summa — «сумма»: «Сумма типов в C»
  * @param obschee — «общее»: «Общее»
  * @return значение: строка
@@ -35707,7 +35768,7 @@ fl_status compiler_flang_pechat_makefile(fl_ctx *ctx, fl_value fayl,
 /*
  * Функция flang «Шаг тела фабрики».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param tela — «тела»: «Тела»
  * @param zapis — «запись»: «Запись типа»
  * @param obschee — «общее»: «Общее»
@@ -35720,7 +35781,7 @@ fl_status compiler_flang_shag_tela_fabriki(fl_ctx *ctx, fl_value tela,
 /*
  * Функция flang «Шаг тела варианта».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param tela — «тела»: «Тела»
  * @param variant — «вариант»: «Вариант типа»
  * @param summa — «сумма»: строка
@@ -35735,7 +35796,7 @@ fl_status compiler_flang_shag_tela_varianta(fl_ctx *ctx, fl_value tela,
 /*
  * Функция flang «Шаг тел суммы».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param tela — «тела»: «Тела»
  * @param summa — «сумма»: «Сумма типов в C»
  * @param obschee — «общее»: «Общее»
@@ -46480,11 +46541,24 @@ fl_status compiler_flang_eto_vremennoe_imya_java(fl_ctx *ctx, fl_value imya,
                                                  fl_error *error);
 
 /*
+ * Функция flang «Продолжить поиск Java».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zhelaemoe — «желаемое»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param suffiks — «суффикс»: число
+ * @return значение: строка
+ */
+fl_status compiler_flang_prodolzhit_poisk_java(fl_ctx *ctx, fl_value zhelaemoe,
+                                               fl_value vzyato,
+                                               fl_value suffiks,
+                                               fl_value *result,
+                                               fl_error *error);
+
+/*
  * Функция flang «Свободное имя Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -46497,7 +46571,7 @@ fl_status compiler_flang_svobodnoe_imya_java(fl_ctx *ctx, fl_value zhelaemoe,
 /*
  * Функция flang «Шаг уникальных Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Набор имён Java»
  * @param imya — «имя»: строка
  * @return значение: «Набор имён Java»
@@ -46521,7 +46595,7 @@ fl_status compiler_flang_slit_stroki_java(fl_ctx *ctx, fl_value akk,
 /*
  * Функция flang «Уникальные имена Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param imena — «имена»: список: строка
  * @param zanyatoe — «занятое»: список: строка
  * @return значение: список: строка
@@ -47431,7 +47505,7 @@ fl_status compiler_flang_vremennoe_java(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Свежее имя Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние Java»
  * @param imya — «имя»: строка
  * @return значение: «Свежее Java»
@@ -47611,7 +47685,7 @@ fl_status compiler_flang_identifikatory_dlya_java(fl_ctx *ctx, fl_value tablica,
 /*
  * Функция flang «Идентификаторы параметров Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param funkciya — «функция»: «Функция Java»
  * @param globalnye — «глобальные»: список: строка
  * @return значение: «Именованные идентификаторы Java»
@@ -48770,7 +48844,7 @@ fl_status compiler_flang_telo_zovyot_tolko_totalnye_java(fl_ctx *ctx,
 /*
  * Функция flang «Снять захваченное Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Снимок захвата Java»
  * @param imya — «имя»: строка
  * @param otstup — «отступ»: строка
@@ -48809,7 +48883,7 @@ fl_status compiler_flang_nachalo_snimka_java(fl_ctx *ctx, fl_value s,
 /*
  * Функция flang «Снимок куска Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param telo — «тело»: «Значение»
  * @param svoi — «свои»: список: строка
  * @param k — «к»: «Контекст Java»
@@ -48825,7 +48899,7 @@ fl_status compiler_flang_snimok_kuska_java(fl_ctx *ctx, fl_value telo,
 /*
  * Функция flang «Связать параметры Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param kontekst — «контекст»: «Контекст Java»
  * @param parametry — «параметры»: список: «Пара имён Java»
  * @return значение: «Контекст Java»
@@ -49060,7 +49134,7 @@ fl_status compiler_flang_svyazki_varianta_java(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связать простое Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания Java»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -49079,7 +49153,7 @@ fl_status compiler_flang_svyazat_prostoe_java(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связать поле варианта Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания Java»
  * @param svyazka — «связка»: «Пара имён Java»
  * @param predmet — «предмет»: строка
@@ -49096,7 +49170,7 @@ fl_status compiler_flang_svyazat_pole_varianta_java(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связывание головы Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания Java»
@@ -49113,7 +49187,7 @@ fl_status compiler_flang_svyazyvanie_golovy_java(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание головы и хвоста Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания Java»
@@ -49131,7 +49205,7 @@ fl_status compiler_flang_svyazyvanie_golovy_i_hvosta_java(fl_ctx *ctx,
 /*
  * Функция flang «Связывание любого Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания Java»
@@ -49148,7 +49222,7 @@ fl_status compiler_flang_svyazyvanie_lyubogo_java(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание образца Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст Java»
@@ -50035,7 +50109,7 @@ fl_status compiler_flang_podpis_fabriki_java(fl_ctx *ctx,
 /*
  * Функция flang «Печать фабрики Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zapis — «запись»: «Запись типа Java»
  * @param obschee — «общее»: «Общее Java»
  * @return значение: строка
@@ -50047,7 +50121,7 @@ fl_status compiler_flang_pechat_fabriki_java(fl_ctx *ctx, fl_value zapis,
 /*
  * Функция flang «Печать конструктора варианта Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param variant — «вариант»: «Вариант типа Java»
  * @param summa — «сумма»: строка
  * @param obschee — «общее»: «Общее Java»
@@ -50378,7 +50452,7 @@ fl_status compiler_flang_pechat_granicy_vhoda_java(fl_ctx *ctx,
 /*
  * Функция flang «Шаг тела фабрики Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param tela — «тела»: «Тела Java»
  * @param zapis — «запись»: «Запись типа Java»
  * @param obschee — «общее»: «Общее Java»
@@ -50393,7 +50467,7 @@ fl_status compiler_flang_shag_tela_fabriki_java(fl_ctx *ctx, fl_value tela,
 /*
  * Функция flang «Шаг тела варианта Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param tela — «тела»: «Тела Java»
  * @param variant — «вариант»: «Вариант типа Java»
  * @param summa — «сумма»: строка
@@ -50410,7 +50484,7 @@ fl_status compiler_flang_shag_tela_varianta_java(fl_ctx *ctx, fl_value tela,
 /*
  * Функция flang «Шаг тел суммы Java».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param tela — «тела»: «Тела Java»
  * @param summa — «сумма»: «Сумма типов Java»
  * @param obschee — «общее»: «Общее Java»
@@ -57360,13 +57434,23 @@ fl_status compiler_flang_imya_zanyato_elixir(fl_ctx *ctx, fl_value vzyato,
                                              fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Продолжить поиск Elixir».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zhelaemoe — «желаемое»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param suffiks — «суффикс»: число
+ * @return значение: строка
+ */
+fl_status
+compiler_flang_prodolzhit_poisk_elixir(fl_ctx *ctx, fl_value zhelaemoe,
+                                       fl_value vzyato, fl_value suffiks,
+                                       fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Свободное имя Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -57381,7 +57465,7 @@ fl_status compiler_flang_svobodnoe_imya_elixir(fl_ctx *ctx, fl_value zhelaemoe,
 /*
  * Функция flang «Шаг уникальных Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Набор имён Elixir»
  * @param imya — «имя»: строка
  * @return значение: «Набор имён Elixir»
@@ -57393,7 +57477,7 @@ fl_status compiler_flang_shag_unikalnyh_elixir(fl_ctx *ctx, fl_value akk,
 /*
  * Функция flang «Уникальные имена Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param imena — «имена»: список: строка
  * @param globalnye — «глобальные»: список: строка
  * @return значение: список: строка
@@ -57467,7 +57551,7 @@ fl_status compiler_flang_vremennoe_elixir(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Свежее имя Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние Elixir»
  * @param imya — «имя»: строка
  * @return значение: «Свежее Elixir»
@@ -57501,7 +57585,7 @@ fl_status compiler_flang_est_imya_modulya_elixir(fl_ctx *ctx,
 /*
  * Функция flang «Идентификаторы параметров Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param funkciya — «функция»: «Функция Elixir»
  * @param globalnye — «глобальные»: список: строка
  * @return значение: «Именованные идентификаторы Elixir»
@@ -59052,7 +59136,7 @@ fl_status compiler_flang_shag_sbora_proverok_elixir(fl_ctx *ctx, fl_value akk,
 /*
  * Функция flang «Добавить связку Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param svyazyvanie — «связывание»: «Связывание Elixir»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -59071,7 +59155,7 @@ compiler_flang_dobavit_svyazku_elixir(fl_ctx *ctx, fl_value svyazyvanie,
 /*
  * Функция flang «Связать голову Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param svyazyvanie — «связывание»: «Связывание Elixir»
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
@@ -59087,7 +59171,7 @@ compiler_flang_svyazat_golovu_elixir(fl_ctx *ctx, fl_value svyazyvanie,
 /*
  * Функция flang «Связать хвост Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param svyazyvanie — «связывание»: «Связывание Elixir»
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
@@ -59114,7 +59198,7 @@ fl_status compiler_flang_svyazki_varianta_elixir(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связать поле варианта Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param svyazyvanie — «связывание»: «Связывание Elixir»
  * @param para — «пара»: «Связка варианта Elixir»
  * @param predmet — «предмет»: строка
@@ -59130,7 +59214,7 @@ compiler_flang_svyazat_pole_varianta_elixir(fl_ctx *ctx, fl_value svyazyvanie,
 /*
  * Функция flang «Связать любое Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param svyazyvanie — «связывание»: «Связывание Elixir»
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
@@ -59146,7 +59230,7 @@ compiler_flang_svyazat_lyuboe_elixir(fl_ctx *ctx, fl_value svyazyvanie,
 /*
  * Функция flang «Связать образец Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст Elixir»
@@ -59655,7 +59739,7 @@ fl_status compiler_flang_perechen_imyon_elixir(fl_ctx *ctx, fl_value imena,
 /*
  * Функция flang «Печать фабрики Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zapis — «запись»: «Запись типа Elixir»
  * @param obschee — «общее»: «Общее Elixir»
  * @return значение: строка
@@ -59668,7 +59752,7 @@ fl_status compiler_flang_pechat_fabriki_elixir(fl_ctx *ctx, fl_value zapis,
 /*
  * Функция flang «Печать конструктора варианта Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param variant — «вариант»: «Вариант типа Elixir»
  * @param summa — «сумма»: строка
  * @param obschee — «общее»: «Общее Elixir»
@@ -60280,7 +60364,7 @@ fl_status compiler_flang_shag_tela_funkcii_elixir(fl_ctx *ctx, fl_value tela,
 /*
  * Функция flang «Тела конструкторов суммы Elixir».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param chasti — «части»: список: строка
  * @param summa — «сумма»: «Сумма типов Elixir»
  * @param obschee — «общее»: «Общее Elixir»
@@ -61317,11 +61401,23 @@ fl_status compiler_flang_imya_zanyato_python(fl_ctx *ctx, fl_value kandidat,
                                              fl_error *error);
 
 /*
+ * Функция flang «Продолжить поиск Python».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zhelaemoe — «желаемое»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param suffiks — «суффикс»: число
+ * @return значение: строка
+ */
+fl_status
+compiler_flang_prodolzhit_poisk_python(fl_ctx *ctx, fl_value zhelaemoe,
+                                       fl_value vzyato, fl_value suffiks,
+                                       fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Свободное имя Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -61336,7 +61432,7 @@ fl_status compiler_flang_svobodnoe_imya_python(fl_ctx *ctx, fl_value zhelaemoe,
 /*
  * Функция flang «Шаг уникальных Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Набор имён Python»
  * @param imya — «имя»: строка
  * @return значение: «Набор имён Python»
@@ -61360,7 +61456,7 @@ fl_status compiler_flang_slit_stroki_python(fl_ctx *ctx, fl_value akk,
 /*
  * Функция flang «Уникальные имена Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param imena — «имена»: список: строка
  * @param globalnye — «глобальные»: список: строка
  * @return значение: список: строка
@@ -62431,7 +62527,7 @@ fl_status compiler_flang_zanyat_rol_python(fl_ctx *ctx, fl_value vzyato,
 /*
  * Функция flang «Идентификаторы параметров Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param funkciya — «функция»: «Функция Python»
  * @param globalnye — «глобальные»: список: строка
  * @return значение: «Именованные идентификаторы Python»
@@ -62553,7 +62649,7 @@ fl_status compiler_flang_vremennoe_python(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Свежее имя Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние Python»
  * @param imya — «имя»: строка
  * @return значение: «Свежее Python»
@@ -63804,7 +63900,7 @@ fl_status compiler_flang_svyazki_varianta_python(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связать с примечанием Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Связывание Python»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -63822,7 +63918,7 @@ compiler_flang_svyazat_s_primechaniem_python(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связать без примечания Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Связывание Python»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -63840,7 +63936,7 @@ fl_status compiler_flang_svyazat_bez_primechaniya_python(fl_ctx *ctx,
 /*
  * Функция flang «Связать поле варианта Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Связывание Python»
  * @param svyazka — «связка»: «Пара имён Python»
  * @param predmet — «предмет»: строка
@@ -63856,7 +63952,7 @@ compiler_flang_svyazat_pole_varianta_python(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связывание образца Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст Python»
@@ -63873,7 +63969,7 @@ compiler_flang_svyazyvanie_obrazca_python(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание любого Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Связывание Python»
@@ -63889,7 +63985,7 @@ compiler_flang_svyazyvanie_lyubogo_python(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание головы и хвоста Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Связывание Python»
@@ -63907,7 +64003,7 @@ fl_status compiler_flang_svyazyvanie_golovy_i_hvosta_python(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Связывание Python»
@@ -64869,7 +64965,7 @@ fl_status compiler_flang_telo_fabriki_python(fl_ctx *ctx, fl_value polya,
 /*
  * Функция flang «Печать фабрики Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zapis — «запись»: «Запись типа Python»
  * @param obschee — «общее»: «Общее Python»
  * @return значение: строка
@@ -64882,7 +64978,7 @@ fl_status compiler_flang_pechat_fabriki_python(fl_ctx *ctx, fl_value zapis,
 /*
  * Функция flang «Печать конструктора варианта Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param variant — «вариант»: «Вариант типа Python»
  * @param summa — «сумма»: строка
  * @param obschee — «общее»: «Общее Python»
@@ -65200,7 +65296,7 @@ fl_status compiler_flang_shag_tela_funkcii_python(fl_ctx *ctx, fl_value tela,
 /*
  * Функция flang «Тела вариантов суммы Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param summa — «сумма»: «Сумма типов Python»
  * @param obschee — «общее»: «Общее Python»
  * @return значение: список: строка
@@ -65214,7 +65310,7 @@ fl_status compiler_flang_tela_variantov_summy_python(fl_ctx *ctx,
 /*
  * Функция flang «Тела конструкторов Python».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obschee — «общее»: «Общее Python»
  * @return значение: список: строка
  */
@@ -66365,11 +66461,23 @@ fl_status compiler_flang_bezopasnyy_identifikator_csharp(fl_ctx *ctx,
                                                          fl_error *error);
 
 /*
+ * Функция flang «Продолжить поиск CSharp».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zhelaemoe — «желаемое»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param suffiks — «суффикс»: число
+ * @return значение: строка
+ */
+fl_status
+compiler_flang_prodolzhit_poisk_csharp(fl_ctx *ctx, fl_value zhelaemoe,
+                                       fl_value vzyato, fl_value suffiks,
+                                       fl_value *result, fl_error *error);
+
+/*
  * Функция flang «Свободное имя CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -66384,7 +66492,7 @@ fl_status compiler_flang_svobodnoe_imya_csharp(fl_ctx *ctx, fl_value zhelaemoe,
 /*
  * Функция flang «Шаг уникальных CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Набор имён CSharp»
  * @param imya — «имя»: строка
  * @return значение: «Набор имён CSharp»
@@ -66396,7 +66504,7 @@ fl_status compiler_flang_shag_unikalnyh_csharp(fl_ctx *ctx, fl_value akk,
 /*
  * Функция flang «Уникальные имена CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param imena — «имена»: список: строка
  * @param obschie — «общие»: список: строка
  * @return значение: список: строка
@@ -67359,7 +67467,7 @@ fl_status compiler_flang_obschie_imena_csharp(fl_ctx *ctx, fl_value fabriki,
 /*
  * Функция flang «Идентификаторы параметров CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param funkciya — «функция»: «Функция CSharp»
  * @param obschie — «общие»: список: строка
  * @return значение: «Именованные идентификаторы CSharp»
@@ -67545,7 +67653,7 @@ fl_status compiler_flang_vremennoe_csharp(fl_ctx *ctx, fl_value sostoyanie,
 /*
  * Функция flang «Свежее имя CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние CSharp»
  * @param imya — «имя»: строка
  * @return значение: «Свежее CSharp»
@@ -67769,7 +67877,7 @@ fl_status compiler_flang_stroki_svyazok_csharp(fl_ctx *ctx, fl_value svyazki,
 /*
  * Функция flang «Добавить связку CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания CSharp»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -67798,7 +67906,7 @@ fl_status compiler_flang_svyazki_varianta_csharp(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связать поле варианта CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания CSharp»
  * @param svyazka — «связка»: «Пара имён CSharp»
  * @param predmet — «предмет»: строка
@@ -67812,7 +67920,7 @@ compiler_flang_svyazat_pole_varianta_csharp(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связывание головы CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания CSharp»
@@ -67826,7 +67934,7 @@ compiler_flang_svyazyvanie_golovy_csharp(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание головы и хвоста CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания CSharp»
@@ -67842,7 +67950,7 @@ fl_status compiler_flang_svyazyvanie_golovy_i_hvosta_csharp(fl_ctx *ctx,
 /*
  * Функция flang «Связывание любого CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания CSharp»
@@ -67856,7 +67964,7 @@ compiler_flang_svyazyvanie_lyubogo_csharp(fl_ctx *ctx, fl_value obrazec,
 /*
  * Функция flang «Связывание образца CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст CSharp»
@@ -68648,7 +68756,7 @@ fl_status compiler_flang_telo_zovyot_tolko_totalnye_csharp(fl_ctx *ctx,
 /*
  * Функция flang «Связать параметры CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param kontekst — «контекст»: «Контекст CSharp»
  * @param parametry — «параметры»: список: «Пара имён CSharp»
  * @return значение: «Контекст CSharp»
@@ -69491,7 +69599,7 @@ fl_status compiler_flang_podpis_fabriki_csharp(fl_ctx *ctx,
 /*
  * Функция flang «Печать фабрики CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zapis — «запись»: «Запись типа CSharp»
  * @param obschee — «общее»: «Общее CSharp»
  * @return значение: строка
@@ -69504,7 +69612,7 @@ fl_status compiler_flang_pechat_fabriki_csharp(fl_ctx *ctx, fl_value zapis,
 /*
  * Функция flang «Печать конструктора варианта CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param variant — «вариант»: «Вариант типа CSharp»
  * @param summa — «сумма»: строка
  * @param obschee — «общее»: «Общее CSharp»
@@ -69520,7 +69628,7 @@ fl_status compiler_flang_pechat_konstruktora_varianta_csharp(fl_ctx *ctx,
 /*
  * Функция flang «Печать конструкторов суммы CSharp».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param summa — «сумма»: «Сумма типов CSharp»
  * @param obschee — «общее»: «Общее CSharp»
  * @return значение: список: строка
@@ -182718,7 +182826,7 @@ fl_status compiler_flang_obrazec_imenem_bez_proverok(fl_ctx *ctx, fl_value r,
 /*
  * Функция flang «Образец именем и остатком без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Шаг»
@@ -183120,7 +183228,7 @@ fl_status compiler_flang_hvost_soderzhaniya_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Хвост варианта без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param sleva — «слева»: «Значение»
  * @param token — «токен»: «Токен»
@@ -183289,7 +183397,7 @@ fl_status compiler_flang_poryadok_sosednih_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Хвост порядка без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param sleva — «слева»: «Значение»
  * @return значение: «Шаг»
@@ -186017,7 +186125,7 @@ fl_status compiler_flang_forma_posle_pri_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Имя после при без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @param obrazec — «образец»: строка
@@ -186032,7 +186140,7 @@ fl_status compiler_flang_imya_posle_pri_bez_proverok(fl_ctx *ctx, fl_value r,
 /*
  * Функция flang «Условие истории без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Часть истории»
@@ -186045,7 +186153,7 @@ fl_status compiler_flang_uslovie_istorii_bez_proverok(fl_ctx *ctx, fl_value r,
 /*
  * Функция flang «Условие истории после при без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Часть истории»
@@ -186099,7 +186207,7 @@ fl_status compiler_flang_dobavit_primer_istorii_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Пример истории после тогда без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param imya — «имя»: строка
  * @return значение: «Часть истории»
@@ -189574,7 +189682,7 @@ fl_status compiler_flang_razobrat_teoremu_bez_proverok(fl_ctx *ctx, fl_value r,
 /*
  * Функция flang «Теорема о категориях впереди без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @return значение
  */
@@ -189863,6 +189971,20 @@ fl_status compiler_flang_konec_cepochki_umnozheniya_bez_proverok(fl_ctx *ctx,
                                                                  fl_error *error);
 
 /*
+ * Функция flang «Аргумент слова литерала без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param uzel — «узел»: «Значение»
+ * @param vid — «вид»: строка
+ * @return значение: «Может быть узел при разборе»
+ */
+fl_status compiler_flang_argument_slova_literala_bez_proverok(fl_ctx *ctx,
+                                                              fl_value uzel,
+                                                              fl_value vid,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
  * Функция flang «Слово литералом ли без проверок».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -189891,7 +190013,7 @@ fl_status compiler_flang_tip_shiriny_po_imeni_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Свернуть слово литерала без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param r — «р»: «Разборщик»
  * @param uzel — «узел»: «Значение»
  * @param token — «токен»: «Токен»
@@ -190267,6 +190389,62 @@ fl_status compiler_flang_snyat_do_kornya_komponenty_bez_proverok(fl_ctx *ctx,
                                                                  fl_value koren,
                                                                  fl_value *result,
                                                                  fl_error *error);
+
+/*
+ * Функция flang «Имя длиннее занятых без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param osnova — «основа»: строка
+ * @param vzyato — «взято»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_imya_dlinnee_zanyatyh_bez_proverok(fl_ctx *ctx,
+                                                            fl_value osnova,
+                                                            fl_value vzyato,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
+ * Функция flang «Свободное имя с номером без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ *
+ * Хвостовой самовызов развёрнут в цикл: стек не растёт.
+ *
+ * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * @param osnova — «основа»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param nomer — «номер»: число
+ * @param ostatok — «остаток»: список: строка
+ * @return значение: строка
+ */
+fl_status compiler_flang_svobodnoe_imya_s_nomerom_bez_proverok(fl_ctx *ctx,
+                                                               fl_value osnova,
+                                                               fl_value vzyato,
+                                                               fl_value nomer,
+                                                               fl_value ostatok,
+                                                               fl_value *result,
+                                                               fl_error *error);
+
+/*
+ * Функция flang «Обойти временные имена без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param imya — «имя»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param nomer — «номер»: число
+ * @param baza — «база»: строка
+ * @param rezerv — «резерв»
+ * @return значение: строка
+ */
+fl_status compiler_flang_oboyti_vremennye_imena_bez_proverok(fl_ctx *ctx,
+                                                             fl_value imya,
+                                                             fl_value vzyato,
+                                                             fl_value nomer,
+                                                             fl_value baza,
+                                                             fl_value rezerv,
+                                                             fl_value *result,
+                                                             fl_error *error);
 
 /*
  * Функция flang «Узел ничто без проверок».
@@ -190957,11 +191135,7 @@ fl_status compiler_flang_zhelaemyy_identifikator_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Свободное имя без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -191398,7 +191572,7 @@ fl_status compiler_flang_vremennoe_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Свежее имя без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние»
  * @param imya — «имя»: строка
  * @return значение: «Свежее»
@@ -193644,7 +193818,7 @@ fl_status compiler_flang_ssylka_na_okruzhenie_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать захваченное без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Связанный захват»
  * @param para — «пара»: «Пара имён»
  * @param okruzhenie — «окружение»: строка
@@ -193740,7 +193914,7 @@ fl_status compiler_flang_vynesti_kusok_bez_proverok(fl_ctx *ctx, fl_value kusok,
 /*
  * Функция flang «Связать параметры куска без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param kontekst — «контекст»: «Контекст»
  * @param parametry — «параметры»: список: «Пара имён»
  * @return значение: «Контекст»
@@ -193940,7 +194114,7 @@ fl_status compiler_flang_svyazki_varianta_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать простое без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания в C»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -193958,7 +194132,7 @@ compiler_flang_svyazat_prostoe_bez_proverok(fl_ctx *ctx, fl_value itog,
 /*
  * Функция flang «Связать поле варианта в C без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания в C»
  * @param svyazka — «связка»: «Пара имён»
  * @param predmet — «предмет»: строка
@@ -193976,7 +194150,7 @@ fl_status compiler_flang_svyazat_pole_varianta_v_c_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание образца без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст»
@@ -193996,7 +194170,7 @@ fl_status compiler_flang_svyazyvanie_obrazca_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание любого без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания в C»
@@ -194014,7 +194188,7 @@ fl_status compiler_flang_svyazyvanie_lyubogo_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы и хвоста без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания в C»
@@ -194032,7 +194206,7 @@ fl_status compiler_flang_svyazyvanie_golovy_i_hvosta_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания в C»
@@ -199713,13 +199887,25 @@ fl_status compiler_flang_eto_vremennoe_imya_java_bez_proverok(fl_ctx *ctx,
                                                               fl_error *error);
 
 /*
+ * Функция flang «Продолжить поиск Java без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zhelaemoe — «желаемое»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param suffiks — «суффикс»: число
+ * @return значение: строка
+ */
+fl_status compiler_flang_prodolzhit_poisk_java_bez_proverok(fl_ctx *ctx,
+                                                            fl_value zhelaemoe,
+                                                            fl_value vzyato,
+                                                            fl_value suffiks,
+                                                            fl_value *result,
+                                                            fl_error *error);
+
+/*
  * Функция flang «Свободное имя Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -199993,7 +200179,7 @@ fl_status compiler_flang_vremennoe_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Свежее имя Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние Java»
  * @param imya — «имя»: строка
  * @return значение: «Свежее Java»
@@ -201148,7 +201334,7 @@ fl_status compiler_flang_telo_zovyot_tolko_totalnye_java_bez_proverok(fl_ctx *ct
 /*
  * Функция flang «Снять захваченное Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param akk — «акк»: «Снимок захвата Java»
  * @param imya — «имя»: строка
  * @param otstup — «отступ»: строка
@@ -201194,7 +201380,7 @@ fl_status compiler_flang_nachalo_snimka_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Снимок куска Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param telo — «тело»: «Значение»
  * @param svoi — «свои»: список: строка
  * @param k — «к»: «Контекст Java»
@@ -201213,7 +201399,7 @@ fl_status compiler_flang_snimok_kuska_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать параметры Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param kontekst — «контекст»: «Контекст Java»
  * @param parametry — «параметры»: список: «Пара имён Java»
  * @return значение: «Контекст Java»
@@ -201476,7 +201662,7 @@ fl_status compiler_flang_svyazki_varianta_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать простое Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания Java»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -201498,7 +201684,7 @@ fl_status compiler_flang_svyazat_prostoe_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать поле варианта Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания Java»
  * @param svyazka — «связка»: «Пара имён Java»
  * @param predmet — «предмет»: строка
@@ -201516,7 +201702,7 @@ fl_status compiler_flang_svyazat_pole_varianta_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания Java»
@@ -201534,7 +201720,7 @@ fl_status compiler_flang_svyazyvanie_golovy_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы и хвоста Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания Java»
@@ -201552,7 +201738,7 @@ fl_status compiler_flang_svyazyvanie_golovy_i_hvosta_java_bez_proverok(fl_ctx *c
 /*
  * Функция flang «Связывание любого Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания Java»
@@ -201570,7 +201756,7 @@ fl_status compiler_flang_svyazyvanie_lyubogo_java_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание образца Java без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст Java»
@@ -202853,13 +203039,25 @@ fl_status compiler_flang_imya_zanyato_python_bez_proverok(fl_ctx *ctx,
                                                           fl_error *error);
 
 /*
+ * Функция flang «Продолжить поиск Python без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zhelaemoe — «желаемое»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param suffiks — «суффикс»: число
+ * @return значение: строка
+ */
+fl_status compiler_flang_prodolzhit_poisk_python_bez_proverok(fl_ctx *ctx,
+                                                              fl_value zhelaemoe,
+                                                              fl_value vzyato,
+                                                              fl_value suffiks,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
  * Функция flang «Свободное имя Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -203414,7 +203612,7 @@ fl_status compiler_flang_vremennoe_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Свежее имя Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние Python»
  * @param imya — «имя»: строка
  * @return значение: «Свежее Python»
@@ -204759,7 +204957,7 @@ fl_status compiler_flang_svyazki_varianta_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать с примечанием Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Связывание Python»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -204779,7 +204977,7 @@ fl_status compiler_flang_svyazat_s_primechaniem_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать без примечания Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Связывание Python»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -204797,7 +204995,7 @@ fl_status compiler_flang_svyazat_bez_primechaniya_python_bez_proverok(fl_ctx *ct
 /*
  * Функция flang «Связать поле варианта Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Связывание Python»
  * @param svyazka — «связка»: «Пара имён Python»
  * @param predmet — «предмет»: строка
@@ -204815,7 +205013,7 @@ fl_status compiler_flang_svyazat_pole_varianta_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание образца Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст Python»
@@ -204835,7 +205033,7 @@ fl_status compiler_flang_svyazyvanie_obrazca_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание любого Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Связывание Python»
@@ -204853,7 +205051,7 @@ fl_status compiler_flang_svyazyvanie_lyubogo_python_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы и хвоста Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Связывание Python»
@@ -204871,7 +205069,7 @@ fl_status compiler_flang_svyazyvanie_golovy_i_hvosta_python_bez_proverok(fl_ctx 
 /*
  * Функция flang «Связывание головы Python без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Связывание Python»
@@ -206271,13 +206469,25 @@ fl_status compiler_flang_bezopasnyy_identifikator_csharp_bez_proverok(fl_ctx *ct
                                                                       fl_error *error);
 
 /*
+ * Функция flang «Продолжить поиск CSharp без проверок».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param zhelaemoe — «желаемое»: строка
+ * @param vzyato — «взято»: список: строка
+ * @param suffiks — «суффикс»: число
+ * @return значение: строка
+ */
+fl_status compiler_flang_prodolzhit_poisk_csharp_bez_proverok(fl_ctx *ctx,
+                                                              fl_value zhelaemoe,
+                                                              fl_value vzyato,
+                                                              fl_value suffiks,
+                                                              fl_value *result,
+                                                              fl_error *error);
+
+/*
  * Функция flang «Свободное имя CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
- *
- * Хвостовой самовызов развёрнут в цикл: стек не растёт.
- *
- * Рекурсивная: считает глубину, на превышении — FLANG_RECURSION_LIMIT.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param zhelaemoe — «желаемое»: строка
  * @param vzyato — «взято»: список: строка
  * @param suffiks — «суффикс»: число
@@ -206884,7 +207094,7 @@ fl_status compiler_flang_vremennoe_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Свежее имя CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param sostoyanie — «состояние»: «Состояние CSharp»
  * @param imya — «имя»: строка
  * @return значение: «Свежее CSharp»
@@ -207130,7 +207340,7 @@ fl_status compiler_flang_stroki_svyazok_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Добавить связку CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания CSharp»
  * @param imya — «имя»: строка
  * @param kod — «код»: строка
@@ -207162,7 +207372,7 @@ fl_status compiler_flang_svyazki_varianta_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связать поле варианта CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param itog — «итог»: «Итог связывания CSharp»
  * @param svyazka — «связка»: «Пара имён CSharp»
  * @param predmet — «предмет»: строка
@@ -207178,7 +207388,7 @@ fl_status compiler_flang_svyazat_pole_varianta_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания CSharp»
@@ -207194,7 +207404,7 @@ fl_status compiler_flang_svyazyvanie_golovy_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание головы и хвоста CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания CSharp»
@@ -207210,7 +207420,7 @@ fl_status compiler_flang_svyazyvanie_golovy_i_hvosta_csharp_bez_proverok(fl_ctx 
 /*
  * Функция flang «Связывание любого CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param pusto — «пусто»: «Итог связывания CSharp»
@@ -207226,7 +207436,7 @@ fl_status compiler_flang_svyazyvanie_lyubogo_csharp_bez_proverok(fl_ctx *ctx,
 /*
  * Функция flang «Связывание образца CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param obrazec — «образец»: «Значение»
  * @param predmet — «предмет»: строка
  * @param kontekst — «контекст»: «Контекст CSharp»
@@ -208066,7 +208276,7 @@ fl_status compiler_flang_telo_zovyot_tolko_totalnye_csharp_bez_proverok(fl_ctx *
 /*
  * Функция flang «Связать параметры CSharp без проверок».
  *
- * Обычная (не тотальная): завершение не доказано, зацикливание не ловится.
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
  * @param kontekst — «контекст»: «Контекст CSharp»
  * @param parametry — «параметры»: список: «Пара имён CSharp»
  * @return значение: «Контекст CSharp»

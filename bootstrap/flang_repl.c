@@ -303,7 +303,7 @@ extern const fl_entry_table *FL_PROGRAM_ENTRY(void);
  * Ставится не рукой: `sh scripts/repl-proba.sh --отпечаток` печатает верное
  * значение, а сама проба краснеет, пока строка ниже не сходится с файлом.
  */
-#define FLANG_SHELL_ID "7b4574de"
+#define FLANG_SHELL_ID "d9f22e8a"
 
 /* Чем эта сборка оболочки отличается от прежних — одной строкой, для «--version». */
 #define FLANG_SHELL_ABLE "правит строку (стрелки, слова, история, Tab), цвет digitable"
@@ -12393,8 +12393,8 @@ static void proof_cleanup(repl_strings *files) {
   strings_free(files);
 }
 
-/* Print a fresh record per imported entry in a short-lived arena. The checker
- * independently replays the imported statements before admitting a reference. */
+static const char proof_ledger_function[] = "Ведомость исходников";
+/* Replay each import from a fresh record in a short-lived arena. */
 static bool proof_dependency(repl_strings *files, repl_strings *pins, fl_value sources, size_t i) {
   fl_value args[2], result = fl_nothing(), field = fl_nothing();
   fl_arena arena;
@@ -12409,7 +12409,7 @@ static bool proof_dependency(repl_strings *files, repl_strings *pins, fl_value s
       !val_text(field, &text, &bytes) || !proof_temp(files, pins, text, bytes)) return false;
   fl_arena_init(&arena);
   fl_ctx_init(&ctx, &arena);
-  ready = FL_PROGRAM_CALL(&ctx, "Ведомость исходников", args, 2, &result, &error) == FL_OK &&
+  ready = FL_PROGRAM_CALL(&ctx, proof_ledger_function, args, 2, &result, &error) == FL_OK &&
           val_field(result, "годно", &field) && field.tag == FL_FLAG && field.as.flag &&
           val_field(result, "запись", &field) && val_text(field, &text, &bytes) && bytes > 0 &&
           proof_temp(files, pins, text, bytes);
@@ -12839,7 +12839,7 @@ static int proof_file(const char *path, bool json, const char *record, bool stri
     }
   }
   if (!ledgered) {
-    ledger = repl_call("Ведомость исходников", args, 2, &result);
+    ledger = repl_call(proof_ledger_function, args, 2, &result);
   }
   if (ledger != FL_OK) {
     code = 1;
@@ -15339,7 +15339,7 @@ static void unproven_detail(fl_value sources, const char *full, const verdict_sa
   }
   args[0] = sources;
   args[1] = repl_value_say(full);
-  if (repl_call("Ведомость исходников", args, 2, &result) != FL_OK) {
+  if (repl_call(proof_ledger_function, args, 2, &result) != FL_OK) {
     fprintf(stderr,
             "поимённо назвать нечем: отчёт о доказательствах не построился — спросить «flang check %s --proof»\n",
             full);
@@ -25903,7 +25903,7 @@ static fl_value mcp_ledger(const char *source, size_t bytes) {
   repl_imports_of(source, bytes, full, &queue);
   args[0] = repl_closure(&paths, &texts, &queue);
   args[1] = repl_value_say(full);
-  if (repl_call("Ведомость исходников", args, 2, &result) != FL_OK) {
+  if (repl_call(proof_ledger_function, args, 2, &result) != FL_OK) {
     result = fl_nothing();
   }
   strings_free(&paths);

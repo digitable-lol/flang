@@ -1322,7 +1322,7 @@ f69ea100fd1ae6208cd3234e634b8f33|42|42|0|0|0|flang/self/sets.flang
 // 25 декабря 2026. В types.flang добавлено одно постусловие. Хеш и результаты относятся к предыдущей проверке.
 7ef66d4ec1d62420d41aec6a7abdc162|483|170|9|304|0|flang/self/types.flang
 a6ed04b3a3ba2adffb5023069e58fc58|218|129|81|8|0|flang/stdlib/aes.flang
-d5440f13050122ce575f030be02331e5|132|129|3|0|0|flang/stdlib/automaton.flang
+36dddcf83364c968898d821d78357bfc|132|130|2|0|0|flang/stdlib/automaton.flang
 080b569eb585c3fa4af1830e83294823|105|81|24|0|0|flang/stdlib/base64.flang
 c04ad84b64c060e9f6868e452393cbc6|21|18|3|0|0|flang/stdlib/bignum.flang
 5465e1ce911d0cf83e921282f2ce54ec|53|20|33|0|0|flang/stdlib/cli.flang

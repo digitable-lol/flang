@@ -513,7 +513,7 @@
     {
       "файл": "flang/src/emit/c/flang_repl.c",
       "слово": "ведомость",
-      "внутри": "repl_call(\"Ведомость исходников\"",
+      "внутри": "static const char proof_ledger_function[] = \"Ведомость исходников\"",
       "почему": "имя функции на flang (flang/self/bootstrap/compiler.flang), а не текст для читателя: переименовать его текстовым запретом нельзя"
     },
     {

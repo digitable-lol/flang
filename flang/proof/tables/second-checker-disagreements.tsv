@@ -1,6 +1,4 @@
 corpus	record	c	lean	reason
-records	flang/proof/checker/tests/families/unfold-on-constructor/built-constructor.record	0	3	второй отстаёт: развёртку вызова на выписанном конструкторе (ADR-0133) по телу не проигрывает, 4 места идут на слово
-records	flang/proof/checker/tests/families/unfold-on-constructor/two-argument-match.record	0	3	второй отстаёт: узел индукции с развёрткой по двум доводам не проигрывает, 3 места идут на слово
 records	flang/proof/checker/tests/records/6341/same-goal-but-the-branch-lies.record	1	3	второй отстаёт: контрпример к месту, записанному доказанным, не ищет — подделка идёт на слово, а не в отказ
 records	flang/proof/checker/tests/families/statement/corrupt/optional-empty-case-lies.record	1	3	второй отстаёт: контрпример к месту, записанному доказанным, не ищет — подделка идёт на слово, а не в отказ
 records	flang/proof/checker/tests/families/if-body/corrupt/option-flag-lies.record	1	3	второй отстаёт: контрпример к месту, записанному доказанным, не ищет — подделка идёт на слово, а не в отказ

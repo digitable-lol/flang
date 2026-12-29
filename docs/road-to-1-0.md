@@ -250,7 +250,7 @@ CI также сверяет имена и результаты 29 контро�
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-12-29 строк flang/proof/checker/checker.c = 17787 (16669e5d1) --> 17 787 строк;
+<!-- СНЯТО 2026-12-29 строк flang/proof/checker/checker.c = 17749 (e8dfddc1f) --> 17 749 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-12-26 файлов flang/proof/lean/*.lean = 53 (Forms through Recorded) --> 53 файла,
 <!-- СНЯТО 2026-12-28 строк-в flang/proof/lean/*.lean = 38030 (00b43377e) --> 38 030 строк.

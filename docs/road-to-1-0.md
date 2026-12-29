@@ -250,10 +250,10 @@ CI также сверяет имена и результаты 29 контро�
 Закрытый список правил вывода — `flang/proof/tables/inference-rules.tsv`,
 <!-- СНЯТО 2026-12-03 строк flang/proof/tables/inference-rules.tsv = 182 (cases by membership in a string literal, rule R9) --> 182 строки
 с шапкой. Независимая программа проверки на C — `flang/proof/checker/checker.c`,
-<!-- СНЯТО 2026-12-29 строк flang/proof/checker/checker.c = 17749 (e8dfddc1f) --> 17 749 строк;
+<!-- СНЯТО 2026-12-29 строк flang/proof/checker/checker.c = 17749 (eadc8ec13) --> 17 749 строк;
 её тесты на подделки запускает `bootstrap/flang run-script checker:check`. Файлы Lean —
 <!-- СНЯТО 2026-12-26 файлов flang/proof/lean/*.lean = 53 (Forms through Recorded) --> 53 файла,
-<!-- СНЯТО 2026-12-28 строк-в flang/proof/lean/*.lean = 38030 (00b43377e) --> 38 030 строк.
+<!-- СНЯТО 2026-12-28 строк-в flang/proof/lean/*.lean = 38030 (bae0d45cc) --> 38 030 строк.
 
 **Теоремы и файлы.** Пути — от `flang/proof/`.
 
@@ -469,7 +469,7 @@ SHA-256. Номер версии формата — первая строка ш
 ([ADR-0214](adr/0214-a-package-is-a-link-with-a-hash-and-there-is-no-registry.md)).
 Профили в `.flangrc` выбирают модули библиотеки
 ([ADR-0054](adr/0054-a-profile-in-the-settings-file-selects-library-modules.md)).
-Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-12-29 строк-в flang/stdlib/*.flang = 65941 (16669e5d1) --> 65 941 строк.
+Библиотека `flang/stdlib` — <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) --> 66 файлов, <!-- СНЯТО 2026-12-29 строк-в flang/stdlib/*.flang = 65941 (29658eb6a) --> 65 941 строк.
 
 `link-import:check` собирает программу с импортом по ссылке на чистом HOME. Первая сборка
 скачивает модуль и его соседа и пишет замок. Вторая, без сети и без исходников, даёт тот

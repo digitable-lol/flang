@@ -764,6 +764,144 @@ def «Исх».«индукцияПоСписку» (s : «Исх») (f g po : S
   let some (head, rest) := «добавлениеВ» t | return false
   return head = h && rest = «т» s!"«{f}» от {tail}"
 
+/-- Проверяем разбор по объявлению аргумента. Список ветвей непуст и полон,
+    у каждого конструктора единственная ветвь с его собственными полями. -/
+def «Исх».«ветвиПараметра» (s : «Исх») (f x t : String) :
+    Option (List («Образец» × String)) := do
+  let some (y, ps, bs) := «разобратьРазбор» («т» t) | none
+  guard (x = y)
+  let [(_, ty)] := (s.«подпись» f).filter (·.1 = x) | none
+  let tip := «ёлочка» ty 1
+  guard (tip ≠ "" && ty = s!"«{tip}»")
+  let vs := s.«вариантыТипа» tip
+  let os := ps.map «образецСлучая»
+  guard (!vs.isEmpty && os.length = vs.length && vs.eraseDups.length = vs.length)
+  guard (vs.all (fun v => os.any (·.«тег» = v)) && os.all s.«полныйОбразец»)
+  let names := (s.«подпись» f).map (fun arg => «голо» arg.1)
+  guard (names.eraseDups = names)
+  for o in os do
+    let ns := o.«имена».map «голо»
+    guard (ns = o.«имена» && ns.eraseDups = ns && !ns.any names.contains)
+  return os.zip (bs.map «ужатьТ»)
+
+/-- Для P(n) ≡ F(S n,n) = k достаточно двух уравнений определения.
+    F(S a,Z) = k даёт базу. F(S a,S b) = F(a,b) сводит P(S n) к P(n).
+    Оба аргумента рекурсивного вызова должны быть связаны разными образцами. -/
+def «Исх».«индукцияДвумяРазборами» (s : «Исх») (m : «Место») (pr : String) (ps : List String) : Bool := Id.run do
+  let some mv := m.«высказывание» | return false
+  let tip := «ёлочка» pr 1
+  let po := «ёлочка» pr 2
+  let ty := s!"«{tip}»"
+  let i := s.«высказывание» mv
+  if s.«именаВысказывания» i ≠ [po] || s.«типВысказывания» i po ≠ ty then return false
+  if pr ≠ s!"принцип тип {ty} по «{po}» носитель algebra база 1 шаг 1" then return false
+  let [base, step] := ps | return false
+  let z := «вариантПосылки» base
+  let k := «вариантПосылки» step
+  if z = k || s.«вариантыТипа» tip ≠ [z,k] then return false
+  let baseRule := "тождество после переписки допущением"
+  let claim := fun v h => s!"посылка «{v}» вид {h} вариант «{v}» вердикт доказано закрыта"
+  if base ≠ s!"{claim z "base"} reduction шагов 0 правило «{baseRule}»" ||
+     step ≠ s!"{claim k "step"} term шагов 1 правило «цель есть допущение»" then return false
+  let [cl] := m.«свои».filter (·.startsWith "случай строка ") | return false
+  let [sl] := m.«свои».filter (·.startsWith "шаг ") | return false
+  let j := «номерПосле» cl "строка "
+  let q := «номерПосле» sl "строка "
+  if j ≥ q || cl ≠ s!"случай строка {j} шагов 1" ||
+      sl ≠ s!"шаг 1 строка {q} закрывающий по предположению" ||
+      s.«строка» q ≠ "то по предположению" then return false
+  let some decl := s.«строкаВарианта» tip k | return false
+  let field := «слово» («после» decl " содержит ") 1
+  let fld := (field.splitOn ":").headD ""
+  if fld = "" || decl ≠ s!"вариант «{k}» содержит {fld}: {ty}" ||
+     s.«строкаВарианта» tip z ≠ some s!"вариант «{z}»" then return false
+  let [p] := («образецСлучая» («словаС» (s.«строка» j) 1)).«имена» | return false
+  if p = po || s.«строка» j ≠ s!"случай вариант «{k}» с {fld} как {p}" then return false
+  let some (l,r) := «разрезРавенства» («т» m.«цель») | return false
+  let f := «ёлочка» l 1
+  if !(r ∈ ["да", "нет"]) || f = "" || !(s.«всеТребования» f).isEmpty then return false
+  if «ужатьТ» l ≠ «т» s!"«{f}» от (вариант «{k}» с {fld} равным {po}) и {po}" then return false
+  let [(x,tx),(y,ty')] := s.«подпись» f | return false
+  if x = y || tx ≠ ty || ty' ≠ ty || s.«типВозвратаФункции» f ≠ "признак" then return false
+  let some os := s.«ветвиПараметра» f x (s.«телоФункцииТермом» f) | return false
+  let some (o,body) := os.find? (·.1.«тег» = k) | return false
+  let [u] := o.«имена» | return false
+  let some inner := s.«ветвиПараметра» f y body | return false
+  let some (_,zero) := inner.find? (·.1.«тег» = z) | return false
+  let some (w,recur) := inner.find? (·.1.«тег» = k) | return false
+  let [v] := w.«имена» | return false
+  return u ≠ v && zero = r && recur = s!"«{f}» от {u} и {v}"
+
+/-- В каждой ветви доходим до явного конструктора и извлекаем проверяемое поле.
+    Исключены связывания, которые могли бы затенить исходный аргумент. -/
+def «Исх».«полеВоВсехВетвях» (s : «Исх») (f ty field expected body : String) : Nat → Bool
+  | 0 => false
+  | fuel + 1 => Id.run do
+    if body.startsWith "разбор " then
+      let some (x,_,_) := «разобратьРазбор» body | return false
+      let some arms := s.«ветвиПараметра» f x body | return false
+      return arms.all fun (o,b) =>
+        o.«имена».isEmpty && s.«полеВоВсехВетвях» f ty field expected b fuel
+    let some (ns,vs) := «поляС» body " равным " | return false
+    let k := «ёлочка» body 1
+    if !body.startsWith s!"вариант «{k}» с " || s.«вариантыТипа» ty ≠ [k] then return false
+    let some (_,fields) := s.«типВарианта» k | return false
+    if ns ≠ fields || ns.eraseDups ≠ ns || ns.length ≠ vs.length then return false
+    return (ns.zip vs).lookup field = some expected
+
+def «Исх».«проекцияРазбора» (s : «Исх») (f g body : String) : Bool := Id.run do
+  let some (l,x) := «разрезРавенства» g | return false
+  let projection := «ёлочка» l 1
+  if «ужатьТ» l ≠ s!"«{projection}» от результат" || !(s.«всеТребования» projection).isEmpty then return false
+  let [(v,t)] := s.«подпись» projection | return false
+  let [(_,ty)] := (s.«подпись» f).filter (·.1 = x) | return false
+  if !«точныйТипЦели» ty || s.«типВозвратаФункции» projection ≠ ty || s.«типВозвратаФункции» f ≠ t then
+    return false
+  let some [(o,out)] := s.«ветвиПараметра» projection v (s.«телоФункцииТермом» projection) | return false
+  let some field := (o.«имена».zip o.«поля»).lookup out | return false
+  return body.startsWith "разбор " && s.«полеВоВсехВетвях» f («ёлочка» t 1) field x body body.length
+
+/-- Ветвь с совпавшим условием. В другой ветви равенство должно быть
+    буквально тем же, что в требовании, с точностью до перестановки сторон. -/
+def «Исх».«иначеПоТребованию» (s : «Исх») (f g body : String) : Bool := Id.run do
+  let some (guard', "да", eq) := «разрезВыбора» g | return false
+  let some ("результат", x) := «разрезРавенства» eq | return false
+  let [(_,ty)] := (s.«подпись» f).filter (·.1 = x) | return false
+  if !«точныйТипЦели» ty || s.«типВозвратаФункции» f ≠ ty then return false
+  let expanded := s.«развернутьВариантом» body f
+  if expanded ≠ body then
+    let h := «ёлочка» body 1
+    if !«вызовЦеликом» body || !(s.«всеТребования» h).isEmpty then return false
+    let source := s.«телоФункцииТермом» h
+    let some (arg,_,_) := «разобратьРазбор» source | return false
+    if (s.«ветвиПараметра» h arg source).isNone then return false
+  let some (test, _, alt) := «разрезВыбора» («т» expanded) | return false
+  if test ≠ guard' || «естьТ» guard' "результат" || !«вызовЦеликом» alt then return false
+  let some (l,r) := «разрезРавенства» test | return false
+  let args := s.«подпись» f
+  let [(_,lt)] := args.filter (·.1 = l) | return false
+  let [(_,rt)] := args.filter (·.1 = r) | return false
+  if lt ≠ rt || !«точныйТипЦели» lt then return false
+  return (s.«всеТребования» f).any fun h =>
+    if !h.startsWith s!"требует «{«ёлочка» h 1}» " || !«кавычкиЧисты» h then false else
+    let fact := «т» («послеПервой» h "» ")
+    match «разрезРавенства» fact with
+    | some (a,b) => a = x && «однаПараТ» b && «ужатьТ» b = alt
+    | none => false
+
+def «Исх».«постусловиеВетвями» (s : «Исх») (m : «Место») : Bool := Id.run do
+  if m.«высказывание».isSome || !m.«свои».contains "вид postcondition" ||
+     !m.«свои».contains "теоремы нет" || !«кавычкиЧисты» m.«цель» then return false
+  if m.«свои».any (fun l => l.startsWith "посылка " || l.startsWith "принцип ") then return false
+  let [rule] := m.«свои».filter (·.startsWith "правило «") | return false
+  let g := «т» m.«цель»
+  if !g.startsWith "если " && !g.startsWith "«" then return false
+  let body := s.«телоФункцииТермом» m.«чья»
+  if body = "" then return false
+  if rule = "правило «тождество после переписки допущением»" then return s.«проекцияРазбора» m.«чья» g body
+  if rule = "правило «разбор цели по условию»" then return s.«иначеПоТребованию» m.«чья» g body
+  return false
+
 def «проигратьУзел» (c : «Счёт») (m : «Место») : «Узел» := Id.run do
   let s := c.«исх»
   let mut pr := (m.«свои».find? (·.startsWith "принцип тип ")).getD ""
@@ -784,6 +922,7 @@ def «проигратьУзел» (c : «Счёт») (m : «Место») : «�
         pr := «заменить» pr s!"по «{po}»" s!"по «{d.«голые».headD ""}»"
   let nos := «слово» («после» pr "носитель ") 1
   if m.«высказывание».isSome && nos = "algebra" && !«естьТ» («т» g) "результат" then
+    if s.«индукцияДвумяРазборами» m pr pos then return .«проигран» false
     return s.«узелВысказывания» c m.«имя» g pr pos
   let post := m.«высказывание».isNone && m.«свои».contains "вид postcondition" && m.«свои».contains "теоремы нет"
   if post && nos = "algebra" && «ёлочка» pr 1 = "список" then
@@ -1199,6 +1338,7 @@ def «крюкиПоТелу» (c : «Счёт») (m : «Место») : «Ит�
   -- факты цели — только постусловию своей функции: у утверждения функции нет (как у сверщика на C)
   if «разборомЦели» c m.«свои» m.«чья» m.«цель» (if m.«высказывание».isSome then none else some m.«доказанные») then return { r with «снял» := "разбор" }
   if s.«разборомСлучаев» c m.«свои» m.«чья» m.«цель» then return { r with «снял» := "разбор_случаев" }
+  if s.«постусловиеВетвями» m then return { r with «снял» := "разбор" }
   if m.«свои».any (·.startsWith "посылка ") then
     -- Если доказательство положительности не сошлось, вычисление на малых
     -- доводах может его опровергнуть. Принять узел по этой пробе нельзя.

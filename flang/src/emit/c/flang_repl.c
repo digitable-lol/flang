@@ -271,6 +271,7 @@ extern const fl_entry_table *FL_PROGRAM_ENTRY(void);
  * которой нет ни в одном релизе.
  */
 #define FLANG_VERSION "0.9.9"
+static const char proof_ledger_function[] = "Ведомость исходников";
 
 /*
  * ОТПЕЧАТОК ОБОЛОЧКИ: восемь знаков sha256 этого файла без самой этой строки.
@@ -292,7 +293,7 @@ extern const fl_entry_table *FL_PROGRAM_ENTRY(void);
  * Ставится не рукой: `sh scripts/repl-proba.sh --отпечаток` печатает верное
  * значение, а сама проба краснеет, пока строка ниже не сходится с файлом.
  */
-#define FLANG_SHELL_ID "d9f22e8a"
+#define FLANG_SHELL_ID "cca0143d"
 
 /* Чем эта сборка оболочки отличается от прежних — одной строкой, для «--version». */
 #define FLANG_SHELL_ABLE "правит строку (стрелки, слова, история, Tab), цвет digitable"
@@ -12382,7 +12383,6 @@ static void proof_cleanup(repl_strings *files) {
   strings_free(files);
 }
 
-static const char proof_ledger_function[] = "Ведомость исходников";
 /* Replay each import from a fresh record in a short-lived arena. */
 static bool proof_dependency(repl_strings *files, repl_strings *pins, fl_value sources, size_t i) {
   fl_value args[2], result = fl_nothing(), field = fl_nothing();

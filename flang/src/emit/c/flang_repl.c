@@ -270,7 +270,7 @@ extern const fl_entry_table *FL_PROGRAM_ENTRY(void);
  * СОБРАННОГО бинарника. Иначе `flang --version` однажды назвал бы версию,
  * которой нет ни в одном релизе.
  */
-#define FLANG_VERSION "0.9.9"
+#define FLANG_VERSION "0.9.10"
 static const char proof_ledger_function[] = "Ведомость исходников";
 
 /*

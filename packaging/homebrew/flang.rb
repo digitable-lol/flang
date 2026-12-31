@@ -1,10 +1,10 @@
 class Flang < Formula
   desc "Проверяемый язык: исполняемая спецификация, печатается в восемь языков"
   homepage "https://github.com/digitable-lol/flang"
-  url "https://github.com/digitable-lol/flang/releases/download/v0.9.9/flang-0.9.9-c.tar.gz"
+  url "https://github.com/digitable-lol/flang/releases/download/v0.9.10/flang-0.9.10-c.tar.gz"
   sha256 "399cac83e6732b674feecf60684ecc4141754d4613df6d6e23aa09c5cbbef490"
   license "BSD-2-Clause"
-  version "0.9.9"
+  version "0.9.10"
 
   depends_on "make" => :build
 

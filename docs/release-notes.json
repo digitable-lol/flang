@@ -1,6 +1,54 @@
 {
   "формат": 1,
   "выпуски": {
+    "0.9.10": {
+      "ru": {
+        "заголовок": "Независимая проверка учитывает доказательства из импортированных модулей.",
+        "исправления": [
+          "[Проверка] Сверщик отклоняет неоднозначную ссылку, если два свойства носят одно имя.",
+          "[Проверка] Дубли полей в образце и подмена конструктора больше не проходят проверку.",
+          "[Lean] Сверщик находит исходники по записям обеих версий и распознаёт имена параметров в кавычках.",
+          "[Генерация] Генераторы C, C#, Java, Python и Elixir ограничивают поиск свободного имени.",
+          "[SQLite] Смещение первой страницы равно нулю даже при повреждённом размере. Вместо отрицательного кода типа страницы функция возвращает ноль."
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[Язык] В типе списка строк можно написать `список строк`.",
+          "[Проверка] Запустите `flang check файл.flang --proof --independent`, чтобы сверить доказательства с загруженными исходниками зависимостей.",
+          "[Библиотека] Доказаны все 16 свойств логических операций и все 16 свойств дробей. Сверщик на C подтверждает 12 из 16 свойств дробей.",
+          "[Поиск] `Строк с образцом` считает совпадения без промежуточного списка номеров строк. Число совпадений ограничено числом строк текста.",
+          "[Документация] Справочник открывается первым. Из примера можно перейти в песочницу или сравнить код для десяти языков.",
+          "[Библиотека] Ядро доказало ещё 20 свойств SQLite, списков строк, порядка строк, разбора аргументов и статистики. Сверщик повторил 1 538 из 2 322 доказательств."
+        ],
+        "известные": [
+          "[Проверка] Сверщик повторяет часть доказательств ядра. При неполной проверке `check --proof --independent --strict` возвращает код 3.",
+          "[Lean] C и Lean расходятся на семи из 1 003 контрольных записей. Список хранится в `flang/proof/tables/second-checker-disagreements.tsv`."
+        ]
+      },
+      "en": {
+        "заголовок": "Independent checking now replays proofs from imported modules.",
+        "исправления": [
+          "[Checker] The checker rejects ambiguous references when two properties share a name.",
+          "[Checker] Duplicate fields in patterns and substituted constructors no longer pass verification.",
+          "[Lean] The checker resolves source files in both record formats and recognises quoted parameter names.",
+          "[Code generation] The C, C#, Java, Python and Elixir generators bound the search for an unused name.",
+          "[SQLite] Page one starts at offset zero even when the page size is corrupt. A negative page type now produces the same zero as a missing byte."
+        ],
+        "ломающие": [],
+        "улучшения": [
+          "[Language] The Russian syntax for a list of strings now accepts `список строк`.",
+          "[Checker] Run `flang check file.flang --proof --independent` to check proofs against the loaded sources of imported modules.",
+          "[Library] The kernel proves all 16 logic properties and all 16 rational arithmetic properties. The C checker replays 12 of the 16 rational properties.",
+          "[Search] `Строк с образцом` counts matching lines without first collecting their indices. The kernel proves the count cannot exceed the input line count.",
+          "[Docs] The handbook opens first. Open an example in the playground or compare the generated code for ten languages.",
+          "[Library] The kernel proved 20 more claims for SQLite, strings, flags and statistics. The independent checker replayed 1,538 of 2,322 library proofs."
+        ],
+        "известные": [
+          "[Checker] The independent checker replays a subset of kernel proofs. Run `check --proof --independent --strict` to see which remain unchecked.",
+          "[Lean] C and Lean disagree on seven of 1,003 test records. See `flang/proof/tables/second-checker-disagreements.tsv`."
+        ]
+      }
+    },
     "0.9.9": {
       "ru": {
         "заголовок": "В библиотеке flang появились новые доказательства по теории категорий и алгебре, а в учебнике — задания с проверкой ответов.",

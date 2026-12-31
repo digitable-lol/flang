@@ -677,9 +677,9 @@
   соединить [
     "cd .. || exit; r=$1; shift; o=$(git rev-parse --path-format=absolute --git-path flang-lint-growth) || exit; ",
     "mkdir -p \"$o\" || exit; W=$(mktemp -d \"$o/run.XXXXXX\") || exit; export W R=\"$r\"; ",
-    "( while :; do sleep 10; echo . >&2; done ) & t=$!; n=$(($# / 2)); ",
+    "( while :; do sleep 10; echo . >&2; done ) & t=$!; n=$(($# / 2)); j=${FLANG_POTOKOV:+1}; ",
     "i=0; while [ $# -ge 2 ]; do i=$((i+1)); printf '%s\\0%s\\0%s\\0' \"$i\" \"$1\" \"$2\"; shift 2; done | ",
-    "xargs -0 -n 3 -P ", (к строке («Parallel lints»)), " sh -c '",
+    "xargs -0 -n 3 -P \"${j:-", (к строке («Parallel lints»)), "}\" sh -c '",
     "mkdir -p \"$W/$0\"; bootstrap/flang lint --tsv --warn \"$1\" >\"$W/$0/f.out\" 2>\"$W/$0/f.err\"; ",
     "echo $? >\"$W/$0/f.rc\"; : >\"$W/$0/b.out\"; : >\"$W/$0/b.err\"; ",
     "if git cat-file -e \"$R:$2\" 2>/dev/null; then x=\"$W/$0/${2##*/}\"; ",

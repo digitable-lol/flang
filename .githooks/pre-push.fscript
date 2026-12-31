@@ -68,15 +68,15 @@
     дано check равно запись «Check» с «name» равным "version" и «command» равным "bootstrap/flang run-script version:check"
     ожидается (соединить ["( s=$(date +%s); bootstrap/flang run-script version:check >\"/srv/tmp/pre-push-a/version.out\"",
       " 2>&1; r=$?; e=$(( $(date +%s) - s )); echo \"version $r $e\"; echo \"version $r $e\"",
-      " >>\"/srv/tmp/pre-push-a/summary.txt\" ) &"] по "")
+      " >>\"/srv/tmp/pre-push-a/summary.txt\" ) & if [ -n \"$FLANG_POTOKOV\" ]; then wait; fi;"] по "")
   соединить ["( s=$(date +%s); ", (check.«command»), " >\"", («Output path» от directory и check),
     "\" 2>&1; r=$?; e=$(( $(date +%s) - s )); echo \"", (check.«name»), " $r $e\"; echo \"", (check.«name»),
-    " $r $e\" >>\"", directory, "/summary.txt\" ) &"] по ""
+    " $r $e\" >>\"", directory, "/summary.txt\" ) & if [ -n \"$FLANG_POTOKOV\" ]; then wait; fi;"] по ""
 
 тотальная функция «Launch line»
   принимает directory: строка, checks: список «Check»
   возвращает строка
-  пример «all jobs start at once from the root of the tree and the line waits for every one of them»
+  пример «the launch waits for all checks from the repository root»
     дано directory равно "/srv/tmp/pre-push-a"
     дано checks равно [
       запись «Check» с «name» равным "version" и «command» равным "bootstrap/flang run-script version:check",

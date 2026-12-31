@@ -32,10 +32,10 @@ docs/tasks/     the open and closed work of the tree, one file per task
 Inside `flang/`: [`flang/self/`](../flang/self) is the compiler, 71 files of flang —
 <!-- СНЯТО 2026-12-20 файлов flang/self/*.flang = 71 (shared compiler helpers, aea9ca234) -->
 lexer, parser, types, totality, proof kernel and one printer per target.
-[`flang/stdlib/`](../flang/stdlib) is the standard library — **66 modules, 2287 functions and 4280
+[`flang/stdlib/`](../flang/stdlib) is the standard library — **66 modules, 2287 functions and 4284
 examples** that run on every check:
 <!-- СНЯТО 2026-11-16 файлов flang/stdlib/*.flang = 66 (the parsing module) -->
-<!-- СНЯТО 2026-12-28 примеров-в flang/stdlib/*.flang = 4280 (Optional) -->
+<!-- СНЯТО 2026-12-31 примеров-в flang/stdlib/*.flang = 4284 (SQLite) -->
 lists, strings, numbers, sets, maps, JSON, UTF-8, dates, two database drivers (`postgres`,
 `sqlite`), networking (`http`, `tls`, `redis`), a cryptography set written in flang (`aes`,
 `x25519`, `sha256`, `hmac`, `x509`, `rsa`, `ecdsa`) and a regular-expression engine.

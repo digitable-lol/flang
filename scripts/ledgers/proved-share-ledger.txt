@@ -1325,7 +1325,7 @@ a6ed04b3a3ba2adffb5023069e58fc58|218|129|81|8|0|flang/stdlib/aes.flang
 36dddcf83364c968898d821d78357bfc|132|130|2|0|0|flang/stdlib/automaton.flang
 080b569eb585c3fa4af1830e83294823|105|81|24|0|0|flang/stdlib/base64.flang
 c04ad84b64c060e9f6868e452393cbc6|21|18|3|0|0|flang/stdlib/bignum.flang
-5465e1ce911d0cf83e921282f2ce54ec|53|20|33|0|0|flang/stdlib/cli.flang
+d06adbdda5cfb98226e65db439e9da64|53|18|35|0|0|flang/stdlib/cli.flang
 607dc370eaa4a5fbae33ad185ce06c4e|68|50|13|0|0|flang/stdlib/crl.flang
 340eacba2d4fd792ddad520878aa7bd3|79|36|43|0|0|flang/stdlib/datetime.flang
 5e07677747d631520802458b0863a998|71|57|13|0|0|flang/stdlib/der.flang
@@ -1358,14 +1358,14 @@ e762097dfe6b7486f85ef012ea3cf88d|23|12|9|2|0|flang/stdlib/scram.flang
 caec0e8f9bd5029a3f8b17690491ddc8|43|30|12|1|0|flang/stdlib/sets.flang
 10f573154de900ce6f7318c5e3b91aaf|64|47|8|9|0|flang/stdlib/sha1.flang
 70bb1beb40cc6d5d8ac62cfd2d7b6419|114|46|36|32|0|flang/stdlib/sha256.flang
-e2430b90aeaff719b592c4ac89f6a7a3|169|99|38|32|0|flang/stdlib/sqlite.flang
+b2094b8892eab4a63b70652a10c4d4e6|169|103|37|29|0|flang/stdlib/sqlite.flang
 06c18cc40f427e895e5ba914334f58a0|43|24|19|0|0|flang/stdlib/stats.flang
 37df74872e253c7a6f041a10b133a875|120|60|59|1|0|flang/stdlib/strings.flang
-3ade4ef8ed79cbbb1e52538f34b30dc5|22|9|13|0|0|flang/stdlib/strlists.flang
+6156d9924b708a53d63b127eac239c13|22|13|9|0|0|flang/stdlib/strlists.flang
 6c621c4b263f14391a12bb887929a5bc|55|44|5|6|0|flang/stdlib/tls-handshake.flang
 9465548a657a7e096ddece95e6611f61|153|94|46|13|0|flang/stdlib/tls.flang
 730f5b6652b137db7e702470cc5335c8|58|18|40|0|0|flang/stdlib/toml.flang
-94bfa648b77315013ed1a3b98fc86b1a|67|28|31|8|0|flang/stdlib/tree.flang
+f7ba458a201b0a7a3014a71bbdce2ccc|67|37|30|0|0|flang/stdlib/tree.flang
 4ff57fa1afa5f1c16c315f3392c0141d|23|14|2|7|0|flang/stdlib/trust-store.flang
 836456832d516feb945aa5f90d5f75ec|84|46|25|13|0|flang/stdlib/utf8.flang
 6d1d6a4aee72cff37f6e569964a62615|86|20|66|0|0|flang/stdlib/uuid.flang

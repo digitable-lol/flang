@@ -126827,6 +126827,22 @@ compiler_flang_vyvod_fakta_o_tipe_zapisi(fl_ctx *ctx, fl_value obyazatelstvo,
                                          fl_value *result, fl_error *error);
 
 /*
+ * Функция flang «Вывод отбора с вызовом записи».
+ *
+ * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
+ * @param cel — «цель»: строка
+ * @param shagi — «шаги»: список: «Шаг вывода записи»
+ * @param telo — «тело»: строка
+ * @param gde — «где»: число
+ * @return значение: список: строка
+ */
+fl_status
+compiler_flang_vyvod_otbora_s_vyzovom_zapisi(fl_ctx *ctx, fl_value cel,
+                                             fl_value shagi, fl_value telo,
+                                             fl_value gde, fl_value *result,
+                                             fl_error *error);
+
+/*
  * Функция flang «Охрана цели записи».
  *
  * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
@@ -178155,22 +178171,6 @@ fl_status compiler_flang_pripisat_stroku_v_nachalo_bez_proverok(fl_ctx *ctx,
                                                                 fl_value elementy,
                                                                 fl_value *result,
                                                                 fl_error *error);
-
-/*
- * Функция flang «Шаг склейки строк без проверок».
- *
- * Тотальная: завершение доказано анализом завершаемости (totality.mjs).
- * @param hod — «ход»: строка
- * @param razdelitel — «разделитель»: строка
- * @param chast — «часть»: строка
- * @return значение: строка
- */
-fl_status compiler_flang_shag_skleyki_strok_bez_proverok(fl_ctx *ctx,
-                                                         fl_value hod,
-                                                         fl_value razdelitel,
-                                                         fl_value chast,
-                                                         fl_value *result,
-                                                         fl_error *error);
 
 /*
  * Функция flang «Соединить строки без проверок».

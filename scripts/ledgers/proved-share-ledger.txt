@@ -1342,7 +1342,7 @@ c2307f1b4a2fc981d6ac01a479496ffa|11|8|3|0|0|flang/stdlib/kdf.flang
 a64b1165e943d317401719fb0801f06f|16|16|0|0|0|flang/stdlib/logic.flang
 900f7e018973099fe46750bbf4a56f2c|37|16|21|0|3|flang/stdlib/math-classics-lists.flang
 17c0ed7eab4e217ec1c4cc1c7c0865d3|70|32|38|0|14|flang/stdlib/math-classics.flang
-c51e318ac9db1d5bc7515cf9f54710cb|30|13|17|0|0|flang/stdlib/number-format.flang
+f190b052f64883c24f1af407ba32f672|30|15|15|0|0|flang/stdlib/number-format.flang
 80a158ae85073a46080ff9efaa506bbc|58|37|21|0|0|flang/stdlib/numbers.flang
 f99ff950365c2ea16b0d283bc5751aa0|14|7|6|1|0|flang/stdlib/numtree.flang
 d59e1db1f936811ab494f621601e4e97|22|17|5|0|0|flang/stdlib/optional.flang
@@ -1350,12 +1350,12 @@ d59e1db1f936811ab494f621601e4e97|22|17|5|0|0|flang/stdlib/optional.flang
 a8c99173bfcb5adad992681c76dd1370|158|99|59|0|0|flang/stdlib/postgres.flang
 a2ab96ed5decb8f90ac30c59722a165e|84|26|57|1|0|flang/stdlib/protobuf.flang
 5e5a08e3531cd7d96cf51ad46b502a35|16|16|0|0|2|flang/stdlib/rationals.flang
-c2752234706e4cf56689f7777343fc4c|92|42|46|4|0|flang/stdlib/redis.flang
+306d067137c93e6111432aac8715b4e5|92|63|29|0|0|flang/stdlib/redis.flang
 bdd482ee89469e7186d823ade1bffed3|33|33|0|0|0|flang/stdlib/registry.flang
 ef497e9c7301d65e8d86f76a33ad6d30|15|13|2|0|0|flang/stdlib/result.flang
 c1406e265f9e911777ab8cac259403f5|21|18|3|0|0|flang/stdlib/rsa.flang
 e762097dfe6b7486f85ef012ea3cf88d|23|12|9|2|0|flang/stdlib/scram.flang
-caec0e8f9bd5029a3f8b17690491ddc8|43|30|12|1|0|flang/stdlib/sets.flang
+5cfe9bc9692a496e6bf3b3c9570e1cec|43|37|6|0|0|flang/stdlib/sets.flang
 10f573154de900ce6f7318c5e3b91aaf|64|47|8|9|0|flang/stdlib/sha1.flang
 70bb1beb40cc6d5d8ac62cfd2d7b6419|114|46|36|32|0|flang/stdlib/sha256.flang
 b2094b8892eab4a63b70652a10c4d4e6|169|103|37|29|0|flang/stdlib/sqlite.flang
@@ -1364,7 +1364,7 @@ b2094b8892eab4a63b70652a10c4d4e6|169|103|37|29|0|flang/stdlib/sqlite.flang
 6156d9924b708a53d63b127eac239c13|22|13|9|0|0|flang/stdlib/strlists.flang
 6c621c4b263f14391a12bb887929a5bc|55|44|5|6|0|flang/stdlib/tls-handshake.flang
 9465548a657a7e096ddece95e6611f61|153|94|46|13|0|flang/stdlib/tls.flang
-730f5b6652b137db7e702470cc5335c8|58|18|40|0|0|flang/stdlib/toml.flang
+1ddc590cbb52a9d586d01d333ba6f4fc|58|27|29|2|0|flang/stdlib/toml.flang
 f7ba458a201b0a7a3014a71bbdce2ccc|67|37|30|0|0|flang/stdlib/tree.flang
 4ff57fa1afa5f1c16c315f3392c0141d|23|14|2|7|0|flang/stdlib/trust-store.flang
 836456832d516feb945aa5f90d5f75ec|84|46|25|13|0|flang/stdlib/utf8.flang
@@ -1373,7 +1373,7 @@ b2b0bd29ba7d4c34ddfdfc5f0ab3ac5d|89|33|56|0|0|flang/stdlib/websocket.flang
 67efa8a01977d51e708734713f2936a9|98|65|34|0|0|flang/stdlib/wire.flang
 7b071e944ac30531a4ba625a980eb77e|35|12|8|15|0|flang/stdlib/x25519.flang
 eaace46d041a7b9b469921b8b762c436|84|71|13|0|0|flang/stdlib/x509.flang
-f25be8182129407e137593a32f807f3c|71|46|25|0|0|flang/stdlib/samples.flang
+a197afaa1fc2498433779a81e254fe39|71|52|19|0|0|flang/stdlib/samples.flang
 d8a87ed173e940e95b91df6ac27123c5|0|×|×|×|1|flang/test/fixtures/binary-rules/equality-not-symmetric.flang
 ebf918c1133a06dab715e03c08f1ce4f|0|×|×|×|3|flang/test/fixtures/binary-rules/iso-mismatch.flang
 550bd1704ba356a76fc811ad81d3ba2e|15|15|0|0|0|flang/test/fixtures/element-po-nomeru-chestnaya.flang

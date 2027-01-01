@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "голова": "2a5bea9d23a5871e2c5133ec538ca9f39c4c2796",
-  "головаКоротко": "2a5bea9d2",
-  "головаДата": "2026-12-23",
-  "шаговСтвола": 6176,
-  "всегоКоммитов": 11567,
+  "голова": "eca3b6425c531d20d08f8d0ee2b22e0e263d7b18",
+  "головаКоротко": "eca3b6425",
+  "головаДата": "2027-01-01",
+  "шаговСтвола": 6272,
+  "всегоКоммитов": 11675,
   "измерители": [
     {
       "ключ": "js",
@@ -49,10 +49,10 @@
   ],
   "сейчас": {
     "js": 0,
-    "bliznec": 149375,
-    "programm": 1817,
-    "totalnyh": 22412,
-    "obychnyh": 3989,
+    "bliznec": 150079,
+    "programm": 1834,
+    "totalnyh": 22581,
+    "obychnyh": 3882,
     "teorem": 579,
     "proverok": 0,
     "zametok": 0
@@ -100,6 +100,15 @@
     }
   ],
   "дни": [
+    "2027-01-01",
+    "2026-12-31",
+    "2026-12-30",
+    "2026-12-29",
+    "2026-12-28",
+    "2026-12-27",
+    "2026-12-26",
+    "2026-12-25",
+    "2026-12-24",
     "2026-12-23",
     "2026-12-22",
     "2026-12-21",
@@ -228,6 +237,76 @@
     "2026-08-01"
   ],
   "вливания": [
+    {
+      "коммит": "d698c6c6f",
+      "дата": "2026-12-31",
+      "заголовок": "chore(release): include verified standard library changes",
+      "ветка": null,
+      "приехало": 8,
+      "записи": [
+        {
+          "текст": "fix(stdlib): prove flag parsing and statistics boundary cases",
+          "коммит": "d0d86f214"
+        },
+        {
+          "текст": "chore(seed): reprint the compiler with verified string order",
+          "коммит": "1f17475c6"
+        },
+        {
+          "текст": "fix(stdlib): validate sqlite pages and prove string boundaries",
+          "коммит": "8f47a777d"
+        }
+      ],
+      "скрыто": 4,
+      "числа": {
+        "js": 0,
+        "bliznec": 150079,
+        "programm": 1834,
+        "totalnyh": 22581,
+        "obychnyh": 3882,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {}
+    },
+    {
+      "коммит": "ab82ece2a",
+      "дата": "2026-12-31",
+      "заголовок": "chore(release): reconcile main with the equivalent changes on dev",
+      "ветка": null,
+      "приехало": 6,
+      "записи": [],
+      "скрыто": 5,
+      "числа": {
+        "js": 0,
+        "bliznec": 150079,
+        "programm": 1834,
+        "totalnyh": 22581,
+        "obychnyh": 3882,
+        "teorem": 579,
+        "proverok": 0,
+        "zametok": 0
+      },
+      "сдвиг": {
+        "bliznec": {
+          "было": 149873,
+          "стало": 150079
+        },
+        "programm": {
+          "было": 1809,
+          "стало": 1834
+        },
+        "totalnyh": {
+          "было": 22344,
+          "стало": 22581
+        },
+        "obychnyh": {
+          "было": 3986,
+          "стало": 3882
+        }
+      }
+    },
     {
       "коммит": "36a780b13",
       "дата": "2026-12-15",
@@ -42948,6 +43027,262 @@
     }
   ],
   "прямые": [
+    {
+      "дата": "2027-01-01",
+      "записи": [],
+      "скрыто": 1
+    },
+    {
+      "дата": "2026-12-31",
+      "записи": [
+        {
+          "текст": "chore(release): record the candidate source archive checksum",
+          "коммит": "aa5a12584"
+        },
+        {
+          "текст": "chore(release): prepare version 0.9.10 and its release notes",
+          "коммит": "389d2ed37"
+        }
+      ],
+      "скрыто": 1
+    },
+    {
+      "дата": "2026-12-30",
+      "записи": [],
+      "скрыто": 1
+    },
+    {
+      "дата": "2026-12-29",
+      "записи": [
+        {
+          "текст": "refactor(checker): share field matching and term decomposition",
+          "коммит": "eadc8ec13"
+        },
+        {
+          "текст": "chore(seed): reprint the CLI for native and WASM builds",
+          "коммит": "71e85fd16"
+        },
+        {
+          "текст": "fix(wasm): expose the shared proof entry to all CLI builds",
+          "коммит": "f02582de1"
+        },
+        {
+          "текст": "fix(stdlib): prove the row bound and reuse the compiled search",
+          "коммит": "29658eb6a"
+        },
+        {
+          "текст": "fix(checker): replay unfolding on matched constructors in Lean",
+          "коммит": "6105e1d36"
+        },
+        {
+          "текст": "fix(checker): validate constructor labels and distinct field bindings",
+          "коммит": "f506097cc"
+        },
+        {
+          "текст": "chore(seed): reprint the shared ledger entry point",
+          "коммит": "03a30aed0"
+        }
+      ],
+      "скрыто": 4
+    },
+    {
+      "дата": "2026-12-28",
+      "записи": [
+        {
+          "текст": "refactor(cli): share the ledger entry point and refresh check help",
+          "коммит": "1ea5f3010"
+        },
+        {
+          "текст": "fix(checker): reject ambiguous evidence and replay multiline claims",
+          "коммит": "cce0f758d"
+        },
+        {
+          "текст": "chore(seed): reprint the parser and verified emitter updates",
+          "коммит": "3378bb4fa"
+        },
+        {
+          "текст": "docs: align source anchors and measurements with checked programs",
+          "коммит": "c722ed3cd"
+        },
+        {
+          "текст": "fix(stdlib): prove an additional optional lookup contract",
+          "коммит": "660f87068"
+        },
+        {
+          "текст": "fix(checker): resolve quoted parameters within their declarations",
+          "коммит": "61cae1c90"
+        },
+        {
+          "текст": "fix(checker): replay both record versions and reject open goals",
+          "коммит": "6b653b510"
+        },
+        {
+          "текст": "fix(checker): agree on record names, chained fields and table size",
+          "коммит": "2b4616387"
+        },
+        {
+          "текст": "fix(parser): preserve checkable structure in field and term parsing",
+          "коммит": "4f31caa42"
+        },
+        {
+          "текст": "fix(parser): preserve the proof for composition labels",
+          "коммит": "d0431b32f"
+        },
+        {
+          "текст": "fix(check): bind proof inputs and avoid unused import reports",
+          "коммит": "66dbfd253"
+        },
+        {
+          "текст": "fix(emit): bound fresh names and prove generator termination",
+          "коммит": "8eb8fc7e9"
+        },
+        {
+          "текст": "fix(parser): expose empty cases and share the field lookup",
+          "коммит": "afc9a89d0"
+        },
+        {
+          "текст": "fix(proof): replay imported records and closed list predicates",
+          "коммит": "c73ead58d"
+        },
+        {
+          "текст": "fix(stdlib): prove termination of recursive multiplication",
+          "коммит": "6262d1ac1"
+        },
+        {
+          "текст": "fix(stdlib): prove boolean operations and guard last element lookup",
+          "коммит": "1a8e59193"
+        },
+        {
+          "текст": "chore(seed): bootstrap uses the updated C runtime",
+          "коммит": "dafece2f1"
+        },
+        {
+          "текст": "perf(tt): record checks avoid repeated scans in nested folds",
+          "коммит": "59fa4131e"
+        }
+      ],
+      "скрыто": 6
+    },
+    {
+      "дата": "2026-12-27",
+      "записи": [
+        {
+          "текст": "chore(seed): reprint the strict verdict in the native shell",
+          "коммит": "e5a99bef9"
+        },
+        {
+          "текст": "fix(cli): preserve strict proof verdicts for the argument tools",
+          "коммит": "9cbbae5bc"
+        },
+        {
+          "текст": "chore(seed): reprint the compiler and proof verdicts",
+          "коммит": "9954dc5b3"
+        },
+        {
+          "текст": "fix(docs): build the proof checker before capturing CLI output",
+          "коммит": "6daed55a6"
+        },
+        {
+          "текст": "fix(cli): distinguish incomplete replay in proof verdicts",
+          "коммит": "7d2902253"
+        },
+        {
+          "текст": "fix(self): bound parser lookahead and fold component stacks",
+          "коммит": "bf0c5acaf"
+        },
+        {
+          "текст": "fix(checker): verify the two list growth steps in Lean",
+          "коммит": "2cacb2b10"
+        },
+        {
+          "текст": "fix(checker): replay list growth and parse parentheses in literals",
+          "коммит": "0082efd2e"
+        }
+      ],
+      "скрыто": 5
+    },
+    {
+      "дата": "2026-12-26",
+      "записи": [
+        {
+          "текст": "chore(seed): compiler emits canonical C, Rust and TypeScript",
+          "коммит": "29d4303f4"
+        },
+        {
+          "текст": "fix(emit): literals and function bodies follow target conventions",
+          "коммит": "147868ff5"
+        },
+        {
+          "текст": "feat(lean): replay every recorded proof block and reject cycles",
+          "коммит": "83e9151bf"
+        }
+      ],
+      "скрыто": 10
+    },
+    {
+      "дата": "2026-12-25",
+      "записи": [
+        {
+          "текст": "feat(lean): prove list construction and indexed local lookups",
+          "коммит": "b2c126482"
+        },
+        {
+          "текст": "fix(contracts): check indices and conversions in scripts and fixtures",
+          "коммит": "415b951d7"
+        },
+        {
+          "текст": "chore(bootstrap): reprint after reusing positive facts",
+          "коммит": "da70338c1"
+        },
+        {
+          "текст": "refactor(kernel): reuse positive facts and short-circuit call tests",
+          "коммит": "aecfa970f"
+        },
+        {
+          "текст": "chore(bootstrap): reprint the compiler with checked contracts",
+          "коммит": "57a06c356"
+        },
+        {
+          "текст": "fix(contracts): guard partial operations in library and self proofs",
+          "коммит": "829bc99f2"
+        }
+      ],
+      "скрыто": 12
+    },
+    {
+      "дата": "2026-12-24",
+      "записи": [
+        {
+          "текст": "fix(stdlib): make digit postconditions total",
+          "коммит": "2956ea67a"
+        },
+        {
+          "текст": "chore(proof): align the inference ledger with the new kernel offsets",
+          "коммит": "902c27a27"
+        },
+        {
+          "текст": "fix(types): totality covers contracts and length bounds stay nonnegative",
+          "коммит": "2ea746f2d"
+        },
+        {
+          "текст": "docs: refresh source counts and parser references",
+          "коммит": "57f81d9f1"
+        },
+        {
+          "текст": "chore(bootstrap): reprint the compiler with contextual string lists",
+          "коммит": "e75cbc60d"
+        },
+        {
+          "текст": "feat(parser): accept the genitive plural of string in list types",
+          "коммит": "1deca268a"
+        },
+        {
+          "текст": "chore(release): publish the 0.9.9 changelog and package links",
+          "коммит": "94ae22559"
+        }
+      ],
+      "скрыто": 3
+    },
     {
       "дата": "2026-12-23",
       "записи": [

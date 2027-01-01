@@ -6,6 +6,32 @@ Before upgrading, check the breaking changes and known issues for each version s
 
 For details, see the [merge history](../changelog.html) and the [commit log](../journal.html) in Russian.
 
+## 0.9.10 — 1 January 2027
+
+**Independent checking now replays proofs from imported modules.**
+
+### Fixes
+
+- [Checker] The checker rejects ambiguous references when two properties share a name.
+- [Checker] Duplicate fields in patterns and substituted constructors no longer pass verification.
+- [Lean] The checker resolves source files in both record formats and recognises quoted parameter names.
+- [Code generation] The C, C#, Java, Python and Elixir generators bound the search for an unused name.
+- [SQLite] Page one starts at offset zero even when the page size is corrupt. A negative page type now produces the same zero as a missing byte.
+
+### Improvements
+
+- [Language] The Russian syntax for a list of strings now accepts `список строк`.
+- [Checker] Run `flang check file.flang --proof --independent` to check proofs against the loaded sources of imported modules.
+- [Library] The kernel proves all 16 logic properties and all 16 rational arithmetic properties. The C checker replays 12 of the 16 rational properties.
+- [Search] `Строк с образцом` counts matching lines without first collecting their indices. The kernel proves the count cannot exceed the input line count.
+- [Docs] The handbook opens first. Open an example in the playground or compare the generated code for ten languages.
+- [Library] The kernel proved 20 more claims for SQLite, strings, flags and statistics. The independent checker replayed 1,538 of 2,322 library proofs.
+
+### Known issues
+
+- [Checker] The independent checker replays a subset of kernel proofs. Run `check --proof --independent --strict` to see which remain unchecked.
+- [Lean] The C and Lean checkers disagree on seven of 1,003 test records.
+
 ## 0.9.9 — 23 December 2026
 
 **The flang library gains proofs in category theory and algebra, and the guide now includes interactive exercises.**

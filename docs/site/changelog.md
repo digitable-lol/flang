@@ -27,20 +27,146 @@
 
 ## Сводка
 
-Коммит `2a5bea9d2` от 23 декабря 2026. В цепочке первых родителей 6176, из них слияний 1262; коммитов в истории 11567.
+Коммит `eca3b6425` от 1 января 2027. В цепочке первых родителей 6272, из них слияний 1264; коммитов в истории 11675.
 
 | Число | Сейчас | За последнее слияние | За десять последних |
 |---|---:|---:|---:|
 | Компилятор на JavaScript | 0 | 0 | 0 |
-| Эталон компилятора на flang | 149375 | 0 | −498 |
-| Программ на flang | 1817 | 0 | +8 |
-| Объявлений `тотальная функция` | 22412 | 0 | +68 |
-| Объявлений `функция` | 3989 | 0 | +3 |
+| Эталон компилятора на flang | 150079 | 0 | +206 |
+| Программ на flang | 1834 | 0 | +25 |
+| Объявлений `тотальная функция` | 22581 | 0 | +237 |
+| Объявлений `функция` | 3882 | 0 | −104 |
 | Объявлений `теорема` | 579 | 0 | 0 |
 | Файлов проверок | 0 | 0 | 0 |
 | Заметок базы знаний | 0 | 0 | 0 |
 
 Последний столбец показывает разницу с состоянием после десятого по счёту слияния, начиная с последнего.
+
+## 1 января 2027
+
+В прямых коммитах учтено 1 правка без заголовков.
+
+## 31 декабря 2026
+
+**chore(release): include verified standard library changes**
+
+`d698c6c6f` · коммитов 8
+
+- fix(stdlib): prove flag parsing and statistics boundary cases (`d0d86f214`)
+- chore(seed): reprint the compiler with verified string order (`1f17475c6`)
+- fix(stdlib): validate sqlite pages and prove string boundaries (`8f47a777d`)
+
+Без заголовков учтено 4 правки.
+
+**chore(release): reconcile main with the equivalent changes on dev**
+
+`ab82ece2a` · коммитов 6
+
+Изменения · эталон компилятора на flang 149873 → 150079 (+206); программ на flang 1809 → 1834 (+25); объявлений `тотальная функция` 22344 → 22581 (+237); объявлений `функция` 3986 → 3882 (−104).
+
+Без заголовков учтено 5 правок.
+
+**Прямые коммиты**
+
+- chore(release): record the candidate source archive checksum (`aa5a12584`)
+- chore(release): prepare version 0.9.10 and its release notes (`389d2ed37`)
+
+Без заголовков учтено 1 правка.
+
+## 30 декабря 2026
+
+В прямых коммитах учтено 1 правка без заголовков.
+
+## 29 декабря 2026
+
+**Прямые коммиты**
+
+- refactor(checker): share field matching and term decomposition (`eadc8ec13`)
+- chore(seed): reprint the CLI for native and WASM builds (`71e85fd16`)
+- fix(wasm): expose the shared proof entry to all CLI builds (`f02582de1`)
+- fix(stdlib): prove the row bound and reuse the compiled search (`29658eb6a`)
+- fix(checker): replay unfolding on matched constructors in Lean (`6105e1d36`)
+- fix(checker): validate constructor labels and distinct field bindings (`f506097cc`)
+- chore(seed): reprint the shared ledger entry point (`03a30aed0`)
+
+Без заголовков учтено 4 правки.
+
+## 28 декабря 2026
+
+**Прямые коммиты**
+
+- refactor(cli): share the ledger entry point and refresh check help (`1ea5f3010`)
+- fix(checker): reject ambiguous evidence and replay multiline claims (`cce0f758d`)
+- chore(seed): reprint the parser and verified emitter updates (`3378bb4fa`)
+- docs: align source anchors and measurements with checked programs (`c722ed3cd`)
+- fix(stdlib): prove an additional optional lookup contract (`660f87068`)
+- fix(checker): resolve quoted parameters within their declarations (`61cae1c90`)
+- fix(checker): replay both record versions and reject open goals (`6b653b510`)
+- fix(checker): agree on record names, chained fields and table size (`2b4616387`)
+- fix(parser): preserve checkable structure in field and term parsing (`4f31caa42`)
+- fix(parser): preserve the proof for composition labels (`d0431b32f`)
+- fix(check): bind proof inputs and avoid unused import reports (`66dbfd253`)
+- fix(emit): bound fresh names and prove generator termination (`8eb8fc7e9`)
+- fix(parser): expose empty cases and share the field lookup (`afc9a89d0`)
+- fix(proof): replay imported records and closed list predicates (`c73ead58d`)
+- fix(stdlib): prove termination of recursive multiplication (`6262d1ac1`)
+- fix(stdlib): prove boolean operations and guard last element lookup (`1a8e59193`)
+- chore(seed): bootstrap uses the updated C runtime (`dafece2f1`)
+- perf(tt): record checks avoid repeated scans in nested folds (`59fa4131e`)
+
+Без заголовков учтено 6 правок.
+
+## 27 декабря 2026
+
+**Прямые коммиты**
+
+- chore(seed): reprint the strict verdict in the native shell (`e5a99bef9`)
+- fix(cli): preserve strict proof verdicts for the argument tools (`9cbbae5bc`)
+- chore(seed): reprint the compiler and proof verdicts (`9954dc5b3`)
+- fix(docs): build the proof checker before capturing CLI output (`6daed55a6`)
+- fix(cli): distinguish incomplete replay in proof verdicts (`7d2902253`)
+- fix(self): bound parser lookahead and fold component stacks (`bf0c5acaf`)
+- fix(checker): verify the two list growth steps in Lean (`2cacb2b10`)
+- fix(checker): replay list growth and parse parentheses in literals (`0082efd2e`)
+
+Без заголовков учтено 5 правок.
+
+## 26 декабря 2026
+
+**Прямые коммиты**
+
+- chore(seed): compiler emits canonical C, Rust and TypeScript (`29d4303f4`)
+- fix(emit): literals and function bodies follow target conventions (`147868ff5`)
+- feat(lean): replay every recorded proof block and reject cycles (`83e9151bf`)
+
+Без заголовков учтено 10 правок.
+
+## 25 декабря 2026
+
+**Прямые коммиты**
+
+- feat(lean): prove list construction and indexed local lookups (`b2c126482`)
+- fix(contracts): check indices and conversions in scripts and fixtures (`415b951d7`)
+- chore(bootstrap): reprint after reusing positive facts (`da70338c1`)
+- refactor(kernel): reuse positive facts and short-circuit call tests (`aecfa970f`)
+- chore(bootstrap): reprint the compiler with checked contracts (`57a06c356`)
+- fix(contracts): guard partial operations in library and self proofs (`829bc99f2`)
+
+Без заголовков учтено 12 правок.
+
+## 24 декабря 2026
+
+**Прямые коммиты**
+
+- fix(stdlib): make digit postconditions total (`2956ea67a`)
+- chore(proof): align the inference ledger with the new kernel offsets (`902c27a27`)
+- fix(types): totality covers contracts and length bounds stay nonnegative (`2ea746f2d`)
+- docs: refresh source counts and parser references (`57f81d9f1`)
+- chore(bootstrap): reprint the compiler with contextual string lists (`e75cbc60d`)
+- feat(parser): accept the genitive plural of string in list types (`1deca268a`)
+- chore(release): publish the 0.9.9 changelog and package links (`94ae22559`)
+
+Без заголовков учтено 3 правки.
 
 ## 23 декабря 2026
 

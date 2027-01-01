@@ -53,6 +53,6 @@ jobs:
       - name: Measure printed code against the ledger
         env:
           FLANG_TMP: ${{ runner.temp }}
-          FLANG_THREADS: 2
-          FLANG_JOBS: 2
+          FLANG_THREADS: 1
+          FLANG_JOBS: 1
         run: /usr/bin/time -v bootstrap/flang io scripts/targets/target-canons.fscript --plan Measure --timeout 7000000

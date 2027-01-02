@@ -47,6 +47,93 @@
           "[Checker] The independent checker replays a subset of kernel proofs. Run `check --proof --independent --strict` to see which remain unchecked.",
           "[Lean] The C and Lean checkers disagree on seven of 1,003 test records."
         ]
+      },
+      "замеры": {
+        "тег": "v0.9.10",
+        "база": "v0.9.9",
+        "методика": "Linux x86_64 · AMD EPYC 7742 · GCC 15.2 · make -C bootstrap · медианы, версии чередовались / medians, alternating versions · 1 МБ / MB = 10⁶ bytes. [Методика / Method](https://github.com/digitable-lol/flang/blob/v0.9.10/docs/benchmarks/README.md)",
+        "строки": {
+          "Готовая программа «Один» / Compiled CLI, ns": [
+            "1424267",
+            "1445718"
+          ],
+          "RSS программы «Один» / Compiled CLI RSS, KiB": [
+            "2552",
+            "2564"
+          ],
+          "Интерпретатор / flang run, ns": [
+            "19807671",
+            "20662543"
+          ],
+          "Интерпретатор / flang run · RSS, KiB": [
+            "19136",
+            "19588"
+          ],
+          "Доказательство / check --strict --independent, ns": [
+            "32872970",
+            "32145328"
+          ],
+          "Доказательство / check --strict --independent · RSS, KiB": [
+            "23212",
+            "21920"
+          ],
+          "Пять тестов / Five tests, ns": [
+            "58590791",
+            "59053975"
+          ],
+          "Пять тестов / Five tests · RSS, KiB": [
+            "19364",
+            "18980"
+          ],
+          "Сумма 16 чисел / Sum 16, ns": [
+            "94220212",
+            "94928628"
+          ],
+          "Сумма 16 чисел / Sum 16 · RSS, KiB": [
+            "24456",
+            "23484"
+          ],
+          "Сумма 1 024 чисел / Sum 1,024, ns": [
+            "112149518",
+            "112546137"
+          ],
+          "Сумма 1 024 чисел / Sum 1,024 · RSS, KiB": [
+            "25216",
+            "25340"
+          ],
+          "Фильтр 1 024 чисел / Filter 1,024, ns": [
+            "112123620",
+            "112643341"
+          ],
+          "Фильтр 1 024 чисел / Filter 1,024 · RSS, KiB": [
+            "25372",
+            "25424"
+          ],
+          "Подсчёт 256 слов / Count 256 words, ns": [
+            "84526623",
+            "85835162"
+          ],
+          "Подсчёт 256 слов / Count 256 words · RSS, KiB": [
+            "21868",
+            "21840"
+          ],
+          "Генерация C / Emit C, ns": [
+            "42384365",
+            "43109293"
+          ],
+          "Генерация C / Emit C · RSS, KiB": [
+            "29412",
+            "29240"
+          ],
+          "Сборка C / Build C, ns": [
+            "1391109618",
+            "1394195520"
+          ],
+          "Сборка C / Build C · RSS, KiB": [
+            "147052",
+            "147240"
+          ]
+        }
       }
     },
     "0.9.9": {

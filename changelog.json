@@ -2,8 +2,8 @@
   "version": 1,
   "package": "@digitable-lol/flang",
   "repository": "https://github.com/digitable-lol/flang",
-  "declared": "0.9.9",
-  "latest": "0.9.9",
+  "declared": "0.9.10",
+  "latest": "0.9.10",
   "unclassified": [
     "flang/experimental",
     "flang/foreign",
@@ -14,6 +14,234 @@
     "install.sh"
   ],
   "releases": [
+    {
+      "version": "0.9.10",
+      "tag": "v0.9.10",
+      "date": "2027-01-01",
+      "human": "1 января 2027",
+      "commit": "eca3b64",
+      "title": null,
+      "note": [],
+      "entries": [
+        {
+          "text": "chore(release): record the candidate source archive checksum",
+          "commit": "aa5a125"
+        },
+        {
+          "text": "chore(release): prepare version 0.9.10 and its release notes",
+          "commit": "389d2ed"
+        },
+        {
+          "text": "fix(stdlib): prove flag parsing and statistics boundary cases",
+          "commit": "d0d86f2"
+        },
+        {
+          "text": "chore(seed): reprint the compiler with verified string order",
+          "commit": "1f17475"
+        },
+        {
+          "text": "fix(stdlib): validate sqlite pages and prove string boundaries",
+          "commit": "8f47a77"
+        },
+        {
+          "text": "refactor(checker): share field matching and term decomposition",
+          "commit": "eadc8ec"
+        },
+        {
+          "text": "chore(seed): reprint the CLI for native and WASM builds",
+          "commit": "71e85fd"
+        },
+        {
+          "text": "fix(wasm): expose the shared proof entry to all CLI builds",
+          "commit": "f02582d"
+        },
+        {
+          "text": "fix(stdlib): prove the row bound and reuse the compiled search",
+          "commit": "29658eb"
+        },
+        {
+          "text": "fix(checker): replay unfolding on matched constructors in Lean",
+          "commit": "6105e1d"
+        },
+        {
+          "text": "fix(checker): validate constructor labels and distinct field bindings",
+          "commit": "f506097"
+        },
+        {
+          "text": "chore(seed): reprint the shared ledger entry point",
+          "commit": "03a30ae"
+        },
+        {
+          "text": "refactor(cli): share the ledger entry point and refresh check help",
+          "commit": "1ea5f30"
+        },
+        {
+          "text": "fix(checker): reject ambiguous evidence and replay multiline claims",
+          "commit": "cce0f75"
+        },
+        {
+          "text": "chore(seed): reprint the parser and verified emitter updates",
+          "commit": "3378bb4"
+        },
+        {
+          "text": "docs: align source anchors and measurements with checked programs",
+          "commit": "c722ed3"
+        },
+        {
+          "text": "fix(stdlib): prove an additional optional lookup contract",
+          "commit": "660f870"
+        },
+        {
+          "text": "fix(checker): resolve quoted parameters within their declarations",
+          "commit": "61cae1c"
+        },
+        {
+          "text": "fix(checker): replay both record versions and reject open goals",
+          "commit": "6b653b5"
+        },
+        {
+          "text": "fix(checker): agree on record names, chained fields and table size",
+          "commit": "2b46163"
+        },
+        {
+          "text": "fix(parser): preserve checkable structure in field and term parsing",
+          "commit": "4f31caa"
+        },
+        {
+          "text": "fix(parser): preserve the proof for composition labels",
+          "commit": "d0431b3"
+        },
+        {
+          "text": "fix(check): bind proof inputs and avoid unused import reports",
+          "commit": "66dbfd2"
+        },
+        {
+          "text": "fix(emit): bound fresh names and prove generator termination",
+          "commit": "8eb8fc7"
+        },
+        {
+          "text": "fix(parser): expose empty cases and share the field lookup",
+          "commit": "afc9a89"
+        },
+        {
+          "text": "fix(proof): replay imported records and closed list predicates",
+          "commit": "c73ead5"
+        },
+        {
+          "text": "fix(stdlib): prove termination of recursive multiplication",
+          "commit": "6262d1a"
+        },
+        {
+          "text": "fix(stdlib): prove boolean operations and guard last element lookup",
+          "commit": "1a8e591"
+        },
+        {
+          "text": "chore(seed): bootstrap uses the updated C runtime",
+          "commit": "dafece2"
+        },
+        {
+          "text": "perf(tt): record checks avoid repeated scans in nested folds",
+          "commit": "59fa413"
+        },
+        {
+          "text": "chore(seed): reprint the strict verdict in the native shell",
+          "commit": "e5a99be"
+        },
+        {
+          "text": "fix(cli): preserve strict proof verdicts for the argument tools",
+          "commit": "9cbbae5"
+        },
+        {
+          "text": "chore(seed): reprint the compiler and proof verdicts",
+          "commit": "9954dc5"
+        },
+        {
+          "text": "fix(docs): build the proof checker before capturing CLI output",
+          "commit": "6daed55"
+        },
+        {
+          "text": "fix(cli): distinguish incomplete replay in proof verdicts",
+          "commit": "7d29022"
+        },
+        {
+          "text": "fix(self): bound parser lookahead and fold component stacks",
+          "commit": "bf0c5ac"
+        },
+        {
+          "text": "fix(checker): verify the two list growth steps in Lean",
+          "commit": "2cacb2b"
+        },
+        {
+          "text": "fix(checker): replay list growth and parse parentheses in literals",
+          "commit": "0082efd"
+        },
+        {
+          "text": "chore(seed): compiler emits canonical C, Rust and TypeScript",
+          "commit": "29d4303"
+        },
+        {
+          "text": "fix(emit): literals and function bodies follow target conventions",
+          "commit": "147868f"
+        },
+        {
+          "text": "feat(lean): replay every recorded proof block and reject cycles",
+          "commit": "83e9151"
+        },
+        {
+          "text": "feat(lean): prove list construction and indexed local lookups",
+          "commit": "b2c1264"
+        },
+        {
+          "text": "fix(contracts): check indices and conversions in scripts and fixtures",
+          "commit": "415b951"
+        },
+        {
+          "text": "chore(bootstrap): reprint after reusing positive facts",
+          "commit": "da70338"
+        },
+        {
+          "text": "refactor(kernel): reuse positive facts and short-circuit call tests",
+          "commit": "aecfa97"
+        },
+        {
+          "text": "chore(bootstrap): reprint the compiler with checked contracts",
+          "commit": "57a06c3"
+        },
+        {
+          "text": "fix(contracts): guard partial operations in library and self proofs",
+          "commit": "829bc99"
+        },
+        {
+          "text": "fix(stdlib): make digit postconditions total",
+          "commit": "2956ea6"
+        },
+        {
+          "text": "chore(proof): align the inference ledger with the new kernel offsets",
+          "commit": "902c27a"
+        },
+        {
+          "text": "fix(types): totality covers contracts and length bounds stay nonnegative",
+          "commit": "2ea746f"
+        },
+        {
+          "text": "docs: refresh source counts and parser references",
+          "commit": "57f81d9"
+        },
+        {
+          "text": "chore(bootstrap): reprint the compiler with contextual string lists",
+          "commit": "e75cbc6"
+        },
+        {
+          "text": "feat(parser): accept the genitive plural of string in list types",
+          "commit": "1deca26"
+        },
+        {
+          "text": "chore(release): publish the 0.9.9 changelog and package links",
+          "commit": "94ae225"
+        }
+      ],
+      "hidden": 52
+    },
     {
       "version": "0.9.9",
       "tag": "v0.9.9",
